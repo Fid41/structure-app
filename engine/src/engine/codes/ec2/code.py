@@ -56,7 +56,7 @@ def _parse_rule(value: str | None) -> CombinationRule:
 
 def _variable(factor: float) -> LoadFactor:
     """A variable action: `factor` where unfavourable, 0 where favourable."""
-    return LoadFactor(adverse=factor, beneficial=0.0)
+    return LoadFactor(adverse=factor, beneficial=0.0)  # EN 1990 Table A1.2(B): favourable γQ = 0
 
 
 class EC2(DesignCode):
@@ -152,6 +152,7 @@ class EC2(DesignCode):
             ),
         )
 
+    # VERIFY: expression numbers (6.10), (6.10a), (6.10b) against EN 1990:2002 cl. 6.4.3.2.
     def uls_combinations(self) -> tuple[LoadCombination, ...]:
         v = self._v
         if self._rule is CombinationRule.EXPR_6_10:
@@ -160,10 +161,12 @@ class EC2(DesignCode):
             "6.10b", LoadFactor(v.xi * v.gamma_g_sup, v.gamma_g_inf)
         )
 
+    # VERIFY: expression numbers (6.14b) characteristic, (6.15b) frequent, (6.16b)
+    # quasi-permanent against EN 1990:2002 cl. 6.5.3.
     def sls_combinations(self) -> tuple[LoadCombination, ...]:
         q, w = self._v.psi_imposed, self._v.psi_wind
         dead = LoadFactor(1.0, 1.0)  # EN 1990 Expr. (6.14b)-(6.16b): permanent actions at 1.0
-        one = _variable(1.0)
+        one = _variable(1.0)  # EN 1990 Expr. (6.14b): leading variable action at 1.0
         return (
             self._combo(
                 "characteristic: dead + imposed (leading) + wind",

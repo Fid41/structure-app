@@ -30,6 +30,10 @@ select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF"]
 # "α" is the EC2 coefficient symbol (αcc, αct).
 allowed-confusables = ["×", "γ", "α"]
 
+[tool.ruff.lint.pep8-naming]
+# Unit suffixes keep SI case (code-standards.md §1): fcu_MPa, load_kN_per_m, M_kNm.
+extend-ignore-names = ["*_N", "*_kN", "*_N_*", "*_kN_*", "*_MPa", "*_kPa", "*_Nmm", "*_kNm"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
