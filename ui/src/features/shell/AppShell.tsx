@@ -1,0 +1,34 @@
+import { Drawer } from "../../components/Drawer";
+import { CalcPanel } from "./CalcPanel";
+import { CanvasArea } from "./CanvasArea";
+import { useLayoutStore } from "./layoutStore";
+import { Sidebar } from "./Sidebar";
+import { StatusBar } from "./StatusBar";
+import { TopBar } from "./TopBar";
+import { useShellShortcuts } from "./useShellShortcuts";
+
+/** Main window layout (ui-context.md §3). */
+export function AppShell() {
+  useShellShortcuts();
+  const drawerOpen = useLayoutStore((state) => state.bottomDrawerOpen);
+  const setDrawerOpen = useLayoutStore((state) => state.setBottomDrawerOpen);
+
+  return (
+    <div className="flex h-screen flex-col bg-bg font-sans text-text">
+      <TopBar />
+      <div className="flex min-h-0 flex-1">
+        <Sidebar />
+        <main className="flex min-w-0 flex-1 flex-col">
+          <CanvasArea />
+          <div className={drawerOpen ? "h-48 [&>section]:h-full" : undefined}>
+            <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Errors">
+              <p className="text-text-muted">No validation errors.</p>
+            </Drawer>
+          </div>
+        </main>
+        <CalcPanel />
+      </div>
+      <StatusBar />
+    </div>
+  );
+}

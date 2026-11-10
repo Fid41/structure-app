@@ -1,0 +1,72 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Boxes,
+  FileText,
+  FolderOpen,
+  Grid3x3,
+  Layers,
+  ListChecks,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PencilRuler,
+  Weight,
+} from "lucide-react";
+import { IconButton } from "../../components/IconButton";
+import { focusRing } from "../../components/styles";
+import { Tooltip } from "../../components/Tooltip";
+import { useLayoutStore } from "./layoutStore";
+
+interface Section {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+/** Sections from ui-context.md §3. They open their screens in later specs. */
+export const SIDEBAR_SECTIONS: readonly Section[] = [
+  { id: "project", label: "Project", icon: FolderOpen },
+  { id: "grids", label: "Grids & Storeys", icon: Grid3x3 },
+  { id: "elements", label: "Elements", icon: Boxes },
+  { id: "loads", label: "Loads", icon: Weight },
+  { id: "soils", label: "Soils", icon: Layers },
+  { id: "results", label: "Results", icon: ListChecks },
+  { id: "drawings", label: "Drawings", icon: PencilRuler },
+  { id: "reports", label: "Reports", icon: FileText },
+];
+
+export function Sidebar() {
+  const collapsed = useLayoutStore((state) => state.sidebarCollapsed);
+  const toggleSidebar = useLayoutStore((state) => state.toggleSidebar);
+
+  return (
+    <nav
+      aria-label="Sidebar"
+      data-collapsed={collapsed}
+      className={`flex shrink-0 flex-col border-r border-border bg-surface text-text ${collapsed ? "w-12" : "w-52"}`}
+    >
+      <ul className="flex flex-1 flex-col gap-0.5 p-1.5">
+        {SIDEBAR_SECTIONS.map(({ id, label, icon: Icon }) => {
+          const item = (
+            <button
+              type="button"
+              aria-label={collapsed ? label : undefined}
+              className={`flex h-8 w-full items-center gap-2 rounded px-2 text-sm text-text-muted hover:bg-bg hover:text-text ${focusRing}`}
+            >
+              <Icon size={16} aria-hidden="true" className="shrink-0" />
+              {!collapsed && <span className="truncate">{label}</span>}
+            </button>
+          );
+          return <li key={id}>{collapsed ? <Tooltip content={label}>{item}</Tooltip> : item}</li>;
+        })}
+      </ul>
+      <div className="border-t border-border p-1.5">
+        <IconButton
+          icon={collapsed ? PanelLeftOpen : PanelLeftClose}
+          label={collapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
+          aria-expanded={!collapsed}
+          onClick={toggleSidebar}
+        />
+      </div>
+    </nav>
+  );
+}

@@ -1,0 +1,103 @@
+import { create } from "zustand";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+
+export const LAYOUT_STORAGE_KEY = "ui.layout";
+
+/** Calc panel width limits from spec 01 §2 (UI layout only, not engineering values). */
+export const CALC_PANEL_MIN_WIDTH_PX = 280;
+export const CALC_PANEL_MAX_WIDTH_PX = 640;
+export const CALC_PANEL_DEFAULT_WIDTH_PX = 360;
+
+export interface LayoutState {
+  sidebarCollapsed: boolean;
+  calcPanelOpen: boolean;
+  calcPanelWidth_px: number;
+  bottomDrawerOpen: boolean;
+  toggleSidebar: () => void;
+  toggleCalcPanel: () => void;
+  setCalcPanelWidth: (width_px: number) => void;
+  setBottomDrawerOpen: (open: boolean) => void;
+}
+
+type LayoutValues = Pick<
+  LayoutState,
+  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px" | "bottomDrawerOpen"
+>;
+
+/** The part of the layout that survives a restart. */
+type PersistedLayout = Pick<
+  LayoutState,
+  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px"
+>;
+
+export const LAYOUT_DEFAULTS: LayoutValues = {
+  sidebarCollapsed: false,
+  calcPanelOpen: true,
+  calcPanelWidth_px: CALC_PANEL_DEFAULT_WIDTH_PX,
+  bottomDrawerOpen: false,
+};
+
+export function clampCalcPanelWidth(width_px: number): number {
+  return Math.min(CALC_PANEL_MAX_WIDTH_PX, Math.max(CALC_PANEL_MIN_WIDTH_PX, Math.round(width_px)));
+}
+
+/** localStorage that never throws: blocked storage only loses the preference. */
+const safeLocalStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      return window.localStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (name, value) => {
+    try {
+      window.localStorage.setItem(name, value);
+    } catch {
+      // Preference is not persisted; the in-memory layout still applies.
+    }
+  },
+  removeItem: (name) => {
+    try {
+      window.localStorage.removeItem(name);
+    } catch {
+      // Nothing to clean up if storage is unavailable.
+    }
+  },
+};
+
+/** Keep only well-formed saved values; anything else falls back to the default. */
+function readPersisted(saved: unknown): Partial<PersistedLayout> {
+  if (typeof saved !== "object" || saved === null) return {};
+  const { sidebarCollapsed, calcPanelOpen, calcPanelWidth_px } = saved as Record<string, unknown>;
+  const result: Partial<PersistedLayout> = {};
+  if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
+  if (typeof calcPanelOpen === "boolean") result.calcPanelOpen = calcPanelOpen;
+  if (typeof calcPanelWidth_px === "number" && Number.isFinite(calcPanelWidth_px)) {
+    result.calcPanelWidth_px = clampCalcPanelWidth(calcPanelWidth_px);
+  }
+  return result;
+}
+
+export const useLayoutStore = create<LayoutState>()(
+  persist(
+    (set) => ({
+      ...LAYOUT_DEFAULTS,
+      toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+      toggleCalcPanel: () => set((state) => ({ calcPanelOpen: !state.calcPanelOpen })),
+      setCalcPanelWidth: (width_px) => set({ calcPanelWidth_px: clampCalcPanelWidth(width_px) }),
+      setBottomDrawerOpen: (open) => set({ bottomDrawerOpen: open }),
+    }),
+    {
+      name: LAYOUT_STORAGE_KEY,
+      version: 1,
+      storage: createJSONStorage(() => safeLocalStorage),
+      partialize: (state): PersistedLayout => ({
+        sidebarCollapsed: state.sidebarCollapsed,
+        calcPanelOpen: state.calcPanelOpen,
+        calcPanelWidth_px: state.calcPanelWidth_px,
+      }),
+      merge: (saved, current) => ({ ...current, ...readPersisted(saved) }),
+    },
+  ),
+);

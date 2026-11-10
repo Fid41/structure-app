@@ -8,30 +8,30 @@ afterEach(() => {
   window.location.hash = "";
 });
 
+function goToHash(hash: string): void {
+  act(() => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+}
+
 describe("App", () => {
-  it("renders the placeholder line", () => {
-    render(<App />);
-    expect(screen.getByText("Structure App")).toBeInTheDocument();
-  });
-
-  it("shows a Components link in dev builds that opens the dev page", async () => {
+  it("renders the shell: top bar, sidebar, canvas and status bar", () => {
     render(<App />, { wrapper: AppProviders });
-
-    const link = screen.getByRole("link", { name: "Components" });
-    expect(link).toHaveAttribute("href", "#/dev/components");
-
-    // jsdom does not navigate on anchor clicks; set the hash the link points to.
-    act(() => {
-      window.location.hash = link.getAttribute("href") ?? "";
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
-    });
-
-    expect(await screen.findByTestId("showcase-light")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Untitled project" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Sidebar" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Canvas" })).toBeInTheDocument();
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("Out of date");
   });
 
-  it("hides the Components link in production builds", () => {
-    vi.stubEnv("DEV", false);
-    render(<App />);
+  it("no longer shows the temporary Components link", () => {
+    render(<App />, { wrapper: AppProviders });
     expect(screen.queryByRole("link", { name: "Components" })).not.toBeInTheDocument();
+  });
+
+  it("opens the dev components page from its hash in dev builds", async () => {
+    render(<App />, { wrapper: AppProviders });
+    goToHash("#/dev/components");
+    expect(await screen.findByTestId("showcase-light")).toBeInTheDocument();
   });
 });
