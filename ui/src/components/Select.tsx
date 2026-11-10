@@ -1,0 +1,42 @@
+import { ChevronDown } from "lucide-react";
+import { useId, type SelectHTMLAttributes } from "react";
+import { fieldBox } from "./styles";
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> {
+  label: string;
+  options: SelectOption[];
+}
+
+export function Select({ label, options, className = "", ...rest }: SelectProps) {
+  const id = useId();
+  return (
+    <div className={`flex flex-col gap-1 ${className}`}>
+      <label htmlFor={id} className="text-xs text-text-muted">
+        {label}
+      </label>
+      <div className={`${fieldBox} relative`}>
+        <select
+          id={id}
+          className="h-full w-full appearance-none bg-transparent pr-7 pl-2 outline-none disabled:cursor-not-allowed"
+          {...rest}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value} className="bg-surface text-text">
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 text-text-muted"
+        />
+      </div>
+    </div>
+  );
+}

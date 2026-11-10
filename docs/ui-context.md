@@ -12,7 +12,12 @@ A **serious engineering tool**: calm, dense with information but never cluttered
 | `border` | #E2E5E9 | #2A3137 |
 | `text` | #14181C | #E6E9EC |
 | `text-muted` | #5C6670 | #9AA4AD |
-| `accent` (teal) | #0F8C8C | #2BB3B3 |
+| `accent` (teal) | #0B7373 | #2BB3B3 |
+| `on-accent` | #FFFFFF | #0F1316 |
+| `danger` | #B42318 | #F04438 |
+
+- `on-accent` is the text/icon colour on an `accent` fill. It must stay at **≥ 4.5:1** (WCAG AA) against `accent` in both themes, and a test enforces this. The light accent was darkened from #0F8C8C (4.08:1 with white) to #0B7373 (5.65:1).
+- `danger` is for **destructive actions only** (delete, discard). It is not a status colour; failures use the status red below.
 
 Status colours (meaning only; never decorative):
 

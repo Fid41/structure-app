@@ -1,1 +1,86 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens — ui-context.md §2. The only place hex colours may appear.
+ * Light is the default; ThemeProvider sets data-theme on <html>. Any element
+ * can also carry data-theme to scope a theme (used by the dev components page).
+ * Status colours are for status meaning only (never decorative).
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --token-bg: #f7f8fa;
+  --token-surface: #ffffff;
+  --token-border: #e2e5e9;
+  --token-text: #14181c;
+  --token-text-muted: #5c6670;
+  /* Darkened from #0f8c8c so on-accent text passes WCAG AA (≥ 4.5:1). */
+  --token-accent: #0b7373;
+  --token-on-accent: #ffffff;
+  /* Destructive actions only. Not a status colour. */
+  --token-danger: #b42318;
+
+  /* ui-context.md gives one value per status for both themes. */
+  --token-status-pass: #1e9e5a;
+  --token-status-fail: #d23c3c;
+  --token-status-out-of-date: #d99a1e;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --token-bg: #0f1316;
+  --token-surface: #171c20;
+  --token-border: #2a3137;
+  --token-text: #e6e9ec;
+  --token-text-muted: #9aa4ad;
+  --token-accent: #2bb3b3;
+  --token-on-accent: #0f1316;
+  --token-danger: #f04438;
+}
+
+/*
+ * "Not designed" is specified only as grey: reuse the muted text token.
+ * Declared on every theme scope so it resolves against that scope's muted grey.
+ */
+:root,
+[data-theme] {
+  --token-status-not-designed: var(--token-text-muted);
+}
+
+/* Expose the variables as Tailwind utilities (bg-surface, text-text-muted, …). */
+@theme inline {
+  --color-bg: var(--token-bg);
+  --color-surface: var(--token-surface);
+  --color-border: var(--token-border);
+  --color-text: var(--token-text);
+  --color-text-muted: var(--token-text-muted);
+  --color-accent: var(--token-accent);
+  --color-on-accent: var(--token-on-accent);
+  --color-danger: var(--token-danger);
+  --color-status-pass: var(--token-status-pass);
+  --color-status-fail: var(--token-status-fail);
+  --color-status-out-of-date: var(--token-status-out-of-date);
+  --color-status-not-designed: var(--token-status-not-designed);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+/* Override fail: red + hatch (ui-context.md §2), built from the fail token only. */
+@utility hatch-status-fail {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--token-status-fail) 30%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+@layer base {
+  body {
+    background-color: var(--token-bg);
+    color: var(--token-text);
+    font-family: var(--font-sans);
+    /* Tabular figures for all numbers (ui-context.md §2). */
+    font-variant-numeric: tabular-nums;
+  }
+}
