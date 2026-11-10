@@ -11,3 +11,11 @@ class UnknownDesignCodeError(DesignCodeError):
 
 class UnknownEditionError(DesignCodeError):
     """The design code does not recognise the requested edition."""
+
+
+class UnknownCombinationRuleError(DesignCodeError):
+    """The design code does not recognise the requested load combination rule."""
+
+
+class UnsupportedSettingError(DesignCodeError):
+    """A setting was given that this design code does not use."""

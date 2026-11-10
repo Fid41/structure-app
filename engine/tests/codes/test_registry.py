@@ -2,13 +2,16 @@ import pytest
 
 from engine.codes import (
     CodeRegistry,
+    CodeSettings,
     DesignCodeError,
     UnknownDesignCodeError,
     UnknownEditionError,
+    UnsupportedSettingError,
     available_codes,
     get_code,
 )
 from engine.codes.bs8110 import BS8110
+from engine.codes.ec2 import EC2
 
 from .fake_code import FakeCode
 
@@ -66,13 +69,29 @@ def test_default_registry_provides_bs8110() -> None:
 def test_edition_is_passed_to_the_factory() -> None:
     registry = CodeRegistry()
     registry.register("FAKE", FakeCode)
-    assert registry.get("FAKE", "FAKE-1").edition == "FAKE-1"
+    assert registry.get("FAKE", CodeSettings(edition="FAKE-1")).edition == "FAKE-1"
     with pytest.raises(UnknownEditionError):
-        registry.get("FAKE", "FAKE-9")
+        registry.get("FAKE", CodeSettings(edition="FAKE-9"))
 
 
-def test_get_code_passes_edition() -> None:
-    assert get_code("BS8110", "1997 original").edition == "1997 original"
+def test_unused_setting_is_rejected() -> None:
+    registry = CodeRegistry()
+    registry.register("FAKE", FakeCode)
+    with pytest.raises(UnsupportedSettingError):
+        registry.get("FAKE", CodeSettings(combination_rule="6.10"))
+
+
+def test_get_code_passes_settings() -> None:
+    bs = get_code("BS8110", CodeSettings(edition="1997 original"))
+    assert bs.edition == "1997 original"
+    ec2 = get_code("EC2", CodeSettings(edition="Recommended (CEN)", combination_rule="6.10a/b"))
+    assert isinstance(ec2, EC2)
+    assert (ec2.edition, ec2.combination_rule) == ("Recommended (CEN)", "6.10a/b")
+
+
+def test_default_registry_provides_ec2() -> None:
+    assert available_codes() == ("BS8110", "EC2")
+    assert isinstance(get_code("EC2"), EC2)
 
 
 def test_default_registry_has_no_fake_code() -> None:

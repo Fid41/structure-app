@@ -5,19 +5,24 @@ EC2 or any other code document. Never use FakeCode for design.
 """
 
 from engine.codes import (
+    CodeSettings,
     DesignCode,
     DesignSituation,
     GammaMPurpose,
     LoadCombination,
     LoadFactor,
     UnknownEditionError,
+    UnsupportedSettingError,
 )
 
 
 class FakeCode(DesignCode):
-    def __init__(self, edition: str | None = None) -> None:
-        if edition not in (None, "FAKE-1"):
-            raise UnknownEditionError(f"unknown fake edition {edition!r}")
+    def __init__(self, settings: CodeSettings | None = None) -> None:
+        settings = settings or CodeSettings()
+        if settings.edition not in (None, "FAKE-1"):
+            raise UnknownEditionError(f"unknown fake edition {settings.edition!r}")
+        if settings.combination_rule is not None:
+            raise UnsupportedSettingError("FakeCode has no combination rules")
 
     @property
     def name(self) -> str:

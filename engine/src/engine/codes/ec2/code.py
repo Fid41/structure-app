@@ -1,0 +1,198 @@
+"""EC2 implementation of the `DesignCode` interface (EN 1990 combinations, STR / Set B).
+
+Variable actions take a beneficial factor of 0 (omitted where favourable).
+Accompanying variable actions carry γQ·ψ0 at ULS.
+"""
+
+from collections.abc import Mapping
+
+from engine.codes.base import (
+    CodeSettings,
+    DesignCode,
+    DesignSituation,
+    GammaMPurpose,
+    LimitState,
+    LoadCombination,
+    LoadFactor,
+    LoadType,
+)
+from engine.codes.ec2 import factors as f
+from engine.codes.ec2.settings import (
+    DEFAULT_COMBINATION_RULE,
+    DEFAULT_NATIONAL_ANNEX,
+    EN_1990_LABEL,
+    EN_1992_LABEL,
+    CombinationRule,
+    EC2NationalAnnex,
+)
+from engine.codes.errors import UnknownCombinationRuleError, UnknownEditionError
+
+
+def _valid(options: type[EC2NationalAnnex] | type[CombinationRule]) -> str:
+    return ", ".join(repr(o.value) for o in options)
+
+
+def _parse_national_annex(value: str | None) -> EC2NationalAnnex:
+    if value is None:
+        return DEFAULT_NATIONAL_ANNEX
+    try:
+        return EC2NationalAnnex(value)
+    except ValueError:
+        raise UnknownEditionError(
+            f"unknown EC2 National Annex {value!r} (valid: {_valid(EC2NationalAnnex)})"
+        ) from None
+
+
+def _parse_rule(value: str | None) -> CombinationRule:
+    if value is None:
+        return DEFAULT_COMBINATION_RULE
+    try:
+        return CombinationRule(value)
+    except ValueError:
+        raise UnknownCombinationRuleError(
+            f"unknown EC2 combination rule {value!r} (valid: {_valid(CombinationRule)})"
+        ) from None
+
+
+def _variable(factor: float) -> LoadFactor:
+    """A variable action: `factor` where unfavourable, 0 where favourable."""
+    return LoadFactor(adverse=factor, beneficial=0.0)
+
+
+class EC2(DesignCode):
+    """EN 1992-1-1 with EN 1990 combinations, values per the chosen National Annex."""
+
+    def __init__(self, settings: CodeSettings | None = None) -> None:
+        settings = settings or CodeSettings()
+        self._na = _parse_national_annex(settings.edition)
+        self._rule = _parse_rule(settings.combination_rule)
+        self._v = f.VALUES[self._na]
+
+    @property
+    def name(self) -> str:
+        return "EC2"
+
+    @property
+    def edition(self) -> str:
+        """The National Annex in use."""
+        return self._na.value
+
+    @property
+    def combination_rule(self) -> str:
+        return self._rule.value
+
+    @property
+    def alpha_cc(self) -> float:
+        """αcc for compression in flexure and axial load (EN 1992-1-1 cl. 3.1.6(1)P)."""
+        return self._v.alpha_cc
+
+    def clause_en1990(self, ref: str) -> str:
+        """EN 1990 clause text with the NA, e.g. "BS EN 1990:2002 + UK NA Expr. (6.10)"."""
+        return f"{EN_1990_LABEL[self._na]} {ref}"
+
+    def clause_en1992(self, ref: str) -> str:
+        """EN 1992-1-1 clause text with the NA, e.g. "BS EN 1992-1-1:2004 + UK NA cl. 3.1.6(1)P"."""
+        return f"{EN_1992_LABEL[self._na]} {ref}"
+
+    def gamma_m(self, purpose: GammaMPurpose, situation: DesignSituation = "persistent") -> float:
+        # EC2 uses γc for every concrete purpose (founder decision, unit 1.3).
+        accidental = situation == "accidental"
+        if purpose is GammaMPurpose.STEEL:
+            return self._v.gamma_s_accidental if accidental else self._v.gamma_s
+        return self._v.gamma_c_accidental if accidental else self._v.gamma_c
+
+    def _combo(
+        self, name: str, limit_state: LimitState, expr: str, factors: Mapping[LoadType, LoadFactor]
+    ) -> LoadCombination:
+        table = f.TABLE_A1_2B if limit_state == "ULS" else f.TABLE_A1_1
+        return LoadCombination(
+            name=f"{limit_state} {name}",
+            limit_state=limit_state,
+            clause=self.clause_en1990(f"Expr. ({expr}), {table}"),
+            factors=factors,
+        )
+
+    def _uls_set(self, expr: str, dead: LoadFactor) -> tuple[LoadCombination, ...]:
+        """Expr. (6.10) or (6.10b): each variable action leading in turn."""
+        v = self._v
+        lead = _variable(v.gamma_q)
+        acc_q = _variable(v.gamma_q * v.psi_imposed.psi0)
+        acc_w = _variable(v.gamma_q * v.psi_wind.psi0)
+        return (
+            self._combo(f"{expr}: dead + imposed", "ULS", expr, {"dead": dead, "imposed": lead}),
+            self._combo(f"{expr}: dead + wind", "ULS", expr, {"dead": dead, "wind": lead}),
+            self._combo(
+                f"{expr}: dead + imposed (leading) + wind",
+                "ULS",
+                expr,
+                {"dead": dead, "imposed": lead, "wind": acc_w},
+            ),
+            self._combo(
+                f"{expr}: dead + wind (leading) + imposed",
+                "ULS",
+                expr,
+                {"dead": dead, "wind": lead, "imposed": acc_q},
+            ),
+        )
+
+    def _uls_6_10a(self) -> tuple[LoadCombination, ...]:
+        """Expr. (6.10a): every variable action at γQ·ψ0."""
+        v = self._v
+        dead = LoadFactor(v.gamma_g_sup, v.gamma_g_inf)
+        acc_q = _variable(v.gamma_q * v.psi_imposed.psi0)
+        acc_w = _variable(v.gamma_q * v.psi_wind.psi0)
+        return (
+            self._combo("6.10a: dead + imposed", "ULS", "6.10a", {"dead": dead, "imposed": acc_q}),
+            self._combo("6.10a: dead + wind", "ULS", "6.10a", {"dead": dead, "wind": acc_w}),
+            self._combo(
+                "6.10a: dead + imposed + wind",
+                "ULS",
+                "6.10a",
+                {"dead": dead, "imposed": acc_q, "wind": acc_w},
+            ),
+        )
+
+    def uls_combinations(self) -> tuple[LoadCombination, ...]:
+        v = self._v
+        if self._rule is CombinationRule.EXPR_6_10:
+            return self._uls_set("6.10", LoadFactor(v.gamma_g_sup, v.gamma_g_inf))
+        return self._uls_6_10a() + self._uls_set(
+            "6.10b", LoadFactor(v.xi * v.gamma_g_sup, v.gamma_g_inf)
+        )
+
+    def sls_combinations(self) -> tuple[LoadCombination, ...]:
+        q, w = self._v.psi_imposed, self._v.psi_wind
+        dead = LoadFactor(1.0, 1.0)  # EN 1990 Expr. (6.14b)-(6.16b): permanent actions at 1.0
+        one = _variable(1.0)
+        return (
+            self._combo(
+                "characteristic: dead + imposed (leading) + wind",
+                "SLS",
+                "6.14b",
+                {"dead": dead, "imposed": one, "wind": _variable(w.psi0)},
+            ),
+            self._combo(
+                "characteristic: dead + wind (leading) + imposed",
+                "SLS",
+                "6.14b",
+                {"dead": dead, "wind": one, "imposed": _variable(q.psi0)},
+            ),
+            self._combo(
+                "frequent: dead + imposed (leading) + wind",
+                "SLS",
+                "6.15b",
+                {"dead": dead, "imposed": _variable(q.psi1), "wind": _variable(w.psi2)},
+            ),
+            self._combo(
+                "frequent: dead + wind (leading) + imposed",
+                "SLS",
+                "6.15b",
+                {"dead": dead, "wind": _variable(w.psi1), "imposed": _variable(q.psi2)},
+            ),
+            self._combo(
+                "quasi-permanent: dead + imposed + wind",
+                "SLS",
+                "6.16b",
+                {"dead": dead, "imposed": _variable(q.psi2), "wind": _variable(w.psi2)},
+            ),
+        )

@@ -1,9 +1,15 @@
 """BS 8110 implementation of the `DesignCode` interface."""
 
-from engine.codes.base import DesignCode, DesignSituation, GammaMPurpose, LoadCombination
+from engine.codes.base import (
+    CodeSettings,
+    DesignCode,
+    DesignSituation,
+    GammaMPurpose,
+    LoadCombination,
+)
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.edition import DEFAULT_EDITION, PART_1_LABEL, BS8110Edition
-from engine.codes.errors import UnknownEditionError
+from engine.codes.errors import UnknownEditionError, UnsupportedSettingError
 
 
 def _parse_edition(edition: str | None) -> BS8110Edition:
@@ -19,8 +25,14 @@ def _parse_edition(edition: str | None) -> BS8110Edition:
 class BS8110(DesignCode):
     """BS 8110-1 (ULS, edition per project setting) and BS 8110-2:1985 (SLS)."""
 
-    def __init__(self, edition: str | None = None) -> None:
-        self._edition = _parse_edition(edition)
+    def __init__(self, settings: CodeSettings | None = None) -> None:
+        settings = settings or CodeSettings()
+        if settings.combination_rule is not None:
+            raise UnsupportedSettingError(
+                "BS 8110 has one set of load combinations (Table 2.1); "
+                f"combination_rule must be None, got {settings.combination_rule!r}"
+            )
+        self._edition = _parse_edition(settings.edition)
 
     @property
     def name(self) -> str:

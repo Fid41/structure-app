@@ -27,7 +27,8 @@ src = ["src", "tests"]
 select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF"]
 # "×" is the multiplication sign in calc-trace formulas (architecture-context.md §6).
 # "γ" is the partial safety factor symbol (γf, γm) used by both design codes.
-allowed-confusables = ["×", "γ"]
+# "α" is the EC2 coefficient symbol (αcc, αct).
+allowed-confusables = ["×", "γ", "α"]
 
 [tool.mypy]
 python_version = "3.12"

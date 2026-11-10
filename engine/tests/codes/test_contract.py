@@ -1,6 +1,6 @@
 """Contract every DesignCode implementation must meet (spec 02 step 2).
 
-Add each real code to CODES_UNDER_TEST: BS 8110 in unit 1.3, EC2 in unit 1.4.
+Every real code (and each of its settings) is listed in CODES_UNDER_TEST.
 These are structural sanity rules, not code values.
 """
 
@@ -11,22 +11,35 @@ from typing import get_args
 
 import pytest
 
-from engine.codes import DesignCode, DesignSituation, GammaMPurpose, LoadCombination
+from engine.codes import (
+    CodeSettings,
+    DesignCode,
+    DesignSituation,
+    GammaMPurpose,
+    LoadCombination,
+)
 from engine.codes.bs8110 import BS8110, BS8110Edition
+from engine.codes.ec2 import EC2, CombinationRule, EC2NationalAnnex
 
 from .fake_code import FakeCode
 
 CODES_UNDER_TEST: list[Callable[[], DesignCode]] = [
     FakeCode,
-    partial(BS8110, BS8110Edition.AMD3_2007),
-    partial(BS8110, BS8110Edition.ORIGINAL_1997),
+    partial(BS8110, CodeSettings(edition=BS8110Edition.AMD3_2007)),
+    partial(BS8110, CodeSettings(edition=BS8110Edition.ORIGINAL_1997)),
+    *(
+        partial(EC2, CodeSettings(edition=na, combination_rule=rule))
+        for na in EC2NationalAnnex
+        for rule in CombinationRule
+    ),
 ]
 SITUATIONS: tuple[DesignSituation, ...] = get_args(DesignSituation)
 
 
 def _code_id(factory: Callable[[], DesignCode]) -> str:
     code = factory()
-    return f"{code.name}-{code.edition}"
+    rule = getattr(code, "combination_rule", None)
+    return "-".join(str(part) for part in (code.name, code.edition, rule) if part)
 
 
 @pytest.fixture(params=CODES_UNDER_TEST, ids=_code_id)

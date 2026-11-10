@@ -19,6 +19,19 @@ LimitState = Literal["ULS", "SLS"]
 DesignSituation = Literal["persistent", "accidental"]
 
 
+@dataclass(frozen=True)
+class CodeSettings:
+    """Project settings that choose how a code behaves. None means the code's default.
+
+    Each code validates the fields it uses and rejects the ones it doesn't.
+    - `edition`: BS 8110 edition, or the EC2 National Annex.
+    - `combination_rule`: EC2 only, "6.10" or "6.10a/b".
+    """
+
+    edition: str | None = None
+    combination_rule: str | None = None
+
+
 class GammaMPurpose(StrEnum):
     """What a material partial factor is used for. Every code answers every purpose."""
 
@@ -79,7 +92,7 @@ class DesignCode(ABC):
     @property
     @abstractmethod
     def edition(self) -> str:
-        """Edition in use (project setting), e.g. "1997 + Amd 3 (2007)"."""
+        """Edition in use (project setting), e.g. "1997 + Amd 3 (2007)" or "UK NA"."""
 
     @abstractmethod
     def gamma_m(self, purpose: GammaMPurpose, situation: DesignSituation = "persistent") -> float:
