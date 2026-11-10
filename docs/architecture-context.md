@@ -51,7 +51,7 @@
 
 ```
 Project
- ├─ settings: code (BS8110|EC2), concrete grade, steel grade, covers, exposure, units
+ ├─ settings: code (BS8110|EC2), code edition (BS 8110: "1997 + Amd 3 (2007)" default | "1997 original"), concrete grade, steel grade, covers, exposure, units
  ├─ grids: [Grid { id, type: orthogonal|skewed, lines[] }]
  ├─ storeys: [Storey { id, name, level_mm, height_mm }]
  ├─ elements:

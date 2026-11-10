@@ -4,21 +4,34 @@ Every number here is a placeholder chosen for the tests. None comes from BS 8110
 EC2 or any other code document. Never use FakeCode for design.
 """
 
-from engine.codes import DesignCode, LoadCombination, LoadFactor
+from engine.codes import (
+    DesignCode,
+    DesignSituation,
+    GammaMPurpose,
+    LoadCombination,
+    LoadFactor,
+    UnknownEditionError,
+)
 
 
 class FakeCode(DesignCode):
+    def __init__(self, edition: str | None = None) -> None:
+        if edition not in (None, "FAKE-1"):
+            raise UnknownEditionError(f"unknown fake edition {edition!r}")
+
     @property
     def name(self) -> str:
         return "FAKE"
 
     @property
-    def gamma_m_concrete(self) -> float:
-        return 2.0  # placeholder, not a code value
+    def edition(self) -> str:
+        return "FAKE-1"
 
-    @property
-    def gamma_m_steel(self) -> float:
-        return 1.0  # placeholder, not a code value
+    def gamma_m(self, purpose: GammaMPurpose, situation: DesignSituation = "persistent") -> float:
+        # Placeholders, not code values.
+        if purpose is GammaMPurpose.STEEL:
+            return 1.0
+        return 2.0 if situation == "persistent" else 1.5
 
     def uls_combinations(self) -> tuple[LoadCombination, ...]:
         return (

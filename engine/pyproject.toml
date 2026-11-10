@@ -26,7 +26,8 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF"]
 # "×" is the multiplication sign in calc-trace formulas (architecture-context.md §6).
-allowed-confusables = ["×"]
+# "γ" is the partial safety factor symbol (γf, γm) used by both design codes.
+allowed-confusables = ["×", "γ"]
 
 [tool.mypy]
 python_version = "3.12"

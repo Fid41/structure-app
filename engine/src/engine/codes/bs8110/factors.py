@@ -1,0 +1,82 @@
+"""BS 8110 partial safety factors for loads (γf) and materials (γm).
+
+Every constant cites its clause. Items marked VERIFY must be confirmed by an engineer
+against the code document before they are relied on (see progress-tracker.md).
+"""
+
+from types import MappingProxyType
+
+from engine.codes.base import GammaMPurpose, LoadFactor
+from engine.codes.bs8110.edition import BS8110Edition
+
+# Part 1 clause text is prefixed with the edition label (see edition.py).
+PART_2 = "BS 8110-2:1985"
+
+# --- ULS load factors γf: BS 8110-1:1997 Table 2.1 --------------------------------
+
+ULS_TABLE = "Table 2.1"
+
+# Dead + imposed: dead 1.4 adverse / 1.0 beneficial; imposed 1.6 adverse / 0 beneficial.
+ULS_DI_DEAD = LoadFactor(adverse=1.4, beneficial=1.0)  # BS 8110-1:1997 Table 2.1
+ULS_DI_IMPOSED = LoadFactor(adverse=1.6, beneficial=0.0)  # BS 8110-1:1997 Table 2.1
+
+# Dead + wind: dead 1.4 adverse / 1.0 beneficial; wind 1.4.
+ULS_DW_DEAD = LoadFactor(adverse=1.4, beneficial=1.0)  # BS 8110-1:1997 Table 2.1
+# Table 2.1 gives one wind value (1.4); beneficial = adverse (founder, 2026-11-10).
+ULS_DW_WIND = LoadFactor(adverse=1.4, beneficial=1.4)  # BS 8110-1:1997 Table 2.1
+
+# Dead + wind + imposed: 1.2 on each load.
+# Table 2.1 gives one value (1.2) per load; beneficial = adverse (founder, 2026-11-10).
+ULS_DWI_DEAD = LoadFactor(adverse=1.2, beneficial=1.2)  # BS 8110-1:1997 Table 2.1
+ULS_DWI_IMPOSED = LoadFactor(adverse=1.2, beneficial=1.2)  # BS 8110-1:1997 Table 2.1
+ULS_DWI_WIND = LoadFactor(adverse=1.2, beneficial=1.2)  # BS 8110-1:1997 Table 2.1
+
+# --- SLS load factors: BS 8110-2:1985 cl. 3.3.3 -----------------------------------
+
+# VERIFY: clause reference and all SLS values below against BS 8110-2 cl. 3.3.3.
+SLS_CLAUSE = f"{PART_2} cl. 3.3.3"
+
+SLS_DI_DEAD = LoadFactor(adverse=1.0, beneficial=1.0)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DI_IMPOSED = LoadFactor(adverse=1.0, beneficial=0.0)  # BS 8110-2:1985 cl. 3.3.3
+
+SLS_DW_DEAD = LoadFactor(adverse=1.0, beneficial=1.0)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DW_WIND = LoadFactor(adverse=1.0, beneficial=1.0)  # BS 8110-2:1985 cl. 3.3.3
+
+SLS_DWI_DEAD = LoadFactor(adverse=1.0, beneficial=1.0)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DWI_IMPOSED = LoadFactor(adverse=0.8, beneficial=0.8)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DWI_WIND = LoadFactor(adverse=0.8, beneficial=0.8)  # BS 8110-2:1985 cl. 3.3.3
+
+# --- Material factors γm, persistent: BS 8110-1:1997 Table 2.2 ---------------------
+
+GAMMA_M_TABLE = "Table 2.2"
+
+GAMMA_M_PERSISTENT_CONCRETE = MappingProxyType(
+    {
+        GammaMPurpose.CONCRETE_FLEXURE_AXIAL: 1.5,  # BS 8110-1:1997 Table 2.2
+        GammaMPurpose.CONCRETE_SHEAR: 1.25,  # BS 8110-1:1997 Table 2.2 (without shear reinf.)
+        GammaMPurpose.CONCRETE_BOND: 1.4,  # BS 8110-1:1997 Table 2.2
+    }
+)
+
+# Reinforcement γm depends on the edition (project setting, founder 2026-11-10).
+GAMMA_M_PERSISTENT_STEEL = MappingProxyType(
+    {
+        BS8110Edition.AMD3_2007: 1.15,  # BS 8110-1:1997 + Amd 3 (2007) Table 2.2
+        BS8110Edition.ORIGINAL_1997: 1.05,  # BS 8110-1:1997 (original) Table 2.2
+    }
+)
+
+# --- Material factors γm, accidental: BS 8110-1:1997 cl. 2.4.4.2 -------------------
+
+# VERIFY: clause reference, and whether 1.3 applies to shear and bond as well as
+# flexure (it exceeds the persistent shear value of 1.25).
+GAMMA_M_ACCIDENTAL_REF = "cl. 2.4.4.2"
+
+GAMMA_M_ACCIDENTAL = MappingProxyType(
+    {
+        GammaMPurpose.CONCRETE_FLEXURE_AXIAL: 1.3,  # BS 8110-1:1997 cl. 2.4.4.2
+        GammaMPurpose.CONCRETE_SHEAR: 1.3,  # BS 8110-1:1997 cl. 2.4.4.2
+        GammaMPurpose.CONCRETE_BOND: 1.3,  # BS 8110-1:1997 cl. 2.4.4.2
+        GammaMPurpose.STEEL: 1.0,  # BS 8110-1:1997 cl. 2.4.4.2
+    }
+)

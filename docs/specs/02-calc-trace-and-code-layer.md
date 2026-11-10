@@ -40,7 +40,9 @@ class DesignResult:
     suggestions: list[Suggestion]
     reinforcement: dict  # typed per element later
 ```
-- `DesignCode` (abstract): `name`, `uls_combinations()`, `sls_combinations()`, `gamma_m_concrete`, `gamma_m_steel`, plus check methods added per element in later specs.
+- `DesignCode` (abstract): `name`, `uls_combinations()`, `sls_combinations()`, `gamma_m(purpose, situation="persistent")`, plus check methods added per element in later specs.
+  - `purpose` (enum `GammaMPurpose`): `CONCRETE_FLEXURE_AXIAL`, `CONCRETE_SHEAR`, `CONCRETE_BOND`, `STEEL`. `situation`: `persistent | accidental`.
+  - Every code answers every purpose (EC2 returns γc for all concrete purposes). Decided 2026-11-10 in unit 1.3.
 - Implementations: `codes/bs8110/` and `codes/ec2/`. A registry: `get_code("BS8110" | "EC2")`.
 - Units helpers in `engine/units.py`. Internally everything is N, mm and MPa.
 

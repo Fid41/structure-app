@@ -4,9 +4,11 @@ from engine.codes import (
     CodeRegistry,
     DesignCodeError,
     UnknownDesignCodeError,
+    UnknownEditionError,
     available_codes,
     get_code,
 )
+from engine.codes.bs8110 import BS8110
 
 from .fake_code import FakeCode
 
@@ -54,6 +56,23 @@ def test_names_are_sorted() -> None:
     registry.register("ZED", FakeCode)
     registry.register("ALPHA", FakeCode)
     assert registry.names() == ("ALPHA", "ZED")
+
+
+def test_default_registry_provides_bs8110() -> None:
+    assert "BS8110" in available_codes()
+    assert isinstance(get_code("BS8110"), BS8110)
+
+
+def test_edition_is_passed_to_the_factory() -> None:
+    registry = CodeRegistry()
+    registry.register("FAKE", FakeCode)
+    assert registry.get("FAKE", "FAKE-1").edition == "FAKE-1"
+    with pytest.raises(UnknownEditionError):
+        registry.get("FAKE", "FAKE-9")
+
+
+def test_get_code_passes_edition() -> None:
+    assert get_code("BS8110", "1997 original").edition == "1997 original"
 
 
 def test_default_registry_has_no_fake_code() -> None:

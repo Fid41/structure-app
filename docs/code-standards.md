@@ -16,6 +16,7 @@
 - Internal units are N, mm and MPa. Convert only at the API boundary.
 - **Every design check must emit a `CalcStep`** with `clause`, `formula`, `substituted`, `value`, `unit` and `check`. A check without a CalcStep is a bug.
 - Code-specific logic lives **only** in `codes/bs8110/` or `codes/ec2/`, behind the `DesignCode` interface.
+- Steel design strength is always `fy / code.gamma_m(GammaMPurpose.STEEL)`. Never hard-code `0.87 fy`, `0.95 fy` or `fy / 1.15`; the factor depends on the code and edition. A scan test enforces this.
 - Errors: raise typed exceptions (`ModelValidationError`, `DesignInputError`). Never return `None` silently for a failed calc.
 
 ## 3. Engineering verification rules

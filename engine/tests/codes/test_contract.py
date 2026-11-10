@@ -6,17 +6,30 @@ These are structural sanity rules, not code values.
 
 import math
 from collections.abc import Callable
+from functools import partial
+from typing import get_args
 
 import pytest
 
-from engine.codes import DesignCode, LoadCombination
+from engine.codes import DesignCode, DesignSituation, GammaMPurpose, LoadCombination
+from engine.codes.bs8110 import BS8110, BS8110Edition
 
 from .fake_code import FakeCode
 
-CODES_UNDER_TEST: list[Callable[[], DesignCode]] = [FakeCode]
+CODES_UNDER_TEST: list[Callable[[], DesignCode]] = [
+    FakeCode,
+    partial(BS8110, BS8110Edition.AMD3_2007),
+    partial(BS8110, BS8110Edition.ORIGINAL_1997),
+]
+SITUATIONS: tuple[DesignSituation, ...] = get_args(DesignSituation)
 
 
-@pytest.fixture(params=CODES_UNDER_TEST, ids=lambda factory: factory().name)
+def _code_id(factory: Callable[[], DesignCode]) -> str:
+    code = factory()
+    return f"{code.name}-{code.edition}"
+
+
+@pytest.fixture(params=CODES_UNDER_TEST, ids=_code_id)
 def code(request: pytest.FixtureRequest) -> DesignCode:
     factory: Callable[[], DesignCode] = request.param
     return factory()
@@ -30,12 +43,24 @@ def test_has_a_name(code: DesignCode) -> None:
     assert code.name.strip()
 
 
-@pytest.mark.parametrize("attr", ["gamma_m_concrete", "gamma_m_steel"])
-def test_material_factors_are_finite_and_at_least_one(code: DesignCode, attr: str) -> None:
-    value = getattr(code, attr)
+def test_has_an_edition(code: DesignCode) -> None:
+    assert code.edition.strip()
+
+
+@pytest.mark.parametrize("situation", SITUATIONS)
+@pytest.mark.parametrize("purpose", list(GammaMPurpose))
+def test_gamma_m_answers_every_purpose_and_situation(
+    code: DesignCode, purpose: GammaMPurpose, situation: DesignSituation
+) -> None:
+    value = code.gamma_m(purpose, situation)
     assert isinstance(value, float)
     assert math.isfinite(value)
     assert value >= 1.0
+
+
+def test_gamma_m_defaults_to_persistent(code: DesignCode) -> None:
+    for purpose in GammaMPurpose:
+        assert code.gamma_m(purpose) == code.gamma_m(purpose, "persistent")
 
 
 def test_has_uls_and_sls_combinations(code: DesignCode) -> None:

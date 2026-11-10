@@ -8,6 +8,7 @@ import math
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import StrEnum
 from types import MappingProxyType
 from typing import Literal
 
@@ -15,6 +16,16 @@ from engine.codes.errors import DesignCodeError
 
 LoadType = Literal["dead", "imposed", "wind"]
 LimitState = Literal["ULS", "SLS"]
+DesignSituation = Literal["persistent", "accidental"]
+
+
+class GammaMPurpose(StrEnum):
+    """What a material partial factor is used for. Every code answers every purpose."""
+
+    CONCRETE_FLEXURE_AXIAL = "concrete_flexure_axial"
+    CONCRETE_SHEAR = "concrete_shear"
+    CONCRETE_BOND = "concrete_bond"
+    STEEL = "steel"
 
 
 @dataclass(frozen=True)
@@ -67,13 +78,12 @@ class DesignCode(ABC):
 
     @property
     @abstractmethod
-    def gamma_m_concrete(self) -> float:
-        """Partial safety factor for concrete."""
+    def edition(self) -> str:
+        """Edition in use (project setting), e.g. "1997 + Amd 3 (2007)"."""
 
-    @property
     @abstractmethod
-    def gamma_m_steel(self) -> float:
-        """Partial safety factor for reinforcement."""
+    def gamma_m(self, purpose: GammaMPurpose, situation: DesignSituation = "persistent") -> float:
+        """Material partial safety factor for `purpose` in the given design situation."""
 
     @abstractmethod
     def uls_combinations(self) -> tuple[LoadCombination, ...]:

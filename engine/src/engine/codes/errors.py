@@ -7,3 +7,7 @@ class DesignCodeError(ValueError):
 
 class UnknownDesignCodeError(DesignCodeError):
     """No design code is registered under the requested name."""
+
+
+class UnknownEditionError(DesignCodeError):
+    """The design code does not recognise the requested edition."""

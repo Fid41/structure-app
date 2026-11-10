@@ -1,0 +1,94 @@
+"""BS 8110 implementation of the `DesignCode` interface."""
+
+from engine.codes.base import DesignCode, DesignSituation, GammaMPurpose, LoadCombination
+from engine.codes.bs8110 import factors as f
+from engine.codes.bs8110.edition import DEFAULT_EDITION, PART_1_LABEL, BS8110Edition
+from engine.codes.errors import UnknownEditionError
+
+
+def _parse_edition(edition: str | None) -> BS8110Edition:
+    if edition is None:
+        return DEFAULT_EDITION
+    try:
+        return BS8110Edition(edition)
+    except ValueError:
+        valid = ", ".join(repr(e.value) for e in BS8110Edition)
+        raise UnknownEditionError(f"unknown BS 8110 edition {edition!r} (valid: {valid})") from None
+
+
+class BS8110(DesignCode):
+    """BS 8110-1 (ULS, edition per project setting) and BS 8110-2:1985 (SLS)."""
+
+    def __init__(self, edition: str | None = None) -> None:
+        self._edition = _parse_edition(edition)
+
+    @property
+    def name(self) -> str:
+        return "BS8110"
+
+    @property
+    def edition(self) -> str:
+        return self._edition.value
+
+    def clause(self, ref: str) -> str:
+        """Part 1 clause text with the edition, e.g. "BS 8110-1:1997 + Amd 3 (2007) Table 2.2"."""
+        return f"{PART_1_LABEL[self._edition]} {ref}"
+
+    def gamma_m(self, purpose: GammaMPurpose, situation: DesignSituation = "persistent") -> float:
+        if situation == "accidental":
+            return f.GAMMA_M_ACCIDENTAL[purpose]
+        if purpose is GammaMPurpose.STEEL:
+            return f.GAMMA_M_PERSISTENT_STEEL[self._edition]
+        return f.GAMMA_M_PERSISTENT_CONCRETE[purpose]
+
+    def uls_combinations(self) -> tuple[LoadCombination, ...]:
+        return (
+            LoadCombination(
+                name="ULS 1: dead + imposed",
+                limit_state="ULS",
+                clause=self.clause(f.ULS_TABLE),
+                factors={"dead": f.ULS_DI_DEAD, "imposed": f.ULS_DI_IMPOSED},
+            ),
+            LoadCombination(
+                name="ULS 2: dead + wind",
+                limit_state="ULS",
+                clause=self.clause(f.ULS_TABLE),
+                factors={"dead": f.ULS_DW_DEAD, "wind": f.ULS_DW_WIND},
+            ),
+            LoadCombination(
+                name="ULS 3: dead + wind + imposed",
+                limit_state="ULS",
+                clause=self.clause(f.ULS_TABLE),
+                factors={
+                    "dead": f.ULS_DWI_DEAD,
+                    "imposed": f.ULS_DWI_IMPOSED,
+                    "wind": f.ULS_DWI_WIND,
+                },
+            ),
+        )
+
+    def sls_combinations(self) -> tuple[LoadCombination, ...]:
+        return (
+            LoadCombination(
+                name="SLS 1: dead + imposed",
+                limit_state="SLS",
+                clause=f.SLS_CLAUSE,
+                factors={"dead": f.SLS_DI_DEAD, "imposed": f.SLS_DI_IMPOSED},
+            ),
+            LoadCombination(
+                name="SLS 2: dead + wind",
+                limit_state="SLS",
+                clause=f.SLS_CLAUSE,
+                factors={"dead": f.SLS_DW_DEAD, "wind": f.SLS_DW_WIND},
+            ),
+            LoadCombination(
+                name="SLS 3: dead + wind + imposed",
+                limit_state="SLS",
+                clause=f.SLS_CLAUSE,
+                factors={
+                    "dead": f.SLS_DWI_DEAD,
+                    "imposed": f.SLS_DWI_IMPOSED,
+                    "wind": f.SLS_DWI_WIND,
+                },
+            ),
+        )
