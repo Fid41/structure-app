@@ -1,0 +1,84 @@
+"""Calc trace records: the single source for the calc panel, PDF calc sheet and failure messages.
+
+See spec 02 §2 and architecture-context.md §6.
+"""
+
+from dataclasses import dataclass, field
+from typing import Literal
+
+from engine.calc_trace.errors import CalcTraceError
+
+Comparator = Literal["<=", ">=", "<", ">", "=="]
+CheckStatus = Literal["pass", "fail", "info"]
+ResultStatus = Literal["pass", "fail"]
+
+
+@dataclass(frozen=True)
+class Check:
+    """A step's value compared against a limit."""
+
+    limit: float
+    comparator: Comparator
+    status: CheckStatus
+
+
+@dataclass(frozen=True)
+class CalcStep:
+    """One line of a hand calculation: clause, formula, substituted values and result."""
+
+    id: str
+    group: str
+    title: str
+    clause: str
+    formula: str
+    substituted: str
+    value: float | str
+    unit: str
+    check: Check | None
+
+
+@dataclass(frozen=True)
+class Suggestion:
+    """A proposed change for the engineer to make. Never applied automatically."""
+
+    message: str
+    field: str
+    proposed_value: float | str
+
+
+def status_from_steps(steps: tuple[CalcStep, ...]) -> ResultStatus:
+    """ "fail" if any step's check fails, else "pass"."""
+    failed = any(step.check is not None and step.check.status == "fail" for step in steps)
+    return "fail" if failed else "pass"
+
+
+@dataclass(frozen=True)
+class DesignResult:
+    """The outcome of designing one element. `status` always agrees with the step checks."""
+
+    status: ResultStatus
+    steps: tuple[CalcStep, ...]
+    suggestions: tuple[Suggestion, ...] = ()
+    reinforcement: dict[str, float | str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        expected = status_from_steps(self.steps)
+        if self.status != expected:
+            raise CalcTraceError(
+                f"DesignResult status {self.status!r} contradicts its steps (expected {expected!r})"
+            )
+
+    @classmethod
+    def from_steps(
+        cls,
+        steps: tuple[CalcStep, ...],
+        suggestions: tuple[Suggestion, ...] = (),
+        reinforcement: dict[str, float | str] | None = None,
+    ) -> "DesignResult":
+        """Build a result whose status is worked out from the step checks."""
+        return cls(
+            status=status_from_steps(steps),
+            steps=steps,
+            suggestions=suggestions,
+            reinforcement=dict(reinforcement or {}),
+        )

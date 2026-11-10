@@ -80,3 +80,22 @@ def test_main_starts_watchdog_only_when_flag_set(monkeypatch: pytest.MonkeyPatch
     assert started == []
     main(["--port", "8123", "--token", "abc", "--exit-on-stdin-close"])
     assert len(started) == 1
+
+
+def test_parse_args_dev_defaults_off_and_reads_flag() -> None:
+    assert parse_args(["--port", "8123", "--token", "abc"]).dev is False
+    assert parse_args(["--port", "8123", "--token", "abc", "--dev"]).dev is True
+
+
+def test_main_passes_dev_flag_to_app(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, bool]] = []
+
+    def fake_create_app(token: str, *, dev_routes: bool = False) -> object:
+        calls.append((token, dev_routes))
+        return object()
+
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kwargs: None)
+    monkeypatch.setattr("engine.__main__.create_app", fake_create_app)
+    main(["--port", "8123", "--token", "abc"])
+    main(["--port", "8123", "--token", "abc", "--dev"])
+    assert calls == [("abc", False), ("abc", True)]

@@ -1,4 +1,4 @@
-"""CLI entry: python -m engine --port <int> --token <str> [--exit-on-stdin-close]."""
+"""CLI entry: python -m engine --port <int> --token <str> [--exit-on-stdin-close] [--dev]."""
 
 import argparse
 import os
@@ -25,6 +25,7 @@ class EngineArgs:
     port: int
     token: str
     exit_on_stdin_close: bool = False
+    dev: bool = False
 
 
 def _port(value: str) -> int:
@@ -50,11 +51,15 @@ def parse_args(argv: Sequence[str] | None = None) -> EngineArgs:
         action="store_true",
         help="Exit when stdin reaches EOF (the parent app died). Used by the desktop app.",
     )
+    parser.add_argument(
+        "--dev", action="store_true", help="Mount development-only routes under /api/v1/dev."
+    )
     namespace = parser.parse_args(argv)
     return EngineArgs(
         port=namespace.port,
         token=namespace.token,
         exit_on_stdin_close=namespace.exit_on_stdin_close,
+        dev=namespace.dev,
     )
 
 
@@ -86,7 +91,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     if args.exit_on_stdin_close:
         start_stdin_watchdog(sys.stdin.buffer)
-    uvicorn.run(create_app(args.token), host=HOST, port=args.port)
+    uvicorn.run(create_app(args.token, dev_routes=args.dev), host=HOST, port=args.port)
 
 
 if __name__ == "__main__":
