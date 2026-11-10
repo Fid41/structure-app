@@ -77,3 +77,24 @@ It listens on `127.0.0.1` only, and every request needs the header `X-Engine-Tok
 Check it with `GET http://127.0.0.1:8765/api/v1/health`.
 
 TypeScript is pinned to `~6.0` because typescript-eslint does not yet support TypeScript 7.
+
+## Engine API client
+
+The UI talks to the engine only through types generated from the engine's OpenAPI schema.
+
+```sh
+npm run api:generate
+```
+
+This exports the schema in-process (`python -m engine.api.export_openapi`, no server needed) to
+`ui/src/api/generated/openapi.json`, then runs openapi-typescript to write
+`ui/src/api/generated/schema.ts`. Run it after any change to an engine route or request/response
+model, and commit both files. Never edit them by hand. `pytest` fails if the committed schema is out
+of date.
+
+Call the engine with the thin wrapper in `ui/src/api/client.ts`, e.g. `engineGet("/api/v1/health")`.
+It only accepts paths in the schema, returns the typed response body, and adds the base URL and
+`X-Engine-Token` from the Electron preload.
+
+openapi-typescript needs TypeScript 5, so it lives in its own workspace (`scripts/api-gen`) with a
+private TypeScript 5.9 copy. The rest of the repo stays on TypeScript 6.0.

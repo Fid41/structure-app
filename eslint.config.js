@@ -6,7 +6,15 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["**/dist/**", "**/node_modules/**", "engine/**", "docs/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "engine/**",
+      "docs/**",
+      "ui/src/api/generated/**",
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strict,
   {

@@ -6,3 +6,4 @@ docs/
 .claude/
 *.md
 package-lock.json
+ui/src/api/generated/

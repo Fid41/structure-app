@@ -4,10 +4,12 @@
   "type": "module",
   "workspaces": [
     "ui",
-    "app"
+    "app",
+    "scripts/api-gen"
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "api:generate": "node scripts/api-generate.mjs",
     "lint": "npm run lint:ts && npm run lint:format && npm run lint:py",
     "lint:ts": "eslint . --max-warnings 0",
     "lint:format": "prettier --check .",
