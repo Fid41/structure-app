@@ -160,3 +160,45 @@ def test_gamma_s(na: str) -> None:
 @pytest.mark.parametrize(("na", "expected"), [(UK, 0.85), (CEN, 1.0)])
 def test_alpha_cc(na: str, expected: float) -> None:
     assert _ec2(na).alpha_cc == expected
+
+
+# --- Stored factor parts and describe() (unit 1.4 follow-up) ------------------------
+
+
+def _describe(code: EC2, name: str, load: LoadType) -> str:
+    combos = {c.name: c for c in code.uls_combinations() + code.sls_combinations()}
+    return combos[name].factors[load].describe()
+
+
+@pytest.mark.parametrize(
+    ("na", "text"),
+    [(UK, "γQ·ψ0 = 1.5 × 0.5 = 0.75"), (CEN, "γQ·ψ0 = 1.5 × 0.6 = 0.9")],
+)
+def test_describe_accompanying_wind(na: str, text: str) -> None:
+    assert _describe(_ec2(na), "ULS 6.10: dead + imposed (leading) + wind", "wind") == text
+
+
+def test_describe_leading_and_permanent() -> None:
+    code = _ec2(UK)
+    assert _describe(code, "ULS 6.10: dead + imposed", "imposed") == "γQ = 1.5"
+    assert _describe(code, "ULS 6.10: dead + imposed", "dead") == "γG,sup = 1.35"
+
+
+# Display only: 1.35 × 0.85 = 1.1475 is stored as 1.14749999... in binary, so 4 s.f.
+# prints 1.147 (a hand calc rounds to 1.148). See the open item in progress-tracker.md.
+@pytest.mark.parametrize(
+    ("na", "text"), [(UK, "1.35 × 0.925 = 1.249"), (CEN, "1.35 × 0.85 = 1.147")]
+)
+def test_describe_6_10b_dead(na: str, text: str) -> None:
+    code = _ec2(na, "6.10a/b")
+    assert _describe(code, "ULS 6.10b: dead + imposed", "dead") == f"γG,sup·ξ = {text}"
+
+
+def test_describe_sls() -> None:
+    code = _ec2(UK)
+    frequent = "SLS frequent: dead + imposed (leading) + wind"
+    assert _describe(code, frequent, "imposed") == "ψ1 = 0.5"
+    assert _describe(code, frequent, "wind") == "ψ2 = 0"
+    characteristic = "SLS characteristic: dead + imposed (leading) + wind"
+    assert _describe(code, characteristic, "imposed") == "1"
+    assert _describe(code, characteristic, "wind") == "ψ0 = 0.5"

@@ -54,9 +54,31 @@ def _parse_rule(value: str | None) -> CombinationRule:
         ) from None
 
 
-def _variable(factor: float) -> LoadFactor:
-    """A variable action: `factor` where unfavourable, 0 where favourable."""
-    return LoadFactor(adverse=factor, beneficial=0.0)  # EN 1990 Table A1.2(B): favourable γQ = 0
+def _variable(
+    gamma: float | None = None, psi: float | None = None, psi_label: str | None = None
+) -> LoadFactor:
+    """A variable action: γQ·ψ where unfavourable, 0 where favourable.
+
+    A missing part counts as 1.
+    """
+    return LoadFactor.from_parts(
+        gamma=gamma,
+        gamma_label=None if gamma is None else "γQ",
+        psi=psi,
+        psi_label=psi_label,
+        beneficial=0.0,  # EN 1990 Table A1.2(B): favourable variable action, γQ = 0
+    )
+
+
+def _permanent(gamma_sup: float, gamma_inf: float, xi: float | None = None) -> LoadFactor:
+    """A permanent action: γG,sup (times ξ for Expr. 6.10b) unfavourable, γG,inf favourable."""
+    return LoadFactor.from_parts(
+        gamma=gamma_sup,
+        gamma_label="γG,sup",
+        psi=xi,
+        psi_label=None if xi is None else "ξ",
+        beneficial=gamma_inf,
+    )
 
 
 class EC2(DesignCode):
@@ -116,8 +138,8 @@ class EC2(DesignCode):
         """Expr. (6.10) or (6.10b): each variable action leading in turn."""
         v = self._v
         lead = _variable(v.gamma_q)
-        acc_q = _variable(v.gamma_q * v.psi_imposed.psi0)
-        acc_w = _variable(v.gamma_q * v.psi_wind.psi0)
+        acc_q = _variable(v.gamma_q, v.psi_imposed.psi0, "ψ0")
+        acc_w = _variable(v.gamma_q, v.psi_wind.psi0, "ψ0")
         return (
             self._combo(f"{expr}: dead + imposed", "ULS", expr, {"dead": dead, "imposed": lead}),
             self._combo(f"{expr}: dead + wind", "ULS", expr, {"dead": dead, "wind": lead}),
@@ -138,9 +160,9 @@ class EC2(DesignCode):
     def _uls_6_10a(self) -> tuple[LoadCombination, ...]:
         """Expr. (6.10a): every variable action at γQ·ψ0."""
         v = self._v
-        dead = LoadFactor(v.gamma_g_sup, v.gamma_g_inf)
-        acc_q = _variable(v.gamma_q * v.psi_imposed.psi0)
-        acc_w = _variable(v.gamma_q * v.psi_wind.psi0)
+        dead = _permanent(v.gamma_g_sup, v.gamma_g_inf)
+        acc_q = _variable(v.gamma_q, v.psi_imposed.psi0, "ψ0")
+        acc_w = _variable(v.gamma_q, v.psi_wind.psi0, "ψ0")
         return (
             self._combo("6.10a: dead + imposed", "ULS", "6.10a", {"dead": dead, "imposed": acc_q}),
             self._combo("6.10a: dead + wind", "ULS", "6.10a", {"dead": dead, "wind": acc_w}),
@@ -156,9 +178,9 @@ class EC2(DesignCode):
     def uls_combinations(self) -> tuple[LoadCombination, ...]:
         v = self._v
         if self._rule is CombinationRule.EXPR_6_10:
-            return self._uls_set("6.10", LoadFactor(v.gamma_g_sup, v.gamma_g_inf))
+            return self._uls_set("6.10", _permanent(v.gamma_g_sup, v.gamma_g_inf))
         return self._uls_6_10a() + self._uls_set(
-            "6.10b", LoadFactor(v.xi * v.gamma_g_sup, v.gamma_g_inf)
+            "6.10b", _permanent(v.gamma_g_sup, v.gamma_g_inf, xi=v.xi)
         )
 
     # VERIFY: expression numbers (6.14b) characteristic, (6.15b) frequent, (6.16b)
@@ -166,36 +188,48 @@ class EC2(DesignCode):
     def sls_combinations(self) -> tuple[LoadCombination, ...]:
         q, w = self._v.psi_imposed, self._v.psi_wind
         dead = LoadFactor(1.0, 1.0)  # EN 1990 Expr. (6.14b)-(6.16b): permanent actions at 1.0
-        one = _variable(1.0)  # EN 1990 Expr. (6.14b): leading variable action at 1.0
+        one = _variable()  # EN 1990 Expr. (6.14b): leading variable action at 1.0
         return (
             self._combo(
                 "characteristic: dead + imposed (leading) + wind",
                 "SLS",
                 "6.14b",
-                {"dead": dead, "imposed": one, "wind": _variable(w.psi0)},
+                {"dead": dead, "imposed": one, "wind": _variable(psi=w.psi0, psi_label="ψ0")},
             ),
             self._combo(
                 "characteristic: dead + wind (leading) + imposed",
                 "SLS",
                 "6.14b",
-                {"dead": dead, "wind": one, "imposed": _variable(q.psi0)},
+                {"dead": dead, "wind": one, "imposed": _variable(psi=q.psi0, psi_label="ψ0")},
             ),
             self._combo(
                 "frequent: dead + imposed (leading) + wind",
                 "SLS",
                 "6.15b",
-                {"dead": dead, "imposed": _variable(q.psi1), "wind": _variable(w.psi2)},
+                {
+                    "dead": dead,
+                    "imposed": _variable(psi=q.psi1, psi_label="ψ1"),
+                    "wind": _variable(psi=w.psi2, psi_label="ψ2"),
+                },
             ),
             self._combo(
                 "frequent: dead + wind (leading) + imposed",
                 "SLS",
                 "6.15b",
-                {"dead": dead, "wind": _variable(w.psi1), "imposed": _variable(q.psi2)},
+                {
+                    "dead": dead,
+                    "wind": _variable(psi=w.psi1, psi_label="ψ1"),
+                    "imposed": _variable(psi=q.psi2, psi_label="ψ2"),
+                },
             ),
             self._combo(
                 "quasi-permanent: dead + imposed + wind",
                 "SLS",
                 "6.16b",
-                {"dead": dead, "imposed": _variable(q.psi2), "wind": _variable(w.psi2)},
+                {
+                    "dead": dead,
+                    "imposed": _variable(psi=q.psi2, psi_label="ψ2"),
+                    "wind": _variable(psi=w.psi2, psi_label="ψ2"),
+                },
             ),
         )

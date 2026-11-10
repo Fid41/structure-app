@@ -7,11 +7,12 @@ Code-specific values live only in `codes/bs8110/` and `codes/ec2/`.
 import math
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Literal
 
+from engine.calc_trace.format import format_number
 from engine.codes.errors import DesignCodeError
 
 LoadType = Literal["dead", "imposed", "wind"]
@@ -50,6 +51,13 @@ class LoadFactor:
 
     adverse: float
     beneficial: float
+    # Optional parts of `adverse`: adverse = gamma × psi (a missing part counts as 1).
+    # `psi` is any reduction on γ: ψ0/ψ1/ψ2, or ξ in EN 1990 Expr. (6.10b).
+    # Not compared: two factors are equal when their values are equal.
+    gamma: float | None = field(default=None, compare=False)
+    gamma_label: str | None = field(default=None, compare=False)
+    psi: float | None = field(default=None, compare=False)
+    psi_label: str | None = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         for label, value in (("adverse", self.adverse), ("beneficial", self.beneficial)):
@@ -59,6 +67,49 @@ class LoadFactor:
             raise DesignCodeError(
                 f"beneficial factor {self.beneficial} exceeds adverse factor {self.adverse}"
             )
+        self._check_parts()
+
+    def _check_parts(self) -> None:
+        for part, value, label in (
+            ("gamma", self.gamma, self.gamma_label),
+            ("psi", self.psi, self.psi_label),
+        ):
+            if (value is None) != (label is None or not label.strip()):
+                raise DesignCodeError(f"{part} and {part}_label must be given together")
+        if self.gamma is None and self.psi is None:
+            return
+        product = (self.gamma if self.gamma is not None else 1.0) * (
+            self.psi if self.psi is not None else 1.0
+        )
+        if not math.isclose(self.adverse, product, rel_tol=1e-12, abs_tol=1e-12):
+            raise DesignCodeError(
+                f"adverse factor {self.adverse} does not equal its parts' product {product}"
+            )
+
+    @classmethod
+    def from_parts(
+        cls,
+        *,
+        beneficial: float,
+        gamma: float | None = None,
+        gamma_label: str | None = None,
+        psi: float | None = None,
+        psi_label: str | None = None,
+    ) -> "LoadFactor":
+        """Build a factor whose adverse value is gamma × psi."""
+        adverse = (gamma if gamma is not None else 1.0) * (psi if psi is not None else 1.0)
+        return cls(adverse, beneficial, gamma, gamma_label, psi, psi_label)
+
+    def describe(self) -> str:
+        """The adverse factor's working, e.g. "γQ·ψ0 = 1.5 × 0.5 = 0.75"."""
+        result = format_number(self.adverse)
+        labels = [lbl for lbl in (self.gamma_label, self.psi_label) if lbl is not None]
+        values = [format_number(v) for v in (self.gamma, self.psi) if v is not None]
+        if not labels:
+            return result
+        if len(values) == 1:
+            return f"{labels[0]} = {result}"
+        return f"{'·'.join(labels)} = {' × '.join(values)} = {result}"
 
 
 @dataclass(frozen=True)

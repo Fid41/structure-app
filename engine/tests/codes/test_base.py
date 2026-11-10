@@ -61,3 +61,66 @@ def test_load_combination_is_frozen() -> None:
 def test_design_code_is_abstract() -> None:
     with pytest.raises(TypeError):
         DesignCode()  # type: ignore[abstract]
+
+
+# --- Factor parts and describe() (unit 1.4 follow-up) -------------------------------
+
+
+def test_from_parts_multiplies_gamma_and_psi() -> None:
+    factor = LoadFactor.from_parts(
+        gamma=1.5, gamma_label="γQ", psi=0.5, psi_label="ψ0", beneficial=0
+    )
+    assert (factor.adverse, factor.beneficial) == (0.75, 0.0)
+    assert (factor.gamma, factor.psi) == (1.5, 0.5)
+
+
+@pytest.mark.parametrize(
+    ("factor", "text"),
+    [
+        (
+            LoadFactor.from_parts(
+                gamma=1.5, gamma_label="γQ", psi=0.5, psi_label="ψ0", beneficial=0.0
+            ),
+            "γQ·ψ0 = 1.5 × 0.5 = 0.75",
+        ),
+        (
+            LoadFactor.from_parts(
+                gamma=1.35, gamma_label="γG,sup", psi=0.925, psi_label="ξ", beneficial=1.0
+            ),
+            "γG,sup·ξ = 1.35 × 0.925 = 1.249",
+        ),
+        (LoadFactor(1.4, 1.0, gamma=1.4, gamma_label="γf"), "γf = 1.4"),
+        (LoadFactor.from_parts(psi=0.3, psi_label="ψ2", beneficial=0.0), "ψ2 = 0.3"),
+        (LoadFactor.from_parts(psi=0.0, psi_label="ψ2", beneficial=0.0), "ψ2 = 0"),
+        (LoadFactor(1.0, 1.0), "1"),
+    ],
+    ids=["gamma-psi", "gamma-xi", "gamma-only", "psi-only", "psi-zero", "no-parts"],
+)
+def test_describe(factor: LoadFactor, text: str) -> None:
+    assert factor.describe() == text
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"gamma": 1.5},
+        {"gamma_label": "γQ"},
+        {"psi": 0.5},
+        {"psi_label": "ψ0"},
+        {"gamma": 1.5, "gamma_label": " "},
+    ],
+    ids=["gamma-no-label", "label-no-gamma", "psi-no-label", "label-no-psi", "blank-label"],
+)
+def test_part_and_label_must_come_together(kwargs: dict[str, object]) -> None:
+    with pytest.raises(DesignCodeError, match="given together"):
+        LoadFactor(1.5, 0.0, **kwargs)  # type: ignore[arg-type]
+
+
+def test_adverse_must_equal_parts_product() -> None:
+    with pytest.raises(DesignCodeError, match="does not equal"):
+        LoadFactor(0.8, 0.0, gamma=1.5, gamma_label="γQ", psi=0.5, psi_label="ψ0")
+
+
+def test_equality_ignores_parts() -> None:
+    with_parts = LoadFactor(1.4, 1.0, gamma=1.4, gamma_label="γf")
+    assert with_parts == LoadFactor(1.4, 1.0)

@@ -11,6 +11,7 @@ from typing import get_args
 
 import pytest
 
+from engine.calc_trace import format_number
 from engine.codes import (
     CodeSettings,
     DesignCode,
@@ -97,6 +98,13 @@ def test_every_combination_includes_dead_load(code: DesignCode) -> None:
 
 def test_every_combination_cites_a_clause(code: DesignCode) -> None:
     assert all(c.clause.strip() for c in _all(code))
+
+
+def test_every_factor_describes_its_value(code: DesignCode) -> None:
+    for combination in _all(code):
+        for factor in combination.factors.values():
+            text = factor.describe()
+            assert text.endswith(format_number(factor.adverse)), text
 
 
 def test_combinations_are_deterministic(code: DesignCode) -> None:

@@ -64,6 +64,16 @@ def test_sls_combinations_match_part_2_cl_3_3_3() -> None:
     assert all(c.clause == "BS 8110-2:1985 cl. 3.3.3" for c in sls.values())
 
 
+def test_factors_are_single_gamma_f_without_psi() -> None:
+    for combination in CODE.uls_combinations() + CODE.sls_combinations():
+        for factor in combination.factors.values():
+            assert factor.psi is None
+            assert factor.gamma_label == "γf"
+            assert factor.gamma == factor.adverse
+    imposed = CODE.uls_combinations()[0].factors["imposed"]
+    assert imposed.describe() == "γf = 1.6"
+
+
 @pytest.mark.parametrize(
     ("purpose", "expected"),
     [

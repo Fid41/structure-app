@@ -12,39 +12,45 @@ from engine.codes.bs8110.edition import BS8110Edition
 # Part 1 clause text is prefixed with the edition label (see edition.py).
 PART_2 = "BS 8110-2:1985"
 
+
+def _gamma_f(adverse: float, beneficial: float) -> LoadFactor:
+    """A BS 8110 load factor γf: one partial factor, no ψ."""
+    return LoadFactor(adverse, beneficial, gamma=adverse, gamma_label="γf")
+
+
 # --- ULS load factors γf: BS 8110-1:1997 Table 2.1 --------------------------------
 
 ULS_TABLE = "Table 2.1"
 
 # Dead + imposed: dead 1.4 adverse / 1.0 beneficial; imposed 1.6 adverse / 0 beneficial.
-ULS_DI_DEAD = LoadFactor(adverse=1.4, beneficial=1.0)  # BS 8110-1:1997 Table 2.1
-ULS_DI_IMPOSED = LoadFactor(adverse=1.6, beneficial=0.0)  # BS 8110-1:1997 Table 2.1
+ULS_DI_DEAD = _gamma_f(1.4, 1.0)  # BS 8110-1:1997 Table 2.1
+ULS_DI_IMPOSED = _gamma_f(1.6, 0.0)  # BS 8110-1:1997 Table 2.1
 
 # Dead + wind: dead 1.4 adverse / 1.0 beneficial; wind 1.4.
-ULS_DW_DEAD = LoadFactor(adverse=1.4, beneficial=1.0)  # BS 8110-1:1997 Table 2.1
+ULS_DW_DEAD = _gamma_f(1.4, 1.0)  # BS 8110-1:1997 Table 2.1
 # Table 2.1 gives one wind value (1.4); beneficial = adverse (founder, 2026-11-10).
-ULS_DW_WIND = LoadFactor(adverse=1.4, beneficial=1.4)  # BS 8110-1:1997 Table 2.1
+ULS_DW_WIND = _gamma_f(1.4, 1.4)  # BS 8110-1:1997 Table 2.1
 
 # Dead + wind + imposed: 1.2 on each load.
 # Table 2.1 gives one value (1.2) per load; beneficial = adverse (founder, 2026-11-10).
-ULS_DWI_DEAD = LoadFactor(adverse=1.2, beneficial=1.2)  # BS 8110-1:1997 Table 2.1
-ULS_DWI_IMPOSED = LoadFactor(adverse=1.2, beneficial=1.2)  # BS 8110-1:1997 Table 2.1
-ULS_DWI_WIND = LoadFactor(adverse=1.2, beneficial=1.2)  # BS 8110-1:1997 Table 2.1
+ULS_DWI_DEAD = _gamma_f(1.2, 1.2)  # BS 8110-1:1997 Table 2.1
+ULS_DWI_IMPOSED = _gamma_f(1.2, 1.2)  # BS 8110-1:1997 Table 2.1
+ULS_DWI_WIND = _gamma_f(1.2, 1.2)  # BS 8110-1:1997 Table 2.1
 
 # --- SLS load factors: BS 8110-2:1985 cl. 3.3.3 -----------------------------------
 
 # VERIFY: clause reference and all SLS values below against BS 8110-2 cl. 3.3.3.
 SLS_CLAUSE = f"{PART_2} cl. 3.3.3"
 
-SLS_DI_DEAD = LoadFactor(adverse=1.0, beneficial=1.0)  # BS 8110-2:1985 cl. 3.3.3
-SLS_DI_IMPOSED = LoadFactor(adverse=1.0, beneficial=0.0)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DI_DEAD = _gamma_f(1.0, 1.0)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DI_IMPOSED = _gamma_f(1.0, 0.0)  # BS 8110-2:1985 cl. 3.3.3
 
-SLS_DW_DEAD = LoadFactor(adverse=1.0, beneficial=1.0)  # BS 8110-2:1985 cl. 3.3.3
-SLS_DW_WIND = LoadFactor(adverse=1.0, beneficial=1.0)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DW_DEAD = _gamma_f(1.0, 1.0)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DW_WIND = _gamma_f(1.0, 1.0)  # BS 8110-2:1985 cl. 3.3.3
 
-SLS_DWI_DEAD = LoadFactor(adverse=1.0, beneficial=1.0)  # BS 8110-2:1985 cl. 3.3.3
-SLS_DWI_IMPOSED = LoadFactor(adverse=0.8, beneficial=0.8)  # BS 8110-2:1985 cl. 3.3.3
-SLS_DWI_WIND = LoadFactor(adverse=0.8, beneficial=0.8)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DWI_DEAD = _gamma_f(1.0, 1.0)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DWI_IMPOSED = _gamma_f(0.8, 0.8)  # BS 8110-2:1985 cl. 3.3.3
+SLS_DWI_WIND = _gamma_f(0.8, 0.8)  # BS 8110-2:1985 cl. 3.3.3
 
 # --- Material factors γm, persistent: BS 8110-1:1997 Table 2.2 ---------------------
 
