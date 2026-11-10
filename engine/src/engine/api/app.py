@@ -1,0 +1,19 @@
+"""FastAPI application factory."""
+
+from fastapi import FastAPI
+
+import engine
+from engine.api.auth import TokenAuthMiddleware
+from engine.api.v1 import health
+
+API_V1_PREFIX = "/api/v1"
+
+
+def create_app(token: str) -> FastAPI:
+    """Build the engine API. Every route requires the given session token."""
+    if not token:
+        raise ValueError("Engine token must not be empty")
+    app = FastAPI(title="Structure App Engine", version=engine.__version__)
+    app.add_middleware(TokenAuthMiddleware, token=token)
+    app.include_router(health.router, prefix=API_V1_PREFIX)
+    return app

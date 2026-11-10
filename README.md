@@ -54,4 +54,8 @@ npm run start -w app    # compile Electron main/preload and launch
 
 UI only, in a browser: `npm run dev -w ui`.
 
+Engine only (from `/engine`): `.venv\Scripts\python -m engine --port 8765 --token <any>`.
+It listens on `127.0.0.1` only, and every request needs the header `X-Engine-Token: <token>`.
+Check it with `GET http://127.0.0.1:8765/api/v1/health`.
+
 TypeScript is pinned to `~6.0` because typescript-eslint does not yet support TypeScript 7.

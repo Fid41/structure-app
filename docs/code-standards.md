@@ -41,9 +41,9 @@
 - Long tasks (analysis, design of the whole building) return a job ID. The UI polls or subscribes for progress.
 
 ## 6. Git
-- Branch per build unit: `unit/3.2-continuous-beam-solver`.
+- Solo workflow: commit after every step on main. Branches only for risky experiments.
 - Commit messages: `unit 3.2: add pattern loading to beam solver`.
-- Merge to `main` only when the unit's "done when" condition is met and all tests pass.
+- Commit only when all tests pass.
 
 ## 7. Folder layout
 
