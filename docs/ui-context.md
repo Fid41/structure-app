@@ -1,0 +1,81 @@
+# UI Context
+
+## 1. Personality
+A **serious engineering tool**: calm, dense with information but never cluttered, and trustworthy. Think precision instrument, not consumer app. One accent colour. No decoration that doesn't carry meaning.
+
+## 2. Theme tokens
+
+| Token | Light (default) | Dark |
+|---|---|---|
+| `bg` | #F7F8FA | #0F1316 |
+| `surface` | #FFFFFF | #171C20 |
+| `border` | #E2E5E9 | #2A3137 |
+| `text` | #14181C | #E6E9EC |
+| `text-muted` | #5C6670 | #9AA4AD |
+| `accent` (teal) | #0F8C8C | #2BB3B3 |
+
+Status colours (meaning only; never decorative):
+
+| Status | Colour | Use |
+|---|---|---|
+| Pass | green #1E9E5A | Element passes all checks |
+| Fail | red #D23C3C | Any check fails |
+| Out of date | amber #D99A1E | Inputs changed, needs re-run |
+| Not designed | grey | No result yet |
+| Override fail | red + hatch pattern | Engineer kept a failing choice |
+
+Status is **never shown by colour alone**. Always pair it with an icon or label (✓ ✗ ⟳ –) for colour-blind users and for black-and-white printing.
+
+**Typography:** Inter (UI) and JetBrains Mono (numbers, formulas, calc sheets). Tabular figures for all numbers.
+
+## 3. Layout
+
+```
+┌────────────────────────────────────────────────────────────────────┐
+│ Top bar: project name · code badge (BS 8110 / EC2) · storey picker │
+│          · Validate · Analyse · Design · Re-run out-of-date · PDF  │
+├──────┬──────────────────────────────────────────────┬──────────────┤
+│ Side │                                              │ Calc panel   │
+│ bar  │          Full-screen canvas                  │ (opens when  │
+│(coll-│   plan view · grid · underlay · elements     │ an element   │
+│apsi- │   coloured by status                         │ is clicked)  │
+│ble)  │                                              │              │
+│      │                                              │              │
+├──────┴──────────────────────────────────────────────┴──────────────┤
+│ Status bar: errors (n) · out of date (n) · fails (n) · autosaved ✓ │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+- **Sidebar** (collapsible): Project, Grids and Storeys, Elements, Loads, Soils, Results, Drawings, Reports.
+- **Canvas:** fills the screen. A view switch in the top-left corner toggles **2D Plan | 3D | Split**.
+  - **2D Plan:** pan, zoom, snap to grid, intersections and underlay. All editing happens here.
+  - **3D:** rotate (left-drag), pan (right-drag), zoom (wheel), view cube with Top/Front/Side/Iso presets, a storey visibility filter, and click to select. View-only in v1.
+  - **Split:** plan and 3D side by side, with selection synced between them.
+  - Both views colour elements by status.
+- **Calc panel** (right, resizable, collapsible): shows the selected element's CalcSteps grouped by check (flexure, shear, deflection, detailing). Each step shows clause · formula · substituted values · result · ✓/✗. Failures sit at the top with suggested fixes as buttons that **open** the edit, never apply it silently.
+- **Error list** (bottom drawer): validation errors. Click one to zoom to the problem.
+
+## 4. Key screens
+1. **Start:** new project, open recent, recover from backup
+2. **Project setup:** code, materials, covers, exposure, units
+3. **Model editor:** canvas plus sidebar plus properties
+4. **Loads:** load type selection, area/line/point loads, wind parameters
+5. **Soils:** soil profiles for foundations
+6. **Results overview:** table of all elements with status, filterable
+7. **Drawing editor:** generated member drawing with parametric controls (bars, spacing, labels, notes, title block, annotation drag)
+8. **Report builder:** choose elements, generate calc sheets, BBS and drawings as PDF
+
+## 5. Interaction rules
+- Selecting an element anywhere (canvas, table, error list) selects it everywhere.
+- Destructive actions (delete storey, change design code) need confirmation and are undoable.
+- Changing the design code marks **all** results out of date.
+- Overrides need a reason in a modal before they're saved, and show the hatch pattern afterwards.
+- Undo/redo for every model edit (Ctrl+Z / Ctrl+Y).
+- Keyboard shortcuts for the main tools (B beam, C column, S slab, W wall, F foundation, Esc cancel).
+- A long analysis shows a progress bar and can be cancelled.
+
+## 6. Print style
+- Calc sheets: A4 portrait, monospace calculations, header with project, element, code, engineer, date and page X of Y.
+- Drawings: A3/A4 landscape, title block, scale bar, black and white safe.
+- Overrides print in red **and** with the label "✗ FAILS – check again (engineer override)".
+- Footer disclaimer: results must be checked by a qualified engineer.

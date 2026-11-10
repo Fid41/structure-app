@@ -1,0 +1,28 @@
+{
+  "name": "structureapp",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "ui",
+    "app"
+  ],
+  "scripts": {
+    "lint": "npm run lint:ts && npm run lint:format && npm run lint:py",
+    "lint:ts": "eslint . --max-warnings 0",
+    "lint:format": "prettier --check .",
+    "lint:py": "node scripts/py.mjs -m ruff check . && node scripts/py.mjs -m ruff format --check .",
+    "typecheck": "npm run typecheck -w ui && npm run typecheck -w app && node scripts/py.mjs -m mypy",
+    "test": "npm run test -w ui && node scripts/py.mjs -m pytest",
+    "format": "prettier --write . && node scripts/py.mjs -m ruff format ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.9.10",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.2"
+  }
+}

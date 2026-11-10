@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+engine/
+docs/
+.claude/
+*.md
+package-lock.json
