@@ -1,11 +1,14 @@
 """CLI entry point: argument validation and localhost-only binding."""
 
+import io
+import os
+import threading
 from typing import Any
 
 import pytest
 import uvicorn
 
-from engine.__main__ import HOST, main, parse_args
+from engine.__main__ import HOST, main, parse_args, start_stdin_watchdog, watch_stdin
 
 
 def test_parse_args_reads_port_and_token() -> None:
@@ -40,3 +43,40 @@ def test_main_binds_localhost_only(monkeypatch: pytest.MonkeyPatch) -> None:
     main(["--port", "8123", "--token", "abc"])
     assert calls == [{"host": "127.0.0.1", "port": 8123}]
     assert HOST == "127.0.0.1"
+
+
+def test_parse_args_exit_on_stdin_close_defaults_off() -> None:
+    assert parse_args(["--port", "8123", "--token", "abc"]).exit_on_stdin_close is False
+
+
+def test_parse_args_reads_exit_on_stdin_close_flag() -> None:
+    args = parse_args(["--port", "8123", "--token", "abc", "--exit-on-stdin-close"])
+    assert args.exit_on_stdin_close is True
+
+
+def test_watch_stdin_calls_on_close_at_eof() -> None:
+    closed: list[bool] = []
+    watch_stdin(io.BytesIO(b"ignored input"), lambda: closed.append(True))
+    assert closed == [True]
+
+
+def test_stdin_watchdog_thread_fires_when_pipe_closes() -> None:
+    read_fd, write_fd = os.pipe()
+    fired = threading.Event()
+    with os.fdopen(read_fd, "rb") as reader:
+        start_stdin_watchdog(reader, fired.set)
+        assert not fired.wait(0.1)
+        os.close(write_fd)
+        assert fired.wait(5)
+
+
+def test_main_starts_watchdog_only_when_flag_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[object] = []
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kwargs: None)
+    monkeypatch.setattr(
+        "engine.__main__.start_stdin_watchdog", lambda stream: started.append(stream)
+    )
+    main(["--port", "8123", "--token", "abc"])
+    assert started == []
+    main(["--port", "8123", "--token", "abc", "--exit-on-stdin-close"])
+    assert len(started) == 1

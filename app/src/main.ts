@@ -1,8 +1,32 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import path from "node:path";
+import { startEngine, type RunningEngine } from "./engine/launcher.js";
+import type { EngineConnection } from "./engine/process.js";
 
 // Set by the dev workflow to load the Vite dev server instead of the built UI.
 const devServerUrl = process.env["VITE_DEV_SERVER_URL"];
+// dist/main.js → app/ → repo root.
+const repoRoot = path.join(__dirname, "..", "..");
+
+let engine: RunningEngine | null = null;
+
+function stopEngine(): void {
+  engine?.stop();
+}
+
+async function launchEngine(): Promise<EngineConnection | null> {
+  try {
+    engine = await startEngine(repoRoot);
+    return engine.connection;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    dialog.showErrorBox(
+      "Engine not responding",
+      `The calculation engine failed to start.\n\n${message}`,
+    );
+    return null;
+  }
+}
 
 function createWindow(): void {
   const window = new BrowserWindow({
@@ -16,6 +40,8 @@ function createWindow(): void {
     },
   });
 
+  window.on("closed", stopEngine);
+
   if (devServerUrl) {
     void window.loadURL(devServerUrl);
   } else {
@@ -23,8 +49,22 @@ function createWindow(): void {
   }
 }
 
-void app.whenReady().then(createWindow);
-
+// Kill the engine however the main process ends. A hard kill of this process is covered by the
+// engine itself: it exits when its stdin pipe closes (--exit-on-stdin-close).
+process.on("exit", stopEngine);
+process.on("uncaughtException", (error) => {
+  console.error(error);
+  stopEngine();
+  app.exit(1);
+});
+app.on("before-quit", stopEngine);
 app.on("window-all-closed", () => {
   app.quit();
+});
+
+void app.whenReady().then(() => {
+  // Start the engine and open the window together; the renderer waits on this promise.
+  const engineReady = launchEngine();
+  ipcMain.handle("engine:connection", () => engineReady);
+  createWindow();
 });

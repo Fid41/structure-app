@@ -1,2 +1,11 @@
-// Preload runs with contextIsolation on. The engine port + token bridge is added in unit 0.3.
-export {};
+// Runs sandboxed with contextIsolation on. Exposes only the engine connection to the renderer.
+import { contextBridge, ipcRenderer } from "electron";
+
+interface EngineConnection {
+  port: number;
+  token: string;
+}
+
+contextBridge.exposeInMainWorld("engine", {
+  getConnection: (): Promise<EngineConnection | null> => ipcRenderer.invoke("engine:connection"),
+});

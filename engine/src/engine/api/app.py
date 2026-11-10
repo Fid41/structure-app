@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 import engine
 from engine.api.auth import TokenAuthMiddleware
+from engine.api.cors import add_cors
 from engine.api.v1 import health
 
 API_V1_PREFIX = "/api/v1"
@@ -15,5 +16,6 @@ def create_app(token: str) -> FastAPI:
         raise ValueError("Engine token must not be empty")
     app = FastAPI(title="Structure App Engine", version=engine.__version__)
     app.add_middleware(TokenAuthMiddleware, token=token)
+    add_cors(app)  # outermost: preflight is answered before the token check
     app.include_router(health.router, prefix=API_V1_PREFIX)
     return app

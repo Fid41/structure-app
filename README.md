@@ -39,7 +39,7 @@ cd ..
 ```sh
 npm run lint        # ESLint, Prettier check, ruff check + ruff format --check
 npm run typecheck   # tsc (ui, app) + mypy --strict (engine)
-npm run test        # Vitest (ui) + pytest (engine)
+npm run test        # Vitest (ui, app) + pytest (engine)
 npm run format      # Prettier write + ruff format
 ```
 
@@ -48,11 +48,29 @@ All three checks must pass with zero errors and zero warnings.
 ## Run the app
 
 ```sh
+npm run dev             # from the repo root: ui dev server + Electron + engine
+```
+
+`npm run dev` (`scripts/dev.mjs`) starts the Vite dev server on `http://localhost:5173`, waits for it,
+then launches Electron pointed at it (`VITE_DEV_SERVER_URL`). It clears `ELECTRON_RUN_AS_NODE` for
+you, so it works from the VS Code terminal. Closing the app window stops the dev server; Ctrl+C stops
+everything.
+
+Against the built UI instead of the dev server:
+
+```sh
 npm run build -w ui     # build the UI into ui/dist
 npm run start -w app    # compile Electron main/preload and launch
 ```
 
-UI only, in a browser: `npm run dev -w ui`.
+The app starts the engine itself (`engine/.venv` Python, `python -m engine`) on a free port with a
+random token, waits for `/api/v1/health`, and kills it when the app closes. The engine also exits on
+its own if the app dies (`--exit-on-stdin-close`). The status line shows "Engine connected".
+
+If Electron starts as plain Node (`app` is undefined), your shell has `ELECTRON_RUN_AS_NODE=1` set
+(the VS Code terminal does this). `npm run dev` clears it; for `npm run start -w app`, unset it first.
+
+UI only, in a browser: `npm run dev -w ui` (shows "Engine not responding": there is no Electron bridge).
 
 Engine only (from `/engine`): `.venv\Scripts\python -m engine --port 8765 --token <any>`.
 It listens on `127.0.0.1` only, and every request needs the header `X-Engine-Token: <token>`.

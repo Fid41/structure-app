@@ -1,8 +1,12 @@
-"""CLI entry: python -m engine --port <int> --token <str>."""
+"""CLI entry: python -m engine --port <int> --token <str> [--exit-on-stdin-close]."""
 
 import argparse
-from collections.abc import Sequence
+import os
+import sys
+import threading
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import BinaryIO
 
 import uvicorn
 
@@ -11,6 +15,7 @@ from engine.api import create_app
 HOST = "127.0.0.1"
 MIN_PORT = 1
 MAX_PORT = 65535
+STDIN_READ_BYTES = 1024
 
 
 @dataclass(frozen=True)
@@ -19,6 +24,7 @@ class EngineArgs:
 
     port: int
     token: str
+    exit_on_stdin_close: bool = False
 
 
 def _port(value: str) -> int:
@@ -39,13 +45,47 @@ def parse_args(argv: Sequence[str] | None = None) -> EngineArgs:
     parser = argparse.ArgumentParser(prog="python -m engine", description="Run the engine API.")
     parser.add_argument("--port", type=_port, required=True, help="TCP port on 127.0.0.1")
     parser.add_argument("--token", type=_token, required=True, help="Per-session auth token")
+    parser.add_argument(
+        "--exit-on-stdin-close",
+        action="store_true",
+        help="Exit when stdin reaches EOF (the parent app died). Used by the desktop app.",
+    )
     namespace = parser.parse_args(argv)
-    return EngineArgs(port=namespace.port, token=namespace.token)
+    return EngineArgs(
+        port=namespace.port,
+        token=namespace.token,
+        exit_on_stdin_close=namespace.exit_on_stdin_close,
+    )
+
+
+def watch_stdin(stream: BinaryIO, on_close: Callable[[], None]) -> None:
+    """Block until `stream` reaches EOF, then call `on_close`.
+
+    The desktop app holds the write end of our stdin pipe. If it dies, even by a hard kill,
+    the OS closes the pipe and we see EOF, so the engine never outlives the app.
+    """
+    while stream.read(STDIN_READ_BYTES):
+        pass
+    on_close()
+
+
+def _exit_now() -> None:
+    # Hard exit from a background thread; the engine holds no unsaved state yet.
+    os._exit(0)
+
+
+def start_stdin_watchdog(stream: BinaryIO, on_close: Callable[[], None] = _exit_now) -> None:
+    """Run `watch_stdin` on a daemon thread."""
+    threading.Thread(
+        target=watch_stdin, args=(stream, on_close), name="stdin-watchdog", daemon=True
+    ).start()
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     """Start the engine API on 127.0.0.1 only."""
     args = parse_args(argv)
+    if args.exit_on_stdin_close:
+        start_stdin_watchdog(sys.stdin.buffer)
     uvicorn.run(create_app(args.token), host=HOST, port=args.port)
 
 
