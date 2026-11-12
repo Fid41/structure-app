@@ -8,7 +8,7 @@ Design reinforced concrete beams to BS 8110-1:1997 for flexure, shear, deflectio
 ## 2. Design
 - Input: section (rectangular or flanged T/L), fcu, fy, fyv, cover, link size, envelope from spec 03.
 - Checks per span and support (clauses are guides; **confirm each one against the code**):
-  - **Flexure:** K = M/(b d² fcu), K′ = 0.156 (no redistribution), z = d[0.5 + √(0.25 − K/0.9)] ≤ 0.95d, As = M/(0.95 fy z), compression steel when K > K′ (cl. 3.4.4.4). Flanged beams: neutral axis in or below the flange (cl. 3.4.4.5).
+  - **Flexure:** K = M/(b d² fcu), K′ = 0.156 (no redistribution), z = d[0.5 + √(0.25 − K/0.9)] ≤ 0.95d, As = M/((fy/γms) z) (γms from the edition setting: 0.95fy original, 0.87fy Amd 3), compression steel when K > K′ (cl. 3.4.4.4). Flanged beams: neutral axis in or below the flange (cl. 3.4.4.5).
   - **Shear:** v = V/(b d) ≤ min(0.8√fcu, 5 MPa); vc from Table 3.8; links from Table 3.7. Spacing ≤ 0.75d (cl. 3.4.5).
   - **Deflection:** basic span/depth (Table 3.9), tension modification factor (Table 3.10), compression modification factor (Table 3.11), and the 10 m span adjustment (cl. 3.4.6).
   - **Detailing:** min/max steel (Table 3.25, cl. 3.12.6.1), bar spacing (cl. 3.12.11), and cover from exposure and durability.
@@ -60,7 +60,7 @@ edge case returns ≥1 verified suggestion.
 - No UI (spec 05)
 
 ## 6. Check when done
-- [ ] 3 flexure and 2 shear worked examples match within 2%, with sources cited
+- [ ] Each flexure and shear case is verified against two independent sources (published example, founder's Excel sheet, ProtaStructure, or BS 8110-3 charts), within 2%, with sources cited
 - [ ] All edge cases are tested
 - [ ] Every check emits a CalcStep with a clause
 - [ ] Every failure has at least one suggestion that passes when re-checked
