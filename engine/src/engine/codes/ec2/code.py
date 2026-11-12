@@ -7,6 +7,7 @@ Accompanying variable actions carry γQ·ψ0 at ULS.
 from collections.abc import Mapping
 
 from engine.codes.base import (
+    AnalysisClauses,
     CodeSettings,
     DesignCode,
     DesignSituation,
@@ -286,4 +287,10 @@ class EC2(DesignCode):
             )
             for expr, dead, imposed in self._gravity_factors()
             for name, loaded in self._span_patterns(span_count)
+        )
+
+    def analysis_clauses(self) -> AnalysisClauses:
+        return AnalysisClauses(
+            elastic_analysis=self.clause_en1992(f.CL_5_4),
+            redistribution=self.clause_en1992(f.CL_5_5),
         )

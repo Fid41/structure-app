@@ -18,6 +18,8 @@ Conversion = Callable[[float], float]
         (units.nmm_to_knm, 1e6, 1.0),
         (units.m_to_mm, 5.4, 5400.0),
         (units.mm_to_m, 300.0, 0.3),
+        (units.n_per_mm_to_kn_per_m, 25.0, 25.0),
+        (units.kn_per_m_to_n_per_mm, 51.0, 51.0),
         (units.kpa_to_n_per_mm2, 25.0, 0.025),
         (units.n_per_mm2_to_kpa, 0.15, 150.0),
         (units.kn_per_m2_to_n_per_mm2, 1.5, 0.0015),
@@ -32,6 +34,7 @@ PAIRS: list[tuple[Conversion, Conversion]] = [
     (units.kn_to_n, units.n_to_kn),
     (units.knm_to_nmm, units.nmm_to_knm),
     (units.m_to_mm, units.mm_to_m),
+    (units.n_per_mm_to_kn_per_m, units.kn_per_m_to_n_per_mm),
     (units.kpa_to_n_per_mm2, units.n_per_mm2_to_kpa),
     (units.kn_per_m2_to_n_per_mm2, units.n_per_mm2_to_kn_per_m2),
 ]

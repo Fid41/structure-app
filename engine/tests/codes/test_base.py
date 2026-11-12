@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-from engine.codes import DesignCode, DesignCodeError, LoadCombination, LoadFactor
+from engine.codes import AnalysisClauses, DesignCode, DesignCodeError, LoadCombination, LoadFactor
 
 
 def test_load_factor_accepts_equal_adverse_and_beneficial() -> None:
@@ -124,3 +124,9 @@ def test_adverse_must_equal_parts_product() -> None:
 def test_equality_ignores_parts() -> None:
     with_parts = LoadFactor(1.4, 1.0, gamma=1.4, gamma_label="γf")
     assert with_parts == LoadFactor(1.4, 1.0)
+
+
+@pytest.mark.parametrize(("elastic", "redistribution"), [("", "cl. 2"), ("cl. 1", "  ")])
+def test_analysis_clauses_reject_empty_text(elastic: str, redistribution: str) -> None:
+    with pytest.raises(DesignCodeError):
+        AnalysisClauses(elastic_analysis=elastic, redistribution=redistribution)

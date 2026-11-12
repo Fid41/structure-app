@@ -1,6 +1,7 @@
 """BS 8110 implementation of the `DesignCode` interface."""
 
 from engine.codes.base import (
+    AnalysisClauses,
     CodeSettings,
     DesignCode,
     DesignSituation,
@@ -128,4 +129,10 @@ class BS8110(DesignCode):
                 dead_on_unloaded=f.ULS_DI_DEAD.beneficial,  # minimum design load 1.0Gk
             )
             for name, loaded in patterns
+        )
+
+    def analysis_clauses(self) -> AnalysisClauses:
+        return AnalysisClauses(
+            elastic_analysis=self.clause(f.ELASTIC_ANALYSIS_CLAUSE),
+            redistribution=self.clause(f.REDISTRIBUTION_CLAUSE),
         )

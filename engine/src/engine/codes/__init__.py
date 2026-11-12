@@ -1,6 +1,7 @@
 """Design code layer: the `DesignCode` interface, load combinations and the code registry."""
 
 from engine.codes.base import (
+    AnalysisClauses,
     CodeSettings,
     DesignCode,
     DesignSituation,
@@ -21,6 +22,7 @@ from engine.codes.errors import (
 from engine.codes.registry import CodeRegistry, available_codes, get_code
 
 __all__ = [
+    "AnalysisClauses",
     "CodeRegistry",
     "CodeSettings",
     "DesignCode",

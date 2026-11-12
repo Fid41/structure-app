@@ -33,6 +33,15 @@ def mm_to_m(value_mm: float) -> float:
     return value_mm / MM_PER_M
 
 
+def n_per_mm_to_kn_per_m(value_N_per_mm: float) -> float:
+    """1 N/mm = 1000 N per 1000 mm = 1 kN/m."""
+    return value_N_per_mm / N_PER_KN * MM_PER_M
+
+
+def kn_per_m_to_n_per_mm(value_kN_per_m: float) -> float:
+    return value_kN_per_m * N_PER_KN / MM_PER_M
+
+
 def kpa_to_n_per_mm2(value_kPa: float) -> float:
     return value_kPa / KPA_PER_MPA
 

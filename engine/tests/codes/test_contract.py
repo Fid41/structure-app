@@ -146,3 +146,10 @@ def test_single_span_has_only_all_spans_loaded(code: DesignCode) -> None:
 def test_beam_load_arrangements_reject_no_spans(code: DesignCode, span_count: int) -> None:
     with pytest.raises(DesignCodeError):
         code.beam_load_arrangements(span_count)
+
+
+def test_analysis_clauses_are_given(code: DesignCode) -> None:
+    clauses = code.analysis_clauses()
+    assert clauses.elastic_analysis.strip()
+    assert clauses.redistribution.strip()
+    assert clauses.elastic_analysis != clauses.redistribution

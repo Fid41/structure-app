@@ -185,6 +185,18 @@ class LoadArrangement:
         )
 
 
+@dataclass(frozen=True)
+class AnalysisClauses:
+    """Clauses behind the analysis assumptions printed on every beam calc sheet (spec 03 step 3)."""
+
+    elastic_analysis: str  # linear elastic analysis, stiffness basis, support idealisation
+    redistribution: str  # moment redistribution (not used in v1)
+
+    def __post_init__(self) -> None:
+        if not self.elastic_analysis.strip() or not self.redistribution.strip():
+            raise DesignCodeError("analysis clauses must not be empty")
+
+
 def require_span_count(span_count: int) -> None:
     """Raise `DesignCodeError` unless a beam has at least one span."""
     if span_count < 1:
@@ -248,3 +260,7 @@ class DesignCode(ABC):
         A cantilever counts as an ordinary span. No two arrangements are the same, and
         every arrangement loads at least one span.
         """
+
+    @abstractmethod
+    def analysis_clauses(self) -> AnalysisClauses:
+        """Clauses for the analysis assumptions (elastic analysis, no redistribution)."""

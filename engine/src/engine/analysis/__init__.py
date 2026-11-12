@@ -9,6 +9,7 @@ from engine.analysis.beam_model import (
     SupportType,
 )
 from engine.analysis.beam_solver import CaseResult, Reaction, SpanResult, solve
+from engine.analysis.calc_steps import analysis_steps
 from engine.analysis.errors import AnalysisInputError
 from engine.analysis.patterns import (
     CriticalPoint,
@@ -37,6 +38,7 @@ __all__ = [
     "SpanResult",
     "SupportType",
     "analyse_patterns",
+    "analysis_steps",
     "combine",
     "moment_at",
     "solve",

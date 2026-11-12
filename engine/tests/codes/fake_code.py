@@ -5,6 +5,7 @@ EC2 or any other code document. Never use FakeCode for design.
 """
 
 from engine.codes import (
+    AnalysisClauses,
     CodeSettings,
     DesignCode,
     DesignSituation,
@@ -81,3 +82,6 @@ class FakeCode(DesignCode):
                 imposed_factors=(3.0,) * span_count,
             ),
         )
+
+    def analysis_clauses(self) -> AnalysisClauses:
+        return AnalysisClauses(elastic_analysis="Fake code cl. 5", redistribution="Fake code cl. 6")

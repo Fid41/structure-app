@@ -45,6 +45,14 @@ ULS_DWI_WIND = _gamma_f(1.2, 1.2)  # BS 8110-1:1997 Table 2.1
 # Table 2.1 dead + imposed values above.
 PATTERN_CLAUSE = "cl. 3.2.1.2.2"
 
+# --- Analysis assumptions printed on beam calc sheets (spec 03 step 3) --------------
+
+# VERIFY: clause for elastic analysis of continuous beams (cl. 3.2.1.2) and the basis of
+# member stiffness (cl. 2.5.2).
+ELASTIC_ANALYSIS_CLAUSE = "cl. 3.2.1.2 and cl. 2.5.2"
+# VERIFY: clause for moment redistribution (cl. 3.2.2.1). v1 applies none.
+REDISTRIBUTION_CLAUSE = "cl. 3.2.2.1"
+
 # --- SLS load factors: BS 8110-2:1985 cl. 3.3.3 -----------------------------------
 
 # VERIFY: clause reference and all SLS values below against BS 8110-2 cl. 3.3.3.

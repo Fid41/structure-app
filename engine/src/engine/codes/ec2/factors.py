@@ -48,6 +48,12 @@ CL_3_1_6 = "cl. 3.1.6(1)P"
 # actions from one source), and that both Expr. (6.10a) and (6.10b) are enveloped.
 CL_5_1_3 = "cl. 5.1.3(1)P"
 
+# Analysis assumptions printed on beam calc sheets (spec 03 step 3).
+# VERIFY: linear elastic analysis clause (EN 1992-1-1 cl. 5.4).
+CL_5_4 = "cl. 5.4"
+# VERIFY: moment redistribution clause (EN 1992-1-1 cl. 5.5). v1 applies none.
+CL_5_5 = "cl. 5.5"
+
 # VERIFY (spec 14 open item): imposed ψ is fixed at Category A/B (domestic, residential,
 # office). Other categories differ, e.g. Category E (storage). Make it selectable per load
 # before any warehouse design.
