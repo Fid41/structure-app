@@ -112,6 +112,62 @@ MIN_LINK_STRESS_MPa = 0.4  # BS 8110-1:1997 Table 3.7
 LINK_SPACING_MAX_RATIO = 0.75  # BS 8110-1:1997 cl. 3.4.5.5
 LINK_LATERAL_SPACING_MAX_RATIO = 1.0  # BS 8110-1:1997 cl. 3.4.5.5
 
+# --- Beam deflection: BS 8110-1:1997 cl. 3.4.6, Tables 3.9-3.11 (spec 04 step 3a) ---
+
+# VERIFY: every value and clause number in this block against cl. 3.4.6.3-3.4.6.6 and
+# Tables 3.9, 3.10, 3.11.
+DEFLECTION_CLAUSE = "cl. 3.4.6"
+DEFLECTION_BASIC_TABLE = "Table 3.9"
+DEFLECTION_LONG_SPAN_CLAUSE = "cl. 3.4.6.4"
+DEFLECTION_TENSION_TABLE = "Table 3.10"
+DEFLECTION_COMPRESSION_TABLE = "Table 3.11"
+
+# Basic span/effective depth ratios, rectangular sections.
+BASIC_RATIO_RECTANGULAR = MappingProxyType(
+    {
+        "simply_supported": 20.0,  # BS 8110-1:1997 Table 3.9
+        "continuous": 26.0,  # BS 8110-1:1997 Table 3.9
+        "cantilever": 7.0,  # BS 8110-1:1997 Table 3.9
+    }
+)
+# Flanged beams with bw/b ≤ 0.3; linear interpolation up to the rectangular value at
+# bw/b = 1 (Table 3.9 note). Also used for a flanged cantilever (flange in tension):
+# the conservative choice (founder, 2026-11-12). VERIFY: interpolation rule and the
+# cantilever case.
+BASIC_RATIO_FLANGED = MappingProxyType(
+    {
+        "simply_supported": 16.0,  # BS 8110-1:1997 Table 3.9
+        "continuous": 20.8,  # BS 8110-1:1997 Table 3.9
+        "cantilever": 5.6,  # BS 8110-1:1997 Table 3.9
+    }
+)
+FLANGED_WEB_RATIO_LIMIT = 0.3  # BS 8110-1:1997 Table 3.9: bw/b ≤ 0.3
+# Spans over 10 m: basic ratio × 10/span (span in m), except cantilevers. A cantilever
+# over 10 m needs deflection calculated (founder, 2026-11-12; VERIFY).
+LONG_SPAN_LIMIT_M = 10.0  # BS 8110-1:1997 cl. 3.4.6.4
+# Table 3.10: MFt = 0.55 + (477 - fs) / [120 (0.9 + M/bd²)] ≤ 2.0.
+MFT_CONSTANT = 0.55  # BS 8110-1:1997 Table 3.10
+MFT_STRESS_MPa = 477.0  # BS 8110-1:1997 Table 3.10
+MFT_DIVISOR = 120.0  # BS 8110-1:1997 Table 3.10
+MFT_MOMENT_OFFSET_MPa = 0.9  # BS 8110-1:1997 Table 3.10
+MFT_MAX = 2.0  # BS 8110-1:1997 Table 3.10
+# Service stress fs = c fy As,req / (As,prov βb): c = 2/3 in the original 1997 printing,
+# 5/8 as amended (Amd 3, γms 1.15). Founder decision 2026-11-12; VERIFY against Amd 3.
+SERVICE_STRESS_COEFF = MappingProxyType(
+    {
+        BS8110Edition.AMD3_2007: 5 / 8,  # BS 8110-1:1997 + Amd 3 (2007) Table 3.10
+        BS8110Edition.ORIGINAL_1997: 2 / 3,  # BS 8110-1:1997 (original) Table 3.10
+    }
+)
+SERVICE_STRESS_COEFF_LABEL = MappingProxyType(
+    {BS8110Edition.AMD3_2007: "5/8", BS8110Edition.ORIGINAL_1997: "2/3"}
+)
+# βb = 1: v1 applies no moment redistribution (cl. 3.2.2.1).
+BETA_B_NO_REDISTRIBUTION = 1.0  # BS 8110-1:1997 Table 3.10 note
+# Table 3.11: MFc = 1 + ρ'/(3 + ρ') ≤ 1.5, ρ' = 100As',prov/(b d).
+MFC_DIVISOR_OFFSET = 3.0  # BS 8110-1:1997 Table 3.11
+MFC_MAX = 1.5  # BS 8110-1:1997 Table 3.11
+
 # --- SLS load factors: BS 8110-2:1985 cl. 3.3.3 -----------------------------------
 
 # VERIFY: clause reference and all SLS values below against BS 8110-2 cl. 3.3.3.
