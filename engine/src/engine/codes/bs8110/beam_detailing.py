@@ -123,11 +123,14 @@ def check_detailing(
     as_req_mm2: float,
     as2_req_mm2: float,
     code: BS8110,
+    tension_bars: BarArrangement | None = None,
 ) -> DetailingResult:
     """Detailing of the bars on one face. Step ids are `beam.{element_id}.detailing.{location}.…`.
 
     `as_req_mm2` / `as2_req_mm2` come from flexure; `face` is the tension face's moment
-    sense (sagging: bottom bars in tension)."""
+    sense (sagging: bottom bars in tension). `tension_bars` replaces the automatic
+    selection with the engineer's arrangement, which is then checked like any other
+    (used to verify bar suggestions, unit 2.6)."""
     steel_class = _validate(element_id, location, face, materials, as_req_mm2, as2_req_mm2)
     prefix = "R" if steel_class == "mild" else "Y"
     ctx = _Ctx(f"beam.{element_id}.{GROUP}.{location}", code, prefix)
@@ -139,7 +142,9 @@ def check_detailing(
 
     as_min = _min_tension(ctx, steps, face, section, steel_class)
     max_clear = f.MAX_CLEAR_MM_BY_STEEL_CLASS[steel_class]
-    tension = _face_bars(ctx, steps, "", "tension", as_req_mm2, as_min, section, inputs, max_clear)
+    tension = _face_bars(
+        ctx, steps, "", "tension", as_req_mm2, as_min, section, inputs, max_clear, tension_bars
+    )
     _max_steel(ctx, steps, "as_max", "As", tension, gross)
 
     compression = None
@@ -251,8 +256,10 @@ def _face_bars(
     section: BeamSection,
     inputs: DetailingInputs,
     max_clear_mm: float | None,
+    chosen: BarArrangement | None = None,
 ) -> BarArrangement | None:
-    """Select bars for one face and emit design area, bars, As,prov and spacing steps."""
+    """Select bars for one face (or take `chosen`) and emit design area, bars, As,prov and
+    spacing steps."""
     symbol = "As'" if tag else "As"
     as_design_mm2 = max(as_flexure_mm2, as_min_mm2)
     width = section.b_mm - 2 * inputs.cover_mm - 2 * inputs.link_diameter_mm
@@ -260,8 +267,13 @@ def _face_bars(
     def limits(diameter_mm: float) -> SpacingLimits:
         return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear_mm)
 
-    bars = select_bars(
+    bars = chosen or select_bars(
         as_req_mm2=as_design_mm2, available_width_mm=width, web_width_mm=section.b_mm, limits=limits
+    )
+    rule = (
+        "engineer's arrangement, checked below"
+        if chosen
+        else "one layer, one size, smallest area ≥ As,req that fits"
     )
     steps.append(
         ctx.step(
@@ -298,7 +310,7 @@ def _face_bars(
             f"bars{tag}",
             f"{role.capitalize()} bars",
             f.MIN_SPACING_CLAUSE,
-            "one layer, one size, smallest area ≥ As,req that fits",
+            rule,
             bars.label(ctx.bar_prefix),
             {},
             bars.label(ctx.bar_prefix),

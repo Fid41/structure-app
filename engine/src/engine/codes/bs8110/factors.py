@@ -145,6 +145,9 @@ FLANGED_WEB_RATIO_LIMIT = 0.3  # BS 8110-1:1997 Table 3.9: bw/b ≤ 0.3
 # Spans over 10 m: basic ratio × 10/span (span in m), except cantilevers. A cantilever
 # over 10 m needs deflection calculated (founder, 2026-11-12; VERIFY).
 LONG_SPAN_LIMIT_M = 10.0  # BS 8110-1:1997 cl. 3.4.6.4
+# Where the span/depth method does not apply, deflection is calculated
+# (founder, 2026-11-12). VERIFY: section reference in BS 8110-2.
+CALCULATED_DEFLECTION_REF = "BS 8110-2 Section 3"
 # Table 3.10: MFt = 0.55 + (477 - fs) / [120 (0.9 + M/bd²)] ≤ 2.0.
 MFT_CONSTANT = 0.55  # BS 8110-1:1997 Table 3.10
 MFT_STRESS_MPa = 477.0  # BS 8110-1:1997 Table 3.10

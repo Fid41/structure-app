@@ -39,11 +39,14 @@ class CalcStep:
 
 @dataclass(frozen=True)
 class Suggestion:
-    """A proposed change for the engineer to make. Never applied automatically."""
+    """A proposed change for the engineer to make. Never applied automatically.
+
+    `check_ids` are the ids of the failing steps the change was verified to fix."""
 
     message: str
     field: str
     proposed_value: float | str
+    check_ids: tuple[str, ...] = ()
 
 
 def status_from_steps(steps: tuple[CalcStep, ...]) -> ResultStatus:

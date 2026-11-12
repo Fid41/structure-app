@@ -16,6 +16,7 @@ from engine.codes.bs8110.beam import BeamMaterials, BeamSection, Face, FlexureRe
 from engine.codes.bs8110.beam_deflection import DeflectionResult, SupportCondition, check_deflection
 from engine.codes.bs8110.beam_detailing import DetailingInputs, DetailingResult, check_detailing
 from engine.codes.bs8110.code import BS8110
+from engine.detailing.bars import BarArrangement
 
 
 @dataclass(frozen=True)
@@ -49,9 +50,11 @@ def design_section(
     inputs: DetailingInputs,
     moment_Nmm: float,
     code: BS8110,
+    tension_bars: BarArrangement | None = None,
 ) -> SectionDesign:
     """Design one section for `moment_Nmm` on `face`, then detail it and, where this
-    section governs, check span/depth with the bars chosen."""
+    section governs, check span/depth with the bars chosen. `tension_bars` replaces the
+    automatic bar selection (see `check_detailing`)."""
     flexure = design_flexure(
         element_id=element_id,
         location=location,
@@ -73,6 +76,7 @@ def design_section(
         as_req_mm2=flexure.as_req_mm2,
         as2_req_mm2=flexure.as2_req_mm2,
         code=code,
+        tension_bars=tension_bars,
     )
     governs_deflection = (face == "sagging") != (support == "cantilever")
     if detailing.tension_bars is None or not governs_deflection:

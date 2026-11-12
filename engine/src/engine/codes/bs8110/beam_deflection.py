@@ -233,13 +233,16 @@ def _span_factor(
     span_m = mm_to_m(span_mm)
     limit_m = f.LONG_SPAN_LIMIT_M
     if support == "cantilever":
+        template = "L = {L} m, limit 10 m"
+        if span_m > limit_m:
+            template += f": Calculate deflection ({f.CALCULATED_DEFLECTION_REF})"
         steps.append(
             ctx.step(
                 "span_limit",
                 "Cantilever span for the span/depth method",
                 f.DEFLECTION_LONG_SPAN_CLAUSE,
                 "L ≤ 10 m, otherwise calculate deflection",
-                "L = {L} m, limit 10 m",
+                template,
                 {"L": span_m},
                 span_m,
                 "m",

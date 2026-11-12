@@ -394,3 +394,37 @@ def test_invalid_face_location_and_id_are_rejected() -> None:
 def test_invalid_flange_kind_is_rejected() -> None:
     with pytest.raises(DesignInputError):
         _flanged(1200.0, kind="I")
+
+
+def test_engineer_arrangement_replaces_selection_and_is_checked() -> None:
+    # Unit 2.6: suggestions verify a given arrangement. 4Y20 = 1256.6 ≥ 936; 2Y20 = 628 fails.
+    chosen = check_detailing(
+        element_id="B1",
+        location="span1",
+        face="sagging",
+        section=SECTION,
+        materials=C30,
+        inputs=INPUTS,
+        as_req_mm2=936.0,
+        as2_req_mm2=0.0,
+        code=AMD3,
+        tension_bars=BarArrangement(4, 20.0),
+    )
+    s = _steps(chosen)
+    assert chosen.tension_bars == BarArrangement(4, 20.0)
+    assert s["bars"].value == "4Y20" and "engineer" in s["bars"].formula
+    assert s["as_prov"].check is not None and s["as_prov"].check.status == "pass"
+    small = check_detailing(
+        element_id="B1",
+        location="span1",
+        face="sagging",
+        section=SECTION,
+        materials=C30,
+        inputs=INPUTS,
+        as_req_mm2=936.0,
+        as2_req_mm2=0.0,
+        code=AMD3,
+        tension_bars=BarArrangement(2, 20.0),
+    )
+    assert small.status == "fail"
+    assert _steps(small)["as_prov"].check.status == "fail"  # type: ignore[union-attr]

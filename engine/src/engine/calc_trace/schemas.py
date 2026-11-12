@@ -82,6 +82,7 @@ class SuggestionModel(BaseModel):
     message: str
     field: str
     proposed_value: float | str
+    check_ids: list[str] = []
 
     @classmethod
     def from_domain(cls, suggestion: Suggestion) -> Self:
@@ -89,11 +90,15 @@ class SuggestionModel(BaseModel):
             message=suggestion.message,
             field=suggestion.field,
             proposed_value=suggestion.proposed_value,
+            check_ids=list(suggestion.check_ids),
         )
 
     def to_domain(self) -> Suggestion:
         return Suggestion(
-            message=self.message, field=self.field, proposed_value=self.proposed_value
+            message=self.message,
+            field=self.field,
+            proposed_value=self.proposed_value,
+            check_ids=tuple(self.check_ids),
         )
 
 
