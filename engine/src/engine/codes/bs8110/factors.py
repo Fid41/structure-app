@@ -168,6 +168,67 @@ BETA_B_NO_REDISTRIBUTION = 1.0  # BS 8110-1:1997 Table 3.10 note
 MFC_DIVISOR_OFFSET = 3.0  # BS 8110-1:1997 Table 3.11
 MFC_MAX = 1.5  # BS 8110-1:1997 Table 3.11
 
+# --- Beam detailing: BS 8110-1:1997 Tables 3.3, 3.25, 3.28, cl. 3.12 (unit 2.5b) ------
+
+# VERIFY: every value and clause number in this block.
+MIN_STEEL_TABLE = "Table 3.25"
+MAX_STEEL_CLAUSE = "cl. 3.12.6.1"
+MIN_SPACING_CLAUSE = "cl. 3.12.11.1"
+MAX_SPACING_TABLE = "Table 3.28"
+COVER_TABLE = "Table 3.3"
+COVER_BAR_SIZE_CLAUSE = "cl. 3.3.1.2"  # VERIFY: clause for nominal cover ≥ bar size
+# Amd 3 (2007) refers durability (cover and grade) to BS 8500 instead of Table 3.3
+# (founder, 2026-11-12). VERIFY: Amd 3 wording and clause.
+COVER_BS8500_CLAUSE = "cl. 3.3 (durability per BS 8500)"
+
+# Table 3.25 columns by fy. Only fy 250 and fy 460 are tabulated here; fy 500 (Amd 3)
+# is rejected until the founder confirms its values (VERIFY).
+STEEL_CLASS_BY_FY = MappingProxyType({250.0: "mild", 460.0: "high_yield"})
+# Minimum tension steel, 100As/Ac.
+MIN_TENSION_PCT_RECTANGULAR = MappingProxyType(
+    {"mild": 0.24, "high_yield": 0.13}  # BS 8110-1:1997 Table 3.25, Ac = b h
+)
+FLANGED_WEB_RATIO_MIN_STEEL = 0.4  # BS 8110-1:1997 Table 3.25: bw/b < 0.4
+MIN_TENSION_PCT_WEB_NARROW = MappingProxyType(
+    {"mild": 0.32, "high_yield": 0.18}  # BS 8110-1:1997 Table 3.25, web in tension, bw/b < 0.4
+)
+MIN_TENSION_PCT_WEB_WIDE = MappingProxyType(
+    {"mild": 0.24, "high_yield": 0.13}  # BS 8110-1:1997 Table 3.25, web in tension, bw/b ≥ 0.4
+)
+MIN_TENSION_PCT_FLANGE_T = MappingProxyType(
+    {"mild": 0.48, "high_yield": 0.26}  # BS 8110-1:1997 Table 3.25, T-beam flange in tension
+)
+MIN_TENSION_PCT_FLANGE_L = MappingProxyType(
+    {"mild": 0.36, "high_yield": 0.20}  # BS 8110-1:1997 Table 3.25, L-beam flange in tension
+)
+# Minimum compression steel where compression steel is required (both fy columns).
+MIN_COMPRESSION_PCT_RECTANGULAR = 0.2  # BS 8110-1:1997 Table 3.25, Ac = b h
+MIN_COMPRESSION_PCT_FLANGE = 0.4  # BS 8110-1:1997 Table 3.25, flange in compression, bf hf
+MIN_COMPRESSION_PCT_WEB = 0.2  # BS 8110-1:1997 Table 3.25, web in compression, bw h
+# Neither As nor As' more than 4 % of the gross section.
+MAX_STEEL_PCT = 4.0  # BS 8110-1:1997 cl. 3.12.6.1
+# Minimum clear distance between bars: hagg + 5 mm, and not less than the bar size.
+MIN_CLEAR_AGGREGATE_EXTRA_MM = 5.0  # BS 8110-1:1997 cl. 3.12.11.1
+# Maximum clear distance between tension bars, 0 % redistribution. fy 500 not
+# tabulated here (founder: do not reuse 160; VERIFY).
+MAX_CLEAR_MM_BY_STEEL_CLASS = MappingProxyType(
+    {"mild": 300.0, "high_yield": 160.0}  # BS 8110-1:1997 Table 3.28, 0 % redistribution
+)
+# Nominal cover (mm) to all reinforcement for 20 mm aggregate, by exposure and grade.
+# Applied for the "1997 original" edition only. VERIFY: no C25 column.
+# A grade missing for an exposure is not permitted ("—" in the table). Grades between
+# columns use the next lower column.
+COVER_GRADES_MPa = (30.0, 35.0, 40.0, 45.0, 50.0)  # BS 8110-1:1997 Table 3.3 columns
+NOMINAL_COVER_MM = MappingProxyType(
+    {
+        "mild": {30.0: 25.0, 35.0: 20.0, 40.0: 20.0, 45.0: 20.0, 50.0: 20.0},  # Table 3.3
+        "moderate": {35.0: 35.0, 40.0: 30.0, 45.0: 25.0, 50.0: 20.0},  # Table 3.3
+        "severe": {40.0: 40.0, 45.0: 30.0, 50.0: 25.0},  # Table 3.3
+        "very_severe": {40.0: 50.0, 45.0: 40.0, 50.0: 30.0},  # Table 3.3 (air-entrained note)
+        "most_severe": {50.0: 50.0},  # Table 3.3
+    }
+)
+
 # --- SLS load factors: BS 8110-2:1985 cl. 3.3.3 -----------------------------------
 
 # VERIFY: clause reference and all SLS values below against BS 8110-2 cl. 3.3.3.

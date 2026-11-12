@@ -1,0 +1,123 @@
+"""Bar sizes and single-layer bar selection (spec 04 §2, unit 2.5b).
+
+Code-independent: the spacing limits come from the caller (each design code). One layer,
+one bar size per face (founder, 2026-11-12).
+
+Selection rule (founder, 2026-11-12): at least 2 bars; where the web width is 250 mm or
+more, prefer at least 3 bars and fall back to 2 only if no 3-bar option is valid. Among
+valid options take the smallest As,prov ≥ As,req; a tie goes to fewer bars.
+"""
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from engine.design.errors import DesignInputError
+
+# Spec 04 §2: Y10-Y40 (BS 4449 preferred sizes).
+BAR_DIAMETERS_MM = (10.0, 12.0, 16.0, 20.0, 25.0, 32.0, 40.0)
+MIN_BARS = 2
+PREFERRED_BARS_WIDE_WEB = 3
+# Founder practice rule (2026-11-12), not a code clause.
+WIDE_WEB_MIN_WIDTH_MM = 250.0
+
+
+def bar_area_mm2(diameter_mm: float) -> float:
+    return math.pi * diameter_mm**2 / 4
+
+
+@dataclass(frozen=True)
+class SpacingLimits:
+    """Clear distance between adjacent bars. `max_clear_mm` None means no upper limit."""
+
+    min_clear_mm: float
+    max_clear_mm: float | None
+
+
+@dataclass(frozen=True)
+class BarArrangement:
+    count: int
+    diameter_mm: float
+
+    def __post_init__(self) -> None:
+        if isinstance(self.count, bool) or not isinstance(self.count, int):
+            raise DesignInputError(f"bar count must be an integer, got {self.count!r}")
+        if self.count < MIN_BARS:
+            raise DesignInputError(f"bar count must be ≥ {MIN_BARS}, got {self.count}")
+        if not math.isfinite(self.diameter_mm) or self.diameter_mm <= 0:
+            raise DesignInputError(f"diameter_mm must be positive, got {self.diameter_mm!r}")
+
+    @property
+    def area_mm2(self) -> float:
+        return self.count * bar_area_mm2(self.diameter_mm)
+
+    def clear_spacing_mm(self, available_width_mm: float) -> float:
+        """Clear gap between bars spread evenly across `available_width_mm` (the width
+        inside the links, from outer bar face to outer bar face)."""
+        return (available_width_mm - self.count * self.diameter_mm) / (self.count - 1)
+
+    def label(self, prefix: str) -> str:
+        return f"{self.count}{prefix}{self.diameter_mm:g}"
+
+
+def select_bars(
+    *,
+    as_req_mm2: float,
+    available_width_mm: float,
+    web_width_mm: float,
+    limits: Callable[[float], SpacingLimits],
+) -> BarArrangement | None:
+    """Smallest valid single-layer arrangement with area ≥ `as_req_mm2`, or None when no
+    size and count fits (the caller reports that as a failing check)."""
+    for name, value in (
+        ("as_req_mm2", as_req_mm2),
+        ("available_width_mm", available_width_mm),
+        ("web_width_mm", web_width_mm),
+    ):
+        if not math.isfinite(value) or value <= 0:
+            raise DesignInputError(f"{name} must be a positive finite number, got {value!r}")
+    counts: tuple[int, ...] = (PREFERRED_BARS_WIDE_WEB, MIN_BARS)
+    if web_width_mm < WIDE_WEB_MIN_WIDTH_MM:
+        counts = (MIN_BARS,)
+    for min_count in counts:
+        best = _best(as_req_mm2, available_width_mm, limits, min_count)
+        if best is not None:
+            return best
+    return None
+
+
+def _best(
+    as_req_mm2: float,
+    available_width_mm: float,
+    limits: Callable[[float], SpacingLimits],
+    min_count: int,
+) -> BarArrangement | None:
+    options = [
+        option
+        for diameter in BAR_DIAMETERS_MM
+        if (option := _fewest_for_size(as_req_mm2, available_width_mm, limits, min_count, diameter))
+        is not None
+    ]
+    if not options:
+        return None
+    return min(options, key=lambda o: (o.area_mm2, o.count))
+
+
+def _fewest_for_size(
+    as_req_mm2: float,
+    available_width_mm: float,
+    limits: Callable[[float], SpacingLimits],
+    min_count: int,
+    diameter_mm: float,
+) -> BarArrangement | None:
+    """Fewest bars of one size giving the area, within both spacing limits."""
+    lim = limits(diameter_mm)
+    count = max(min_count, math.ceil(as_req_mm2 / bar_area_mm2(diameter_mm) - 1e-9))
+    while True:
+        option = BarArrangement(count, diameter_mm)
+        clear = option.clear_spacing_mm(available_width_mm)
+        if clear < lim.min_clear_mm:
+            return None  # more bars only close the gap further
+        if lim.max_clear_mm is None or clear <= lim.max_clear_mm:
+            return option
+        count += 1

@@ -35,10 +35,12 @@ _LOCATION = re.compile(r"^[A-Za-z0-9_-]+$")
 
 @dataclass(frozen=True)
 class Flange:
-    """Flange of a T or L beam. `bf_mm` is the effective width (cl. 3.4.1.5), as given."""
+    """Flange of a T or L beam. `bf_mm` is the effective width (cl. 3.4.1.5), as given.
+    `kind` matters only for minimum steel with the flange in tension (Table 3.25)."""
 
     bf_mm: float
     hf_mm: float
+    kind: Literal["T", "L"] = "T"
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,8 @@ class BeamSection:
                 raise DesignInputError("flange width bf_mm must not be less than web width b_mm")
             if self.flange.hf_mm >= self.h_mm:
                 raise DesignInputError("flange depth hf_mm must be less than h_mm")
+            if self.flange.kind not in ("T", "L"):
+                raise DesignInputError(f"flange kind must be 'T' or 'L', got {self.flange.kind!r}")
 
 
 @dataclass(frozen=True)
