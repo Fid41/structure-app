@@ -132,6 +132,90 @@ class LoadCombination:
         object.__setattr__(self, "factors", MappingProxyType(dict(self.factors)))
 
 
+@dataclass(frozen=True)
+class LoadArrangement:
+    """One pattern-loading arrangement for a continuous beam (spec 03 §2).
+
+    Each span gets its own factor on the dead and on the imposed load case, so loaded and
+    unloaded spans can carry different design loads.
+    """
+
+    name: str
+    clause: str
+    dead_factors: tuple[float, ...]
+    imposed_factors: tuple[float, ...]
+
+    def __post_init__(self) -> None:
+        if not self.name.strip():
+            raise DesignCodeError("load arrangement name must not be empty")
+        if not self.clause.strip():
+            raise DesignCodeError(f"load arrangement {self.name!r} must cite a clause")
+        if not self.dead_factors or len(self.dead_factors) != len(self.imposed_factors):
+            raise DesignCodeError(
+                f"load arrangement {self.name!r} needs one dead and one imposed factor per span"
+            )
+        for value in (*self.dead_factors, *self.imposed_factors):
+            if not math.isfinite(value) or value < 0:
+                raise DesignCodeError(
+                    f"load arrangement {self.name!r}: factors must be finite and >= 0, got {value}"
+                )
+
+    @property
+    def span_count(self) -> int:
+        return len(self.dead_factors)
+
+    @classmethod
+    def from_loaded_spans(
+        cls,
+        *,
+        name: str,
+        clause: str,
+        loaded: tuple[bool, ...],
+        dead: LoadFactor,
+        imposed: LoadFactor,
+        dead_on_unloaded: float,
+    ) -> "LoadArrangement":
+        """Loaded spans take the adverse factors; unloaded spans take `dead_on_unloaded` on
+        dead and the imposed beneficial factor."""
+        return cls(
+            name=name,
+            clause=clause,
+            dead_factors=tuple(dead.adverse if on else dead_on_unloaded for on in loaded),
+            imposed_factors=tuple(imposed.adverse if on else imposed.beneficial for on in loaded),
+        )
+
+
+def require_span_count(span_count: int) -> None:
+    """Raise `DesignCodeError` unless a beam has at least one span."""
+    if span_count < 1:
+        raise DesignCodeError(f"a beam needs at least one span, got {span_count}")
+
+
+# Span patterns: which spans of a beam are loaded. Geometry only; each code chooses which
+# patterns it requires and the factors on them.
+
+
+def all_spans(span_count: int) -> tuple[bool, ...]:
+    return (True,) * span_count
+
+
+def alternate_spans(span_count: int, first: int) -> tuple[bool, ...]:
+    """Spans `first`, `first + 2`, ... loaded (0-based)."""
+    return tuple(i >= first and (i - first) % 2 == 0 for i in range(span_count))
+
+
+def adjacent_spans(span_count: int, left: int) -> tuple[bool, ...]:
+    """Spans `left` and `left + 1` loaded (0-based)."""
+    return tuple(i in (left, left + 1) for i in range(span_count))
+
+
+def loaded_label(loaded: tuple[bool, ...]) -> str:
+    """Loaded spans, 1-based, e.g. "spans 1, 3 loaded"."""
+    numbers = [str(i + 1) for i, on in enumerate(loaded) if on]
+    noun = "span" if len(numbers) == 1 else "spans"
+    return f"{noun} {', '.join(numbers)} loaded"
+
+
 class DesignCode(ABC):
     """A design code: load combinations and material factors, plus element checks in later specs."""
 
@@ -156,3 +240,11 @@ class DesignCode(ABC):
     @abstractmethod
     def sls_combinations(self) -> tuple[LoadCombination, ...]:
         """Serviceability limit state load combinations."""
+
+    @abstractmethod
+    def beam_load_arrangements(self, span_count: int) -> tuple[LoadArrangement, ...]:
+        """Pattern-loading arrangements for a continuous beam of `span_count` spans.
+
+        A cantilever counts as an ordinary span. No two arrangements are the same, and
+        every arrangement loads at least one span.
+        """

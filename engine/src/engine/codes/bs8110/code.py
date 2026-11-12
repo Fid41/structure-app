@@ -5,7 +5,12 @@ from engine.codes.base import (
     DesignCode,
     DesignSituation,
     GammaMPurpose,
+    LoadArrangement,
     LoadCombination,
+    all_spans,
+    alternate_spans,
+    loaded_label,
+    require_span_count,
 )
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.edition import DEFAULT_EDITION, PART_1_LABEL, BS8110Edition
@@ -103,4 +108,24 @@ class BS8110(DesignCode):
                     "wind": f.SLS_DWI_WIND,
                 },
             ),
+        )
+
+    def beam_load_arrangements(self, span_count: int) -> tuple[LoadArrangement, ...]:
+        """Cl. 3.2.1.2.2: all spans loaded, and alternate spans loaded (both ways round)."""
+        require_span_count(span_count)
+        patterns = [("all spans loaded", all_spans(span_count))]
+        if span_count > 1:
+            for first in (0, 1):
+                loaded = alternate_spans(span_count, first)
+                patterns.append((f"alternate {loaded_label(loaded)}", loaded))
+        return tuple(
+            LoadArrangement.from_loaded_spans(
+                name=name,
+                clause=self.clause(f.PATTERN_CLAUSE),
+                loaded=loaded,
+                dead=f.ULS_DI_DEAD,
+                imposed=f.ULS_DI_IMPOSED,
+                dead_on_unloaded=f.ULS_DI_DEAD.beneficial,  # minimum design load 1.0Gk
+            )
+            for name, loaded in patterns
         )

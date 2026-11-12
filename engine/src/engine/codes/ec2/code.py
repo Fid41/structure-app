@@ -12,9 +12,15 @@ from engine.codes.base import (
     DesignSituation,
     GammaMPurpose,
     LimitState,
+    LoadArrangement,
     LoadCombination,
     LoadFactor,
     LoadType,
+    adjacent_spans,
+    all_spans,
+    alternate_spans,
+    loaded_label,
+    require_span_count,
 )
 from engine.codes.ec2 import factors as f
 from engine.codes.ec2.settings import (
@@ -232,4 +238,52 @@ class EC2(DesignCode):
                     "wind": _variable(psi=w.psi2, psi_label="ψ2"),
                 },
             ),
+        )
+
+    def _gravity_factors(self) -> tuple[tuple[str, LoadFactor, LoadFactor], ...]:
+        """(expression, dead, imposed) for each ULS dead + imposed combination in use."""
+        v = self._v
+        if self._rule is CombinationRule.EXPR_6_10:
+            return (("6.10", _permanent(v.gamma_g_sup, v.gamma_g_inf), _variable(v.gamma_q)),)
+        return (
+            (
+                "6.10a",
+                _permanent(v.gamma_g_sup, v.gamma_g_inf),
+                _variable(v.gamma_q, v.psi_imposed.psi0, "ψ0"),
+            ),
+            ("6.10b", _permanent(v.gamma_g_sup, v.gamma_g_inf, xi=v.xi), _variable(v.gamma_q)),
+        )
+
+    def _span_patterns(self, span_count: int) -> list[tuple[str, tuple[bool, ...]]]:
+        """Cl. 5.1.3(1)P: UK NA all + alternate; CEN alternate + adjacent pairs."""
+        candidates: list[tuple[str, tuple[bool, ...]]] = []
+        if self._na is EC2NationalAnnex.UK_NA:
+            candidates.append(("all spans loaded", all_spans(span_count)))
+        for first in (0, 1):
+            loaded = alternate_spans(span_count, first)
+            candidates.append((f"alternate {loaded_label(loaded)}", loaded))
+        if self._na is EC2NationalAnnex.CEN:
+            for left in range(span_count - 1):
+                loaded = adjacent_spans(span_count, left)
+                candidates.append((f"adjacent {loaded_label(loaded)}", loaded))
+        # Short beams repeat patterns (one span: alternate = all; two spans: adjacent = all).
+        patterns: list[tuple[str, tuple[bool, ...]]] = []
+        for name, loaded in candidates:
+            if any(loaded) and loaded not in (seen for _, seen in patterns):
+                patterns.append(("all spans loaded" if all(loaded) else name, loaded))
+        return patterns
+
+    def beam_load_arrangements(self, span_count: int) -> tuple[LoadArrangement, ...]:
+        require_span_count(span_count)
+        return tuple(
+            LoadArrangement.from_loaded_spans(
+                name=f"{expr}: {name}",
+                clause=self.clause_en1992(f"{f.CL_5_1_3}, with EN 1990 Expr. ({expr})"),
+                loaded=loaded,
+                dead=dead,
+                imposed=imposed,
+                dead_on_unloaded=dead.adverse,  # γG,sup on every span (see factors.py)
+            )
+            for expr, dead, imposed in self._gravity_factors()
+            for name, loaded in self._span_patterns(span_count)
         )

@@ -9,11 +9,13 @@ from engine.codes import (
     DesignCode,
     DesignSituation,
     GammaMPurpose,
+    LoadArrangement,
     LoadCombination,
     LoadFactor,
     UnknownEditionError,
     UnsupportedSettingError,
 )
+from engine.codes.base import require_span_count
 
 
 class FakeCode(DesignCode):
@@ -65,5 +67,17 @@ class FakeCode(DesignCode):
                 limit_state="SLS",
                 clause="Fake code cl. 3",
                 factors={"dead": LoadFactor(1.0, 1.0), "imposed": LoadFactor(1.0, 0.0)},
+            ),
+        )
+
+    def beam_load_arrangements(self, span_count: int) -> tuple[LoadArrangement, ...]:
+        require_span_count(span_count)
+        # Placeholders, not code values: every span loaded.
+        return (
+            LoadArrangement(
+                name="FAKE all spans",
+                clause="Fake code cl. 4",
+                dead_factors=(2.0,) * span_count,
+                imposed_factors=(3.0,) * span_count,
             ),
         )

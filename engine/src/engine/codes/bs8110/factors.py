@@ -37,6 +37,14 @@ ULS_DWI_DEAD = _gamma_f(1.2, 1.2)  # BS 8110-1:1997 Table 2.1
 ULS_DWI_IMPOSED = _gamma_f(1.2, 1.2)  # BS 8110-1:1997 Table 2.1
 ULS_DWI_WIND = _gamma_f(1.2, 1.2)  # BS 8110-1:1997 Table 2.1
 
+# --- Pattern loading of continuous beams: BS 8110-1:1997 cl. 3.2.1.2.2 -------------
+
+# VERIFY: wording of cl. 3.2.1.2.2. Two arrangements: (a) all spans at the maximum design
+# load 1.4Gk + 1.6Qk; (b) alternate spans at 1.4Gk + 1.6Qk, all other spans at the
+# minimum design load 1.0Gk (no Qk). No adjacent-spans arrangement. Factors are the
+# Table 2.1 dead + imposed values above.
+PATTERN_CLAUSE = "cl. 3.2.1.2.2"
+
 # --- SLS load factors: BS 8110-2:1985 cl. 3.3.3 -----------------------------------
 
 # VERIFY: clause reference and all SLS values below against BS 8110-2 cl. 3.3.3.

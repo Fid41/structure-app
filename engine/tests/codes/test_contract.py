@@ -15,6 +15,7 @@ from engine.calc_trace import format_number
 from engine.codes import (
     CodeSettings,
     DesignCode,
+    DesignCodeError,
     DesignSituation,
     GammaMPurpose,
     LoadCombination,
@@ -116,3 +117,32 @@ def test_combinations_cannot_be_mutated(code: DesignCode) -> None:
     combination = code.uls_combinations()[0]
     with pytest.raises(TypeError):
         combination.factors["wind"] = combination.factors["dead"]  # type: ignore[index]
+
+
+@pytest.mark.parametrize("span_count", range(1, 7))
+def test_beam_load_arrangements_fit_the_beam(code: DesignCode, span_count: int) -> None:
+    arrangements = code.beam_load_arrangements(span_count)
+    assert arrangements
+    assert all(a.span_count == span_count for a in arrangements)
+    assert all(a.clause.strip() for a in arrangements)
+    names = [a.name for a in arrangements]
+    assert len(names) == len(set(names))
+    patterns = [(a.dead_factors, a.imposed_factors) for a in arrangements]
+    assert len(patterns) == len(set(patterns))
+
+
+@pytest.mark.parametrize("span_count", range(1, 7))
+def test_every_arrangement_loads_a_span(code: DesignCode, span_count: int) -> None:
+    for a in code.beam_load_arrangements(span_count):
+        assert max(a.imposed_factors) > 0
+
+
+def test_single_span_has_only_all_spans_loaded(code: DesignCode) -> None:
+    for a in code.beam_load_arrangements(1):
+        assert a.imposed_factors[0] > 0
+
+
+@pytest.mark.parametrize("span_count", [0, -1])
+def test_beam_load_arrangements_reject_no_spans(code: DesignCode, span_count: int) -> None:
+    with pytest.raises(DesignCodeError):
+        code.beam_load_arrangements(span_count)

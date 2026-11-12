@@ -40,6 +40,14 @@ TABLE_A1_2B = "Table A1.2(B)"
 TABLE_2_1N = "Table 2.1N"
 CL_3_1_6 = "cl. 3.1.6(1)P"
 
+# Pattern loading of continuous beams: EN 1992-1-1 cl. 5.1.3(1)P and its NA.
+# VERIFY: arrangements per NA. Recommended (CEN): (a) alternate spans with γG·Gk + γQ·Qk,
+# other spans γG·Gk; (b) any two adjacent spans with γG·Gk + γQ·Qk, other spans γG·Gk.
+# UK NA: (a) alternate spans as above; (b) all spans with γG·Gk + γQ·Qk.
+# VERIFY: γG,sup on every span, loaded or not (EN 1990 Table A1.2(B) Note 3, permanent
+# actions from one source), and that both Expr. (6.10a) and (6.10b) are enveloped.
+CL_5_1_3 = "cl. 5.1.3(1)P"
+
 # VERIFY (spec 14 open item): imposed ψ is fixed at Category A/B (domestic, residential,
 # office). Other categories differ, e.g. Category E (storage). Make it selectable per load
 # before any warehouse design.

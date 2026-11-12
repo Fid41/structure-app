@@ -28,9 +28,10 @@ from engine.analysis.beam_model import (
     SupportType,
 )
 from engine.analysis.errors import AnalysisInputError
+from engine.analysis.segments import Segment
 
 MIN_STATIONS_PER_SPAN = 21  # spec 03 §2: at least 21 stations per span
-_MERGE_TOLERANCE_RATIO = 1e-9  # positions closer than this × span are one node
+MERGE_TOLERANCE_RATIO = 1e-9  # positions closer than this × span are one node
 
 Vector = npt.NDArray[np.float64]
 
@@ -44,6 +45,8 @@ class SpanResult:
     moment_Nmm: tuple[float, ...]
     shear_N: tuple[float, ...]
     deflection_mm: tuple[float, ...]
+    # Every mesh element of the span, for exact M and V anywhere (see segments.py).
+    segments: tuple[Segment, ...]
 
 
 @dataclass(frozen=True)
@@ -84,7 +87,7 @@ def solve(model: BeamModel, case: LoadCase, stations_per_span: int = 21) -> Case
     model.check_case(case)
     mesh = _build_mesh(model, case, stations_per_span)
 
-    stiffness, element_loads = _assemble(model, case, mesh)
+    stiffness, element_loads, intensities = _assemble(model, case, mesh)
     nodal_loads = _nodal_loads(model, case, mesh, element_loads)
     restrained = _restrained_dofs(model, mesh)
     free = np.array([i for i in range(2 * mesh.node_count) if i not in restrained], dtype=int)
@@ -95,7 +98,7 @@ def solve(model: BeamModel, case: LoadCase, stations_per_span: int = 21) -> Case
 
     end_forces = _element_end_forces(model, mesh, displacements, element_loads)
     spans = tuple(
-        _span_result(s, mesh, displacements, end_forces, stations_per_span)
+        _span_result(s, mesh, displacements, end_forces, intensities, stations_per_span)
         for s in range(model.span_count)
     )
     reactions = tuple(
@@ -133,7 +136,7 @@ def _load_positions(case: LoadCase, span_index: int) -> list[float]:
 
 
 def _merge(sorted_x_mm: list[float], span_mm: float) -> tuple[float, ...]:
-    tolerance_mm = _MERGE_TOLERANCE_RATIO * span_mm
+    tolerance_mm = MERGE_TOLERANCE_RATIO * span_mm
     kept: list[float] = []
     for x in sorted_x_mm:
         if not kept or x - kept[-1] > tolerance_mm:
@@ -175,32 +178,37 @@ def _consistent_loads(q1: float, q2: float, length_mm: float) -> Vector:
     )
 
 
-def _intensity_up(distributed: DistributedLoad, x_mm: float) -> float:
-    """Upward load intensity (N/mm) of a downward distributed load at x."""
+def _intensity_down(distributed: DistributedLoad, x_mm: float) -> float:
+    """Downward load intensity (N/mm) of a distributed load at x."""
     d = distributed
     slope = (d.load_end_N_per_mm - d.load_start_N_per_mm) / (d.end_mm - d.start_mm)
-    return -(d.load_start_N_per_mm + slope * (x_mm - d.start_mm))
+    return d.load_start_N_per_mm + slope * (x_mm - d.start_mm)
 
 
-def _element_load_vector(case: LoadCase, s: int, xa: float, xb: float, span_mm: float) -> Vector:
-    tolerance_mm = _MERGE_TOLERANCE_RATIO * span_mm
-    f = np.zeros(4)
+def _element_intensities(
+    case: LoadCase, s: int, xa: float, xb: float, span_mm: float
+) -> tuple[float, float]:
+    """Total downward intensity at each end of the element from xa to xb."""
+    tolerance_mm = MERGE_TOLERANCE_RATIO * span_mm
+    qa = qb = 0.0
     for load in case.loads:
         if load.span_index != s or not isinstance(load, DistributedLoad):
             continue
         if xa >= load.start_mm - tolerance_mm and xb <= load.end_mm + tolerance_mm:
-            f += _consistent_loads(_intensity_up(load, xa), _intensity_up(load, xb), xb - xa)
-    return f
+            qa += _intensity_down(load, xa)
+            qb += _intensity_down(load, xb)
+    return qa, qb
 
 
 def _assemble(
     model: BeamModel, case: LoadCase, mesh: _Mesh
-) -> tuple[npt.NDArray[np.float64], list[Vector]]:
-    """Global stiffness matrix and each element's consistent load vector (element j joins
-    global nodes j and j + 1)."""
+) -> tuple[npt.NDArray[np.float64], list[Vector], list[tuple[float, float]]]:
+    """Global stiffness matrix, each element's consistent load vector and its downward end
+    intensities (element j joins global nodes j and j + 1)."""
     size = 2 * mesh.node_count
     stiffness = np.zeros((size, size))
     element_loads: list[Vector] = []
+    intensities: list[tuple[float, float]] = []
     for s, positions in enumerate(mesh.node_x_mm):
         ei = model.ei_of_span(s)
         for k in range(len(positions) - 1):
@@ -208,8 +216,10 @@ def _assemble(
             xa, xb = positions[k], positions[k + 1]
             dofs = slice(2 * j, 2 * j + 4)
             stiffness[dofs, dofs] += _element_stiffness(ei, xb - xa)
-            element_loads.append(_element_load_vector(case, s, xa, xb, model.spans_mm[s]))
-    return stiffness, element_loads
+            qa, qb = _element_intensities(case, s, xa, xb, model.spans_mm[s])
+            intensities.append((qa, qb))
+            element_loads.append(_consistent_loads(-qa, -qb, xb - xa))
+    return stiffness, element_loads, intensities
 
 
 def _nodal_loads(
@@ -262,6 +272,7 @@ def _span_result(
     mesh: _Mesh,
     displacements: Vector,
     end_forces: list[Vector],
+    intensities: list[tuple[float, float]],
     stations_per_span: int,
 ) -> SpanResult:
     span_mm = mesh.node_x_mm[s][-1]
@@ -283,7 +294,29 @@ def _span_result(
         moment_Nmm=tuple(moments),
         shear_N=tuple(shears),
         deflection_mm=tuple(float(-displacements[2 * n]) for n in mesh.station_nodes[s]),
+        segments=_segments(s, mesh, end_forces, intensities),
     )
+
+
+def _segments(
+    s: int, mesh: _Mesh, end_forces: list[Vector], intensities: list[tuple[float, float]]
+) -> tuple[Segment, ...]:
+    positions = mesh.node_x_mm[s]
+    segments: list[Segment] = []
+    for k in range(len(positions) - 1):
+        j = mesh.span_first_node[s] + k
+        f = end_forces[j]
+        segments.append(
+            Segment(
+                x_start_mm=positions[k],
+                x_end_mm=positions[k + 1],
+                moment_start_Nmm=float(-f[1]),
+                shear_start_N=float(f[0]),
+                load_start_N_per_mm=intensities[j][0],
+                load_end_N_per_mm=intensities[j][1],
+            )
+        )
+    return tuple(segments)
 
 
 def _reaction(i: int, support: SupportType, node: int, residual: Vector) -> Reaction:
