@@ -83,6 +83,35 @@ FLANGED_EQ1_DEPTH_RATIO = 0.45  # BS 8110-1:1997 cl. 3.4.4.5 equation 1
 FLANGED_EQ2_FLANGE_COEFF = 0.45  # BS 8110-1:1997 cl. 3.4.4.5 equation 2
 FLANGED_EQ2_WEB_COEFF = 0.15  # BS 8110-1:1997 cl. 3.4.4.5 equation 2
 
+# --- Beam shear: BS 8110-1:1997 cl. 3.4.5, Tables 3.7 and 3.8 (spec 04 step 2) -----
+
+# VERIFY: every value in this block against cl. 3.4.5.2, 3.4.5.5 and Tables 3.7, 3.8.
+SHEAR_STRESS_CLAUSE = "cl. 3.4.5.2"
+SHEAR_VC_TABLE = "Table 3.8"
+SHEAR_LINKS_TABLE = "Table 3.7"
+LINK_SPACING_CLAUSE = "cl. 3.4.5.5"
+
+# Maximum shear stress: v must not exceed the lesser of 0.8√fcu and 5 N/mm².
+V_MAX_SQRT_FCU_COEFF = 0.8  # BS 8110-1:1997 cl. 3.4.5.2
+V_MAX_MPa = 5.0  # BS 8110-1:1997 cl. 3.4.5.2
+# vc = 0.79 [100As/(bv d)]^(1/3) (400/d)^(1/4) / γm × (fcu/25)^(1/3).
+VC_COEFF = 0.79  # BS 8110-1:1997 Table 3.8
+VC_STEEL_RATIO_MAX = 3.0  # BS 8110-1:1997 Table 3.8 note: 100As/(bv d) ≤ 3
+VC_DEPTH_REF_MM = 400.0  # BS 8110-1:1997 Table 3.8: (400/d)^(1/4)
+# Members with shear reinforcement: (400/d)^(1/4) not less than 1. Members without links
+# (slabs) use 0.67 instead; not implemented here (open item, spec 19).
+VC_DEPTH_FACTOR_MIN_WITH_LINKS = 1.0  # BS 8110-1:1997 Table 3.8 note
+VC_FCU_REF_MPa = 25.0  # BS 8110-1:1997 Table 3.8 note: (fcu/25)^(1/3)
+VC_FCU_MAX_MPa = 40.0  # BS 8110-1:1997 Table 3.8 note: fcu not greater than 40
+# Table 3.7 bands: v < 0.5vc; 0.5vc ≤ v < vc + 0.4; vc + 0.4 ≤ v < vmax.
+NOMINAL_BAND_VC_RATIO = 0.5  # BS 8110-1:1997 Table 3.7
+MIN_LINK_BAND_MPa = 0.4  # BS 8110-1:1997 Table 3.7: upper bound vc + 0.4
+# Minimum links: Asv ≥ 0.4 bv sv / (fyv/γms).
+MIN_LINK_STRESS_MPa = 0.4  # BS 8110-1:1997 Table 3.7
+# Link spacing along the span ≤ 0.75d; lateral spacing of legs ≤ d.
+LINK_SPACING_MAX_RATIO = 0.75  # BS 8110-1:1997 cl. 3.4.5.5
+LINK_LATERAL_SPACING_MAX_RATIO = 1.0  # BS 8110-1:1997 cl. 3.4.5.5
+
 # --- SLS load factors: BS 8110-2:1985 cl. 3.3.3 -----------------------------------
 
 # VERIFY: clause reference and all SLS values below against BS 8110-2 cl. 3.3.3.
