@@ -343,3 +343,24 @@ def test_suggestion_round_trips_through_the_schema() -> None:
     model = SuggestionModel.model_validate_json(SuggestionModel.from_domain(s).model_dump_json())
     assert model.to_domain() == s
     assert model.check_ids == list(s.check_ids)
+
+
+def test_table_3_3_cover_failure_states_the_fix_and_has_no_suggestion() -> None:
+    # Documented exception (founder, 2026-11-12): cover is the engineer's choice.
+    # Table 3.3, moderate exposure, C35: nominal cover 35 mm; 25 mm given.
+    case = _section_case(
+        150.0,
+        materials=BeamMaterials(35.0, 460.0),
+        inputs=DetailingInputs(
+            cover_mm=25.0, link_diameter_mm=8.0, aggregate_mm=20.0, exposure="moderate"
+        ),
+        code=ORIGINAL,
+    )
+    steps = {s.id.rsplit(".", 1)[1]: s for s in design_section_case(case).steps}
+    cover = steps["cover_durability"]
+    assert cover.check is not None and cover.check.status == "fail"
+    assert cover.substituted == (
+        "Cover 25 mm < 35 mm required (Table 3.3, moderate, C35): "
+        "increase cover to ≥ 35 mm or use a higher grade"
+    )
+    assert suggest_section_fixes(case) == ()

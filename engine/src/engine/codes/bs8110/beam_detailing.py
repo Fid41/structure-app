@@ -473,13 +473,20 @@ def _durability_table_3_3(
     if fcu_MPa < min_grade:
         return
     grade = max(g for g in f.COVER_GRADES_MPa if g <= fcu_MPa and g in table)
+    template = "c = {c}, Table 3.3: {cmin}"
+    if inputs.cover_mm < table[grade]:
+        # No suggestion is made for cover (founder, 2026-11-12): the step states the fix.
+        template = (
+            f"Cover {{c}} mm < {{cmin}} mm required (Table 3.3, {exposure}, C{grade:g}): "
+            "increase cover to ≥ {cmin} mm or use a higher grade"
+        )
     steps.append(
         ctx.step(
             "cover_durability",
             "Nominal cover for durability",
             f.COVER_TABLE,
             f"c ≥ Table 3.3 value ({exposure}, C{grade:g})",
-            "c = {c}, Table 3.3: {cmin}",
+            template,
             {"c": inputs.cover_mm, "cmin": table[grade]},
             inputs.cover_mm,
             "mm",
