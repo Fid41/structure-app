@@ -7,16 +7,26 @@ name = "engine"
 dynamic = ["version"]
 description = "RC structural design engine (BS 8110 / EC2)"
 requires-python = ">=3.12"
-dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.8", "numpy>=2.1"]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.8",
+    "numpy>=2.1",
+    "reportlab>=5.1",
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx2>=2.16"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx2>=2.16", "pypdf>=7.1"]
 
 [tool.setuptools.dynamic]
 version = { attr = "engine.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# Report fonts (OFL, licences in OFL.txt) ship with the package for offline PDFs.
+[tool.setuptools.package-data]
+"engine.reports" = ["fonts/*.ttf", "fonts/OFL.txt"]
 
 [tool.ruff]
 target-version = "py312"
@@ -40,6 +50,11 @@ python_version = "3.12"
 strict = true
 files = ["src", "tests"]
 mypy_path = "src"
+
+# ReportLab ships no type hints (no stubs installed).
+[[tool.mypy.overrides]]
+module = ["reportlab.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
