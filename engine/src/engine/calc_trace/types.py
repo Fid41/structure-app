@@ -24,7 +24,9 @@ class Check:
 
 @dataclass(frozen=True)
 class CalcStep:
-    """One line of a hand calculation: clause, formula, substituted values and result."""
+    """One line of a hand calculation: clause, formula, substituted values and result.
+
+    `decimals` overrides the unit's default display decimals (`calc_trace.display`)."""
 
     id: str
     group: str
@@ -35,6 +37,7 @@ class CalcStep:
     value: float | str
     unit: str
     check: Check | None
+    decimals: int | None = None
 
 
 @dataclass(frozen=True)

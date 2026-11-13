@@ -300,7 +300,7 @@ def test_every_step_has_clause_group_and_unique_id(
 
 def test_substituted_line_shows_the_numbers() -> None:
     k = _steps(_design(RECT_300x600, 185.0))["K"]
-    assert k.substituted == "K = 185e6 / (300 × 540² × 30)"
+    assert k.substituted == "K = 185 × 10⁶ / (300 × 540² × 30)"
 
 
 def test_steps_round_trip_through_schema() -> None:

@@ -36,7 +36,7 @@ def test_substituted_uses_consistent_formatting() -> None:
         value=0.0705,
         unit="-",
     )
-    assert step.substituted == "K = 185e6 / (300 × 540² × 30)"
+    assert step.substituted == "K = 185 × 10⁶ / (300 × 540² × 30)"
     assert step.check is None
     assert step.formula == "K = M / (b d² fcu)"
 

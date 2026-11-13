@@ -1,0 +1,90 @@
+"""Display text for a calc step's result: the one formatter shared by the calc panel and PDF.
+
+The engine sends finished strings (`value_text`, `unit_text`, `limit_text`) so the UI never
+rounds a number. Decimals are fixed per unit and trailing zeros are kept; a step may override
+the unit default with its own `decimals` (e.g. z and x 1 dp, span/d 1 dp, MF 2 dp).
+These are display choices (founder, spec 05 step 2), not engineering constants.
+"""
+
+from decimal import ROUND_HALF_UP, Decimal
+
+from engine.calc_trace.errors import CalcTraceError
+
+# Decimals shown for a step's value, by the step's unit.
+DEFAULT_DECIMALS: dict[str, int] = {
+    "kN·m": 1,
+    "kN": 1,
+    "kN/m": 1,
+    "MPa": 2,
+    "mm²": 0,
+    "mm": 0,
+    "mm²/mm": 3,
+    "m": 2,
+    "%": 3,
+    "-": 3,
+}
+
+# Step overrides of the unit default (founder, spec 05 step 2).
+LEVER_ARM_DECIMALS = 1  # z and x, in mm
+SPAN_DEPTH_DECIMALS = 1  # span/effective depth ratios
+MODIFICATION_FACTOR_DECIMALS = 2  # deflection MFt, MFc
+
+# Unit labels shown to the engineer where they differ from the engine's unit string.
+_UNIT_TEXT: dict[str, str] = {"MPa": "N/mm²", "-": ""}
+
+MAX_DECIMALS = 6
+# Extra decimals allowed when a check's value and limit would otherwise print the same.
+EXTRA_CHECK_DECIMALS = 2
+
+
+def unit_text(unit: str) -> str:
+    """The unit as printed: MPa shows as N/mm², a dimensionless "-" as nothing."""
+    return _UNIT_TEXT.get(unit, unit)
+
+
+def decimals_for(unit: str, decimals: int | None = None) -> int:
+    """Decimals for a value in `unit`: the step's own `decimals`, else the unit default."""
+    if decimals is not None:
+        if not 0 <= decimals <= MAX_DECIMALS:
+            raise CalcTraceError(f"decimals must be 0..{MAX_DECIMALS}, got {decimals}")
+        return decimals
+    try:
+        return DEFAULT_DECIMALS[unit]
+    except KeyError:
+        raise CalcTraceError(f"No display decimals for unit {unit!r}") from None
+
+
+def format_fixed(x: float, decimals: int) -> str:
+    """x to a fixed number of decimals, rounded half-up on its decimal value, zeros kept.
+
+    1.1475 -> "1.148" at 3 dp (binary rounding would give "1.147"); -0.04 -> "0.0" at 1 dp.
+    """
+    number = Decimal(repr(float(x)))
+    if not number.is_finite():
+        raise CalcTraceError(f"Cannot format non-finite number {x!r}")
+    rounded = number.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
+    if rounded == 0:
+        rounded = abs(rounded)
+    return f"{rounded:f}"
+
+
+def check_texts(
+    value: float, limit: float, unit: str, decimals: int | None = None
+) -> tuple[str, str]:
+    """Value and limit of a check as printed, with the same decimals.
+
+    If both print the same but differ, decimals are added (up to `EXTRA_CHECK_DECIMALS`) until
+    they print differently, so a failing check never reads "21.6 ≤ 21.6"."""
+    base = decimals_for(unit, decimals)
+    for places in range(base, base + EXTRA_CHECK_DECIMALS + 1):
+        value_str, limit_str = format_fixed(value, places), format_fixed(limit, places)
+        if value_str != limit_str or value == limit:
+            break
+    return value_str, limit_str
+
+
+def value_text(value: float | str, unit: str, decimals: int | None = None) -> str:
+    """A step's value as printed (without the unit). Text values pass through unchanged."""
+    if isinstance(value, str):
+        return value
+    return format_fixed(value, decimals_for(unit, decimals))

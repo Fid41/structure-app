@@ -3,6 +3,7 @@
 import operator
 from collections.abc import Callable, Mapping
 
+from engine.calc_trace.display import decimals_for
 from engine.calc_trace.errors import CalcTraceError
 from engine.calc_trace.format import DEFAULT_SIG_FIGS, format_number
 from engine.calc_trace.types import CalcStep, Check, CheckStatus, Comparator
@@ -44,8 +45,14 @@ def step(
     limit: float | None = None,
     comparator: Comparator | None = None,
     sig_figs: int = DEFAULT_SIG_FIGS,
+    decimals: int | None = None,
 ) -> CalcStep:
-    """Build a CalcStep. With `limit` and `comparator`, the check status comes from `value`."""
+    """Build a CalcStep. With `limit` and `comparator`, the check status comes from `value`.
+
+    `decimals` overrides the unit's display decimals; a numeric value needs a unit the display
+    formatter knows, so every step can be printed."""
+    if not isinstance(value, str) or decimals is not None:
+        decimals_for(unit, decimals)
     check: Check | None = None
     if limit is not None and comparator is not None:
         if isinstance(value, str):
@@ -64,4 +71,5 @@ def step(
         value=value,
         unit=unit,
         check=check,
+        decimals=decimals,
     )

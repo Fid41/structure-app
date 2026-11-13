@@ -17,7 +17,7 @@ def test_sample_trace_returns_design_result() -> None:
     result = DesignResultModel.model_validate(response.json()).to_domain()
     assert result.status == "fail"
     assert [s.check.status for s in result.steps if s.check] == ["pass", "fail"]
-    assert result.steps[0].substituted == "K = 185e6 / (300 × 540² × 30)"
+    assert result.steps[0].substituted == "K = 185 × 10⁶ / (300 × 540² × 30)"
     assert len(result.suggestions) == 1
 
 

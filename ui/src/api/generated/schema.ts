@@ -70,11 +70,16 @@ export interface components {
         /**
          * CalcStepModel
          * @description API form of `CalcStep`.
+         *
+         *     `value_text` and `unit_text` are the result as printed (`calc_trace.display`): the panel and
+         *     the PDF show them as they are and never round `value` themselves.
          */
         CalcStepModel: {
             check: components["schemas"]["CheckModel"] | null;
             /** Clause */
             clause: string;
+            /** Decimals */
+            decimals: number | null;
             /** Formula */
             formula: string;
             /** Group */
@@ -87,12 +92,16 @@ export interface components {
             title: string;
             /** Unit */
             unit: string;
+            /** Unit Text */
+            unit_text: string;
             /** Value */
             value: number | string;
+            /** Value Text */
+            value_text: string;
         };
         /**
          * CheckModel
-         * @description API form of `Check`.
+         * @description API form of `Check`. `limit_text` is the limit as printed, in the step's unit.
          */
         CheckModel: {
             /**
@@ -102,6 +111,8 @@ export interface components {
             comparator: "<=" | ">=" | "<" | ">" | "==";
             /** Limit */
             limit: number;
+            /** Limit Text */
+            limit_text: string;
             /**
              * Status
              * @enum {string}

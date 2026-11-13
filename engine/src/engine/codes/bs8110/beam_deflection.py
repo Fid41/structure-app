@@ -23,6 +23,10 @@ from dataclasses import dataclass
 from typing import Literal
 
 from engine.calc_trace import CalcStep, trace
+from engine.calc_trace.display import (
+    MODIFICATION_FACTOR_DECIMALS,
+    SPAN_DEPTH_DECIMALS,
+)
 from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.beam import BeamMaterials, BeamSection
@@ -75,6 +79,7 @@ class _Ctx:
         unit: str,
         limit: float | None = None,
         comparator: Comparator | None = None,
+        decimals: int | None = None,
     ) -> CalcStep:
         return trace.step(
             id=f"{self.prefix}.{key}",
@@ -88,6 +93,7 @@ class _Ctx:
             unit=unit,
             limit=limit,
             comparator=comparator,
+            decimals=decimals,
         )
 
 
@@ -133,6 +139,7 @@ def check_deflection(
             {"basic": basic, "sf": span_factor, "mft": mft, "mfc": mfc},
             allowable,
             "-",
+            decimals=SPAN_DEPTH_DECIMALS,
         ),
         ctx.step(
             "actual",
@@ -144,6 +151,7 @@ def check_deflection(
             actual,
             "-",
             limit=allowable,
+            decimals=SPAN_DEPTH_DECIMALS,
             comparator="<=",
         ),
     ]
@@ -198,6 +206,7 @@ def _basic_ratio(
                 {"r": rect},
                 rect,
                 "-",
+                decimals=SPAN_DEPTH_DECIMALS,
             )
         )
         return rect
@@ -221,6 +230,7 @@ def _basic_ratio(
             {"k": ratio, "fl": flanged, "re": rect},
             basic,
             "-",
+            decimals=SPAN_DEPTH_DECIMALS,
         )
     )
     return basic
@@ -320,6 +330,7 @@ def _tension_factor(
             {"fs": fs, "m": m_bd2},
             mft,
             "-",
+            decimals=MODIFICATION_FACTOR_DECIMALS,
         ),
     ]
     return mft
@@ -350,6 +361,7 @@ def _compression_factor(
             {"r": rho2},
             mfc,
             "-",
+            decimals=MODIFICATION_FACTOR_DECIMALS,
         ),
     ]
     return mfc

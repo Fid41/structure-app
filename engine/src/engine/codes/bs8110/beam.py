@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from engine.calc_trace import CalcStep, trace
+from engine.calc_trace.display import LEVER_ARM_DECIMALS
 from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
 from engine.codes.base import GammaMPurpose
 from engine.codes.bs8110 import factors as f
@@ -130,6 +131,7 @@ class _Ctx:
         unit: str,
         limit: float | None = None,
         comparator: Comparator | None = None,
+        decimals: int | None = None,
     ) -> CalcStep:
         return trace.step(
             id=f"{self.prefix}.{key}",
@@ -143,6 +145,7 @@ class _Ctx:
             unit=unit,
             limit=limit,
             comparator=comparator,
+            decimals=decimals,
         )
 
 
@@ -277,6 +280,7 @@ def _rectangular(ctx: _Ctx, steps: list[CalcStep], b_mm: float, symbol: str) -> 
             {"d": d, "K": k},
             z_raw,
             "mm",
+            decimals=LEVER_ARM_DECIMALS,
         ),
         ctx.step(
             "z",
@@ -287,6 +291,7 @@ def _rectangular(ctx: _Ctx, steps: list[CalcStep], b_mm: float, symbol: str) -> 
             {"z": z_raw, "d": d},
             z,
             "mm",
+            decimals=LEVER_ARM_DECIMALS,
         ),
         _neutral_axis_step(ctx, z, x),
         ctx.step(
@@ -313,6 +318,7 @@ def _neutral_axis_step(ctx: _Ctx, z_mm: float, x_mm: float) -> CalcStep:
         {"d": ctx.section.d_mm, "z": z_mm},
         x_mm,
         "mm",
+        decimals=LEVER_ARM_DECIMALS,
     )
 
 
@@ -343,6 +349,7 @@ def _doubly(ctx: _Ctx, steps: list[CalcStep], b_mm: float, k: float) -> FlexureR
             {"d": d, "Kp": f.K_PRIME},
             z,
             "mm",
+            decimals=LEVER_ARM_DECIMALS,
         ),
         _neutral_axis_step(ctx, z, x),
         ctx.step(

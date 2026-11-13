@@ -45,7 +45,7 @@
       },
       "CalcStepModel": {
         "additionalProperties": false,
-        "description": "API form of `CalcStep`.",
+        "description": "API form of `CalcStep`.\n\n`value_text` and `unit_text` are the result as printed (`calc_trace.display`): the panel and\nthe PDF show them as they are and never round `value` themselves.",
         "properties": {
           "check": {
             "anyOf": [
@@ -60,6 +60,17 @@
           "clause": {
             "title": "Clause",
             "type": "string"
+          },
+          "decimals": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decimals"
           },
           "formula": {
             "title": "Formula",
@@ -85,6 +96,10 @@
             "title": "Unit",
             "type": "string"
           },
+          "unit_text": {
+            "title": "Unit Text",
+            "type": "string"
+          },
           "value": {
             "anyOf": [
               {
@@ -95,6 +110,10 @@
               }
             ],
             "title": "Value"
+          },
+          "value_text": {
+            "title": "Value Text",
+            "type": "string"
           }
         },
         "required": [
@@ -106,14 +125,17 @@
           "substituted",
           "value",
           "unit",
-          "check"
+          "check",
+          "decimals",
+          "value_text",
+          "unit_text"
         ],
         "title": "CalcStepModel",
         "type": "object"
       },
       "CheckModel": {
         "additionalProperties": false,
-        "description": "API form of `Check`.",
+        "description": "API form of `Check`. `limit_text` is the limit as printed, in the step's unit.",
         "properties": {
           "comparator": {
             "enum": [
@@ -130,6 +152,10 @@
             "title": "Limit",
             "type": "number"
           },
+          "limit_text": {
+            "title": "Limit Text",
+            "type": "string"
+          },
           "status": {
             "enum": [
               "pass",
@@ -143,7 +169,8 @@
         "required": [
           "limit",
           "comparator",
-          "status"
+          "status",
+          "limit_text"
         ],
         "title": "CheckModel",
         "type": "object"
