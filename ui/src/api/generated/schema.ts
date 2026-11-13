@@ -101,7 +101,9 @@ export interface components {
         };
         /**
          * CheckModel
-         * @description API form of `Check`. `limit_text` is the limit as printed, in the step's unit.
+         * @description API form of `Check`. `limit_text` is the limit as printed, in the step's unit;
+         *     `relation_text` the check as printed ("21.57 > 21.52" when it fails); `utilisation`
+         *     demand/capacity, None where it means nothing (`calc_trace.display.utilisation`).
          */
         CheckModel: {
             /**
@@ -113,11 +115,15 @@ export interface components {
             limit: number;
             /** Limit Text */
             limit_text: string;
+            /** Relation Text */
+            relation_text: string;
             /**
              * Status
              * @enum {string}
              */
             status: "pass" | "fail" | "info";
+            /** Utilisation */
+            utilisation: number | null;
         };
         /** CriticalPointOut */
         CriticalPointOut: {
@@ -134,9 +140,16 @@ export interface components {
         };
         /**
          * DesignResultModel
-         * @description API form of `DesignResult`.
+         * @description API form of `DesignResult`. `max_utilisation` is the largest check utilisation, with its
+         *     text (2 dp, "" when no check has one) and the step it comes from (first one on a tie).
          */
         DesignResultModel: {
+            /** Governing Step Id */
+            governing_step_id: string | null;
+            /** Max Utilisation */
+            max_utilisation: number | null;
+            /** Max Utilisation Text */
+            max_utilisation_text: string;
             /** Reinforcement */
             reinforcement: {
                 [key: string]: number | string;

@@ -66,12 +66,14 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
-/* Override fail: red + hatch (ui-context.md §2), built from the fail token only. */
+/* Override fail: red + hatch (ui-context.md §2), built from the fail token only. Full-strength
+   stripes for a narrow edge strip, so labels stay on a solid background and the strip still
+   shows in greyscale. */
 @utility hatch-status-fail {
   background-image: repeating-linear-gradient(
     45deg,
-    color-mix(in srgb, var(--token-status-fail) 30%, transparent) 0 2px,
-    transparent 2px 6px
+    var(--token-status-fail) 0 1.5px,
+    transparent 1.5px 4px
   );
 }
 

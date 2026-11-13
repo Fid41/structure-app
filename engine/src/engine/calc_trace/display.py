@@ -9,6 +9,7 @@ These are display choices (founder, spec 05 step 2), not engineering constants.
 from decimal import ROUND_HALF_UP, Decimal
 
 from engine.calc_trace.errors import CalcTraceError
+from engine.calc_trace.types import CheckStatus, Comparator
 
 # Decimals shown for a step's value, by the step's unit.
 DEFAULT_DECIMALS: dict[str, int] = {
@@ -88,3 +89,36 @@ def value_text(value: float | str, unit: str, decimals: int | None = None) -> st
     if isinstance(value, str):
         return value
     return format_fixed(value, decimals_for(unit, decimals))
+
+
+# How a check reads. A failing check shows the relation that actually holds: "<=" that fails
+# reads ">", so the text says "21.57 > 21.52 ✗", never "21.57 ≤ 21.52 ✗".
+_RELATION: dict[Comparator, str] = {"<=": "≤", ">=": "≥", "<": "<", ">": ">", "==": "="}
+_RELATION_FAILED: dict[Comparator, str] = {"<=": ">", ">=": "<", "<": "≥", ">": "≤", "==": "≠"}
+
+UTILISATION_DECIMALS = 2
+
+
+def relation_symbol(comparator: Comparator, status: CheckStatus) -> str:
+    """The comparator as printed: the required one, or its negation when the check fails."""
+    return (_RELATION_FAILED if status == "fail" else _RELATION)[comparator]
+
+
+def relation_text(
+    value_str: str, comparator: Comparator, status: CheckStatus, limit_str: str, unit: str
+) -> str:
+    """ "0.93 ≤ 4.38 N/mm²" for a pass, "21.57 > 21.52" for a fail (no glyph)."""
+    text = f"{value_str} {relation_symbol(comparator, status)} {limit_str}"
+    shown_unit = unit_text(unit)
+    return f"{text} {shown_unit}" if shown_unit else text
+
+
+def utilisation(
+    value: float, comparator: Comparator, status: CheckStatus, limit: float
+) -> float | None:
+    """Demand over capacity for a pass/fail check: value/limit for an upper limit (≤, <),
+    limit/value for a lower limit (≥, >). None for "==", info checks, or a zero or negative
+    value or limit, where the ratio means nothing. A display ratio, not a code check."""
+    if status == "info" or comparator == "==" or value <= 0 or limit <= 0:
+        return None
+    return value / limit if comparator in ("<=", "<") else limit / value

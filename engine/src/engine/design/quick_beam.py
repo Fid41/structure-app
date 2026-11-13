@@ -49,6 +49,7 @@ MAX_DEPTH_PASSES = 3
 # Any positive constant: moments, shears and reactions of a constant-EI beam do not depend
 # on its value, and deflections are not reported.
 RELATIVE_EI_N_MM2 = 1.0e12
+GEOMETRY_GROUP = "geometry"
 GEOMETRY_CLAUSE = "Section geometry (definition of d and d')"  # VERIFY: clause to cite
 SELF_WEIGHT_CLAUSE = "Dead load: beam self-weight (unit weight γ as input)"  # VERIFY: source
 
@@ -387,13 +388,13 @@ def _geometry_steps(
 ) -> tuple[CalcStep, ...]:
     """d, d' and the check that the tension bar size used for d is the size chosen.
     `section` and `used` are the last pass's."""
-    prefix = f"beam.{beam.element_id}.flexure.{location}.geometry"
+    prefix = f"beam.{beam.element_id}.{GEOMETRY_GROUP}.{location}"
     used_mm, used_c_mm = used
     common = {"c": beam.cover_mm, "l": beam.link_diameter_mm}
     steps = [
         trace.step(
             id=f"{prefix}.d",
-            group="flexure",
+            group=GEOMETRY_GROUP,
             title="Effective depth d",
             clause=GEOMETRY_CLAUSE,
             formula="d = h - c - φlink - φ/2",
@@ -404,7 +405,7 @@ def _geometry_steps(
         ),
         trace.step(
             id=f"{prefix}.d2",
-            group="flexure",
+            group=GEOMETRY_GROUP,
             title="Depth to compression steel d'",
             clause=GEOMETRY_CLAUSE,
             formula="d' = c + φlink + φ'/2",
@@ -419,7 +420,7 @@ def _geometry_steps(
         steps.append(
             trace.step(
                 id=f"{prefix}.bar_size",
-                group="flexure",
+                group=GEOMETRY_GROUP,
                 title="Bar size used for d = bar size chosen",
                 clause=GEOMETRY_CLAUSE,
                 formula="φ (in d) = φ (bars chosen)",

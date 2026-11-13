@@ -22,7 +22,7 @@ export function Select({ label, options, className = "", ...rest }: SelectProps)
       <div className={`${fieldBox} relative`}>
         <select
           id={id}
-          className="h-full w-full appearance-none bg-transparent pr-7 pl-2 outline-none disabled:cursor-not-allowed"
+          className="h-full w-full appearance-none bg-transparent pr-7 pl-2 outline-none disabled:cursor-not-allowed disabled:text-text-muted"
           {...rest}
         >
           {options.map((option) => (

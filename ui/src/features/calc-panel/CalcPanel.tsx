@@ -7,19 +7,28 @@ import { useToast } from "../../components/toastContext";
 import { groupLabel, groupSteps, isFailing, stepLocation, type StepGroup } from "./grouping";
 import { resultText, stepText } from "./plainText";
 import { StepRow } from "./StepRow";
-import type { CalcStep, DesignResult, Suggestion } from "./types";
+import { ResultSummary } from "./ResultSummary";
+import type { CalcStep, DesignResult, SectionSummary, Suggestion } from "./types";
 
 export interface CalcPanelProps {
   elementId: string;
   /** Code badge text, e.g. "BS 8110". */
   codeLabel: string;
   result: DesignResult;
+  /** Designed sections (bars, links) for the summary line, when the caller has them. */
+  sections?: readonly SectionSummary[];
   /** Called when a suggestion button is pressed. The caller opens the edit; nothing is applied here. */
   onSuggestion?: (suggestion: Suggestion) => void;
 }
 
 /** Renders one element's DesignResult (spec 05 §2): failures first, then grouped steps. */
-export function CalcPanel({ elementId, codeLabel, result, onSuggestion }: CalcPanelProps) {
+export function CalcPanel({
+  elementId,
+  codeLabel,
+  result,
+  sections,
+  onSuggestion,
+}: CalcPanelProps) {
   const toast = useToast();
 
   function copy(text: string, what: string): void {
@@ -54,6 +63,8 @@ export function CalcPanel({ elementId, codeLabel, result, onSuggestion }: CalcPa
           Copy all
         </Button>
       </header>
+
+      <ResultSummary result={result} sections={sections} />
 
       {failures.length > 0 || unmatched.length > 0 ? (
         <section aria-label="Failures" className="flex flex-col gap-2">

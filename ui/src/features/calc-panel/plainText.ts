@@ -1,32 +1,18 @@
 // Plain-text form of calc steps for the copy buttons. Uses only the engine's display strings
-// (value_text, unit_text, limit_text): nothing is rounded or calculated here.
+// (value_text, unit_text, relation_text): nothing is rounded or calculated here.
 import { groupLabel, groupSteps } from "./grouping";
-import type { CalcStep, Comparator, DesignResult } from "./types";
-
-const COMPARATOR_TEXT: Record<Comparator, string> = {
-  "<=": "≤",
-  ">=": "≥",
-  "<": "<",
-  ">": ">",
-  "==": "=",
-};
-
-export function comparatorText(comparator: Comparator): string {
-  return COMPARATOR_TEXT[comparator];
-}
+import type { CalcStep, DesignResult } from "./types";
 
 /** "0.147" or "437.0 mm": the engine's value text with its unit. */
 export function withUnit(text: string, unitText: string): string {
   return unitText ? `${text} ${unitText}` : text;
 }
 
-/** "✓ 0.147 ≤ 0.156", "✗ 21.63 ≤ 21.58", or "" for a step without a pass/fail check. */
+/** "0.070 ≤ 0.156 ✓", "21.57 > 21.52 ✗" (the engine's relation text), or "" without a check. */
 export function checkText(step: CalcStep): string {
   const check = step.check;
   if (!check || check.status === "info") return "";
-  const glyph = check.status === "pass" ? "✓" : "✗";
-  const limit = withUnit(check.limit_text, step.unit_text);
-  return `${glyph} ${step.value_text} ${comparatorText(check.comparator)} ${limit}`;
+  return `${check.relation_text} ${check.status === "pass" ? "✓" : "✗"}`;
 }
 
 /** One step as hand-calc lines: title (clause), formula, substituted, result and check. */

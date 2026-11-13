@@ -18,10 +18,13 @@ from engine.calc_trace.display import (
     check_texts,
     decimals_for,
     format_fixed,
+    relation_symbol,
     unit_text,
+    utilisation,
     value_text,
 )
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
+from engine.calc_trace.types import CheckStatus, Comparator
 from engine.codes.bs8110 import BS8110
 from engine.codes.bs8110.beam import BeamMaterials, BeamSection, design_flexure
 from engine.codes.bs8110.beam_deflection import check_deflection
@@ -124,6 +127,121 @@ def test_checked_step_shows_value_and_limit_apart_in_the_api() -> None:
     assert model.value_text == "21.63"
     assert model.check is not None and model.check.limit_text == "21.58"
     assert model.check.status == "fail"
+
+
+@pytest.mark.parametrize(
+    ("comparator", "passed", "failed"),
+    [("<=", "≤", ">"), (">=", "≥", "<"), ("<", "<", "≥"), (">", ">", "≤"), ("==", "=", "≠")],
+)
+def test_failing_check_shows_the_relation_that_holds(
+    comparator: Comparator, passed: str, failed: str
+) -> None:
+    assert relation_symbol(comparator, "pass") == passed
+    assert relation_symbol(comparator, "info") == passed
+    assert relation_symbol(comparator, "fail") == failed
+
+
+def _checked(value: float, limit: float, comparator: Comparator, unit: str = "-") -> CalcStepModel:
+    return CalcStepModel.from_domain(
+        trace.step(
+            id="beam.B1.deflection.span1.actual",
+            group="deflection",
+            title="t",
+            clause="c",
+            formula="f",
+            template="",
+            values={},
+            value=value,
+            unit=unit,
+            limit=limit,
+            comparator=comparator,
+            decimals=1,
+        )
+    )
+
+
+def test_relation_text_in_the_api() -> None:
+    failing = _checked(21.63, 21.58, "<=").check
+    assert failing is not None and failing.relation_text == "21.63 > 21.58"
+    passing = _checked(11.1, 21.6, "<=").check
+    assert passing is not None and passing.relation_text == "11.1 ≤ 21.6"
+    with_unit = _checked(0.9259, 4.3818, "<=", unit="MPa").check
+    assert with_unit is not None and with_unit.relation_text == "0.9 ≤ 4.4 N/mm²"
+    lower = _checked(80.0, 25.0, ">=", unit="mm").check
+    assert lower is not None and lower.relation_text == "80.0 ≥ 25.0 mm"
+
+
+@pytest.mark.parametrize(
+    ("value", "comparator", "status", "limit", "expected"),
+    [
+        (11.1, "<=", "pass", 21.6, 11.1 / 21.6),  # upper limit: value / limit
+        (21.57, "<=", "fail", 21.52, 21.57 / 21.52),
+        (942.0, ">=", "pass", 936.0, 936.0 / 942.0),  # lower limit: limit / value
+        (80.0, ">", "pass", 25.0, 25.0 / 80.0),
+        (20.0, "==", "pass", 20.0, None),
+        (1.0, "<=", "info", 2.0, None),
+        (0.0, ">=", "fail", 936.0, None),
+        (5.0, "<=", "pass", 0.0, None),
+    ],
+)
+def test_utilisation(
+    value: float, comparator: Comparator, status: CheckStatus, limit: float, expected: float | None
+) -> None:
+    assert utilisation(value, comparator, status, limit) == (
+        None if expected is None else pytest.approx(expected)
+    )
+
+
+def test_result_reports_the_largest_utilisation_and_its_step() -> None:
+    steps = (
+        trace.step(
+            id="a",
+            group="shear",
+            title="v",
+            clause="c",
+            formula="f",
+            template="",
+            values={},
+            value=0.9,
+            unit="MPa",
+            limit=4.5,
+            comparator="<=",
+        ),
+        trace.step(
+            id="b",
+            group="deflection",
+            title="L/d",
+            clause="c",
+            formula="f",
+            template="",
+            values={},
+            value=21.57,
+            unit="-",
+            limit=21.52,
+            comparator="<=",
+        ),
+        trace.step(
+            id="c",
+            group="detailing",
+            title="bars",
+            clause="c",
+            formula="f",
+            template="",
+            values={},
+            value="3Y20",
+            unit="",
+        ),
+    )
+    model = DesignResultModel.from_domain(DesignResult.from_steps(steps))
+    assert model.max_utilisation == pytest.approx(21.57 / 21.52)
+    assert model.max_utilisation_text == "1.00"
+    assert model.governing_step_id == "b"
+    empty = DesignResultModel.from_domain(DesignResult.from_steps(steps[2:]))
+    assert (empty.max_utilisation, empty.max_utilisation_text, empty.governing_step_id) == (
+        None,
+        "",
+        None,
+    )
 
 
 def test_text_values_pass_through() -> None:

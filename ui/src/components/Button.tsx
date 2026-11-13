@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from "react";
-import { disabledLook, focusRing } from "./styles";
+import { focusRing } from "./styles";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -11,15 +11,28 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   danger: "border border-danger text-danger hover:bg-danger hover:text-on-accent",
 };
 
+// Disabled is neutral for every variant: no accent or danger colour, no hover change.
+// text-muted on surface stays readable (≥ 4.5:1, contrast.test.ts) but is dimmer than text.
+export const DISABLED_BUTTON_CLASSES =
+  "border border-border bg-surface text-text-muted cursor-not-allowed";
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
 }
 
-export function Button({ variant = "secondary", className = "", type, ...rest }: ButtonProps) {
+export function Button({
+  variant = "secondary",
+  className = "",
+  type,
+  disabled,
+  ...rest
+}: ButtonProps) {
+  const look = disabled ? DISABLED_BUTTON_CLASSES : VARIANT_CLASSES[variant];
   return (
     <button
       type={type ?? "button"}
-      className={`inline-flex h-8 items-center gap-1.5 rounded px-3 text-sm font-medium ${VARIANT_CLASSES[variant]} ${focusRing} ${disabledLook} ${className}`}
+      disabled={disabled}
+      className={`inline-flex h-8 items-center gap-1.5 rounded px-3 text-sm font-medium ${look} ${focusRing} ${className}`}
       {...rest}
     />
   );

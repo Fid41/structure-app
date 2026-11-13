@@ -1,8 +1,15 @@
-// Display grouping of calc steps (spec 05 §2): Analysis · Flexure · Shear · Deflection ·
-// Detailing, then any other group in the order it first appears.
+// Display grouping of calc steps (spec 05 §2, founder review): Geometry · Analysis · Flexure ·
+// Shear · Deflection · Detailing, then any other group in the order it first appears.
 import type { CalcStep } from "./types";
 
-export const GROUP_ORDER = ["analysis", "flexure", "shear", "deflection", "detailing"] as const;
+export const GROUP_ORDER = [
+  "geometry",
+  "analysis",
+  "flexure",
+  "shear",
+  "deflection",
+  "detailing",
+] as const;
 
 export interface StepGroup {
   name: string;
@@ -41,7 +48,11 @@ const LOCATION_LABELS: [RegExp, (m: RegExpExecArray) => string][] = [
 export function stepLocation(step: CalcStep): string | null {
   const parts = step.id.split(".");
   if (parts.length < 5 || parts[2] !== step.group) return null;
-  const location = parts[3] ?? "";
+  return locationLabel(parts[3] ?? "");
+}
+
+/** Engine location name as shown: "span1" → "Span 1", "supportB" → "Support B". */
+export function locationLabel(location: string): string {
   for (const [pattern, label] of LOCATION_LABELS) {
     const match = pattern.exec(location);
     if (match) return label(match);

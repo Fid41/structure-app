@@ -22,7 +22,7 @@ export function Input({ label, unit, error, className = "", ...rest }: InputProp
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="h-full min-w-0 flex-1 bg-transparent px-2 outline-none disabled:cursor-not-allowed"
+          className="h-full min-w-0 flex-1 bg-transparent px-2 outline-none disabled:cursor-not-allowed disabled:text-text-muted"
           {...rest}
         />
         {unit && (

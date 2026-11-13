@@ -4,7 +4,15 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict
 
-from engine.calc_trace.display import check_texts, unit_text, value_text
+from engine.calc_trace.display import (
+    UTILISATION_DECIMALS,
+    check_texts,
+    format_fixed,
+    relation_text,
+    unit_text,
+    utilisation,
+    value_text,
+)
 from engine.calc_trace.types import (
     CalcStep,
     Check,
@@ -19,21 +27,34 @@ _CONFIG = ConfigDict(extra="forbid", frozen=True)
 
 
 class CheckModel(BaseModel):
-    """API form of `Check`. `limit_text` is the limit as printed, in the step's unit."""
+    """API form of `Check`. `limit_text` is the limit as printed, in the step's unit;
+    `relation_text` the check as printed ("21.57 > 21.52" when it fails); `utilisation`
+    demand/capacity, None where it means nothing (`calc_trace.display.utilisation`)."""
 
     model_config = _CONFIG
     limit: float
     comparator: Comparator
     status: CheckStatus
     limit_text: str
+    relation_text: str
+    utilisation: float | None
 
     @classmethod
-    def from_domain(cls, check: Check, limit_text: str) -> Self:
+    def from_domain(cls, step: CalcStep, check: Check, value_str: str, limit_str: str) -> Self:
+        ratio = (
+            None
+            if isinstance(step.value, str)
+            else utilisation(step.value, check.comparator, check.status, check.limit)
+        )
         return cls(
             limit=check.limit,
             comparator=check.comparator,
             status=check.status,
-            limit_text=limit_text,
+            limit_text=limit_str,
+            relation_text=relation_text(
+                value_str, check.comparator, check.status, limit_str, step.unit
+            ),
+            utilisation=ratio,
         )
 
     def to_domain(self) -> Check:
@@ -72,7 +93,9 @@ class CalcStepModel(BaseModel):
             substituted=step.substituted,
             value=step.value,
             unit=step.unit,
-            check=None if step.check is None else CheckModel.from_domain(step.check, limit_text),
+            check=None
+            if step.check is None
+            else CheckModel.from_domain(step, step.check, shown, limit_text),
             decimals=step.decimals,
             value_text=shown,
             unit_text=unit_text(step.unit),
@@ -129,21 +152,37 @@ class SuggestionModel(BaseModel):
 
 
 class DesignResultModel(BaseModel):
-    """API form of `DesignResult`."""
+    """API form of `DesignResult`. `max_utilisation` is the largest check utilisation, with its
+    text (2 dp, "" when no check has one) and the step it comes from (first one on a tie)."""
 
     model_config = _CONFIG
     status: ResultStatus
     steps: list[CalcStepModel]
     suggestions: list[SuggestionModel]
     reinforcement: dict[str, float | str]
+    max_utilisation: float | None
+    max_utilisation_text: str
+    governing_step_id: str | None
 
     @classmethod
     def from_domain(cls, result: DesignResult) -> Self:
+        steps = [CalcStepModel.from_domain(s) for s in result.steps]
+        rated = [
+            (s.check.utilisation, s.id)
+            for s in steps
+            if s.check is not None and s.check.utilisation is not None
+        ]
+        best = max(rated, key=lambda r: r[0]) if rated else None
         return cls(
             status=result.status,
-            steps=[CalcStepModel.from_domain(s) for s in result.steps],
+            steps=steps,
             suggestions=[SuggestionModel.from_domain(s) for s in result.suggestions],
             reinforcement=dict(result.reinforcement),
+            max_utilisation=None if best is None else best[0],
+            max_utilisation_text=""
+            if best is None
+            else format_fixed(best[0], UTILISATION_DECIMALS),
+            governing_step_id=None if best is None else best[1],
         )
 
     def to_domain(self) -> DesignResult:

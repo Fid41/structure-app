@@ -1,6 +1,6 @@
 import { Plus, Settings, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button } from "../../components/Button";
+import { Button, type ButtonVariant } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
 import { Drawer } from "../../components/Drawer";
 import { IconButton } from "../../components/IconButton";
@@ -18,7 +18,7 @@ import { ELEMENT_STATUSES, type ElementStatus } from "../../components/status";
 import type { ResolvedTheme, ThemeMode } from "../../theme/themeStorage";
 import { useTheme } from "../../theme/useTheme";
 import { CalcPanel } from "../calc-panel/CalcPanel";
-import { SAMPLE_RESULT } from "../calc-panel/sampleResult";
+import { SAMPLE_RESULT, SAMPLE_SECTIONS } from "../calc-panel/sampleResult";
 
 // Placeholder rows to show the layout only; not engineering data.
 interface DemoRow {
@@ -33,6 +33,7 @@ const DEMO_ROWS: DemoRow[] = [
 ];
 
 const THEMES: ResolvedTheme[] = ["light", "dark"];
+const BUTTON_VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "danger"];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -65,9 +66,14 @@ function Showcase({ theme }: { theme: ResolvedTheme }) {
         <Button variant="secondary">Secondary</Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="danger">Danger</Button>
-        <Button variant="primary" disabled>
-          Disabled
-        </Button>
+      </Section>
+
+      <Section title="Button (disabled)">
+        {BUTTON_VARIANTS.map((variant) => (
+          <Button key={variant} variant={variant} disabled>
+            {`${variant.charAt(0).toUpperCase()}${variant.slice(1)} disabled`}
+          </Button>
+        ))}
       </Section>
 
       <Section title="IconButton">
@@ -80,6 +86,7 @@ function Showcase({ theme }: { theme: ResolvedTheme }) {
         <Input label="Project name" defaultValue="Office block" />
         <Input label="Cover" unit="mm" defaultValue="25" />
         <Input label="Reference" error="Required" />
+        <Input label="Disabled input" unit="mm" defaultValue="25" disabled />
       </Section>
 
       <Section title="NumberInput">
@@ -106,6 +113,13 @@ function Showcase({ theme }: { theme: ResolvedTheme }) {
             { value: "ec2", label: "Eurocode 2" },
           ]}
         />
+        <Select
+          label="Disabled select"
+          value="bs8110"
+          onChange={() => {}}
+          disabled
+          options={[{ value: "bs8110", label: "BS 8110" }]}
+        />
       </Section>
 
       <Section title="Checkbox">
@@ -121,6 +135,14 @@ function Showcase({ theme }: { theme: ResolvedTheme }) {
         {ELEMENT_STATUSES.map((status) => (
           <StatusBadge key={status} status={status} />
         ))}
+      </Section>
+
+      <Section title="StatusBadge (greyscale)">
+        <div data-testid="badges-greyscale" className="flex flex-wrap gap-2 grayscale">
+          {ELEMENT_STATUSES.map((status) => (
+            <StatusBadge key={status} status={status} />
+          ))}
+        </div>
       </Section>
 
       <Section title="Typography">
@@ -214,6 +236,7 @@ function Showcase({ theme }: { theme: ResolvedTheme }) {
             elementId="B1"
             codeLabel="BS 8110"
             result={SAMPLE_RESULT}
+            sections={SAMPLE_SECTIONS}
             onSuggestion={(s) =>
               toast({
                 tone: "info",

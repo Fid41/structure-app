@@ -1,6 +1,6 @@
 import { Copy } from "lucide-react";
 import { IconButton } from "../../components/IconButton";
-import { comparatorText, withUnit } from "./plainText";
+import { withUnit } from "./plainText";
 import type { CalcStep } from "./types";
 
 interface StepRowProps {
@@ -30,9 +30,8 @@ export function StepRow({ step, onCopy }: StepRowProps) {
             <span>= {withUnit(step.value_text, step.unit_text)}</span>
             {check && check.status !== "info" && (
               <span className={failing ? "text-status-fail" : "text-status-pass"}>
-                <span aria-hidden="true">{failing ? "✗" : "✓"}</span>
-                <span className="sr-only">{failing ? "Fails" : "Passes"}:</span> {step.value_text}{" "}
-                {comparatorText(check.comparator)} {withUnit(check.limit_text, step.unit_text)}
+                <span className="sr-only">{failing ? "Fails" : "Passes"}:</span>
+                {check.relation_text} <span aria-hidden="true">{failing ? "✗" : "✓"}</span>
               </span>
             )}
           </div>

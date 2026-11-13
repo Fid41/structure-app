@@ -21,7 +21,10 @@ describe("ComponentsPage", () => {
       expect(panel.getByLabelText("Span")).toHaveValue("6000");
       expect(panel.getByLabelText("Design code")).toBeInTheDocument();
       expect(panel.getByLabelText("Braced structure")).toBeChecked();
-      expect(panel.getByText("Override fail")).toBeInTheDocument();
+      expect(panel.getAllByText("Override fail")).toHaveLength(2); // colour row + greyscale row
+      expect(panel.getByTestId("badges-greyscale")).toHaveClass("grayscale");
+      expect(panel.getByLabelText("Disabled input")).toBeDisabled();
+      expect(panel.getByLabelText("Disabled select")).toBeDisabled();
       expect(panel.getByRole("region", { name: "Properties" })).toBeInTheDocument();
       expect(panel.getByRole("table", { name: "Demo elements" })).toBeInTheDocument();
       expect(panel.getByRole("tab", { name: "Flexure" })).toBeInTheDocument();

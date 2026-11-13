@@ -1,6 +1,6 @@
 // Sample DesignResult for component tests and the dev page. Shaped like the engine's output
 // (spec 05 step 1); the numbers are display strings only and are not used for engineering.
-import type { CalcStep, DesignResult } from "./types";
+import type { CalcStep, DesignResult, SectionSummary } from "./types";
 
 type StepInput = Omit<CalcStep, "decimals" | "check"> & {
   decimals?: number | null;
@@ -26,7 +26,14 @@ export const SAMPLE_STEPS: CalcStep[] = [
     decimals: 1,
     value_text: "21.57",
     unit_text: "",
-    check: { limit: 21.52, comparator: "<=", status: "fail", limit_text: "21.52" },
+    check: {
+      limit: 21.52,
+      comparator: "<=",
+      status: "fail",
+      limit_text: "21.52",
+      relation_text: "21.57 > 21.52",
+      utilisation: 1.0024,
+    },
   }),
   step({
     id: "beam.B1.analysis.assumption.method",
@@ -51,7 +58,14 @@ export const SAMPLE_STEPS: CalcStep[] = [
     unit: "-",
     value_text: "0.070",
     unit_text: "",
-    check: { limit: 0.156, comparator: "<=", status: "pass", limit_text: "0.156" },
+    check: {
+      limit: 0.156,
+      comparator: "<=",
+      status: "pass",
+      limit_text: "0.156",
+      relation_text: "0.070 ≤ 0.156",
+      utilisation: 0.4519,
+    },
   }),
   step({
     id: "beam.B1.flexure.span1.z",
@@ -77,7 +91,14 @@ export const SAMPLE_STEPS: CalcStep[] = [
     unit: "-",
     value_text: "0.057",
     unit_text: "",
-    check: { limit: 0.156, comparator: "<=", status: "pass", limit_text: "0.156" },
+    check: {
+      limit: 0.156,
+      comparator: "<=",
+      status: "pass",
+      limit_text: "0.156",
+      relation_text: "0.057 ≤ 0.156",
+      utilisation: 0.3635,
+    },
   }),
   step({
     id: "beam.B1.shear.span1-left.v",
@@ -90,7 +111,14 @@ export const SAMPLE_STEPS: CalcStep[] = [
     unit: "MPa",
     value_text: "0.93",
     unit_text: "N/mm²",
-    check: { limit: 4.3818, comparator: "<=", status: "pass", limit_text: "4.38" },
+    check: {
+      limit: 4.3818,
+      comparator: "<=",
+      status: "pass",
+      limit_text: "4.38",
+      relation_text: "0.93 ≤ 4.38 N/mm²",
+      utilisation: 0.2113,
+    },
   }),
   step({
     id: "beam.B1.detailing.span1.bars",
@@ -136,6 +164,9 @@ export const SAMPLE_RESULT: DesignResult = {
     },
   ],
   reinforcement: {},
+  max_utilisation: 1.0024,
+  max_utilisation_text: "1.00",
+  governing_step_id: "beam.B1.deflection.span1.actual",
 };
 
 export const SAMPLE_PASSING_RESULT: DesignResult = {
@@ -143,4 +174,55 @@ export const SAMPLE_PASSING_RESULT: DesignResult = {
   steps: SAMPLE_STEPS.filter((s) => s.check?.status !== "fail"),
   suggestions: [],
   reinforcement: {},
+  max_utilisation: 0.4519,
+  max_utilisation_text: "0.45",
+  governing_step_id: "beam.B1.flexure.span1.K",
 };
+
+export const SAMPLE_SECTIONS: SectionSummary[] = [
+  {
+    location: "span1",
+    kind: "sagging",
+    design_value: 168.5,
+    unit: "kN·m",
+    d_mm: 540,
+    reinforcement: "3Y20",
+    status: "fail",
+  },
+  {
+    location: "span2",
+    kind: "sagging",
+    design_value: 11.8,
+    unit: "kN·m",
+    d_mm: 542,
+    reinforcement: "2Y16",
+    status: "pass",
+  },
+  {
+    location: "supportB",
+    kind: "hogging",
+    design_value: 148.8,
+    unit: "kN·m",
+    d_mm: 540,
+    reinforcement: "3Y20",
+    status: "pass",
+  },
+  {
+    location: "span1-left",
+    kind: "shear",
+    design_value: 150,
+    unit: "kN",
+    d_mm: 540,
+    reinforcement: "φ10 2 legs @ 300",
+    status: "pass",
+  },
+  {
+    location: "span1-right",
+    kind: "shear",
+    design_value: 210,
+    unit: "kN",
+    d_mm: 540,
+    reinforcement: "",
+    status: "fail",
+  },
+];

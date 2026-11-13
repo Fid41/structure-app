@@ -29,7 +29,7 @@ describe("StatusBadge", () => {
     expect(screen.getByText(label)).toBeVisible();
   });
 
-  it("hatches only the override fail badge", () => {
+  it("hatches only the override fail badge, as a left edge strip behind no text", () => {
     const { container } = render(
       <>
         {ELEMENT_STATUSES.map((s) => (
@@ -37,10 +37,16 @@ describe("StatusBadge", () => {
         ))}
       </>,
     );
-    const hatched = [...container.querySelectorAll(".hatch-status-fail")].map((el) =>
-      el.getAttribute("data-status"),
-    );
+    const strips = [...container.querySelectorAll(".hatch-status-fail")];
+    const hatched = strips.map((el) => el.closest("[data-status]")?.getAttribute("data-status"));
 
     expect(hatched).toEqual(["override_fail"]);
+    const strip = strips[0];
+    expect(strip).toHaveAttribute("aria-hidden", "true");
+    expect(strip).toBeEmptyDOMElement();
+    // The strip is the badge's first child, so it sits on the left edge, not behind the label.
+    expect(strip?.parentElement?.firstElementChild).toBe(strip);
+    expect(strip?.parentElement).toHaveClass("bg-surface");
+    expect(strip?.parentElement).not.toHaveClass("hatch-status-fail");
   });
 });

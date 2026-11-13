@@ -59,5 +59,17 @@ describe("token contrast (WCAG AA)", () => {
         WCAG_AA_NORMAL_TEXT,
       );
     });
+
+    it("disabled button: muted text on surface is readable (≥ 4.5:1) but dimmer than enabled text", () => {
+      const surface = token(tokens, "surface");
+      const disabled = contrastRatio(token(tokens, "text-muted"), surface);
+      expect(disabled).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+      expect(disabled).toBeLessThan(contrastRatio(token(tokens, "text"), surface));
+    });
+
+    it("disabled field: muted text on the bg token is readable (≥ 4.5:1)", () => {
+      const ratio = contrastRatio(token(tokens, "text-muted"), token(tokens, "bg"));
+      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+    });
   });
 });

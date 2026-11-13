@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
 import { CalcPanel } from "./CalcPanel";
 import { stepText } from "./plainText";
-import { SAMPLE_PASSING_RESULT, SAMPLE_RESULT, SAMPLE_STEPS } from "./sampleResult";
+import {
+  SAMPLE_PASSING_RESULT,
+  SAMPLE_RESULT,
+  SAMPLE_SECTIONS,
+  SAMPLE_STEPS,
+} from "./sampleResult";
 import type { DesignResult, Suggestion } from "./types";
 
 const writeText = vi.fn<(text: string) => Promise<void>>();
@@ -56,7 +61,8 @@ describe("CalcPanel", () => {
     expect(row).toHaveClass("border-status-fail");
     expect(within(failures).getByText(/cl\. 3\.4\.6\.3/)).toBeInTheDocument();
     expect(within(failures).getByText("Fails:")).toBeInTheDocument();
-    expect(within(failures).getByText(/21\.57 ≤ 21\.52/)).toHaveClass("text-status-fail");
+    expect(within(failures).getByText(/21\.57 > 21\.52/)).toHaveClass("text-status-fail");
+    expect(failures.textContent).not.toContain("21.57 ≤ 21.52");
     expect(
       within(failures).getByRole("button", { name: /Increase h to 625 mm/ }),
     ).toBeInTheDocument();
@@ -107,12 +113,12 @@ describe("CalcPanel", () => {
     );
   });
 
-  it("orders groups Analysis, Flexure, Shear, Deflection, Detailing, then others, collapsed", () => {
+  it("orders groups Geometry, Analysis, Flexure, Shear, Deflection, Detailing, collapsed", () => {
     renderPanel();
     const names = screen
       .getAllByRole("button", { expanded: false })
       .map((b) => b.textContent?.replace(/\s*\(.*$/, ""));
-    expect(names).toEqual(["Analysis", "Flexure", "Shear", "Deflection", "Detailing", "Geometry"]);
+    expect(names).toEqual(["Geometry", "Analysis", "Flexure", "Shear", "Deflection", "Detailing"]);
     expect(within(group("Deflection")).getByText("✗ 1 failing")).toBeInTheDocument();
     expect(within(group("Flexure")).queryByText("Lever arm")).not.toBeInTheDocument();
   });
@@ -172,5 +178,32 @@ describe("CalcPanel", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: "Copy all" }));
     await waitFor(() => expect(screen.getByText("Could not copy all steps")).toBeInTheDocument());
+  });
+
+  it("summarises bars per section, links and max utilisation from engine data", () => {
+    render(
+      <CalcPanel
+        elementId="B1"
+        codeLabel="BS 8110"
+        result={SAMPLE_RESULT}
+        sections={SAMPLE_SECTIONS}
+      />,
+      { wrapper: AppProviders },
+    );
+    const summary = screen.getByLabelText("Results summary");
+    expect(summary.tagName).toBe("DL");
+    const text = summary.textContent ?? "";
+    expect(text).toContain("Bottom barsSpan 1 3Y20 · Span 2 2Y16");
+    expect(text).toContain("Top barsSupport B 3Y20");
+    expect(text).toContain("LinksSpan 1, left end φ10 2 legs @ 300 · Span 1, right end none fits");
+    expect(text).toContain("Max utilisation1.00");
+    expect(text).toContain("— Actual span/effective depth (Span 1)");
+    expect(within(summary).getByText("(fails)", { exact: false })).toHaveClass("sr-only");
+  });
+
+  it("shows only max utilisation when no sections are given", () => {
+    renderPanel(SAMPLE_PASSING_RESULT);
+    const summary = screen.getByLabelText("Results summary");
+    expect(summary.textContent).toBe("Max utilisation0.45 — Section capacity factor K (Span 1)");
   });
 });

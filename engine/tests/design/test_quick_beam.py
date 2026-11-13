@@ -84,7 +84,7 @@ def test_published_singly_example_through_quick_beam() -> None:
     # structuralguide.com: K 0.147, z 437.0; founder hand calc As 1430 mm² (Amd 3). 2 %.
     steps = design_quick_beam(textbook()).design.steps
     assert num(by_id(steps, "beam.B1.flexure.span1.M")) == pytest.approx(250.0, rel=1e-6)  # kN·m
-    assert num(by_id(steps, "beam.B1.flexure.span1.geometry.d")) == pytest.approx(550.0)
+    assert num(by_id(steps, "beam.B1.geometry.span1.d")) == pytest.approx(550.0)
     assert num(by_id(steps, "beam.B1.flexure.span1.K")) == pytest.approx(0.147, rel=0.02)
     assert num(by_id(steps, "beam.B1.flexure.span1.z")) == pytest.approx(437.0, rel=0.02)
     assert num(by_id(steps, "beam.B1.flexure.span1.As")) == pytest.approx(1430.0, rel=0.02)
@@ -95,9 +95,9 @@ def test_d_is_recomputed_when_y25_is_chosen_against_assumed_y20() -> None:
     # so d = 597.5 - 25 - 10 - 12.5 = 550 and the redesign keeps 3Y25.
     result = design_quick_beam(textbook(main_bar_diameter_mm=20.0))
     steps = result.design.steps
-    assert num(by_id(steps, "beam.B1.flexure.span1.geometry.d")) == pytest.approx(550.0)
+    assert num(by_id(steps, "beam.B1.geometry.span1.d")) == pytest.approx(550.0)
     assert by_id(steps, "beam.B1.detailing.span1.bars").value == "3Y25"
-    check = by_id(steps, "beam.B1.flexure.span1.geometry.bar_size").check
+    check = by_id(steps, "beam.B1.geometry.span1.bar_size").check
     assert check is not None and check.status == "pass"
     assert result.sections[0].d_mm == pytest.approx(550.0)
     assert num(by_id(steps, "beam.B1.flexure.span1.K")) == pytest.approx(0.1469, rel=1e-3)
@@ -108,8 +108,8 @@ def test_unconverged_bar_size_fails_the_consistency_check(
 ) -> None:
     monkeypatch.setattr(qb, "MAX_DEPTH_PASSES", 1)
     steps = design_quick_beam(textbook(main_bar_diameter_mm=20.0)).design.steps
-    assert num(by_id(steps, "beam.B1.flexure.span1.geometry.d")) == pytest.approx(552.5)
-    check = by_id(steps, "beam.B1.flexure.span1.geometry.bar_size").check
+    assert num(by_id(steps, "beam.B1.geometry.span1.d")) == pytest.approx(552.5)
+    check = by_id(steps, "beam.B1.geometry.span1.bar_size").check
     assert check is not None and check.status == "fail"
 
 
