@@ -6,7 +6,7 @@ const VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "danger"];
 
 describe("Button", () => {
   it.each(VARIANTS)(
-    "%s disabled is neutral: surface, border, muted text, not-allowed",
+    "%s disabled is neutral: recessed bg fill, border, muted text, not-allowed",
     (variant) => {
       render(
         <Button variant={variant} disabled>
@@ -16,7 +16,7 @@ describe("Button", () => {
       const button = screen.getByRole("button", { name: "Go" });
       expect(button).toBeDisabled();
       expect(button).toHaveClass(
-        "bg-surface",
+        "bg-bg",
         "border",
         "border-border",
         "text-text-muted",

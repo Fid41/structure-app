@@ -13,7 +13,7 @@ export function Input({ label, unit, error, className = "", ...rest }: InputProp
   const id = useId();
   const errorId = `${id}-error`;
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
+    <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
       <label htmlFor={id} className="text-xs text-text-muted">
         {label}
       </label>
@@ -22,11 +22,14 @@ export function Input({ label, unit, error, className = "", ...rest }: InputProp
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="h-full min-w-0 flex-1 bg-transparent px-2 outline-none disabled:cursor-not-allowed disabled:text-text-muted"
+          className="h-full w-0 min-w-0 flex-1 bg-transparent px-2 outline-none disabled:cursor-not-allowed disabled:text-text-muted"
           {...rest}
         />
         {unit && (
-          <span className="pr-2 font-mono text-xs text-text-muted" data-testid="unit-suffix">
+          <span
+            className="shrink-0 pr-2 font-mono text-xs whitespace-nowrap text-text-muted"
+            data-testid="unit-suffix"
+          >
             {unit}
           </span>
         )}

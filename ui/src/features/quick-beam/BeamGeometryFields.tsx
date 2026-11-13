@@ -25,6 +25,11 @@ export function supportLabel(index: number): string {
 
 const SUPPORT_OPTIONS = SUPPORT_TYPES.map((t) => ({ value: t, label: t }));
 
+// Rows wrap to fit the column: each field keeps at least 8rem (value + unit suffix visible),
+// the remove button stays at the end of the last line. No horizontal scroll.
+const ROW = "flex flex-wrap items-end gap-2";
+const FIELD = "grow basis-32";
+
 /** Spans with their characteristic UDLs, supports and point loads. */
 export function BeamGeometryFields({ values, onChange }: Props) {
   const setSpan = (index: number, change: Partial<SpanRow>) =>
@@ -55,8 +60,9 @@ export function BeamGeometryFields({ values, onChange }: Props) {
         ))}
       </div>
       {values.spans.map((span, i) => (
-        <div key={i} className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2">
+        <div key={i} className={ROW}>
           <NumberInput
+            className={FIELD}
             label={`Span ${i + 1} length`}
             unit="m"
             min={0}
@@ -64,6 +70,7 @@ export function BeamGeometryFields({ values, onChange }: Props) {
             onChange={(v) => setSpan(i, { length_m: v })}
           />
           <NumberInput
+            className={FIELD}
             label={`Span ${i + 1} dead gk`}
             unit="kN/m"
             min={0}
@@ -71,6 +78,7 @@ export function BeamGeometryFields({ values, onChange }: Props) {
             onChange={(v) => setSpan(i, { dead_kN_per_m: v })}
           />
           <NumberInput
+            className={FIELD}
             label={`Span ${i + 1} imposed qk`}
             unit="kN/m"
             min={0}
@@ -86,14 +94,16 @@ export function BeamGeometryFields({ values, onChange }: Props) {
         </div>
       ))}
       {values.point_loads.map((load, i) => (
-        <div key={i} className="grid grid-cols-[1fr_1fr_1fr_1fr_auto] items-end gap-2">
+        <div key={i} className={ROW}>
           <Select
+            className={FIELD}
             label={`Point load ${i + 1} span`}
             options={spanOptions}
             value={String(load.span_index)}
             onChange={(e) => setPoint(i, { span_index: Number(e.target.value) })}
           />
           <NumberInput
+            className={FIELD}
             label={`Point load ${i + 1} position`}
             unit="m"
             min={0}
@@ -101,6 +111,7 @@ export function BeamGeometryFields({ values, onChange }: Props) {
             onChange={(v) => setPoint(i, { position_m: v })}
           />
           <NumberInput
+            className={FIELD}
             label={`Point load ${i + 1} dead Gk`}
             unit="kN"
             min={0}
@@ -108,6 +119,7 @@ export function BeamGeometryFields({ values, onChange }: Props) {
             onChange={(v) => setPoint(i, { dead_kN: v })}
           />
           <NumberInput
+            className={FIELD}
             label={`Point load ${i + 1} imposed Qk`}
             unit="kN"
             min={0}

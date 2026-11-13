@@ -79,9 +79,18 @@ def test_every_default_unit_has_decimals() -> None:
         (0.0, 1, "0.0"),
         (1234567.0, 0, "1234567"),  # no engineering notation in results
         (437.04, 1, "437.0"),
+        (148.75, 1, "148.8"),
+        (-148.75, 1, "-148.8"),  # away from zero, same digits as +148.75
+        (-148.74999999986647, 1, "-148.8"),  # solver output for -148.75 (float noise)
+        (148.74999999986647, 1, "148.8"),
+        (-148.74, 1, "-148.7"),
+        (-2.675, 2, "-2.68"),
+        (-1.1475, 3, "-1.148"),
+        (-0.05, 1, "-0.1"),
+        (-0.0049, 2, "0.00"),  # rounds to zero: no negative zero
     ],
 )
-def test_rounding_is_half_up_on_the_decimal_value(
+def test_rounding_is_half_away_from_zero_on_the_decimal_value(
     value: float, decimals: int, expected: str
 ) -> None:
     assert format_fixed(value, decimals) == expected

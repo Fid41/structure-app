@@ -184,10 +184,11 @@ def test_describe_leading_and_permanent() -> None:
     assert _describe(code, "ULS 6.10: dead + imposed", "dead") == "γG,sup = 1.35"
 
 
-# Display only: 1.35 × 0.85 = 1.1475 is stored as 1.14749999... in binary, so 4 s.f.
-# prints 1.147 (a hand calc rounds to 1.148). See the open item in progress-tracker.md.
+# Display only: 1.35 × 0.85 = 1.1475 exactly (1.14749999... in binary). The formatter rounds
+# the decimal value half away from zero, so it prints 1.148 as a hand calc does. The factor
+# value itself is unchanged.
 @pytest.mark.parametrize(
-    ("na", "text"), [(UK, "1.35 × 0.925 = 1.249"), (CEN, "1.35 × 0.85 = 1.147")]
+    ("na", "text"), [(UK, "1.35 × 0.925 = 1.249"), (CEN, "1.35 × 0.85 = 1.148")]
 )
 def test_describe_6_10b_dead(na: str, text: str) -> None:
     code = _ec2(na, "6.10a/b")

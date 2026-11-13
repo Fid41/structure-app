@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
+import { DISABLED_BUTTON_CLASSES } from "../../components/Button";
 import { AppProviders } from "../../test/AppProviders";
 import { AppShell } from "./AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "./layoutStore";
@@ -18,7 +19,11 @@ describe("AppShell", () => {
     render(<AppShell />, { wrapper: AppProviders });
     const toolbar = screen.getByRole("toolbar", { name: "Model actions" });
     for (const name of ["Validate", "Analyse", "Design", "Re-run out-of-date", "PDF"]) {
-      expect(within(toolbar).getByRole("button", { name })).toBeDisabled();
+      const button = within(toolbar).getByRole("button", { name });
+      expect(button).toBeDisabled();
+      // Not wired yet (their specs): neutral disabled look, never the accent fill.
+      expect(button).toHaveClass(...DISABLED_BUTTON_CLASSES.split(" "));
+      expect(button).not.toHaveClass("bg-accent");
     }
     expect(screen.getByLabelText("Storey")).toBeDisabled();
   });

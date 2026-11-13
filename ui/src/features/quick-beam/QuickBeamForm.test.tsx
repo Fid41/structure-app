@@ -194,4 +194,59 @@ describe("Quick beam form", () => {
       "Engine: tension_bars given for sections that are not designed: span9",
     );
   });
+
+  describe("layout", () => {
+    function field(label: string): HTMLElement {
+      const control = screen.getByLabelText(label);
+      const box = control.closest("div.flex-col");
+      if (!(box instanceof HTMLElement)) throw new Error(`no field box for ${label}`);
+      return box;
+    }
+
+    it("every number field shows its unit suffix, and the suffix never shrinks", () => {
+      openForm();
+      fireEvent.click(screen.getByRole("button", { name: "Add point load" }));
+      const expected: Record<string, string> = {
+        "Span 1 length": "m",
+        "Span 1 dead gk": "kN/m",
+        "Span 1 imposed qk": "kN/m",
+        "Point load 1 position": "m",
+        "Point load 1 dead Gk": "kN",
+        "Point load 1 imposed Qk": "kN",
+        "b (web width)": "mm",
+        "h (overall depth)": "mm",
+        fcu: "N/mm²",
+        fy: "N/mm²",
+        "Cover to links": "mm",
+        "Unit weight (empty = code default)": "kN/m³",
+      };
+      for (const [label, unit] of Object.entries(expected)) {
+        const suffix = within(field(label)).getByTestId("unit-suffix");
+        expect(suffix).toHaveTextContent(unit);
+        expect(suffix).toHaveClass("shrink-0", "whitespace-nowrap");
+        // The input gives way instead of the suffix: zero basis width, may shrink to nothing.
+        expect(screen.getByLabelText(label)).toHaveClass("w-0", "min-w-0", "flex-1");
+      }
+    });
+
+    it("span and point load rows wrap instead of using fixed columns", () => {
+      openForm();
+      fireEvent.click(screen.getByRole("button", { name: "Add point load" }));
+      for (const label of ["Span 1 imposed qk", "Point load 1 imposed Qk"]) {
+        const row = field(label).parentElement;
+        expect(row).toHaveClass("flex", "flex-wrap");
+        expect(row?.className).not.toMatch(/grid-cols-\[1fr/);
+      }
+    });
+
+    it("edition select is wide enough for the longest edition label", () => {
+      openForm();
+      const select = screen.getByLabelText("BS 8110 edition");
+      expect(
+        within(select).getByRole("option", { name: "1997 + Amd 3 (2007)" }),
+      ).toBeInTheDocument();
+      expect(field("BS 8110 edition")).toHaveClass("min-w-56", "basis-56");
+      expect(field("BS 8110 edition").parentElement).toHaveClass("flex-wrap");
+    });
+  });
 });

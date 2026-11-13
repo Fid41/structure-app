@@ -39,6 +39,8 @@ function Fieldset({ legend, children }: { legend: string; children: ReactNode })
 }
 
 const grid = "grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3";
+// Edition labels run to "1997 + Amd 3 (2007)"; the select never gets narrower than that.
+const EDITION_SELECT_CLASS = "min-w-56 grow basis-56";
 
 /** Quick Beam form (spec 05 step 4). Submit sends the inputs to the engine; the result opens
  * in the calc panel. Suggestions fill fields here; nothing re-runs until Submit. */
@@ -86,7 +88,7 @@ export function QuickBeamForm() {
       <form
         onSubmit={(e) => void onSubmit(e)}
         noValidate
-        className="mx-auto flex max-w-3xl flex-col gap-4"
+        className="mx-auto flex max-w-3xl min-w-0 flex-col gap-4"
       >
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">Quick Design: Beam (BS 8110)</h2>
@@ -94,14 +96,16 @@ export function QuickBeamForm() {
         </header>
 
         <Fieldset legend="Beam">
-          <div className={grid}>
+          <div className="flex flex-wrap gap-3">
             <Input
               label="Element ID"
+              className="grow basis-36"
               value={values.element_id}
               onChange={(e) => set({ element_id: e.target.value })}
             />
             <Select
               label="BS 8110 edition"
+              className={EDITION_SELECT_CLASS}
               options={EDITION_OPTIONS}
               value={values.edition}
               onChange={(e) => set({ edition: e.target.value as Edition })}

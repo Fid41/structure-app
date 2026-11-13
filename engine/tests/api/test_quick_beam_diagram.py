@@ -38,6 +38,9 @@ def test_moment_peaks_match_the_reference_and_the_analysis_steps() -> None:
     assert hog_b.value == pytest.approx(-148.75, rel=0.01)
     assert hog_b.x_m == pytest.approx(6.0)
     assert hog_b.label == f"{step_text(result, 'beam.B1.analysis.supportB.M_hog')} kN·m @ 6.00 m"
+    # Solver gives -148.7499999998…; the printed value rounds half away from zero like +148.75.
+    assert hog_b.label == "-148.8 kN·m @ 6.00 m"
+    assert step_text(result, "beam.B1.flexure.supportB.M") == "148.8"
     sag2 = peak(result, "moment", "span2")
     assert sag2.value == pytest.approx(11.75, rel=0.01)
     assert sag2.x_m == pytest.approx(8.0)  # x from the beam's left end: 6 + 4/2

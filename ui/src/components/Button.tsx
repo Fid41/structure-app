@@ -11,10 +11,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   danger: "border border-danger text-danger hover:bg-danger hover:text-on-accent",
 };
 
-// Disabled is neutral for every variant: no accent or danger colour, no hover change.
-// text-muted on surface stays readable (≥ 4.5:1, contrast.test.ts) but is dimmer than text.
+// Disabled is neutral for every variant: no accent or danger colour, no hover change. The bg
+// fill (as on disabled fields) reads as recessed against the surface, so a disabled button
+// does not look like an enabled secondary one. text-muted on bg stays ≥ 4.5:1 (contrast.test.ts).
 export const DISABLED_BUTTON_CLASSES =
-  "border border-border bg-surface text-text-muted cursor-not-allowed";
+  "border border-border bg-bg text-text-muted cursor-not-allowed";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;

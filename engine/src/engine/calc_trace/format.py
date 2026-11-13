@@ -1,6 +1,7 @@
 """Number formatting for the `substituted` line of a calc step."""
 
 import math
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 
 from engine.calc_trace.errors import CalcTraceError
 
@@ -12,6 +13,25 @@ ENG_UPPER = 1e6
 _ENG_STEP = 3
 _ENG_MANTISSA_MAX = 1000.0
 _SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+# Significant figures kept before display rounding. The beam solver returns e.g.
+# -148.74999999986647 for an exact -148.75; trimming to 10 s.f. removes that floating-point
+# noise so a true half rounds away from zero instead of down. A display choice only.
+NOISE_SIG_FIGS = 10
+
+
+def round_half_away(x: float, decimals: int) -> Decimal:
+    """x rounded to `decimals` places (negative = tens, hundreds, ...), ties away from zero,
+    on its decimal value after float noise is trimmed: 148.75 -> 148.8, -148.75 -> -148.8,
+    1.1475 -> 1.148 at 3 dp. Negative zero becomes zero. The one rounding rule for display."""
+    number = Decimal(repr(float(x)))
+    if not number.is_finite():
+        raise CalcTraceError(f"Cannot format non-finite number {x!r}")
+    if number != 0:
+        noise_exponent = number.adjusted() - (NOISE_SIG_FIGS - 1)
+        number = number.quantize(Decimal(1).scaleb(noise_exponent), rounding=ROUND_HALF_EVEN)
+    # Decimal's ROUND_HALF_UP rounds ties away from zero (-0.125 -> -0.13), not towards +inf.
+    rounded = number.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
+    return abs(rounded) if rounded == 0 else rounded
 
 
 def _strip_zeros(text: str) -> str:
@@ -23,9 +43,7 @@ def _strip_zeros(text: str) -> str:
 def _fixed(x: float, sig_figs: int) -> str:
     """x rounded to sig_figs significant figures in plain decimal form, trailing zeros removed."""
     decimals = sig_figs - 1 - math.floor(math.log10(abs(x)))
-    if decimals > 0:
-        return _strip_zeros(f"{x:.{decimals}f}")
-    return f"{round(x, decimals):.0f}"
+    return _strip_zeros(f"{round_half_away(x, decimals):f}")
 
 
 def format_number(x: float, sig_figs: int = DEFAULT_SIG_FIGS) -> str:

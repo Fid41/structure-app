@@ -14,7 +14,7 @@ export function IconButton({ icon: Icon, label, className = "", type, ...rest }:
       type={type ?? "button"}
       aria-label={label}
       title={label}
-      className={`inline-flex size-8 items-center justify-center rounded text-text-muted hover:bg-bg hover:text-text ${focusRing} ${disabledLook} ${className}`}
+      className={`inline-flex size-8 shrink-0 items-center justify-center rounded text-text-muted hover:bg-bg hover:text-text ${focusRing} ${disabledLook} ${className}`}
       {...rest}
     >
       <Icon size={16} aria-hidden="true" />

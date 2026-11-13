@@ -6,9 +6,8 @@ the unit default with its own `decimals` (e.g. z and x 1 dp, span/d 1 dp, MF 2 d
 These are display choices (founder, spec 05 step 2), not engineering constants.
 """
 
-from decimal import ROUND_HALF_UP, Decimal
-
 from engine.calc_trace.errors import CalcTraceError
+from engine.calc_trace.format import round_half_away
 from engine.calc_trace.types import CheckStatus, Comparator
 
 # Decimals shown for a step's value, by the step's unit.
@@ -56,17 +55,13 @@ def decimals_for(unit: str, decimals: int | None = None) -> int:
 
 
 def format_fixed(x: float, decimals: int) -> str:
-    """x to a fixed number of decimals, rounded half-up on its decimal value, zeros kept.
+    """x to a fixed number of decimals, ties away from zero on its decimal value, zeros kept.
 
-    1.1475 -> "1.148" at 3 dp (binary rounding would give "1.147"); -0.04 -> "0.0" at 1 dp.
+    1.1475 -> "1.148" at 3 dp (binary rounding would give "1.147"); -148.75 -> "-148.8" and
+    148.75 -> "148.8" at 1 dp, also from solver output such as -148.74999999986647;
+    -0.04 -> "0.0" at 1 dp.
     """
-    number = Decimal(repr(float(x)))
-    if not number.is_finite():
-        raise CalcTraceError(f"Cannot format non-finite number {x!r}")
-    rounded = number.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
-    if rounded == 0:
-        rounded = abs(rounded)
-    return f"{rounded:f}"
+    return f"{round_half_away(x, decimals):f}"
 
 
 def check_texts(

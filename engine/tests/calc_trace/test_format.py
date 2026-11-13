@@ -34,6 +34,23 @@ def test_format_number_default_four_sig_figs(x: float, expected: str) -> None:
     assert format_number(x) == expected
 
 
+@pytest.mark.parametrize(
+    ("x", "expected"),
+    [
+        (148.75, "148.8"),
+        (-148.75, "-148.8"),
+        (-148.74999999986647, "-148.8"),  # solver output for an exact -148.75
+        (1.1475, "1.148"),
+        (-1.1475, "-1.148"),
+        (12345.0, "12350"),
+        (-12345.0, "-12350"),
+        (-148.74, "-148.7"),
+    ],
+)
+def test_ties_round_away_from_zero(x: float, expected: str) -> None:
+    assert format_number(x) == expected
+
+
 def test_mantissa_rounding_carries_into_next_group() -> None:
     assert format_number(999.96e6) == "1 × 10⁹"
 
