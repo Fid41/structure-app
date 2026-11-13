@@ -285,7 +285,7 @@ def _with_shear(case: ShearCase, grown: BeamSection) -> tuple[ShearCase, str]:
     return replace(case, section=grown, shear_N=shear), note
 
 
-def _gross_area_mm2(section: BeamSection) -> float:
+def gross_area_mm2(section: BeamSection) -> float:
     flange: Flange | None = section.flange
     outstand = 0.0 if flange is None else (flange.bf_mm - section.b_mm) * flange.hf_mm
     return section.b_mm * section.h_mm + outstand
@@ -295,7 +295,7 @@ def _reanalyse(
     loading: BeamLoading, code: BS8110, old: BeamSection, new: BeamSection
 ) -> tuple[PatternResult, float]:
     """Analyse with the added self-weight on every span; returns it in kN/m too."""
-    added_m2 = mm_to_m(mm_to_m(_gross_area_mm2(new) - _gross_area_mm2(old)))
+    added_m2 = mm_to_m(mm_to_m(gross_area_mm2(new) - gross_area_mm2(old)))
     w_kN_per_m = added_m2 * loading.concrete_unit_weight_kN_per_m3
     w_N_per_mm = kn_per_m_to_n_per_mm(w_kN_per_m)
     extra = tuple(loading.model.udl(i, w_N_per_mm) for i in range(loading.model.span_count))

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 import engine
 from engine.api.auth import TokenAuthMiddleware
 from engine.api.cors import add_cors
-from engine.api.v1 import dev, health
+from engine.api.v1 import dev, health, quick_beam
 
 API_V1_PREFIX = "/api/v1"
 
@@ -21,6 +21,7 @@ def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     app.add_middleware(TokenAuthMiddleware, token=token)
     add_cors(app)  # outermost: preflight is answered before the token check
     app.include_router(health.router, prefix=API_V1_PREFIX)
+    app.include_router(quick_beam.router, prefix=API_V1_PREFIX)
     if dev_routes:
         app.include_router(dev.router, prefix=API_V1_PREFIX)
     return app

@@ -1,6 +1,280 @@
 {
   "components": {
     "schemas": {
+      "AnalysisSummary": {
+        "additionalProperties": false,
+        "description": "Signs: sagging moment +, V = dM/dx, reaction up +.",
+        "properties": {
+          "arrangements": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Arrangements",
+            "type": "array"
+          },
+          "reactions": {
+            "items": {
+              "$ref": "#/components/schemas/ReactionOut"
+            },
+            "title": "Reactions",
+            "type": "array"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/SpanEnvelopeOut"
+            },
+            "title": "Spans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "arrangements",
+          "spans",
+          "reactions"
+        ],
+        "title": "AnalysisSummary",
+        "type": "object"
+      },
+      "BS8110Edition": {
+        "enum": [
+          "1997 + Amd 3 (2007)",
+          "1997 original"
+        ],
+        "title": "BS8110Edition",
+        "type": "string"
+      },
+      "CalcStepModel": {
+        "additionalProperties": false,
+        "description": "API form of `CalcStep`.",
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clause": {
+            "title": "Clause",
+            "type": "string"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "substituted": {
+            "title": "Substituted",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "title",
+          "clause",
+          "formula",
+          "substituted",
+          "value",
+          "unit",
+          "check"
+        ],
+        "title": "CalcStepModel",
+        "type": "object"
+      },
+      "CheckModel": {
+        "additionalProperties": false,
+        "description": "API form of `Check`.",
+        "properties": {
+          "comparator": {
+            "enum": [
+              "<=",
+              ">=",
+              "<",
+              ">",
+              "=="
+            ],
+            "title": "Comparator",
+            "type": "string"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "info"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limit",
+          "comparator",
+          "status"
+        ],
+        "title": "CheckModel",
+        "type": "object"
+      },
+      "CriticalPointOut": {
+        "additionalProperties": false,
+        "properties": {
+          "moment_max_case": {
+            "title": "Moment Max Case",
+            "type": "string"
+          },
+          "moment_max_kNm": {
+            "title": "Moment Max Knm",
+            "type": "number"
+          },
+          "moment_min_case": {
+            "title": "Moment Min Case",
+            "type": "string"
+          },
+          "moment_min_kNm": {
+            "title": "Moment Min Knm",
+            "type": "number"
+          },
+          "x_m": {
+            "title": "X M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x_m",
+          "moment_max_kNm",
+          "moment_min_kNm",
+          "moment_max_case",
+          "moment_min_case"
+        ],
+        "title": "CriticalPointOut",
+        "type": "object"
+      },
+      "DesignResultModel": {
+        "additionalProperties": false,
+        "description": "API form of `DesignResult`.",
+        "properties": {
+          "reinforcement": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Reinforcement",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/CalcStepModel"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionModel"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "steps",
+          "suggestions",
+          "reinforcement"
+        ],
+        "title": "DesignResultModel",
+        "type": "object"
+      },
+      "FlangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "bf_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Bf Mm",
+            "type": "number"
+          },
+          "hf_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Hf Mm",
+            "type": "number"
+          },
+          "kind": {
+            "default": "T",
+            "enum": [
+              "T",
+              "L"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bf_mm",
+          "hf_mm"
+        ],
+        "title": "FlangeIn",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "HealthResponse": {
         "description": "Engine liveness and package version.",
         "properties": {
@@ -19,6 +293,489 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "PointLoadIn": {
+        "additionalProperties": false,
+        "description": "Characteristic point load at `position_m` from the left support of span `span_index`.",
+        "properties": {
+          "dead_kN": {
+            "default": 0.0,
+            "title": "Dead Kn",
+            "type": "number"
+          },
+          "imposed_kN": {
+            "default": 0.0,
+            "title": "Imposed Kn",
+            "type": "number"
+          },
+          "position_m": {
+            "minimum": 0.0,
+            "title": "Position M",
+            "type": "number"
+          },
+          "span_index": {
+            "minimum": 0.0,
+            "title": "Span Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "span_index",
+          "position_m"
+        ],
+        "title": "PointLoadIn",
+        "type": "object"
+      },
+      "QuickBeamRequest": {
+        "additionalProperties": false,
+        "description": "One continuous beam with a uniform section. UDLs are characteristic, one per span.",
+        "properties": {
+          "aggregate_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Aggregate Mm",
+            "type": "number"
+          },
+          "b_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "B Mm",
+            "type": "number"
+          },
+          "code": {
+            "const": "BS8110",
+            "default": "BS8110",
+            "title": "Code",
+            "type": "string"
+          },
+          "concrete_unit_weight_kN_per_m3": {
+            "default": 24.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Concrete Unit Weight Kn Per M3",
+            "type": "number"
+          },
+          "cover_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Cover Mm",
+            "type": "number"
+          },
+          "dead_udl_kN_per_m": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Dead Udl Kn Per M",
+            "type": "array"
+          },
+          "edition": {
+            "$ref": "#/components/schemas/BS8110Edition",
+            "default": "1997 + Amd 3 (2007)"
+          },
+          "element_id": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "exposure": {
+            "enum": [
+              "mild",
+              "moderate",
+              "severe",
+              "very_severe",
+              "most_severe"
+            ],
+            "title": "Exposure",
+            "type": "string"
+          },
+          "fcu_MPa": {
+            "exclusiveMinimum": 0.0,
+            "title": "Fcu Mpa",
+            "type": "number"
+          },
+          "flange": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlangeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fy_MPa": {
+            "exclusiveMinimum": 0.0,
+            "title": "Fy Mpa",
+            "type": "number"
+          },
+          "fyv_MPa": {
+            "exclusiveMinimum": 0.0,
+            "title": "Fyv Mpa",
+            "type": "number"
+          },
+          "h_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "H Mm",
+            "type": "number"
+          },
+          "imposed_udl_kN_per_m": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Imposed Udl Kn Per M",
+            "type": "array"
+          },
+          "include_self_weight": {
+            "default": true,
+            "title": "Include Self Weight",
+            "type": "boolean"
+          },
+          "link_diameter_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Link Diameter Mm",
+            "type": "number"
+          },
+          "link_legs": {
+            "minimum": 2.0,
+            "title": "Link Legs",
+            "type": "integer"
+          },
+          "main_bar_diameter_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Main Bar Diameter Mm",
+            "type": "number"
+          },
+          "point_loads": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PointLoadIn"
+            },
+            "title": "Point Loads",
+            "type": "array"
+          },
+          "spans_m": {
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "title": "Spans M",
+            "type": "array"
+          },
+          "supports": {
+            "items": {
+              "$ref": "#/components/schemas/SupportType"
+            },
+            "title": "Supports",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "spans_m",
+          "supports",
+          "b_mm",
+          "h_mm",
+          "fcu_MPa",
+          "fy_MPa",
+          "fyv_MPa",
+          "cover_mm",
+          "link_diameter_mm",
+          "link_legs",
+          "aggregate_mm",
+          "exposure",
+          "main_bar_diameter_mm",
+          "dead_udl_kN_per_m",
+          "imposed_udl_kN_per_m"
+        ],
+        "title": "QuickBeamRequest",
+        "type": "object"
+      },
+      "QuickBeamResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/AnalysisSummary"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "design": {
+            "$ref": "#/components/schemas/DesignResultModel"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "string"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "code",
+          "edition",
+          "analysis",
+          "sections",
+          "design"
+        ],
+        "title": "QuickBeamResponse",
+        "type": "object"
+      },
+      "ReactionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "force_max_case": {
+            "title": "Force Max Case",
+            "type": "string"
+          },
+          "force_max_kN": {
+            "title": "Force Max Kn",
+            "type": "number"
+          },
+          "force_min_case": {
+            "title": "Force Min Case",
+            "type": "string"
+          },
+          "force_min_kN": {
+            "title": "Force Min Kn",
+            "type": "number"
+          },
+          "support": {
+            "title": "Support",
+            "type": "string"
+          }
+        },
+        "required": [
+          "support",
+          "force_max_kN",
+          "force_min_kN",
+          "force_max_case",
+          "force_min_case"
+        ],
+        "title": "ReactionOut",
+        "type": "object"
+      },
+      "SectionOut": {
+        "additionalProperties": false,
+        "description": "A designed section: `design_value` is |M| in kN·m (sagging, hogging) or |V| in kN\n(shear).",
+        "properties": {
+          "d_mm": {
+            "title": "D Mm",
+            "type": "number"
+          },
+          "design_value": {
+            "title": "Design Value",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "sagging",
+              "hogging",
+              "shear"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "reinforcement": {
+            "title": "Reinforcement",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "kN·m",
+              "kN"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "kind",
+          "design_value",
+          "unit",
+          "d_mm",
+          "reinforcement",
+          "status"
+        ],
+        "title": "SectionOut",
+        "type": "object"
+      },
+      "SpanEnvelopeOut": {
+        "additionalProperties": false,
+        "description": "Envelope at each station of one span; x from the span's left support.",
+        "properties": {
+          "critical_points": {
+            "items": {
+              "$ref": "#/components/schemas/CriticalPointOut"
+            },
+            "title": "Critical Points",
+            "type": "array"
+          },
+          "length_m": {
+            "title": "Length M",
+            "type": "number"
+          },
+          "moment_max_kNm": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Moment Max Knm",
+            "type": "array"
+          },
+          "moment_min_kNm": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Moment Min Knm",
+            "type": "array"
+          },
+          "shear_max_kN": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Shear Max Kn",
+            "type": "array"
+          },
+          "shear_min_kN": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Shear Min Kn",
+            "type": "array"
+          },
+          "span_index": {
+            "title": "Span Index",
+            "type": "integer"
+          },
+          "x_m": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X M",
+            "type": "array"
+          }
+        },
+        "required": [
+          "span_index",
+          "length_m",
+          "x_m",
+          "moment_max_kNm",
+          "moment_min_kNm",
+          "shear_max_kN",
+          "shear_min_kN",
+          "critical_points"
+        ],
+        "title": "SpanEnvelopeOut",
+        "type": "object"
+      },
+      "SuggestionModel": {
+        "additionalProperties": false,
+        "description": "API form of `Suggestion`.",
+        "properties": {
+          "check_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Check Ids",
+            "type": "array"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "proposed_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Proposed Value"
+          }
+        },
+        "required": [
+          "message",
+          "field",
+          "proposed_value"
+        ],
+        "title": "SuggestionModel",
+        "type": "object"
+      },
+      "SupportType": {
+        "description": "Vertical support at a beam node. FREE means no support (e.g. a cantilever tip).",
+        "enum": [
+          "pinned",
+          "fixed",
+          "free"
+        ],
+        "title": "SupportType",
+        "type": "string"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       }
     }
@@ -46,6 +803,45 @@
           }
         },
         "summary": "Get Health"
+      }
+    },
+    "/api/v1/quick/beam": {
+      "post": {
+        "description": "Analyse the beam for the code's load arrangements and design it to BS 8110.\n\nReturns 422 with a message when the beam cannot be analysed or designed as entered.",
+        "operationId": "post_quick_beam_api_v1_quick_beam_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickBeamRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickBeamResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Quick Beam"
       }
     }
   }

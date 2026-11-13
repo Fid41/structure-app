@@ -24,10 +24,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quick/beam": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Quick Beam
+         * @description Analyse the beam for the code's load arrangements and design it to BS 8110.
+         *
+         *     Returns 422 with a message when the beam cannot be analysed or designed as entered.
+         */
+        post: operations["post_quick_beam_api_v1_quick_beam_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AnalysisSummary
+         * @description Signs: sagging moment +, V = dM/dx, reaction up +.
+         */
+        AnalysisSummary: {
+            /** Arrangements */
+            arrangements: string[];
+            /** Reactions */
+            reactions: components["schemas"]["ReactionOut"][];
+            /** Spans */
+            spans: components["schemas"]["SpanEnvelopeOut"][];
+        };
+        /**
+         * BS8110Edition
+         * @enum {string}
+         */
+        BS8110Edition: "1997 + Amd 3 (2007)" | "1997 original";
+        /**
+         * CalcStepModel
+         * @description API form of `CalcStep`.
+         */
+        CalcStepModel: {
+            check: components["schemas"]["CheckModel"] | null;
+            /** Clause */
+            clause: string;
+            /** Formula */
+            formula: string;
+            /** Group */
+            group: string;
+            /** Id */
+            id: string;
+            /** Substituted */
+            substituted: string;
+            /** Title */
+            title: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | string;
+        };
+        /**
+         * CheckModel
+         * @description API form of `Check`.
+         */
+        CheckModel: {
+            /**
+             * Comparator
+             * @enum {string}
+             */
+            comparator: "<=" | ">=" | "<" | ">" | "==";
+            /** Limit */
+            limit: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "fail" | "info";
+        };
+        /** CriticalPointOut */
+        CriticalPointOut: {
+            /** Moment Max Case */
+            moment_max_case: string;
+            /** Moment Max Knm */
+            moment_max_kNm: number;
+            /** Moment Min Case */
+            moment_min_case: string;
+            /** Moment Min Knm */
+            moment_min_kNm: number;
+            /** X M */
+            x_m: number;
+        };
+        /**
+         * DesignResultModel
+         * @description API form of `DesignResult`.
+         */
+        DesignResultModel: {
+            /** Reinforcement */
+            reinforcement: {
+                [key: string]: number | string;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "fail";
+            /** Steps */
+            steps: components["schemas"]["CalcStepModel"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["SuggestionModel"][];
+        };
+        /** FlangeIn */
+        FlangeIn: {
+            /** Bf Mm */
+            bf_mm: number;
+            /** Hf Mm */
+            hf_mm: number;
+            /**
+             * Kind
+             * @default T
+             * @enum {string}
+             */
+            kind: "T" | "L";
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /**
          * HealthResponse
          * @description Engine liveness and package version.
@@ -40,6 +170,205 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /**
+         * PointLoadIn
+         * @description Characteristic point load at `position_m` from the left support of span `span_index`.
+         */
+        PointLoadIn: {
+            /**
+             * Dead Kn
+             * @default 0
+             */
+            dead_kN: number;
+            /**
+             * Imposed Kn
+             * @default 0
+             */
+            imposed_kN: number;
+            /** Position M */
+            position_m: number;
+            /** Span Index */
+            span_index: number;
+        };
+        /**
+         * QuickBeamRequest
+         * @description One continuous beam with a uniform section. UDLs are characteristic, one per span.
+         */
+        QuickBeamRequest: {
+            /** Aggregate Mm */
+            aggregate_mm: number;
+            /** B Mm */
+            b_mm: number;
+            /**
+             * Code
+             * @default BS8110
+             * @constant
+             */
+            code: "BS8110";
+            /**
+             * Concrete Unit Weight Kn Per M3
+             * @default 24
+             */
+            concrete_unit_weight_kN_per_m3: number;
+            /** Cover Mm */
+            cover_mm: number;
+            /** Dead Udl Kn Per M */
+            dead_udl_kN_per_m: number[];
+            /** @default 1997 + Amd 3 (2007) */
+            edition: components["schemas"]["BS8110Edition"];
+            /** Element Id */
+            element_id: string;
+            /**
+             * Exposure
+             * @enum {string}
+             */
+            exposure: "mild" | "moderate" | "severe" | "very_severe" | "most_severe";
+            /** Fcu Mpa */
+            fcu_MPa: number;
+            flange?: components["schemas"]["FlangeIn"] | null;
+            /** Fy Mpa */
+            fy_MPa: number;
+            /** Fyv Mpa */
+            fyv_MPa: number;
+            /** H Mm */
+            h_mm: number;
+            /** Imposed Udl Kn Per M */
+            imposed_udl_kN_per_m: number[];
+            /**
+             * Include Self Weight
+             * @default true
+             */
+            include_self_weight: boolean;
+            /** Link Diameter Mm */
+            link_diameter_mm: number;
+            /** Link Legs */
+            link_legs: number;
+            /** Main Bar Diameter Mm */
+            main_bar_diameter_mm: number;
+            /**
+             * Point Loads
+             * @default []
+             */
+            point_loads: components["schemas"]["PointLoadIn"][];
+            /** Spans M */
+            spans_m: number[];
+            /** Supports */
+            supports: components["schemas"]["SupportType"][];
+        };
+        /** QuickBeamResponse */
+        QuickBeamResponse: {
+            analysis: components["schemas"]["AnalysisSummary"];
+            /** Code */
+            code: string;
+            design: components["schemas"]["DesignResultModel"];
+            /** Edition */
+            edition: string;
+            /** Element Id */
+            element_id: string;
+            /** Sections */
+            sections: components["schemas"]["SectionOut"][];
+        };
+        /** ReactionOut */
+        ReactionOut: {
+            /** Force Max Case */
+            force_max_case: string;
+            /** Force Max Kn */
+            force_max_kN: number;
+            /** Force Min Case */
+            force_min_case: string;
+            /** Force Min Kn */
+            force_min_kN: number;
+            /** Support */
+            support: string;
+        };
+        /**
+         * SectionOut
+         * @description A designed section: `design_value` is |M| in kN·m (sagging, hogging) or |V| in kN
+         *     (shear).
+         */
+        SectionOut: {
+            /** D Mm */
+            d_mm: number;
+            /** Design Value */
+            design_value: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "sagging" | "hogging" | "shear";
+            /** Location */
+            location: string;
+            /** Reinforcement */
+            reinforcement: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "fail";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "kN·m" | "kN";
+        };
+        /**
+         * SpanEnvelopeOut
+         * @description Envelope at each station of one span; x from the span's left support.
+         */
+        SpanEnvelopeOut: {
+            /** Critical Points */
+            critical_points: components["schemas"]["CriticalPointOut"][];
+            /** Length M */
+            length_m: number;
+            /** Moment Max Knm */
+            moment_max_kNm: number[];
+            /** Moment Min Knm */
+            moment_min_kNm: number[];
+            /** Shear Max Kn */
+            shear_max_kN: number[];
+            /** Shear Min Kn */
+            shear_min_kN: number[];
+            /** Span Index */
+            span_index: number;
+            /** X M */
+            x_m: number[];
+        };
+        /**
+         * SuggestionModel
+         * @description API form of `Suggestion`.
+         */
+        SuggestionModel: {
+            /**
+             * Check Ids
+             * @default []
+             */
+            check_ids: string[];
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
+            /** Proposed Value */
+            proposed_value: number | string;
+        };
+        /**
+         * SupportType
+         * @description Vertical support at a beam node. FREE means no support (e.g. a cantilever tip).
+         * @enum {string}
+         */
+        SupportType: "pinned" | "fixed" | "free";
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
         };
     };
     responses: never;
@@ -66,6 +395,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    post_quick_beam_api_v1_quick_beam_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickBeamRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickBeamResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
