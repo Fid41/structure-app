@@ -1,5 +1,5 @@
 import { Drawer } from "../../components/Drawer";
-import { CalcPanel } from "./CalcPanel";
+import { CalcPanelDock } from "./CalcPanelDock";
 import { CanvasArea } from "./CanvasArea";
 import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
@@ -26,7 +26,7 @@ export function AppShell() {
             </Drawer>
           </div>
         </main>
-        <CalcPanel />
+        <CalcPanelDock />
       </div>
       <StatusBar />
     </div>

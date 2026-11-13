@@ -17,8 +17,8 @@ interface Drag {
   width_px: number;
 }
 
-/** Right-hand calc panel. CalcSteps are rendered here from spec 05. */
-export function CalcPanel() {
+/** Right-hand dock for the calc panel: collapse, resize and width persistence. */
+export function CalcPanelDock() {
   const open = useLayoutStore((state) => state.calcPanelOpen);
   const storedWidth_px = useLayoutStore((state) => state.calcPanelWidth_px);
   const toggle = useLayoutStore((state) => state.toggleCalcPanel);

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
-import { CalcPanel } from "./CalcPanel";
+import { CalcPanelDock } from "./CalcPanelDock";
 import { LAYOUT_DEFAULTS, LAYOUT_STORAGE_KEY, useLayoutStore } from "./layoutStore";
 
 beforeEach(() => {
@@ -17,9 +17,9 @@ function panel(): HTMLElement {
   return screen.getByRole("complementary", { name: "Calc panel" });
 }
 
-describe("CalcPanel", () => {
+describe("CalcPanelDock", () => {
   it("opens at the default width with the resize limits exposed", () => {
-    render(<CalcPanel />, { wrapper: AppProviders });
+    render(<CalcPanelDock />, { wrapper: AppProviders });
     expect(panel()).toHaveStyle({ width: "360px" });
     expect(handle()).toHaveAttribute("aria-valuenow", "360");
     expect(handle()).toHaveAttribute("aria-valuemin", "280");
@@ -27,7 +27,7 @@ describe("CalcPanel", () => {
   });
 
   it("resizes with the arrow keys and stops at 280 and 640 px", () => {
-    render(<CalcPanel />, { wrapper: AppProviders });
+    render(<CalcPanelDock />, { wrapper: AppProviders });
 
     fireEvent.keyDown(handle(), { key: "ArrowLeft" });
     expect(handle()).toHaveAttribute("aria-valuenow", "376");
@@ -44,7 +44,7 @@ describe("CalcPanel", () => {
   });
 
   it("resizes by dragging the left edge, clamped, and saves on release", () => {
-    render(<CalcPanel />, { wrapper: AppProviders });
+    render(<CalcPanelDock />, { wrapper: AppProviders });
 
     fireEvent.pointerDown(handle(), { clientX: 1000 });
     fireEvent.pointerMove(window, { clientX: 900 });
@@ -61,7 +61,7 @@ describe("CalcPanel", () => {
   });
 
   it("collapses to a rail and expands again", () => {
-    render(<CalcPanel />, { wrapper: AppProviders });
+    render(<CalcPanelDock />, { wrapper: AppProviders });
 
     fireEvent.click(screen.getByRole("button", { name: "Collapse calc panel (Ctrl+J)" }));
     expect(panel()).toHaveAttribute("data-open", "false");
@@ -72,7 +72,7 @@ describe("CalcPanel", () => {
   });
 
   it("remembers its width and collapsed state after a restart", async () => {
-    const { unmount } = render(<CalcPanel />, { wrapper: AppProviders });
+    const { unmount } = render(<CalcPanelDock />, { wrapper: AppProviders });
     fireEvent.keyDown(handle(), { key: "End" });
     fireEvent.click(screen.getByRole("button", { name: "Collapse calc panel (Ctrl+J)" }));
     const saved = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
@@ -82,7 +82,7 @@ describe("CalcPanel", () => {
     useLayoutStore.setState(LAYOUT_DEFAULTS);
     window.localStorage.setItem(LAYOUT_STORAGE_KEY, saved ?? "");
     await useLayoutStore.persist.rehydrate();
-    render(<CalcPanel />, { wrapper: AppProviders });
+    render(<CalcPanelDock />, { wrapper: AppProviders });
 
     expect(panel()).toHaveAttribute("data-open", "false");
     fireEvent.click(screen.getByRole("button", { name: "Expand calc panel (Ctrl+J)" }));

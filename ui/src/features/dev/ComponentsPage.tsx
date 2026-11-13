@@ -17,6 +17,8 @@ import { useToast } from "../../components/toastContext";
 import { ELEMENT_STATUSES, type ElementStatus } from "../../components/status";
 import type { ResolvedTheme, ThemeMode } from "../../theme/themeStorage";
 import { useTheme } from "../../theme/useTheme";
+import { CalcPanel } from "../calc-panel/CalcPanel";
+import { SAMPLE_RESULT } from "../calc-panel/sampleResult";
 
 // Placeholder rows to show the layout only; not engineering data.
 interface DemoRow {
@@ -204,6 +206,22 @@ function Showcase({ theme }: { theme: ResolvedTheme }) {
         ) : (
           <Button onClick={() => setDrawerOpen(true)}>Reopen drawer</Button>
         )}
+      </Section>
+
+      <Section title="Calc panel">
+        <div className="w-full max-w-md rounded border border-border bg-surface p-3">
+          <CalcPanel
+            elementId="B1"
+            codeLabel="BS 8110"
+            result={SAMPLE_RESULT}
+            onSuggestion={(s) =>
+              toast({
+                tone: "info",
+                message: `Suggestion: ${s.field} → ${String(s.proposed_value)}`,
+              })
+            }
+          />
+        </div>
       </Section>
     </div>
   );
