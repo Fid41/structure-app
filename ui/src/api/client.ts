@@ -18,6 +18,25 @@ export type GetResponse<P extends GetPath> =
     ? Body
     : never;
 
+/** Engine paths that have a POST operation with a JSON body. */
+export type PostPath = {
+  [P in keyof paths]: paths[P] extends { post: object } ? P : never;
+}[keyof paths];
+
+type PostOperation<P extends PostPath> = paths[P] extends { post: infer Op } ? Op : never;
+
+/** The JSON request body of a POST path. */
+export type PostBody<P extends PostPath> =
+  PostOperation<P> extends { requestBody: { content: { "application/json": infer Body } } }
+    ? Body
+    : never;
+
+/** The JSON body of a POST path's 200 response. */
+export type PostResponse<P extends PostPath> =
+  PostOperation<P> extends { responses: { 200: { content: { "application/json": infer Body } } } }
+    ? Body
+    : never;
+
 /** A request to the engine that could not be made or did not succeed. */
 export class EngineRequestError extends Error {
   readonly status: number | null;
@@ -41,4 +60,41 @@ export async function engineGet<P extends GetPath>(path: P): Promise<GetResponse
     throw new EngineRequestError(`GET ${path} failed with ${response.status}`, response.status);
   }
   return (await response.json()) as GetResponse<P>;
+}
+
+/** POST a JSON body to an engine path and return its typed JSON body. Throws
+ * EngineRequestError on failure, with the engine's message when it gives one (422). */
+export async function enginePost<P extends PostPath>(
+  path: P,
+  body: PostBody<P>,
+): Promise<PostResponse<P>> {
+  const connection = await getEngineConnection();
+  if (!connection) throw new EngineRequestError("Engine is not connected");
+  const response = await fetch(`http://127.0.0.1:${connection.port}${path}`, {
+    method: "POST",
+    headers: { [TOKEN_HEADER]: connection.token, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const detail = errorDetail(await response.json().catch(() => null));
+    const message = detail ?? `POST ${path} failed with ${response.status}`;
+    throw new EngineRequestError(message, response.status);
+  }
+  return (await response.json()) as PostResponse<P>;
+}
+
+/** The engine's error text: a string `detail`, or FastAPI's validation list
+ * ("field: message; …"). Null when the body has neither. */
+export function errorDetail(body: unknown): string | null {
+  if (typeof body !== "object" || body === null || !("detail" in body)) return null;
+  const detail = body.detail;
+  if (typeof detail === "string") return detail;
+  if (!Array.isArray(detail)) return null;
+  const parts = detail.flatMap((item: unknown) => {
+    if (typeof item !== "object" || item === null || !("msg" in item)) return [];
+    const msg = String(item.msg);
+    const loc = "loc" in item && Array.isArray(item.loc) ? item.loc.slice(1).join(".") : "";
+    return [loc ? `${loc}: ${msg}` : msg];
+  });
+  return parts.length > 0 ? parts.join("; ") : null;
 }

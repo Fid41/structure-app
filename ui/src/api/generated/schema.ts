@@ -315,6 +315,13 @@ export interface components {
             spans_m: number[];
             /** Supports */
             supports: components["schemas"]["SupportType"][];
+            /**
+             * Tension Bars
+             * @default {}
+             */
+            tension_bars: {
+                [key: string]: string;
+            };
         };
         /** QuickBeamResponse */
         QuickBeamResponse: {

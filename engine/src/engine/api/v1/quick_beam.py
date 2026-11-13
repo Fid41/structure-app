@@ -3,6 +3,8 @@
 Display units (kN, kN·m, m) are converted to N and mm here and nowhere else.
 """
 
+import re
+
 from fastapi import APIRouter, HTTPException
 
 from engine.analysis.calc_steps import support_label
@@ -18,8 +20,10 @@ from engine.design.quick_beam import (
     QuickBeamInput,
     QuickPointLoad,
     SectionSummary,
+    bar_prefix,
     design_quick_beam,
 )
+from engine.detailing.bars import BAR_DIAMETERS_MM, BarArrangement
 from engine.units import kn_per_m_to_n_per_mm, kn_to_n, m_to_mm, mm_to_m, n_to_kn, nmm_to_knm
 
 from . import quick_beam_diagram as diagram
@@ -34,6 +38,8 @@ from .quick_beam_schemas import (
 )
 
 router = APIRouter(prefix="/quick")
+
+_BAR_LABEL = re.compile(r"([1-9][0-9]*)([RY])([1-9][0-9]*)")
 
 
 @router.post("/beam", response_model=QuickBeamResponse)
@@ -90,7 +96,27 @@ def to_input(request: QuickBeamRequest, code: BS8110) -> QuickBeamInput:
             else request.concrete_unit_weight_kN_per_m3
         ),
         code=code,
+        tension_bars={
+            location: _bars(location, label, request.fy_MPa)
+            for location, label in request.tension_bars.items()
+        },
     )
+
+
+def _bars(location: str, label: str, fy_MPa: float) -> BarArrangement:
+    """Parse "3Y25" into 3 bars of 25 mm; the prefix must match fy, the size a stock size."""
+    match = _BAR_LABEL.fullmatch(label)
+    if match is None:
+        raise DesignInputError(f"tension_bars.{location}: {label!r} is not like '3Y25'")
+    count, prefix, diameter = match.groups()
+    if prefix != bar_prefix(fy_MPa):
+        raise DesignInputError(
+            f"tension_bars.{location}: {label!r} must use {bar_prefix(fy_MPa)} for fy {fy_MPa:g}"
+        )
+    if float(diameter) not in BAR_DIAMETERS_MM:
+        sizes = ", ".join(f"{d:g}" for d in BAR_DIAMETERS_MM)
+        raise DesignInputError(f"tension_bars.{location}: bar size {diameter} not in {sizes}")
+    return BarArrangement(int(count), float(diameter))
 
 
 def _analysis(result: PatternResult, spans_m: list[float]) -> AnalysisSummary:

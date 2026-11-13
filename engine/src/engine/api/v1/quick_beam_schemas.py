@@ -1,8 +1,8 @@
 """API models for POST /api/v1/quick/beam. Display units: kN, kN·m, m, mm, MPa."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from engine.analysis.beam_model import SupportType
 from engine.calc_trace.schemas import DesignResultModel
@@ -10,6 +10,12 @@ from engine.codes.bs8110.beam_detailing import Exposure
 from engine.codes.bs8110.edition import DEFAULT_EDITION, BS8110Edition
 
 _CONFIG = ConfigDict(extra="forbid", frozen=True)
+
+# A designed sagging or hogging section, e.g. "span1", "supportB" (see `sections`).
+_LOCATION_PATTERN = r"^(span[1-9][0-9]*|support[A-Z]+[0-9]*)$"
+SectionLocation = Annotated[str, StringConstraints(pattern=_LOCATION_PATTERN)]
+# One layer, one size, e.g. "3Y25" ("R" for fy < 460).
+BarLabel = Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]*[RY][1-9][0-9]*$")]
 
 
 class FlangeIn(BaseModel):
@@ -56,6 +62,8 @@ class QuickBeamRequest(BaseModel):
     include_self_weight: bool = True
     # None: the code's default (BS 8110 24, EC2 25 kN/m³; VERIFY).
     concrete_unit_weight_kN_per_m3: float | None = Field(default=None, gt=0)
+    # Engineer's tension bars per section; a section not listed chooses bars automatically.
+    tension_bars: dict[SectionLocation, BarLabel] = {}
 
 
 class CriticalPointOut(BaseModel):

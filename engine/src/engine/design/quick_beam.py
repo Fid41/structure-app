@@ -17,9 +17,14 @@ bar size used for d equals the bar size chosen.
 Shear uses the tension bars at that end: the hogging bars where the support has a hogging
 section, otherwise the span's sagging bars (assumed to continue d beyond the section until
 curtailment exists, spec 18).
+
+`tension_bars` gives the engineer's arrangement for a section by location ("span1",
+"supportB"); other sections choose bars automatically. Suggestion fields are renamed to the
+request fields: "tension_bars" → "tension_bars.<location>", "links.legs" → "link_legs".
 """
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from engine.analysis.beam_model import BeamModel, DistributedLoad, LoadCase, PointLoad, SupportType
@@ -44,6 +49,7 @@ from engine.design.suggestions import (
     suggest_section_fixes,
     suggest_shear_fixes,
 )
+from engine.detailing.bars import BarArrangement
 from engine.units import kn_per_m_to_n_per_mm, mm_to_m
 
 MAX_DEPTH_PASSES = 3
@@ -88,6 +94,7 @@ class QuickBeamInput:
     include_self_weight: bool
     concrete_unit_weight_kN_per_m3: float
     code: BS8110
+    tension_bars: Mapping[str, BarArrangement] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -166,11 +173,12 @@ def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
                 -moment,
                 loading(span, end),
             )
+    _check_given_bars(beam, (*sagging.values(), *hogging.values()))
     suggestions: list[Suggestion] = []
     summaries: list[SectionSummary] = []
     for sec in (*sagging.values(), *hogging.values()):
         steps.extend((*sec.geometry, *sec.design.steps))
-        suggestions.extend(suggest_section_fixes(sec.case))
+        suggestions.extend(_request_field(s, sec.location) for s in suggest_section_fixes(sec.case))
         summaries.append(_section_summary(sec))
     for s in range(model.span_count):
         for end, i in (("left", s), ("right", s + 1)):
@@ -207,13 +215,35 @@ def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
                 code=beam.code,
             )
             steps.extend(shear_result.steps)
-            suggestions.extend(suggest_shear_fixes(case))
+            suggestions.extend(_request_field(s, location) for s in suggest_shear_fixes(case))
             summaries.append(
                 _shear_summary(location, shear, source.section, case.links, shear_result)
             )
     return QuickBeamResult(
         DesignResult.from_steps(tuple(steps), tuple(suggestions)), result, tuple(summaries)
     )
+
+
+def bar_prefix(fy_MPa: float) -> str:
+    """Bar label prefix: "R" (mild steel, fy < 460) or "Y" (high yield)."""
+    return "R" if fy_MPa < 460 else "Y"
+
+
+def _check_given_bars(beam: QuickBeamInput, designed: tuple[_Section, ...]) -> None:
+    locations = [sec.location for sec in designed]
+    unknown = sorted(set(beam.tension_bars) - set(locations))
+    if unknown:
+        raise DesignInputError(
+            f"tension_bars given for sections that are not designed: {', '.join(unknown)}"
+            f" (designed: {', '.join(locations) or 'none'})"
+        )
+
+
+def _request_field(suggestion: Suggestion, location: str) -> Suggestion:
+    """Rename a suggestion's field to the quick beam request field it fills."""
+    names = {"tension_bars": f"tension_bars.{location}", "links.legs": "link_legs"}
+    name = names.get(suggestion.field)
+    return suggestion if name is None else replace(suggestion, field=name)
 
 
 def _validate(beam: QuickBeamInput) -> None:
@@ -334,6 +364,7 @@ def _design(
     used = (beam.main_bar_diameter_mm, beam.main_bar_diameter_mm)
     materials = BeamMaterials(beam.fcu_MPa, beam.fy_MPa)
     inputs = DetailingInputs(beam.cover_mm, beam.link_diameter_mm, beam.aggregate_mm, beam.exposure)
+    given = beam.tension_bars.get(location)
     for n in range(MAX_DEPTH_PASSES):
         section = _section(beam, *used)
         case = SectionCase(
@@ -347,6 +378,7 @@ def _design(
             inputs,
             moment_Nmm,
             beam.code,
+            tension_bars=given,
             loading=loading,
         )
         design = design_section(
@@ -360,6 +392,7 @@ def _design(
             inputs=inputs,
             moment_Nmm=moment_Nmm,
             code=beam.code,
+            tension_bars=given,
         )
         chosen = _chosen_sizes(design, *used)
         if chosen == used or n == MAX_DEPTH_PASSES - 1:
@@ -460,7 +493,7 @@ def _no_shear_step(element_id: str, location: str) -> CalcStep:
 def _section_summary(sec: _Section) -> SectionSummary:
     detailing = sec.design.detailing
     bars = detailing.tension_bars if detailing else None
-    prefix = "R" if sec.case.materials.fy_MPa < 460 else "Y"
+    prefix = bar_prefix(sec.case.materials.fy_MPa)
     return SectionSummary(
         sec.location,
         sec.case.face,
@@ -487,5 +520,6 @@ __all__ = [
     "QuickBeamResult",
     "QuickPointLoad",
     "SectionSummary",
+    "bar_prefix",
     "design_quick_beam",
 ]

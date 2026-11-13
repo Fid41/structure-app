@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from engine.api import create_app
 from engine.api.auth import TOKEN_HEADER
-from engine.api.v1.quick_beam_schemas import QuickBeamResponse
+from engine.api.v1.quick_beam_schemas import QuickBeamRequest, QuickBeamResponse
 
 TOKEN = "test-token-123"
 URL = "/api/v1/quick/beam"
@@ -157,3 +157,96 @@ def test_requires_token() -> None:
 
 def test_route_is_in_exported_schema() -> None:
     assert URL in create_app(TOKEN).openapi()["paths"]
+
+
+# --- engineer's tension bars and suggestion fields (spec 05 step 4a) -------------------
+
+
+def test_given_tension_bars_are_used_and_checked() -> None:
+    result = post(body(tension_bars={"span1": "3Y25"})).json()
+    sections = {s["location"]: s for s in result["sections"]}
+    assert sections["span1"]["reinforcement"] == "3Y25"
+    assert sections["span3"]["reinforcement"] == "3Y20"  # not listed: automatic
+    steps = {s["id"]: s for s in result["design"]["steps"]}
+    bars = steps["beam.B1.detailing.span1.bars"]
+    assert bars["formula"] == "engineer's arrangement, checked below"
+    # d follows the given bar size: 600 - 30 - 10 - 25/2
+    assert steps["beam.B1.geometry.span1.d"]["value"] == pytest.approx(547.5)
+
+
+def failing(design: dict[str, Any]) -> set[str]:
+    return {s["id"] for s in design["steps"] if s["check"] and s["check"]["status"] == "fail"}
+
+
+def test_too_few_given_bars_fail_with_a_tension_bars_suggestion_for_that_section() -> None:
+    design = post(body(tension_bars={"span1": "2Y12"})).json()["design"]
+    assert design["status"] == "fail"
+    [suggestion] = design["suggestions"]
+    assert suggestion["field"] == "tension_bars.span1"
+    assert suggestion["proposed_value"] == "3Y20"
+    assert set(suggestion["check_ids"]) <= failing(design)
+
+
+WIDE_BEAM = body(
+    spans_m=[4],
+    supports=["pinned", "pinned"],
+    b_mm=900,
+    h_mm=500,
+    dead_udl_kN_per_m=[25],
+    imposed_udl_kN_per_m=[10],
+)
+
+
+def test_link_leg_suggestion_names_the_link_legs_request_field() -> None:
+    design = post(WIDE_BEAM).json()["design"]
+    legs = [s for s in design["suggestions"] if s["field"] == "link_legs"]
+    assert [s["proposed_value"] for s in legs] == [3, 3]
+    assert all(set(s["check_ids"]) <= failing(design) for s in legs)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        WIDE_BEAM,
+        body(tension_bars={"span1": "2Y12"}),
+        body(
+            spans_m=[9],
+            supports=["pinned", "pinned"],
+            h_mm=450,
+            dead_udl_kN_per_m=[30],
+            imposed_udl_kN_per_m=[15],
+        ),
+    ],
+)
+def test_every_suggestion_field_is_a_request_field(payload: dict[str, Any]) -> None:
+    result = post(payload).json()
+    designed = {s["location"] for s in result["sections"] if s["kind"] != "shear"}
+    assert result["design"]["suggestions"]
+    for suggestion in result["design"]["suggestions"]:
+        name, _, location = suggestion["field"].partition(".")
+        assert name in QuickBeamRequest.model_fields
+        if name == "tension_bars":
+            assert location in designed
+        else:
+            assert location == ""
+
+
+@pytest.mark.parametrize(
+    ("bars", "message"),
+    [
+        ({"span9": "3Y20"}, "not designed: span9"),
+        ({"span1": "3R20"}, "must use Y for fy 460"),
+        ({"span1": "3Y14"}, "bar size 14"),
+    ],
+)
+def test_invalid_given_bars_return_422_with_a_message(bars: dict[str, str], message: str) -> None:
+    response = post(body(tension_bars=bars))
+    assert response.status_code == 422
+    assert message in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "bars", [{"span1": "3Y"}, {"span1": "Y20"}, {"span1": "1Y20x"}, {"span 1": "3Y20"}]
+)
+def test_malformed_given_bars_are_rejected(bars: dict[str, str]) -> None:
+    assert post(body(tension_bars=bars)).status_code == 422
