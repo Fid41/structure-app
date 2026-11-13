@@ -264,3 +264,9 @@ class DesignCode(ABC):
     @abstractmethod
     def analysis_clauses(self) -> AnalysisClauses:
         """Clauses for the analysis assumptions (elastic analysis, no redistribution)."""
+
+    @property
+    @abstractmethod
+    def concrete_unit_weight_kN_per_m3(self) -> float:
+        """Default unit weight of reinforced concrete for self-weight (a project input may
+        replace it)."""

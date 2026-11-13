@@ -348,10 +348,16 @@
             "type": "string"
           },
           "concrete_unit_weight_kN_per_m3": {
-            "default": 24.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Concrete Unit Weight Kn Per M3",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concrete Unit Weight Kn Per M3"
           },
           "cover_mm": {
             "exclusiveMinimum": 0.0,

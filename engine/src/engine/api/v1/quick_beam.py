@@ -83,7 +83,11 @@ def to_input(request: QuickBeamRequest, code: BS8110) -> QuickBeamInput:
             for p in request.point_loads
         ),
         include_self_weight=request.include_self_weight,
-        concrete_unit_weight_kN_per_m3=request.concrete_unit_weight_kN_per_m3,
+        concrete_unit_weight_kN_per_m3=(
+            code.concrete_unit_weight_kN_per_m3
+            if request.concrete_unit_weight_kN_per_m3 is None
+            else request.concrete_unit_weight_kN_per_m3
+        ),
         code=code,
     )
 

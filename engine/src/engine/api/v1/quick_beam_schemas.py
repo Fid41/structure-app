@@ -8,7 +8,6 @@ from engine.analysis.beam_model import SupportType
 from engine.calc_trace.schemas import DesignResultModel
 from engine.codes.bs8110.beam_detailing import Exposure
 from engine.codes.bs8110.edition import DEFAULT_EDITION, BS8110Edition
-from engine.design.quick_beam import DEFAULT_CONCRETE_UNIT_WEIGHT_kN_per_m3
 
 _CONFIG = ConfigDict(extra="forbid", frozen=True)
 
@@ -55,9 +54,8 @@ class QuickBeamRequest(BaseModel):
     imposed_udl_kN_per_m: list[float]
     point_loads: list[PointLoadIn] = []
     include_self_weight: bool = True
-    concrete_unit_weight_kN_per_m3: float = Field(
-        default=DEFAULT_CONCRETE_UNIT_WEIGHT_kN_per_m3, gt=0
-    )
+    # None: the code's default (BS 8110 24, EC2 25 kN/m³; VERIFY).
+    concrete_unit_weight_kN_per_m3: float | None = Field(default=None, gt=0)
 
 
 class CriticalPointOut(BaseModel):

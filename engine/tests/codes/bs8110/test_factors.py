@@ -99,3 +99,8 @@ def test_gamma_m_persistent_concrete_matches_table_2_2(
 )
 def test_gamma_m_accidental_matches_cl_2_4_4_2(purpose: GammaMPurpose, expected: float) -> None:
     assert CODE.gamma_m(purpose, "accidental") == expected
+
+
+def test_concrete_unit_weight_default() -> None:
+    # Founder default 24 kN/m³ for BS 8110 projects (VERIFY: BS 648).
+    assert BS8110().concrete_unit_weight_kN_per_m3 == 24.0

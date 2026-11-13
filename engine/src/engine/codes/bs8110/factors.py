@@ -53,6 +53,12 @@ ELASTIC_ANALYSIS_CLAUSE = "cl. 3.2.1.2 and cl. 2.5.2"
 # VERIFY: clause for moment redistribution (cl. 3.2.2.1). v1 applies none.
 REDISTRIBUTION_CLAUSE = "cl. 3.2.2.1"
 
+# --- Self-weight (unit 2.7) ----------------------------------------------------------
+
+# VERIFY: source of the reinforced concrete unit weight for BS 8110 projects (BS 648).
+# Founder default (2026-11-13).
+CONCRETE_UNIT_WEIGHT_kN_per_m3 = 24.0
+
 # --- Beam flexure: BS 8110-1:1997 cl. 3.4.4.4 and cl. 3.4.4.5 (spec 04 step 1) -----
 
 # VERIFY: every value in this block against cl. 3.4.4.4 / 3.4.4.5 and Figures 2.1-2.2, 3.3.

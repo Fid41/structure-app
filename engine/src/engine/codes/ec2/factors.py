@@ -54,6 +54,11 @@ CL_5_4 = "cl. 5.4"
 # VERIFY: moment redistribution clause (EN 1992-1-1 cl. 5.5). v1 applies none.
 CL_5_5 = "cl. 5.5"
 
+# Self-weight (unit 2.7).
+# VERIFY: reinforced concrete unit weight for EC2 projects (EN 1991-1-1 Table A.1).
+# Founder default (2026-11-13).
+CONCRETE_UNIT_WEIGHT_kN_per_m3 = 25.0
+
 # VERIFY (spec 14 open item): imposed ψ is fixed at Category A/B (domestic, residential,
 # office). Other categories differ, e.g. Category E (storage). Make it selectable per load
 # before any warehouse design.

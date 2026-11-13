@@ -294,3 +294,7 @@ class EC2(DesignCode):
             elastic_analysis=self.clause_en1992(f.CL_5_4),
             redistribution=self.clause_en1992(f.CL_5_5),
         )
+
+    @property
+    def concrete_unit_weight_kN_per_m3(self) -> float:
+        return f.CONCRETE_UNIT_WEIGHT_kN_per_m3

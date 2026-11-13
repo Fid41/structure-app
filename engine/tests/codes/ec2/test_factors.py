@@ -202,3 +202,9 @@ def test_describe_sls() -> None:
     characteristic = "SLS characteristic: dead + imposed (leading) + wind"
     assert _describe(code, characteristic, "imposed") == "1"
     assert _describe(code, characteristic, "wind") == "ψ0 = 0.5"
+
+
+@pytest.mark.parametrize("na", ["UK NA", "Recommended (CEN)"])
+def test_concrete_unit_weight_default(na: str) -> None:
+    # Founder default 25 kN/m³ for EC2 projects (VERIFY: EN 1991-1-1 Table A.1).
+    assert _ec2(na).concrete_unit_weight_kN_per_m3 == 25.0

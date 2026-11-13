@@ -206,11 +206,8 @@ export interface components {
              * @constant
              */
             code: "BS8110";
-            /**
-             * Concrete Unit Weight Kn Per M3
-             * @default 24
-             */
-            concrete_unit_weight_kN_per_m3: number;
+            /** Concrete Unit Weight Kn Per M3 */
+            concrete_unit_weight_kN_per_m3?: number | null;
             /** Cover Mm */
             cover_mm: number;
             /** Dead Udl Kn Per M */

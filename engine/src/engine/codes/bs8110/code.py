@@ -136,3 +136,7 @@ class BS8110(DesignCode):
             elastic_analysis=self.clause(f.ELASTIC_ANALYSIS_CLAUSE),
             redistribution=self.clause(f.REDISTRIBUTION_CLAUSE),
         )
+
+    @property
+    def concrete_unit_weight_kN_per_m3(self) -> float:
+        return f.CONCRETE_UNIT_WEIGHT_kN_per_m3

@@ -71,12 +71,22 @@ def test_udl_is_converted_from_kn_per_m_at_the_boundary() -> None:
     assert load["value"] == pytest.approx(1.4 * 25 + 1.6 * 10)
 
 
-def test_self_weight_defaults_on_with_24_kn_per_m3() -> None:
+def self_weight(payload: dict[str, Any]) -> Any:
+    steps = post(payload).json()["design"]["steps"]
+    return next(s for s in steps if s["id"] == "beam.B1.analysis.self_weight")
+
+
+def test_self_weight_defaults_on_with_the_bs8110_unit_weight_24() -> None:
     payload = body()
     del payload["include_self_weight"]
-    steps = post(payload).json()["design"]["steps"]
-    weight = next(s for s in steps if s["id"] == "beam.B1.analysis.self_weight")
+    weight = self_weight(payload)
     assert weight["value"] == pytest.approx(0.3 * 0.6 * 24)
+    assert weight["substituted"] == "w_sw = 0.3 × 0.6 × 24"
+
+
+def test_given_unit_weight_replaces_the_code_default() -> None:
+    weight = self_weight(body(include_self_weight=True, concrete_unit_weight_kN_per_m3=25))
+    assert weight["value"] == pytest.approx(0.3 * 0.6 * 25)
 
 
 def test_original_edition_is_used() -> None:

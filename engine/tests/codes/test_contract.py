@@ -148,6 +148,10 @@ def test_beam_load_arrangements_reject_no_spans(code: DesignCode, span_count: in
         code.beam_load_arrangements(span_count)
 
 
+def test_concrete_unit_weight_is_positive(code: DesignCode) -> None:
+    assert code.concrete_unit_weight_kN_per_m3 > 0
+
+
 def test_analysis_clauses_are_given(code: DesignCode) -> None:
     clauses = code.analysis_clauses()
     assert clauses.elastic_analysis.strip()

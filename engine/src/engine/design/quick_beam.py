@@ -49,9 +49,6 @@ MAX_DEPTH_PASSES = 3
 # Any positive constant: moments, shears and reactions of a constant-EI beam do not depend
 # on its value, and deflections are not reported.
 RELATIVE_EI_N_MM2 = 1.0e12
-# VERIFY: source of the default concrete unit weight (BS 648 / BS EN 1991-1-1 Table A.1;
-# the latter may give 25 kN/m³ for reinforced concrete). Founder default, unit 2.7.
-DEFAULT_CONCRETE_UNIT_WEIGHT_kN_per_m3 = 24.0
 GEOMETRY_CLAUSE = "Section geometry (definition of d and d')"  # VERIFY: clause to cite
 SELF_WEIGHT_CLAUSE = "Dead load: beam self-weight (unit weight γ as input)"  # VERIFY: source
 
@@ -484,7 +481,6 @@ def _shear_summary(
 
 
 __all__ = [
-    "DEFAULT_CONCRETE_UNIT_WEIGHT_kN_per_m3",
     "QuickBeamInput",
     "QuickBeamResult",
     "QuickPointLoad",
