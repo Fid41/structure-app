@@ -1,4 +1,5 @@
-"""PDF calc sheet layout (spec 06 step 1, unit 2.8).
+"""PDF calc sheet layout (spec 06 step 1, unit 2.8). Tests that need every step use
+detail "full"; the "standard" level (step 2a) is tested at the end.
 
 Text is read back with pypdf. Comparisons drop whitespace, because a long line wraps in the
 PDF and the extractor puts a line break where the wrap fell.
@@ -13,7 +14,7 @@ import pytest
 from pypdf import PdfReader
 from pypdf.generic import DictionaryObject
 
-import engine.reports.calc_sheet as cs
+import engine.reports.styles as styles
 from engine.analysis.beam_model import SupportType
 from engine.calc_trace import CalcStep, Check, DesignResult
 from engine.calc_trace.schemas import DesignResultModel
@@ -21,6 +22,7 @@ from engine.codes.base import CodeSettings
 from engine.codes.bs8110.beam import Flange
 from engine.codes.bs8110.code import BS8110
 from engine.design.quick_beam import QuickBeamInput, QuickPointLoad, design_quick_beam
+from engine.reports.beam_sheet import beam_section_rows
 from engine.reports.calc_sheet import DISCLAIMER, SheetHeader, build_calc_sheet, status_label
 from engine.reports.errors import ReportError
 from engine.reports.fonts import (
@@ -32,6 +34,7 @@ from engine.reports.fonts import (
     markup,
     register_fonts,
 )
+from engine.reports.sheet_content import StepBlock, raw_location, select_content
 
 P, FR = SupportType.PINNED, SupportType.FREE
 
@@ -124,12 +127,14 @@ def squash(text: str) -> str:
 
 @pytest.fixture(scope="module")
 def reference_pdf() -> bytes:
-    return build_calc_sheet(HEADER, design("reference"))
+    return build_calc_sheet(HEADER, design("reference"), detail="full")
 
 
 def test_output_is_a_pdf_and_byte_identical_on_rebuild(reference_pdf: bytes) -> None:
     assert reference_pdf.startswith(b"%PDF-")
-    assert build_calc_sheet(HEADER, design("reference")) == reference_pdf
+    assert build_calc_sheet(HEADER, design("reference"), detail="full") == reference_pdf
+    standard = build_calc_sheet(HEADER, design("reference"))
+    assert standard == build_calc_sheet(HEADER, design("reference"))
 
 
 def test_page_x_of_y_on_a_multi_page_sheet(reference_pdf: bytes) -> None:
@@ -163,7 +168,7 @@ def test_names_print_when_given_and_company_replaces_the_placeholder() -> None:
 @pytest.mark.parametrize("name", ["reference", "shallow_failing"])
 def test_every_number_is_the_calc_panel_text(name: str) -> None:
     result = design(name)
-    flat = squash("".join(pages_text(build_calc_sheet(HEADER, result))))
+    flat = squash("".join(pages_text(build_calc_sheet(HEADER, result, detail="full"))))
     for step in DesignResultModel.from_domain(result).steps:
         value = f"{step.value_text} {step.unit_text}" if step.unit_text else step.value_text
         assert squash(f"= {value}") in flat, step.id
@@ -201,7 +206,7 @@ def test_status_labels_pair_symbol_and_word() -> None:
 def test_status_label_prints_the_word_alone_without_the_glyph(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(cs, "has_glyph", lambda font, char: False)
+    monkeypatch.setattr(styles, "has_glyph", lambda font, char: False)
     assert status_label("pass") == "OK"
     assert status_label("fail") == "FAILS"
 
@@ -211,7 +216,7 @@ def test_failing_checks_print_fails_text_beside_each_failing_step() -> None:
     assert result.status == "fail"
     failing = [s for s in result.steps if s.check is not None and s.check.status == "fail"]
     assert failing
-    flat = squash("".join(pages_text(build_calc_sheet(HEADER, result))))
+    flat = squash("".join(pages_text(build_calc_sheet(HEADER, result, detail="full"))))
     assert flat.count("✗FAILS") == len(failing) + 1  # + the overall line
     assert f"Overall:✗FAILS({len(failing)}of" in flat
 
@@ -230,7 +235,7 @@ def test_summaries_print_when_given() -> None:
         reinforcement_summary=[("Span 1 bottom", "3Y25")],
     )
     flat = squash("".join(pages_text(pdf)))
-    assert "Elementsummary" in flat
+    assert "Designbasis" in flat
     assert "b225mm×h597.5mm" in flat
     assert "Span1bottom3Y25" in flat
 
@@ -317,3 +322,139 @@ def test_info_steps_print_no_status() -> None:
     flat = squash("".join(pages_text(build_calc_sheet(HEADER, result))))
     assert "✓OK" not in flat.replace("Overall:✓OK", "")
     assert "FAILS" not in flat
+
+
+# --- Detail level "standard" (spec 06 step 2a) -----------------------------------------------
+
+
+def standard_pdf(name: str) -> bytes:
+    beam_result = design_quick_beam(CASES[name])
+    return build_calc_sheet(HEADER, beam_result.design, sections=beam_section_rows(beam_result))
+
+
+def blocks(name: str) -> dict[str, StepBlock]:
+    model = DesignResultModel.from_domain(design(name))
+    return {b.group: b for b in select_content(model.steps, "standard").blocks}
+
+
+def locations(block: StepBlock) -> set[str | None]:
+    return {raw_location(s) for s in block.steps}
+
+
+def test_standard_is_the_default_and_fits_four_pages_for_the_reference_beam() -> None:
+    pdf = standard_pdf("reference")
+    assert len(PdfReader(BytesIO(pdf)).pages) <= 4
+    full = build_calc_sheet(HEADER, design("reference"), detail="full")
+    assert len(PdfReader(BytesIO(pdf)).pages) < len(PdfReader(BytesIO(full)).pages)
+
+
+def test_governing_section_per_group_for_the_reference_beam() -> None:
+    by_group = blocks("reference")
+    # Detailing: As,req / As,prov at span 2 = 234 / 236 (0.99) is the highest utilisation.
+    assert locations(by_group["detailing"]) == {"span2"}
+    assert by_group["detailing"].heading == "Governing section: Span 2 (utilisation 0.99)"
+    # Flexure has no rated check: largest design moment, span 1 (168.5 = span 3, first wins).
+    assert locations(by_group["flexure"]) == {"span1"}
+    assert by_group["flexure"].heading.endswith("(largest design action)")
+    # Geometry follows the flexure section.
+    assert locations(by_group["geometry"]) == {"span1"}
+    for block in by_group.values():
+        assert block.failures == ()
+
+
+def test_shear_governs_by_utilisation_then_design_shear() -> None:
+    model = DesignResultModel.from_domain(design("reference"))
+    shear = [s for s in model.steps if s.group == "shear"]
+    by_location: dict[str | None, float] = {}
+    for step in shear:
+        u = step.check.utilisation if step.check else None
+        if u is not None:
+            key = raw_location(step)
+            by_location[key] = max(by_location.get(key, 0.0), u)
+    best = max(by_location.values())
+    governing = locations(blocks("reference")["shear"])
+    assert governing == {next(k for k, v in by_location.items() if v == best)}
+
+
+def test_every_failing_step_is_printed_in_standard() -> None:
+    result = design("shallow_failing")
+    model = DesignResultModel.from_domain(result)
+    content = select_content(model.steps, "standard")
+    printed = {s.id for b in content.blocks for s in (*b.steps, *b.failures)}
+    failing = [s for s in model.steps if s.check is not None and s.check.status == "fail"]
+    assert failing
+    assert {s.id for s in failing} <= printed
+    outside = [s for b in content.blocks for s in b.failures]
+    assert outside, "expected failures outside the governing sections"
+    flat = squash("".join(pages_text(standard_pdf("shallow_failing"))))
+    assert "Otherfailingchecks" in flat
+    for step in failing:
+        assert step.check is not None
+        assert squash(step.title + step.formula) in flat or squash(step.title) in flat
+        assert squash(step.check.relation_text) in flat
+
+
+def test_standard_prints_a_subset_of_full_with_the_panel_strings() -> None:
+    result = design("reference")
+    model = DesignResultModel.from_domain(result)
+    content = select_content(model.steps, "standard")
+    flat = squash("".join(pages_text(standard_pdf("reference"))))
+    shown = [*content.basis, *content.results, *(s for b in content.blocks for s in b.steps)]
+    assert {s.id for s in shown} < {s.id for s in model.steps}
+    for step in shown:
+        value = f"{step.value_text} {step.unit_text}" if step.unit_text else step.value_text
+        assert squash(f"= {value}") in flat, step.id
+        if step.substituted:
+            assert squash(step.substituted) in flat, step.id
+        if step.check is not None and step.check.status != "info":
+            assert squash(step.check.relation_text) in flat, step.id
+    # Steps of sections that do not govern are not printed (e.g. span 3 deflection).
+    assert "beam.B1.deflection.span3.actual" not in {s.id for s in shown}
+
+
+def test_design_loads_print_as_an_arrangement_by_span_matrix() -> None:
+    flat = squash("".join(pages_text(standard_pdf("reference"))))
+    for name in ("allspansloaded", "alternatespans1,3loaded", "alternatespan2loaded"):
+        assert name in flat
+    # Founder three-moment reference: 1.4 × 25 + 1.6 × 10 = 51.0 kN/m.
+    assert "w=1.4×25+1.6×10=51.0kN/m" in flat
+    assert "w=1×25+0×10=25.0kN/m" in flat
+
+
+def test_section_rows_are_the_step_strings() -> None:
+    rows = {(r.location, r.kind): r for r in beam_section_rows(design_quick_beam(beam()))}
+    span1 = rows[("Span 1", "sagging")]
+    assert (span1.design_action, span1.required, span1.reinforcement) == (
+        "168.5 kN·m",
+        "827 mm²",
+        "3Y20",
+    )
+    assert span1.utilisation == "0.88"
+    assert rows[("Span 2", "sagging")].utilisation == "0.99"
+    support = rows[("Support B", "hogging")]
+    assert support.design_action == "148.8 kN·m"
+    shear = rows[("Span 1, right end", "shear")]
+    assert shear.design_action == "177.8 kN"
+    assert shear.required.endswith("mm²/mm")
+    assert shear.reinforcement.startswith("φ10 2 legs @")
+    assert all(r.status == "pass" for r in rows.values())
+
+
+def test_section_table_prints_every_row() -> None:
+    beam_result = design_quick_beam(beam())
+    flat = squash("".join(pages_text(standard_pdf("reference"))))
+    assert "Sections" in flat
+    for row in beam_section_rows(beam_result):
+        cells = (row.design_action, row.required, row.reinforcement, row.utilisation)
+        assert squash(f"{row.location} ({row.kind})" + "".join(cells) + "✓OK") in flat
+
+
+def test_failing_section_rows_print_fails() -> None:
+    beam_result = design_quick_beam(CASES["shallow_failing"])
+    rows = beam_section_rows(beam_result)
+    assert any(r.status == "fail" for r in rows)
+    flat = squash("".join(pages_text(standard_pdf("shallow_failing"))))
+    for row in rows:
+        label = "✗FAILS" if row.status == "fail" else "✓OK"
+        assert squash(f"{row.location} ({row.kind})") + squash(row.design_action) in flat
+        assert squash(row.utilisation) + label in flat
