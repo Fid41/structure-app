@@ -2,6 +2,7 @@ import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { IconButton } from "../../components/IconButton";
 import { focusRing } from "../../components/styles";
+import { QuickBeamCalc } from "../quick-beam/QuickBeamCalc";
 import {
   CALC_PANEL_MAX_WIDTH_PX,
   CALC_PANEL_MIN_WIDTH_PX,
@@ -127,8 +128,10 @@ export function CalcPanelDock() {
           onClick={toggle}
         />
       </header>
-      <div className="min-h-0 flex-1 overflow-auto p-3 text-sm text-text-muted">
-        Select an element to see its calculations.
+      <div className="min-h-0 flex-1 overflow-auto p-3 text-sm">
+        <QuickBeamCalc
+          empty={<p className="text-text-muted">Select an element to see its calculations.</p>}
+        />
       </div>
     </aside>
   );

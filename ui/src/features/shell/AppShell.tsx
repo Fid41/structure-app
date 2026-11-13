@@ -1,5 +1,6 @@
 import { Drawer } from "../../components/Drawer";
 import { CalcPanelDock } from "./CalcPanelDock";
+import { QuickBeamForm } from "../quick-beam/QuickBeamForm";
 import { CanvasArea } from "./CanvasArea";
 import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
@@ -12,6 +13,7 @@ export function AppShell() {
   useShellShortcuts();
   const drawerOpen = useLayoutStore((state) => state.bottomDrawerOpen);
   const setDrawerOpen = useLayoutStore((state) => state.setBottomDrawerOpen);
+  const mainView = useLayoutStore((state) => state.mainView);
 
   return (
     <div className="flex h-screen flex-col bg-bg font-sans text-text">
@@ -19,7 +21,7 @@ export function AppShell() {
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         <main className="flex min-w-0 flex-1 flex-col">
-          <CanvasArea />
+          {mainView === "quickBeam" ? <QuickBeamForm /> : <CanvasArea />}
           <div className={drawerOpen ? "h-48 [&>section]:h-full" : undefined}>
             <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Errors">
               <p className="text-text-muted">No validation errors.</p>

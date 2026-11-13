@@ -8,20 +8,26 @@ export const CALC_PANEL_MIN_WIDTH_PX = 280;
 export const CALC_PANEL_MAX_WIDTH_PX = 640;
 export const CALC_PANEL_DEFAULT_WIDTH_PX = 360;
 
+/** What fills the main area: the canvas, or the Quick Design beam form (spec 05 step 4). */
+export type MainView = "canvas" | "quickBeam";
+
 export interface LayoutState {
   sidebarCollapsed: boolean;
   calcPanelOpen: boolean;
   calcPanelWidth_px: number;
   bottomDrawerOpen: boolean;
+  mainView: MainView;
   toggleSidebar: () => void;
   toggleCalcPanel: () => void;
+  openCalcPanel: () => void;
+  setMainView: (view: MainView) => void;
   setCalcPanelWidth: (width_px: number) => void;
   setBottomDrawerOpen: (open: boolean) => void;
 }
 
 type LayoutValues = Pick<
   LayoutState,
-  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px" | "bottomDrawerOpen"
+  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px" | "bottomDrawerOpen" | "mainView"
 >;
 
 /** The part of the layout that survives a restart. */
@@ -35,6 +41,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   calcPanelOpen: true,
   calcPanelWidth_px: CALC_PANEL_DEFAULT_WIDTH_PX,
   bottomDrawerOpen: false,
+  mainView: "canvas",
 };
 
 export function clampCalcPanelWidth(width_px: number): number {
@@ -85,6 +92,8 @@ export const useLayoutStore = create<LayoutState>()(
       ...LAYOUT_DEFAULTS,
       toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
       toggleCalcPanel: () => set((state) => ({ calcPanelOpen: !state.calcPanelOpen })),
+      openCalcPanel: () => set({ calcPanelOpen: true }),
+      setMainView: (view) => set({ mainView: view }),
       setCalcPanelWidth: (width_px) => set({ calcPanelWidth_px: clampCalcPanelWidth(width_px) }),
       setBottomDrawerOpen: (open) => set({ bottomDrawerOpen: open }),
     }),

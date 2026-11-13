@@ -26,11 +26,12 @@ describe("layoutStore", () => {
     expect(useLayoutStore.getState().calcPanelWidth_px).toBe(640);
   });
 
-  it("saves sidebar and calc panel state but not the drawer", () => {
+  it("saves sidebar and calc panel state but not the drawer or the main view", () => {
     useLayoutStore.getState().toggleSidebar();
     useLayoutStore.getState().toggleCalcPanel();
     useLayoutStore.getState().setCalcPanelWidth(500);
     useLayoutStore.getState().setBottomDrawerOpen(true);
+    useLayoutStore.getState().setMainView("quickBeam");
 
     expect(useLayoutStore.getState().sidebarCollapsed).toBe(true);
     const saved = JSON.parse(window.localStorage.getItem(LAYOUT_STORAGE_KEY) ?? "{}") as {
@@ -41,6 +42,16 @@ describe("layoutStore", () => {
       calcPanelOpen: false,
       calcPanelWidth_px: 500,
     });
+  });
+
+  it("opens the calc panel and switches the main view", () => {
+    useLayoutStore.getState().toggleCalcPanel();
+    useLayoutStore.getState().openCalcPanel();
+    useLayoutStore.getState().openCalcPanel();
+    expect(useLayoutStore.getState().calcPanelOpen).toBe(true);
+    expect(useLayoutStore.getState().mainView).toBe("canvas");
+    useLayoutStore.getState().setMainView("quickBeam");
+    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
   });
 
   it("restores saved sidebar and calc panel state on restart", async () => {

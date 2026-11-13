@@ -1,0 +1,1579 @@
+{
+  "request": {
+    "element_id": "B1",
+    "code": "BS8110",
+    "edition": "1997 + Amd 3 (2007)",
+    "spans_m": [
+      4
+    ],
+    "supports": [
+      "pinned",
+      "pinned"
+    ],
+    "b_mm": 900,
+    "h_mm": 500,
+    "flange": null,
+    "fcu_MPa": 30,
+    "fy_MPa": 460,
+    "fyv_MPa": 460,
+    "cover_mm": 30,
+    "link_diameter_mm": 10,
+    "link_legs": 2,
+    "aggregate_mm": 20,
+    "exposure": "mild",
+    "main_bar_diameter_mm": 20,
+    "dead_udl_kN_per_m": [
+      25
+    ],
+    "imposed_udl_kN_per_m": [
+      10
+    ],
+    "point_loads": [],
+    "include_self_weight": false,
+    "concrete_unit_weight_kN_per_m3": null,
+    "tension_bars": {
+      "span1": "2Y12"
+    }
+  },
+  "response": {
+    "element_id": "B1",
+    "code": "BS8110",
+    "edition": "1997 + Amd 3 (2007)",
+    "analysis": {
+      "arrangements": [
+        "all spans loaded"
+      ],
+      "spans": [
+        {
+          "span_index": 0,
+          "length_m": 4.0,
+          "x_start_m": 0.0,
+          "x_m": [
+            0.0,
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1.0,
+            1.2,
+            1.4,
+            1.6,
+            1.8,
+            2.0,
+            2.2,
+            2.4,
+            2.6,
+            2.8,
+            3.0,
+            3.2,
+            3.4,
+            3.6,
+            3.8,
+            4.0
+          ],
+          "moment_max_kNm": [
+            -0.0,
+            19.380000000003815,
+            36.72000000000858,
+            52.01999999997663,
+            65.27999999994898,
+            76.49999999992752,
+            85.67999999991322,
+            92.8199999998796,
+            97.91999999987101,
+            100.9799999998666,
+            101.99999999987945,
+            100.97999999989652,
+            97.91999999990439,
+            92.8199999999113,
+            85.6799999999218,
+            76.49999999993229,
+            65.27999999994564,
+            52.01999999995804,
+            36.71999999997043,
+            19.379999999986172,
+            0.0
+          ],
+          "moment_min_kNm": [
+            -0.0,
+            19.380000000003815,
+            36.72000000000858,
+            52.01999999997663,
+            65.27999999994898,
+            76.49999999992752,
+            85.67999999991322,
+            92.8199999998796,
+            97.91999999987101,
+            100.9799999998666,
+            101.99999999987945,
+            100.97999999989652,
+            97.91999999990439,
+            92.8199999999113,
+            85.6799999999218,
+            76.49999999993229,
+            65.27999999994564,
+            52.01999999995804,
+            36.71999999997043,
+            19.379999999986172,
+            0.0
+          ],
+          "shear_max_kN": [
+            102.00000000002235,
+            91.80000000002235,
+            81.59999999983609,
+            71.39999999987334,
+            61.199999999895695,
+            50.999999999962746,
+            40.79999999983236,
+            30.599999999947848,
+            20.399999999983237,
+            10.20000000002794,
+            9.546056389808654e-11,
+            -10.199999999964609,
+            -20.39999999995902,
+            -30.599999999947848,
+            -40.7999999999702,
+            -50.999999999903146,
+            -61.199999999955295,
+            -71.39999999994785,
+            -81.59999999991804,
+            -91.79999999992549,
+            -101.99999999992549
+          ],
+          "shear_min_kN": [
+            102.00000000002235,
+            91.80000000002235,
+            81.59999999983609,
+            71.39999999987334,
+            61.199999999895695,
+            50.999999999962746,
+            40.79999999983236,
+            30.599999999947848,
+            20.399999999983237,
+            10.20000000002794,
+            9.546056389808654e-11,
+            -10.199999999964609,
+            -20.39999999995902,
+            -30.599999999947848,
+            -40.7999999999702,
+            -50.999999999903146,
+            -61.199999999955295,
+            -71.39999999994785,
+            -81.59999999991804,
+            -91.79999999992549,
+            -101.99999999992549
+          ],
+          "critical_points": [
+            {
+              "x_m": 2.000000000001872,
+              "moment_max_kNm": 101.99999999987945,
+              "moment_min_kNm": 101.99999999987945,
+              "moment_max_case": "all spans loaded",
+              "moment_min_case": "all spans loaded"
+            }
+          ],
+          "moment_plot": [
+            {
+              "x_m": 0.0,
+              "moment_max_kNm": -0.0,
+              "moment_min_kNm": -0.0
+            },
+            {
+              "x_m": 0.2,
+              "moment_max_kNm": 19.380000000003815,
+              "moment_min_kNm": 19.380000000003815
+            },
+            {
+              "x_m": 0.4,
+              "moment_max_kNm": 36.72000000000858,
+              "moment_min_kNm": 36.72000000000858
+            },
+            {
+              "x_m": 0.6,
+              "moment_max_kNm": 52.01999999997663,
+              "moment_min_kNm": 52.01999999997663
+            },
+            {
+              "x_m": 0.8,
+              "moment_max_kNm": 65.27999999994898,
+              "moment_min_kNm": 65.27999999994898
+            },
+            {
+              "x_m": 1.0,
+              "moment_max_kNm": 76.49999999992752,
+              "moment_min_kNm": 76.49999999992752
+            },
+            {
+              "x_m": 1.2,
+              "moment_max_kNm": 85.67999999991322,
+              "moment_min_kNm": 85.67999999991322
+            },
+            {
+              "x_m": 1.4,
+              "moment_max_kNm": 92.8199999998796,
+              "moment_min_kNm": 92.8199999998796
+            },
+            {
+              "x_m": 1.6,
+              "moment_max_kNm": 97.91999999987101,
+              "moment_min_kNm": 97.91999999987101
+            },
+            {
+              "x_m": 1.8,
+              "moment_max_kNm": 100.9799999998666,
+              "moment_min_kNm": 100.9799999998666
+            },
+            {
+              "x_m": 2.0,
+              "moment_max_kNm": 101.99999999987945,
+              "moment_min_kNm": 101.99999999987945
+            },
+            {
+              "x_m": 2.000000000001872,
+              "moment_max_kNm": 101.99999999987945,
+              "moment_min_kNm": 101.99999999987945
+            },
+            {
+              "x_m": 2.2,
+              "moment_max_kNm": 100.97999999989652,
+              "moment_min_kNm": 100.97999999989652
+            },
+            {
+              "x_m": 2.4,
+              "moment_max_kNm": 97.91999999990439,
+              "moment_min_kNm": 97.91999999990439
+            },
+            {
+              "x_m": 2.6,
+              "moment_max_kNm": 92.8199999999113,
+              "moment_min_kNm": 92.8199999999113
+            },
+            {
+              "x_m": 2.8,
+              "moment_max_kNm": 85.6799999999218,
+              "moment_min_kNm": 85.6799999999218
+            },
+            {
+              "x_m": 3.0,
+              "moment_max_kNm": 76.49999999993229,
+              "moment_min_kNm": 76.49999999993229
+            },
+            {
+              "x_m": 3.2,
+              "moment_max_kNm": 65.27999999994564,
+              "moment_min_kNm": 65.27999999994564
+            },
+            {
+              "x_m": 3.4,
+              "moment_max_kNm": 52.01999999995804,
+              "moment_min_kNm": 52.01999999995804
+            },
+            {
+              "x_m": 3.6,
+              "moment_max_kNm": 36.71999999997043,
+              "moment_min_kNm": 36.71999999997043
+            },
+            {
+              "x_m": 3.8,
+              "moment_max_kNm": 19.379999999986172,
+              "moment_min_kNm": 19.379999999986172
+            },
+            {
+              "x_m": 4.0,
+              "moment_max_kNm": 0.0,
+              "moment_min_kNm": 0.0
+            }
+          ],
+          "shear_plot": [
+            {
+              "x_m": 0.0,
+              "shear_max_kN": 102.00000000002235,
+              "shear_min_kN": 102.00000000002235
+            },
+            {
+              "x_m": 0.2,
+              "shear_max_kN": 91.80000000002235,
+              "shear_min_kN": 91.80000000002235
+            },
+            {
+              "x_m": 0.4,
+              "shear_max_kN": 81.59999999983609,
+              "shear_min_kN": 81.59999999983609
+            },
+            {
+              "x_m": 0.6,
+              "shear_max_kN": 71.39999999987334,
+              "shear_min_kN": 71.39999999987334
+            },
+            {
+              "x_m": 0.8,
+              "shear_max_kN": 61.199999999895695,
+              "shear_min_kN": 61.199999999895695
+            },
+            {
+              "x_m": 1.0,
+              "shear_max_kN": 50.999999999962746,
+              "shear_min_kN": 50.999999999962746
+            },
+            {
+              "x_m": 1.2,
+              "shear_max_kN": 40.79999999983236,
+              "shear_min_kN": 40.79999999983236
+            },
+            {
+              "x_m": 1.4,
+              "shear_max_kN": 30.599999999947848,
+              "shear_min_kN": 30.599999999947848
+            },
+            {
+              "x_m": 1.6,
+              "shear_max_kN": 20.399999999983237,
+              "shear_min_kN": 20.399999999983237
+            },
+            {
+              "x_m": 1.8,
+              "shear_max_kN": 10.20000000002794,
+              "shear_min_kN": 10.20000000002794
+            },
+            {
+              "x_m": 2.0,
+              "shear_max_kN": 9.546056389808654e-11,
+              "shear_min_kN": 9.546056389808654e-11
+            },
+            {
+              "x_m": 2.2,
+              "shear_max_kN": -10.199999999964609,
+              "shear_min_kN": -10.199999999964609
+            },
+            {
+              "x_m": 2.4,
+              "shear_max_kN": -20.39999999995902,
+              "shear_min_kN": -20.39999999995902
+            },
+            {
+              "x_m": 2.6,
+              "shear_max_kN": -30.599999999947848,
+              "shear_min_kN": -30.599999999947848
+            },
+            {
+              "x_m": 2.8,
+              "shear_max_kN": -40.7999999999702,
+              "shear_min_kN": -40.7999999999702
+            },
+            {
+              "x_m": 3.0,
+              "shear_max_kN": -50.999999999903146,
+              "shear_min_kN": -50.999999999903146
+            },
+            {
+              "x_m": 3.2,
+              "shear_max_kN": -61.199999999955295,
+              "shear_min_kN": -61.199999999955295
+            },
+            {
+              "x_m": 3.4,
+              "shear_max_kN": -71.39999999994785,
+              "shear_min_kN": -71.39999999994785
+            },
+            {
+              "x_m": 3.6,
+              "shear_max_kN": -81.59999999991804,
+              "shear_min_kN": -81.59999999991804
+            },
+            {
+              "x_m": 3.8,
+              "shear_max_kN": -91.79999999992549,
+              "shear_min_kN": -91.79999999992549
+            },
+            {
+              "x_m": 4.0,
+              "shear_max_kN": -101.99999999992549,
+              "shear_min_kN": -101.99999999992549
+            }
+          ]
+        }
+      ],
+      "reactions": [
+        {
+          "support": "A",
+          "force_max_kN": 102.00000000002235,
+          "force_min_kN": 102.00000000002235,
+          "force_max_case": "all spans loaded",
+          "force_min_case": "all spans loaded"
+        },
+        {
+          "support": "B",
+          "force_max_kN": 101.99999999992922,
+          "force_min_kN": 101.99999999992922,
+          "force_max_case": "all spans loaded",
+          "force_min_case": "all spans loaded"
+        }
+      ],
+      "peaks": [
+        {
+          "kind": "moment",
+          "location": "span1",
+          "x_m": 2.0,
+          "value": 101.99999999987945,
+          "unit": "kN·m",
+          "label": "102.0 kN·m @ 2.00 m"
+        },
+        {
+          "kind": "shear",
+          "location": "supportA",
+          "x_m": 0.0,
+          "value": 102.00000000002235,
+          "unit": "kN",
+          "label": "102.0 kN @ 0.00 m"
+        },
+        {
+          "kind": "shear",
+          "location": "supportB",
+          "x_m": 4.0,
+          "value": -101.99999999992549,
+          "unit": "kN",
+          "label": "-102.0 kN @ 4.00 m"
+        }
+      ]
+    },
+    "sections": [
+      {
+        "location": "span1",
+        "kind": "sagging",
+        "design_value": 101.99999999987945,
+        "unit": "kN·m",
+        "d_mm": 454.0,
+        "reinforcement": "2Y12",
+        "status": "fail"
+      },
+      {
+        "location": "span1-left",
+        "kind": "shear",
+        "design_value": 102.00000000002235,
+        "unit": "kN",
+        "d_mm": 454.0,
+        "reinforcement": "φ10 2 legs @ 175",
+        "status": "fail"
+      },
+      {
+        "location": "span1-right",
+        "kind": "shear",
+        "design_value": 101.99999999992549,
+        "unit": "kN",
+        "d_mm": 454.0,
+        "reinforcement": "φ10 2 legs @ 175",
+        "status": "fail"
+      }
+    ],
+    "design": {
+      "status": "fail",
+      "steps": [
+        {
+          "id": "beam.B1.analysis.self_weight",
+          "group": "analysis",
+          "title": "Self-weight",
+          "clause": "Dead load: beam self-weight (unit weight γ as input)",
+          "formula": "Self-weight not added: the dead UDL as entered includes it",
+          "substituted": "",
+          "value": "not added",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "not added",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.assumption.method",
+          "group": "analysis",
+          "title": "Analysis method",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2 and cl. 2.5.2",
+          "formula": "Linear elastic analysis of the continuous beam (direct stiffness method)",
+          "substituted": "",
+          "value": "linear elastic",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "linear elastic",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.assumption.redistribution",
+          "group": "analysis",
+          "title": "Moment redistribution",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.2.1",
+          "formula": "No moment redistribution: elastic moments are used for design",
+          "substituted": "",
+          "value": "none",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "none",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.assumption.stiffness",
+          "group": "analysis",
+          "title": "Flexural stiffness",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2 and cl. 2.5.2",
+          "formula": "EI constant along each span and the same for every span",
+          "substituted": "",
+          "value": "constant EI",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "constant EI",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.assumption.supports",
+          "group": "analysis",
+          "title": "Support conditions",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2 and cl. 2.5.2",
+          "formula": "Supports: A pinned, B pinned",
+          "substituted": "",
+          "value": "A pinned, B pinned",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "A pinned, B pinned",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.arrangement1.span1.load",
+          "group": "analysis",
+          "title": "Design load on span 1: all spans loaded",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.2",
+          "formula": "w = γG × gk + γQ × qk",
+          "substituted": "w = 1.4 × 25 + 1.6 × 10",
+          "value": 51.0,
+          "unit": "kN/m",
+          "check": null,
+          "decimals": null,
+          "value_text": "51.0",
+          "unit_text": "kN/m"
+        },
+        {
+          "id": "beam.B1.analysis.span1.M_sag",
+          "group": "analysis",
+          "title": "Maximum sagging moment, span 1",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.2",
+          "formula": "M_sag = max M(x) over all arrangements",
+          "substituted": "at x = 2 m from the left support; governing: all spans loaded",
+          "value": 101.99999999987945,
+          "unit": "kN·m",
+          "check": null,
+          "decimals": null,
+          "value_text": "102.0",
+          "unit_text": "kN·m"
+        },
+        {
+          "id": "beam.B1.analysis.span1.V_left",
+          "group": "analysis",
+          "title": "Maximum shear, span 1 at support A",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.2",
+          "formula": "V = max |V| over all arrangements",
+          "substituted": "governing: all spans loaded",
+          "value": 102.00000000002235,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "102.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.analysis.span1.V_right",
+          "group": "analysis",
+          "title": "Maximum shear, span 1 at support B",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.2",
+          "formula": "V = max |V| over all arrangements",
+          "substituted": "governing: all spans loaded",
+          "value": 101.99999999992549,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "102.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.analysis.supportA.R_max",
+          "group": "analysis",
+          "title": "Maximum reaction at support A",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.2",
+          "formula": "R_max = max R over all arrangements (upward positive)",
+          "substituted": "governing: all spans loaded",
+          "value": 102.00000000002235,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "102.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.analysis.supportB.R_max",
+          "group": "analysis",
+          "title": "Maximum reaction at support B",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.2",
+          "formula": "R_max = max R over all arrangements (upward positive)",
+          "substituted": "governing: all spans loaded",
+          "value": 101.99999999992922,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "102.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.geometry.span1.d",
+          "group": "geometry",
+          "title": "Effective depth d",
+          "clause": "Section geometry (definition of d and d')",
+          "formula": "d = h - c - φlink - φ/2",
+          "substituted": "d = 500 - 30 - 10 - 12/2",
+          "value": 454.0,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "454",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.geometry.span1.d2",
+          "group": "geometry",
+          "title": "Depth to compression steel d'",
+          "clause": "Section geometry (definition of d and d')",
+          "formula": "d' = c + φlink + φ'/2",
+          "substituted": "d' = 30 + 10 + 20/2",
+          "value": 50.0,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "50",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.geometry.span1.bar_size",
+          "group": "geometry",
+          "title": "Bar size used for d = bar size chosen",
+          "clause": "Section geometry (definition of d and d')",
+          "formula": "φ (in d) = φ (bars chosen)",
+          "substituted": "φ = 12",
+          "value": 12.0,
+          "unit": "mm",
+          "check": {
+            "limit": 12.0,
+            "comparator": "==",
+            "status": "pass",
+            "limit_text": "12",
+            "relation_text": "12 = 12 mm",
+            "utilisation": null
+          },
+          "decimals": null,
+          "value_text": "12",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.flexure.span1.M",
+          "group": "flexure",
+          "title": "Design moment (sagging)",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
+          "formula": "M",
+          "substituted": "M = 102",
+          "value": 101.99999999987945,
+          "unit": "kN·m",
+          "check": null,
+          "decimals": null,
+          "value_text": "102.0",
+          "unit_text": "kN·m"
+        },
+        {
+          "id": "beam.B1.flexure.span1.fyd",
+          "group": "flexure",
+          "title": "Design strength of reinforcement",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 2.2",
+          "formula": "fy / γms",
+          "substituted": "fy / γms = 460 / 1.15",
+          "value": 400.00000000000006,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "400.00",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.flexure.span1.K",
+          "group": "flexure",
+          "title": "Section capacity factor K",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
+          "formula": "K = M / (b d² fcu)",
+          "substituted": "K = 102 × 10⁶ / (900 × 454² × 30)",
+          "value": 0.018328406226461376,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.018",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.flexure.span1.compression_steel",
+          "group": "flexure",
+          "title": "Compression reinforcement",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
+          "formula": "K > K' → compression steel required (no redistribution)",
+          "substituted": "K = 0.01833 ≤ K' = 0.156",
+          "value": "not required",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "not required",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.flexure.span1.z_calc",
+          "group": "flexure",
+          "title": "Lever arm from K",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
+          "formula": "z = d[0.5 + √(0.25 - K/0.9)]",
+          "substituted": "z = 454 × [0.5 + √(0.25 - 0.01833 / 0.9)]",
+          "value": 444.5579673002288,
+          "unit": "mm",
+          "check": null,
+          "decimals": 1,
+          "value_text": "444.6",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.flexure.span1.z",
+          "group": "flexure",
+          "title": "Lever arm",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
+          "formula": "z = min(z, 0.95d)",
+          "substituted": "z = min(444.6, 0.95 × 454)",
+          "value": 431.29999999999995,
+          "unit": "mm",
+          "check": null,
+          "decimals": 1,
+          "value_text": "431.3",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.flexure.span1.x",
+          "group": "flexure",
+          "title": "Neutral axis depth",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
+          "formula": "x = (d - z) / 0.45",
+          "substituted": "x = (454 - 431.3) / 0.45",
+          "value": 50.44444444444454,
+          "unit": "mm",
+          "check": null,
+          "decimals": 1,
+          "value_text": "50.4",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.flexure.span1.As",
+          "group": "flexure",
+          "title": "Tension reinforcement required",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
+          "formula": "As = M / ((fy/γms) z)",
+          "substituted": "As = 102 × 10⁶ / (400 × 431.3)",
+          "value": 591.2357987472725,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "591",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.as_min",
+          "group": "detailing",
+          "title": "Minimum tension steel",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.25",
+          "formula": "As,min = 0.13 % × b h (rectangular)",
+          "substituted": "As,min = 0.13 / 100 × 900 × 500",
+          "value": 585.0,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "585",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.as_design",
+          "group": "detailing",
+          "title": "Tension steel for bar selection",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.25",
+          "formula": "As,req = max(As from flexure, As,min)",
+          "substituted": "max(591.2, 585)",
+          "value": 591.2357987472725,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "591",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.bars",
+          "group": "detailing",
+          "title": "Tension bars",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.12.11.1",
+          "formula": "engineer's arrangement, checked below",
+          "substituted": "2Y12",
+          "value": "2Y12",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "2Y12",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.detailing.span1.as_prov",
+          "group": "detailing",
+          "title": "Tension steel provided",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.25",
+          "formula": "As,prov = n π φ² / 4 ≥ As,req",
+          "substituted": "2 × π × 12² / 4",
+          "value": 226.1946710584651,
+          "unit": "mm²",
+          "check": {
+            "limit": 591.2357987472725,
+            "comparator": ">=",
+            "status": "fail",
+            "limit_text": "591",
+            "relation_text": "226 < 591 mm²",
+            "utilisation": 2.6138361084309287
+          },
+          "decimals": null,
+          "value_text": "226",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.spacing_min",
+          "group": "detailing",
+          "title": "Clear spacing of tension bars (minimum)",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.12.11.1",
+          "formula": "s = (b - 2c - 2φlink - nφ) / (n - 1) ≥ max(hagg + 5, φ)",
+          "substituted": "(900 - 2 × 30 - 2 × 10 - 2 × 12) / (2 - 1), min 25",
+          "value": 796.0,
+          "unit": "mm",
+          "check": {
+            "limit": 25.0,
+            "comparator": ">=",
+            "status": "pass",
+            "limit_text": "25",
+            "relation_text": "796 ≥ 25 mm",
+            "utilisation": 0.031407035175879394
+          },
+          "decimals": null,
+          "value_text": "796",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.detailing.span1.spacing_max",
+          "group": "detailing",
+          "title": "Clear spacing of tension bars (maximum)",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.28",
+          "formula": "s ≤ Table 3.28 value (0 % redistribution)",
+          "substituted": "s = 796, max 160",
+          "value": 796.0,
+          "unit": "mm",
+          "check": {
+            "limit": 160.0,
+            "comparator": "<=",
+            "status": "fail",
+            "limit_text": "160",
+            "relation_text": "796 > 160 mm",
+            "utilisation": 4.975
+          },
+          "decimals": null,
+          "value_text": "796",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.detailing.span1.as_max",
+          "group": "detailing",
+          "title": "Maximum steel As",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.12.6.1",
+          "formula": "As,prov ≤ 4 % Ac (gross section)",
+          "substituted": "As,prov = 226.2, 0.04 × 450000 = 18000",
+          "value": 226.1946710584651,
+          "unit": "mm²",
+          "check": {
+            "limit": 18000.0,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "18000",
+            "relation_text": "226 ≤ 18000 mm²",
+            "utilisation": 0.012566370614359173
+          },
+          "decimals": null,
+          "value_text": "226",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.durability",
+          "group": "detailing",
+          "title": "Durability (cover and grade)",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.3 (durability per BS 8500)",
+          "formula": "Durability per BS 8500: check cover and grade (not automated yet)",
+          "substituted": "Table 3.3 not applied under Amd 3",
+          "value": "check per BS 8500",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "check per BS 8500",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.detailing.span1.cover_bar",
+          "group": "detailing",
+          "title": "Cover to main bars not less than bar size",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.3.1.2",
+          "formula": "c + φlink ≥ φ",
+          "substituted": "30 + 10, φ = 12",
+          "value": 40.0,
+          "unit": "mm",
+          "check": {
+            "limit": 12.0,
+            "comparator": ">=",
+            "status": "pass",
+            "limit_text": "12",
+            "relation_text": "40 ≥ 12 mm",
+            "utilisation": 0.3
+          },
+          "decimals": null,
+          "value_text": "40",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.deflection.span1.basic",
+          "group": "deflection",
+          "title": "Basic span/effective depth ratio",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.9",
+          "formula": "rectangular, simply supported",
+          "substituted": "basic = 20",
+          "value": 20.0,
+          "unit": "-",
+          "check": null,
+          "decimals": 1,
+          "value_text": "20.0",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.span_factor",
+          "group": "deflection",
+          "title": "Long-span factor",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.6.4",
+          "formula": "10 / L where L > 10 m, otherwise 1",
+          "substituted": "L = 4 m ≤ 10 m: no adjustment",
+          "value": 1.0,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "1.000",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.m_bd2",
+          "group": "deflection",
+          "title": "Moment ratio",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.10",
+          "formula": "M / (b d²)",
+          "substituted": "102 × 10⁶ / (900 × 454²)",
+          "value": 0.5498521867938413,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.55",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.deflection.span1.fs",
+          "group": "deflection",
+          "title": "Service stress in tension steel",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.10",
+          "formula": "fs = 5/8 fy As,req / (As,prov βb), βb = 1 (no redistribution)",
+          "substituted": "fs = 5/8 × 460 × 591.2 / (226.2 × 1)",
+          "value": 751.477881173892,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "751.48",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.deflection.span1.mft",
+          "group": "deflection",
+          "title": "Modification factor for tension steel",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.10",
+          "formula": "MFt = 0.55 + (477 - fs) / [120 (0.9 + M/bd²)] ≤ 2.0",
+          "substituted": "min(0.55 + (477 - 751.5) / (120 × (0.9 + 0.5499)), 2)",
+          "value": -1.0276199100042052,
+          "unit": "-",
+          "check": null,
+          "decimals": 2,
+          "value_text": "-1.03",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.rho2",
+          "group": "deflection",
+          "title": "Compression steel ratio",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.11",
+          "formula": "ρ' = 100 As',prov / (b d)",
+          "substituted": "100 × 0 / (900 × 454)",
+          "value": 0.0,
+          "unit": "%",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.000",
+          "unit_text": "%"
+        },
+        {
+          "id": "beam.B1.deflection.span1.mfc",
+          "group": "deflection",
+          "title": "Modification factor for compression steel",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.11",
+          "formula": "MFc = 1 + ρ'/(3 + ρ') ≤ 1.5",
+          "substituted": "min(1 + 0 / (3 + 0), 1.5)",
+          "value": 1.0,
+          "unit": "-",
+          "check": null,
+          "decimals": 2,
+          "value_text": "1.00",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.allowable",
+          "group": "deflection",
+          "title": "Allowable span/effective depth",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.6",
+          "formula": "basic × span factor × MFt × MFc",
+          "substituted": "20 × 1 × -1.028 × 1",
+          "value": -20.552398200084102,
+          "unit": "-",
+          "check": null,
+          "decimals": 1,
+          "value_text": "-20.6",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.actual",
+          "group": "deflection",
+          "title": "Actual span/effective depth",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.6",
+          "formula": "L / d ≤ allowable",
+          "substituted": "4000 / 454",
+          "value": 8.810572687224669,
+          "unit": "-",
+          "check": {
+            "limit": -20.552398200084102,
+            "comparator": "<=",
+            "status": "fail",
+            "limit_text": "-20.6",
+            "relation_text": "8.8 > -20.6",
+            "utilisation": null
+          },
+          "decimals": 1,
+          "value_text": "8.8",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.V",
+          "group": "shear",
+          "title": "Design shear force",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.2",
+          "formula": "V",
+          "substituted": "V = 102",
+          "value": 102.00000000002235,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "102.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.v",
+          "group": "shear",
+          "title": "Design shear stress",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.2",
+          "formula": "v = V / (bv d)",
+          "substituted": "v = 102000 / (900 × 454)",
+          "value": 0.24963289280475368,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.25",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.vmax",
+          "group": "shear",
+          "title": "Maximum shear stress",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.2",
+          "formula": "v ≤ min(0.8√fcu, 5 N/mm²)",
+          "substituted": "v = 0.2496, vmax = min(0.8 × √30, 5) = 4.382",
+          "value": 0.24963289280475368,
+          "unit": "MPa",
+          "check": {
+            "limit": 4.3817804600413295,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "4.38",
+            "relation_text": "0.25 ≤ 4.38 N/mm²",
+            "utilisation": 0.05697065270184694
+          },
+          "decimals": null,
+          "value_text": "0.25",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.rho",
+          "group": "shear",
+          "title": "Tension steel ratio for vc",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.8",
+          "formula": "100As / (bv d), not more than 3",
+          "substituted": "min(100 × 226.2 / (900 × 454), 3)",
+          "value": 0.055358460856207804,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.055",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.depth_factor",
+          "group": "shear",
+          "title": "Depth factor",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.8",
+          "formula": "(400/d)^(1/4), not less than 1 (member with links)",
+          "substituted": "max((400 / 454)^0.25, 1)",
+          "value": 1.0,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "1.000",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.fcu_factor",
+          "group": "shear",
+          "title": "Concrete grade factor",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.8",
+          "formula": "(fcu/25)^(1/3), fcu not more than 40",
+          "substituted": "(min(30, 40) / 25)^(1/3)",
+          "value": 1.0626585691826111,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "1.063",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.vc",
+          "group": "shear",
+          "title": "Design concrete shear stress",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.8",
+          "formula": "vc = 0.79 (100As/bvd)^(1/3) (400/d)^(1/4) (fcu/25)^(1/3) / γm",
+          "substituted": "vc = 0.79 × 0.05536^(1/3) × 1 × 1.063 / 1.25",
+          "value": 0.2559600359972474,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.26",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.band",
+          "group": "shear",
+          "title": "Form of shear reinforcement",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "v < 0.5vc | 0.5vc ≤ v < vc + 0.4 | vc + 0.4 ≤ v < vmax",
+          "substituted": "0.5vc = 0.128 ≤ v = 0.2496 < vc + 0.4 = 0.656: minimum links",
+          "value": "minimum links",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "minimum links",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.fyvd",
+          "group": "shear",
+          "title": "Design strength of links",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 2.2",
+          "formula": "fyv / γms",
+          "substituted": "fyv / γms = 460 / 1.15",
+          "value": 400.00000000000006,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "400.00",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.asv_sv",
+          "group": "shear",
+          "title": "Link area per unit length required",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "Asv/sv = 0.4 bv / (fyv/γms)",
+          "substituted": "Asv/sv = 0.4 × 900 / 400",
+          "value": 0.8999999999999999,
+          "unit": "mm²/mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.900",
+          "unit_text": "mm²/mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.asv",
+          "group": "shear",
+          "title": "Area of link legs",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "Asv = legs × π φ² / 4",
+          "substituted": "Asv = 2 × π × 10² / 4",
+          "value": 157.07963267948966,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "157",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.sv_calc",
+          "group": "shear",
+          "title": "Link spacing from strength",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "sv = Asv / (Asv/sv)",
+          "substituted": "sv = 157.1 / 0.9",
+          "value": 174.53292519943298,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "175",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.sv_max",
+          "group": "shear",
+          "title": "Maximum link spacing",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "sv ≤ 0.75d",
+          "substituted": "0.75 × 454",
+          "value": 340.5,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "341",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.sv",
+          "group": "shear",
+          "title": "Maximum spacing for these links",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "sv = min(Asv / (Asv/sv), 0.75d)",
+          "substituted": "sv = min(174.5, 340.5)",
+          "value": 174.53292519943298,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "175",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.lateral",
+          "group": "shear",
+          "title": "Lateral spacing of link legs",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "(bv - 2c - φ) / (legs - 1) ≤ d",
+          "substituted": "(900 - 2 × 30 - 10) / (2 - 1), d = 454",
+          "value": 830.0,
+          "unit": "mm",
+          "check": {
+            "limit": 454.0,
+            "comparator": "<=",
+            "status": "fail",
+            "limit_text": "454",
+            "relation_text": "830 > 454 mm",
+            "utilisation": 1.828193832599119
+          },
+          "decimals": null,
+          "value_text": "830",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.V",
+          "group": "shear",
+          "title": "Design shear force",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.2",
+          "formula": "V",
+          "substituted": "V = 102",
+          "value": 101.99999999992549,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "102.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.v",
+          "group": "shear",
+          "title": "Design shear stress",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.2",
+          "formula": "v = V / (bv d)",
+          "substituted": "v = 102000 / (900 × 454)",
+          "value": 0.24963289280451662,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.25",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.vmax",
+          "group": "shear",
+          "title": "Maximum shear stress",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.2",
+          "formula": "v ≤ min(0.8√fcu, 5 N/mm²)",
+          "substituted": "v = 0.2496, vmax = min(0.8 × √30, 5) = 4.382",
+          "value": 0.24963289280451662,
+          "unit": "MPa",
+          "check": {
+            "limit": 4.3817804600413295,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "4.38",
+            "relation_text": "0.25 ≤ 4.38 N/mm²",
+            "utilisation": 0.056970652701792836
+          },
+          "decimals": null,
+          "value_text": "0.25",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.rho",
+          "group": "shear",
+          "title": "Tension steel ratio for vc",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.8",
+          "formula": "100As / (bv d), not more than 3",
+          "substituted": "min(100 × 226.2 / (900 × 454), 3)",
+          "value": 0.055358460856207804,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.055",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.depth_factor",
+          "group": "shear",
+          "title": "Depth factor",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.8",
+          "formula": "(400/d)^(1/4), not less than 1 (member with links)",
+          "substituted": "max((400 / 454)^0.25, 1)",
+          "value": 1.0,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "1.000",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.fcu_factor",
+          "group": "shear",
+          "title": "Concrete grade factor",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.8",
+          "formula": "(fcu/25)^(1/3), fcu not more than 40",
+          "substituted": "(min(30, 40) / 25)^(1/3)",
+          "value": 1.0626585691826111,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "1.063",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.vc",
+          "group": "shear",
+          "title": "Design concrete shear stress",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.8",
+          "formula": "vc = 0.79 (100As/bvd)^(1/3) (400/d)^(1/4) (fcu/25)^(1/3) / γm",
+          "substituted": "vc = 0.79 × 0.05536^(1/3) × 1 × 1.063 / 1.25",
+          "value": 0.2559600359972474,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.26",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.band",
+          "group": "shear",
+          "title": "Form of shear reinforcement",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "v < 0.5vc | 0.5vc ≤ v < vc + 0.4 | vc + 0.4 ≤ v < vmax",
+          "substituted": "0.5vc = 0.128 ≤ v = 0.2496 < vc + 0.4 = 0.656: minimum links",
+          "value": "minimum links",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "minimum links",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.fyvd",
+          "group": "shear",
+          "title": "Design strength of links",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 2.2",
+          "formula": "fyv / γms",
+          "substituted": "fyv / γms = 460 / 1.15",
+          "value": 400.00000000000006,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "400.00",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.asv_sv",
+          "group": "shear",
+          "title": "Link area per unit length required",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "Asv/sv = 0.4 bv / (fyv/γms)",
+          "substituted": "Asv/sv = 0.4 × 900 / 400",
+          "value": 0.8999999999999999,
+          "unit": "mm²/mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.900",
+          "unit_text": "mm²/mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.asv",
+          "group": "shear",
+          "title": "Area of link legs",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "Asv = legs × π φ² / 4",
+          "substituted": "Asv = 2 × π × 10² / 4",
+          "value": 157.07963267948966,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "157",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.sv_calc",
+          "group": "shear",
+          "title": "Link spacing from strength",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "sv = Asv / (Asv/sv)",
+          "substituted": "sv = 157.1 / 0.9",
+          "value": 174.53292519943298,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "175",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.sv_max",
+          "group": "shear",
+          "title": "Maximum link spacing",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "sv ≤ 0.75d",
+          "substituted": "0.75 × 454",
+          "value": 340.5,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "341",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.sv",
+          "group": "shear",
+          "title": "Maximum spacing for these links",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "sv = min(Asv / (Asv/sv), 0.75d)",
+          "substituted": "sv = min(174.5, 340.5)",
+          "value": 174.53292519943298,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "175",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.lateral",
+          "group": "shear",
+          "title": "Lateral spacing of link legs",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "(bv - 2c - φ) / (legs - 1) ≤ d",
+          "substituted": "(900 - 2 × 30 - 10) / (2 - 1), d = 454",
+          "value": 830.0,
+          "unit": "mm",
+          "check": {
+            "limit": 454.0,
+            "comparator": "<=",
+            "status": "fail",
+            "limit_text": "454",
+            "relation_text": "830 > 454 mm",
+            "utilisation": 1.828193832599119
+          },
+          "decimals": null,
+          "value_text": "830",
+          "unit_text": "mm"
+        }
+      ],
+      "suggestions": [
+        {
+          "message": "Use 8Y10 tension bars (As,prov 628 mm²)",
+          "field": "tension_bars.span1",
+          "proposed_value": "8Y10",
+          "check_ids": [
+            "beam.B1.detailing.span1.as_prov",
+            "beam.B1.detailing.span1.spacing_max",
+            "beam.B1.deflection.span1.actual"
+          ]
+        },
+        {
+          "message": "Use 3-leg links (from 2)",
+          "field": "link_legs",
+          "proposed_value": 3.0,
+          "check_ids": [
+            "beam.B1.shear.span1-left.lateral"
+          ]
+        },
+        {
+          "message": "Increase h from 500 to 900 mm (d 854 mm); verified for current loads; re-analyse after applying",
+          "field": "h_mm",
+          "proposed_value": 900.0,
+          "check_ids": [
+            "beam.B1.shear.span1-left.lateral"
+          ]
+        },
+        {
+          "message": "Use 3-leg links (from 2)",
+          "field": "link_legs",
+          "proposed_value": 3.0,
+          "check_ids": [
+            "beam.B1.shear.span1-right.lateral"
+          ]
+        },
+        {
+          "message": "Increase h from 500 to 900 mm (d 854 mm); verified for current loads; re-analyse after applying",
+          "field": "h_mm",
+          "proposed_value": 900.0,
+          "check_ids": [
+            "beam.B1.shear.span1-right.lateral"
+          ]
+        }
+      ],
+      "reinforcement": {},
+      "max_utilisation": 4.975,
+      "max_utilisation_text": "4.98",
+      "governing_step_id": "beam.B1.detailing.span1.spacing_max"
+    }
+  }
+}

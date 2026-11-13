@@ -49,4 +49,17 @@ describe("Sidebar", () => {
 
     expect(sidebar()).toHaveAttribute("data-collapsed", "true");
   });
+
+  it("has Quick Design → Beam, named by a tooltip label when collapsed", () => {
+    render(<Sidebar />, { wrapper: AppProviders });
+    expect(within(sidebar()).getByText("Quick Design")).toBeInTheDocument();
+    fireEvent.click(within(sidebar()).getByRole("button", { name: "Beam" }));
+    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
+
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar (Ctrl+B)" }));
+    expect(within(sidebar()).getByRole("button", { name: "Quick Design: Beam" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
 });

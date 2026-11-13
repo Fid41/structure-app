@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Boxes,
+  Calculator,
   FileText,
   FolderOpen,
   Grid3x3,
@@ -37,6 +38,21 @@ export const SIDEBAR_SECTIONS: readonly Section[] = [
 export function Sidebar() {
   const collapsed = useLayoutStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useLayoutStore((state) => state.toggleSidebar);
+  const mainView = useLayoutStore((state) => state.mainView);
+  const setMainView = useLayoutStore((state) => state.setMainView);
+  const quickBeamActive = mainView === "quickBeam";
+  const quickBeam = (
+    <button
+      type="button"
+      aria-label={collapsed ? "Quick Design: Beam" : undefined}
+      aria-current={quickBeamActive ? "page" : undefined}
+      onClick={() => setMainView("quickBeam")}
+      className={`flex h-8 w-full items-center gap-2 rounded px-2 text-sm hover:bg-bg hover:text-text ${quickBeamActive ? "bg-bg text-text" : "text-text-muted"} ${focusRing}`}
+    >
+      <Calculator size={16} aria-hidden="true" className="shrink-0" />
+      {!collapsed && <span className="truncate">Beam</span>}
+    </button>
+  );
 
   return (
     <nav
@@ -50,6 +66,7 @@ export function Sidebar() {
             <button
               type="button"
               aria-label={collapsed ? label : undefined}
+              onClick={() => setMainView("canvas")}
               className={`flex h-8 w-full items-center gap-2 rounded px-2 text-sm text-text-muted hover:bg-bg hover:text-text ${focusRing}`}
             >
               <Icon size={16} aria-hidden="true" className="shrink-0" />
@@ -59,6 +76,12 @@ export function Sidebar() {
           return <li key={id}>{collapsed ? <Tooltip content={label}>{item}</Tooltip> : item}</li>;
         })}
       </ul>
+      <div className="border-t border-border p-1.5">
+        {!collapsed && (
+          <h3 className="px-2 pt-1 pb-0.5 text-xs font-semibold text-text-muted">Quick Design</h3>
+        )}
+        {collapsed ? <Tooltip content="Quick Design: Beam">{quickBeam}</Tooltip> : quickBeam}
+      </div>
       <div className="border-t border-border p-1.5">
         <IconButton
           icon={collapsed ? PanelLeftOpen : PanelLeftClose}
