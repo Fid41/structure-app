@@ -21,15 +21,19 @@ from engine.analysis.beam_model import (
 )
 from engine.analysis.errors import AnalysisInputError
 from engine.analysis.patterns import PatternResult, SpanEnvelope
+from engine.analysis.peaks import (
+    end_shears,
+    hogging_peaks,
+    is_zero,
+    moment_scale,
+    sagging_peak,
+)
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.format import format_number
 from engine.codes.base import DesignCode
 from engine.units import mm_to_m, n_per_mm_to_kn_per_m, n_to_kn, nmm_to_knm
 
 GROUP = "analysis"
-# Numerical round-off, not an engineering limit: results smaller than this × the largest
-# result of the same kind count as zero (e.g. -1e-10 N·mm at a pinned end).
-ZERO_RATIO = 1e-9
 
 
 def analysis_steps(
@@ -51,7 +55,7 @@ def analysis_steps(
     return (
         *_assumption_steps(prefix, model, code),
         *_load_steps(prefix, model, dead, imposed, result),
-        *(_sagging_step(prefix, env, clauses, _moment_scale(result)) for env in result.spans),
+        *(_sagging_step(prefix, env, clauses, moment_scale(result)) for env in result.spans),
         *_hogging_steps(prefix, model, result, clauses),
         *_shear_steps(prefix, model, result, clauses),
         *_reaction_steps(prefix, model, result, clauses),
@@ -68,10 +72,6 @@ def support_label(support_index: int) -> str:
 def _literal(text: str) -> str:
     """Text that passes through a step template unchanged."""
     return text.replace("{", "{{").replace("}", "}}")
-
-
-def _zero(value: float, scale: float) -> bool:
-    return abs(value) <= ZERO_RATIO * scale
 
 
 def _statement(prefix: str, key: str, title: str, clause: str, text: str, value: str) -> CalcStep:
@@ -188,20 +188,12 @@ def _load_steps(
     return tuple(steps)
 
 
-def _moment_scale(result: PatternResult) -> float:
-    return max(abs(m) for env in result.spans for m in (*env.moment_max_Nmm, *env.moment_min_Nmm))
-
-
 def _sagging_step(
     prefix: str, env: SpanEnvelope, clauses: dict[str, str], scale: float
 ) -> CalcStep:
-    candidates = [
-        *zip(env.moment_max_Nmm, env.x_mm, env.moment_max_case, strict=True),
-        *((p.moment_max_Nmm, p.x_mm, p.moment_max_case) for p in env.critical_points),
-    ]
-    peak_Nmm, x_mm, case = max(candidates, key=lambda c: c[0])  # ties keep the first
+    peak = sagging_peak(env, scale)
     span = env.span_index + 1
-    if peak_Nmm <= 0 or _zero(peak_Nmm, scale):
+    if peak is None:
         return _statement(
             prefix,
             f"span{span}.M_sag",
@@ -214,11 +206,11 @@ def _sagging_step(
         id=f"{prefix}.span{span}.M_sag",
         group=GROUP,
         title=f"Maximum sagging moment, span {span}",
-        clause=clauses[case],
+        clause=clauses[peak.case],
         formula="M_sag = max M(x) over all arrangements",
-        template=f"at x = {{x}} m from the left support; governing: {_literal(case)}",
-        values={"x": mm_to_m(x_mm)},
-        value=nmm_to_knm(peak_Nmm),
+        template=f"at x = {{x}} m from the left support; governing: {_literal(peak.case)}",
+        values={"x": mm_to_m(peak.x_mm)},
+        value=nmm_to_knm(peak.moment_Nmm),
         unit="kN·m",
     )
 
@@ -227,29 +219,18 @@ def _hogging_steps(
     prefix: str, model: BeamModel, result: PatternResult, clauses: dict[str, str]
 ) -> tuple[CalcStep, ...]:
     steps: list[CalcStep] = []
-    scale = _moment_scale(result)
-    for i in range(len(model.supports)):
-        sides = []
-        if i > 0:
-            left = result.spans[i - 1]
-            sides.append((left.moment_min_Nmm[-1], left.moment_min_case[-1]))
-        if i < model.span_count:
-            right = result.spans[i]
-            sides.append((right.moment_min_Nmm[0], right.moment_min_case[0]))
-        hog_Nmm, case = min(sides, key=lambda c: c[0])
-        if hog_Nmm >= 0 or _zero(hog_Nmm, scale):
-            continue  # no hogging here (pinned end support or free tip)
-        label = support_label(i)
+    for peak in hogging_peaks(result):
+        label = support_label(peak.support_index)
         steps.append(
             trace.step(
                 id=f"{prefix}.support{label}.M_hog",
                 group=GROUP,
                 title=f"Maximum hogging moment at support {label}",
-                clause=clauses[case],
+                clause=clauses[peak.case],
                 formula="M_hog = min M over all arrangements (hogging negative)",
-                template=f"governing: {_literal(case)}",
+                template=f"governing: {_literal(peak.case)}",
                 values={},
-                value=nmm_to_knm(hog_Nmm),
+                value=nmm_to_knm(peak.moment_Nmm),
                 unit="kN·m",
             )
         )
@@ -260,31 +241,22 @@ def _shear_steps(
     prefix: str, model: BeamModel, result: PatternResult, clauses: dict[str, str]
 ) -> tuple[CalcStep, ...]:
     steps: list[CalcStep] = []
-    scale = max(abs(v) for env in result.spans for v in (*env.shear_max_N, *env.shear_min_N))
-    for env in result.spans:
-        span = env.span_index + 1
-        for end, k, support in (("left", 0, env.span_index), ("right", -1, env.span_index + 1)):
-            largest_N, case = max(
-                (abs(env.shear_max_N[k]), env.shear_max_case[k]),
-                (abs(env.shear_min_N[k]), env.shear_min_case[k]),
-                key=lambda c: c[0],
+    for shear in end_shears(result):
+        span = shear.span_index + 1
+        label = support_label(shear.support_index)
+        steps.append(
+            trace.step(
+                id=f"{prefix}.span{span}.V_{shear.end}",
+                group=GROUP,
+                title=f"Maximum shear, span {span} at support {label}",
+                clause=clauses[shear.case],
+                formula="V = max |V| over all arrangements",
+                template=f"governing: {_literal(shear.case)}",
+                values={},
+                value=n_to_kn(shear.magnitude_N),
+                unit="kN",
             )
-            if _zero(largest_N, scale):
-                continue  # free cantilever tip
-            label = support_label(support)
-            steps.append(
-                trace.step(
-                    id=f"{prefix}.span{span}.V_{end}",
-                    group=GROUP,
-                    title=f"Maximum shear, span {span} at support {label}",
-                    clause=clauses[case],
-                    formula="V = max |V| over all arrangements",
-                    template=f"governing: {_literal(case)}",
-                    values={},
-                    value=n_to_kn(largest_N),
-                    unit="kN",
-                )
-            )
+        )
     return tuple(steps)
 
 
@@ -310,7 +282,7 @@ def _reaction_steps(
                 unit="kN",
             )
         )
-        if env.force_min_N < 0 and not _zero(env.force_min_N, scale):
+        if env.force_min_N < 0 and not is_zero(env.force_min_N, scale):
             steps.append(
                 trace.step(
                     id=f"{prefix}.support{label}.R_min",

@@ -18,6 +18,7 @@ import { ELEMENT_STATUSES, type ElementStatus } from "../../components/status";
 import type { ResolvedTheme, ThemeMode } from "../../theme/themeStorage";
 import { useTheme } from "../../theme/useTheme";
 import { CalcPanel } from "../calc-panel/CalcPanel";
+import { SAMPLE_ANALYSIS } from "../calc-panel/sampleAnalysis";
 import { SAMPLE_RESULT, SAMPLE_SECTIONS } from "../calc-panel/sampleResult";
 
 // Placeholder rows to show the layout only; not engineering data.
@@ -237,6 +238,7 @@ function Showcase({ theme }: { theme: ResolvedTheme }) {
             codeLabel="BS 8110"
             result={SAMPLE_RESULT}
             sections={SAMPLE_SECTIONS}
+            analysis={SAMPLE_ANALYSIS}
             onSuggestion={(s) =>
               toast({
                 tone: "info",

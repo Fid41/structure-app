@@ -7,8 +7,9 @@ import { useToast } from "../../components/toastContext";
 import { groupLabel, groupSteps, isFailing, stepLocation, type StepGroup } from "./grouping";
 import { resultText, stepText } from "./plainText";
 import { StepRow } from "./StepRow";
+import { BeamDiagrams } from "./BeamDiagrams";
 import { ResultSummary } from "./ResultSummary";
-import type { CalcStep, DesignResult, SectionSummary, Suggestion } from "./types";
+import type { AnalysisSummary, CalcStep, DesignResult, SectionSummary, Suggestion } from "./types";
 
 export interface CalcPanelProps {
   elementId: string;
@@ -17,6 +18,8 @@ export interface CalcPanelProps {
   result: DesignResult;
   /** Designed sections (bars, links) for the summary line, when the caller has them. */
   sections?: readonly SectionSummary[];
+  /** Analysis envelopes for the BMD/SFD, when the caller has them. */
+  analysis?: AnalysisSummary;
   /** Called when a suggestion button is pressed. The caller opens the edit; nothing is applied here. */
   onSuggestion?: (suggestion: Suggestion) => void;
 }
@@ -27,6 +30,7 @@ export function CalcPanel({
   codeLabel,
   result,
   sections,
+  analysis,
   onSuggestion,
 }: CalcPanelProps) {
   const toast = useToast();
@@ -65,6 +69,8 @@ export function CalcPanel({
       </header>
 
       <ResultSummary result={result} sections={sections} />
+
+      {analysis && <BeamDiagrams analysis={analysis} />}
 
       {failures.length > 0 || unmatched.length > 0 ? (
         <section aria-label="Failures" className="flex flex-col gap-2">

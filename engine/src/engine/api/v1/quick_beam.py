@@ -22,6 +22,7 @@ from engine.design.quick_beam import (
 )
 from engine.units import kn_per_m_to_n_per_mm, kn_to_n, m_to_mm, mm_to_m, n_to_kn, nmm_to_knm
 
+from . import quick_beam_diagram as diagram
 from .quick_beam_schemas import (
     AnalysisSummary,
     CriticalPointOut,
@@ -93,12 +94,15 @@ def to_input(request: QuickBeamRequest, code: BS8110) -> QuickBeamInput:
 
 
 def _analysis(result: PatternResult, spans_m: list[float]) -> AnalysisSummary:
+    spans_mm = [m_to_mm(span) for span in spans_m]
+    starts_mm = diagram.span_starts_mm(spans_mm)
     return AnalysisSummary(
         arrangements=[a.name for a in result.arrangements],
         spans=[
             SpanEnvelopeOut(
                 span_index=env.span_index,
                 length_m=spans_m[env.span_index],
+                x_start_m=mm_to_m(starts_mm[env.span_index]),
                 x_m=[mm_to_m(x) for x in env.x_mm],
                 moment_max_kNm=[nmm_to_knm(m) for m in env.moment_max_Nmm],
                 moment_min_kNm=[nmm_to_knm(m) for m in env.moment_min_Nmm],
@@ -114,6 +118,8 @@ def _analysis(result: PatternResult, spans_m: list[float]) -> AnalysisSummary:
                     )
                     for p in env.critical_points
                 ],
+                moment_plot=diagram.moment_plot(env, starts_mm[env.span_index]),
+                shear_plot=diagram.shear_plot(env, starts_mm[env.span_index]),
             )
             for env in result.spans
         ],
@@ -127,6 +133,7 @@ def _analysis(result: PatternResult, spans_m: list[float]) -> AnalysisSummary:
             )
             for r in result.reactions
         ],
+        peaks=diagram.peaks(result, spans_mm),
     )
 
 

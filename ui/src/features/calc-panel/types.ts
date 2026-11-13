@@ -6,3 +6,6 @@ export type CalcStep = components["schemas"]["CalcStepModel"];
 export type Suggestion = components["schemas"]["SuggestionModel"];
 /** One designed section of a quick beam: bars (sagging/hogging) or links (shear). */
 export type SectionSummary = components["schemas"]["SectionOut"];
+/** Quick beam analysis: envelopes, plot series and peak labels (BMD/SFD). */
+export type AnalysisSummary = components["schemas"]["AnalysisSummary"];
+export type Peak = components["schemas"]["PeakOut"];

@@ -12,6 +12,13 @@
             "title": "Arrangements",
             "type": "array"
           },
+          "peaks": {
+            "items": {
+              "$ref": "#/components/schemas/PeakOut"
+            },
+            "title": "Peaks",
+            "type": "array"
+          },
           "reactions": {
             "items": {
               "$ref": "#/components/schemas/ReactionOut"
@@ -30,7 +37,8 @@
         "required": [
           "arrangements",
           "spans",
-          "reactions"
+          "reactions",
+          "peaks"
         ],
         "title": "AnalysisSummary",
         "type": "object"
@@ -368,6 +376,79 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "MomentPointOut": {
+        "additionalProperties": false,
+        "description": "One BMD plot point; x from the beam's left end.",
+        "properties": {
+          "moment_max_kNm": {
+            "title": "Moment Max Knm",
+            "type": "number"
+          },
+          "moment_min_kNm": {
+            "title": "Moment Min Knm",
+            "type": "number"
+          },
+          "x_m": {
+            "title": "X M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x_m",
+          "moment_max_kNm",
+          "moment_min_kNm"
+        ],
+        "title": "MomentPointOut",
+        "type": "object"
+      },
+      "PeakOut": {
+        "additionalProperties": false,
+        "description": "A labelled BMD/SFD peak; x from the beam's left end, `label` e.g.\n\"168.5 kN·m @ 2.57 m\" (shared display formatter). The same peaks as the analysis steps.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "moment",
+              "shear"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "kN·m",
+              "kN"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "x_m": {
+            "title": "X M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "location",
+          "x_m",
+          "value",
+          "unit",
+          "label"
+        ],
+        "title": "PeakOut",
+        "type": "object"
+      },
       "PointLoadIn": {
         "additionalProperties": false,
         "description": "Characteristic point load at `position_m` from the left support of span `span_index`.",
@@ -699,9 +780,34 @@
         "title": "SectionOut",
         "type": "object"
       },
+      "ShearPointOut": {
+        "additionalProperties": false,
+        "description": "One SFD plot point (a station); x from the beam's left end.",
+        "properties": {
+          "shear_max_kN": {
+            "title": "Shear Max Kn",
+            "type": "number"
+          },
+          "shear_min_kN": {
+            "title": "Shear Min Kn",
+            "type": "number"
+          },
+          "x_m": {
+            "title": "X M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x_m",
+          "shear_max_kN",
+          "shear_min_kN"
+        ],
+        "title": "ShearPointOut",
+        "type": "object"
+      },
       "SpanEnvelopeOut": {
         "additionalProperties": false,
-        "description": "Envelope at each station of one span; x from the span's left support.",
+        "description": "Envelope at each station of one span; `x_m` from the span's left support. The plot\nseries (`moment_plot` adds the critical points) measure x from the beam's left end.",
         "properties": {
           "critical_points": {
             "items": {
@@ -728,6 +834,13 @@
             "title": "Moment Min Knm",
             "type": "array"
           },
+          "moment_plot": {
+            "items": {
+              "$ref": "#/components/schemas/MomentPointOut"
+            },
+            "title": "Moment Plot",
+            "type": "array"
+          },
           "shear_max_kN": {
             "items": {
               "type": "number"
@@ -742,6 +855,13 @@
             "title": "Shear Min Kn",
             "type": "array"
           },
+          "shear_plot": {
+            "items": {
+              "$ref": "#/components/schemas/ShearPointOut"
+            },
+            "title": "Shear Plot",
+            "type": "array"
+          },
           "span_index": {
             "title": "Span Index",
             "type": "integer"
@@ -752,17 +872,24 @@
             },
             "title": "X M",
             "type": "array"
+          },
+          "x_start_m": {
+            "title": "X Start M",
+            "type": "number"
           }
         },
         "required": [
           "span_index",
           "length_m",
+          "x_start_m",
           "x_m",
           "moment_max_kNm",
           "moment_min_kNm",
           "shear_max_kN",
           "shear_min_kN",
-          "critical_points"
+          "critical_points",
+          "moment_plot",
+          "shear_plot"
         ],
         "title": "SpanEnvelopeOut",
         "type": "object"

@@ -23,8 +23,9 @@ from dataclasses import dataclass
 from typing import Literal
 
 from engine.analysis.beam_model import BeamModel, DistributedLoad, LoadCase, PointLoad, SupportType
-from engine.analysis.calc_steps import ZERO_RATIO, analysis_steps, support_label
+from engine.analysis.calc_steps import analysis_steps, support_label
 from engine.analysis.patterns import PatternResult, analyse_patterns
+from engine.analysis.peaks import ZERO_RATIO
 from engine.calc_trace import CalcStep, DesignResult, Suggestion, trace
 from engine.calc_trace.types import ResultStatus
 from engine.codes.bs8110.beam import BeamMaterials, BeamSection, Face, Flange

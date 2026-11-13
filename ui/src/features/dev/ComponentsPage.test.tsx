@@ -32,6 +32,7 @@ describe("ComponentsPage", () => {
       expect(panel.getByRole("button", { name: "Info toast" })).toBeInTheDocument();
       expect(panel.getByRole("region", { name: "Errors" })).toBeInTheDocument();
       expect(panel.getByRole("region", { name: "Failures" })).toBeInTheDocument();
+      expect(panel.getByRole("region", { name: "Diagrams" })).toBeInTheDocument();
     }
   });
 

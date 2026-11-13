@@ -57,6 +57,8 @@ export interface components {
         AnalysisSummary: {
             /** Arrangements */
             arrangements: string[];
+            /** Peaks */
+            peaks: components["schemas"]["PeakOut"][];
             /** Reactions */
             reactions: components["schemas"]["ReactionOut"][];
             /** Spans */
@@ -194,6 +196,43 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /**
+         * MomentPointOut
+         * @description One BMD plot point; x from the beam's left end.
+         */
+        MomentPointOut: {
+            /** Moment Max Knm */
+            moment_max_kNm: number;
+            /** Moment Min Knm */
+            moment_min_kNm: number;
+            /** X M */
+            x_m: number;
+        };
+        /**
+         * PeakOut
+         * @description A labelled BMD/SFD peak; x from the beam's left end, `label` e.g.
+         *     "168.5 kN·m @ 2.57 m" (shared display formatter). The same peaks as the analysis steps.
+         */
+        PeakOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "moment" | "shear";
+            /** Label */
+            label: string;
+            /** Location */
+            location: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "kN·m" | "kN";
+            /** Value */
+            value: number;
+            /** X M */
+            x_m: number;
         };
         /**
          * PointLoadIn
@@ -334,8 +373,21 @@ export interface components {
             unit: "kN·m" | "kN";
         };
         /**
+         * ShearPointOut
+         * @description One SFD plot point (a station); x from the beam's left end.
+         */
+        ShearPointOut: {
+            /** Shear Max Kn */
+            shear_max_kN: number;
+            /** Shear Min Kn */
+            shear_min_kN: number;
+            /** X M */
+            x_m: number;
+        };
+        /**
          * SpanEnvelopeOut
-         * @description Envelope at each station of one span; x from the span's left support.
+         * @description Envelope at each station of one span; `x_m` from the span's left support. The plot
+         *     series (`moment_plot` adds the critical points) measure x from the beam's left end.
          */
         SpanEnvelopeOut: {
             /** Critical Points */
@@ -346,14 +398,20 @@ export interface components {
             moment_max_kNm: number[];
             /** Moment Min Knm */
             moment_min_kNm: number[];
+            /** Moment Plot */
+            moment_plot: components["schemas"]["MomentPointOut"][];
             /** Shear Max Kn */
             shear_max_kN: number[];
             /** Shear Min Kn */
             shear_min_kN: number[];
+            /** Shear Plot */
+            shear_plot: components["schemas"]["ShearPointOut"][];
             /** Span Index */
             span_index: number;
             /** X M */
             x_m: number[];
+            /** X Start M */
+            x_start_m: number;
         };
         /**
          * SuggestionModel

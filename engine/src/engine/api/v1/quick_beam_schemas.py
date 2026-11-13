@@ -67,18 +67,57 @@ class CriticalPointOut(BaseModel):
     moment_min_case: str
 
 
+PeakKind = Literal["moment", "shear"]
+ResultUnit = Literal["kN·m", "kN"]
+
+
+class MomentPointOut(BaseModel):
+    """One BMD plot point; x from the beam's left end."""
+
+    model_config = _CONFIG
+    x_m: float
+    moment_max_kNm: float
+    moment_min_kNm: float
+
+
+class ShearPointOut(BaseModel):
+    """One SFD plot point (a station); x from the beam's left end."""
+
+    model_config = _CONFIG
+    x_m: float
+    shear_max_kN: float
+    shear_min_kN: float
+
+
+class PeakOut(BaseModel):
+    """A labelled BMD/SFD peak; x from the beam's left end, `label` e.g.
+    "168.5 kN·m @ 2.57 m" (shared display formatter). The same peaks as the analysis steps."""
+
+    model_config = _CONFIG
+    kind: PeakKind
+    location: str
+    x_m: float
+    value: float
+    unit: ResultUnit
+    label: str
+
+
 class SpanEnvelopeOut(BaseModel):
-    """Envelope at each station of one span; x from the span's left support."""
+    """Envelope at each station of one span; `x_m` from the span's left support. The plot
+    series (`moment_plot` adds the critical points) measure x from the beam's left end."""
 
     model_config = _CONFIG
     span_index: int
     length_m: float
+    x_start_m: float
     x_m: list[float]
     moment_max_kNm: list[float]
     moment_min_kNm: list[float]
     shear_max_kN: list[float]
     shear_min_kN: list[float]
     critical_points: list[CriticalPointOut]
+    moment_plot: list[MomentPointOut]
+    shear_plot: list[ShearPointOut]
 
 
 class ReactionOut(BaseModel):
@@ -97,6 +136,7 @@ class AnalysisSummary(BaseModel):
     arrangements: list[str]
     spans: list[SpanEnvelopeOut]
     reactions: list[ReactionOut]
+    peaks: list[PeakOut]
 
 
 class SectionOut(BaseModel):
@@ -107,7 +147,7 @@ class SectionOut(BaseModel):
     location: str
     kind: Literal["sagging", "hogging", "shear"]
     design_value: float
-    unit: Literal["kN·m", "kN"]
+    unit: ResultUnit
     d_mm: float
     reinforcement: str
     status: Literal["pass", "fail"]
