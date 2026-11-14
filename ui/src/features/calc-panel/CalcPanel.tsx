@@ -22,6 +22,8 @@ export interface CalcPanelProps {
   analysis?: AnalysisSummary;
   /** Called when a suggestion button is pressed. The caller opens the edit; nothing is applied here. */
   onSuggestion?: (suggestion: Suggestion) => void;
+  /** Called by "Export PDF"; the button is shown only when given. */
+  onExportPdf?: () => void;
 }
 
 /** Renders one element's DesignResult (spec 05 §2): failures first, then grouped steps. */
@@ -32,6 +34,7 @@ export function CalcPanel({
   sections,
   analysis,
   onSuggestion,
+  onExportPdf,
 }: CalcPanelProps) {
   const toast = useToast();
 
@@ -66,6 +69,11 @@ export function CalcPanel({
         >
           Copy all
         </Button>
+        {onExportPdf && (
+          <Button variant="secondary" onClick={onExportPdf}>
+            Export PDF
+          </Button>
+        )}
       </header>
 
       <ResultSummary result={result} sections={sections} />

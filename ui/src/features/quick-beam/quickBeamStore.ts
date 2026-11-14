@@ -7,10 +7,34 @@ import {
   suggestionField,
   toRequest,
   type QuickBeamFormValues,
+  type QuickBeamRequest,
   type QuickBeamResponse,
 } from "./formModel";
 
 type Suggestion = components["schemas"]["SuggestionModel"];
+export type SheetHeader = components["schemas"]["SheetHeaderIn"];
+export type SheetDetail = NonNullable<components["schemas"]["CalcSheetRequest"]["detail"]>;
+
+/** Calc sheet header fields typed in the export dialog; kept for the session only. */
+export interface SheetSettings {
+  header: Required<SheetHeader>;
+  detail: SheetDetail;
+}
+
+export function initialSheetSettings(): SheetSettings {
+  return {
+    header: {
+      job_number: "",
+      project: "",
+      made_by: "",
+      checked_by: "",
+      date: "",
+      revision: "",
+      company: "",
+    },
+    detail: "standard",
+  };
+}
 
 export interface QuickBeamState {
   values: QuickBeamFormValues;
@@ -18,6 +42,9 @@ export interface QuickBeamState {
   highlights: Record<string, string>;
   /** Last engine result; kept until the next successful submit. */
   result: QuickBeamResponse | null;
+  /** The request that produced `result`; the calc sheet export re-runs exactly this. */
+  resultRequest: QuickBeamRequest | null;
+  sheet: SheetSettings;
   /** True when the form changed after `result` was returned (result is out of date). */
   changedSinceResult: boolean;
   submitting: boolean;
@@ -32,16 +59,20 @@ export interface QuickBeamState {
    * form has no field for the suggestion. */
   suggest: (suggestion: Suggestion) => boolean;
   submit: () => Promise<void>;
+  setSheet: (sheet: SheetSettings) => void;
 }
 
 export const useQuickBeamStore = create<QuickBeamState>()((set, get) => ({
   values: initialValues(),
   highlights: {},
   result: null,
+  resultRequest: null,
+  sheet: initialSheetSettings(),
   changedSinceResult: false,
   submitting: false,
   missing: [],
   error: null,
+  setSheet: (sheet) => set({ sheet }),
   edit: (values, field) =>
     set((state) => {
       const highlights = Object.fromEntries(
@@ -72,7 +103,13 @@ export const useQuickBeamStore = create<QuickBeamState>()((set, get) => ({
     set({ submitting: true, missing: [], error: null });
     try {
       const result = await enginePost("/api/v1/quick/beam", built.request);
-      set({ result, submitting: false, changedSinceResult: false, highlights: {} });
+      set({
+        result,
+        resultRequest: built.request,
+        submitting: false,
+        changedSinceResult: false,
+        highlights: {},
+      });
     } catch (error: unknown) {
       const message =
         error instanceof EngineRequestError || error instanceof Error
@@ -89,6 +126,8 @@ export function resetQuickBeamStore(): void {
     values: initialValues(),
     highlights: {},
     result: null,
+    resultRequest: null,
+    sheet: initialSheetSettings(),
     changedSinceResult: false,
     submitting: false,
     missing: [],

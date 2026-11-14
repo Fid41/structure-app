@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EngineRequestError, engineGet, enginePost, errorDetail } from "./client";
+import { EngineRequestError, engineGet, enginePost, enginePostPdf, errorDetail } from "./client";
 
 const connection = { port: 50123, token: "abc" };
 
@@ -105,6 +105,46 @@ describe("enginePost", () => {
       EngineRequestError,
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("enginePostPdf", () => {
+  const body = { beam: { element_id: "B1" } } as Parameters<
+    typeof enginePostPdf<"/api/v1/reports/calc-sheet">
+  >[1];
+  const URL = "http://127.0.0.1:50123/api/v1/reports/calc-sheet";
+
+  it("posts the JSON body with the token and returns the PDF bytes", async () => {
+    installBridge(connection);
+    const pdf = new TextEncoder().encode("%PDF-1.4 test");
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(pdf, { status: 200, headers: { "Content-Type": "application/pdf" } }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const bytes = await enginePostPdf("/api/v1/reports/calc-sheet", body);
+    expect(bytes).toBeInstanceOf(Uint8Array);
+    expect(Array.from(bytes)).toEqual(Array.from(pdf));
+    expect(fetchMock).toHaveBeenCalledWith(URL, {
+      method: "POST",
+      headers: { "X-Engine-Token": "abc", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  });
+
+  it("throws EngineRequestError with the engine's 422 message", async () => {
+    installBridge(connection);
+    const detail = { detail: "Supports: the beam is unstable" };
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(JSON.stringify(detail), { status: 422 })),
+    );
+
+    await expect(enginePostPdf("/api/v1/reports/calc-sheet", body)).rejects.toThrow(detail.detail);
   });
 });
 

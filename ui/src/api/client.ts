@@ -68,6 +68,21 @@ export async function enginePost<P extends PostPath>(
   path: P,
   body: PostBody<P>,
 ): Promise<PostResponse<P>> {
+  const response = await post(path, body);
+  return (await response.json()) as PostResponse<P>;
+}
+
+/** POST a JSON body to an engine path that answers with a PDF, and return the file's
+ * bytes. Throws EngineRequestError on failure, with the engine's message (422). */
+export async function enginePostPdf<P extends PostPath>(
+  path: P,
+  body: PostBody<P>,
+): Promise<Uint8Array> {
+  const response = await post(path, body);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+async function post(path: PostPath, body: unknown): Promise<Response> {
   const connection = await getEngineConnection();
   if (!connection) throw new EngineRequestError("Engine is not connected");
   const response = await fetch(`http://127.0.0.1:${connection.port}${path}`, {
@@ -80,7 +95,7 @@ export async function enginePost<P extends PostPath>(
     const message = detail ?? `POST ${path} failed with ${response.status}`;
     throw new EngineRequestError(message, response.status);
   }
-  return (await response.json()) as PostResponse<P>;
+  return response;
 }
 
 /** The engine's error text: a string `detail`, or FastAPI's validation list

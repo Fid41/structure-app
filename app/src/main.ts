@@ -1,7 +1,9 @@
 import { app, BrowserWindow, dialog, ipcMain } from "electron";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { startEngine, type RunningEngine } from "./engine/launcher.js";
 import type { EngineConnection } from "./engine/process.js";
+import { savePdf } from "./files/savePdf.js";
 
 // Set by the dev workflow to load the Vite dev server instead of the built UI.
 const devServerUrl = process.env["VITE_DEV_SERVER_URL"];
@@ -66,5 +68,18 @@ void app.whenReady().then(() => {
   // Start the engine and open the window together; the renderer waits on this promise.
   const engineReady = launchEngine();
   ipcMain.handle("engine:connection", () => engineReady);
+  ipcMain.handle("file:save-pdf", (event, name: unknown, bytes: unknown) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return savePdf(
+      {
+        showSaveDialog: (options) =>
+          window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options),
+        writeFile: (filePath, data) => writeFile(filePath, data),
+        defaultDir: app.getPath("documents"),
+      },
+      name,
+      bytes,
+    );
+  });
   createWindow();
 });

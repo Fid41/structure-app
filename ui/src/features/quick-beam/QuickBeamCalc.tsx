@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useToast } from "../../components/toastContext";
 import { CalcPanel } from "../calc-panel/CalcPanel";
 import type { Suggestion } from "../calc-panel/types";
 import { useLayoutStore } from "../shell/layoutStore";
+import { ExportPdfModal } from "./ExportPdfModal";
 import { useQuickBeamStore } from "./quickBeamStore";
 
 const CODE_LABELS: Record<string, string> = { BS8110: "BS 8110" };
@@ -14,6 +15,7 @@ export function QuickBeamCalc({ empty }: { empty: ReactNode }) {
   const changed = useQuickBeamStore((s) => s.changedSinceResult);
   const suggest = useQuickBeamStore((s) => s.suggest);
   const setMainView = useLayoutStore((s) => s.setMainView);
+  const [exportOpen, setExportOpen] = useState(false);
   if (result === null) return <>{empty}</>;
 
   function onSuggestion(suggestion: Suggestion): void {
@@ -39,7 +41,9 @@ export function QuickBeamCalc({ empty }: { empty: ReactNode }) {
         sections={result.sections}
         analysis={result.analysis}
         onSuggestion={onSuggestion}
+        onExportPdf={() => setExportOpen(true)}
       />
+      <ExportPdfModal open={exportOpen} onOpenChange={setExportOpen} />
     </div>
   );
 }
