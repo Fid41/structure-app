@@ -1,4 +1,5 @@
-"""Calc sheet inputs for a quick beam (spec 06 step 2a): the section table rows.
+"""Calc sheet inputs for a quick beam: the section table rows (spec 06 step 2a) and the
+design basis rows (step 3).
 
 Every string is the engine's display text: design M / V and As,req (or Asv/sv) are the step
 `value_text` with its unit, bars and links the section summary the calc panel shows, and the
@@ -8,11 +9,14 @@ utilisation the largest check utilisation of the section's steps (2 dp, as
 
 from dataclasses import dataclass
 
+from engine.analysis.calc_steps import support_label
+from engine.calc_trace.format import format_number
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.calc_trace.types import ResultStatus
-from engine.design.quick_beam import QuickBeamResult, SectionSummary
+from engine.design.quick_beam import QuickBeamInput, QuickBeamResult, SectionSummary, bar_prefix
 from engine.reports.grouping import location_label
 from engine.reports.sheet_content import max_utilisation, raw_location, utilisation_text
+from engine.units import mm_to_m, n_per_mm_to_kn_per_m, n_to_kn
 
 # Step keys and groups that make up each kind of section (ids `<el>.<id>.<group>.<loc>.<key>`).
 _FLEXURE_GROUPS = ("geometry", "flexure", "detailing", "deflection")
@@ -66,4 +70,53 @@ def _row(section: SectionSummary, steps: list[CalcStepModel]) -> SectionRow:
         reinforcement=section.reinforcement,
         utilisation=utilisation_text(max_utilisation(own)),
         status=section.status,
+    )
+
+
+def _n(x: float) -> str:
+    return format_number(x)
+
+
+def beam_element_summary(beam: QuickBeamInput) -> tuple[tuple[str, str], ...]:
+    """Design basis rows: the inputs as entered, in display units (m, mm, N/mm², kN/m, kN),
+    numbers printed as in the substituted values (`format_number`). Self-weight is not
+    repeated here: its calc step follows in the design basis table."""
+    spans = ", ".join(_n(mm_to_m(s)) for s in beam.spans_mm)
+    supports = " · ".join(f"{support_label(i)} {t}" for i, t in enumerate(beam.supports))
+    rows = [
+        ("Spans", f"{spans} m"),
+        ("Supports", supports),
+        ("Section", f"b × h = {_n(beam.b_mm)} × {_n(beam.h_mm)} mm"),
+    ]
+    if beam.flange is not None:
+        f = beam.flange
+        rows.append(("Flange", f"{f.kind}-beam, bf × hf = {_n(f.bf_mm)} × {_n(f.hf_mm)} mm"))
+    rows += [
+        ("Concrete", f"fcu = {_n(beam.fcu_MPa)} N/mm²"),
+        ("Steel", f"fy = {_n(beam.fy_MPa)} N/mm², fyv = {_n(beam.fyv_MPa)} N/mm²"),
+        ("Cover", f"{_n(beam.cover_mm)} mm (nominal, to links)"),
+        ("Links", f"φ{_n(beam.link_diameter_mm)}, {beam.link_legs} legs"),
+        ("Main bar size assumed", f"φ{_n(beam.main_bar_diameter_mm)}"),
+        ("Aggregate, exposure", f"{_n(beam.aggregate_mm)} mm, {beam.exposure}"),
+        ("Characteristic UDL", _udls(beam)),
+    ]
+    for p in beam.point_loads:
+        at = f"Span {p.span_index + 1}, {_n(mm_to_m(p.position_mm))} m from its left support"
+        loads = f"Gk {_n(n_to_kn(p.dead_N))} kN, Qk {_n(n_to_kn(p.imposed_N))} kN"
+        rows.append(("Point load", f"{at}: {loads}"))
+    if beam.tension_bars:
+        given = ", ".join(
+            f"{location_label(loc)} {bars.label(bar_prefix(beam.fy_MPa))}"
+            for loc, bars in beam.tension_bars.items()
+        )
+        rows.append(("Tension bars given by engineer", given))
+    return tuple(rows)
+
+
+def _udls(beam: QuickBeamInput) -> str:
+    return "; ".join(
+        f"Span {i + 1}: gk {_n(n_per_mm_to_kn_per_m(g))}, qk {_n(n_per_mm_to_kn_per_m(q))} kN/m"
+        for i, (g, q) in enumerate(
+            zip(beam.dead_udl_N_per_mm, beam.imposed_udl_N_per_mm, strict=True)
+        )
     )

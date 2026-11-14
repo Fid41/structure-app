@@ -51,6 +51,41 @@
         "title": "BS8110Edition",
         "type": "string"
       },
+      "CalcSheetRequest": {
+        "additionalProperties": false,
+        "description": "The quick beam inputs (the design is re-run, never taken from the caller), the sheet\nheader and the detail level.",
+        "properties": {
+          "beam": {
+            "$ref": "#/components/schemas/QuickBeamRequest"
+          },
+          "detail": {
+            "default": "standard",
+            "enum": [
+              "standard",
+              "full"
+            ],
+            "title": "Detail",
+            "type": "string"
+          },
+          "header": {
+            "$ref": "#/components/schemas/SheetHeaderIn",
+            "default": {
+              "checked_by": "",
+              "company": "",
+              "date": "",
+              "job_number": "",
+              "made_by": "",
+              "project": "",
+              "revision": ""
+            }
+          }
+        },
+        "required": [
+          "beam"
+        ],
+        "title": "CalcSheetRequest",
+        "type": "object"
+      },
       "CalcStepModel": {
         "additionalProperties": false,
         "description": "API form of `CalcStep`.\n\n`value_text` and `unit_text` are the result as printed (`calc_trace.display`): the panel and\nthe PDF show them as they are and never round `value` themselves.",
@@ -816,6 +851,56 @@
         "title": "ShearPointOut",
         "type": "object"
       },
+      "SheetHeaderIn": {
+        "additionalProperties": false,
+        "description": "Header fields printed on every page; blank \"Made by\" / \"Checked by\" print as lines\nto sign on. The element ID and design code come from the beam.",
+        "properties": {
+          "checked_by": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Checked By",
+            "type": "string"
+          },
+          "company": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Company",
+            "type": "string"
+          },
+          "date": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Date",
+            "type": "string"
+          },
+          "job_number": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Job Number",
+            "type": "string"
+          },
+          "made_by": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Made By",
+            "type": "string"
+          },
+          "project": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Project",
+            "type": "string"
+          },
+          "revision": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "title": "SheetHeaderIn",
+        "type": "object"
+      },
       "SpanEnvelopeOut": {
         "additionalProperties": false,
         "description": "Envelope at each station of one span; `x_m` from the span's left support. The plot\nseries (`moment_plot` adds the critical points) measure x from the beam's left end.",
@@ -1059,6 +1144,46 @@
           }
         },
         "summary": "Post Quick Beam"
+      }
+    },
+    "/api/v1/reports/calc-sheet": {
+      "post": {
+        "description": "The calc sheet as PDF bytes. 422 with a message when the beam cannot be designed.",
+        "operationId": "post_calc_sheet_api_v1_reports_calc_sheet_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalcSheetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Calc Sheet"
       }
     }
   }

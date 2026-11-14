@@ -46,6 +46,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/calc-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Calc Sheet
+         * @description The calc sheet as PDF bytes. 422 with a message when the beam cannot be designed.
+         */
+        post: operations["post_calc_sheet_api_v1_reports_calc_sheet_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -69,6 +89,32 @@ export interface components {
          * @enum {string}
          */
         BS8110Edition: "1997 + Amd 3 (2007)" | "1997 original";
+        /**
+         * CalcSheetRequest
+         * @description The quick beam inputs (the design is re-run, never taken from the caller), the sheet
+         *     header and the detail level.
+         */
+        CalcSheetRequest: {
+            beam: components["schemas"]["QuickBeamRequest"];
+            /**
+             * Detail
+             * @default standard
+             * @enum {string}
+             */
+            detail: "standard" | "full";
+            /**
+             * @default {
+             *       "checked_by": "",
+             *       "company": "",
+             *       "date": "",
+             *       "job_number": "",
+             *       "made_by": "",
+             *       "project": "",
+             *       "revision": ""
+             *     }
+             */
+            header: components["schemas"]["SheetHeaderIn"];
+        };
         /**
          * CalcStepModel
          * @description API form of `CalcStep`.
@@ -392,6 +438,48 @@ export interface components {
             x_m: number;
         };
         /**
+         * SheetHeaderIn
+         * @description Header fields printed on every page; blank "Made by" / "Checked by" print as lines
+         *     to sign on. The element ID and design code come from the beam.
+         */
+        SheetHeaderIn: {
+            /**
+             * Checked By
+             * @default
+             */
+            checked_by: string;
+            /**
+             * Company
+             * @default
+             */
+            company: string;
+            /**
+             * Date
+             * @default
+             */
+            date: string;
+            /**
+             * Job Number
+             * @default
+             */
+            job_number: string;
+            /**
+             * Made By
+             * @default
+             */
+            made_by: string;
+            /**
+             * Project
+             * @default
+             */
+            project: string;
+            /**
+             * Revision
+             * @default
+             */
+            revision: string;
+        };
+        /**
          * SpanEnvelopeOut
          * @description Envelope at each station of one span; `x_m` from the span's left support. The plot
          *     series (`moment_plot` adds the critical points) measure x from the beam's left end.
@@ -505,6 +593,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuickBeamResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_calc_sheet_api_v1_reports_calc_sheet_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalcSheetRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Validation Error */

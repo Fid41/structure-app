@@ -18,6 +18,7 @@ from engine.codes.bs8110.code import BS8110
 from engine.design.errors import DesignInputError
 from engine.design.quick_beam import (
     QuickBeamInput,
+    QuickBeamResult,
     QuickPointLoad,
     SectionSummary,
     bar_prefix,
@@ -48,11 +49,7 @@ def post_quick_beam(request: QuickBeamRequest) -> QuickBeamResponse:
 
     Returns 422 with a message when the beam cannot be analysed or designed as entered.
     """
-    try:
-        code = BS8110(CodeSettings(edition=request.edition.value))
-        result = design_quick_beam(to_input(request, code))
-    except (AnalysisInputError, DesignInputError, CalcTraceError) as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+    code, _, result = run_quick_beam(request)
     return QuickBeamResponse(
         element_id=request.element_id,
         code=code.name,
@@ -61,6 +58,17 @@ def post_quick_beam(request: QuickBeamRequest) -> QuickBeamResponse:
         sections=[_section(s) for s in result.sections],
         design=DesignResultModel.from_domain(result.design),
     )
+
+
+def run_quick_beam(request: QuickBeamRequest) -> tuple[BS8110, QuickBeamInput, QuickBeamResult]:
+    """Design the beam as requested (shared by the calc sheet endpoint). Raises a 422
+    HTTPException with the message when it cannot be analysed or designed as entered."""
+    try:
+        code = BS8110(CodeSettings(edition=request.edition.value))
+        beam = to_input(request, code)
+        return code, beam, design_quick_beam(beam)
+    except (AnalysisInputError, DesignInputError, CalcTraceError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 def to_input(request: QuickBeamRequest, code: BS8110) -> QuickBeamInput:
