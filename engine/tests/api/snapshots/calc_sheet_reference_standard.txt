@@ -90,7 +90,7 @@ Job No.
 J-0001
 Project
 Reference beam
-Element
+Element · BS 8110 Amd 3
 B1
 Sheet
 1 of 5
@@ -216,7 +216,7 @@ Job No.
 J-0001
 Project
 Reference beam
-Element
+Element · BS 8110 Amd 3
 B1
 Sheet
 2 of 5
@@ -360,7 +360,7 @@ Job No.
 J-0001
 Project
 Reference beam
-Element
+Element · BS 8110 Amd 3
 B1
 Sheet
 3 of 5
@@ -507,7 +507,7 @@ Job No.
 J-0001
 Project
 Reference beam
-Element
+Element · BS 8110 Amd 3
 B1
 Sheet
 4 of 5
@@ -672,7 +672,7 @@ Job No.
 J-0001
 Project
 Reference beam
-Element
+Element · BS 8110 Amd 3
 B1
 Sheet
 5 of 5

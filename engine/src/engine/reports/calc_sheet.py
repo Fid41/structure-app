@@ -46,7 +46,7 @@ DISCLAIMER = "Results must be checked by a qualified engineer."
 LOGO_WIDTH = 30 * mm
 HEADER_GAP = 5 * mm
 FOOTER_HEIGHT = 9 * mm
-HEADER_ROW_1 = (("Job No.", 25 * mm), ("Project", 65 * mm), ("Element", 25 * mm))
+HEADER_ROW_1 = (("Job No.", 25 * mm), ("Project", 55 * mm), ("Element", 35 * mm))
 HEADER_ROW_2 = (("Made by", 40 * mm), ("Checked by", 40 * mm), ("Date", 35 * mm))
 HEADER_LAST_WIDTH = CONTENT_WIDTH - LOGO_WIDTH - 115 * mm  # "Sheet X of Y" and "Rev."
 
@@ -60,6 +60,7 @@ class SheetHeader:
     project: str
     element_id: str
     code_label: str
+    code_short: str = ""
     made_by: str = ""
     checked_by: str = ""
     date_text: str = ""
@@ -139,8 +140,10 @@ class _SheetCanvas(Canvas):  # type: ignore[misc]  # ReportLab ships no type hin
         super().save()
 
 
-def _header_cell(label: str, value: str, signature: bool = False) -> list[Any]:
-    cell: list[Any] = [para(label, SANS, 6, MUTED)]
+def _header_cell(label: str, value: str, signature: bool = False, note: str = "") -> list[Any]:
+    """`note` prints on the label line after a dot ("Element · BS 8110 Amd 3"), so it adds
+    no height to the header."""
+    cell: list[Any] = [para(f"{label} · {note}" if note else label, SANS, 6, MUTED)]
     if value:
         cell.append(para(value, SANS, 8.5))
     elif signature:
@@ -153,12 +156,9 @@ def _header_cell(label: str, value: str, signature: bool = False) -> list[Any]:
 def _header_table(header: SheetHeader, number: int, total: int) -> Table:
     h = header
     row_1 = [
-        *(
-            _header_cell(lbl, v)
-            for (lbl, _), v in zip(
-                HEADER_ROW_1, (h.job_number, h.project, h.element_id), strict=True
-            )
-        ),
+        _header_cell("Job No.", h.job_number),
+        _header_cell("Project", h.project),
+        _header_cell("Element", h.element_id, note=h.code_short),
         _header_cell("Sheet", f"{number} of {total}"),
     ]
     row_2 = [

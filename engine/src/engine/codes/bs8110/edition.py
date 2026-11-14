@@ -18,3 +18,11 @@ PART_1_LABEL = MappingProxyType(
         BS8110Edition.ORIGINAL_1997: "BS 8110-1:1997",
     }
 )
+
+# Short name for page headers (every calc sheet page).
+SHORT_LABEL = MappingProxyType(
+    {
+        BS8110Edition.AMD3_2007: "BS 8110 Amd 3",
+        BS8110Edition.ORIGINAL_1997: "BS 8110 (1997)",
+    }
+)

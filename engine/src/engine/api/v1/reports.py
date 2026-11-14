@@ -6,7 +6,7 @@ computed: results are never accepted from the caller.
 
 from fastapi import APIRouter, Response
 
-from engine.codes.bs8110.edition import PART_1_LABEL, BS8110Edition
+from engine.codes.bs8110.edition import PART_1_LABEL, SHORT_LABEL, BS8110Edition
 from engine.reports.beam_sheet import beam_element_summary, beam_section_rows
 from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
 from engine.reports.diagrams import beam_diagrams
@@ -33,6 +33,7 @@ def post_calc_sheet(request: CalcSheetRequest) -> Response:
         project=h.project,
         element_id=beam.element_id,
         code_label=PART_1_LABEL[BS8110Edition(code.edition)],
+        code_short=SHORT_LABEL[BS8110Edition(code.edition)],
         made_by=h.made_by,
         checked_by=h.checked_by,
         date_text=h.date,

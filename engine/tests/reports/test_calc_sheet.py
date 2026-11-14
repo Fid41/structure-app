@@ -47,6 +47,7 @@ HEADER = SheetHeader(
     project="Reference beam",
     element_id="B1",
     code_label="BS 8110-1:1997 + Amd 3 (2007)",
+    code_short="BS 8110 Amd 3",
     date_text="2026-11-13",
     revision="A",
 )

@@ -131,6 +131,18 @@ def test_header_fields_print_on_every_page() -> None:
             assert squash(value) in flat, (number, value)
 
 
+@pytest.mark.parametrize(
+    ("edition", "short"),
+    [("1997 + Amd 3 (2007)", "BS 8110 Amd 3"), ("1997 original", "BS 8110 (1997)")],
+)
+def test_short_code_label_prints_once_on_every_page(edition: str, short: str) -> None:
+    pdf = post({"beam": body(edition=edition)}).content
+    pages = PdfReader(BytesIO(pdf)).pages
+    assert len(pages) >= 2
+    for number, page in enumerate(pages, start=1):
+        assert page.extract_text().count(short) == 1, (number, short)
+
+
 def test_header_defaults_to_blank_fields() -> None:
     response = post({"beam": body()})
     assert response.status_code == 200
