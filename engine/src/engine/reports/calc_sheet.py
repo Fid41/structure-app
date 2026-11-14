@@ -3,7 +3,7 @@
 A4 portrait, 20 mm margins. Every page carries the header (logo placeholder, Job No., Project,
 Element, Sheet X of Y / Made by, Checked by, Date, Rev.) and the footer disclaimer. The body
 (`sheet_body`) prints at the chosen detail level: "standard" (default: governing sections and
-every failure) or "full" (every step).
+every failure) or "full" (every step). `diagrams` (BMD/SFD) print under the analysis summary.
 
 Every number is the engine's display text (`value_text`, `unit_text`, `relation_text` from
 `calc_trace.schemas`), exactly what the calc panel shows: nothing is rounded here.
@@ -23,6 +23,7 @@ from reportlab.platypus.doctemplate import BaseDocTemplate
 from engine.calc_trace.schemas import DesignResultModel
 from engine.calc_trace.types import DesignResult
 from engine.reports.beam_sheet import SectionRow
+from engine.reports.diagrams import BeamDiagrams
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
 from engine.reports.sheet_body import body
 from engine.reports.sheet_content import Detail
@@ -74,6 +75,7 @@ def build_calc_sheet(
     *,
     detail: Detail = "standard",
     sections: Sequence[SectionRow] = (),
+    diagrams: BeamDiagrams | None = None,
 ) -> bytes:
     """The calc sheet as PDF bytes (byte-identical for identical inputs).
 
@@ -106,7 +108,7 @@ def build_calc_sheet(
         para(f"Calculation sheet: {header.element_id}", SANS_BOLD, 12),
         para(f"Design code: {header.code_label}", SANS, 9),
     ]
-    story = body(title, model, detail, sections, element_summary, reinforcement_summary)
+    story = body(title, model, detail, sections, element_summary, reinforcement_summary, diagrams)
 
     def canvas_maker(*args: Any, **kwargs: Any) -> Canvas:
         return _SheetCanvas(*args, sheet_header=header, **kwargs)

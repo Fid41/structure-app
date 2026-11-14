@@ -13,8 +13,11 @@ from pathlib import Path
 import pytest
 from pypdf import PdfReader
 from pypdf.generic import DictionaryObject
+from reportlab.graphics.shapes import String
+from reportlab.pdfbase.pdfmetrics import stringWidth
 
 import engine.reports.styles as styles
+from engine.analysis import diagram
 from engine.analysis.beam_model import SupportType
 from engine.calc_trace import CalcStep, Check, DesignResult
 from engine.calc_trace.schemas import DesignResultModel
@@ -24,6 +27,7 @@ from engine.codes.bs8110.code import BS8110
 from engine.design.quick_beam import QuickBeamInput, QuickPointLoad, design_quick_beam
 from engine.reports.beam_sheet import beam_section_rows
 from engine.reports.calc_sheet import DISCLAIMER, SheetHeader, build_calc_sheet, status_label
+from engine.reports.diagrams import HEIGHT, beam_diagrams, envelope_drawing, split_label
 from engine.reports.errors import ReportError
 from engine.reports.fonts import (
     FALLBACK,
@@ -267,7 +271,9 @@ def test_every_printed_character_has_a_glyph(name: str) -> None:
     register_fonts()
     result = design(name)
     model = DesignResultModel.from_domain(result)
-    sans_texts = [DISCLAIMER, *(s.title + s.clause for s in model.steps)]
+    diagrams = beam_diagrams(design_quick_beam(CASES[name]).analysis)
+    labels = [p.label for p in (*diagrams.moment.labels, *diagrams.shear.labels)]
+    sans_texts = [DISCLAIMER, *labels, *(s.title + s.clause for s in model.steps)]
     mono_texts = [
         s.formula
         + s.substituted
@@ -283,7 +289,7 @@ def test_every_printed_character_has_a_glyph(name: str) -> None:
             )
     for char in DISCLAIMER + "✓✗":
         assert has_glyph(SANS, char) and has_glyph(SANS_BOLD, char)
-    assert build_calc_sheet(HEADER, result).startswith(b"%PDF-")
+    assert build_calc_sheet(HEADER, result, diagrams=diagrams).startswith(b"%PDF-")
 
 
 def test_mono_text_falls_back_for_characters_jetbrains_mono_lacks() -> None:
@@ -329,7 +335,12 @@ def test_info_steps_print_no_status() -> None:
 
 def standard_pdf(name: str) -> bytes:
     beam_result = design_quick_beam(CASES[name])
-    return build_calc_sheet(HEADER, beam_result.design, sections=beam_section_rows(beam_result))
+    return build_calc_sheet(
+        HEADER,
+        beam_result.design,
+        sections=beam_section_rows(beam_result),
+        diagrams=beam_diagrams(beam_result.analysis),
+    )
 
 
 def blocks(name: str) -> dict[str, StepBlock]:
@@ -341,10 +352,14 @@ def locations(block: StepBlock) -> set[str | None]:
     return {raw_location(s) for s in block.steps}
 
 
-def test_standard_is_the_default_and_fits_four_pages_for_the_reference_beam() -> None:
+def test_standard_is_the_default_and_fits_five_pages_for_the_reference_beam() -> None:
+    """Founder (2026-11-14): 5 pages accepted once the BMD/SFD print (4 before step 2b)."""
     pdf = standard_pdf("reference")
-    assert len(PdfReader(BytesIO(pdf)).pages) <= 4
-    full = build_calc_sheet(HEADER, design("reference"), detail="full")
+    assert len(PdfReader(BytesIO(pdf)).pages) <= 5
+    beam_result = design_quick_beam(beam())
+    full = build_calc_sheet(
+        HEADER, beam_result.design, detail="full", diagrams=beam_diagrams(beam_result.analysis)
+    )
     assert len(PdfReader(BytesIO(pdf)).pages) < len(PdfReader(BytesIO(full)).pages)
 
 
@@ -458,3 +473,104 @@ def test_failing_section_rows_print_fails() -> None:
         label = "✗FAILS" if row.status == "fail" else "✓OK"
         assert squash(f"{row.location} ({row.kind})") + squash(row.design_action) in flat
         assert squash(row.utilisation) + label in flat
+
+
+# --- BMD / SFD (spec 06 step 2b) --------------------------------------------------------------
+
+
+def drawn_strings(drawing: object) -> dict[str, float]:
+    """Text of each String in a drawing → its y (page y grows upwards)."""
+    return {c.text: c.y for c in drawing.contents if isinstance(c, String)}  # type: ignore[attr-defined]
+
+
+def test_diagram_labels_are_the_engine_peak_labels() -> None:
+    """Same peaks as the calc panel (analysis.diagram), founder three-moment reference."""
+    beam_result = design_quick_beam(beam())
+    diagrams = beam_diagrams(beam_result.analysis)
+    spans_mm = [6000.0, 4000.0, 6000.0]
+    assert diagrams.moment.labels + diagrams.shear.labels == tuple(
+        diagram.peaks(beam_result.analysis, spans_mm)
+    )
+    labels = [p.label for p in diagrams.moment.labels]
+    assert "168.5 kN·m @ 2.57 m" in labels
+    assert "-148.8 kN·m @ 6.00 m" in labels
+
+
+@pytest.mark.parametrize("name", ["reference", "cantilever_point"])
+def test_every_peak_label_prints_in_the_pdf(name: str) -> None:
+    diagrams = beam_diagrams(design_quick_beam(CASES[name]).analysis)
+    flat = squash("".join(pages_text(standard_pdf(name))))
+    assert "Bendingmomentenvelope(kN·m)" in flat and "Shearforceenvelope(kN)" in flat
+    for peak in (*diagrams.moment.labels, *diagrams.shear.labels):
+        value, at = split_label(peak.label)
+        assert squash(value) in flat and squash(at) in flat, peak.label
+
+
+def test_sagging_drawn_below_the_line_and_hogging_above() -> None:
+    diagrams = beam_diagrams(design_quick_beam(beam()).analysis)
+    ys = drawn_strings(envelope_drawing(diagrams.moment, 400.0, positive_down=True))
+    for peak in diagrams.moment.labels:
+        value, _ = split_label(peak.label)
+        assert (ys[value] < HEIGHT / 2) == (peak.value > 0), peak.label
+
+
+def test_positive_shear_drawn_above_the_line() -> None:
+    diagrams = beam_diagrams(design_quick_beam(beam()).analysis)
+    ys = drawn_strings(envelope_drawing(diagrams.shear, 400.0, positive_down=False))
+    signs = {p.value > 0 for p in diagrams.shear.labels}
+    assert signs == {True, False}
+    for peak in diagrams.shear.labels:
+        value, _ = split_label(peak.label)
+        assert (ys[value] > HEIGHT / 2) == (peak.value > 0), peak.label
+
+
+def test_diagram_curves_break_at_supports_and_pass_through_peaks() -> None:
+    diagrams = beam_diagrams(design_quick_beam(beam()).analysis)
+    moment = diagrams.moment.segments
+    assert [(s[0].x_m, s[-1].x_m) for s in moment] == [(0.0, 6.0), (6.0, 10.0), (10.0, 16.0)]
+    assert len(diagrams.shear.segments) == 3
+    sag = next(p for p in diagrams.moment.labels if p.location == "span1")
+    assert any(p.x_m == sag.x_m and p.max == sag.value for p in moment[0])
+
+
+def test_cantilever_diagram_hand_calc() -> None:
+    """Cantilever root (support B), w = 1.4 × 25 + 1.6 × 10 = 51 kN/m, tip point
+    1.4 × 20 + 1.6 × 10 = 44 kN: M = -51 × 2² / 2 - 44 × 2 = -190.0 kN·m. Shear label = the
+    larger |V| either side of B: cantilever side 51 × 2 + 44 = 146 kN; span 1 side (span 1
+    and cantilever loaded) R_A = (51 × 6 × 3 - 190) / 6 = 121.33, V = 306 - 121.33 =
+    184.67 kN, which governs."""
+    diagrams = beam_diagrams(design_quick_beam(CASES["cantilever_point"]).analysis)
+    root_m = next(p for p in diagrams.moment.labels if p.location == "supportB")
+    root_v = next(p for p in diagrams.shear.labels if p.location == "supportB")
+    assert root_m.value == pytest.approx(-190.0, rel=1e-6)
+    assert abs(root_v.value) == pytest.approx(184.6667, rel=1e-5)
+
+
+@pytest.mark.parametrize("name", list(CASES))
+def test_diagram_labels_do_not_overlap_and_stay_inside(name: str) -> None:
+    register_fonts()
+    diagrams = beam_diagrams(design_quick_beam(CASES[name]).analysis)
+    for envelope, positive_down in ((diagrams.moment, True), (diagrams.shear, False)):
+        drawing = envelope_drawing(envelope, styles.CONTENT_WIDTH, positive_down)
+        boxes = []
+        for c in drawing.contents:
+            if isinstance(c, String):
+                w = stringWidth(c.text, c.fontName, c.fontSize)
+                x0 = {"start": c.x, "middle": c.x - w / 2, "end": c.x - w}[c.textAnchor]
+                # descender ~0.25 em below the baseline, cap height ~0.75 em above
+                boxes.append((c.text, x0, x0 + w, c.y - 0.25 * c.fontSize, c.y + 0.75 * c.fontSize))
+        for text, x0, x1, y0, y1 in boxes:
+            assert x0 >= 0 and x1 <= styles.CONTENT_WIDTH and y0 >= 0 and y1 <= HEIGHT, text
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1 :]:
+                apart = a[2] <= b[1] or b[2] <= a[1] or a[4] <= b[3] or b[4] <= a[3]
+                assert apart, (a[0], b[0])
+
+
+def test_sheet_with_diagrams_is_byte_identical_on_rebuild() -> None:
+    assert standard_pdf("reference") == standard_pdf("reference")
+
+
+def test_split_label() -> None:
+    assert split_label("168.5 kN·m @ 2.57 m") == ("168.5 kN·m", "@ 2.57 m")
+    assert split_label("no at") == ("no at", "")

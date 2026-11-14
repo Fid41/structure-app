@@ -1,5 +1,5 @@
-"""Body of the calc sheet: design basis, analysis summary, check working, section table and
-summary (spec 06 steps 1 and 2a). What is printed depends on the detail level
+"""Body of the calc sheet: design basis, analysis summary with BMD/SFD, check working, section
+table and summary (spec 06 steps 1, 2a and 2b). What is printed depends on the detail level
 (`sheet_content.select_content`); every string is the engine's display text.
 
 Step rows are compact: the Calculation column holds title, formula and substituted values;
@@ -13,11 +13,12 @@ from typing import Any
 
 from reportlab.lib import colors
 from reportlab.lib.units import mm
-from reportlab.platypus import Spacer, Table
+from reportlab.platypus import KeepTogether, Spacer, Table
 from reportlab.platypus.flowables import Flowable
 
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.reports.beam_sheet import SectionRow, with_unit
+from engine.reports.diagrams import BeamDiagrams, Envelope, envelope_drawing
 from engine.reports.fonts import MONO, SANS, SANS_BOLD
 from engine.reports.grouping import group_label, step_location
 from engine.reports.sheet_content import Detail, SheetContent, is_failing, select_content
@@ -93,6 +94,7 @@ def body(
     sections: Sequence[SectionRow],
     element_summary: Sequence[tuple[str, str]],
     reinforcement_summary: Sequence[tuple[str, str]],
+    diagrams: BeamDiagrams | None = None,
 ) -> list[Flowable]:
     content = select_content(model.steps, detail)
     story: list[Flowable] = [*title, Spacer(0, GAP)]
@@ -103,9 +105,11 @@ def body(
         if content.basis:
             story += [Spacer(0, 2 * mm), _basis_table(content.basis)]
         story.append(Spacer(0, GAP))
-    if content.results:
-        story += [para("Analysis summary", SANS_BOLD, 10), *_results(content.results)]
-        story.append(Spacer(0, GAP))
+    if content.results or diagrams is not None:
+        story.append(para("Analysis summary", SANS_BOLD, 10))
+        if diagrams is not None:
+            story += _diagrams(diagrams)
+        story += [*_results(content.results), Spacer(0, GAP)]
     heading = "Design checks" if detail == "standard" else "Calculations"
     story += [para(heading, SANS_BOLD, 10), _checks_table(content), Spacer(0, GAP)]
     if sections:
@@ -114,6 +118,20 @@ def body(
     if reinforcement_summary:
         story.append(_key_values(reinforcement_summary))
     return [*story, Spacer(0, 2 * mm), *_overall(model)]
+
+
+def _diagrams(diagrams: BeamDiagrams) -> list[Flowable]:
+    """BMD (sagging drawn below the line) and SFD (positive above), full width, each kept
+    with its title."""
+    out: list[Flowable] = []
+    parts: tuple[tuple[str, Envelope, bool], ...] = (
+        ("Bending moment envelope (kN·m)", diagrams.moment, True),
+        ("Shear force envelope (kN)", diagrams.shear, False),
+    )
+    for title, envelope, positive_down in parts:
+        drawing = envelope_drawing(envelope, CONTENT_WIDTH, positive_down)
+        out.append(KeepTogether([para(title, SANS_BOLD, 8), drawing]))
+    return [*out, Spacer(0, 2 * mm)]
 
 
 def _step_row(step: CalcStepModel) -> list[Any]:
