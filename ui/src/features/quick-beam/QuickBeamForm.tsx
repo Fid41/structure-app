@@ -4,7 +4,6 @@ import { Checkbox } from "../../components/Checkbox";
 import { Input } from "../../components/Input";
 import { NumberInput } from "../../components/NumberInput";
 import { Select } from "../../components/Select";
-import { useToast } from "../../components/toastContext";
 import { useLayoutStore } from "../shell/layoutStore";
 import { BeamGeometryFields } from "./BeamGeometryFields";
 import {
@@ -45,8 +44,7 @@ const EDITION_SELECT_CLASS = "min-w-56 grow basis-56";
 /** Quick Beam form (spec 05 step 4). Submit sends the inputs to the engine; the result opens
  * in the calc panel. Suggestions fill fields here; nothing re-runs until Submit. */
 export function QuickBeamForm() {
-  const toast = useToast();
-  const { values, highlights, result, changedSinceResult, submitting, missing, error } =
+  const { values, highlights, result, changedSinceResult, submitting, missing } =
     useQuickBeamStore();
   const edit = useQuickBeamStore((s) => s.edit);
   const load = useQuickBeamStore((s) => s.load);
@@ -72,10 +70,7 @@ export function QuickBeamForm() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    await submit();
-    const state = useQuickBeamStore.getState();
-    if (state.error !== null) toast({ tone: "error", message: state.error });
-    else if (state.missing.length === 0) openCalcPanel();
+    if (await submit()) openCalcPanel();
   }
 
   const designed = (result?.sections ?? [])
@@ -213,11 +208,6 @@ export function QuickBeamForm() {
         {missing.length > 0 && (
           <p role="alert" className="text-sm text-status-fail">
             ✗ Fill in: {missing.join(", ")}
-          </p>
-        )}
-        {error !== null && (
-          <p role="alert" className="text-sm text-status-fail">
-            ✗ Engine: {error}
           </p>
         )}
         {changedSinceResult && (

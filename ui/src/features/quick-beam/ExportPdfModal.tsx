@@ -5,6 +5,7 @@ import { Input } from "../../components/Input";
 import { Modal } from "../../components/Modal";
 import { Select } from "../../components/Select";
 import { useToast } from "../../components/toastContext";
+import { useErrorStore } from "../errors/errorStore";
 import { savePdfFile } from "../files/bridge";
 import { useQuickBeamStore, type SheetDetail, type SheetSettings } from "./quickBeamStore";
 
@@ -50,6 +51,8 @@ export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
   const request = useQuickBeamStore((s) => s.resultRequest);
   const outOfDate = useQuickBeamStore((s) => s.changedSinceResult);
   const [exporting, setExporting] = useState(false);
+  const reportError = useErrorStore((s) => s.report);
+  const clearErrors = useErrorStore((s) => s.clearSource);
   const sheet: SheetSettings = {
     ...stored,
     header: { ...stored.header, date: stored.header.date || today() },
@@ -70,11 +73,15 @@ export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
         detail: sheet.detail,
       });
       const saved = await savePdfFile(`${request.element_id}-calc-sheet.pdf`, bytes);
+      clearErrors("Export PDF");
       if (saved.saved) toast({ tone: "info", message: `Saved to ${saved.path}` });
       onOpenChange(false);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
-      toast({ tone: "error", message: `PDF not exported: ${message}` });
+      // Close the (modal) dialog so the Errors panel, which shows the message, is visible.
+      // The header fields stay in the store for the next try.
+      onOpenChange(false);
+      reportError("Export PDF", `PDF not exported: ${message}`);
     } finally {
       setExporting(false);
     }

@@ -5,6 +5,7 @@ import wideFailing from "../../api/generated/fixtures/quick-beam-wide-failing.js
 import { AppProviders } from "../../test/AppProviders";
 import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
+import { resetErrorStore } from "../errors/errorStore";
 import { resetQuickBeamStore } from "./quickBeamStore";
 
 // Recorded engine responses (engine/tests/api/test_ui_fixtures.py keeps them current).
@@ -31,6 +32,7 @@ function quickBeamCalls(): RequestInit[] {
 beforeEach(() => {
   useLayoutStore.setState(LAYOUT_DEFAULTS);
   resetQuickBeamStore();
+  resetErrorStore();
   window.localStorage.clear();
   window.engine = { getConnection: () => Promise.resolve({ port: 50123, token: "abc" }) };
   fetchMock = vi.fn<typeof fetch>();
@@ -185,14 +187,18 @@ describe("Quick beam form", () => {
     expect(quickBeamCalls()).toHaveLength(0);
   });
 
-  it("shows the engine's 422 message", async () => {
+  it("puts the engine's 422 message in the Errors panel, not a pop-up or the form", async () => {
     respondWith({ detail: "tension_bars given for sections that are not designed: span9" }, 422);
     openForm();
     fireEvent.click(screen.getByRole("button", { name: "Load example" }));
     submit();
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Engine: tension_bars given for sections that are not designed: span9",
+    const errors = await screen.findByRole("list", { name: "Errors" });
+    expect(errors).toHaveTextContent("Quick beam");
+    expect(errors).toHaveTextContent(
+      "tension_bars given for sections that are not designed: span9",
     );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("✗ Errors 1");
   });
 
   describe("layout", () => {

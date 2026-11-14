@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useToast } from "../../components/toastContext";
 import { CalcPanel } from "../calc-panel/CalcPanel";
 import type { Suggestion } from "../calc-panel/types";
+import { useErrorStore } from "../errors/errorStore";
 import { useLayoutStore } from "../shell/layoutStore";
 import { useQuickBeamStore } from "./quickBeamStore";
 
@@ -15,6 +16,7 @@ export function QuickBeamCalc({ empty }: { empty: ReactNode }) {
   const suggest = useQuickBeamStore((s) => s.suggest);
   const setMainView = useLayoutStore((s) => s.setMainView);
   const openExport = useQuickBeamStore((s) => s.setExportOpen);
+  const reportError = useErrorStore((s) => s.report);
   if (result === null) return <>{empty}</>;
 
   function onSuggestion(suggestion: Suggestion): void {
@@ -22,7 +24,7 @@ export function QuickBeamCalc({ empty }: { empty: ReactNode }) {
       setMainView("quickBeam");
       toast({ tone: "info", message: `Filled in: ${suggestion.message}. Submit to re-run.` });
     } else {
-      toast({ tone: "error", message: `No form field for this suggestion: ${suggestion.message}` });
+      reportError("Calc panel", `No form field for this suggestion: ${suggestion.message}`);
     }
   }
 

@@ -6,6 +6,7 @@ import type { FilesBridge } from "../files/bridge";
 import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
 import type { QuickBeamRequest, QuickBeamResponse } from "./formModel";
+import { resetErrorStore, useErrorStore } from "../errors/errorStore";
 import { resetQuickBeamStore, useQuickBeamStore } from "./quickBeamStore";
 
 // Recorded engine response (engine/tests/api/test_ui_fixtures.py keeps it current).
@@ -36,6 +37,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 10, 14, 9, 30));
   useLayoutStore.setState(LAYOUT_DEFAULTS);
   resetQuickBeamStore();
+  resetErrorStore();
   useQuickBeamStore.setState({
     result: structuralguide.response as QuickBeamResponse,
     resultRequest: structuralguide.request as QuickBeamRequest,
@@ -101,6 +103,17 @@ describe("Export PDF", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("a successful export clears earlier export errors", async () => {
+    useErrorStore.getState().report("Export PDF", "PDF not exported: earlier failure");
+    useErrorStore.getState().report("Quick beam", "unrelated");
+    const dialog = openExport();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Export" }));
+    await waitFor(() => expect(savePdf).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(useErrorStore.getState().errors.map((e) => e.message)).toEqual(["unrelated"]),
+    );
+  });
+
   it("defaults to the standard detail level", async () => {
     const dialog = openExport();
     expect(within(dialog).getByLabelText("Detail")).toHaveValue("standard");
@@ -135,23 +148,31 @@ describe("Export PDF", () => {
     expect(screen.queryByText(/Saved to/)).not.toBeInTheDocument();
   });
 
-  it("shows the engine's message and keeps the dialog open when the engine refuses", async () => {
+  it("closes the dialog and shows the engine's message in the Errors panel", async () => {
     respondWith(
       () => new Response(JSON.stringify({ detail: "beam is unstable" }), { status: 422 }),
     );
     const dialog = openExport();
     fireEvent.click(within(dialog).getByRole("button", { name: "Export" }));
-    expect(await screen.findByText("PDF not exported: beam is unstable")).toBeInTheDocument();
+    const errors = await screen.findByRole("list", { name: "Errors" });
+    expect(errors).toHaveTextContent("Export PDF");
+    expect(errors).toHaveTextContent("PDF not exported: beam is unstable");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(savePdf).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Export calc sheet" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Export PDF" }));
+    expect(
+      within(screen.getByRole("dialog", { name: "Export calc sheet" })).getByLabelText("Date"),
+    ).toHaveValue("2026-11-14");
   });
 
   it("explains that saving needs the desktop app outside Electron", async () => {
     delete window.files;
     const dialog = openExport();
     fireEvent.click(within(dialog).getByRole("button", { name: "Export" }));
-    expect(
-      await screen.findByText("PDF not exported: Saving files needs the desktop app"),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("list", { name: "Errors" })).toHaveTextContent(
+      "PDF not exported: Saving files needs the desktop app",
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

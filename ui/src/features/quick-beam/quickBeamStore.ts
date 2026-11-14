@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { enginePost, EngineRequestError } from "../../api/client";
+import { useErrorStore } from "../errors/errorStore";
 import type { components } from "../../api/generated/schema";
 import {
   applySuggestion,
@@ -50,9 +51,8 @@ export interface QuickBeamState {
   /** True when the form changed after `result` was returned (result is out of date). */
   changedSinceResult: boolean;
   submitting: boolean;
-  /** Required fields left empty, or the engine's error message, from the last submit. */
+  /** Required fields left empty in the last submit. Engine errors go to the Errors panel. */
   missing: string[];
-  error: string | null;
   /** Replace the values after a user edit; clears the highlight of the edited field. */
   edit: (values: QuickBeamFormValues, field?: string) => void;
   /** Replace all values (Load example, reset); clears every highlight. */
@@ -60,7 +60,8 @@ export interface QuickBeamState {
   /** Fill the suggestion's field and highlight it. Does NOT re-run. Returns false when the
    * form has no field for the suggestion. */
   suggest: (suggestion: Suggestion) => boolean;
-  submit: () => Promise<void>;
+  /** Runs the design; true when the engine returned a result. */
+  submit: () => Promise<boolean>;
   setSheet: (sheet: SheetSettings) => void;
   setExportOpen: (open: boolean) => void;
 }
@@ -74,7 +75,6 @@ export const useQuickBeamStore = create<QuickBeamState>()((set, get) => ({
   changedSinceResult: false,
   submitting: false,
   missing: [],
-  error: null,
   setSheet: (sheet) => set({ sheet }),
   exportOpen: false,
   setExportOpen: (open) => set({ exportOpen: open }),
@@ -102,10 +102,10 @@ export const useQuickBeamStore = create<QuickBeamState>()((set, get) => ({
   submit: async () => {
     const built = toRequest(get().values);
     if (!built.ok) {
-      set({ missing: built.missing, error: null });
-      return;
+      set({ missing: built.missing });
+      return false;
     }
-    set({ submitting: true, missing: [], error: null });
+    set({ submitting: true, missing: [] });
     try {
       const result = await enginePost("/api/v1/quick/beam", built.request);
       set({
@@ -115,12 +115,16 @@ export const useQuickBeamStore = create<QuickBeamState>()((set, get) => ({
         changedSinceResult: false,
         highlights: {},
       });
+      useErrorStore.getState().clearSource("Quick beam");
+      return true;
     } catch (error: unknown) {
       const message =
         error instanceof EngineRequestError || error instanceof Error
           ? error.message
           : String(error);
-      set({ submitting: false, error: message });
+      set({ submitting: false });
+      useErrorStore.getState().report("Quick beam", message);
+      return false;
     }
   },
 }));
@@ -137,6 +141,5 @@ export function resetQuickBeamStore(): void {
     changedSinceResult: false,
     submitting: false,
     missing: [],
-    error: null,
   });
 }

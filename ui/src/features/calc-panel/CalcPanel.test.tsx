@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetErrorStore, useErrorStore } from "../errors/errorStore";
 import { AppProviders } from "../../test/AppProviders";
 import { CalcPanel } from "./CalcPanel";
 import { stepText } from "./plainText";
@@ -173,11 +174,18 @@ describe("CalcPanel", () => {
     expect(await screen.findByText("Copied all steps")).toBeInTheDocument();
   });
 
-  it("reports a failed copy with an error toast", async () => {
+  it("reports a failed copy to the Errors panel, not as a pop-up", async () => {
+    resetErrorStore();
     writeText.mockRejectedValue(new Error("denied"));
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: "Copy all" }));
-    await waitFor(() => expect(screen.getByText("Could not copy all steps")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(useErrorStore.getState().errors.map((e) => [e.source, e.message])).toEqual([
+        ["Calc panel", "Could not copy all steps"],
+      ]),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText("Could not copy all steps")).not.toBeInTheDocument();
   });
 
   it("summarises bars per section, links and max utilisation from engine data", () => {

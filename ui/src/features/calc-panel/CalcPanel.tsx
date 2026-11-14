@@ -4,6 +4,7 @@ import { Button } from "../../components/Button";
 import { StatusBadge } from "../../components/StatusBadge";
 import { focusRing } from "../../components/styles";
 import { useToast } from "../../components/toastContext";
+import { useErrorStore } from "../errors/errorStore";
 import { groupLabel, groupSteps, isFailing, stepLocation, type StepGroup } from "./grouping";
 import { resultText, stepText } from "./plainText";
 import { StepRow } from "./StepRow";
@@ -37,16 +38,17 @@ export function CalcPanel({
   onExportPdf,
 }: CalcPanelProps) {
   const toast = useToast();
+  const reportError = useErrorStore((s) => s.report);
 
   function copy(text: string, what: string): void {
     const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
     if (!clipboard) {
-      toast({ tone: "error", message: `Could not copy ${what}: clipboard unavailable` });
+      reportError("Calc panel", `Could not copy ${what}: clipboard unavailable`);
       return;
     }
     clipboard.writeText(text).then(
       () => toast({ tone: "info", message: `Copied ${what}` }),
-      () => toast({ tone: "error", message: `Could not copy ${what}` }),
+      () => reportError("Calc panel", `Could not copy ${what}`),
     );
   }
 

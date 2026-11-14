@@ -1,5 +1,6 @@
 import { Drawer } from "../../components/Drawer";
 import { CalcPanelDock } from "./CalcPanelDock";
+import { ErrorsPanel } from "../errors/ErrorsPanel";
 import { ExportPdfModal } from "../quick-beam/ExportPdfModal";
 import { QuickBeamForm } from "../quick-beam/QuickBeamForm";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
@@ -28,7 +29,7 @@ export function AppShell() {
           {mainView === "quickBeam" ? <QuickBeamForm /> : <CanvasArea />}
           <div className={drawerOpen ? "h-48 [&>section]:h-full" : undefined}>
             <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Errors">
-              <p className="text-text-muted">No validation errors.</p>
+              <ErrorsPanel />
             </Drawer>
           </div>
         </main>
