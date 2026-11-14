@@ -39,7 +39,7 @@ select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF"]
 # "γ" is the partial safety factor symbol (γf, γm) used by both design codes.
 # "α" is the EC2 coefficient symbol (αcc, αct).
 # "ρ" is the reinforcement ratio symbol (ρ' in BS 8110 Table 3.11).
-allowed-confusables = ["×", "γ", "α", "ρ"]
+allowed-confusables = ["×", "γ", "α", "ρ", "σ"]
 
 [tool.ruff.lint.pep8-naming]
 # Unit suffixes keep SI case (code-standards.md §1): fcu_MPa, load_kN_per_m, M_kNm.

@@ -18,7 +18,6 @@ Inputs are in N, mm and MPa; the design moment step is shown in kN·m.
 import math
 import re
 from dataclasses import dataclass
-from typing import Literal
 
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.display import LEVER_ARM_DECIMALS
@@ -26,51 +25,15 @@ from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
 from engine.codes.base import GammaMPurpose
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.code import BS8110
+from engine.design.beam_geometry import BeamSection as BeamSection
+from engine.design.beam_geometry import Face as Face
+from engine.design.beam_geometry import Flange as Flange
+from engine.design.beam_geometry import require_positive
 from engine.design.errors import DesignInputError
 from engine.units import nmm_to_knm
 
 GROUP = "flexure"
-Face = Literal["sagging", "hogging"]
 _LOCATION = re.compile(r"^[A-Za-z0-9_-]+$")
-
-
-@dataclass(frozen=True)
-class Flange:
-    """Flange of a T or L beam. `bf_mm` is the effective width (cl. 3.4.1.5), as given.
-    `kind` matters only for minimum steel with the flange in tension (Table 3.25)."""
-
-    bf_mm: float
-    hf_mm: float
-    kind: Literal["T", "L"] = "T"
-
-
-@dataclass(frozen=True)
-class BeamSection:
-    """`b_mm` is the width (the web width bw for a flanged beam). `d2_mm` is d', the
-    depth from the compression face to the compression steel."""
-
-    b_mm: float
-    h_mm: float
-    d_mm: float
-    d2_mm: float
-    flange: Flange | None = None
-
-    def __post_init__(self) -> None:
-        for name in ("b_mm", "h_mm", "d_mm", "d2_mm"):
-            _require_positive(name, getattr(self, name))
-        if self.d_mm >= self.h_mm:
-            raise DesignInputError(f"d_mm ({self.d_mm}) must be less than h_mm ({self.h_mm})")
-        if self.d2_mm >= self.d_mm:
-            raise DesignInputError(f"d2_mm ({self.d2_mm}) must be less than d_mm ({self.d_mm})")
-        if self.flange is not None:
-            _require_positive("bf_mm", self.flange.bf_mm)
-            _require_positive("hf_mm", self.flange.hf_mm)
-            if self.flange.bf_mm < self.b_mm:
-                raise DesignInputError("flange width bf_mm must not be less than web width b_mm")
-            if self.flange.hf_mm >= self.h_mm:
-                raise DesignInputError("flange depth hf_mm must be less than h_mm")
-            if self.flange.kind not in ("T", "L"):
-                raise DesignInputError(f"flange kind must be 'T' or 'L', got {self.flange.kind!r}")
 
 
 @dataclass(frozen=True)
@@ -79,8 +42,8 @@ class BeamMaterials:
     fy_MPa: float
 
     def __post_init__(self) -> None:
-        _require_positive("fcu_MPa", self.fcu_MPa)
-        _require_positive("fy_MPa", self.fy_MPa)
+        require_positive("fcu_MPa", self.fcu_MPa)
+        require_positive("fy_MPa", self.fy_MPa)
 
 
 @dataclass(frozen=True)
@@ -100,11 +63,6 @@ class FlexureResult:
     @property
     def status(self) -> ResultStatus:
         return status_from_steps(self.steps)
-
-
-def _require_positive(name: str, value: float) -> None:
-    if not math.isfinite(value) or value <= 0:
-        raise DesignInputError(f"{name} must be a positive finite number, got {value!r}")
 
 
 @dataclass(frozen=True)

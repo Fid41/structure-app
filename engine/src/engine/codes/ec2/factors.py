@@ -54,6 +54,29 @@ CL_5_4 = "cl. 5.4"
 # VERIFY: moment redistribution clause (EN 1992-1-1 cl. 5.5). v1 applies none.
 CL_5_5 = "cl. 5.5"
 
+# Beam flexure (spec 07 step 1, unit 2.9). Rectangular stress block, fck ≤ 50 MPa.
+CL_3_1_6_EXPR = "cl. 3.1.6(1)P, Expr. (3.15)"
+CL_3_1_7 = "cl. 3.1.7(3)"
+CL_3_2_7 = "cl. 3.2.7"
+CL_6_1 = "cl. 6.1"
+# VERIFY: λ = 0.8 for fck ≤ 50 MPa (EN 1992-1-1 cl. 3.1.7(3), Expr. (3.19)).
+STRESS_BLOCK_DEPTH_FACTOR = 0.8
+# VERIFY: η = 1.0 for fck ≤ 50 MPa (EN 1992-1-1 cl. 3.1.7(3), Expr. (3.21)).
+STRESS_BLOCK_STRENGTH_FACTOR = 1.0
+# VERIFY: εcu3 = 0.0035 for fck ≤ 50 MPa (EN 1992-1-1 Table 3.1).
+CONCRETE_ULTIMATE_STRAIN = 0.0035
+# VERIFY: Es = 200 kN/mm² (EN 1992-1-1 cl. 3.2.7(4)).
+ES_MPa = 200_000.0
+# VERIFY: λ, η and εcu3 above take these values only up to fck 50 MPa (Expr. (3.19)-(3.22),
+# Table 3.1); higher grades are rejected until their values are implemented.
+FCK_MAX_MPa = 50.0
+# Practice limits, not EN 1992-1-1 clauses (founder, 2026-11-14).
+PRACTICE_LIMIT_REF = "Concrete Centre, How to: Beams (practice limit)"
+# VERIFY: x/d ≤ 0.45 without redistribution; gives K' 0.167 (αcc 0.85) / 0.197 (αcc 1.0).
+NEUTRAL_AXIS_MAX_RATIO = 0.45
+# VERIFY: lever arm z ≤ 0.95d.
+LEVER_ARM_MAX_RATIO = 0.95
+
 # Self-weight (unit 2.7).
 # VERIFY: reinforced concrete unit weight for EC2 projects (EN 1991-1-1 Table A.1).
 # Founder default (2026-11-13).
