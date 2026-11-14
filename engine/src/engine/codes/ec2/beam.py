@@ -1,7 +1,8 @@
 """EN 1992-1-1 beam flexure design (spec 07 step 1, unit 2.9).
 
-Designs one rectangular section for one design moment, singly or doubly reinforced, with
-the rectangular stress block of cl. 3.1.7(3): depth λx, stress η fcd, fcd = αcc fck / γc.
+Designs one section for one design moment, rectangular (singly or doubly reinforced) or
+flanged (T/L), with the rectangular stress block of cl. 3.1.7(3): depth λx, stress η fcd,
+fcd = αcc fck / γc.
 
 With k = η αcc / γc and u = λx/d, force and moment equilibrium give
   K = M / (b d² fck) = k u (1 - u/2),  z = d (1 - u/2) = d[0.5 + √(0.25 - K/(2k))].
@@ -10,8 +11,13 @@ follows αcc: 0.167 with the UK NA (αcc 0.85), 0.197 with CEN (αcc 1.0).
 K > K' → compression steel at z, x of the limit; its stress from strain compatibility
 (εcu3, Es).
 
+Flanged, sagging: M ≤ Mf (stress block filling the flange) → rectangular with b = bf.
+Otherwise the outstands carry MR,f = η fcd (bf - bw) hf (d - hf/2) and the web the rest,
+designed from Kw = (M - MR,f)/(bw d² fck) ≤ K' (above K' fails: compression steel in
+flanged sections is not designed). Hogging puts the flange in tension → b = bw.
+
 Steel design strength is fyk / code.gamma_m(STEEL). Inputs in N, mm and MPa; the design
-moment step is shown in kN·m. Flanged sections follow in step 1b.
+moment step is shown in kN·m.
 """
 
 import math
@@ -20,11 +26,11 @@ from dataclasses import dataclass
 
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.display import LEVER_ARM_DECIMALS
-from engine.calc_trace.types import ResultStatus, status_from_steps
+from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
 from engine.codes.base import GammaMPurpose
 from engine.codes.ec2 import factors as f
 from engine.codes.ec2.code import EC2
-from engine.design.beam_geometry import BeamSection, Face, require_positive
+from engine.design.beam_geometry import BeamSection, Face, Flange, require_positive
 from engine.design.errors import DesignInputError
 from engine.units import nmm_to_knm
 
@@ -84,6 +90,8 @@ class _Ctx:
         value: float | str,
         unit: str,
         decimals: int | None = None,
+        limit: float | None = None,
+        comparator: Comparator | None = None,
     ) -> CalcStep:
         return trace.step(
             id=f"{self.prefix}.{key}",
@@ -96,6 +104,8 @@ class _Ctx:
             value=value,
             unit=unit,
             decimals=decimals,
+            limit=limit,
+            comparator=comparator,
         )
 
     def en1992(self, ref: str) -> str:
@@ -136,8 +146,6 @@ def design_flexure(
         raise DesignInputError(f"face must be 'sagging' or 'hogging', got {face!r}")
     if not math.isfinite(moment_Nmm) or moment_Nmm < 0:
         raise DesignInputError(f"moment_Nmm must be a finite magnitude ≥ 0, got {moment_Nmm!r}")
-    if section.flange is not None:
-        raise DesignInputError("flanged sections are not implemented for EC2 yet (spec 07 step 1b)")
 
     gamma_s = code.gamma_m(GammaMPurpose.STEEL)
     gamma_c = code.gamma_m(GammaMPurpose.CONCRETE_FLEXURE_AXIAL)
@@ -184,7 +192,139 @@ def design_flexure(
             "MPa",
         ),
     ]
-    return _rectangular(ctx, steps, section.b_mm)
+    flange = section.flange
+    if flange is None:
+        return _rectangular(ctx, steps, section.b_mm)
+    if face == "hogging":
+        steps.append(_width_step(ctx, "flange in tension: rectangular, b = bw", section.b_mm))
+        return _rectangular(ctx, steps, section.b_mm)
+    return _flanged_sagging(ctx, steps, flange)
+
+
+def _width_step(ctx: _Ctx, text: str, width_mm: float) -> CalcStep:
+    return ctx.step(
+        "b",
+        "Width used for flexure",
+        ctx.en1992(f.CL_6_1),
+        text,
+        "b = {b}",
+        {"b": width_mm},
+        width_mm,
+        "mm",
+    )
+
+
+def _flanged_sagging(ctx: _Ctx, steps: list[CalcStep], flange: Flange) -> EC2FlexureResult:
+    """Stress block λx within the flange → rectangular with b = bf. Otherwise the flange
+    outstands carry Ff = η fcd (bf - bw) hf at (d - hf/2) and the web the rest."""
+    d = ctx.section.d_mm
+    bw = ctx.section.b_mm
+    bf, hf = flange.bf_mm, flange.hf_mm
+    m = ctx.moment_Nmm
+    stress = ctx.block_k * ctx.fck_MPa  # η αcc fck / γc
+    lever_f = d - hf / 2
+    # Moment when the stress block (depth λx) just fills the flange.
+    m_f = stress * bf * hf * lever_f
+    in_flange = m <= m_f
+    block = {"eta": f.STRESS_BLOCK_STRENGTH_FACTOR, "acc": ctx.code.alpha_cc, "gc": ctx.gamma_c}
+    steps += [
+        ctx.step(
+            "Mf",
+            "Moment with the stress block filling the flange",
+            ctx.en1992(f.CL_3_1_7),
+            "Mf = η αcc fck/γc × bf hf (d - hf/2)",
+            "Mf = {eta} × {acc} × {fck} / {gc} × {bf} × {hf} × ({d} - {hf} / 2)",
+            {**block, "fck": ctx.fck_MPa, "bf": bf, "hf": hf, "d": d},
+            nmm_to_knm(m_f),
+            "kN·m",
+        ),
+        ctx.step(
+            "neutral_axis",
+            "Position of the neutral axis",
+            ctx.en1992(f.CL_3_1_7),
+            "M ≤ Mf → stress block (depth λx) within the flange",
+            "M = {M} ≤ Mf = {Mf}" if in_flange else "M = {M} > Mf = {Mf}",
+            {"M": nmm_to_knm(m), "Mf": nmm_to_knm(m_f)},
+            "within flange" if in_flange else "below flange",
+            "",
+        ),
+    ]
+    if in_flange:
+        steps.append(_width_step(ctx, "stress block in flange: rectangular, b = bf", bf))
+        return _rectangular(ctx, steps, bf)
+
+    f_f = stress * (bf - bw) * hf
+    m_rf = f_f * lever_f
+    m_w = m - m_rf
+    k_w = m_w / (bw * d**2 * ctx.fck_MPa)
+    kp = k_prime(ctx.code)
+    k_w_step = ctx.step(
+        "Kw",
+        "Normalised web moment",
+        f"{ctx.en1992(f.CL_6_1)}; {f.PRACTICE_LIMIT_REF}",
+        "Kw = (M - MR,f) / (bw d² fck) ≤ K'",
+        "Kw = ({M} - {Mrf}) / ({bw} × {d}² × {fck})",
+        {"M": m, "Mrf": m_rf, "bw": bw, "d": d, "fck": ctx.fck_MPa},
+        k_w,
+        "-",
+        limit=kp,
+        comparator="<=",
+    )
+    steps += [
+        ctx.step(
+            "MRf",
+            "Moment carried by the flange outstands",
+            ctx.en1992(f.CL_3_1_7),
+            "MR,f = η αcc fck/γc × (bf - bw) hf (d - hf/2)",
+            "MR,f = {eta} × {acc} × {fck} / {gc} × ({bf} - {bw}) × {hf} × ({d} - {hf} / 2)",
+            {**block, "fck": ctx.fck_MPa, "bf": bf, "bw": bw, "hf": hf, "d": d},
+            nmm_to_knm(m_rf),
+            "kN·m",
+        ),
+        _k_prime_step(ctx, kp),
+        k_w_step,
+    ]
+    if k_w_step.check is not None and k_w_step.check.status == "fail":
+        return EC2FlexureResult(tuple(steps), None, 0.0, None, None)
+
+    z_raw = _lever_arm_mm(ctx, k_w)
+    z = min(z_raw, f.LEVER_ARM_MAX_RATIO * d)
+    a_s = f_f / ctx.fyd_MPa + m_w / (ctx.fyd_MPa * z)
+    steps += [
+        ctx.step(
+            "z_calc",
+            "Lever arm of the web from Kw",
+            ctx.en1992(f.CL_3_1_7),
+            "zw = d[0.5 + √(0.25 - Kw / (2 η αcc/γc))]",
+            "zw = {d} × [0.5 + √(0.25 - {K} / (2 × {eta} × {acc} / {gc}))]",
+            {"d": d, "K": k_w, **_block_values(ctx)},
+            z_raw,
+            "mm",
+            decimals=LEVER_ARM_DECIMALS,
+        ),
+        ctx.step(
+            "z",
+            "Lever arm of the web",
+            f.PRACTICE_LIMIT_REF,
+            "zw = min(zw, 0.95d)",
+            "zw = min({z}, 0.95 × {d})",
+            {"z": z_raw, "d": d},
+            z,
+            "mm",
+            decimals=LEVER_ARM_DECIMALS,
+        ),
+        ctx.step(
+            "As",
+            "Tension reinforcement required",
+            ctx.en1992(f.CL_6_1),
+            "As = MR,f / (fyd (d - hf/2)) + (M - MR,f) / (fyd zw)",
+            "As = {Mrf} / ({fyd} × ({d} - {hf} / 2)) + ({M} - {Mrf}) / ({fyd} × {z})",
+            {"Mrf": m_rf, "fyd": ctx.fyd_MPa, "d": d, "hf": hf, "M": m, "z": z},
+            a_s,
+            "mm²",
+        ),
+    ]
+    return EC2FlexureResult(tuple(steps), a_s, 0.0, None, None)
 
 
 def _lever_arm_mm(ctx: _Ctx, k_ratio: float) -> float:
@@ -199,6 +339,19 @@ def _block_values(ctx: _Ctx) -> dict[str, float]:
         "gc": ctx.gamma_c,
         "lam": f.STRESS_BLOCK_DEPTH_FACTOR,
     }
+
+
+def _k_prime_step(ctx: _Ctx, kp: float) -> CalcStep:
+    return ctx.step(
+        "K_prime",
+        "Limit K' at x/d = 0.45",
+        f"{ctx.en1992(f.CL_3_1_7)}; {f.PRACTICE_LIMIT_REF}",
+        "K' = (η αcc/γc) λ(x/d) [1 - λ(x/d)/2], x/d = 0.45",
+        "K' = ({eta} × {acc} / {gc}) × {lam} × {xd} × (1 - {lam} × {xd} / 2)",
+        {**_block_values(ctx), "xd": f.NEUTRAL_AXIS_MAX_RATIO},
+        kp,
+        "-",
+    )
 
 
 def _rectangular(ctx: _Ctx, steps: list[CalcStep], b_mm: float) -> EC2FlexureResult:
@@ -218,16 +371,7 @@ def _rectangular(ctx: _Ctx, steps: list[CalcStep], b_mm: float) -> EC2FlexureRes
             k,
             "-",
         ),
-        ctx.step(
-            "K_prime",
-            "Limit K' at x/d = 0.45",
-            f"{ctx.en1992(f.CL_3_1_7)}; {f.PRACTICE_LIMIT_REF}",
-            "K' = (η αcc/γc) λ(x/d) [1 - λ(x/d)/2], x/d = 0.45",
-            "K' = ({eta} × {acc} / {gc}) × {lam} × {xd} × (1 - {lam} × {xd} / 2)",
-            {**_block_values(ctx), "xd": f.NEUTRAL_AXIS_MAX_RATIO},
-            kp,
-            "-",
-        ),
+        _k_prime_step(ctx, kp),
         ctx.step(
             "compression_steel",
             "Compression reinforcement",

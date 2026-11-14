@@ -1,4 +1,4 @@
-"""EN 1992-1-1 beam flexure, rectangular sections (spec 07 step 1a, unit 2.9).
+"""EN 1992-1-1 beam flexure (spec 07 step 1, unit 2.9: 1a rectangular, 1b flanged).
 
 Two independent sources per case (spec 04 §6, founder rule); published numbers are
 re-checked by hand before use.
@@ -189,6 +189,82 @@ def test_compression_steel_outside_compression_zone_is_rejected() -> None:
         _design(section, 250.0)
 
 
+# --- Flanged (step 1b) ----------------------------------------------------------------
+
+# Structville "Design of reinforced concrete beams" (2020), L-beam mid-span: beff 895,
+# bw 230, h 450, d 399, fck 25, fyk 460, M 36.66 kN·m: k 0.01029, z = 0.95d = 379.05,
+# As 241.67 mm² (0.87fyk). The page gives no slab depth; hf = 150 is assumed here. Any
+# hf ≥ λx ≈ 40 mm keeps the stress block in the flange and gives the same As.
+# Re-checked by hand: k 0.010292, z 379.05, As = 36.66e6 / (400 × 379.05) = 241.79.
+STRUCTVILLE_L = BeamSection(
+    b_mm=230.0, h_mm=450.0, d_mm=399.0, d2_mm=50.0, flange=Flange(895.0, 150.0, "L")
+)
+# Below-flange case: independent hand calc only. VERIFY: second source.
+T_600 = BeamSection(b_mm=300.0, h_mm=600.0, d_mm=550.0, d2_mm=50.0, flange=Flange(600.0, 100.0))
+
+
+def test_structville_l_beam_stress_block_in_flange() -> None:
+    result = _design(STRUCTVILLE_L, 36.66, materials=C25_460)
+    steps = _steps(result)
+    assert steps["neutral_axis"].value == "within flange"
+    assert steps["b"].value == pytest.approx(895.0)
+    assert _value(result, "K") == pytest.approx(0.01029, rel=PUBLISHED_REL)
+    assert result.as_req_mm2 == pytest.approx(241.67, rel=PUBLISHED_REL)
+    # hand: Mf = 0.85 × 25 / 1.5 × 895 × 150 × (399 - 75) = 616.21 kN·m
+    assert _value(result, "Mf") == pytest.approx(616.2075, rel=REL)
+    assert result.z_mm == pytest.approx(379.05, rel=REL)
+    assert result.as_req_mm2 == pytest.approx(241.789, rel=REL)
+
+
+def test_flanged_neutral_axis_below_flange() -> None:
+    result = _design(T_600, 600.0)
+    # hand (UK NA, η αcc fck/γc = 17.0 MPa):
+    # Mf = 17 × 600 × 100 × 500 = 510.0 kN·m < 600 → below flange
+    # MR,f = 17 × 300 × 100 × 500 = 255.0 kN·m; Kw = 345e6 / (300 × 550² × 30) = 0.12672
+    # zw = 550 × [0.5 + √(0.25 - 0.12672/1.1333)] = 479.454
+    # As = 255e6 / (434.783 × 500) + 345e6 / (434.783 × 479.454) = 1173.0 + 1655.0 = 2828.0
+    steps = _steps(result)
+    assert steps["neutral_axis"].value == "below flange"
+    assert _value(result, "Mf") == pytest.approx(510.0, rel=REL)
+    assert _value(result, "MRf") == pytest.approx(255.0, rel=REL)
+    assert _value(result, "Kw") == pytest.approx(0.126722, rel=REL)
+    assert _value(result, "z") == pytest.approx(479.454, rel=REL)
+    assert result.as_req_mm2 == pytest.approx(2828.01, rel=REL)
+    assert result.status == "pass"
+
+
+def test_flanged_at_mf_is_continuous() -> None:
+    # CEN: Mf = 20 × 600 × 100 × 500 = 600.0 kN·m = M. Stress block depth = hf, so
+    # z = d - hf/2 = 500 and As = 600e6 / (434.783 × 500) = 2760.0 on either path.
+    result = _design(T_600, 600.0, code=CEN)
+    assert result.as_req_mm2 == pytest.approx(2760.0, rel=REL)
+    just_below = _design(T_600, 599.999, code=CEN)
+    just_above = _design(T_600, 600.001, code=CEN)
+    assert _steps(just_below)["neutral_axis"].value == "within flange"
+    assert _steps(just_above)["neutral_axis"].value == "below flange"
+    assert just_above.as_req_mm2 == pytest.approx(2760.0, rel=REL)
+    assert just_below.as_req_mm2 == pytest.approx(2760.0, rel=REL)
+
+
+def test_flanged_web_above_k_prime_fails() -> None:
+    # Kw = (900 - 255) e6 / (300 × 550² × 30) = 0.23691 > K' 0.16728
+    result = _design(T_600, 900.0)
+    kw = _steps(result)["Kw"]
+    assert kw.value == pytest.approx(0.236915, rel=REL)
+    assert kw.check is not None and kw.check.status == "fail"
+    assert kw.check.limit == pytest.approx(0.16728, rel=REL)
+    assert result.as_req_mm2 is None
+    assert result.status == "fail"
+
+
+def test_flanged_hogging_uses_web_width() -> None:
+    # Flange in tension: b = bw = 300; same as FOUNDER rectangular (d 550, M 250).
+    result = _design(T_600, 250.0, face="hogging")
+    assert _steps(result)["b"].value == pytest.approx(300.0)
+    assert "Mf" not in _steps(result)
+    assert result.as_req_mm2 == pytest.approx(1147.51, rel=REL)
+
+
 # --- Trace content --------------------------------------------------------------------
 
 ALL_CASES = [
@@ -197,6 +273,9 @@ ALL_CASES = [
     (STRUCTVILLE_SUP3, 36.296, UK),
     (STRUCTVILLE_DOUBLY, 761.24, UK),
     (SHALLOW, 250.0, CEN),
+    (STRUCTVILLE_L, 36.66, UK),
+    (T_600, 600.0, UK),
+    (T_600, 900.0, CEN),
 ]
 
 
@@ -260,14 +339,6 @@ def test_fck_above_50_is_rejected_with_a_clear_message() -> None:
 def test_invalid_materials_are_rejected(fck: float, fyk: float) -> None:
     with pytest.raises(DesignInputError):
         EC2BeamMaterials(fck_MPa=fck, fyk_MPa=fyk)
-
-
-def test_flanged_section_is_not_yet_supported() -> None:
-    section = BeamSection(
-        b_mm=300.0, h_mm=600.0, d_mm=550.0, d2_mm=50.0, flange=Flange(bf_mm=900.0, hf_mm=150.0)
-    )
-    with pytest.raises(DesignInputError, match="step 1b"):
-        _design(section, 250.0)
 
 
 @pytest.mark.parametrize("moment_kNm", [-1.0, float("inf")])
