@@ -201,36 +201,32 @@ def test_utilisation(
     )
 
 
-def test_result_reports_the_largest_utilisation_and_its_step() -> None:
+def _rated(id: str, value: float, limit: float, *, strength: bool) -> CalcStep:
+    return trace.step(
+        id=id,
+        group="g",
+        title=id,
+        clause="c",
+        formula="f",
+        template="",
+        values={},
+        value=value,
+        unit="-",
+        limit=limit,
+        comparator="<=",
+        is_strength=strength,
+    )
+
+
+def test_result_reports_the_largest_strength_utilisation_and_its_step() -> None:
+    """Founder (2026-11-14): only strength checks are utilisations; a detailing check with a
+    higher ratio (here 21.57 / 21.52) never governs."""
     steps = (
+        _rated("links", 0.9, 1.0, strength=True),
+        _rated("flexure", 0.95, 1.0, strength=True),
+        _rated("spacing", 21.57, 21.52, strength=False),
         trace.step(
-            id="a",
-            group="shear",
-            title="v",
-            clause="c",
-            formula="f",
-            template="",
-            values={},
-            value=0.9,
-            unit="MPa",
-            limit=4.5,
-            comparator="<=",
-        ),
-        trace.step(
-            id="b",
-            group="deflection",
-            title="L/d",
-            clause="c",
-            formula="f",
-            template="",
-            values={},
-            value=21.57,
-            unit="-",
-            limit=21.52,
-            comparator="<=",
-        ),
-        trace.step(
-            id="c",
+            id="bars",
             group="detailing",
             title="bars",
             clause="c",
@@ -242,15 +238,34 @@ def test_result_reports_the_largest_utilisation_and_its_step() -> None:
         ),
     )
     model = DesignResultModel.from_domain(DesignResult.from_steps(steps))
-    assert model.max_utilisation == pytest.approx(21.57 / 21.52)
-    assert model.max_utilisation_text == "1.00"
-    assert model.governing_step_id == "b"
-    empty = DesignResultModel.from_domain(DesignResult.from_steps(steps[2:]))
-    assert (empty.max_utilisation, empty.max_utilisation_text, empty.governing_step_id) == (
-        None,
-        "",
-        None,
-    )
+    assert model.max_utilisation == pytest.approx(0.95)
+    assert model.max_utilisation_text == "0.95"
+    assert model.governing_step_id == "flexure"
+    by_id = {s.id: s for s in model.steps}
+    assert by_id["spacing"].check is not None and by_id["spacing"].check.strength is False
+    assert by_id["spacing"].check.utilisation == pytest.approx(21.57 / 21.52)
+    detailing_only = DesignResultModel.from_domain(DesignResult.from_steps(steps[2:]))
+    assert (
+        detailing_only.max_utilisation,
+        detailing_only.max_utilisation_text,
+        detailing_only.governing_step_id,
+    ) == (None, "", None)
+
+
+def test_strength_flag_needs_a_check() -> None:
+    with pytest.raises(CalcTraceError, match="strength step needs a check"):
+        trace.step(
+            id="x",
+            group="g",
+            title="t",
+            clause="c",
+            formula="f",
+            template="",
+            values={},
+            value=1.0,
+            unit="-",
+            is_strength=True,
+        )
 
 
 def test_text_values_pass_through() -> None:

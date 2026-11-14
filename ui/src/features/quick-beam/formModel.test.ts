@@ -40,6 +40,7 @@ describe("toRequest", () => {
         aggregate_mm: 20,
         exposure: "mild",
         main_bar_diameter_mm: 20,
+        min_main_bar_mm: 12,
         dead_udl_kN_per_m: [25, 25, 25],
         imposed_udl_kN_per_m: [10, 10, 10],
         point_loads: [],

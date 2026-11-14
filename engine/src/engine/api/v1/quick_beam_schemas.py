@@ -8,6 +8,7 @@ from engine.analysis.beam_model import SupportType
 from engine.calc_trace.schemas import DesignResultModel
 from engine.codes.bs8110.beam_detailing import Exposure
 from engine.codes.bs8110.edition import DEFAULT_EDITION, BS8110Edition
+from engine.detailing.bars import DEFAULT_MIN_MAIN_BAR_MM
 
 _CONFIG = ConfigDict(extra="forbid", frozen=True)
 
@@ -56,6 +57,8 @@ class QuickBeamRequest(BaseModel):
     aggregate_mm: float = Field(gt=0)
     exposure: Exposure
     main_bar_diameter_mm: float = Field(gt=0)
+    # Bar selection never picks a smaller main bar (founder setting, default Y12).
+    min_main_bar_mm: float = Field(default=DEFAULT_MIN_MAIN_BAR_MM, gt=0)
     dead_udl_kN_per_m: list[float]
     imposed_udl_kN_per_m: list[float]
     point_loads: list[PointLoadIn] = []

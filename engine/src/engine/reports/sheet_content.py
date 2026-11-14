@@ -3,9 +3,9 @@
 "full": every step, grouped as in the calc panel.
 "standard": the design basis (analysis assumptions and steps without a location) in full; the
 analysis results as compact rows; for each check group the working of its GOVERNING section
-only (the location with the highest check utilisation in that group, then the largest design
-action M or V); and every failing step of any other location, in full. Utilisation is the
-engine's (`CheckModel.utilisation`).
+only (the location with the highest strength-check utilisation in that group, then the largest
+design action M or V); and every failing step of any other location, in full. Utilisation is
+the engine's (`CheckModel.utilisation` of strength checks only).
 """
 
 import math
@@ -62,7 +62,10 @@ def is_failing(step: CalcStepModel) -> bool:
 
 
 def step_utilisation(step: CalcStepModel) -> float | None:
-    return None if step.check is None else step.check.utilisation
+    """The step's utilisation if it is a strength check, else None (detailing and
+    serviceability checks are not utilisations)."""
+    check = step.check
+    return None if check is None or not check.strength else check.utilisation
 
 
 def max_utilisation(steps: Sequence[CalcStepModel]) -> float | None:

@@ -101,6 +101,14 @@ describe("Export PDF", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("defaults to the standard detail level", async () => {
+    const dialog = openExport();
+    expect(within(dialog).getByLabelText("Detail")).toHaveValue("standard");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Export" }));
+    await waitFor(() => expect(savePdf).toHaveBeenCalledTimes(1));
+    expect(calcSheetBodies()).toEqual([expect.objectContaining({ detail: "standard" })]);
+  });
+
   it("exports the shown result even after the form changed, and says so", async () => {
     useQuickBeamStore.getState().edit({ ...useQuickBeamStore.getState().values, h_mm: 900 });
     const dialog = openExport();

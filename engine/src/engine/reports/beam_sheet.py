@@ -3,8 +3,8 @@ design basis rows (step 3).
 
 Every string is the engine's display text: design M / V and As,req (or Asv/sv) are the step
 `value_text` with its unit, bars and links the section summary the calc panel shows, and the
-utilisation the largest check utilisation of the section's steps (2 dp, as
-`max_utilisation_text`).
+utilisation the largest strength-check utilisation of the section's steps (2 dp, as
+`max_utilisation_text`): flexure As/As,prov, shear (Asv/sv)req/(Asv/sv)prov and v/vmax.
 """
 
 from dataclasses import dataclass
@@ -97,6 +97,7 @@ def beam_element_summary(beam: QuickBeamInput) -> tuple[tuple[str, str], ...]:
         ("Cover", f"{_n(beam.cover_mm)} mm (nominal, to links)"),
         ("Links", f"φ{_n(beam.link_diameter_mm)}, {beam.link_legs} legs"),
         ("Main bar size assumed", f"φ{_n(beam.main_bar_diameter_mm)}"),
+        ("Smallest main bar", f"φ{_n(beam.min_main_bar_mm)}"),
         ("Aggregate, exposure", f"{_n(beam.aggregate_mm)} mm, {beam.exposure}"),
         ("Characteristic UDL", _udls(beam)),
     ]

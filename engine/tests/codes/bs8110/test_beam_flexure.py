@@ -103,7 +103,8 @@ def test_singly_reinforced_amd3() -> None:
     assert result.x_mm == pytest.approx(102.80, rel=REL)
     assert result.as_req_mm2 == pytest.approx(936.72, rel=REL)
     assert result.as2_req_mm2 == 0.0
-    assert _steps(result)["compression_steel"].value == "not required"
+    assert _steps(result)["compression_steel"].value == "singly reinforced"
+    assert _steps(result)["compression_steel"].formula == "K ≤ K': singly reinforced"
     assert result.status == "pass"
 
 
@@ -295,7 +296,30 @@ def test_every_step_has_clause_group_and_unique_id(
         assert s.group == "flexure"
         assert s.id.startswith("beam.B1.flexure.span1.")
         assert s.clause.startswith("BS 8110-1:1997 + Amd 3 (2007) ")
-        assert s.formula and s.substituted
+        assert s.formula
+        # The design moment is an input (founder: one line with its governing arrangement),
+        # so it has nothing to substitute; every calculated step shows its numbers.
+        assert s.substituted or s.id.endswith(".M")
+
+
+def test_design_moment_is_one_line_with_its_governing_arrangement() -> None:
+    result = design_flexure(
+        element_id="B1",
+        location="span1",
+        face="sagging",
+        section=RECT_300x600,
+        materials=C30_460,
+        moment_Nmm=185e6,
+        code=AMD3,
+        governing_case="alternate spans 1, 3 loaded",
+    )
+    m = _steps(result)["M"]
+    assert (m.title, m.formula, m.substituted) == (
+        "Design moment (sagging)",
+        "M, governing: alternate spans 1, 3 loaded",
+        "",
+    )
+    assert m.value == pytest.approx(185.0)
 
 
 def test_substituted_line_shows_the_numbers() -> None:

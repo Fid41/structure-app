@@ -151,7 +151,8 @@ export interface components {
          * CheckModel
          * @description API form of `Check`. `limit_text` is the limit as printed, in the step's unit;
          *     `relation_text` the check as printed ("21.57 > 21.52" when it fails); `utilisation`
-         *     demand/capacity, None where it means nothing (`calc_trace.display.utilisation`).
+         *     demand/capacity, None where it means nothing (`calc_trace.display.utilisation`);
+         *     `strength` whether it counts towards utilisation (see `Check`).
          */
         CheckModel: {
             /**
@@ -170,6 +171,8 @@ export interface components {
              * @enum {string}
              */
             status: "pass" | "fail" | "info";
+            /** Strength */
+            strength: boolean;
             /** Utilisation */
             utilisation: number | null;
         };
@@ -188,8 +191,9 @@ export interface components {
         };
         /**
          * DesignResultModel
-         * @description API form of `DesignResult`. `max_utilisation` is the largest check utilisation, with its
-         *     text (2 dp, "" when no check has one) and the step it comes from (first one on a tie).
+         * @description API form of `DesignResult`. `max_utilisation` is the largest utilisation of the strength
+         *     checks, with its text (2 dp, "" when no strength check has one) and the step it comes from
+         *     (the governing strength check; first one on a tie).
          */
         DesignResultModel: {
             /** Governing Step Id */
@@ -352,6 +356,11 @@ export interface components {
             link_legs: number;
             /** Main Bar Diameter Mm */
             main_bar_diameter_mm: number;
+            /**
+             * Min Main Bar Mm
+             * @default 12
+             */
+            min_main_bar_mm: number;
             /**
              * Point Loads
              * @default []

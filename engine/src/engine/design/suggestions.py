@@ -219,6 +219,7 @@ def _bar_candidates(case: SectionCase) -> Iterator[_Candidate[SectionCase]]:
     options = [
         BarArrangement(n, phi)
         for phi in BAR_DIAMETERS_MM
+        if phi >= case.inputs.min_main_bar_mm
         for n in range(MIN_BARS, int(width // phi) + 1)
         if BarArrangement(n, phi) != case.tension_bars
     ]

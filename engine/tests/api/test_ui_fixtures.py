@@ -40,6 +40,7 @@ STRUCTURALGUIDE_REQUEST: dict[str, Any] = {
     "aggregate_mm": 20,
     "exposure": "mild",
     "main_bar_diameter_mm": 25,
+    "min_main_bar_mm": 12,
     "dead_udl_kN_per_m": [12.5],
     "imposed_udl_kN_per_m": [8.59375],
     "point_loads": [],

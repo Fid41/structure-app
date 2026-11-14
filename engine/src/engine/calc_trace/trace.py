@@ -46,8 +46,10 @@ def step(
     comparator: Comparator | None = None,
     sig_figs: int = DEFAULT_SIG_FIGS,
     decimals: int | None = None,
+    is_strength: bool = False,
 ) -> CalcStep:
-    """Build a CalcStep. With `limit` and `comparator`, the check status comes from `value`.
+    """Build a CalcStep. With `limit` and `comparator`, the check status comes from `value`;
+    `is_strength` marks it as a strength check (counted in utilisation, see `Check`).
 
     `decimals` overrides the unit's display decimals; a numeric value needs a unit the display
     formatter knows, so every step can be printed."""
@@ -58,9 +60,11 @@ def step(
         if isinstance(value, str):
             raise CalcTraceError(f"Step {id!r}: a checked step needs a numeric value")
         status = check_status(value, limit, comparator)
-        check = Check(limit=limit, comparator=comparator, status=status)
+        check = Check(limit=limit, comparator=comparator, status=status, strength=is_strength)
     elif limit is not None or comparator is not None:
         raise CalcTraceError(f"Step {id!r}: give both limit and comparator, or neither")
+    elif is_strength:
+        raise CalcTraceError(f"Step {id!r}: a strength step needs a check")
     return CalcStep(
         id=id,
         group=group,

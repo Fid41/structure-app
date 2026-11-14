@@ -38,6 +38,7 @@ export const NUMBER_FIELDS = [
   "link_legs",
   "aggregate_mm",
   "main_bar_diameter_mm",
+  "min_main_bar_mm",
   "unit_weight_kN_per_m3",
 ] as const;
 export type NumberField = (typeof NUMBER_FIELDS)[number];
@@ -78,6 +79,7 @@ const MATERIAL_DEFAULTS = {
   link_legs: 2,
   aggregate_mm: 20,
   main_bar_diameter_mm: 20,
+  min_main_bar_mm: 12,
 } as const;
 
 /** Starting form: one empty span, typical material inputs, self-weight on. */
@@ -183,6 +185,7 @@ export function toRequest(values: QuickBeamFormValues): RequestResult {
     aggregate_mm: need(values.aggregate_mm, "Aggregate size"),
     exposure: values.exposure,
     main_bar_diameter_mm: need(values.main_bar_diameter_mm, "Assumed main bar"),
+    min_main_bar_mm: need(values.min_main_bar_mm, "Smallest main bar"),
     dead_udl_kN_per_m: spans.map((s) => s.dead),
     imposed_udl_kN_per_m: spans.map((s) => s.imposed),
     point_loads: values.point_loads.map((p, i) => ({

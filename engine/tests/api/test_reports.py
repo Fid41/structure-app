@@ -159,6 +159,7 @@ def test_design_basis_rows_echo_the_inputs() -> None:
         "Cover": "30 mm (nominal, to links)",
         "Links": "φ10, 2 legs",
         "Main bar size assumed": "φ20",
+        "Smallest main bar": "φ12",
         "Aggregate, exposure": "20 mm, mild",
         "Characteristic UDL": (
             "Span 1: gk 25, qk 10 kN/m; Span 2: gk 25, qk 10 kN/m; Span 3: gk 25, qk 10 kN/m"

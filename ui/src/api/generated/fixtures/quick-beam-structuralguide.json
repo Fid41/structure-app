@@ -22,6 +22,7 @@
     "aggregate_mm": 20,
     "exposure": "mild",
     "main_bar_diameter_mm": 25,
+    "min_main_bar_mm": 12,
     "dead_udl_kN_per_m": [
       12.5
     ],
@@ -450,7 +451,7 @@
         "design_value": 124.99999999991805,
         "unit": "kN",
         "d_mm": 550.0,
-        "reinforcement": "φ10 2 legs @ 412",
+        "reinforcement": "φ10 2 legs @ 400",
         "status": "pass"
       },
       {
@@ -459,7 +460,7 @@
         "design_value": 124.9999999999106,
         "unit": "kN",
         "d_mm": 550.0,
-        "reinforcement": "φ10 2 legs @ 412",
+        "reinforcement": "φ10 2 legs @ 400",
         "status": "pass"
       }
     ],
@@ -663,7 +664,8 @@
             "status": "pass",
             "limit_text": "25",
             "relation_text": "25 = 25 mm",
-            "utilisation": null
+            "utilisation": null,
+            "strength": false
           },
           "decimals": null,
           "value_text": "25",
@@ -674,8 +676,8 @@
           "group": "flexure",
           "title": "Design moment (sagging)",
           "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
-          "formula": "M",
-          "substituted": "M = 250",
+          "formula": "M, governing: all spans loaded",
+          "substituted": "",
           "value": 249.9999999997246,
           "unit": "kN·m",
           "check": null,
@@ -716,13 +718,13 @@
           "group": "flexure",
           "title": "Compression reinforcement",
           "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
-          "formula": "K > K' → compression steel required (no redistribution)",
+          "formula": "K ≤ K': singly reinforced",
           "substituted": "K = 0.1469 ≤ K' = 0.156",
-          "value": "not required",
+          "value": "singly reinforced",
           "unit": "",
           "check": null,
           "decimals": null,
-          "value_text": "not required",
+          "value_text": "singly reinforced",
           "unit_text": ""
         },
         {
@@ -782,6 +784,28 @@
           "unit_text": "mm²"
         },
         {
+          "id": "beam.B1.flexure.span1.utilisation",
+          "group": "flexure",
+          "title": "Flexural utilisation",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.4.4",
+          "formula": "As (from flexure) / As,prov ≤ 1",
+          "substituted": "1430 / 1473",
+          "value": 0.9712089831130801,
+          "unit": "-",
+          "check": {
+            "limit": 1.0,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "1.000",
+            "relation_text": "0.971 ≤ 1.000",
+            "utilisation": 0.9712089831130801,
+            "strength": true
+          },
+          "decimals": null,
+          "value_text": "0.971",
+          "unit_text": ""
+        },
+        {
           "id": "beam.B1.detailing.span1.as_min",
           "group": "detailing",
           "title": "Minimum tension steel",
@@ -814,7 +838,7 @@
           "group": "detailing",
           "title": "Tension bars",
           "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.12.11.1",
-          "formula": "one layer, one size, smallest area ≥ As,req that fits",
+          "formula": "one layer, one size ≥ 12 mm, smallest area ≥ As,req that fits",
           "substituted": "3Y25",
           "value": "3Y25",
           "unit": "",
@@ -838,7 +862,8 @@
             "status": "pass",
             "limit_text": "1430",
             "relation_text": "1473 ≥ 1430 mm²",
-            "utilisation": 0.9712089831130801
+            "utilisation": 0.9712089831130801,
+            "strength": false
           },
           "decimals": null,
           "value_text": "1473",
@@ -859,7 +884,8 @@
             "status": "pass",
             "limit_text": "25",
             "relation_text": "40 ≥ 25 mm",
-            "utilisation": 0.625
+            "utilisation": 0.625,
+            "strength": false
           },
           "decimals": null,
           "value_text": "40",
@@ -880,7 +906,8 @@
             "status": "pass",
             "limit_text": "160",
             "relation_text": "40 ≤ 160 mm",
-            "utilisation": 0.25
+            "utilisation": 0.25,
+            "strength": false
           },
           "decimals": null,
           "value_text": "40",
@@ -901,7 +928,8 @@
             "status": "pass",
             "limit_text": "5378",
             "relation_text": "1473 ≤ 5378 mm²",
-            "utilisation": 0.2738487320074785
+            "utilisation": 0.2738487320074785,
+            "strength": false
           },
           "decimals": null,
           "value_text": "1473",
@@ -936,7 +964,8 @@
             "status": "pass",
             "limit_text": "25",
             "relation_text": "35 ≥ 25 mm",
-            "utilisation": 0.7142857142857143
+            "utilisation": 0.7142857142857143,
+            "strength": false
           },
           "decimals": null,
           "value_text": "35",
@@ -1069,7 +1098,8 @@
             "status": "pass",
             "limit_text": "18.2",
             "relation_text": "14.5 ≤ 18.2",
-            "utilisation": 0.7988493001397988
+            "utilisation": 0.7988493001397988,
+            "strength": false
           },
           "decimals": 1,
           "value_text": "14.5",
@@ -1118,7 +1148,8 @@
             "status": "pass",
             "limit_text": "4.00",
             "relation_text": "1.01 ≤ 4.00 N/mm²",
-            "utilisation": 0.25252525252508695
+            "utilisation": 0.25252525252508695,
+            "strength": true
           },
           "decimals": null,
           "value_text": "1.01",
@@ -1267,7 +1298,7 @@
         {
           "id": "beam.B1.shear.span1-left.sv",
           "group": "shear",
-          "title": "Maximum spacing for these links",
+          "title": "Required link spacing",
           "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
           "formula": "sv = min(Asv / (Asv/sv), 0.75d)",
           "substituted": "sv = min(698.1, 412.5)",
@@ -1277,6 +1308,108 @@
           "decimals": null,
           "value_text": "413",
           "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.sv_prov",
+          "group": "shear",
+          "title": "Link spacing provided",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "sv,prov = sv rounded down to 25 mm ≥ 25 mm",
+          "substituted": "sv,prov = 25 × floor(412.5 / 25)",
+          "value": 400.0,
+          "unit": "mm",
+          "check": {
+            "limit": 25.0,
+            "comparator": ">=",
+            "status": "pass",
+            "limit_text": "25",
+            "relation_text": "400 ≥ 25 mm",
+            "utilisation": 0.0625,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "400",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.sv_prov_strength",
+          "group": "shear",
+          "title": "Provided spacing within required (strength)",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "sv,prov ≤ Asv / (Asv/sv)",
+          "substituted": "400 ≤ 698.1",
+          "value": 400.0,
+          "unit": "mm",
+          "check": {
+            "limit": 698.1317007977319,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "698",
+            "relation_text": "400 ≤ 698 mm",
+            "utilisation": 0.5729577951308231,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "400",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.sv_prov_max",
+          "group": "shear",
+          "title": "Provided spacing within maximum",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "sv,prov ≤ 0.75d",
+          "substituted": "400 ≤ 412.5",
+          "value": 400.0,
+          "unit": "mm",
+          "check": {
+            "limit": 412.5,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "413",
+            "relation_text": "400 ≤ 413 mm",
+            "utilisation": 0.9696969696969697,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "400",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.asv_sv_prov",
+          "group": "shear",
+          "title": "Link area per unit length provided",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "(Asv/sv)prov = Asv / sv,prov",
+          "substituted": "157.1 / 400",
+          "value": 0.39269908169872414,
+          "unit": "mm²/mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.393",
+          "unit_text": "mm²/mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.utilisation",
+          "group": "shear",
+          "title": "Shear utilisation (links)",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "(Asv/sv)req / (Asv/sv)prov ≤ 1",
+          "substituted": "0.225 / 0.3927",
+          "value": 0.5729577951308231,
+          "unit": "-",
+          "check": {
+            "limit": 1.0,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "1.000",
+            "relation_text": "0.573 ≤ 1.000",
+            "utilisation": 0.5729577951308231,
+            "strength": true
+          },
+          "decimals": null,
+          "value_text": "0.573",
+          "unit_text": ""
         },
         {
           "id": "beam.B1.shear.span1-left.lateral",
@@ -1293,7 +1426,8 @@
             "status": "pass",
             "limit_text": "550",
             "relation_text": "165 ≤ 550 mm",
-            "utilisation": 0.3
+            "utilisation": 0.3,
+            "strength": false
           },
           "decimals": null,
           "value_text": "165",
@@ -1342,7 +1476,8 @@
             "status": "pass",
             "limit_text": "4.00",
             "relation_text": "1.01 ≤ 4.00 N/mm²",
-            "utilisation": 0.2525252525250719
+            "utilisation": 0.2525252525250719,
+            "strength": true
           },
           "decimals": null,
           "value_text": "1.01",
@@ -1491,7 +1626,7 @@
         {
           "id": "beam.B1.shear.span1-right.sv",
           "group": "shear",
-          "title": "Maximum spacing for these links",
+          "title": "Required link spacing",
           "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
           "formula": "sv = min(Asv / (Asv/sv), 0.75d)",
           "substituted": "sv = min(698.1, 412.5)",
@@ -1501,6 +1636,108 @@
           "decimals": null,
           "value_text": "413",
           "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.sv_prov",
+          "group": "shear",
+          "title": "Link spacing provided",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "sv,prov = sv rounded down to 25 mm ≥ 25 mm",
+          "substituted": "sv,prov = 25 × floor(412.5 / 25)",
+          "value": 400.0,
+          "unit": "mm",
+          "check": {
+            "limit": 25.0,
+            "comparator": ">=",
+            "status": "pass",
+            "limit_text": "25",
+            "relation_text": "400 ≥ 25 mm",
+            "utilisation": 0.0625,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "400",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.sv_prov_strength",
+          "group": "shear",
+          "title": "Provided spacing within required (strength)",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "sv,prov ≤ Asv / (Asv/sv)",
+          "substituted": "400 ≤ 698.1",
+          "value": 400.0,
+          "unit": "mm",
+          "check": {
+            "limit": 698.1317007977319,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "698",
+            "relation_text": "400 ≤ 698 mm",
+            "utilisation": 0.5729577951308231,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "400",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.sv_prov_max",
+          "group": "shear",
+          "title": "Provided spacing within maximum",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.4.5.5",
+          "formula": "sv,prov ≤ 0.75d",
+          "substituted": "400 ≤ 412.5",
+          "value": 400.0,
+          "unit": "mm",
+          "check": {
+            "limit": 412.5,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "413",
+            "relation_text": "400 ≤ 413 mm",
+            "utilisation": 0.9696969696969697,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "400",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.asv_sv_prov",
+          "group": "shear",
+          "title": "Link area per unit length provided",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "(Asv/sv)prov = Asv / sv,prov",
+          "substituted": "157.1 / 400",
+          "value": 0.39269908169872414,
+          "unit": "mm²/mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.393",
+          "unit_text": "mm²/mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.utilisation",
+          "group": "shear",
+          "title": "Shear utilisation (links)",
+          "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.7",
+          "formula": "(Asv/sv)req / (Asv/sv)prov ≤ 1",
+          "substituted": "0.225 / 0.3927",
+          "value": 0.5729577951308231,
+          "unit": "-",
+          "check": {
+            "limit": 1.0,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "1.000",
+            "relation_text": "0.573 ≤ 1.000",
+            "utilisation": 0.5729577951308231,
+            "strength": true
+          },
+          "decimals": null,
+          "value_text": "0.573",
+          "unit_text": ""
         },
         {
           "id": "beam.B1.shear.span1-right.lateral",
@@ -1517,7 +1754,8 @@
             "status": "pass",
             "limit_text": "550",
             "relation_text": "165 ≤ 550 mm",
-            "utilisation": 0.3
+            "utilisation": 0.3,
+            "strength": false
           },
           "decimals": null,
           "value_text": "165",
@@ -1528,7 +1766,7 @@
       "reinforcement": {},
       "max_utilisation": 0.9712089831130801,
       "max_utilisation_text": "0.97",
-      "governing_step_id": "beam.B1.detailing.span1.as_prov"
+      "governing_step_id": "beam.B1.flexure.span1.utilisation"
     }
   }
 }

@@ -11,6 +11,7 @@ Sources:
 """
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -34,6 +35,9 @@ ORIGINAL = BS8110(CodeSettings(edition=BS8110Edition.ORIGINAL_1997.value))
 SECTION = BeamSection(b_mm=300.0, h_mm=600.0, d_mm=540.0, d2_mm=50.0)
 C30 = BeamMaterials(fcu_MPa=30.0, fy_MPa=460.0)
 INPUTS = DetailingInputs(cover_mm=30.0, link_diameter_mm=10.0, aggregate_mm=20.0, exposure="mild")
+# The hand calcs below were made when Y10 main bars were allowed; they keep that setting.
+# The beam default (Y12 minimum, founder 2026-11-14) is tested separately.
+Y10_INPUTS = replace(INPUTS, min_main_bar_mm=10.0)
 
 
 def _detail(
@@ -45,6 +49,7 @@ def _detail(
     materials: BeamMaterials = C30,
     inputs: DetailingInputs = INPUTS,
     code: BS8110 = AMD3,
+    tension_bars: BarArrangement | None = None,
 ) -> DetailingResult:
     return check_detailing(
         element_id="B1",
@@ -56,6 +61,7 @@ def _detail(
         as_req_mm2=as_req_mm2,
         as2_req_mm2=as2_req_mm2,
         code=code,
+        tension_bars=tension_bars,
     )
 
 
@@ -106,7 +112,7 @@ def test_founder_hand_check() -> None:
 
 def test_minimum_steel_governs() -> None:
     # As 100 < As,min 234 → design 234 → 3Y10 (235.6), gap (220 - 30)/2 = 95.
-    r = _detail(as_req_mm2=100.0)
+    r = _detail(as_req_mm2=100.0, inputs=Y10_INPUTS)
     assert r.as_design_mm2 == pytest.approx(234.0, rel=REL)
     assert r.tension_bars == BarArrangement(3, 10.0)
     assert r.status == "pass"
@@ -146,7 +152,7 @@ def test_mild_steel_columns() -> None:
 def test_compression_steel_minimum_and_bars() -> None:
     # As' 300 < 0.2 % × 300 × 600 = 360 → 5Y10 (392.7; gap (220 - 50)/4 = 42.5 ≥ 25)
     # beats 4Y12 (452) and 3Y16 (603). No maximum spacing for compression bars.
-    r = _detail(as2_req_mm2=300.0)
+    r = _detail(as2_req_mm2=300.0, inputs=Y10_INPUTS)
     s = _steps(r)
     assert _num(s["as2_min"]) == pytest.approx(360.0, rel=REL)
     assert r.compression_bars == BarArrangement(5, 10.0)
@@ -201,7 +207,7 @@ def test_no_arrangement_fits() -> None:
 def test_maximum_spacing_is_checked_on_a_wide_beam() -> None:
     # b 600, As,req 500: 7Y10 (549.8), gap (520 - 70)/6 = 75 ≤ 160.
     section = BeamSection(b_mm=600.0, h_mm=600.0, d_mm=540.0, d2_mm=50.0)
-    r = _detail(as_req_mm2=500.0, section=section)
+    r = _detail(as_req_mm2=500.0, section=section, inputs=Y10_INPUTS)
     s = _steps(r)
     assert r.tension_bars == BarArrangement(7, 10.0)
     assert _num(s["spacing_max"]) == pytest.approx(75.0, rel=REL)
@@ -428,3 +434,37 @@ def test_engineer_arrangement_replaces_selection_and_is_checked() -> None:
     )
     assert small.status == "fail"
     assert _steps(small)["as_prov"].check.status == "fail"  # type: ignore[union-attr]
+
+
+# --- Smallest main bar (founder setting, default Y12, 2026-11-14) ------------------
+
+
+def test_beam_default_never_selects_bars_below_y12() -> None:
+    # Same As,req 234 as test_minimum_steel_governs: with Y10 allowed 3Y10 (235.6); with the
+    # default Y12 minimum 3Y12 (339.3, gap (220 - 36)/2 = 92).
+    assert INPUTS.min_main_bar_mm == 12.0
+    r = _detail(as_req_mm2=100.0)
+    assert r.tension_bars == BarArrangement(3, 12.0)
+    assert "≥ 12 mm" in _steps(r)["bars"].formula
+
+
+def test_compression_bars_respect_the_minimum_too() -> None:
+    # As' 360 (0.2 % min): Y10 not allowed → 4Y12 (452.4) beats 3Y16 (603.2).
+    r = _detail(as2_req_mm2=300.0)
+    assert r.compression_bars == BarArrangement(4, 12.0)
+
+
+def test_minimum_bar_setting_can_be_raised() -> None:
+    r = _detail(as_req_mm2=100.0, inputs=replace(INPUTS, min_main_bar_mm=16.0))
+    assert r.tension_bars is not None and r.tension_bars.diameter_mm == 16.0
+
+
+def test_no_fit_message_names_the_allowed_sizes() -> None:
+    narrow = BeamSection(b_mm=100.0, h_mm=600.0, d_mm=540.0, d2_mm=50.0)
+    r = _detail(as_req_mm2=3000.0, section=narrow)
+    assert "Y12-Y40" in _steps(r)["as_prov"].formula
+
+
+def test_engineer_bars_below_the_minimum_are_still_checked_not_replaced() -> None:
+    r = _detail(as_req_mm2=100.0, tension_bars=BarArrangement(4, 10.0))
+    assert r.tension_bars == BarArrangement(4, 10.0)

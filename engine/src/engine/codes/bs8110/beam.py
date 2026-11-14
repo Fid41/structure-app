@@ -158,11 +158,13 @@ def design_flexure(
     materials: BeamMaterials,
     moment_Nmm: float,
     code: BS8110,
+    governing_case: str = "",
 ) -> FlexureResult:
     """Flexural design of one beam section for a design moment magnitude `moment_Nmm` ≥ 0.
 
     `face` says which face is in tension. `location` labels the step ids
     (`beam.{element_id}.flexure.{location}.…`), e.g. "span1" or "supportB".
+    `governing_case` (e.g. "alternate spans 1, 3 loaded") is printed with the design moment.
     """
     if not element_id.strip():
         raise DesignInputError("element_id must not be empty")
@@ -189,9 +191,9 @@ def design_flexure(
             "M",
             f"Design moment ({face})",
             f.FLEXURE_RECT_CLAUSE,
-            "M",
-            "M = {M}",
-            {"M": m_kNm},
+            f"M, governing: {governing_case}" if governing_case else "M",
+            "",
+            {},
             m_kNm,
             "kN·m",
         ),
@@ -255,10 +257,14 @@ def _rectangular(ctx: _Ctx, steps: list[CalcStep], b_mm: float, symbol: str) -> 
             "compression_steel",
             "Compression reinforcement",
             f.FLEXURE_RECT_CLAUSE,
-            "K > K' → compression steel required (no redistribution)",
+            (
+                "K > K' → compression steel required (no redistribution)"
+                if doubly
+                else "K ≤ K': singly reinforced"
+            ),
             ("K = {K} > K' = {Kp}" if doubly else "K = {K} ≤ K' = {Kp}"),
             {"K": k, "Kp": f.K_PRIME},
-            "required" if doubly else "not required",
+            "required" if doubly else "singly reinforced",
             "",
         )
     )

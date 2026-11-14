@@ -15,11 +15,15 @@ ResultStatus = Literal["pass", "fail"]
 
 @dataclass(frozen=True)
 class Check:
-    """A step's value compared against a limit."""
+    """A step's value compared against a limit. `strength` marks a strength check (e.g.
+    As/As,prov, (Asv/sv)req/(Asv/sv)prov, v/vmax): only these count towards a section's
+    utilisation and the maximum utilisation. Detailing checks (minimum steel, spacing, cover)
+    and serviceability checks still pass or fail, but are not utilisations."""
 
     limit: float
     comparator: Comparator
     status: CheckStatus
+    strength: bool = False
 
 
 @dataclass(frozen=True)

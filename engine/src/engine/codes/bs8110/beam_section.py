@@ -5,13 +5,15 @@ As,req = max(As from flexure, As,min), As,prov and As',prov from the selected ba
 Hanger bars are not selected, so As',prov is 0 unless compression steel is required
 (conservative for MFc). Deflection is checked at the section that governs it: a span in
 sagging, or the support of a cantilever in hogging. Shear is designed separately
-(`beam_shear.design_shear`).
+(`beam_shear.design_shear`). The flexural utilisation As (from flexure) / As,prov is the
+section's strength check (founder, 2026-11-14); minimum steel and spacing are detailing.
 """
 
 from dataclasses import dataclass
 
-from engine.calc_trace import CalcStep
+from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.types import ResultStatus, status_from_steps
+from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.beam import BeamMaterials, BeamSection, Face, FlexureResult, design_flexure
 from engine.codes.bs8110.beam_deflection import DeflectionResult, SupportCondition, check_deflection
 from engine.codes.bs8110.beam_detailing import DetailingInputs, DetailingResult, check_detailing
@@ -27,11 +29,13 @@ class SectionDesign:
     flexure: FlexureResult
     detailing: DetailingResult | None
     deflection: DeflectionResult | None
+    utilisation: CalcStep | None = None
 
     @property
     def steps(self) -> tuple[CalcStep, ...]:
-        parts = (self.flexure, self.detailing, self.deflection)
-        return tuple(s for part in parts if part is not None for s in part.steps)
+        own = () if self.utilisation is None else (self.utilisation,)
+        rest = tuple(s for part in (self.detailing, self.deflection) if part for s in part.steps)
+        return (*self.flexure.steps, *own, *rest)
 
     @property
     def status(self) -> ResultStatus:
@@ -51,10 +55,12 @@ def design_section(
     moment_Nmm: float,
     code: BS8110,
     tension_bars: BarArrangement | None = None,
+    governing_case: str = "",
 ) -> SectionDesign:
     """Design one section for `moment_Nmm` on `face`, then detail it and, where this
     section governs, check span/depth with the bars chosen. `tension_bars` replaces the
-    automatic bar selection (see `check_detailing`)."""
+    automatic bar selection (see `check_detailing`); `governing_case` names the governing
+    load arrangement in the design moment step."""
     flexure = design_flexure(
         element_id=element_id,
         location=location,
@@ -63,6 +69,7 @@ def design_section(
         materials=materials,
         moment_Nmm=moment_Nmm,
         code=code,
+        governing_case=governing_case,
     )
     if flexure.as_req_mm2 is None:
         return SectionDesign(flexure, None, None)
@@ -78,9 +85,10 @@ def design_section(
         code=code,
         tension_bars=tension_bars,
     )
+    utilisation = _utilisation(element_id, location, flexure.as_req_mm2, detailing, code)
     governs_deflection = (face == "sagging") != (support == "cantilever")
     if detailing.tension_bars is None or not governs_deflection:
-        return SectionDesign(flexure, detailing, None)
+        return SectionDesign(flexure, detailing, None, utilisation)
     deflection = check_deflection(
         element_id=element_id,
         location=location,
@@ -94,4 +102,28 @@ def design_section(
         as2_prov_mm2=detailing.as2_prov_mm2,
         code=code,
     )
-    return SectionDesign(flexure, detailing, deflection)
+    return SectionDesign(flexure, detailing, deflection, utilisation)
+
+
+def _utilisation(
+    element_id: str, location: str, as_flexure_mm2: float, detailing: DetailingResult, code: BS8110
+) -> CalcStep | None:
+    """As (from flexure) / As,prov ≤ 1, the section's flexural strength check; None when no
+    bars were provided."""
+    if detailing.tension_bars is None:
+        return None
+    as_prov = detailing.as_prov_mm2
+    return trace.step(
+        id=f"beam.{element_id}.flexure.{location}.utilisation",
+        group="flexure",
+        title="Flexural utilisation",
+        clause=code.clause(f.FLEXURE_RECT_CLAUSE),
+        formula="As (from flexure) / As,prov ≤ 1",
+        template="{req} / {prov}",
+        values={"req": as_flexure_mm2, "prov": as_prov},
+        value=as_flexure_mm2 / as_prov,
+        unit="-",
+        limit=1.0,
+        comparator="<=",
+        is_strength=True,
+    )

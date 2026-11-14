@@ -29,7 +29,13 @@ from engine.codes.bs8110.beam import BeamMaterials, BeamSection, Face
 from engine.codes.bs8110.code import BS8110
 from engine.codes.bs8110.edition import BS8110Edition
 from engine.design.errors import DesignInputError
-from engine.detailing.bars import BarArrangement, SpacingLimits, select_bars
+from engine.detailing.bars import (
+    BAR_DIAMETERS_MM,
+    DEFAULT_MIN_MAIN_BAR_MM,
+    BarArrangement,
+    SpacingLimits,
+    select_bars,
+)
 
 GROUP = "detailing"
 Exposure = Literal["mild", "moderate", "severe", "very_severe", "most_severe"]
@@ -38,15 +44,18 @@ _LOCATION = re.compile(r"^[A-Za-z0-9_-]+$")
 
 @dataclass(frozen=True)
 class DetailingInputs:
-    """Cover to the links, link diameter and maximum aggregate size, all in mm."""
+    """Cover to the links, link diameter and maximum aggregate size, all in mm.
+    `min_main_bar_mm`: bar selection never picks a smaller main bar (founder setting,
+    default Y12)."""
 
     cover_mm: float
     link_diameter_mm: float
     aggregate_mm: float
     exposure: Exposure
+    min_main_bar_mm: float = DEFAULT_MIN_MAIN_BAR_MM
 
     def __post_init__(self) -> None:
-        for name in ("cover_mm", "link_diameter_mm", "aggregate_mm"):
+        for name in ("cover_mm", "link_diameter_mm", "aggregate_mm", "min_main_bar_mm"):
             value = getattr(self, name)
             if not math.isfinite(value) or value <= 0:
                 raise DesignInputError(f"{name} must be a positive finite number, got {value!r}")
@@ -268,12 +277,20 @@ def _face_bars(
         return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear_mm)
 
     bars = chosen or select_bars(
-        as_req_mm2=as_design_mm2, available_width_mm=width, web_width_mm=section.b_mm, limits=limits
+        as_req_mm2=as_design_mm2,
+        available_width_mm=width,
+        web_width_mm=section.b_mm,
+        limits=limits,
+        min_diameter_mm=inputs.min_main_bar_mm,
     )
+    sizes = [d for d in BAR_DIAMETERS_MM if d >= inputs.min_main_bar_mm]
+    size_range = f"Y{sizes[0]:g}-Y{sizes[-1]:g}" if sizes else "no stock size"
     rule = (
         "engineer's arrangement, checked below"
         if chosen
-        else "one layer, one size, smallest area ≥ As,req that fits"
+        else (
+            f"one layer, one size ≥ {inputs.min_main_bar_mm:g} mm, smallest area ≥ As,req that fits"
+        )
     )
     steps.append(
         ctx.step(
@@ -293,7 +310,7 @@ def _face_bars(
                 f"as{tag}_prov",
                 f"{role.capitalize()} steel provided",
                 f.MIN_SPACING_CLAUSE,
-                f"no single layer of Y10-Y40 fits within b; {symbol},prov ≥ {symbol},req",
+                f"no single layer of {size_range} fits within b; {symbol},prov ≥ {symbol},req",
                 "inside width {w} mm: none fits",
                 {"w": width},
                 0.0,

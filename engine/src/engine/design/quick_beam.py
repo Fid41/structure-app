@@ -49,7 +49,7 @@ from engine.design.suggestions import (
     suggest_section_fixes,
     suggest_shear_fixes,
 )
-from engine.detailing.bars import BarArrangement
+from engine.detailing.bars import DEFAULT_MIN_MAIN_BAR_MM, BarArrangement
 from engine.units import kn_per_m_to_n_per_mm, mm_to_m
 
 MAX_DEPTH_PASSES = 3
@@ -57,6 +57,7 @@ MAX_DEPTH_PASSES = 3
 # on its value, and deflections are not reported.
 RELATIVE_EI_N_MM2 = 1.0e12
 GEOMETRY_GROUP = "geometry"
+DETAILING_ASSUMPTION_CLAUSE = "Detailing assumption"
 GEOMETRY_CLAUSE = "Section geometry (definition of d and d')"  # VERIFY: clause to cite
 SELF_WEIGHT_CLAUSE = "Dead load: beam self-weight (unit weight γ as input)"  # VERIFY: source
 
@@ -95,6 +96,8 @@ class QuickBeamInput:
     concrete_unit_weight_kN_per_m3: float
     code: BS8110
     tension_bars: Mapping[str, BarArrangement] = field(default_factory=dict)
+    # Bar selection never picks a smaller main bar (founder setting, default Y12).
+    min_main_bar_mm: float = DEFAULT_MIN_MAIN_BAR_MM
 
 
 @dataclass(frozen=True)
@@ -149,7 +152,11 @@ def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
     sagging: dict[int, _Section] = {}
     hogging: dict[int, _Section] = {}
     for s, env in enumerate(result.spans):
-        peak = max((*env.moment_max_Nmm, *(p.moment_max_Nmm for p in env.critical_points)))
+        candidates = [
+            *zip(env.moment_max_Nmm, env.moment_max_case, strict=True),
+            *((p.moment_max_Nmm, p.moment_max_case) for p in env.critical_points),
+        ]
+        peak, peak_case = max(candidates, key=lambda c: c[0])  # ties keep the first
         if peak > ZERO_RATIO * scale:
             sagging[s] = _design(
                 beam,
@@ -159,9 +166,10 @@ def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
                 beam.spans_mm[s],
                 peak,
                 loading(s, None),
+                peak_case,
             )
     for i in range(len(beam.supports)):
-        moment, span, end = _support_moment(result, i)
+        moment, span, end, hog_case = _support_moment(result, i)
         if moment < -ZERO_RATIO * scale:
             support, span_mm = _hogging_support(beam, i)
             hogging[i] = _design(
@@ -172,7 +180,10 @@ def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
                 span_mm,
                 -moment,
                 loading(span, end),
+                hog_case,
             )
+    if hogging:
+        steps.append(_top_bar_assumption(beam.element_id))
     _check_given_bars(beam, (*sagging.values(), *hogging.values()))
     suggestions: list[Suggestion] = []
     summaries: list[SectionSummary] = []
@@ -342,13 +353,16 @@ def _hogging_support(beam: QuickBeamInput, i: int) -> tuple[SupportCondition, fl
     return "continuous", max(beam.spans_mm[s] for s in adjacent)
 
 
-def _support_moment(result: PatternResult, i: int) -> tuple[float, int, SpanEnd]:
-    """Most hogging envelope moment at support i, with the span end it is read from."""
-    ends: list[tuple[float, int, SpanEnd]] = []
+def _support_moment(result: PatternResult, i: int) -> tuple[float, int, SpanEnd, str]:
+    """Most hogging envelope moment at support i, with the span end it is read from and the
+    governing arrangement."""
+    ends: list[tuple[float, int, SpanEnd, str]] = []
     if i > 0:
-        ends.append((result.spans[i - 1].moment_min_Nmm[-1], i - 1, "right"))
+        left = result.spans[i - 1]
+        ends.append((left.moment_min_Nmm[-1], i - 1, "right", left.moment_min_case[-1]))
     if i < len(result.spans):
-        ends.append((result.spans[i].moment_min_Nmm[0], i, "left"))
+        right = result.spans[i]
+        ends.append((right.moment_min_Nmm[0], i, "left", right.moment_min_case[0]))
     return min(ends, key=lambda e: e[0])
 
 
@@ -360,10 +374,17 @@ def _design(
     span_mm: float,
     moment_Nmm: float,
     loading: BeamLoading | None,
+    governing_case: str,
 ) -> _Section:
     used = (beam.main_bar_diameter_mm, beam.main_bar_diameter_mm)
     materials = BeamMaterials(beam.fcu_MPa, beam.fy_MPa)
-    inputs = DetailingInputs(beam.cover_mm, beam.link_diameter_mm, beam.aggregate_mm, beam.exposure)
+    inputs = DetailingInputs(
+        beam.cover_mm,
+        beam.link_diameter_mm,
+        beam.aggregate_mm,
+        beam.exposure,
+        beam.min_main_bar_mm,
+    )
     given = beam.tension_bars.get(location)
     for n in range(MAX_DEPTH_PASSES):
         section = _section(beam, *used)
@@ -393,6 +414,7 @@ def _design(
             moment_Nmm=moment_Nmm,
             code=beam.code,
             tension_bars=given,
+            governing_case=governing_case,
         )
         chosen = _chosen_sizes(design, *used)
         if chosen == used or n == MAX_DEPTH_PASSES - 1:
@@ -490,6 +512,24 @@ def _no_shear_step(element_id: str, location: str) -> CalcStep:
     )
 
 
+def _top_bar_assumption(element_id: str) -> CalcStep:
+    """Detailing assumption printed with the analysis assumptions (curtailment: spec 25)."""
+    return trace.step(
+        id=f"beam.{element_id}.analysis.assumption.top_bars",
+        group="analysis",
+        title="Top bars over supports",
+        clause=DETAILING_ASSUMPTION_CLAUSE,
+        formula=(
+            "Top bars over supports assumed continuous across any span with hogging; "
+            "curtailment not yet considered"
+        ),
+        template="",
+        values={},
+        value="continuous",
+        unit="-",
+    )
+
+
 def _section_summary(sec: _Section) -> SectionSummary:
     detailing = sec.design.detailing
     bars = detailing.tension_bars if detailing else None
@@ -509,8 +549,8 @@ def _shear_summary(
 ) -> SectionSummary:
     text = (
         ""
-        if result.sv_mm is None
-        else f"φ{links.diameter_mm:g} {links.legs} legs @ {result.sv_mm:.0f}"
+        if not result.sv_prov_mm
+        else f"φ{links.diameter_mm:g} {links.legs} legs @ {result.sv_prov_mm:.0f}"
     )
     return SectionSummary(location, "shear", shear_N, section.d_mm, text, result.status)
 

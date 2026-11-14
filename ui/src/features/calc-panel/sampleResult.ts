@@ -33,6 +33,7 @@ export const SAMPLE_STEPS: CalcStep[] = [
       limit_text: "21.52",
       relation_text: "21.57 > 21.52",
       utilisation: 1.0024,
+      strength: true,
     },
   }),
   step({
@@ -65,6 +66,7 @@ export const SAMPLE_STEPS: CalcStep[] = [
       limit_text: "0.156",
       relation_text: "0.070 ≤ 0.156",
       utilisation: 0.4519,
+      strength: true,
     },
   }),
   step({
@@ -98,6 +100,7 @@ export const SAMPLE_STEPS: CalcStep[] = [
       limit_text: "0.156",
       relation_text: "0.057 ≤ 0.156",
       utilisation: 0.3635,
+      strength: true,
     },
   }),
   step({
@@ -118,6 +121,7 @@ export const SAMPLE_STEPS: CalcStep[] = [
       limit_text: "4.38",
       relation_text: "0.93 ≤ 4.38 N/mm²",
       utilisation: 0.2113,
+      strength: true,
     },
   }),
   step({

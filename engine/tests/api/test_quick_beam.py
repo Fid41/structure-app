@@ -250,3 +250,81 @@ def test_invalid_given_bars_return_422_with_a_message(bars: dict[str, str], mess
 )
 def test_malformed_given_bars_are_rejected(bars: dict[str, str]) -> None:
     assert post(body(tension_bars=bars)).status_code == 422
+
+
+# --- Calc sheet checker fixes (founder, 2026-11-14) ------------------------------------
+
+
+def bars_by_location(payload: dict[str, Any]) -> dict[str, str]:
+    response = post(payload)
+    assert response.status_code == 200, response.text
+    return {s["location"]: s["reinforcement"] for s in response.json()["sections"]}
+
+
+def test_main_bars_are_never_below_y12_by_default() -> None:
+    # Span 2 of the reference beam needs only As,min 234 mm²: 3Y12 (339), not 3Y10 (236).
+    bars = bars_by_location(body())
+    assert bars["span2"] == "3Y12"
+    for location, label in bars.items():
+        if not location.startswith("span") or "-" not in location:
+            size = int(label.split("Y")[1])
+            assert size >= 12, (location, label)
+
+
+def test_min_main_bar_setting_lowers_or_raises_the_smallest_size() -> None:
+    assert bars_by_location(body(min_main_bar_mm=10))["span2"] == "3Y10"
+    raised = bars_by_location(body(min_main_bar_mm=16))
+    for location in ("span1", "span2", "span3", "supportB", "supportC"):
+        assert int(raised[location].split("Y")[1]) >= 16, raised[location]
+
+
+@pytest.mark.parametrize("value", [0, -12])
+def test_min_main_bar_must_be_positive(value: float) -> None:
+    assert post(body(min_main_bar_mm=value)).status_code == 422
+
+
+def test_links_are_provided_at_25_mm_steps() -> None:
+    bars = bars_by_location(body())
+    # Span 1 right end: required 383.8 → 375; left end: 0.75d = 414 → 400.
+    assert bars["span1-right"] == "φ10 2 legs @ 375"
+    assert bars["span1-left"] == "φ10 2 legs @ 400"
+
+
+def steps_by_id(payload: dict[str, Any]) -> dict[str, Any]:
+    response = post(payload)
+    assert response.status_code == 200, response.text
+    return {s["id"]: s for s in response.json()["design"]["steps"]}
+
+
+def test_top_bar_continuity_assumption_is_stated_when_there_is_hogging() -> None:
+    step = steps_by_id(body())["beam.B1.analysis.assumption.top_bars"]
+    assert step["formula"] == (
+        "Top bars over supports assumed continuous across any span with hogging; "
+        "curtailment not yet considered"
+    )
+    simply_supported = body(
+        spans_m=[6],
+        supports=["pinned", "pinned"],
+        dead_udl_kN_per_m=[25],
+        imposed_udl_kN_per_m=[10],
+    )
+    assert "beam.B1.analysis.assumption.top_bars" not in steps_by_id(simply_supported)
+
+
+def test_design_moment_names_its_governing_arrangement() -> None:
+    steps = steps_by_id(body())
+    assert (
+        steps["beam.B1.flexure.span1.M"]["formula"] == "M, governing: alternate spans 1, 3 loaded"
+    )
+    assert steps["beam.B1.flexure.supportB.M"]["formula"] == "M, governing: all spans loaded"
+    assert steps["beam.B1.flexure.span1.M"]["value_text"] == "168.5"
+
+
+def test_max_utilisation_is_the_governing_strength_check() -> None:
+    design = post(body()).json()["design"]
+    assert design["governing_step_id"] == "beam.B1.shear.span1-right.utilisation"
+    assert design["max_utilisation_text"] == "0.98"
+    strength = {
+        s["id"].rsplit(".", 1)[1] for s in design["steps"] if s["check"] and s["check"]["strength"]
+    }
+    assert strength == {"utilisation", "vmax"}

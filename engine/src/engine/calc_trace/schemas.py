@@ -29,7 +29,8 @@ _CONFIG = ConfigDict(extra="forbid", frozen=True)
 class CheckModel(BaseModel):
     """API form of `Check`. `limit_text` is the limit as printed, in the step's unit;
     `relation_text` the check as printed ("21.57 > 21.52" when it fails); `utilisation`
-    demand/capacity, None where it means nothing (`calc_trace.display.utilisation`)."""
+    demand/capacity, None where it means nothing (`calc_trace.display.utilisation`);
+    `strength` whether it counts towards utilisation (see `Check`)."""
 
     model_config = _CONFIG
     limit: float
@@ -38,6 +39,7 @@ class CheckModel(BaseModel):
     limit_text: str
     relation_text: str
     utilisation: float | None
+    strength: bool
 
     @classmethod
     def from_domain(cls, step: CalcStep, check: Check, value_str: str, limit_str: str) -> Self:
@@ -55,10 +57,13 @@ class CheckModel(BaseModel):
                 value_str, check.comparator, check.status, limit_str, step.unit
             ),
             utilisation=ratio,
+            strength=check.strength,
         )
 
     def to_domain(self) -> Check:
-        return Check(limit=self.limit, comparator=self.comparator, status=self.status)
+        return Check(
+            limit=self.limit, comparator=self.comparator, status=self.status, strength=self.strength
+        )
 
 
 class CalcStepModel(BaseModel):
@@ -152,8 +157,9 @@ class SuggestionModel(BaseModel):
 
 
 class DesignResultModel(BaseModel):
-    """API form of `DesignResult`. `max_utilisation` is the largest check utilisation, with its
-    text (2 dp, "" when no check has one) and the step it comes from (first one on a tie)."""
+    """API form of `DesignResult`. `max_utilisation` is the largest utilisation of the strength
+    checks, with its text (2 dp, "" when no strength check has one) and the step it comes from
+    (the governing strength check; first one on a tie)."""
 
     model_config = _CONFIG
     status: ResultStatus
@@ -170,7 +176,7 @@ class DesignResultModel(BaseModel):
         rated = [
             (s.check.utilisation, s.id)
             for s in steps
-            if s.check is not None and s.check.utilisation is not None
+            if s.check is not None and s.check.strength and s.check.utilisation is not None
         ]
         best = max(rated, key=lambda r: r[0]) if rated else None
         return cls(

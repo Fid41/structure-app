@@ -222,7 +222,10 @@ def test_expected_fixes_for_known_cases() -> None:
     def fields(name: str) -> dict[str, float | str]:
         return {s.field: s.proposed_value for s in suggest_section_fixes(FAILING_SECTIONS[name])}
 
-    assert fields("deflection fail") == {"h_mm": 500.0}
+    # h 500 as before. Since beam main bars are ≥ Y12 (founder, 2026-11-14) a 1000 mm wide
+    # section also passes (lower fs with Y12 bars → larger MFt); every suggestion is verified
+    # by re-running the design (test_every_failing_section_gets_a_verified_suggestion).
+    assert fields("deflection fail") == {"h_mm": 500.0, "b_mm": 1000.0}
     assert fields("deflection fail, more bars fix it")["tension_bars"] == "3Y25"
     assert fields("flanged hf >= 0.45d")["h_mm"] == 450.0  # d 400: 0.45d = 180 > hf 150
     assert fields("grade not permitted (original edition)")["fcu_MPa"] == 30.0

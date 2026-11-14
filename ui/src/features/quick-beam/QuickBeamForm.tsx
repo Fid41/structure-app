@@ -151,6 +151,7 @@ export function QuickBeamForm() {
             {number("link_legs", "Link legs", "", 2)}
             {number("aggregate_mm", "Aggregate size", "mm")}
             {number("main_bar_diameter_mm", "Assumed main bar", "mm")}
+            {number("min_main_bar_mm", "Smallest main bar", "mm")}
             <Select
               label="Exposure"
               options={EXPOSURE_OPTIONS}

@@ -152,9 +152,9 @@ describe("Quick beam form", () => {
     expect(screen.getByLabelText("Link legs").closest("[data-suggested]")).not.toBeNull();
 
     fireEvent.click(
-      first(within(failures).getAllByRole("button", { name: /^Use 8Y10 tension bars/ })),
+      first(within(failures).getAllByRole("button", { name: /^Use 6Y12 tension bars/ })),
     );
-    expect(screen.getByLabelText("Span 1 tension bars")).toHaveValue("8Y10");
+    expect(screen.getByLabelText("Span 1 tension bars")).toHaveValue("6Y12");
 
     fireEvent.click(
       first(within(failures).getAllByRole("button", { name: /^Increase h from 500/ })),
@@ -173,7 +173,7 @@ describe("Quick beam form", () => {
     expect(JSON.parse(String(quickBeamCalls()[1]?.body))).toMatchObject({
       h_mm: 850,
       link_legs: 3,
-      tension_bars: { span1: "8Y10" },
+      tension_bars: { span1: "6Y12" },
     });
   });
 

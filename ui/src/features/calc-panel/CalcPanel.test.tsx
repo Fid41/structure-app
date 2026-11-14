@@ -196,7 +196,7 @@ describe("CalcPanel", () => {
     expect(text).toContain("Bottom barsSpan 1 3Y20 · Span 2 2Y16");
     expect(text).toContain("Top barsSupport B 3Y20");
     expect(text).toContain("LinksSpan 1, left end φ10 2 legs @ 300 · Span 1, right end none fits");
-    expect(text).toContain("Max utilisation1.00");
+    expect(text).toContain("Max utilisation (strength)1.00");
     expect(text).toContain("— Actual span/effective depth (Span 1)");
     expect(within(summary).getByText("(fails)", { exact: false })).toHaveClass("sr-only");
   });
@@ -204,6 +204,8 @@ describe("CalcPanel", () => {
   it("shows only max utilisation when no sections are given", () => {
     renderPanel(SAMPLE_PASSING_RESULT);
     const summary = screen.getByLabelText("Results summary");
-    expect(summary.textContent).toBe("Max utilisation0.45 — Section capacity factor K (Span 1)");
+    expect(summary.textContent).toBe(
+      "Max utilisation (strength)0.45 — Section capacity factor K (Span 1)",
+    );
   });
 });

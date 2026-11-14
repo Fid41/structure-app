@@ -4,6 +4,8 @@ Flexure → bar selection → deflection (`design_section`), plus shear above vm
 behaviour is checked here; the numbers are verified in the per-check test files.
 """
 
+from dataclasses import replace
+
 import pytest
 
 from engine.calc_trace import CalcStep
@@ -19,6 +21,8 @@ AMD3 = BS8110()
 SECTION = BeamSection(b_mm=300.0, h_mm=600.0, d_mm=540.0, d2_mm=50.0)
 C30 = BeamMaterials(fcu_MPa=30.0, fy_MPa=460.0)
 INPUTS = DetailingInputs(cover_mm=30.0, link_diameter_mm=10.0, aggregate_mm=20.0, exposure="mild")
+# Hand calcs made when Y10 main bars were allowed keep that setting (default now Y12).
+Y10_INPUTS = replace(INPUTS, min_main_bar_mm=10.0)
 
 
 def _design(
@@ -28,6 +32,7 @@ def _design(
     face: Face = "sagging",
     support: SupportCondition = "simply_supported",
     span_mm: float = 6000.0,
+    inputs: DetailingInputs = INPUTS,
 ) -> SectionDesign:
     return design_section(
         element_id="B1",
@@ -37,7 +42,7 @@ def _design(
         span_mm=span_mm,
         section=section,
         materials=C30,
-        inputs=INPUTS,
+        inputs=inputs,
         moment_Nmm=moment_kNm * 1e6,
         code=AMD3,
     )
@@ -49,7 +54,7 @@ def _failing(steps: tuple[CalcStep, ...]) -> list[str]:
 
 def test_minimum_steel_governs() -> None:
     # M 20 kN·m: As 97.5 < As,min 234 → 3Y10; deflection uses As,req = 234.
-    r = _design(20.0)
+    r = _design(20.0, inputs=Y10_INPUTS)
     assert r.flexure.as_req_mm2 == pytest.approx(97.466, rel=1e-3)
     assert r.detailing is not None and r.detailing.tension_bars == BarArrangement(3, 10.0)
     assert r.deflection is not None
@@ -69,7 +74,7 @@ def test_maximum_steel_exceeded() -> None:
 
 def test_k_above_k_prime_selects_compression_bars_and_feeds_mfc() -> None:
     # M 450 kN·m: K = 450e6/(300 × 540² × 30) = 0.1715 > 0.156 → As' 207 < 360 min → 5Y10.
-    r = _design(450.0)
+    r = _design(450.0, inputs=Y10_INPUTS)
     assert r.flexure.as2_req_mm2 > 0
     assert r.detailing is not None
     assert r.detailing.compression_bars == BarArrangement(5, 10.0)

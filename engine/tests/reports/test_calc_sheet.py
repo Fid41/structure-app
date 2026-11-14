@@ -228,7 +228,8 @@ def test_failing_checks_print_fails_text_beside_each_failing_step() -> None:
 def test_passing_result_overall_line(reference_pdf: bytes) -> None:
     flat = squash(pages_text(reference_pdf)[-1])
     assert "Overall:✓OK(allcheckspass)" in flat
-    assert "Maximumutilisation:" in flat
+    # Founder checker review: the summary names the governing STRENGTH check.
+    assert "Governingstrengthcheck:Shearutilisation(links),Span1,rightend,utilisation0.98" in flat
 
 
 def test_summaries_print_when_given() -> None:
@@ -365,14 +366,16 @@ def test_standard_is_the_default_and_fits_five_pages_for_the_reference_beam() ->
 
 def test_governing_section_per_group_for_the_reference_beam() -> None:
     by_group = blocks("reference")
-    # Detailing: As,req / As,prov at span 2 = 234 / 236 (0.99) is the highest utilisation.
-    assert locations(by_group["detailing"]) == {"span2"}
-    assert by_group["detailing"].heading == "Governing section: Span 2 (utilisation 0.99)"
-    # Flexure has no rated check: largest design moment, span 1 (168.5 = span 3, first wins).
-    assert locations(by_group["flexure"]) == {"span1"}
-    assert by_group["flexure"].heading.endswith("(largest design action)")
+    # Flexure (strength): As / As,prov, support B 720.1 / 804.2 (4Y16) = 0.895 beats
+    # span 1 827.3 / 942.5 (3Y20) = 0.878.
+    assert locations(by_group["flexure"]) == {"supportB"}
+    assert by_group["flexure"].heading == "Governing section: Support B (utilisation 0.90)"
+    # Detailing has no strength check (minimum steel, spacing, cover are not utilisations):
+    # largest design moment, span 1 (168.5 = span 3, first wins).
+    assert locations(by_group["detailing"]) == {"span1"}
+    assert by_group["detailing"].heading.endswith("(largest design action)")
     # Geometry follows the flexure section.
-    assert locations(by_group["geometry"]) == {"span1"}
+    assert locations(by_group["geometry"]) == {"supportB"}
     for block in by_group.values():
         assert block.failures == ()
 
@@ -382,7 +385,7 @@ def test_shear_governs_by_utilisation_then_design_shear() -> None:
     shear = [s for s in model.steps if s.group == "shear"]
     by_location: dict[str | None, float] = {}
     for step in shear:
-        u = step.check.utilisation if step.check else None
+        u = step.check.utilisation if step.check and step.check.strength else None
         if u is not None:
             key = raw_location(step)
             by_location[key] = max(by_location.get(key, 0.0), u)
@@ -444,14 +447,23 @@ def test_section_rows_are_the_step_strings() -> None:
         "827 mm²",
         "3Y20",
     )
+    # Utilisation = strength checks only (founder checker review, 2026-11-14):
+    # span 1 As 827.3 / As,prov 942.5 = 0.878; span 2 As 55.81 / 339.3 (3Y12) = 0.164,
+    # not the minimum-steel ratio 234 / 236 = 0.99 shown before (a detailing check).
     assert span1.utilisation == "0.88"
-    assert rows[("Span 2", "sagging")].utilisation == "0.99"
+    span2 = rows[("Span 2", "sagging")]
+    assert (span2.reinforcement, span2.utilisation) == ("3Y12", "0.16")
     support = rows[("Support B", "hogging")]
-    assert support.design_action == "148.8 kN·m"
+    assert (support.design_action, support.utilisation) == ("148.8 kN·m", "0.90")
+    # Shear: Asv/sv 0.4093 → sv 157.08 / 0.4093 = 383.8 → provided 375 (25 mm steps);
+    # (Asv/sv)prov 157.08 / 375 = 0.4189; utilisation 0.4093 / 0.4189 = 0.977.
     shear = rows[("Span 1, right end", "shear")]
     assert shear.design_action == "177.8 kN"
-    assert shear.required.endswith("mm²/mm")
-    assert shear.reinforcement.startswith("φ10 2 legs @")
+    assert shear.required == "0.409 mm²/mm"
+    assert (shear.reinforcement, shear.utilisation) == ("φ10 2 legs @ 375", "0.98")
+    # Minimum links at 0.75d = 414 → 400: 0.300 / (157.08 / 400) = 0.764.
+    left = rows[("Span 1, left end", "shear")]
+    assert (left.reinforcement, left.utilisation) == ("φ10 2 legs @ 400", "0.76")
     assert all(r.status == "pass" for r in rows.values())
 
 

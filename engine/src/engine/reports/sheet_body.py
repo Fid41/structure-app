@@ -266,5 +266,6 @@ def _overall(model: DesignResultModel) -> list[Flowable]:
     if governing is not None:
         where = step_location(governing)
         name = f"{governing.title}, {where}" if where else governing.title
-        lines.append(para(f"Maximum utilisation: {model.max_utilisation_text} ({name})", SANS, 9))
+        text = f"Governing strength check: {name}, utilisation {model.max_utilisation_text}"
+        lines.append(para(text, SANS, 9))
     return lines

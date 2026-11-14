@@ -9,6 +9,9 @@ in group "shear".
 - Table 3.7 band. A main beam gets at least minimum links in every band:
   Asv/sv = 0.4 bv / (fyv/γms), or bv (v - vc) / (fyv/γms) when v ≥ vc + 0.4.
 - Spacing sv = Asv / (Asv/sv) ≤ 0.75d; lateral spacing of legs ≤ d (cl. 3.4.5.5).
+- Spacing provided: the required spacing rounded DOWN to 25 mm (founder practice rule),
+  checked ≤ required and ≤ 0.75d; utilisation (Asv/sv)req / (Asv/sv)prov and v/vmax are the
+  strength checks.
 
 `as_provided_mm2` is the tension steel used for vc. Passing As required is conservative.
 Shear enhancement near supports (cl. 3.4.5.8 / 3.4.5.9) is not applied: the section is
@@ -28,6 +31,7 @@ from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.beam import BeamSection
 from engine.codes.bs8110.code import BS8110
 from engine.design.errors import DesignInputError
+from engine.detailing.bars import LINK_SPACING_STEP_MM
 from engine.units import n_to_kn
 
 GROUP = "shear"
@@ -77,6 +81,7 @@ class ShearResult:
     band: ShearBand | None
     asv_sv_req_mm2_per_mm: float | None
     sv_mm: float | None
+    sv_prov_mm: float | None = None
 
     @property
     def status(self) -> ResultStatus:
@@ -100,6 +105,7 @@ class _Ctx:
         unit: str,
         limit: float | None = None,
         comparator: Comparator | None = None,
+        is_strength: bool = False,
     ) -> CalcStep:
         return trace.step(
             id=f"{self.prefix}.{key}",
@@ -113,6 +119,7 @@ class _Ctx:
             unit=unit,
             limit=limit,
             comparator=comparator,
+            is_strength=is_strength,
         )
 
 
@@ -170,6 +177,7 @@ def design_shear(
             "MPa",
             limit=v_max,
             comparator="<=",
+            is_strength=True,
         ),
     ]
     if v > v_max:
@@ -178,8 +186,8 @@ def design_shear(
     vc = _concrete_shear(ctx, steps, section, fcu, as_provided_mm2)
     band = _band(ctx, steps, v, vc)
     asv_sv = _links_required(ctx, steps, b, v, vc, materials.fyv_MPa, band)
-    sv = _spacing(ctx, steps, section, links, asv_sv)
-    return ShearResult(tuple(steps), v, v_max, vc, band, asv_sv, sv)
+    sv, sv_prov = _spacing(ctx, steps, section, links, asv_sv)
+    return ShearResult(tuple(steps), v, v_max, vc, band, asv_sv, sv, sv_prov)
 
 
 def _validate(
@@ -328,13 +336,17 @@ def _links_required(
 
 def _spacing(
     ctx: _Ctx, steps: list[CalcStep], section: BeamSection, links: Links, asv_sv: float
-) -> float:
+) -> tuple[float, float]:
+    """Required spacing sv = min(Asv/(Asv/sv), 0.75d) and the spacing provided (sv rounded
+    down to the 25 mm step), with their steps."""
     b, d = section.b_mm, section.d_mm
     phi, legs = links.diameter_mm, links.legs
     asv = legs * math.pi * phi**2 / 4
     sv_calc = asv / asv_sv
     sv_max = f.LINK_SPACING_MAX_RATIO * d
     sv = min(sv_calc, sv_max)
+    step = LINK_SPACING_STEP_MM
+    sv_prov = math.floor(sv / step) * step
     lateral = (b - 2 * links.cover_mm - phi) / (legs - 1)
     steps += [
         ctx.step(
@@ -369,7 +381,7 @@ def _spacing(
         ),
         ctx.step(
             "sv",
-            "Maximum spacing for these links",
+            "Required link spacing",
             f.LINK_SPACING_CLAUSE,
             "sv = min(Asv / (Asv/sv), 0.75d)",
             "sv = min({calc}, {max})",
@@ -377,6 +389,43 @@ def _spacing(
             sv,
             "mm",
         ),
+        ctx.step(
+            "sv_prov",
+            "Link spacing provided",
+            f.LINK_SPACING_CLAUSE,
+            "sv,prov = sv rounded down to 25 mm ≥ 25 mm",
+            "sv,prov = {step} × floor({sv} / {step})",
+            {"sv": sv, "step": step},
+            sv_prov,
+            "mm",
+            limit=step,
+            comparator=">=",
+        ),
+        ctx.step(
+            "sv_prov_strength",
+            "Provided spacing within required (strength)",
+            f.SHEAR_LINKS_TABLE,
+            "sv,prov ≤ Asv / (Asv/sv)",
+            "{prov} ≤ {calc}",
+            {"prov": sv_prov, "calc": sv_calc},
+            sv_prov,
+            "mm",
+            limit=sv_calc,
+            comparator="<=",
+        ),
+        ctx.step(
+            "sv_prov_max",
+            "Provided spacing within maximum",
+            f.LINK_SPACING_CLAUSE,
+            "sv,prov ≤ 0.75d",
+            "{prov} ≤ {max}",
+            {"prov": sv_prov, "max": sv_max},
+            sv_prov,
+            "mm",
+            limit=sv_max,
+            comparator="<=",
+        ),
+        *_link_utilisation(ctx, asv, asv_sv, sv_prov),
         ctx.step(
             "lateral",
             "Lateral spacing of link legs",
@@ -390,4 +439,39 @@ def _spacing(
             comparator="<=",
         ),
     ]
-    return sv
+    return sv, sv_prov
+
+
+def _link_utilisation(
+    ctx: _Ctx, asv_mm2: float, asv_sv_req: float, sv_prov_mm: float
+) -> list[CalcStep]:
+    """(Asv/sv)prov with the spacing provided, and the shear utilisation
+    (Asv/sv)req / (Asv/sv)prov (a strength check). None when no spacing could be provided."""
+    if sv_prov_mm <= 0:
+        return []
+    provided = asv_mm2 / sv_prov_mm
+    return [
+        ctx.step(
+            "asv_sv_prov",
+            "Link area per unit length provided",
+            f.SHEAR_LINKS_TABLE,
+            "(Asv/sv)prov = Asv / sv,prov",
+            "{asv} / {sv}",
+            {"asv": asv_mm2, "sv": sv_prov_mm},
+            provided,
+            "mm²/mm",
+        ),
+        ctx.step(
+            "utilisation",
+            "Shear utilisation (links)",
+            f.SHEAR_LINKS_TABLE,
+            "(Asv/sv)req / (Asv/sv)prov ≤ 1",
+            "{req} / {prov}",
+            {"req": asv_sv_req, "prov": provided},
+            asv_sv_req / provided,
+            "-",
+            limit=1.0,
+            comparator="<=",
+            is_strength=True,
+        ),
+    ]

@@ -251,9 +251,19 @@ def test_every_step_has_clause_group_and_unique_id(shear_kN: float) -> None:
         assert s.formula
 
 
-def test_checks_are_vmax_and_lateral_spacing() -> None:
-    checked = [k for k, s in _steps(_design(150.0)).items() if s.check is not None]
-    assert checked == ["vmax", "lateral"]
+def test_checked_steps_and_strength_checks() -> None:
+    steps = _steps(_design(150.0))
+    checked = [k for k, s in steps.items() if s.check is not None]
+    assert checked == [
+        "vmax",
+        "sv_prov",
+        "sv_prov_strength",
+        "sv_prov_max",
+        "utilisation",
+        "lateral",
+    ]
+    strength = [k for k, s in steps.items() if s.check is not None and s.check.strength]
+    assert strength == ["vmax", "utilisation"]
 
 
 def test_substituted_line_shows_the_numbers() -> None:
@@ -315,3 +325,71 @@ def test_invalid_labels_are_rejected(element_id: str, location: str) -> None:
             as_provided_mm2=936.0,
             code=AMD3,
         )
+
+
+# --- Spacing provided: rounded DOWN to 25 mm (founder checker review, 2026-11-14) ---------
+
+
+def test_provided_spacing_rounds_down_from_the_0_75d_limit() -> None:
+    # Founder hand check beam: Asv/sv 0.300, sv from strength 157.08 / 0.300 = 523.6,
+    # 0.75d = 405 → required 405 → provided 400. (Asv/sv)prov = 157.08 / 400 = 0.3927,
+    # utilisation 0.300 / 0.3927 = 0.764.
+    r = _design(150.0)
+    s = _steps(r)
+    assert r.sv_mm == pytest.approx(405.0, rel=REL)
+    assert r.sv_prov_mm == 400.0
+    assert _value(r, "sv") == pytest.approx(405.0, rel=REL)  # required still shown
+    assert _value(r, "asv_sv_prov") == pytest.approx(0.39270, rel=REL)
+    assert _value(r, "utilisation") == pytest.approx(0.7639, rel=REL)
+    for key in ("sv_prov", "sv_prov_strength", "sv_prov_max", "utilisation"):
+        check = s[key].check
+        assert check is not None and check.status == "pass", key
+    assert s["utilisation"].check is not None and s["utilisation"].check.strength
+
+
+@pytest.mark.parametrize(
+    ("d_mm", "expected_mm"),
+    [(549.33, 400.0), (552.0, 400.0), (512.0, 375.0), (500.0, 375.0), (533.34, 400.0)],
+)
+def test_reviewer_examples_412_414_384_round_down(d_mm: float, expected_mm: float) -> None:
+    # Minimum links (sv from strength 523.6) so 0.75d governs: 0.75 × 549.33 = 412,
+    # 0.75 × 552 = 414, 0.75 × 512 = 384 → 400, 400, 375; exact multiples stay
+    # (0.75 × 500 = 375, 0.75 × 533.34 = 400.005 → 400).
+    section = BeamSection(b_mm=300.0, h_mm=650.0, d_mm=d_mm, d2_mm=50.0)
+    r = _design(100.0, section=section)
+    assert r.sv_prov_mm == expected_mm
+    assert r.sv_mm is not None and r.sv_prov_mm <= r.sv_mm
+
+
+def test_provided_spacing_rounds_down_from_the_strength_spacing() -> None:
+    # Designed links (Structville beam, Amd 3): Asv/sv 1.3816 with Y10 2 legs →
+    # 157.08 / 1.3816 = 113.7 < 0.75d → provided 100 ≤ 113.7; utilisation 1.3816 / 1.5708.
+    r = _design(
+        500.46,
+        section=BeamSection(b_mm=400.0, h_mm=600.0, d_mm=543.0, d2_mm=50.0),
+        materials=ShearMaterials(fcu_MPa=35.0, fyv_MPa=460.0),
+        as_mm2=4825.0,
+    )
+    s = _steps(r)
+    assert _value(r, "sv_calc") == pytest.approx(113.69, rel=REL)
+    assert r.sv_prov_mm == 100.0
+    assert s["sv_prov_strength"].check is not None
+    assert s["sv_prov_strength"].check.status == "pass"
+    assert _value(r, "utilisation") == pytest.approx(1.3816 / 1.5708, rel=2e-3)
+
+
+def test_spacing_below_25_mm_cannot_be_provided() -> None:
+    # Very high shear with 2 small legs: sv from strength < 25 → provided 0, which fails
+    # the 25 mm check and gives no utilisation step.
+    r = _design(
+        700.0,
+        section=BeamSection(b_mm=400.0, h_mm=600.0, d_mm=543.0, d2_mm=50.0),
+        materials=ShearMaterials(fcu_MPa=40.0, fyv_MPa=250.0),
+        links=Links(diameter_mm=6.0, legs=2, cover_mm=30.0),
+        as_mm2=4825.0,
+    )
+    s = _steps(r)
+    assert r.sv_mm is not None and r.sv_mm < 25.0
+    assert r.sv_prov_mm == 0.0
+    assert s["sv_prov"].check is not None and s["sv_prov"].check.status == "fail"
+    assert "utilisation" not in s

@@ -178,7 +178,7 @@
       },
       "CheckModel": {
         "additionalProperties": false,
-        "description": "API form of `Check`. `limit_text` is the limit as printed, in the step's unit;\n`relation_text` the check as printed (\"21.57 > 21.52\" when it fails); `utilisation`\ndemand/capacity, None where it means nothing (`calc_trace.display.utilisation`).",
+        "description": "API form of `Check`. `limit_text` is the limit as printed, in the step's unit;\n`relation_text` the check as printed (\"21.57 > 21.52\" when it fails); `utilisation`\ndemand/capacity, None where it means nothing (`calc_trace.display.utilisation`);\n`strength` whether it counts towards utilisation (see `Check`).",
         "properties": {
           "comparator": {
             "enum": [
@@ -212,6 +212,10 @@
             "title": "Status",
             "type": "string"
           },
+          "strength": {
+            "title": "Strength",
+            "type": "boolean"
+          },
           "utilisation": {
             "anyOf": [
               {
@@ -230,7 +234,8 @@
           "status",
           "limit_text",
           "relation_text",
-          "utilisation"
+          "utilisation",
+          "strength"
         ],
         "title": "CheckModel",
         "type": "object"
@@ -271,7 +276,7 @@
       },
       "DesignResultModel": {
         "additionalProperties": false,
-        "description": "API form of `DesignResult`. `max_utilisation` is the largest check utilisation, with its\ntext (2 dp, \"\" when no check has one) and the step it comes from (first one on a tie).",
+        "description": "API form of `DesignResult`. `max_utilisation` is the largest utilisation of the strength\nchecks, with its text (2 dp, \"\" when no strength check has one) and the step it comes from\n(the governing strength check; first one on a tie).",
         "properties": {
           "governing_step_id": {
             "anyOf": [
@@ -636,6 +641,12 @@
           "main_bar_diameter_mm": {
             "exclusiveMinimum": 0.0,
             "title": "Main Bar Diameter Mm",
+            "type": "number"
+          },
+          "min_main_bar_mm": {
+            "default": 12.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Min Main Bar Mm",
             "type": "number"
           },
           "point_loads": {

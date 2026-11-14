@@ -104,6 +104,7 @@ def to_input(request: QuickBeamRequest, code: BS8110) -> QuickBeamInput:
             else request.concrete_unit_weight_kN_per_m3
         ),
         code=code,
+        min_main_bar_mm=request.min_main_bar_mm,
         tension_bars={
             location: _bars(location, label, request.fy_MPa)
             for location, label in request.tension_bars.items()
