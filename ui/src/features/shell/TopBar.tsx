@@ -1,11 +1,20 @@
-import { Button } from "../../components/Button";
+import { useId } from "react";
+import { Button, type ButtonVariant } from "../../components/Button";
 import { Select } from "../../components/Select";
+import { focusRing } from "../../components/styles";
+import { Tooltip } from "../../components/Tooltip";
+import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { ThemeToggle } from "./ThemeToggle";
 
-/** Placeholders until a project exists (spec 08). Actions are wired by later specs. */
-const ACTIONS = ["Validate", "Analyse", "Design", "Re-run out-of-date", "PDF"] as const;
+/** Model actions are wired by later specs; until then each says why it is unavailable. */
+const MODEL_REASON = "Available when you create a building model (spec 10+)";
+const MODEL_ACTIONS = ["Validate", "Analyse", "Design", "Re-run out-of-date"] as const;
+const PDF_REASON = "Run a design first";
 
 export function TopBar() {
+  const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
+  const openExport = useQuickBeamStore((s) => s.setExportOpen);
+
   return (
     <header className="flex items-end gap-3 border-b border-border bg-surface px-3 py-2 text-text">
       <h1 className="self-center text-sm font-semibold">Untitled project</h1>
@@ -19,15 +28,57 @@ export function TopBar() {
         className="w-40"
       />
       <div className="ml-auto flex items-center gap-2" role="toolbar" aria-label="Model actions">
-        {ACTIONS.map((action) => (
-          <Button key={action} variant={action === "Design" ? "primary" : "secondary"} disabled>
-            {action}
-          </Button>
+        {MODEL_ACTIONS.map((action) => (
+          <DisabledAction
+            key={action}
+            label={action}
+            reason={MODEL_REASON}
+            variant={action === "Design" ? "primary" : "secondary"}
+          />
         ))}
+        {canExport ? (
+          // Single element (the shown quick beam); multi-element reports are spec 24.
+          <Tooltip content="Export the calc sheet of the shown result">
+            <Button variant="secondary" onClick={() => openExport(true)}>
+              PDF
+            </Button>
+          </Tooltip>
+        ) : (
+          <DisabledAction label="PDF" reason={PDF_REASON} variant="secondary" />
+        )}
       </div>
       <div className="self-center border-l border-border pl-2">
         <ThemeToggle />
       </div>
     </header>
+  );
+}
+
+interface DisabledActionProps {
+  label: string;
+  reason: string;
+  variant: ButtonVariant;
+}
+
+/** A disabled action with its reason as a tooltip and as the button's description. A
+ * disabled button gets no pointer or focus events, so the focusable wrapper is the trigger. */
+function DisabledAction({ label, reason, variant }: DisabledActionProps) {
+  const reasonId = useId();
+  return (
+    <Tooltip content={reason}>
+      <span tabIndex={0} className={`inline-flex cursor-not-allowed rounded ${focusRing}`}>
+        <Button
+          variant={variant}
+          disabled
+          aria-describedby={reasonId}
+          className="pointer-events-none"
+        >
+          {label}
+        </Button>
+        <span id={reasonId} className="sr-only">
+          {reason}
+        </span>
+      </span>
+    </Tooltip>
   );
 }

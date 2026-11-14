@@ -45,6 +45,8 @@ export interface QuickBeamState {
   /** The request that produced `result`; the calc sheet export re-runs exactly this. */
   resultRequest: QuickBeamRequest | null;
   sheet: SheetSettings;
+  /** The Export PDF dialog is open (opened from the calc panel or the top bar). */
+  exportOpen: boolean;
   /** True when the form changed after `result` was returned (result is out of date). */
   changedSinceResult: boolean;
   submitting: boolean;
@@ -60,6 +62,7 @@ export interface QuickBeamState {
   suggest: (suggestion: Suggestion) => boolean;
   submit: () => Promise<void>;
   setSheet: (sheet: SheetSettings) => void;
+  setExportOpen: (open: boolean) => void;
 }
 
 export const useQuickBeamStore = create<QuickBeamState>()((set, get) => ({
@@ -73,6 +76,8 @@ export const useQuickBeamStore = create<QuickBeamState>()((set, get) => ({
   missing: [],
   error: null,
   setSheet: (sheet) => set({ sheet }),
+  exportOpen: false,
+  setExportOpen: (open) => set({ exportOpen: open }),
   edit: (values, field) =>
     set((state) => {
       const highlights = Object.fromEntries(
@@ -128,6 +133,7 @@ export function resetQuickBeamStore(): void {
     result: null,
     resultRequest: null,
     sheet: initialSheetSettings(),
+    exportOpen: false,
     changedSinceResult: false,
     submitting: false,
     missing: [],

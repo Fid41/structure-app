@@ -1,6 +1,8 @@
 import { Drawer } from "../../components/Drawer";
 import { CalcPanelDock } from "./CalcPanelDock";
+import { ExportPdfModal } from "../quick-beam/ExportPdfModal";
 import { QuickBeamForm } from "../quick-beam/QuickBeamForm";
+import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { CanvasArea } from "./CanvasArea";
 import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
@@ -14,6 +16,8 @@ export function AppShell() {
   const drawerOpen = useLayoutStore((state) => state.bottomDrawerOpen);
   const setDrawerOpen = useLayoutStore((state) => state.setBottomDrawerOpen);
   const mainView = useLayoutStore((state) => state.mainView);
+  const exportOpen = useQuickBeamStore((state) => state.exportOpen);
+  const setExportOpen = useQuickBeamStore((state) => state.setExportOpen);
 
   return (
     <div className="flex h-screen flex-col bg-bg font-sans text-text">
@@ -31,6 +35,8 @@ export function AppShell() {
         <CalcPanelDock />
       </div>
       <StatusBar />
+      {/* One dialog for the calc panel's Export PDF and the top bar's PDF. */}
+      <ExportPdfModal open={exportOpen} onOpenChange={setExportOpen} />
     </div>
   );
 }
