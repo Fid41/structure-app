@@ -412,6 +412,8 @@ export interface components {
             analysis: components["schemas"]["AnalysisSummary"];
             /** Code */
             code: string;
+            /** Code Label */
+            code_label: string;
             /** Combination Rule */
             combination_rule?: string | null;
             design: components["schemas"]["DesignResultModel"];

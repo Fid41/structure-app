@@ -52,11 +52,13 @@ def post_quick_beam(request: QuickBeamRequest) -> QuickBeamResponse:
 
     Returns 422 with a message when the beam cannot be analysed or designed as entered.
     """
-    code, _, result = run_quick_beam(request)
+    code, beam, result = run_quick_beam(request)
+    _, code_short = beam.code_inputs.header_labels(code)
     return QuickBeamResponse(
         element_id=request.element_id,
         code=code.name,
         edition=code.edition,
+        code_label=code_short,
         combination_rule=code.combination_rule if isinstance(code, EC2) else None,
         analysis=_analysis(result.analysis, request.spans_m),
         sections=[_section(s) for s in result.sections],

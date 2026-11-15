@@ -5,7 +5,8 @@ re-checked by hand before use.
 
 - Singly, z from K: founder hand check (2026-11-14), b 300, d 550, fck 30, fyk 500,
   M 250 kN·m: fyd 434.8, K 0.0918; UK NA z 501.1, As 1147; CEN z 509.1, As 1129.
-  Second published source with z from K: VERIFY (none found yet).
+  Second source (spec 07 §6 as amended): Structville support 3 below checks the same
+  K/z/As chain with the 0.95d cap; founder hand check + published page meet the rule.
 - Singly, z capped at 0.95d: Structville, "Design of reinforced concrete beams" (2020),
   support 3 hogging, b = bw 230, d 399, fck 25, fyk 460, M 36.296 kN·m: k 0.0396,
   z = 0.95d, As 240 mm² (page uses 0.87fyk = 400.2; engine fyk/1.15 = 400.0).

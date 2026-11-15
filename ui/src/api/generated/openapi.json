@@ -847,6 +847,10 @@
             "title": "Code",
             "type": "string"
           },
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
           "combination_rule": {
             "anyOf": [
               {
@@ -881,6 +885,7 @@
           "element_id",
           "code",
           "edition",
+          "code_label",
           "analysis",
           "sections",
           "design"

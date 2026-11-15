@@ -235,11 +235,22 @@ describe("Quick beam form", () => {
       submit();
       await waitFor(() => expect(within(calcPanel()).getByText("B1")).toBeInTheDocument());
       expect(JSON.parse(String(quickBeamCalls()[0]?.body))).toEqual(ec2Reference.request);
-      expect(within(calcPanel()).getByText("EC2 · UK NA")).toBeInTheDocument();
+      expect(within(calcPanel()).getByText("EC2 UK NA")).toBeInTheDocument();
       const flexure = within(calcPanel()).getByRole("region", { name: "Flexure" });
       fireEvent.click(within(flexure).getByRole("button", { name: /^Flexure/ }));
       expect(within(flexure).getAllByText(/fck/).length).toBeGreaterThan(0);
       expect(within(flexure).queryByText(/fcu/)).not.toBeInTheDocument();
+    });
+
+    it("the code badge prints the engine's code_label as sent", async () => {
+      respondWith({ ...ec2Reference.response, code_label: "Engine label 42" });
+      openForm();
+      chooseCode("EC2");
+      fireEvent.click(screen.getByRole("button", { name: "Load example" }));
+      submit();
+      await waitFor(() => expect(within(calcPanel()).getByText("B1")).toBeInTheDocument());
+      expect(within(calcPanel()).getByText("Engine label 42")).toBeInTheDocument();
+      expect(within(calcPanel()).queryByText(/UK NA/)).not.toBeInTheDocument();
     });
 
     it("EC2 grade suggestion fills fck and highlights it without re-running", async () => {

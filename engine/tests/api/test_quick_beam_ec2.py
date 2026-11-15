@@ -272,3 +272,20 @@ def test_bs8110_response_has_no_combination_rule() -> None:
     assert result["code"] == "BS8110"
     assert result["combination_rule"] is None
     assert not any("quasi_permanent" in s["id"] for s in result["design"]["steps"])
+
+
+@pytest.mark.parametrize(
+    ("payload", "label"),
+    [
+        ({}, "BS 8110 Amd 3"),
+        ({"edition": "1997 original"}, "BS 8110 (1997)"),
+        ({"ec2": True}, "EC2 UK NA"),
+        ({"ec2": True, "edition": "Recommended (CEN)"}, "EC2 (CEN)"),
+    ],
+)
+def test_response_code_label_is_the_calc_sheet_short_label(
+    payload: dict[str, Any], label: str
+) -> None:
+    changes = {k: v for k, v in payload.items() if k != "ec2"}
+    body = ec2(**changes) if payload.get("ec2") else bs_body() | changes
+    assert ok(body)["code_label"] == label

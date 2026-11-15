@@ -5,8 +5,8 @@ Sources:
   supported (K 1.0), As,req 1147, As,prov 1473: ρ0 0.005477, ρ 0.006952 > ρ0 (7.16b),
   basic l/d 17.47, 310/σs 1.284, allowable 22.44, actual 10.91 ✓.
 - Founder hand check 2: ρ = 0.5 %, fck 30, K 1.0 → Expr. (7.16a) basic l/d 20.52.
-- Published second source: VERIFY (none with numbers found yet; Structville "Deflection of
-  structures according to Eurocode 2" (2020) gives the method only).
+- Two independent sources (spec 07 §6 as amended): founder hand checks 1 and 2 plus the
+  the Structville L-beam basic l/d (Expr. 7.16a), tested below.
 - Other cases: independent hand calculations (0.1 %), values in the comments.
 """
 

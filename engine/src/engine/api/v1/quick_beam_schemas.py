@@ -214,6 +214,8 @@ class QuickBeamResponse(BaseModel):
     element_id: str
     code: str
     edition: str
+    # Short code label for display (the calc sheet page header text), e.g. "EC2 UK NA".
+    code_label: str
     # EC2 only: "6.10" or "6.10a/b".
     combination_rule: str | None = None
     analysis: AnalysisSummary

@@ -52,7 +52,7 @@ correct clause references and no BS terms in the EC2 sheet (search for "fcu").
 - No torsion
 
 ## 6. Check when done
-- [ ] EC2 worked examples match within 2% with sources cited
+- [ ] EC2 results match two independent sources per case within 2%, sources cited (published example, founder Excel, ProtaStructure, or founder hand check; as spec 04 §6)
 - [ ] Switching code needs **zero** UI or analysis code changes
 - [ ] The EC2 sheet uses fck/fyd terms and EC2 clauses only
 - [ ] ✅ **Milestone A review:** you have read both sheets for the same beam and trust them

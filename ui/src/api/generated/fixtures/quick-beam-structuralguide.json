@@ -39,6 +39,7 @@
     "element_id": "B1",
     "code": "BS8110",
     "edition": "1997 + Amd 3 (2007)",
+    "code_label": "BS 8110 Amd 3",
     "combination_rule": null,
     "analysis": {
       "arrangements": [

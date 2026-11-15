@@ -6,8 +6,6 @@ import { useErrorStore } from "../errors/errorStore";
 import { useLayoutStore } from "../shell/layoutStore";
 import { useQuickBeamStore } from "./quickBeamStore";
 
-const CODE_LABELS: Record<string, string> = { BS8110: "BS 8110", EC2: "EC2" };
-
 /** The quick beam's last result in the calc panel, or `empty` when there is none. */
 export function QuickBeamCalc({ empty }: { empty: ReactNode }) {
   const toast = useToast();
@@ -37,7 +35,7 @@ export function QuickBeamCalc({ empty }: { empty: ReactNode }) {
       )}
       <CalcPanel
         elementId={result.element_id}
-        codeLabel={`${CODE_LABELS[result.code] ?? result.code} · ${result.edition}`}
+        codeLabel={result.code_label}
         result={result.design}
         sections={result.sections}
         analysis={result.analysis}

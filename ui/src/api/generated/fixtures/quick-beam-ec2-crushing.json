@@ -41,6 +41,7 @@
     "element_id": "B1",
     "code": "EC2",
     "edition": "UK NA",
+    "code_label": "EC2 UK NA",
     "combination_rule": "6.10",
     "analysis": {
       "arrangements": [
