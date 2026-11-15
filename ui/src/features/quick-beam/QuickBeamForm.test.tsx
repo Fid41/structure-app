@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import structuralguide from "../../api/generated/fixtures/quick-beam-structuralguide.json";
 import wideFailing from "../../api/generated/fixtures/quick-beam-wide-failing.json";
+import ec2Crushing from "../../api/generated/fixtures/quick-beam-ec2-crushing.json";
+import ec2Reference from "../../api/generated/fixtures/quick-beam-ec2-reference.json";
 import { AppProviders } from "../../test/AppProviders";
 import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
@@ -199,6 +201,77 @@ describe("Quick beam form", () => {
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("✗ Errors 1");
+  });
+
+  describe("design code", () => {
+    function chooseCode(code: "BS8110" | "EC2"): void {
+      fireEvent.change(screen.getByLabelText("Design code"), { target: { value: code } });
+    }
+
+    it("EC2 shows the EC2 inputs and hides the BS 8110 ones; switching back restores them", () => {
+      openForm();
+      type("fcu", "35");
+      chooseCode("EC2");
+      for (const label of ["fck", "fyk", "fywk (links)", "Cover deviation Δcdev"]) {
+        expect(screen.getByLabelText(label)).toBeInTheDocument();
+      }
+      expect(screen.getByLabelText("National Annex")).toHaveValue("UK NA");
+      expect(screen.getByLabelText("Load combination (EN 1990)")).toHaveValue("6.10");
+      expect(screen.getByLabelText(/Supports partitions liable to damage/)).toBeChecked();
+      for (const label of ["fcu", "fy", "fyv (links)", "Exposure", "BS 8110 edition"]) {
+        expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+      }
+      chooseCode("BS8110");
+      expect(screen.getByLabelText("fcu")).toHaveValue("35");
+      expect(screen.getByLabelText("BS 8110 edition")).toHaveValue("1997 + Amd 3 (2007)");
+      expect(screen.queryByLabelText("fck")).not.toBeInTheDocument();
+    });
+
+    it("EC2 Load example sends the EC2 request; the same calc panel shows the EC2 result", async () => {
+      respondWith(ec2Reference.response);
+      openForm();
+      chooseCode("EC2");
+      fireEvent.click(screen.getByRole("button", { name: "Load example" }));
+      submit();
+      await waitFor(() => expect(within(calcPanel()).getByText("B1")).toBeInTheDocument());
+      expect(JSON.parse(String(quickBeamCalls()[0]?.body))).toEqual(ec2Reference.request);
+      expect(within(calcPanel()).getByText("EC2 · UK NA")).toBeInTheDocument();
+      const flexure = within(calcPanel()).getByRole("region", { name: "Flexure" });
+      fireEvent.click(within(flexure).getByRole("button", { name: /^Flexure/ }));
+      expect(within(flexure).getAllByText(/fck/).length).toBeGreaterThan(0);
+      expect(within(flexure).queryByText(/fcu/)).not.toBeInTheDocument();
+    });
+
+    it("EC2 grade suggestion fills fck and highlights it without re-running", async () => {
+      respondWith(ec2Crushing.response);
+      openForm();
+      chooseCode("EC2");
+      fireEvent.click(screen.getByRole("button", { name: "Load example" }));
+      submit();
+      const failures = await within(calcPanel()).findByRole("region", { name: "Failures" });
+      fireEvent.click(
+        first(
+          within(failures).getAllByRole("button", {
+            name: "Use concrete grade C35/45 (from C30/37)",
+          }),
+        ),
+      );
+      expect(screen.getByLabelText("fck")).toHaveValue("35");
+      expect(screen.getByLabelText("fck").closest("[data-suggested]")).not.toBeNull();
+      expect(quickBeamCalls()).toHaveLength(1);
+    });
+
+    it("bar mark is sent and named in the tension bars hint", async () => {
+      respondWith(structuralguide.response);
+      openForm();
+      fireEvent.change(screen.getByLabelText("Bar mark"), { target: { value: "H" } });
+      expect(screen.getByText(/Format e\.g\. 3H20/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Load example" }));
+      fireEvent.change(screen.getByLabelText("Bar mark"), { target: { value: "T" } });
+      submit();
+      await waitFor(() => expect(quickBeamCalls()).toHaveLength(1));
+      expect(JSON.parse(String(quickBeamCalls()[0]?.body))).toMatchObject({ bar_mark: "T" });
+    });
   });
 
   describe("layout", () => {

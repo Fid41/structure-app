@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import ec2Reference from "../../api/generated/fixtures/quick-beam-ec2-reference.json";
 import {
   addSpan,
   applySuggestion,
@@ -7,6 +8,7 @@ import {
   removeSpan,
   suggestionField,
   toRequest,
+  withCode,
   type QuickBeamFormValues,
 } from "./formModel";
 
@@ -151,5 +153,63 @@ describe("suggestions", () => {
     expect(applySuggestion(values, suggestion("tension_bars", "3Y20"))).toBeNull();
     expect(applySuggestion(values, suggestion("unit_weight_kN_per_m3", 25))).toBeNull();
     expect(applySuggestion(values, suggestion("h_mm", "675"))).toBeNull();
+  });
+});
+
+describe("design code", () => {
+  it("EC2 Load example sends the EC2 reference request (recorded engine fixture)", () => {
+    expect(toRequest(exampleValues("EC2"))).toEqual({ ok: true, request: ec2Reference.request });
+  });
+
+  it("sends only the fields of the chosen code", () => {
+    const bs = toRequest(exampleValues());
+    const ec2 = toRequest(exampleValues("EC2"));
+    if (!bs.ok || !ec2.ok) throw new Error("request not built");
+    for (const name of ["fck_MPa", "fyk_MPa", "fywk_MPa", "delta_c_dev_mm", "combination_rule"]) {
+      expect(bs.request).not.toHaveProperty(name);
+      expect(ec2.request).toHaveProperty(name);
+    }
+    for (const name of ["fcu_MPa", "fy_MPa", "fyv_MPa", "exposure"]) {
+      expect(ec2.request).not.toHaveProperty(name);
+      expect(bs.request).toHaveProperty(name);
+    }
+  });
+
+  it("switching code sets that code's default edition and keeps both codes' values", () => {
+    const bs = { ...exampleValues(), fcu_MPa: 35, edition: "1997 original" as const };
+    const ec2 = withCode(bs, "EC2");
+    expect(ec2.code).toBe("EC2");
+    expect(ec2.edition).toBe("UK NA");
+    const back = withCode({ ...ec2, fck_MPa: 40 }, "BS8110");
+    expect(back.edition).toBe("1997 + Amd 3 (2007)");
+    expect(back.fcu_MPa).toBe(35);
+    expect(back.fck_MPa).toBe(40);
+    expect(withCode(bs, "BS8110")).toBe(bs);
+  });
+
+  it("lists the empty EC2 material fields", () => {
+    const values = { ...exampleValues("EC2"), fck_MPa: null, delta_c_dev_mm: null };
+    expect(toRequest(values)).toEqual({ ok: false, missing: ["fck", "Δcdev"] });
+  });
+
+  it("sends the bar mark, combination rule and partitions setting", () => {
+    const values = {
+      ...exampleValues("EC2"),
+      bar_mark: "H" as const,
+      combination_rule: "6.10a/b" as const,
+      supports_brittle_partitions: false,
+    };
+    const built = toRequest(values);
+    expect(built.ok && built.request).toMatchObject({
+      bar_mark: "H",
+      combination_rule: "6.10a/b",
+      supports_brittle_partitions: false,
+    });
+  });
+
+  it("EC2 grade suggestions fill fck; Δcdev is never a suggestion field", () => {
+    const values = exampleValues("EC2");
+    expect(applySuggestion(values, suggestion("fck_MPa", 35))?.fck_MPa).toBe(35);
+    expect(applySuggestion(values, suggestion("delta_c_dev_mm", 15))).toBeNull();
   });
 });

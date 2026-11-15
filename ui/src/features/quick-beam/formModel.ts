@@ -3,8 +3,14 @@ import type { components } from "../../api/generated/schema";
 export type QuickBeamRequest = components["schemas"]["QuickBeamRequest"];
 export type QuickBeamResponse = components["schemas"]["QuickBeamResponse"];
 export type SupportType = components["schemas"]["SupportType"];
-export type Edition = components["schemas"]["BS8110Edition"];
+export type DesignCode = QuickBeamRequest["code"];
+export type BsEdition = components["schemas"]["BS8110Edition"];
+export type NationalAnnex = components["schemas"]["EC2NationalAnnex"];
+/** BS 8110 edition or EC2 National Annex, by design code. */
+export type Edition = BsEdition | NationalAnnex;
+export type CombinationRule = components["schemas"]["CombinationRule"];
 export type Exposure = NonNullable<QuickBeamRequest["exposure"]>;
+export type BarMark = QuickBeamRequest["bar_mark"];
 type Suggestion = components["schemas"]["SuggestionModel"];
 
 /** A number field: null while empty. Values are sent to the engine exactly as entered. */
@@ -33,6 +39,10 @@ export const NUMBER_FIELDS = [
   "fcu_MPa",
   "fy_MPa",
   "fyv_MPa",
+  "fck_MPa",
+  "fyk_MPa",
+  "fywk_MPa",
+  "delta_c_dev_mm",
   "cover_mm",
   "link_diameter_mm",
   "link_legs",
@@ -45,8 +55,15 @@ export type NumberField = (typeof NUMBER_FIELDS)[number];
 
 export interface QuickBeamFormValues extends Record<NumberField, Num> {
   element_id: string;
+  code: DesignCode;
   edition: Edition;
+  /** EC2 only. */
+  combination_rule: CombinationRule;
+  /** BS 8110 only. */
   exposure: Exposure;
+  /** EC2 only: the beam supports partitions liable to be damaged (span/depth 7/L). */
+  supports_brittle_partitions: boolean;
+  bar_mark: BarMark;
   spans: SpanRow[];
   /** One more than spans. */
   supports: SupportType[];
@@ -58,7 +75,17 @@ export interface QuickBeamFormValues extends Record<NumberField, Num> {
   tension_bars: Record<string, string>;
 }
 
-export const EDITIONS: readonly Edition[] = ["1997 + Amd 3 (2007)", "1997 original"];
+export const DESIGN_CODES: readonly { value: DesignCode; label: string }[] = [
+  { value: "BS8110", label: "BS 8110" },
+  { value: "EC2", label: "EC2 (EN 1992-1-1)" },
+];
+/** Edition (BS 8110) or National Annex (EC2) choices; the first is the code's default. */
+export const EDITIONS: Readonly<Record<DesignCode, readonly Edition[]>> = {
+  BS8110: ["1997 + Amd 3 (2007)", "1997 original"],
+  EC2: ["UK NA", "Recommended (CEN)"],
+};
+export const COMBINATION_RULES: readonly CombinationRule[] = ["6.10", "6.10a/b"];
+export const BAR_MARKS: readonly BarMark[] = ["Y", "H", "T"];
 export const EXPOSURES: readonly Exposure[] = [
   "mild",
   "moderate",
@@ -69,11 +96,19 @@ export const EXPOSURES: readonly Exposure[] = [
 export const SUPPORT_TYPES: readonly SupportType[] = ["pinned", "fixed", "free"];
 
 const MATERIAL_DEFAULTS = {
+  code: "BS8110",
   edition: "1997 + Amd 3 (2007)",
+  combination_rule: "6.10",
   exposure: "mild",
+  supports_brittle_partitions: true,
+  bar_mark: "Y",
   fcu_MPa: 30,
   fy_MPa: 460,
   fyv_MPa: 460,
+  fck_MPa: 30,
+  fyk_MPa: 500,
+  fywk_MPa: 500,
+  delta_c_dev_mm: 10,
   cover_mm: 30,
   link_diameter_mm: 10,
   link_legs: 2,
@@ -102,16 +137,23 @@ export function initialValues(): QuickBeamFormValues {
   };
 }
 
+/** Switch the design code; the edition goes to the new code's default. Material values of
+ * both codes are kept, so switching back restores them. */
+export function withCode(values: QuickBeamFormValues, code: DesignCode): QuickBeamFormValues {
+  if (code === values.code) return values;
+  return { ...values, code, edition: EDITIONS[code][0] ?? values.edition };
+}
+
 /** "Load example": the founder's three-moment reference beam (spans 6/4/6 m, pinned,
- * gk 25, qk 10 kN/m on every span, self-weight off, BS 8110 Amd 3). */
-export function exampleValues(): QuickBeamFormValues {
+ * gk 25, qk 10 kN/m on every span, self-weight off) in `code` (default edition). */
+export function exampleValues(code: DesignCode = "BS8110"): QuickBeamFormValues {
   const span = (length_m: number): SpanRow => ({
     length_m,
     dead_kN_per_m: 25,
     imposed_kN_per_m: 10,
   });
   return {
-    ...initialValues(),
+    ...withCode(initialValues(), code),
     spans: [span(6), span(4), span(6)],
     supports: ["pinned", "pinned", "pinned", "pinned"],
     b_mm: 300,
@@ -161,11 +203,28 @@ export function toRequest(values: QuickBeamFormValues): RequestResult {
     dead: optional(s.dead_kN_per_m),
     imposed: optional(s.imposed_kN_per_m),
   }));
+  const materials: Partial<QuickBeamRequest> =
+    values.code === "EC2"
+      ? {
+          combination_rule: values.combination_rule,
+          fck_MPa: need(values.fck_MPa, "fck"),
+          fyk_MPa: need(values.fyk_MPa, "fyk"),
+          fywk_MPa: need(values.fywk_MPa, "fywk"),
+          delta_c_dev_mm: need(values.delta_c_dev_mm, "Δcdev"),
+          supports_brittle_partitions: values.supports_brittle_partitions,
+        }
+      : {
+          fcu_MPa: need(values.fcu_MPa, "fcu"),
+          fy_MPa: need(values.fy_MPa, "fy"),
+          fyv_MPa: need(values.fyv_MPa, "fyv"),
+          exposure: values.exposure,
+        };
   const request: QuickBeamRequest = {
     element_id: values.element_id,
-    code: "BS8110",
+    code: values.code,
     edition: values.edition,
-    bar_mark: "Y",
+    bar_mark: values.bar_mark,
+    ...materials,
     spans_m: spans.map((s) => s.length),
     supports: values.supports,
     b_mm: need(values.b_mm, "b"),
@@ -177,14 +236,10 @@ export function toRequest(values: QuickBeamFormValues): RequestResult {
           kind: values.flange_kind,
         }
       : null,
-    fcu_MPa: need(values.fcu_MPa, "fcu"),
-    fy_MPa: need(values.fy_MPa, "fy"),
-    fyv_MPa: need(values.fyv_MPa, "fyv"),
     cover_mm: need(values.cover_mm, "Cover"),
     link_diameter_mm: need(values.link_diameter_mm, "Link diameter"),
     link_legs: need(values.link_legs, "Link legs"),
     aggregate_mm: need(values.aggregate_mm, "Aggregate size"),
-    exposure: values.exposure,
     main_bar_diameter_mm: need(values.main_bar_diameter_mm, "Assumed main bar"),
     min_main_bar_mm: need(values.min_main_bar_mm, "Smallest main bar"),
     dead_udl_kN_per_m: spans.map((s) => s.dead),
@@ -213,7 +268,7 @@ const TENSION_BARS_PREFIX = "tension_bars.";
 /** Number fields whose name is also the request field name (the engine names suggestion
  * fields after the request). */
 const SUGGESTIBLE_FIELDS: readonly NumberField[] = NUMBER_FIELDS.filter(
-  (f) => f !== "bf_mm" && f !== "hf_mm" && f !== "unit_weight_kN_per_m3",
+  (f) => f !== "bf_mm" && f !== "hf_mm" && f !== "unit_weight_kN_per_m3" && f !== "delta_c_dev_mm",
 );
 
 /** The form field a suggestion fills, or null when the form has no such field. */

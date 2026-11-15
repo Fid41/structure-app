@@ -64,9 +64,56 @@ WIDE_FAILING_REQUEST: dict[str, Any] = STRUCTURALGUIDE_REQUEST | {
     "tension_bars": {"span1": "2Y12"},
 }
 
+# EC2 (spec 07 step 4b): the form's "Load example" with design code EC2 (founder three-moment
+# reference, 6/4/6 m, gk 25, qk 10 kN/m, UK NA, Expr. 6.10), exactly as the form sends it.
+EC2_REFERENCE_REQUEST: dict[str, Any] = {
+    "element_id": "B1",
+    "code": "EC2",
+    "edition": "UK NA",
+    "bar_mark": "Y",
+    "combination_rule": "6.10",
+    "fck_MPa": 30,
+    "fyk_MPa": 500,
+    "fywk_MPa": 500,
+    "delta_c_dev_mm": 10,
+    "supports_brittle_partitions": True,
+    "spans_m": [6, 4, 6],
+    "supports": ["pinned", "pinned", "pinned", "pinned"],
+    "b_mm": 300,
+    "h_mm": 600,
+    "flange": None,
+    "cover_mm": 30,
+    "link_diameter_mm": 10,
+    "link_legs": 2,
+    "aggregate_mm": 20,
+    "main_bar_diameter_mm": 20,
+    "min_main_bar_mm": 12,
+    "dead_udl_kN_per_m": [25, 25, 25],
+    "imposed_udl_kN_per_m": [10, 10, 10],
+    "point_loads": [],
+    "include_self_weight": False,
+    "concrete_unit_weight_kN_per_m3": None,
+    "tension_bars": {},
+}
+
+# EC2 beam crushing in shear (VEd > VRd,max at cot θ = 1): a short heavily loaded 2 m span,
+# b 250, h 700, cover 40. Its suggestions fill h, b and the EC2 grade field fck_MPa.
+EC2_CRUSHING_REQUEST: dict[str, Any] = EC2_REFERENCE_REQUEST | {
+    "spans_m": [2],
+    "supports": ["pinned", "pinned"],
+    "b_mm": 250,
+    "h_mm": 700,
+    "cover_mm": 40,
+    "main_bar_diameter_mm": 25,
+    "dead_udl_kN_per_m": [380],
+    "imposed_udl_kN_per_m": [190],
+}
+
 CASES = {
     "quick-beam-structuralguide.json": STRUCTURALGUIDE_REQUEST,
     "quick-beam-wide-failing.json": WIDE_FAILING_REQUEST,
+    "quick-beam-ec2-reference.json": EC2_REFERENCE_REQUEST,
+    "quick-beam-ec2-crushing.json": EC2_CRUSHING_REQUEST,
 }
 
 

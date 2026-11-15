@@ -1,0 +1,1599 @@
+{
+  "request": {
+    "element_id": "B1",
+    "code": "EC2",
+    "edition": "UK NA",
+    "bar_mark": "Y",
+    "combination_rule": "6.10",
+    "fck_MPa": 30,
+    "fyk_MPa": 500,
+    "fywk_MPa": 500,
+    "delta_c_dev_mm": 10,
+    "supports_brittle_partitions": true,
+    "spans_m": [
+      2
+    ],
+    "supports": [
+      "pinned",
+      "pinned"
+    ],
+    "b_mm": 250,
+    "h_mm": 700,
+    "flange": null,
+    "cover_mm": 40,
+    "link_diameter_mm": 10,
+    "link_legs": 2,
+    "aggregate_mm": 20,
+    "main_bar_diameter_mm": 25,
+    "min_main_bar_mm": 12,
+    "dead_udl_kN_per_m": [
+      380
+    ],
+    "imposed_udl_kN_per_m": [
+      190
+    ],
+    "point_loads": [],
+    "include_self_weight": false,
+    "concrete_unit_weight_kN_per_m3": null,
+    "tension_bars": {}
+  },
+  "response": {
+    "element_id": "B1",
+    "code": "EC2",
+    "edition": "UK NA",
+    "combination_rule": "6.10",
+    "analysis": {
+      "arrangements": [
+        "6.10: all spans loaded"
+      ],
+      "spans": [
+        {
+          "span_index": 0,
+          "length_m": 2.0,
+          "x_start_m": 0.0,
+          "x_m": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0,
+            1.1,
+            1.2,
+            1.3,
+            1.4,
+            1.5,
+            1.6,
+            1.7,
+            1.8,
+            1.9,
+            2.0
+          ],
+          "moment_max_kNm": [
+            1.9073486328125e-12,
+            75.80999999995423,
+            143.63999999986268,
+            203.48999999980737,
+            255.3599999997139,
+            299.24999999964524,
+            335.159999999588,
+            363.0899999995632,
+            383.03999999953413,
+            395.00999999953245,
+            398.9999999995921,
+            395.00999999959566,
+            383.0399999996357,
+            363.089999999649,
+            335.15999999970626,
+            299.2499999997311,
+            255.35999999978637,
+            203.48999999982263,
+            143.63999999988175,
+            75.80999999994278,
+            0.0
+          ],
+          "moment_min_kNm": [
+            1.9073486328125e-12,
+            75.80999999995423,
+            143.63999999986268,
+            203.48999999980737,
+            255.3599999997139,
+            299.24999999964524,
+            335.159999999588,
+            363.0899999995632,
+            383.03999999953413,
+            395.00999999953245,
+            398.9999999995921,
+            395.00999999959566,
+            383.0399999996357,
+            363.089999999649,
+            335.15999999970626,
+            299.2499999997311,
+            255.35999999978637,
+            203.48999999982263,
+            143.63999999988175,
+            75.80999999994278,
+            0.0
+          ],
+          "shear_max_kN": [
+            797.9999999995232,
+            718.1999999991059,
+            638.3999999995232,
+            558.5999999991656,
+            478.7999999993443,
+            398.99999999934437,
+            319.19999999943377,
+            239.39999999992548,
+            159.5999999999255,
+            79.80000000059977,
+            2.60770320892334e-10,
+            -79.79999999940395,
+            -159.6,
+            -239.39999999943376,
+            -319.1999999997616,
+            -398.99999999925495,
+            -478.7999999998212,
+            -558.599999999404,
+            -638.3999999993443,
+            -718.1999999994636,
+            -797.9999999994635
+          ],
+          "shear_min_kN": [
+            797.9999999995232,
+            718.1999999991059,
+            638.3999999995232,
+            558.5999999991656,
+            478.7999999993443,
+            398.99999999934437,
+            319.19999999943377,
+            239.39999999992548,
+            159.5999999999255,
+            79.80000000059977,
+            2.60770320892334e-10,
+            -79.79999999940395,
+            -159.6,
+            -239.39999999943376,
+            -319.1999999997616,
+            -398.99999999925495,
+            -478.7999999998212,
+            -558.599999999404,
+            -638.3999999993443,
+            -718.1999999994636,
+            -797.9999999994635
+          ],
+          "critical_points": [
+            {
+              "x_m": 1.0000000000003266,
+              "moment_max_kNm": 398.9999999995921,
+              "moment_min_kNm": 398.9999999995921,
+              "moment_max_case": "6.10: all spans loaded",
+              "moment_min_case": "6.10: all spans loaded"
+            }
+          ],
+          "moment_plot": [
+            {
+              "x_m": 0.0,
+              "moment_max_kNm": 1.9073486328125e-12,
+              "moment_min_kNm": 1.9073486328125e-12
+            },
+            {
+              "x_m": 0.1,
+              "moment_max_kNm": 75.80999999995423,
+              "moment_min_kNm": 75.80999999995423
+            },
+            {
+              "x_m": 0.2,
+              "moment_max_kNm": 143.63999999986268,
+              "moment_min_kNm": 143.63999999986268
+            },
+            {
+              "x_m": 0.3,
+              "moment_max_kNm": 203.48999999980737,
+              "moment_min_kNm": 203.48999999980737
+            },
+            {
+              "x_m": 0.4,
+              "moment_max_kNm": 255.3599999997139,
+              "moment_min_kNm": 255.3599999997139
+            },
+            {
+              "x_m": 0.5,
+              "moment_max_kNm": 299.24999999964524,
+              "moment_min_kNm": 299.24999999964524
+            },
+            {
+              "x_m": 0.6,
+              "moment_max_kNm": 335.159999999588,
+              "moment_min_kNm": 335.159999999588
+            },
+            {
+              "x_m": 0.7,
+              "moment_max_kNm": 363.0899999995632,
+              "moment_min_kNm": 363.0899999995632
+            },
+            {
+              "x_m": 0.8,
+              "moment_max_kNm": 383.03999999953413,
+              "moment_min_kNm": 383.03999999953413
+            },
+            {
+              "x_m": 0.9,
+              "moment_max_kNm": 395.00999999953245,
+              "moment_min_kNm": 395.00999999953245
+            },
+            {
+              "x_m": 1.0,
+              "moment_max_kNm": 398.9999999995921,
+              "moment_min_kNm": 398.9999999995921
+            },
+            {
+              "x_m": 1.0000000000003266,
+              "moment_max_kNm": 398.9999999995921,
+              "moment_min_kNm": 398.9999999995921
+            },
+            {
+              "x_m": 1.1,
+              "moment_max_kNm": 395.00999999959566,
+              "moment_min_kNm": 395.00999999959566
+            },
+            {
+              "x_m": 1.2,
+              "moment_max_kNm": 383.0399999996357,
+              "moment_min_kNm": 383.0399999996357
+            },
+            {
+              "x_m": 1.3,
+              "moment_max_kNm": 363.089999999649,
+              "moment_min_kNm": 363.089999999649
+            },
+            {
+              "x_m": 1.4,
+              "moment_max_kNm": 335.15999999970626,
+              "moment_min_kNm": 335.15999999970626
+            },
+            {
+              "x_m": 1.5,
+              "moment_max_kNm": 299.2499999997311,
+              "moment_min_kNm": 299.2499999997311
+            },
+            {
+              "x_m": 1.6,
+              "moment_max_kNm": 255.35999999978637,
+              "moment_min_kNm": 255.35999999978637
+            },
+            {
+              "x_m": 1.7,
+              "moment_max_kNm": 203.48999999982263,
+              "moment_min_kNm": 203.48999999982263
+            },
+            {
+              "x_m": 1.8,
+              "moment_max_kNm": 143.63999999988175,
+              "moment_min_kNm": 143.63999999988175
+            },
+            {
+              "x_m": 1.9,
+              "moment_max_kNm": 75.80999999994278,
+              "moment_min_kNm": 75.80999999994278
+            },
+            {
+              "x_m": 2.0,
+              "moment_max_kNm": 0.0,
+              "moment_min_kNm": 0.0
+            }
+          ],
+          "shear_plot": [
+            {
+              "x_m": 0.0,
+              "shear_max_kN": 797.9999999995232,
+              "shear_min_kN": 797.9999999995232
+            },
+            {
+              "x_m": 0.1,
+              "shear_max_kN": 718.1999999991059,
+              "shear_min_kN": 718.1999999991059
+            },
+            {
+              "x_m": 0.2,
+              "shear_max_kN": 638.3999999995232,
+              "shear_min_kN": 638.3999999995232
+            },
+            {
+              "x_m": 0.3,
+              "shear_max_kN": 558.5999999991656,
+              "shear_min_kN": 558.5999999991656
+            },
+            {
+              "x_m": 0.4,
+              "shear_max_kN": 478.7999999993443,
+              "shear_min_kN": 478.7999999993443
+            },
+            {
+              "x_m": 0.5,
+              "shear_max_kN": 398.99999999934437,
+              "shear_min_kN": 398.99999999934437
+            },
+            {
+              "x_m": 0.6,
+              "shear_max_kN": 319.19999999943377,
+              "shear_min_kN": 319.19999999943377
+            },
+            {
+              "x_m": 0.7,
+              "shear_max_kN": 239.39999999992548,
+              "shear_min_kN": 239.39999999992548
+            },
+            {
+              "x_m": 0.8,
+              "shear_max_kN": 159.5999999999255,
+              "shear_min_kN": 159.5999999999255
+            },
+            {
+              "x_m": 0.9,
+              "shear_max_kN": 79.80000000059977,
+              "shear_min_kN": 79.80000000059977
+            },
+            {
+              "x_m": 1.0,
+              "shear_max_kN": 2.60770320892334e-10,
+              "shear_min_kN": 2.60770320892334e-10
+            },
+            {
+              "x_m": 1.1,
+              "shear_max_kN": -79.79999999940395,
+              "shear_min_kN": -79.79999999940395
+            },
+            {
+              "x_m": 1.2,
+              "shear_max_kN": -159.6,
+              "shear_min_kN": -159.6
+            },
+            {
+              "x_m": 1.3,
+              "shear_max_kN": -239.39999999943376,
+              "shear_min_kN": -239.39999999943376
+            },
+            {
+              "x_m": 1.4,
+              "shear_max_kN": -319.1999999997616,
+              "shear_min_kN": -319.1999999997616
+            },
+            {
+              "x_m": 1.5,
+              "shear_max_kN": -398.99999999925495,
+              "shear_min_kN": -398.99999999925495
+            },
+            {
+              "x_m": 1.6,
+              "shear_max_kN": -478.7999999998212,
+              "shear_min_kN": -478.7999999998212
+            },
+            {
+              "x_m": 1.7,
+              "shear_max_kN": -558.599999999404,
+              "shear_min_kN": -558.599999999404
+            },
+            {
+              "x_m": 1.8,
+              "shear_max_kN": -638.3999999993443,
+              "shear_min_kN": -638.3999999993443
+            },
+            {
+              "x_m": 1.9,
+              "shear_max_kN": -718.1999999994636,
+              "shear_min_kN": -718.1999999994636
+            },
+            {
+              "x_m": 2.0,
+              "shear_max_kN": -797.9999999994635,
+              "shear_min_kN": -797.9999999994635
+            }
+          ]
+        }
+      ],
+      "reactions": [
+        {
+          "support": "A",
+          "force_max_kN": 797.9999999995232,
+          "force_min_kN": 797.9999999995232,
+          "force_max_case": "6.10: all spans loaded",
+          "force_min_case": "6.10: all spans loaded"
+        },
+        {
+          "support": "B",
+          "force_max_kN": 797.9999999994635,
+          "force_min_kN": 797.9999999994635,
+          "force_max_case": "6.10: all spans loaded",
+          "force_min_case": "6.10: all spans loaded"
+        }
+      ],
+      "peaks": [
+        {
+          "kind": "moment",
+          "location": "span1",
+          "x_m": 1.0,
+          "value": 398.9999999995921,
+          "unit": "kN·m",
+          "label": "399.0 kN·m @ 1.00 m"
+        },
+        {
+          "kind": "shear",
+          "location": "supportA",
+          "x_m": 0.0,
+          "value": 797.9999999995232,
+          "unit": "kN",
+          "label": "798.0 kN @ 0.00 m"
+        },
+        {
+          "kind": "shear",
+          "location": "supportB",
+          "x_m": 2.0,
+          "value": -797.9999999994635,
+          "unit": "kN",
+          "label": "-798.0 kN @ 2.00 m"
+        }
+      ]
+    },
+    "sections": [
+      {
+        "location": "span1",
+        "kind": "sagging",
+        "design_value": 398.9999999995921,
+        "unit": "kN·m",
+        "d_mm": 630.0,
+        "reinforcement": "2Y40",
+        "status": "pass"
+      },
+      {
+        "location": "span1-left",
+        "kind": "shear",
+        "design_value": 797.9999999995232,
+        "unit": "kN",
+        "d_mm": 630.0,
+        "reinforcement": "",
+        "status": "fail"
+      },
+      {
+        "location": "span1-right",
+        "kind": "shear",
+        "design_value": 797.9999999994635,
+        "unit": "kN",
+        "d_mm": 630.0,
+        "reinforcement": "",
+        "status": "fail"
+      }
+    ],
+    "design": {
+      "status": "fail",
+      "steps": [
+        {
+          "id": "beam.B1.analysis.self_weight",
+          "group": "analysis",
+          "title": "Self-weight",
+          "clause": "Dead load: beam self-weight (unit weight γ as input)",
+          "formula": "Self-weight not added: the dead UDL as entered includes it",
+          "substituted": "",
+          "value": "not added",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "not added",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.assumption.method",
+          "group": "analysis",
+          "title": "Analysis method",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.4",
+          "formula": "Linear elastic analysis of the continuous beam (direct stiffness method)",
+          "substituted": "",
+          "value": "linear elastic",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "linear elastic",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.assumption.redistribution",
+          "group": "analysis",
+          "title": "Moment redistribution",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.5",
+          "formula": "No moment redistribution: elastic moments are used for design",
+          "substituted": "",
+          "value": "none",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "none",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.assumption.stiffness",
+          "group": "analysis",
+          "title": "Flexural stiffness",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.4",
+          "formula": "EI constant along each span and the same for every span",
+          "substituted": "",
+          "value": "constant EI",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "constant EI",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.assumption.supports",
+          "group": "analysis",
+          "title": "Support conditions",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.4",
+          "formula": "Supports: A pinned, B pinned",
+          "substituted": "",
+          "value": "A pinned, B pinned",
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "A pinned, B pinned",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.analysis.arrangement1.span1.load",
+          "group": "analysis",
+          "title": "Design load on span 1: 6.10: all spans loaded",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.1.3(1)P, with EN 1990 Expr. (6.10)",
+          "formula": "w = γG × gk + γQ × qk",
+          "substituted": "w = 1.35 × 380 + 1.5 × 190",
+          "value": 798.0,
+          "unit": "kN/m",
+          "check": null,
+          "decimals": null,
+          "value_text": "798.0",
+          "unit_text": "kN/m"
+        },
+        {
+          "id": "beam.B1.analysis.span1.M_sag",
+          "group": "analysis",
+          "title": "Maximum sagging moment, span 1",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.1.3(1)P, with EN 1990 Expr. (6.10)",
+          "formula": "M_sag = max M(x) over all arrangements",
+          "substituted": "at x = 1 m from the left support; governing: 6.10: all spans loaded",
+          "value": 398.9999999995921,
+          "unit": "kN·m",
+          "check": null,
+          "decimals": null,
+          "value_text": "399.0",
+          "unit_text": "kN·m"
+        },
+        {
+          "id": "beam.B1.analysis.span1.V_left",
+          "group": "analysis",
+          "title": "Maximum shear, span 1 at support A",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.1.3(1)P, with EN 1990 Expr. (6.10)",
+          "formula": "V = max |V| over all arrangements",
+          "substituted": "governing: 6.10: all spans loaded",
+          "value": 797.9999999995232,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "798.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.analysis.span1.V_right",
+          "group": "analysis",
+          "title": "Maximum shear, span 1 at support B",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.1.3(1)P, with EN 1990 Expr. (6.10)",
+          "formula": "V = max |V| over all arrangements",
+          "substituted": "governing: 6.10: all spans loaded",
+          "value": 797.9999999994635,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "798.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.analysis.supportA.R_max",
+          "group": "analysis",
+          "title": "Maximum reaction at support A",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.1.3(1)P, with EN 1990 Expr. (6.10)",
+          "formula": "R_max = max R over all arrangements (upward positive)",
+          "substituted": "governing: 6.10: all spans loaded",
+          "value": 797.9999999995232,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "798.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.analysis.supportB.R_max",
+          "group": "analysis",
+          "title": "Maximum reaction at support B",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 5.1.3(1)P, with EN 1990 Expr. (6.10)",
+          "formula": "R_max = max R over all arrangements (upward positive)",
+          "substituted": "governing: 6.10: all spans loaded",
+          "value": 797.9999999994635,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "798.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.analysis.span1.quasi_permanent_ratio",
+          "group": "analysis",
+          "title": "Quasi-permanent / ULS load ratio (steel stress for crack control)",
+          "clause": "BS EN 1990:2002 + UK NA Expr. (6.16b), Table A1.1; BS EN 1990:2002 + UK NA Expr. (6.10), Table A1.2(B); Concrete Centre, How to: Beams",
+          "formula": "(Gk + ψ2 Qk) / (γG Gk + γQ Qk), span characteristic totals",
+          "substituted": "(760 + 0.3 × 380) / (1.35 × 760 + 1.5 × 380)",
+          "value": 0.5476190476190477,
+          "unit": "-",
+          "check": null,
+          "decimals": 3,
+          "value_text": "0.548",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.geometry.span1.d",
+          "group": "geometry",
+          "title": "Effective depth d",
+          "clause": "Section geometry (definition of d and d')",
+          "formula": "d = h - c - φlink - φ/2",
+          "substituted": "d = 700 - 40 - 10 - 40/2",
+          "value": 630.0,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "630",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.geometry.span1.d2",
+          "group": "geometry",
+          "title": "Depth to compression steel d'",
+          "clause": "Section geometry (definition of d and d')",
+          "formula": "d' = c + φlink + φ'/2",
+          "substituted": "d' = 40 + 10 + 25/2",
+          "value": 62.5,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "63",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.geometry.span1.bar_size",
+          "group": "geometry",
+          "title": "Bar size used for d = bar size chosen",
+          "clause": "Section geometry (definition of d and d')",
+          "formula": "φ (in d) = φ (bars chosen)",
+          "substituted": "φ = 40",
+          "value": 40.0,
+          "unit": "mm",
+          "check": {
+            "limit": 40.0,
+            "comparator": "==",
+            "status": "pass",
+            "limit_text": "40",
+            "relation_text": "40 = 40 mm",
+            "utilisation": null,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "40",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.flexure.span1.M",
+          "group": "flexure",
+          "title": "Design moment (sagging)",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.1",
+          "formula": "M, governing: 6.10: all spans loaded",
+          "substituted": "",
+          "value": 398.9999999995921,
+          "unit": "kN·m",
+          "check": null,
+          "decimals": null,
+          "value_text": "399.0",
+          "unit_text": "kN·m"
+        },
+        {
+          "id": "beam.B1.flexure.span1.fyd",
+          "group": "flexure",
+          "title": "Design yield strength of reinforcement",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 3.2.7",
+          "formula": "fyd = fyk / γs",
+          "substituted": "fyd = 500 / 1.15",
+          "value": 434.7826086956522,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "434.78",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.flexure.span1.fcd",
+          "group": "flexure",
+          "title": "Design compressive strength of concrete",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 3.1.6(1)P, Expr. (3.15)",
+          "formula": "fcd = αcc fck / γc",
+          "substituted": "fcd = 0.85 × 30 / 1.5",
+          "value": 17.0,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "17.00",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.flexure.span1.K",
+          "group": "flexure",
+          "title": "Normalised design moment K",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.1",
+          "formula": "K = M / (b d² fck)",
+          "substituted": "K = 399 × 10⁶ / (250 × 630² × 30)",
+          "value": 0.13403880070533034,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.134",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.flexure.span1.K_prime",
+          "group": "flexure",
+          "title": "Limit K' at x/d = 0.45",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 3.1.7(3); Concrete Centre, How to: Beams (practice limit)",
+          "formula": "K' = (η αcc/γc) λ(x/d) [1 - λ(x/d)/2], x/d = 0.45",
+          "substituted": "K' = (1 × 0.85 / 1.5) × 0.8 × 0.45 × (1 - 0.8 × 0.45 / 2)",
+          "value": 0.16728,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.167",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.flexure.span1.compression_steel",
+          "group": "flexure",
+          "title": "Compression reinforcement",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.1",
+          "formula": "K ≤ K': singly reinforced",
+          "substituted": "K = 0.134 ≤ K' = 0.1673",
+          "value": "singly reinforced",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "singly reinforced",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.flexure.span1.z_calc",
+          "group": "flexure",
+          "title": "Lever arm from K",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 3.1.7(3)",
+          "formula": "z = d[0.5 + √(0.25 - K / (2 η αcc/γc))]",
+          "substituted": "z = 630 × [0.5 + √(0.25 - 0.134 / (2 × 1 × 0.85 / 1.5))]",
+          "value": 543.6565624019127,
+          "unit": "mm",
+          "check": null,
+          "decimals": 1,
+          "value_text": "543.7",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.flexure.span1.z",
+          "group": "flexure",
+          "title": "Lever arm",
+          "clause": "Concrete Centre, How to: Beams (practice limit)",
+          "formula": "z = min(z, 0.95d)",
+          "substituted": "z = min(543.7, 0.95 × 630)",
+          "value": 543.6565624019127,
+          "unit": "mm",
+          "check": null,
+          "decimals": 1,
+          "value_text": "543.7",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.flexure.span1.x",
+          "group": "flexure",
+          "title": "Neutral axis depth",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 3.1.7(3)",
+          "formula": "x = 2(d - z) / λ",
+          "substituted": "x = 2 × (630 - 543.7) / 0.8",
+          "value": 215.85859399521837,
+          "unit": "mm",
+          "check": null,
+          "decimals": 1,
+          "value_text": "215.9",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.flexure.span1.As",
+          "group": "flexure",
+          "title": "Tension reinforcement required",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.1",
+          "formula": "As = M / (fyd z)",
+          "substituted": "As = 399 × 10⁶ / (434.8 × 543.7)",
+          "value": 1688.0142050426082,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "1688",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.flexure.span1.utilisation",
+          "group": "flexure",
+          "title": "Flexural utilisation",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.1",
+          "formula": "As (from flexure) / As,prov ≤ 1",
+          "substituted": "1688 / 2513",
+          "value": 0.6716395118546681,
+          "unit": "-",
+          "check": {
+            "limit": 1.0,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "1.000",
+            "relation_text": "0.672 ≤ 1.000",
+            "utilisation": 0.6716395118546681,
+            "strength": true
+          },
+          "decimals": null,
+          "value_text": "0.672",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.detailing.span1.fctm",
+          "group": "detailing",
+          "title": "Mean tensile strength of concrete",
+          "clause": "BS EN 1992-1-1:2004 + UK NA Table 3.1",
+          "formula": "fctm = 0.30 fck^(2/3)",
+          "substituted": "fctm = 0.30 × 30^(2/3)",
+          "value": 2.896468153816889,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "2.90",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.as_min",
+          "group": "detailing",
+          "title": "Minimum tension steel",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 9.2.1.1(1), Expr. (9.1N)",
+          "formula": "As,min = max(0.26 fctm/fyk, 0.0013) bt d, bt = b (rectangular)",
+          "substituted": "max(0.26 × 2.896 / 500, 0.0013) × 250 × 630",
+          "value": 237.2207417976032,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "237",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.as_design",
+          "group": "detailing",
+          "title": "Tension steel for bar selection",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 9.2.1.1(1), Expr. (9.1N)",
+          "formula": "As,req = max(As from flexure, As,min)",
+          "substituted": "max(1688, 237.2)",
+          "value": 1688.0142050426082,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "1688",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.bars",
+          "group": "detailing",
+          "title": "Tension bars",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 8.2(2)",
+          "formula": "one layer, one size ≥ 12 mm, smallest area ≥ As,req that fits",
+          "substituted": "2Y40",
+          "value": "2Y40",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "2Y40",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.detailing.span1.as_prov",
+          "group": "detailing",
+          "title": "Tension steel provided",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 9.2.1.1(1), Expr. (9.1N)",
+          "formula": "As,prov = n π φ² / 4 ≥ As,req",
+          "substituted": "2 × π × 40² / 4",
+          "value": 2513.2741228718346,
+          "unit": "mm²",
+          "check": {
+            "limit": 1688.0142050426082,
+            "comparator": ">=",
+            "status": "pass",
+            "limit_text": "1688",
+            "relation_text": "2513 ≥ 1688 mm²",
+            "utilisation": 0.6716395118546681,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "2513",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.spacing_min",
+          "group": "detailing",
+          "title": "Clear spacing of tension bars (minimum)",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 8.2(2)",
+          "formula": "s = (bw - 2c - 2φlink - nφ) / (n - 1) ≥ max(φ, dg + 5, 20)",
+          "substituted": "(250 - 2 × 40 - 2 × 10 - 2 × 40) / (2 - 1), min 40",
+          "value": 70.0,
+          "unit": "mm",
+          "check": {
+            "limit": 40.0,
+            "comparator": ">=",
+            "status": "pass",
+            "limit_text": "40",
+            "relation_text": "70 ≥ 40 mm",
+            "utilisation": 0.5714285714285714,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "70",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.detailing.span1.sigma_s",
+          "group": "detailing",
+          "title": "Steel stress under quasi-permanent load",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.3.3(2), Table 7.3N; Concrete Centre, How to: Beams",
+          "formula": "σs = fyd × (Gk + ψ2 Qk)/(γG Gk + γQ Qk) × As,req / As,prov",
+          "substituted": "σs = 434.8 × 0.5476 × 1688 / 2513",
+          "value": 159.91416948920673,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "159.91",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.crack_spacing_max",
+          "group": "detailing",
+          "title": "Maximum bar spacing for crack control",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.3.3(2), Table 7.3N",
+          "formula": "smax from Table 7.3N, linear between rows",
+          "substituted": "Table 7.3N (wk = 0.3 mm) at σs = 159.9",
+          "value": 300.0,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "300",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.detailing.span1.spacing_crack",
+          "group": "detailing",
+          "title": "Bar spacing for crack control (centre to centre)",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.3.3(2), Table 7.3N",
+          "formula": "s = clear spacing + φ ≤ smax",
+          "substituted": "70 + 40",
+          "value": 110.0,
+          "unit": "mm",
+          "check": {
+            "limit": 300.0,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "300",
+            "relation_text": "110 ≤ 300 mm",
+            "utilisation": 0.36666666666666664,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "110",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.detailing.span1.as_max",
+          "group": "detailing",
+          "title": "Maximum steel As",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 9.2.1.1(3)",
+          "formula": "As,prov ≤ 0.04 Ac (gross section)",
+          "substituted": "As,prov = 2513, 0.04 × 175000 = 7000",
+          "value": 2513.2741228718346,
+          "unit": "mm²",
+          "check": {
+            "limit": 7000.0,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "7000",
+            "relation_text": "2513 ≤ 7000 mm²",
+            "utilisation": 0.35903916041026207,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "2513",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.detailing.span1.cover_bond",
+          "group": "detailing",
+          "title": "Cover to main bars (bond)",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 4.4.1.2(3), Table 4.2; cl. 4.4.1.3",
+          "formula": "c + φlink ≥ cmin,b + Δcdev, cmin,b = φ",
+          "substituted": "40 + 10 ≥ 40 + 10",
+          "value": 50.0,
+          "unit": "mm",
+          "check": {
+            "limit": 50.0,
+            "comparator": ">=",
+            "status": "pass",
+            "limit_text": "50",
+            "relation_text": "50 ≥ 50 mm",
+            "utilisation": 1.0,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "50",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.detailing.span1.cover_link",
+          "group": "detailing",
+          "title": "Cover to links",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 4.4.1.2(2), Expr. (4.2); cl. 4.4.1.3",
+          "formula": "c ≥ max(cmin,b = φlink, 10 mm) + Δcdev",
+          "substituted": "c = 40, max(10, 10) + 10 = 20",
+          "value": 40.0,
+          "unit": "mm",
+          "check": {
+            "limit": 20.0,
+            "comparator": ">=",
+            "status": "pass",
+            "limit_text": "20",
+            "relation_text": "40 ≥ 20 mm",
+            "utilisation": 0.5,
+            "strength": false
+          },
+          "decimals": null,
+          "value_text": "40",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.detailing.span1.cover_durability",
+          "group": "detailing",
+          "title": "Cover for durability",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 4.4.1.2(5), Table 4.4N (UK: BS 8500)",
+          "formula": "cmin,dur per BS 8500 / Table 4.4N",
+          "substituted": "check cover for durability and the exposure class (not automated yet)",
+          "value": "check (not automated)",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "check (not automated)",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.K",
+          "group": "deflection",
+          "title": "Structural system factor",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2), Table 7.4N",
+          "formula": "K (Table 7.4N)",
+          "substituted": "K = 1 (simply supported)",
+          "value": 1.0,
+          "unit": "-",
+          "check": null,
+          "decimals": 1,
+          "value_text": "1.0",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.rho0",
+          "group": "deflection",
+          "title": "Reference reinforcement ratio",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2)",
+          "formula": "ρ0 = √fck × 10⁻³",
+          "substituted": "ρ0 = √30 × 10⁻³",
+          "value": 0.005477225575051661,
+          "unit": "-",
+          "check": null,
+          "decimals": 6,
+          "value_text": "0.005477",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.ac_ref",
+          "group": "deflection",
+          "title": "Concrete area for the reinforcement ratio",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2)",
+          "formula": "Ac,ref = b d",
+          "substituted": "Ac,ref = 250 × 630",
+          "value": 157500.0,
+          "unit": "mm²",
+          "check": null,
+          "decimals": null,
+          "value_text": "157500",
+          "unit_text": "mm²"
+        },
+        {
+          "id": "beam.B1.deflection.span1.rho",
+          "group": "deflection",
+          "title": "Tension reinforcement ratio required",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2)",
+          "formula": "ρ = As,req / Ac,ref",
+          "substituted": "ρ = 1688 / 157500",
+          "value": 0.010717550508207037,
+          "unit": "-",
+          "check": null,
+          "decimals": 6,
+          "value_text": "0.010718",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.basic",
+          "group": "deflection",
+          "title": "Basic span/effective depth",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2), Expr. (7.16b)",
+          "formula": "ρ > ρ0: l/d = K [11 + 1.5 √fck ρ0/(ρ - ρ') + (1/12) √fck √(ρ'/ρ0)]",
+          "substituted": "1 × [11 + 1.5 × √30 × 0.005477 / 0.01072] (ρ' = 0)",
+          "value": 15.198720590636913,
+          "unit": "-",
+          "check": null,
+          "decimals": 1,
+          "value_text": "15.2",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.steel_factor",
+          "group": "deflection",
+          "title": "Steel stress factor",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2), Expr. (7.17)",
+          "formula": "310/σs = 500 / (fyk As,req/As,prov) ≤ 1.5 (UK NA)",
+          "substituted": "min(500 / (500 × 1688 / 2513), 1.5)",
+          "value": 1.4888939413921554,
+          "unit": "-",
+          "check": null,
+          "decimals": 2,
+          "value_text": "1.49",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.span_factor",
+          "group": "deflection",
+          "title": "Long span factor",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2)",
+          "formula": "L > 7 m with partitions liable to damage: × 7/L (L in m), else 1.0",
+          "substituted": "L = 2 m ≤ 7 m: 1.0",
+          "value": 1.0,
+          "unit": "-",
+          "check": null,
+          "decimals": 2,
+          "value_text": "1.00",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.allowable",
+          "group": "deflection",
+          "title": "Allowable span/effective depth",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2)",
+          "formula": "basic l/d × 310/σs × flange factor × span factor",
+          "substituted": "15.2 × 1.489 × 1 × 1",
+          "value": 22.629283004311503,
+          "unit": "-",
+          "check": null,
+          "decimals": 1,
+          "value_text": "22.6",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.deflection.span1.actual",
+          "group": "deflection",
+          "title": "Actual span/effective depth",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2)",
+          "formula": "L / d ≤ allowable",
+          "substituted": "2000 / 630",
+          "value": 3.1746031746031744,
+          "unit": "-",
+          "check": {
+            "limit": 22.629283004311503,
+            "comparator": "<=",
+            "status": "pass",
+            "limit_text": "22.6",
+            "relation_text": "3.2 ≤ 22.6",
+            "utilisation": 0.1402873954953997,
+            "strength": false
+          },
+          "decimals": 1,
+          "value_text": "3.2",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.V",
+          "group": "shear",
+          "title": "Design shear force",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "VEd",
+          "substituted": "VEd = 798",
+          "value": 797.9999999995232,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "798.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.k",
+          "group": "shear",
+          "title": "Size effect factor",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "k = 1 + √(200/d) ≤ 2.0",
+          "substituted": "k = min(1 + √(200 / 630), 2.0)",
+          "value": 1.5634361698190111,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "1.563",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.rho_l",
+          "group": "shear",
+          "title": "Tension steel ratio",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "ρl = Asl / (bw d) ≤ 0.02",
+          "substituted": "ρl = min(2513 / (250 × 630), 0.02)",
+          "value": 0.015957296018233872,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.016",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.c_rd_c",
+          "group": "shear",
+          "title": "Coefficient CRd,c",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "CRd,c = 0.18 / γc",
+          "substituted": "CRd,c = 0.18 / 1.5",
+          "value": 0.12,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.120",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.v_min",
+          "group": "shear",
+          "title": "Minimum shear strength",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "vmin = 0.035 k^(3/2) fck^(1/2)",
+          "substituted": "vmin = 0.035 × 1.563^1.5 × 30^0.5",
+          "value": 0.3747562670640317,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.37",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.v_rd_c",
+          "group": "shear",
+          "title": "Shear resistance without shear reinforcement",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "VRd,c = max(CRd,c k (100 ρl fck)^(1/3), vmin) bw d",
+          "substituted": "VRd,c = max(0.12 × 1.563 × (100 × 0.01596 × 30)^(1/3), 0.3748) × 250 × 630",
+          "value": 107.29236326189397,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "107.3",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.regime",
+          "group": "shear",
+          "title": "Shear reinforcement required",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.3(3), Expr. (6.8)",
+          "formula": "VEd ≤ VRd,c: minimum links | VEd > VRd,c: links designed (Expr. 6.8)",
+          "substituted": "VEd = 798 > VRd,c = 107.3: links designed",
+          "value": "designed",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "designed",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.z",
+          "group": "shear",
+          "title": "Lever arm for shear",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.3(1)",
+          "formula": "z = 0.9d",
+          "substituted": "z = 0.9 × 630",
+          "value": 567.0,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "567",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.fcd",
+          "group": "shear",
+          "title": "Design concrete strength for the strut",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 3.1.6(1)P, Expr. (3.15)",
+          "formula": "fcd = αcc fck / γc (αcc = 1.0 for shear)",
+          "substituted": "fcd = 1 × 30 / 1.5",
+          "value": 20.0,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "20.00",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-left.nu1",
+          "group": "shear",
+          "title": "Strength reduction factor for concrete cracked in shear",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.3(3), Expr. (6.6N)",
+          "formula": "ν1 = 0.6 (1 - fck/250)",
+          "substituted": "ν1 = 0.6 × (1 - 30 / 250)",
+          "value": 0.528,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.528",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-left.v_rd_max_45",
+          "group": "shear",
+          "title": "Maximum shear resistance, cot θ = 1.0",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.3(3), Expr. (6.9)",
+          "formula": "VEd ≤ VRd,max = αcw bw z ν1 fcd / (cot θ + tan θ), cot θ = 1.0",
+          "substituted": "VRd,max = 1 × 250 × 567 × 0.528 × 20 / (1.0 + 1.0)",
+          "value": 748.44,
+          "unit": "kN",
+          "check": {
+            "limit": 797.9999999995232,
+            "comparator": ">=",
+            "status": "fail",
+            "limit_text": "798.0",
+            "relation_text": "748.4 < 798.0 kN",
+            "utilisation": 1.0662177328837623,
+            "strength": true
+          },
+          "decimals": null,
+          "value_text": "748.4",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.V",
+          "group": "shear",
+          "title": "Design shear force",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "VEd",
+          "substituted": "VEd = 798",
+          "value": 797.9999999994635,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "798.0",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.k",
+          "group": "shear",
+          "title": "Size effect factor",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "k = 1 + √(200/d) ≤ 2.0",
+          "substituted": "k = min(1 + √(200 / 630), 2.0)",
+          "value": 1.5634361698190111,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "1.563",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.rho_l",
+          "group": "shear",
+          "title": "Tension steel ratio",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "ρl = Asl / (bw d) ≤ 0.02",
+          "substituted": "ρl = min(2513 / (250 × 630), 0.02)",
+          "value": 0.015957296018233872,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.016",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.c_rd_c",
+          "group": "shear",
+          "title": "Coefficient CRd,c",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "CRd,c = 0.18 / γc",
+          "substituted": "CRd,c = 0.18 / 1.5",
+          "value": 0.12,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.120",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.v_min",
+          "group": "shear",
+          "title": "Minimum shear strength",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "vmin = 0.035 k^(3/2) fck^(1/2)",
+          "substituted": "vmin = 0.035 × 1.563^1.5 × 30^0.5",
+          "value": 0.3747562670640317,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.37",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.v_rd_c",
+          "group": "shear",
+          "title": "Shear resistance without shear reinforcement",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.2(1), Expr. (6.2)",
+          "formula": "VRd,c = max(CRd,c k (100 ρl fck)^(1/3), vmin) bw d",
+          "substituted": "VRd,c = max(0.12 × 1.563 × (100 × 0.01596 × 30)^(1/3), 0.3748) × 250 × 630",
+          "value": 107.29236326189397,
+          "unit": "kN",
+          "check": null,
+          "decimals": null,
+          "value_text": "107.3",
+          "unit_text": "kN"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.regime",
+          "group": "shear",
+          "title": "Shear reinforcement required",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.3(3), Expr. (6.8)",
+          "formula": "VEd ≤ VRd,c: minimum links | VEd > VRd,c: links designed (Expr. 6.8)",
+          "substituted": "VEd = 798 > VRd,c = 107.3: links designed",
+          "value": "designed",
+          "unit": "",
+          "check": null,
+          "decimals": null,
+          "value_text": "designed",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.z",
+          "group": "shear",
+          "title": "Lever arm for shear",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.3(1)",
+          "formula": "z = 0.9d",
+          "substituted": "z = 0.9 × 630",
+          "value": 567.0,
+          "unit": "mm",
+          "check": null,
+          "decimals": null,
+          "value_text": "567",
+          "unit_text": "mm"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.fcd",
+          "group": "shear",
+          "title": "Design concrete strength for the strut",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 3.1.6(1)P, Expr. (3.15)",
+          "formula": "fcd = αcc fck / γc (αcc = 1.0 for shear)",
+          "substituted": "fcd = 1 × 30 / 1.5",
+          "value": 20.0,
+          "unit": "MPa",
+          "check": null,
+          "decimals": null,
+          "value_text": "20.00",
+          "unit_text": "N/mm²"
+        },
+        {
+          "id": "beam.B1.shear.span1-right.nu1",
+          "group": "shear",
+          "title": "Strength reduction factor for concrete cracked in shear",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.3(3), Expr. (6.6N)",
+          "formula": "ν1 = 0.6 (1 - fck/250)",
+          "substituted": "ν1 = 0.6 × (1 - 30 / 250)",
+          "value": 0.528,
+          "unit": "-",
+          "check": null,
+          "decimals": null,
+          "value_text": "0.528",
+          "unit_text": ""
+        },
+        {
+          "id": "beam.B1.shear.span1-right.v_rd_max_45",
+          "group": "shear",
+          "title": "Maximum shear resistance, cot θ = 1.0",
+          "clause": "BS EN 1992-1-1:2004 + UK NA cl. 6.2.3(3), Expr. (6.9)",
+          "formula": "VEd ≤ VRd,max = αcw bw z ν1 fcd / (cot θ + tan θ), cot θ = 1.0",
+          "substituted": "VRd,max = 1 × 250 × 567 × 0.528 × 20 / (1.0 + 1.0)",
+          "value": 748.44,
+          "unit": "kN",
+          "check": {
+            "limit": 797.9999999994635,
+            "comparator": ">=",
+            "status": "fail",
+            "limit_text": "798.0",
+            "relation_text": "748.4 < 798.0 kN",
+            "utilisation": 1.0662177328836826,
+            "strength": true
+          },
+          "decimals": null,
+          "value_text": "748.4",
+          "unit_text": "kN"
+        }
+      ],
+      "suggestions": [
+        {
+          "message": "Increase h from 700 to 750 mm (d 680 mm); verified for current loads; re-analyse after applying",
+          "field": "h_mm",
+          "proposed_value": 750.0,
+          "check_ids": [
+            "beam.B1.shear.span1-left.v_rd_max_45"
+          ]
+        },
+        {
+          "message": "Increase b from 250 to 275 mm; verified for current loads; re-analyse after applying",
+          "field": "b_mm",
+          "proposed_value": 275.0,
+          "check_ids": [
+            "beam.B1.shear.span1-left.v_rd_max_45"
+          ]
+        },
+        {
+          "message": "Use concrete grade C35/45 (from C30/37)",
+          "field": "fck_MPa",
+          "proposed_value": 35.0,
+          "check_ids": [
+            "beam.B1.shear.span1-left.v_rd_max_45"
+          ]
+        },
+        {
+          "message": "Increase h from 700 to 750 mm (d 680 mm); verified for current loads; re-analyse after applying",
+          "field": "h_mm",
+          "proposed_value": 750.0,
+          "check_ids": [
+            "beam.B1.shear.span1-right.v_rd_max_45"
+          ]
+        },
+        {
+          "message": "Increase b from 250 to 275 mm; verified for current loads; re-analyse after applying",
+          "field": "b_mm",
+          "proposed_value": 275.0,
+          "check_ids": [
+            "beam.B1.shear.span1-right.v_rd_max_45"
+          ]
+        },
+        {
+          "message": "Use concrete grade C35/45 (from C30/37)",
+          "field": "fck_MPa",
+          "proposed_value": 35.0,
+          "check_ids": [
+            "beam.B1.shear.span1-right.v_rd_max_45"
+          ]
+        }
+      ],
+      "reinforcement": {},
+      "max_utilisation": 1.0662177328837623,
+      "max_utilisation_text": "1.07",
+      "governing_step_id": "beam.B1.shear.span1-left.v_rd_max_45"
+    }
+  }
+}

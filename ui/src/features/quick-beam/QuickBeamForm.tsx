@@ -7,9 +7,16 @@ import { Select } from "../../components/Select";
 import { useLayoutStore } from "../shell/layoutStore";
 import { BeamGeometryFields } from "./BeamGeometryFields";
 import {
+  BAR_MARKS,
+  COMBINATION_RULES,
+  DESIGN_CODES,
   EDITIONS,
   EXPOSURES,
   exampleValues,
+  withCode,
+  type BarMark,
+  type CombinationRule,
+  type DesignCode,
   type Edition,
   type Exposure,
   type NumberField,
@@ -18,7 +25,9 @@ import {
 import { useQuickBeamStore } from "./quickBeamStore";
 import { Suggested } from "./Suggested";
 
-const EDITION_OPTIONS = EDITIONS.map((e) => ({ value: e, label: e }));
+const CODE_OPTIONS = DESIGN_CODES.map((c) => ({ value: c.value, label: c.label }));
+const RULE_OPTIONS = COMBINATION_RULES.map((r) => ({ value: r, label: `Expr. (${r})` }));
+const BAR_MARK_OPTIONS = BAR_MARKS.map((m) => ({ value: m, label: m }));
 const EXPOSURE_OPTIONS = EXPOSURES.map((e) => ({ value: e, label: e.replace("_", " ") }));
 
 /** "span1" → "Span 1", "supportB" → "Support B" (display only). */
@@ -41,8 +50,10 @@ const grid = "grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3";
 // Edition labels run to "1997 + Amd 3 (2007)"; the select never gets narrower than that.
 const EDITION_SELECT_CLASS = "min-w-56 grow basis-56";
 
-/** Quick Beam form (spec 05 step 4). Submit sends the inputs to the engine; the result opens
- * in the calc panel. Suggestions fill fields here; nothing re-runs until Submit. */
+/** Quick Beam form (spec 05 step 4; design code select spec 07 step 4b). Submit sends the
+ * inputs to the engine; the result opens in the calc panel. Suggestions fill fields here;
+ * nothing re-runs until Submit. Only the inputs differ by code: the calc panel and PDF are
+ * the same. */
 export function QuickBeamForm() {
   const { values, highlights, result, changedSinceResult, submitting, missing } =
     useQuickBeamStore();
@@ -77,6 +88,8 @@ export function QuickBeamForm() {
     .filter((s) => s.kind !== "shear")
     .map((s) => s.location);
   const barLocations = [...new Set([...designed, ...Object.keys(values.tension_bars)])];
+  const ec2 = values.code === "EC2";
+  const editionOptions = EDITIONS[values.code].map((e) => ({ value: e, label: e }));
 
   return (
     <section aria-label="Quick beam" className="min-h-0 flex-1 overflow-auto bg-bg p-4 text-text">
@@ -86,8 +99,8 @@ export function QuickBeamForm() {
         className="mx-auto flex max-w-3xl min-w-0 flex-col gap-4"
       >
         <header className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">Quick Design: Beam (BS 8110)</h2>
-          <Button onClick={() => load(exampleValues())}>Load example</Button>
+          <h2 className="text-base font-semibold">Quick Design: Beam</h2>
+          <Button onClick={() => load(exampleValues(values.code))}>Load example</Button>
         </header>
 
         <Fieldset legend="Beam">
@@ -99,12 +112,28 @@ export function QuickBeamForm() {
               onChange={(e) => set({ element_id: e.target.value })}
             />
             <Select
-              label="BS 8110 edition"
+              label="Design code"
+              className="grow basis-44"
+              options={CODE_OPTIONS}
+              value={values.code}
+              onChange={(e) => edit(withCode(values, e.target.value as DesignCode))}
+            />
+            <Select
+              label={ec2 ? "National Annex" : "BS 8110 edition"}
               className={EDITION_SELECT_CLASS}
-              options={EDITION_OPTIONS}
+              options={editionOptions}
               value={values.edition}
               onChange={(e) => set({ edition: e.target.value as Edition })}
             />
+            {ec2 && (
+              <Select
+                label="Load combination (EN 1990)"
+                className="grow basis-44"
+                options={RULE_OPTIONS}
+                value={values.combination_rule}
+                onChange={(e) => set({ combination_rule: e.target.value as CombinationRule })}
+              />
+            )}
           </div>
           <BeamGeometryFields values={values} onChange={(v) => edit(v)} />
         </Fieldset>
@@ -138,9 +167,19 @@ export function QuickBeamForm() {
 
         <Fieldset legend="Materials and detailing">
           <div className={grid}>
-            {number("fcu_MPa", "fcu", "N/mm²")}
-            {number("fy_MPa", "fy", "N/mm²")}
-            {number("fyv_MPa", "fyv (links)", "N/mm²")}
+            {ec2 ? (
+              <>
+                {number("fck_MPa", "fck", "N/mm²")}
+                {number("fyk_MPa", "fyk", "N/mm²")}
+                {number("fywk_MPa", "fywk (links)", "N/mm²")}
+              </>
+            ) : (
+              <>
+                {number("fcu_MPa", "fcu", "N/mm²")}
+                {number("fy_MPa", "fy", "N/mm²")}
+                {number("fyv_MPa", "fyv (links)", "N/mm²")}
+              </>
+            )}
             {number("cover_mm", "Cover to links", "mm")}
             {number("link_diameter_mm", "Link diameter", "mm")}
             {number("link_legs", "Link legs", "", 2)}
@@ -148,12 +187,29 @@ export function QuickBeamForm() {
             {number("main_bar_diameter_mm", "Assumed main bar", "mm")}
             {number("min_main_bar_mm", "Smallest main bar", "mm")}
             <Select
-              label="Exposure"
-              options={EXPOSURE_OPTIONS}
-              value={values.exposure}
-              onChange={(e) => set({ exposure: e.target.value as Exposure })}
+              label="Bar mark"
+              options={BAR_MARK_OPTIONS}
+              value={values.bar_mark}
+              onChange={(e) => set({ bar_mark: e.target.value as BarMark })}
             />
+            {ec2 ? (
+              number("delta_c_dev_mm", "Cover deviation Δcdev", "mm")
+            ) : (
+              <Select
+                label="Exposure"
+                options={EXPOSURE_OPTIONS}
+                value={values.exposure}
+                onChange={(e) => set({ exposure: e.target.value as Exposure })}
+              />
+            )}
           </div>
+          {ec2 && (
+            <Checkbox
+              label="Supports partitions liable to damage (span/depth × 7/L above 7 m)"
+              checked={values.supports_brittle_partitions}
+              onChange={(e) => set({ supports_brittle_partitions: e.target.checked })}
+            />
+          )}
         </Fieldset>
 
         <Fieldset legend="Self-weight">
@@ -202,7 +258,10 @@ export function QuickBeamForm() {
               })}
             </div>
           )}
-          <p className="text-xs text-text-muted">Empty = Auto. Format e.g. 3Y20.</p>
+          <p className="text-xs text-text-muted">
+            Empty = Auto. Format e.g. 3{values.bar_mark}20
+            {ec2 ? "" : " (R for mild steel)"}.
+          </p>
         </Fieldset>
 
         {missing.length > 0 && (

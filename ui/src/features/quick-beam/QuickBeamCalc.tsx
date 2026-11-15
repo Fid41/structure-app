@@ -6,7 +6,7 @@ import { useErrorStore } from "../errors/errorStore";
 import { useLayoutStore } from "../shell/layoutStore";
 import { useQuickBeamStore } from "./quickBeamStore";
 
-const CODE_LABELS: Record<string, string> = { BS8110: "BS 8110" };
+const CODE_LABELS: Record<string, string> = { BS8110: "BS 8110", EC2: "EC2" };
 
 /** The quick beam's last result in the calc panel, or `empty` when there is none. */
 export function QuickBeamCalc({ empty }: { empty: ReactNode }) {
