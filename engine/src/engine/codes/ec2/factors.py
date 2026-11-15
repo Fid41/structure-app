@@ -121,6 +121,51 @@ LINK_SPACING_MAX_RATIO = 0.75
 LINK_LATERAL_SPACING_MAX_RATIO = 0.75
 LINK_LATERAL_SPACING_MAX_MM = 600.0
 
+# Beam deflection by span/effective depth (spec 07 step 3a, unit 2.9).
+CL_7_4_2_K = "cl. 7.4.2(2), Table 7.4N"
+CL_7_4_2_RHO0 = "cl. 7.4.2(2)"
+CL_7_4_2_A = "cl. 7.4.2(2), Expr. (7.16a)"
+CL_7_4_2_B = "cl. 7.4.2(2), Expr. (7.16b)"
+CL_7_4_2_STEEL = "cl. 7.4.2(2), Expr. (7.17)"
+CL_7_4_2 = "cl. 7.4.2(2)"
+# VERIFY: Table 7.4N structural system factor K (UK NA Table NA.5 same): simply supported
+# 1.0, end span of a continuous beam 1.3, interior span 1.5, cantilever 0.4.
+DEFLECTION_K = MappingProxyType(
+    {"simply_supported": 1.0, "end_span": 1.3, "interior_span": 1.5, "cantilever": 0.4}
+)
+# VERIFY: reference ratio ρ0 = √fck × 10⁻³ (cl. 7.4.2(2)).
+RHO0_COEFF = 1e-3
+# VERIFY: Expr. (7.16a) l/d = K[11 + 1.5√fck ρ0/ρ + 3.2√fck (ρ0/ρ - 1)^(3/2)], ρ ≤ ρ0;
+# Expr. (7.16b) l/d = K[11 + 1.5√fck ρ0/(ρ - ρ') + (1/12)√fck √(ρ'/ρ0)], ρ > ρ0.
+LD_BASE = 11.0
+LD_COEFF_1 = 1.5
+LD_COEFF_A2 = 3.2
+LD_POWER_A = 1.5
+LD_COEFF_B2 = 1.0 / 12.0
+# VERIFY: Expr. (7.17) 310/σs = 500/(fyk As,req/As,prov), 500 MPa in N/mm².
+STEEL_STRESS_REF_MPa = 500.0
+# VERIFY: UK NA caps the steel stress factor 310/σs at 1.5.
+STEEL_STRESS_FACTOR_MAX = 1.5
+# VERIFY: flanged section factor F = 1 - 0.1 (bf/bw - 1) ≥ 0.8 (Concrete Centre, founder
+# 2026-11-15), interpolating EC2 cl. 7.4.2(2) (× 0.8 for bf/bw > 3); applied to every
+# flanged section, cantilevers included (conservative).
+FLANGE_FACTOR_REF = "Concrete Centre (interpolation of cl. 7.4.2(2))"
+FLANGE_FACTOR_SLOPE = 0.1
+FLANGE_FACTOR_MIN = 0.8
+# VERIFY: UK NA upper limit on span/effective depth: l/d ≤ 40K (founder 2026-11-15).
+LD_CAP_K_MULTIPLIER = 40.0
+LD_CAP_REF = "cl. 7.4.2(2) (UK NA: l/d ≤ 40K)"
+# VERIFY: a cantilever over 7 m is outside the span/depth method's intended range: an info
+# step asks for deflection to be calculated (cl. 7.4.3) (founder 2026-11-15).
+CL_7_4_3 = "cl. 7.4.3"
+# VERIFY: spans over 7 m supporting partitions liable to damage: l/d × 7/leff (leff in m)
+# (cl. 7.4.2(2)); applied to every support type, cantilevers included.
+LONG_SPAN_LIMIT_M = 7.0
+# VERIFY (PD 6687 / Concrete Centre): ρ for a flanged span (flange in compression) uses the
+# concrete area above the tension steel centroid, bf·hf + bw(d - hf); a cantilever (flange
+# in tension) uses bw·d.
+FLANGED_RHO_REF = "PD 6687 / Concrete Centre"
+
 # Self-weight (unit 2.7).
 # VERIFY: reinforced concrete unit weight for EC2 projects (EN 1991-1-1 Table A.1).
 # Founder default (2026-11-13).

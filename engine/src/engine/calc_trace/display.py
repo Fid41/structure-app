@@ -28,6 +28,7 @@ DEFAULT_DECIMALS: dict[str, int] = {
 LEVER_ARM_DECIMALS = 1  # z and x, in mm
 SPAN_DEPTH_DECIMALS = 1  # span/effective depth ratios
 MODIFICATION_FACTOR_DECIMALS = 2  # deflection MFt, MFc
+REINFORCEMENT_RATIO_DECIMALS = 6  # EC2 ρ, ρ0, ρ' as fractions (0.005477)
 
 # Unit labels shown to the engineer where they differ from the engine's unit string.
 _UNIT_TEXT: dict[str, str] = {"MPa": "N/mm²", "-": ""}
