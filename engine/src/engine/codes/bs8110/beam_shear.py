@@ -30,6 +30,7 @@ from engine.codes.base import GammaMPurpose
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.beam import BeamSection
 from engine.codes.bs8110.code import BS8110
+from engine.design.beam_geometry import Links as Links
 from engine.design.errors import DesignInputError
 from engine.detailing.bars import LINK_SPACING_STEP_MM
 from engine.units import n_to_kn
@@ -52,21 +53,6 @@ class ShearMaterials:
     def __post_init__(self) -> None:
         _require_positive("fcu_MPa", self.fcu_MPa)
         _require_positive("fyv_MPa", self.fyv_MPa)
-
-
-@dataclass(frozen=True)
-class Links:
-    """Link bar size, number of vertical legs, and nominal cover to the links."""
-
-    diameter_mm: float
-    legs: int
-    cover_mm: float
-
-    def __post_init__(self) -> None:
-        _require_positive("diameter_mm", self.diameter_mm)
-        _require_positive("cover_mm", self.cover_mm)
-        if isinstance(self.legs, bool) or not isinstance(self.legs, int) or self.legs < 2:
-            raise DesignInputError(f"legs must be an integer ≥ 2, got {self.legs!r}")
 
 
 @dataclass(frozen=True)

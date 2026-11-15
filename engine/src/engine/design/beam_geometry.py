@@ -51,3 +51,18 @@ class BeamSection:
                 raise DesignInputError("flange depth hf_mm must be less than h_mm")
             if self.flange.kind not in ("T", "L"):
                 raise DesignInputError(f"flange kind must be 'T' or 'L', got {self.flange.kind!r}")
+
+
+@dataclass(frozen=True)
+class Links:
+    """Link bar size, number of vertical legs, and nominal cover to the links."""
+
+    diameter_mm: float
+    legs: int
+    cover_mm: float
+
+    def __post_init__(self) -> None:
+        require_positive("diameter_mm", self.diameter_mm)
+        require_positive("cover_mm", self.cover_mm)
+        if isinstance(self.legs, bool) or not isinstance(self.legs, int) or self.legs < 2:
+            raise DesignInputError(f"legs must be an integer ≥ 2, got {self.legs!r}")

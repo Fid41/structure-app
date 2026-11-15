@@ -77,6 +77,50 @@ NEUTRAL_AXIS_MAX_RATIO = 0.45
 # VERIFY: lever arm z ≤ 0.95d.
 LEVER_ARM_MAX_RATIO = 0.95
 
+# Beam shear (spec 07 step 2, unit 2.9). Members requiring design shear reinforcement,
+# vertical links (α = 90°), no axial force (σcp = 0), non-prestressed (αcw = 1).
+# The values below are the recommended ones; VERIFY that the UK NA adopts each unchanged.
+CL_6_2_2 = "cl. 6.2.2(1), Expr. (6.2)"
+CL_6_2_3_Z = "cl. 6.2.3(1)"
+CL_6_2_3_THETA = "cl. 6.2.3(2), Expr. (6.7N)"
+CL_6_2_3_NU = "cl. 6.2.3(3), Expr. (6.6N)"
+CL_6_2_3_VRD_MAX = "cl. 6.2.3(3), Expr. (6.9)"
+CL_6_2_3_ASW = "cl. 6.2.3(3), Expr. (6.8)"
+CL_9_2_2_MIN = "cl. 9.2.2(5), Expr. (9.5N)"
+CL_9_2_2_SL = "cl. 9.2.2(6), Expr. (9.6N)"
+CL_9_2_2_ST = "cl. 9.2.2(8), Expr. (9.8N)"
+# VERIFY: CRd,c = 0.18/γc (cl. 6.2.2(1) Note, recommended; UK NA same).
+SHEAR_CRDC_NUMERATOR = 0.18
+# VERIFY: vmin = 0.035 k^(3/2) fck^(1/2) (cl. 6.2.2(1), Expr. (6.3N); UK NA same).
+SHEAR_VMIN_COEFF = 0.035
+# VERIFY: k = 1 + √(200/d) ≤ 2.0, d in mm (cl. 6.2.2(1)).
+SHEAR_K_DEPTH_REF_MM = 200.0
+SHEAR_K_MAX = 2.0
+# VERIFY: ρl = Asl/(bw d) ≤ 0.02 (cl. 6.2.2(1)).
+SHEAR_RHO_L_MAX = 0.02
+# VERIFY: z = 0.9d for shear (cl. 6.2.3(1)).
+SHEAR_LEVER_ARM_RATIO = 0.9
+# VERIFY: 1 ≤ cot θ ≤ 2.5 (cl. 6.2.3(2), Expr. (6.7N); UK NA same).
+COT_THETA_MIN = 1.0
+COT_THETA_MAX = 2.5
+# VERIFY: ν1 = ν = 0.6(1 - fck/250) (cl. 6.2.3(3) Note 1, Expr. (6.6N)).
+NU_COEFF = 0.6
+NU_FCK_REF_MPa = 250.0
+# VERIFY: αcw = 1 for non-prestressed members (cl. 6.2.3(3) Note 3).
+ALPHA_CW = 1.0
+# VERIFY: αcc = 1.0 in fcd for the strut check (VRd,max) under both NAs. UK NA
+# cl. 3.1.6(1)P: 0.85 for compression in flexure and axial load, 1.0 for other phenomena
+# (0.85 may be taken conservatively for all). Checked against the UK NA text (scan) and
+# Tekla docs (founder, 2026-11-15); confirm against an official NA copy.
+ALPHA_CC_SHEAR = 1.0
+# VERIFY: ρw,min = 0.08 √fck / fyk (cl. 9.2.2(5), Expr. (9.5N); UK NA same).
+RHO_W_MIN_COEFF = 0.08
+# VERIFY: sl,max = 0.75d (1 + cot α), α = 90° (cl. 9.2.2(6), Expr. (9.6N)).
+LINK_SPACING_MAX_RATIO = 0.75
+# VERIFY: st,max = 0.75d ≤ 600 mm (cl. 9.2.2(8), Expr. (9.8N)).
+LINK_LATERAL_SPACING_MAX_RATIO = 0.75
+LINK_LATERAL_SPACING_MAX_MM = 600.0
+
 # Self-weight (unit 2.7).
 # VERIFY: reinforced concrete unit weight for EC2 projects (EN 1991-1-1 Table A.1).
 # Founder default (2026-11-13).
