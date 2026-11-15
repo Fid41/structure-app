@@ -104,8 +104,10 @@ def test_no_bars_fit_skips_deflection_and_utilisation() -> None:
 
 
 def test_compression_steel_reaches_deflection() -> None:
-    # M 500 on the founder section: K > K', As2 > 0 → ρ' step in deflection
-    r = _design(moment_kNm=500.0)
+    # M 500 on the founder section: K > K', As2 > 0 → ρ' step in deflection. Cover 40:
+    # bond cover allows the Y40 tension bars (φ ≤ 40 + 10 - 10)
+    inputs = EC2DetailingInputs(cover_mm=40.0, link_diameter_mm=10.0, aggregate_mm=20.0)
+    r = _design(moment_kNm=500.0, inputs=inputs)
     assert r.flexure.as2_req_mm2 > 0
     assert r.deflection is not None
     assert any(s.id.endswith(".rho2") for s in r.deflection.steps)

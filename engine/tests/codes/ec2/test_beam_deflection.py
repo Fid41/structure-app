@@ -298,7 +298,6 @@ def test_schema_round_trip() -> None:
         {"as_req_mm2": 0.0},
         {"as_prov_mm2": math.nan},
         {"as2_req_mm2": -1.0},
-        {"as2_req_mm2": 1147.0},
     ],
 )
 def test_invalid_inputs_raise(kwargs: dict[str, object]) -> None:
@@ -316,6 +315,13 @@ def test_invalid_inputs_raise(kwargs: dict[str, object]) -> None:
     args.update(kwargs)
     with pytest.raises(DesignInputError):
         check_deflection(**args)  # type: ignore[arg-type]
+
+
+def test_compression_steel_not_less_than_tension_is_ignored() -> None:
+    # As2 1200 ≥ As 1147 (ρ' ≥ ρ): Expr. (7.16b) with ρ' = 0 → 17.473, as without As2
+    r = _check(as2_req=1200.0)
+    assert r.basic_ratio == pytest.approx(17.4734, rel=REL)
+    assert "ρ' ≥ ρ: taken as 0" in _steps(r)["basic"].substituted
 
 
 def test_published_structville_basic_ratio_7_16a() -> None:

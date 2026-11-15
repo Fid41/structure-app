@@ -120,3 +120,39 @@ def test_invalid_arrangement_is_rejected(count: int, diameter: float) -> None:
 def test_non_integer_count_is_rejected() -> None:
     with pytest.raises(DesignInputError):
         BarArrangement(True, 20.0)
+
+
+def test_max_diameter_excludes_larger_sizes() -> None:
+    # As 2400 in 344 mm: without a limit 3Y32 (2412.7); with φ ≤ 28 → 5Y25 (2454.4)
+    def limits(diameter_mm: float) -> SpacingLimits:
+        return SpacingLimits(max(25.0, diameter_mm), None)
+
+    free = select_bars(
+        as_req_mm2=2400.0, available_width_mm=344.0, web_width_mm=400.0, limits=limits
+    )
+    capped = select_bars(
+        as_req_mm2=2400.0,
+        available_width_mm=344.0,
+        web_width_mm=400.0,
+        limits=limits,
+        max_diameter_mm=28.0,
+    )
+    assert free == BarArrangement(3, 32.0)
+    assert capped == BarArrangement(5, 25.0)
+
+
+def test_max_diameter_below_min_gives_none() -> None:
+    def limits(diameter_mm: float) -> SpacingLimits:
+        return SpacingLimits(25.0, None)
+
+    assert (
+        select_bars(
+            as_req_mm2=500.0,
+            available_width_mm=300.0,
+            web_width_mm=300.0,
+            limits=limits,
+            min_diameter_mm=12.0,
+            max_diameter_mm=10.0,
+        )
+        is None
+    )

@@ -296,15 +296,17 @@ def _face_bars(
             max_clear = -1.0 if spacing is None else spacing - diameter_mm
         return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear)
 
+    max_bar = inputs.cover_mm + inputs.link_diameter_mm - inputs.delta_c_dev_mm  # bond cover
     bars = chosen or select_bars(
         as_req_mm2=as_design_mm2,
         available_width_mm=width,
         web_width_mm=ctx.section.b_mm,
         limits=limits,
         min_diameter_mm=inputs.min_main_bar_mm,
+        max_diameter_mm=max_bar,
     )
     if bars is None:
-        sizes = [d for d in BAR_DIAMETERS_MM if d >= inputs.min_main_bar_mm]
+        sizes = [d for d in BAR_DIAMETERS_MM if inputs.min_main_bar_mm <= d <= max_bar]
         size_range = f"{mark}{sizes[0]:g}-{mark}{sizes[-1]:g}" if sizes else "no stock size"
         steps.append(
             ctx.step(
@@ -321,10 +323,15 @@ def _face_bars(
             )
         )
         return None
+    cover_limit = (
+        f" and ≤ c + φlink - Δcdev = {max_bar:g} mm (bond cover)"
+        if max_bar < BAR_DIAMETERS_MM[-1]
+        else ""
+    )
     rule = (
         "engineer's arrangement, checked below"
         if chosen
-        else f"one layer, one size ≥ {inputs.min_main_bar_mm:g} mm, "
+        else f"one layer, one size ≥ {inputs.min_main_bar_mm:g} mm{cover_limit}, "
         "smallest area ≥ As,req that fits"
     )
     clear = bars.clear_spacing_mm(width)
@@ -468,8 +475,13 @@ def _cover(
                 "Cover to main bars (bond)",
                 ctx.en1992(f.CL_4_4_1_BOND),
                 "c + φlink ≥ cmin,b + Δcdev, cmin,b = φ",
-                "{c} + {pl} ≥ {phi} + {dev}",
-                {"c": c, "pl": link, "phi": phi, "dev": dev},
+                "{c} + {pl} ≥ {phi} + {dev}"
+                + (
+                    ""
+                    if c + link >= phi + dev
+                    else ": increase cover to ≥ {need} mm or use smaller bars"
+                ),
+                {"c": c, "pl": link, "phi": phi, "dev": dev, "need": phi + dev - link},
                 c + link,
                 "mm",
                 limit=phi + dev,
@@ -483,7 +495,8 @@ def _cover(
             "Cover to links",
             ctx.en1992(f.CL_4_4_1_MIN),
             "c ≥ max(cmin,b = φlink, 10 mm) + Δcdev",
-            "c = {c}, max({pl}, 10) + {dev} = {cmin}",
+            "c = {c}, max({pl}, 10) + {dev} = {cmin}"
+            + ("" if c >= link_min else ": increase cover to ≥ {cmin} mm"),
             {"c": c, "pl": link, "dev": dev, "cmin": link_min},
             c,
             "mm",

@@ -21,15 +21,18 @@ the strut uses αcc = 1.0 (see factors.py). Persistent situation only. Inputs in
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Self
 
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
 from engine.codes.base import GammaMPurpose
 from engine.codes.ec2 import factors as f
 from engine.codes.ec2.code import EC2
+from engine.codes.ec2.grades import CylinderGrade
 from engine.design.beam_geometry import BeamSection, Links, require_positive
 from engine.design.errors import DesignInputError
+from engine.design.suggestions import ShearCase
 from engine.detailing.bars import LINK_SPACING_STEP_MM
 from engine.units import n_to_kn
 
@@ -38,7 +41,7 @@ _LOCATION = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 @dataclass(frozen=True)
-class EC2ShearMaterials:
+class EC2ShearMaterials(CylinderGrade):
     fck_MPa: float
     fywk_MPa: float
 
@@ -50,6 +53,9 @@ class EC2ShearMaterials:
                 f"fck {self.fck_MPa:g} MPa is above C50/60: shear for higher grades is not"
                 " implemented yet"
             )
+
+    def with_grade(self, grade_MPa: float) -> Self:
+        return replace(self, fck_MPa=grade_MPa)
 
 
 @dataclass(frozen=True)
@@ -570,3 +576,22 @@ def _link_utilisation(
             is_strength=True,
         ),
     ]
+
+
+def design_shear_case(case: ShearCase) -> EC2ShearResult:
+    """Re-run a suggestion case with EC2 (`ShearCase.design` for EC2 shear)."""
+    materials, code = case.materials, case.code
+    if not isinstance(materials, EC2ShearMaterials):
+        raise DesignInputError(f"materials is not EC2ShearMaterials: {type(materials).__name__}")
+    if not isinstance(code, EC2):
+        raise DesignInputError(f"code is not EC2: {type(code).__name__}")
+    return design_shear(
+        element_id=case.element_id,
+        location=case.location,
+        section=case.section,
+        materials=materials,
+        links=case.links,
+        shear_N=case.shear_N,
+        as_provided_mm2=case.as_provided_mm2,
+        code=code,
+    )

@@ -10,6 +10,7 @@ section's strength check (founder, 2026-11-14); minimum steel and spacing are de
 """
 
 from dataclasses import dataclass
+from typing import get_args
 
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.types import ResultStatus, status_from_steps
@@ -18,6 +19,8 @@ from engine.codes.bs8110.beam import BeamMaterials, BeamSection, Face, FlexureRe
 from engine.codes.bs8110.beam_deflection import DeflectionResult, SupportCondition, check_deflection
 from engine.codes.bs8110.beam_detailing import DetailingInputs, DetailingResult, check_detailing
 from engine.codes.bs8110.code import BS8110
+from engine.design.errors import DesignInputError
+from engine.design.suggestions import SectionCase
 from engine.detailing.bars import BarArrangement
 
 
@@ -127,3 +130,30 @@ def _utilisation(
         comparator="<=",
         is_strength=True,
     )
+
+
+def design_section_case(case: SectionCase) -> SectionDesign:
+    """Re-run a suggestion case with BS 8110 (`SectionCase.design` for BS 8110 sections)."""
+    if case.support not in get_args(SupportCondition):
+        raise DesignInputError(f"support {case.support!r} is not a BS 8110 support condition")
+    support: SupportCondition = case.support  # type: ignore[assignment]
+    return design_section(
+        element_id=case.element_id,
+        location=case.location,
+        face=case.face,
+        support=support,
+        span_mm=case.span_mm,
+        section=case.section,
+        materials=_own(case.materials, BeamMaterials, "materials"),
+        inputs=_own(case.inputs, DetailingInputs, "inputs"),
+        moment_Nmm=case.moment_Nmm,
+        code=_own(case.code, BS8110, "code"),
+        tension_bars=case.tension_bars,
+    )
+
+
+def _own[T](value: object, kind: type[T], what: str) -> T:
+    """Type guard for a shared suggestion case: the value must belong to this code."""
+    if not isinstance(value, kind):
+        raise DesignInputError(f"{what} is not a {kind.__name__}: {type(value).__name__}")
+    return value

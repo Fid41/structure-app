@@ -6,7 +6,8 @@ Checks one span. Every quantity is a CalcStep in group "deflection" (cl. 7.4.2(2
 - ρ0 = √fck × 10⁻³. ρ = As,req / Ac,ref and ρ' = As2,req / Ac,ref, with Ac,ref = b d
   (rectangular, or bw d for a flanged cantilever) or bf hf + bw (d - hf) for a flanged span
   (concrete above the tension steel, PD 6687 / Concrete Centre, founder; VERIFY).
-- Basic l/d: Expr. (7.16a) for ρ ≤ ρ0, Expr. (7.16b) for ρ > ρ0 (K included).
+- Basic l/d: Expr. (7.16a) for ρ ≤ ρ0, Expr. (7.16b) for ρ > ρ0 (K included); where
+  ρ' ≥ ρ, ρ' is taken as 0 in Expr. (7.16b) (conservative, founder to confirm).
 - 310/σs = 500 / (fyk As,req/As,prov) (Expr. 7.17) ≤ 1.5 (UK NA).
 - Flanged: × (1 - 0.1(bf/bw - 1)) ≥ 0.8 (Concrete Centre).
 - Span over 7 m with partitions liable to damage: × 7/L.
@@ -241,8 +242,6 @@ def _validate(
             raise DesignInputError(f"{name} must be a positive finite number, got {value!r}")
     if not math.isfinite(as2_req_mm2) or as2_req_mm2 < 0:
         raise DesignInputError(f"as2_req_mm2 must be finite and ≥ 0, got {as2_req_mm2!r}")
-    if as2_req_mm2 >= as_req_mm2:
-        raise DesignInputError("as2_req_mm2 must be less than as_req_mm2")
 
 
 def _ratios(
@@ -344,6 +343,12 @@ def _basic_ratio(
         )
         template = "{K} × [11 + 1.5 × √{fck} × {r0} / {r} + 3.2 × √{fck} × ({r0} / {r} - 1)^1.5]"
     else:
+        # ρ' ≥ ρ (compression steel below yield in a shallow section) leaves Expr. (7.16b)
+        # undefined: the compression steel benefit is ignored (ρ' = 0), conservative.
+        ignored = rho2 >= rho
+        if ignored:
+            rho2 = 0.0
+            values["r2"] = 0.0
         basic = k * (
             f.LD_BASE
             + f.LD_COEFF_1 * root * rho0 / (rho - rho2)
@@ -356,7 +361,8 @@ def _basic_ratio(
         template = (
             "{K} × [11 + 1.5 × √{fck} × {r0} / ({r} - {r2}) + (1/12) × √{fck} × √({r2} / {r0})]"
             if rho2 > 0
-            else "{K} × [11 + 1.5 × √{fck} × {r0} / {r}] (ρ' = 0)"
+            else "{K} × [11 + 1.5 × √{fck} × {r0} / {r}] "
+            + ("(ρ' ≥ ρ: taken as 0, conservative)" if ignored else "(ρ' = 0)")
         )
     steps.append(
         ctx.step(

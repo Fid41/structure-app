@@ -21,8 +21,8 @@ Persistent design situation only. Inputs in N, mm and MPa; V is shown in kN.
 
 import math
 import re
-from dataclasses import dataclass
-from typing import Literal
+from dataclasses import dataclass, replace
+from typing import Literal, Self
 
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
@@ -30,8 +30,10 @@ from engine.codes.base import GammaMPurpose
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.beam import BeamSection
 from engine.codes.bs8110.code import BS8110
+from engine.codes.bs8110.grades import CubeGrade
 from engine.design.beam_geometry import Links as Links
 from engine.design.errors import DesignInputError
+from engine.design.suggestions import ShearCase
 from engine.detailing.bars import LINK_SPACING_STEP_MM
 from engine.units import n_to_kn
 
@@ -46,13 +48,16 @@ def _require_positive(name: str, value: float) -> None:
 
 
 @dataclass(frozen=True)
-class ShearMaterials:
+class ShearMaterials(CubeGrade):
     fcu_MPa: float
     fyv_MPa: float
 
     def __post_init__(self) -> None:
         _require_positive("fcu_MPa", self.fcu_MPa)
         _require_positive("fyv_MPa", self.fyv_MPa)
+
+    def with_grade(self, grade_MPa: float) -> Self:
+        return replace(self, fcu_MPa=grade_MPa)
 
 
 @dataclass(frozen=True)
@@ -461,3 +466,22 @@ def _link_utilisation(
             is_strength=True,
         ),
     ]
+
+
+def design_shear_case(case: ShearCase) -> ShearResult:
+    """Re-run a suggestion case with BS 8110 (`ShearCase.design` for BS 8110 shear)."""
+    materials, code = case.materials, case.code
+    if not isinstance(materials, ShearMaterials):
+        raise DesignInputError(f"materials is not ShearMaterials: {type(materials).__name__}")
+    if not isinstance(code, BS8110):
+        raise DesignInputError(f"code is not BS8110: {type(code).__name__}")
+    return design_shear(
+        element_id=case.element_id,
+        location=case.location,
+        section=case.section,
+        materials=materials,
+        links=case.links,
+        shear_N=case.shear_N,
+        as_provided_mm2=case.as_provided_mm2,
+        code=code,
+    )

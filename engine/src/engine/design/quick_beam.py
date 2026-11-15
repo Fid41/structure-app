@@ -36,16 +36,22 @@ from engine.calc_trace.types import ResultStatus
 from engine.codes.bs8110.beam import BeamMaterials, BeamSection, Face, Flange
 from engine.codes.bs8110.beam_deflection import SupportCondition
 from engine.codes.bs8110.beam_detailing import DetailingInputs, Exposure
-from engine.codes.bs8110.beam_section import SectionDesign, design_section
-from engine.codes.bs8110.beam_shear import Links, ShearMaterials, ShearResult, design_shear
+from engine.codes.bs8110.beam_section import SectionDesign, design_section, design_section_case
+from engine.codes.bs8110.beam_shear import (
+    Links,
+    ShearMaterials,
+    ShearResult,
+    design_shear,
+    design_shear_case,
+)
 from engine.codes.bs8110.code import BS8110
+from engine.design.beam_geometry import gross_area_mm2
 from engine.design.errors import DesignInputError
 from engine.design.suggestions import (
     BeamLoading,
     SectionCase,
     ShearCase,
     SpanEnd,
-    gross_area_mm2,
     suggest_section_fixes,
     suggest_shear_fixes,
 )
@@ -204,22 +210,24 @@ def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
             if source is None or area is None:
                 steps.append(_no_shear_step(beam.element_id, location))
                 continue
+            materials = ShearMaterials(beam.fcu_MPa, beam.fyv_MPa)
             case = ShearCase(
-                beam.element_id,
-                location,
-                source.section,
-                ShearMaterials(beam.fcu_MPa, beam.fyv_MPa),
-                Links(beam.link_diameter_mm, beam.link_legs, beam.cover_mm),
-                shear,
-                area,
-                beam.code,
-                loading(s, end),
+                element_id=beam.element_id,
+                location=location,
+                section=source.section,
+                materials=materials,
+                links=Links(beam.link_diameter_mm, beam.link_legs, beam.cover_mm),
+                shear_N=shear,
+                as_provided_mm2=area,
+                code=beam.code,
+                design=design_shear_case,
+                loading=loading(s, end),
             )
             shear_result = design_shear(
                 element_id=case.element_id,
                 location=location,
                 section=case.section,
-                materials=case.materials,
+                materials=materials,
                 links=case.links,
                 shear_N=shear,
                 as_provided_mm2=area,
@@ -399,6 +407,7 @@ def _design(
             inputs,
             moment_Nmm,
             beam.code,
+            design_section_case,
             tension_bars=given,
             loading=loading,
         )
@@ -533,7 +542,7 @@ def _top_bar_assumption(element_id: str) -> CalcStep:
 def _section_summary(sec: _Section) -> SectionSummary:
     detailing = sec.design.detailing
     bars = detailing.tension_bars if detailing else None
-    prefix = bar_prefix(sec.case.materials.fy_MPa)
+    prefix = sec.case.materials.bar_prefix(sec.case.inputs.bar_mark)
     return SectionSummary(
         sec.location,
         sec.case.face,

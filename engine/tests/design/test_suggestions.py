@@ -23,8 +23,13 @@ from engine.codes.bs8110 import BS8110
 from engine.codes.bs8110.beam import BeamMaterials, BeamSection, Face, Flange
 from engine.codes.bs8110.beam_deflection import SupportCondition
 from engine.codes.bs8110.beam_detailing import DetailingInputs
-from engine.codes.bs8110.beam_section import design_section
-from engine.codes.bs8110.beam_shear import Links, ShearMaterials, design_shear
+from engine.codes.bs8110.beam_section import design_section, design_section_case
+from engine.codes.bs8110.beam_shear import (
+    Links,
+    ShearMaterials,
+    design_shear,
+    design_shear_case,
+)
 from engine.codes.bs8110.edition import BS8110Edition
 from engine.design.errors import DesignInputError
 from engine.design.suggestions import (
@@ -32,8 +37,6 @@ from engine.design.suggestions import (
     BeamLoading,
     SectionCase,
     ShearCase,
-    design_section_case,
-    design_shear_case,
     suggest_section_fixes,
     suggest_shear_fixes,
 )
@@ -70,6 +73,7 @@ def _section_case(
         inputs=inputs,
         moment_Nmm=moment_kNm * 1e6,
         code=code,
+        design=design_section_case,
     )
 
 
@@ -85,6 +89,7 @@ def _shear_case(
         shear_N=shear_kN * 1e3,
         as_provided_mm2=942.0,
         code=AMD3,
+        design=design_shear_case,
     )
 
 
@@ -103,7 +108,7 @@ def _apply_section(case: SectionCase, s: Suggestion) -> SectionCase:
         count, diameter = str(s.proposed_value).split("Y")
         return replace(case, tension_bars=BarArrangement(int(count), float(diameter)))
     if s.field == "fcu_MPa":
-        return replace(case, materials=replace(case.materials, fcu_MPa=float(s.proposed_value)))
+        return replace(case, materials=case.materials.with_grade(float(s.proposed_value)))
     return replace(case, section=_grown(case.section, s))
 
 
@@ -111,16 +116,20 @@ def _apply_shear(case: ShearCase, s: Suggestion) -> ShearCase:
     if s.field == "links.legs":
         return replace(case, links=replace(case.links, legs=int(s.proposed_value)))
     if s.field == "fcu_MPa":
-        return replace(case, materials=replace(case.materials, fcu_MPa=float(s.proposed_value)))
+        return replace(case, materials=case.materials.with_grade(float(s.proposed_value)))
     return replace(case, section=_grown(case.section, s))
 
 
 def _redesign_section(case: SectionCase) -> str:
+    assert isinstance(case.materials, BeamMaterials)
+    assert isinstance(case.inputs, DetailingInputs)
+    assert isinstance(case.code, BS8110)
+    assert case.support in ("simply_supported", "continuous", "cantilever")
     return design_section(
         element_id=case.element_id,
         location=case.location,
         face=case.face,
-        support=case.support,
+        support=case.support,  # type: ignore[arg-type]
         span_mm=case.span_mm,
         section=case.section,
         materials=case.materials,
@@ -132,6 +141,8 @@ def _redesign_section(case: SectionCase) -> str:
 
 
 def _redesign_shear(case: ShearCase) -> str:
+    assert isinstance(case.materials, ShearMaterials)
+    assert isinstance(case.code, BS8110)
     return design_shear(
         element_id=case.element_id,
         location=case.location,

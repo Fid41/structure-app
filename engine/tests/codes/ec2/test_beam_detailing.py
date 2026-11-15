@@ -159,8 +159,10 @@ def test_sagging_flanged_uses_web_width() -> None:
 
 def test_maximum_steel_exceeded() -> None:
     # b 600, h 300, d 250: Ac 180 000, 0.04 Ac = 7200; As 7300 → 6Y40 = 7540 > 7200
+    # Cover 40: bond cover allows φ ≤ 40 + 10 - 10 = 40
     wide = BeamSection(b_mm=600.0, h_mm=300.0, d_mm=250.0, d2_mm=50.0)
-    r = _detail(section=wide, as_req=7300.0)
+    inputs = EC2DetailingInputs(cover_mm=40.0, link_diameter_mm=10.0, aggregate_mm=20.0)
+    r = _detail(section=wide, as_req=7300.0, inputs=inputs)
     assert r.tension_bars == BarArrangement(6, 40.0)
     assert _steps(r)["as_max"].check is not None
     assert _value(r, "as_max") == pytest.approx(7539.8, rel=REL)
@@ -241,7 +243,7 @@ def test_compression_bars_without_minimum() -> None:
 def test_cover_checks_fail_for_thin_cover() -> None:
     # c 15, link 8, 4Y20: bond 15 + 8 = 23 < 20 + 10; links 15 < max(8, 10) + 10 = 20
     inputs = EC2DetailingInputs(cover_mm=15.0, link_diameter_mm=8.0, aggregate_mm=20.0)
-    r = _detail(inputs=inputs)
+    r = _detail(inputs=inputs, tension_bars=BarArrangement(4, 20.0))
     assert _value(r, "cover_bond") == 23.0
     assert _status(r, "cover_bond") == "fail"
     assert _status(r, "cover_link") == "fail"
@@ -364,3 +366,39 @@ def test_invalid_detailing_inputs_raise(kwargs: dict[str, object]) -> None:
     args.update(kwargs)
     with pytest.raises(DesignInputError):
         EC2DetailingInputs(**args)  # type: ignore[arg-type]
+
+
+def test_bar_selection_keeps_bars_within_bond_cover() -> None:
+    # Founder (2026-11-15): φ ≤ c + φlink - Δcdev. As 2400:
+    # cover 30 → φ ≤ 30: 3Y32 excluded; 5Y25 clear (220 - 125)/4 = 23.75 < 25, 4Y25 too
+    # small, 8Y20 clear 8.6 → no single layer fits.
+    # cover 40 → φ ≤ 40: 3Y32 = 2412.7 (clear (200 - 96)/2 = 52), bond 50 ≥ 42 ✓.
+    tight = _detail(as_req=2400.0)
+    assert tight.tension_bars is None
+    assert "Y12-Y25" in _steps(tight)["as_prov"].formula
+    cover_40 = EC2DetailingInputs(cover_mm=40.0, link_diameter_mm=10.0, aggregate_mm=20.0)
+    roomy = _detail(as_req=2400.0, inputs=cover_40)
+    assert roomy.tension_bars == BarArrangement(3, 32.0)
+    assert _status(roomy, "cover_bond") == "pass"
+
+
+def test_bond_cover_limit_is_stated_in_the_bars_step() -> None:
+    assert "≤ c + φlink - Δcdev = 30 mm (bond cover)" in _steps(_detail())["bars"].formula
+
+
+def test_thin_cover_leaves_no_size_that_fits() -> None:
+    # c 15 + φlink 8 - Δcdev 10 = 13: only Y12 allowed; 1147 mm² needs 11Y12, too tight
+    inputs = EC2DetailingInputs(cover_mm=15.0, link_diameter_mm=8.0, aggregate_mm=20.0)
+    r = _detail(inputs=inputs)
+    assert r.tension_bars is None
+    assert "no single layer of Y12-Y12" in _steps(r)["as_prov"].formula
+
+
+def test_no_stock_size_within_the_cover() -> None:
+    # Δcdev 15: 15 + 8 - 15 = 8 < Y12 minimum
+    inputs = EC2DetailingInputs(
+        cover_mm=15.0, link_diameter_mm=8.0, aggregate_mm=20.0, delta_c_dev_mm=15.0
+    )
+    r = _detail(inputs=inputs)
+    assert r.tension_bars is None
+    assert "no stock size" in _steps(r)["as_prov"].formula

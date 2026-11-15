@@ -10,8 +10,14 @@ Fix types:
   shear: more link legs.
 - Depth: h in 25 mm steps up to 1500 mm, d moved by the same amount (d' and hf fixed).
 - Width: b (bw) in 25 mm steps up to 1000 mm, and never past bf.
-- Grade: the next fcu in C25-C40 (cap `MAX_SUGGESTED_FCU_MPa`).
+- Grade: the next grade in the materials' `suggested_grades_MPa` (BS 8110 C25-C40,
+  EC2 C25/30-C40/50); the field is the materials' `grade_field` (fcu_MPa / fck_MPa).
 Cover is never suggested (founder, 2026-11-12): the engineer chooses it.
+
+Code-agnostic (spec 07 step 3c): nothing here imports a design code. Each case carries
+`design`, the code's function that re-runs it (`bs8110.beam_section.design_section_case`,
+`ec2.beam_section.section_designer(...)`, and the `design_shear_case` of each code). The
+materials give the grade field, the suggested grades and labels, and the bar label letter.
 
 Self-weight: a deeper or wider beam weighs more. Where the case has `loading` (whole
 beam, characteristic loads and the concrete unit weight), depth and width candidates are
@@ -19,27 +25,24 @@ re-analysed with the added self-weight on every span (the section is taken as un
 along the beam; EI is left as given) before they are verified. Without `loading` they
 are verified for the current M or V, and the message says to re-analyse after applying.
 
-A cantilever over 10 m fails the span/depth method itself; no size change passes, so it
-gets no suggestion (documented exception, founder 2026-11-12). Its fail step asks for the
-deflection to be calculated.
+Documented exceptions (no change offered here passes, so no suggestion): BS 8110
+cantilever over 10 m (its fail step asks for the deflection to be calculated) and Table 3.3
+cover; EC2 link cover, and bond cover where no smaller bars pass (the fail step states the
+cover needed).
 
 Practice limits below are founder rules (2026-11-12), not code clauses.
 """
 
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
-from typing import Literal, Protocol
+from typing import Literal, Protocol, Self
 
 from engine.analysis.beam_model import BeamModel, LoadCase
 from engine.analysis.patterns import PatternResult, analyse_patterns
 from engine.calc_trace import CalcStep, Suggestion
 from engine.calc_trace.types import ResultStatus
-from engine.codes.bs8110.beam import BeamMaterials, BeamSection, Face, Flange
-from engine.codes.bs8110.beam_deflection import SupportCondition
-from engine.codes.bs8110.beam_detailing import DetailingInputs
-from engine.codes.bs8110.beam_section import design_section
-from engine.codes.bs8110.beam_shear import Links, ShearMaterials, design_shear
-from engine.codes.bs8110.code import BS8110
+from engine.codes.base import DesignCode
+from engine.design.beam_geometry import BeamSection, Face, Links, gross_area_mm2
 from engine.design.errors import DesignInputError
 from engine.detailing.bars import BAR_DIAMETERS_MM, MIN_BARS, BarArrangement
 from engine.units import kn_per_m_to_n_per_mm, mm_to_m, n_to_kn, nmm_to_knm
@@ -47,20 +50,55 @@ from engine.units import kn_per_m_to_n_per_mm, mm_to_m, n_to_kn, nmm_to_knm
 SIZE_STEP_MM = 25.0
 MAX_SUGGESTED_H_MM = 1500.0
 MAX_SUGGESTED_B_MM = 1000.0
-SUGGESTED_GRADES_MPa = (25.0, 30.0, 35.0, 40.0)
-MAX_SUGGESTED_FCU_MPa = 40.0
 REANALYSE_NOTE = "verified for current loads; re-analyse after applying"
 _MIN_LINK_LEGS = 2
 
 SpanEnd = Literal["left", "right"]
 
 
-class _Designed(Protocol):
+class Designed(Protocol):
     @property
     def steps(self) -> tuple[CalcStep, ...]: ...
 
     @property
     def status(self) -> ResultStatus: ...
+
+
+class GradedMaterials(Protocol):
+    """Concrete grade interface of a code's materials."""
+
+    @property
+    def grade_field(self) -> str: ...
+
+    @property
+    def grade_MPa(self) -> float: ...
+
+    @property
+    def suggested_grades_MPa(self) -> tuple[float, ...]: ...
+
+    def grade_label(self, grade_MPa: float) -> str: ...
+
+    def with_grade(self, grade_MPa: float) -> Self: ...
+
+
+class BeamMaterialsLike(GradedMaterials, Protocol):
+    """Section materials: the grade interface plus the bar label letter."""
+
+    def bar_prefix(self, mark: str) -> str: ...
+
+
+class DetailingSettings(Protocol):
+    @property
+    def cover_mm(self) -> float: ...
+
+    @property
+    def link_diameter_mm(self) -> float: ...
+
+    @property
+    def min_main_bar_mm(self) -> float: ...
+
+    @property
+    def bar_mark(self) -> str: ...
 
 
 @dataclass(frozen=True)
@@ -82,34 +120,38 @@ class BeamLoading:
 
 @dataclass(frozen=True)
 class SectionCase:
-    """Inputs of `design_section` for one section, plus optional whole-beam loading."""
+    """Inputs of a code's section design for one section, plus optional whole-beam
+    loading. `support` is the code's support literal; `design` re-runs the case with that
+    code (it checks that the case's code, materials and inputs are its own)."""
 
     element_id: str
     location: str
     face: Face
-    support: SupportCondition
+    support: str
     span_mm: float
     section: BeamSection
-    materials: BeamMaterials
-    inputs: DetailingInputs
+    materials: BeamMaterialsLike
+    inputs: DetailingSettings
     moment_Nmm: float
-    code: BS8110
+    code: DesignCode
+    design: "Callable[[SectionCase], Designed]"
     tension_bars: BarArrangement | None = None
     loading: BeamLoading | None = None
 
 
 @dataclass(frozen=True)
 class ShearCase:
-    """Inputs of `design_shear` for one section, plus optional whole-beam loading."""
+    """Inputs of a code's shear design for one section, plus optional whole-beam loading."""
 
     element_id: str
     location: str
     section: BeamSection
-    materials: ShearMaterials
+    materials: GradedMaterials
     links: Links
     shear_N: float
     as_provided_mm2: float
-    code: BS8110
+    code: DesignCode
+    design: "Callable[[ShearCase], Designed]"
     loading: BeamLoading | None = None
 
 
@@ -121,38 +163,7 @@ class _Candidate[T]:
     message: str
 
 
-def design_section_case(case: SectionCase) -> _Designed:
-    return design_section(
-        element_id=case.element_id,
-        location=case.location,
-        face=case.face,
-        support=case.support,
-        span_mm=case.span_mm,
-        section=case.section,
-        materials=case.materials,
-        inputs=case.inputs,
-        moment_Nmm=case.moment_Nmm,
-        code=case.code,
-        tension_bars=case.tension_bars,
-    )
-
-
-def design_shear_case(case: ShearCase) -> _Designed:
-    return design_shear(
-        element_id=case.element_id,
-        location=case.location,
-        section=case.section,
-        materials=case.materials,
-        links=case.links,
-        shear_N=case.shear_N,
-        as_provided_mm2=case.as_provided_mm2,
-        code=case.code,
-    )
-
-
-def suggest_section_fixes(
-    case: SectionCase, design: Callable[[SectionCase], _Designed] = design_section_case
-) -> tuple[Suggestion, ...]:
+def suggest_section_fixes(case: SectionCase) -> tuple[Suggestion, ...]:
     """Verified fixes for a failing section (flexure, detailing, deflection); () if it passes."""
     _check_loading(case.loading, for_shear=False, face=case.face)
     families: tuple[Iterable[_Candidate[SectionCase]], ...] = (
@@ -161,12 +172,10 @@ def suggest_section_fixes(
         _size_candidates(case, "b_mm", _with_section_moment),
         _grade_candidates(case),
     )
-    return _verified(case, design, families)
+    return _verified(case, case.design, families)
 
 
-def suggest_shear_fixes(
-    case: ShearCase, design: Callable[[ShearCase], _Designed] = design_shear_case
-) -> tuple[Suggestion, ...]:
+def suggest_shear_fixes(case: ShearCase) -> tuple[Suggestion, ...]:
     """Verified fixes for a failing shear design; () if it passes."""
     _check_loading(case.loading, for_shear=True, face=None)
     families: tuple[Iterable[_Candidate[ShearCase]], ...] = (
@@ -175,12 +184,12 @@ def suggest_shear_fixes(
         _size_candidates(case, "b_mm", _with_shear),
         _grade_candidates(case),
     )
-    return _verified(case, design, families)
+    return _verified(case, case.design, families)
 
 
 def _verified[T](
     case: T,
-    design: Callable[[T], _Designed],
+    design: Callable[[T], Designed],
     families: tuple[Iterable[_Candidate[T]], ...],
 ) -> tuple[Suggestion, ...]:
     """First passing candidate of each family, in family order."""
@@ -224,7 +233,7 @@ def _bar_candidates(case: SectionCase) -> Iterator[_Candidate[SectionCase]]:
         if BarArrangement(n, phi) != case.tension_bars
     ]
     for bars in sorted(options, key=lambda o: (o.area_mm2, o.count)):
-        label = bars.label("R" if case.materials.fy_MPa < 460 else "Y")
+        label = bars.label(case.materials.bar_prefix(case.inputs.bar_mark))
         message = f"Use {label} tension bars (As,prov {bars.area_mm2:.0f} mm²)"
         yield _Candidate(replace(case, tension_bars=bars), "tension_bars", label, message)
 
@@ -286,14 +295,8 @@ def _with_shear(case: ShearCase, grown: BeamSection) -> tuple[ShearCase, str]:
     return replace(case, section=grown, shear_N=shear), note
 
 
-def gross_area_mm2(section: BeamSection) -> float:
-    flange: Flange | None = section.flange
-    outstand = 0.0 if flange is None else (flange.bf_mm - section.b_mm) * flange.hf_mm
-    return section.b_mm * section.h_mm + outstand
-
-
 def _reanalyse(
-    loading: BeamLoading, code: BS8110, old: BeamSection, new: BeamSection
+    loading: BeamLoading, code: DesignCode, old: BeamSection, new: BeamSection
 ) -> tuple[PatternResult, float]:
     """Analyse with the added self-weight on every span; returns it in kN/m too."""
     added_m2 = mm_to_m(mm_to_m(gross_area_mm2(new) - gross_area_mm2(old)))
@@ -323,9 +326,11 @@ def _design_shear_N(result: PatternResult, loading: BeamLoading) -> float:
 
 
 def _grade_candidates[C: (SectionCase, ShearCase)](case: C) -> Iterator[_Candidate[C]]:
-    fcu = case.materials.fcu_MPa
-    for grade in SUGGESTED_GRADES_MPa:
-        if fcu < grade <= MAX_SUGGESTED_FCU_MPa:
-            materials = replace(case.materials, fcu_MPa=grade)
-            message = f"Use concrete grade C{grade:g} (from C{fcu:g})"
-            yield _Candidate(replace(case, materials=materials), "fcu_MPa", grade, message)
+    materials = case.materials
+    current = materials.grade_MPa
+    for grade in materials.suggested_grades_MPa:
+        if grade > current:
+            label, was = materials.grade_label(grade), materials.grade_label(current)
+            message = f"Use concrete grade {label} (from {was})"
+            new_case = replace(case, materials=materials.with_grade(grade))
+            yield _Candidate(new_case, materials.grade_field, grade, message)

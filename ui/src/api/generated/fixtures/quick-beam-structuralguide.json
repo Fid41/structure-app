@@ -838,7 +838,7 @@
           "group": "detailing",
           "title": "Tension bars",
           "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.12.11.1",
-          "formula": "one layer, one size ≥ 12 mm, smallest area ≥ As,req that fits",
+          "formula": "one layer, one size ≥ 12 mm and ≤ c + φlink = 35 mm (cover), smallest area ≥ As,req that fits",
           "substituted": "3Y25",
           "value": "3Y25",
           "unit": "",

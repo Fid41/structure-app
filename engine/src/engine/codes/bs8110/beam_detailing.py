@@ -281,22 +281,28 @@ def _face_bars(
     def limits(diameter_mm: float) -> SpacingLimits:
         return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear_mm)
 
+    max_bar = inputs.cover_mm + inputs.link_diameter_mm  # cover to main bars ≥ φ
     bars = chosen or select_bars(
         as_req_mm2=as_design_mm2,
         available_width_mm=width,
         web_width_mm=section.b_mm,
         limits=limits,
         min_diameter_mm=inputs.min_main_bar_mm,
+        max_diameter_mm=max_bar,
     )
-    sizes = [d for d in BAR_DIAMETERS_MM if d >= inputs.min_main_bar_mm]
+    sizes = [d for d in BAR_DIAMETERS_MM if inputs.min_main_bar_mm <= d <= max_bar]
     size_range = (
         f"{ctx.bar_prefix}{sizes[0]:g}-{ctx.bar_prefix}{sizes[-1]:g}" if sizes else "no stock size"
+    )
+    cover_limit = (
+        f" and ≤ c + φlink = {max_bar:g} mm (cover)" if max_bar < BAR_DIAMETERS_MM[-1] else ""
     )
     rule = (
         "engineer's arrangement, checked below"
         if chosen
         else (
-            f"one layer, one size ≥ {inputs.min_main_bar_mm:g} mm, smallest area ≥ As,req that fits"
+            f"one layer, one size ≥ {inputs.min_main_bar_mm:g} mm{cover_limit}, "
+            "smallest area ≥ As,req that fits"
         )
     )
     steps.append(

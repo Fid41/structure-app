@@ -17,7 +17,8 @@ Inputs are in N, mm and MPa; the design moment step is shown in kN·m.
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Self
 
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.display import LEVER_ARM_DECIMALS
@@ -25,6 +26,7 @@ from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
 from engine.codes.base import GammaMPurpose
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.code import BS8110
+from engine.codes.bs8110.grades import CubeGrade, HIGH_YIELD_MIN_FY_MPa
 from engine.design.beam_geometry import BeamSection as BeamSection
 from engine.design.beam_geometry import Face as Face
 from engine.design.beam_geometry import Flange as Flange
@@ -37,13 +39,20 @@ _LOCATION = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 @dataclass(frozen=True)
-class BeamMaterials:
+class BeamMaterials(CubeGrade):
     fcu_MPa: float
     fy_MPa: float
 
     def __post_init__(self) -> None:
         require_positive("fcu_MPa", self.fcu_MPa)
         require_positive("fy_MPa", self.fy_MPa)
+
+    def with_grade(self, grade_MPa: float) -> Self:
+        return replace(self, fcu_MPa=grade_MPa)
+
+    def bar_prefix(self, mark: str) -> str:
+        """Label letter: "R" for mild steel, else the high-yield bar mark."""
+        return "R" if self.fy_MPa < HIGH_YIELD_MIN_FY_MPa else mark
 
 
 @dataclass(frozen=True)

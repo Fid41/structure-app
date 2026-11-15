@@ -6,7 +6,8 @@ one bar size per face (founder, 2026-11-12).
 Selection rule (founder, 2026-11-12): at least 2 bars; where the web width is 250 mm or
 more, prefer at least 3 bars and fall back to 2 only if no 3-bar option is valid. Among
 valid options take the smallest As,prov ≥ As,req; a tie goes to fewer bars. Sizes below
-`min_diameter_mm` are never chosen (beams: 12 mm by default, founder 2026-11-14).
+`min_diameter_mm` are never chosen (beams: 12 mm by default, founder 2026-11-14), nor sizes
+above `max_diameter_mm` (each code's bond-cover limit, founder 2026-11-15).
 """
 
 import math
@@ -83,10 +84,11 @@ def select_bars(
     web_width_mm: float,
     limits: Callable[[float], SpacingLimits],
     min_diameter_mm: float = 0.0,
+    max_diameter_mm: float = math.inf,
 ) -> BarArrangement | None:
-    """Smallest valid single-layer arrangement with area ≥ `as_req_mm2` using sizes ≥
-    `min_diameter_mm`, or None when no size and count fits (the caller reports that as a
-    failing check)."""
+    """Smallest valid single-layer arrangement with area ≥ `as_req_mm2` using sizes from
+    `min_diameter_mm` to `max_diameter_mm`, or None when no size and count fits (the caller
+    reports that as a failing check)."""
     for name, value in (
         ("as_req_mm2", as_req_mm2),
         ("available_width_mm", available_width_mm),
@@ -98,7 +100,9 @@ def select_bars(
     if web_width_mm < WIDE_WEB_MIN_WIDTH_MM:
         counts = (MIN_BARS,)
     for min_count in counts:
-        best = _best(as_req_mm2, available_width_mm, limits, min_count, min_diameter_mm)
+        best = _best(
+            as_req_mm2, available_width_mm, limits, min_count, min_diameter_mm, max_diameter_mm
+        )
         if best is not None:
             return best
     return None
@@ -110,11 +114,12 @@ def _best(
     limits: Callable[[float], SpacingLimits],
     min_count: int,
     min_diameter_mm: float,
+    max_diameter_mm: float,
 ) -> BarArrangement | None:
     options = [
         option
         for diameter in BAR_DIAMETERS_MM
-        if diameter >= min_diameter_mm
+        if min_diameter_mm <= diameter <= max_diameter_mm
         and (
             option := _fewest_for_size(as_req_mm2, available_width_mm, limits, min_count, diameter)
         )

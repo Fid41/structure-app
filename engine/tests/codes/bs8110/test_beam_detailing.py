@@ -290,8 +290,9 @@ def test_cover_below_table_value_fails() -> None:
 
 
 def test_cover_less_than_bar_size_fails() -> None:
-    # b 400, cover 20, Y8 links: 344 inside. As 2400 → 3Y32 (2412.7). Cover to main bars
-    # 20 + 8 = 28 < 32 → fail. C40 mild: Table 3.3 20 ✓.
+    # b 400, cover 20, Y8 links: 344 inside. Engineer's 3Y32 (2412.7) for As 2400 (automatic
+    # selection keeps φ ≤ c + φlink, see below). Cover to main bars 20 + 8 = 28 < 32 → fail.
+    # C40 mild: Table 3.3 20 ✓.
     section = BeamSection(b_mm=400.0, h_mm=600.0, d_mm=540.0, d2_mm=50.0)
     r = _detail(
         as_req_mm2=2400.0,
@@ -299,6 +300,7 @@ def test_cover_less_than_bar_size_fails() -> None:
         materials=BeamMaterials(40.0, 460.0),
         inputs=_with(20.0, "mild", link_mm=8.0),
         code=ORIGINAL,
+        tension_bars=BarArrangement(3, 32.0),
     )
     s = _steps(r)
     assert r.tension_bars == BarArrangement(3, 32.0)
@@ -482,3 +484,26 @@ def test_bar_mark_setting_labels_high_yield_bars(mark: BarMark) -> None:
 def test_unknown_bar_mark_raises() -> None:
     with pytest.raises(DesignInputError):
         replace(INPUTS, bar_mark="B")  # type: ignore[arg-type]
+
+
+def test_bar_selection_keeps_bars_within_the_cover() -> None:
+    # Same beam, automatic selection (founder, 2026-11-15): φ ≤ c + φlink = 28, so no Y32.
+    # 5Y25 = 2454.4 (clear (344 - 125)/4 = 54.8) beats 8Y20 = 2513.3; cover check passes.
+    section = BeamSection(b_mm=400.0, h_mm=600.0, d_mm=540.0, d2_mm=50.0)
+    r = _detail(
+        as_req_mm2=2400.0,
+        section=section,
+        materials=BeamMaterials(40.0, 460.0),
+        inputs=_with(20.0, "mild", link_mm=8.0),
+        code=ORIGINAL,
+    )
+    s = _steps(r)
+    assert r.tension_bars == BarArrangement(5, 25.0)
+    assert _status(s["cover_bar"]) == "pass"
+    assert "≤ c + φlink = 28 mm (cover)" in s["bars"].formula
+
+
+def test_cover_30_with_10_mm_links_allows_every_stock_size() -> None:
+    # 30 + 10 = 40 ≥ Y40: the reference beams are unaffected and the rule text unchanged.
+    r = _detail(as_req_mm2=3000.0)
+    assert "(cover)" not in _steps(r)["bars"].formula

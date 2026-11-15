@@ -22,7 +22,8 @@ moment step is shown in kN·m.
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Self
 
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.display import LEVER_ARM_DECIMALS
@@ -30,6 +31,7 @@ from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
 from engine.codes.base import GammaMPurpose
 from engine.codes.ec2 import factors as f
 from engine.codes.ec2.code import EC2
+from engine.codes.ec2.grades import CylinderGrade
 from engine.design.beam_geometry import BeamSection, Face, Flange, require_positive
 from engine.design.errors import DesignInputError
 from engine.units import nmm_to_knm
@@ -39,7 +41,7 @@ _LOCATION = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 @dataclass(frozen=True)
-class EC2BeamMaterials:
+class EC2BeamMaterials(CylinderGrade):
     fck_MPa: float
     fyk_MPa: float
 
@@ -51,6 +53,13 @@ class EC2BeamMaterials:
                 f"fck {self.fck_MPa:g} MPa is above C50/60: the stress block values for"
                 " higher grades (EN 1992-1-1 cl. 3.1.7(3), Table 3.1) are not implemented yet"
             )
+
+    def with_grade(self, grade_MPa: float) -> Self:
+        return replace(self, fck_MPa=grade_MPa)
+
+    def bar_prefix(self, mark: str) -> str:
+        """Label letter: the bar mark (EC2 grades are high yield, fyk ≥ 400)."""
+        return mark
 
 
 @dataclass(frozen=True)
