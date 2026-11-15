@@ -43,4 +43,4 @@ When finished: run tests, update progress-tracker.md, list VERIFY items.
 - A test can only pass by changing an engineering expected value
 - Two code documents seem to disagree
 - The unit needs a change to the data model or API
-- A task would take more than about 400 changed lines of production code. Split the unit instead. Tests don't count toward this limit; thorough tests are encouraged.
+- Size: ~400 production lines is a guide. If one coherent module exceeds it, proceed and mention the size in the report. Ask before starting only if the estimate is over ~800 lines or the change spans unrelated concerns. Tests don't count toward this limit; thorough tests are encouraged.
