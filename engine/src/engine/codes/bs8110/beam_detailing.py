@@ -31,9 +31,12 @@ from engine.codes.bs8110.edition import BS8110Edition
 from engine.design.errors import DesignInputError
 from engine.detailing.bars import (
     BAR_DIAMETERS_MM,
+    DEFAULT_BAR_MARK,
     DEFAULT_MIN_MAIN_BAR_MM,
     BarArrangement,
+    BarMark,
     SpacingLimits,
+    require_bar_mark,
     select_bars,
 )
 
@@ -53,8 +56,10 @@ class DetailingInputs:
     aggregate_mm: float
     exposure: Exposure
     min_main_bar_mm: float = DEFAULT_MIN_MAIN_BAR_MM
+    bar_mark: BarMark = DEFAULT_BAR_MARK
 
     def __post_init__(self) -> None:
+        require_bar_mark(self.bar_mark)
         for name in ("cover_mm", "link_diameter_mm", "aggregate_mm", "min_main_bar_mm"):
             value = getattr(self, name)
             if not math.isfinite(value) or value <= 0:
@@ -141,7 +146,7 @@ def check_detailing(
     selection with the engineer's arrangement, which is then checked like any other
     (used to verify bar suggestions, unit 2.6)."""
     steel_class = _validate(element_id, location, face, materials, as_req_mm2, as2_req_mm2)
-    prefix = "R" if steel_class == "mild" else "Y"
+    prefix = "R" if steel_class == "mild" else inputs.bar_mark
     ctx = _Ctx(f"beam.{element_id}.{GROUP}.{location}", code, prefix)
     width = section.b_mm - 2 * inputs.cover_mm - 2 * inputs.link_diameter_mm
     if width <= 0:
@@ -284,7 +289,9 @@ def _face_bars(
         min_diameter_mm=inputs.min_main_bar_mm,
     )
     sizes = [d for d in BAR_DIAMETERS_MM if d >= inputs.min_main_bar_mm]
-    size_range = f"Y{sizes[0]:g}-Y{sizes[-1]:g}" if sizes else "no stock size"
+    size_range = (
+        f"{ctx.bar_prefix}{sizes[0]:g}-{ctx.bar_prefix}{sizes[-1]:g}" if sizes else "no stock size"
+    )
     rule = (
         "engineer's arrangement, checked below"
         if chosen

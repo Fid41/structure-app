@@ -166,6 +166,52 @@ LONG_SPAN_LIMIT_M = 7.0
 # in tension) uses bw·d.
 FLANGED_RHO_REF = "PD 6687 / Concrete Centre"
 
+# Beam detailing (spec 07 step 3b, unit 2.9).
+CL_TABLE_3_1 = "Table 3.1"
+CL_9_2_1_1_MIN = "cl. 9.2.1.1(1), Expr. (9.1N)"
+CL_9_2_1_1_MAX = "cl. 9.2.1.1(3)"
+CL_8_2 = "cl. 8.2(2)"
+CL_7_3_3 = "cl. 7.3.3(2), Table 7.3N"
+CL_4_4_1_BOND = "cl. 4.4.1.2(3), Table 4.2; cl. 4.4.1.3"
+CL_4_4_1_MIN = "cl. 4.4.1.2(2), Expr. (4.2); cl. 4.4.1.3"
+CL_4_4_1_DUR = "cl. 4.4.1.2(5), Table 4.4N (UK: BS 8500)"
+# VERIFY: fctm = 0.30 fck^(2/3) for fck ≤ 50 MPa (Table 3.1).
+FCTM_COEFF = 0.30
+# VERIFY: As,min = 0.26 (fctm/fyk) bt d ≥ 0.0013 bt d (cl. 9.2.1.1(1), Expr. (9.1N); UK NA
+# same). bt: b (rectangular), bw (flanged, flange in compression), bf (flanged, flange in
+# tension; founder 2026-11-15, conservative).
+AS_MIN_FCTM_COEFF = 0.26
+AS_MIN_RATIO = 0.0013
+# VERIFY: As,max = 0.04 Ac for tension and for compression steel, outside laps
+# (cl. 9.2.1.1(3); UK NA same).
+AS_MAX_RATIO = 0.04
+# VERIFY: clear distance ≥ max(k1 φ, dg + k2, 20 mm), k1 = 1, k2 = 5 mm (cl. 8.2(2);
+# UK NA same).
+MIN_CLEAR_K1 = 1.0
+MIN_CLEAR_K2_MM = 5.0
+MIN_CLEAR_ABS_MM = 20.0
+# VERIFY: Table 7.3N maximum bar spacing (centre to centre) for wk = 0.3 mm (Table 7.1N,
+# XC2-XC4, UK NA same), σs (N/mm²) → spacing (mm); linear between rows, 300 mm below
+# 160 N/mm², none above 360 N/mm².
+CRACK_SPACING_WK_0_3 = (
+    (160.0, 300.0),
+    (200.0, 250.0),
+    (240.0, 200.0),
+    (280.0, 150.0),
+    (320.0, 100.0),
+    (360.0, 50.0),
+)
+# VERIFY: σs ≈ fyd × (Gk + ψ2 Qk)/(γG Gk + γQ Qk) × As,req/As,prov (founder 2026-11-15,
+# Concrete Centre How to: Beams).
+CRACK_STRESS_REF = "Concrete Centre, How to: Beams"
+# VERIFY: steel grades accepted, fyk 400-600 MPa (EN 1992-1-1 cl. 3.2.2(3), Annex C).
+FYK_MIN_MPa = 400.0
+FYK_MAX_MPa = 600.0
+# VERIFY: cnom = cmin + Δcdev (Expr. 4.1); cmin,b = bar diameter (Table 4.2); cmin ≥ 10 mm
+# (Expr. 4.2); Δcdev 10 mm recommended (cl. 4.4.1.3). cmin,dur not automated.
+CMIN_ABS_MM = 10.0
+DELTA_C_DEV_DEFAULT_MM = 10.0
+
 # Self-weight (unit 2.7).
 # VERIFY: reinforced concrete unit weight for EC2 projects (EN 1991-1-1 Table A.1).
 # Founder default (2026-11-13).

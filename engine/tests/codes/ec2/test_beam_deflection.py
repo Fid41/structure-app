@@ -316,3 +316,28 @@ def test_invalid_inputs_raise(kwargs: dict[str, object]) -> None:
     args.update(kwargs)
     with pytest.raises(DesignInputError):
         check_deflection(**args)  # type: ignore[arg-type]
+
+
+def test_published_structville_basic_ratio_7_16a() -> None:
+    # Structville, "Design of reinforced concrete beams" (2020), L-beam end span: fck 25,
+    # K 1.3, ρ = 402 / (895 × 399) = 0.0011257 < ρ0 0.005:
+    # l/d = 1.3 (11 + 33.313 + 102.158) = 190.41. The page takes ρ on beff d with As,prov;
+    # a rectangular 895 × 399 section with As 402 reproduces that ρ here. (The page's
+    # allowable 275.4 applies no 40K limit and an uncapped 310/σs 1.808; the engine caps
+    # both under the UK NA.)
+    section = BeamSection(b_mm=895.0, h_mm=450.0, d_mm=399.0, d2_mm=50.0)
+    r = check_deflection(
+        element_id="B1",
+        location="span1",
+        support="end_span",
+        span_mm=3825.0,
+        section=section,
+        materials=EC2BeamMaterials(fck_MPa=25.0, fyk_MPa=460.0),
+        as_req_mm2=402.0,
+        as_prov_mm2=402.0,
+        code=UK,
+    )
+    assert _value(r, "rho") == pytest.approx(0.0011257, rel=0.02)
+    assert r.basic_ratio == pytest.approx(190.4123, rel=0.02)
+    assert r.actual_ratio == pytest.approx(9.5864, rel=0.02)
+    assert r.allowable_ratio == pytest.approx(40 * 1.3)

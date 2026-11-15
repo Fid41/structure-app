@@ -12,6 +12,7 @@ valid options take the smallest As,prov ≥ As,req; a tie goes to fewer bars. Si
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Literal, get_args
 
 from engine.design.errors import DesignInputError
 
@@ -25,6 +26,16 @@ WIDE_WEB_MIN_WIDTH_MM = 250.0
 # than Y12 unless the setting says otherwise; links are provided at 25 mm spacing steps.
 DEFAULT_MIN_MAIN_BAR_MM = 12.0
 LINK_SPACING_STEP_MM = 25.0
+# High-yield bar mark in labels such as "3Y20" (founder setting, 2026-11-15, both codes):
+# "Y" (default), "H" or "T". Mild steel stays "R".
+BarMark = Literal["Y", "H", "T"]
+BAR_MARKS: tuple[str, ...] = get_args(BarMark)
+DEFAULT_BAR_MARK: BarMark = "Y"
+
+
+def require_bar_mark(mark: str) -> None:
+    if mark not in BAR_MARKS:
+        raise DesignInputError(f"bar_mark must be one of {', '.join(BAR_MARKS)}, got {mark!r}")
 
 
 def bar_area_mm2(diameter_mm: float) -> float:

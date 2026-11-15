@@ -66,3 +66,10 @@ class Links:
         require_positive("cover_mm", self.cover_mm)
         if isinstance(self.legs, bool) or not isinstance(self.legs, int) or self.legs < 2:
             raise DesignInputError(f"legs must be an integer ≥ 2, got {self.legs!r}")
+
+
+def gross_area_mm2(section: BeamSection) -> float:
+    """Gross concrete area: b h plus the flange outstand (bf - bw) hf."""
+    flange = section.flange
+    outstand = 0.0 if flange is None else (flange.bf_mm - section.b_mm) * flange.hf_mm
+    return section.b_mm * section.h_mm + outstand

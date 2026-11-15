@@ -27,7 +27,7 @@ from engine.codes.bs8110.beam_detailing import (
     check_detailing,
 )
 from engine.design import DesignInputError
-from engine.detailing.bars import BarArrangement
+from engine.detailing.bars import BarArrangement, BarMark
 
 REL = 1e-6
 AMD3 = BS8110()
@@ -468,3 +468,17 @@ def test_no_fit_message_names_the_allowed_sizes() -> None:
 def test_engineer_bars_below_the_minimum_are_still_checked_not_replaced() -> None:
     r = _detail(as_req_mm2=100.0, tension_bars=BarArrangement(4, 10.0))
     assert r.tension_bars == BarArrangement(4, 10.0)
+
+
+@pytest.mark.parametrize("mark", ["Y", "H", "T"])
+def test_bar_mark_setting_labels_high_yield_bars(mark: BarMark) -> None:
+    # Founder setting (2026-11-15), shared with EC2: default "Y"; mild steel stays "R".
+    inputs = replace(INPUTS, bar_mark=mark)
+    assert _steps(_detail(inputs=inputs))["bars"].value == f"3{mark}20"
+    mild = _detail(as_req_mm2=100.0, materials=BeamMaterials(30.0, 250.0), inputs=inputs)
+    assert _steps(mild)["bars"].value == "4R12"  # as test_mild_steel_columns
+
+
+def test_unknown_bar_mark_raises() -> None:
+    with pytest.raises(DesignInputError):
+        replace(INPUTS, bar_mark="B")  # type: ignore[arg-type]
