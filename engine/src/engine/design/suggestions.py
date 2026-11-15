@@ -137,6 +137,8 @@ class SectionCase:
     design: "Callable[[SectionCase], Designed]"
     tension_bars: BarArrangement | None = None
     loading: BeamLoading | None = None
+    # Governing load arrangement, printed with the design moment (display only).
+    governing_case: str = ""
 
 
 @dataclass(frozen=True)

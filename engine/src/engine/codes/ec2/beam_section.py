@@ -160,6 +160,7 @@ def section_designer(
             code=_own(case.code, EC2, "code"),
             supports_brittle_partitions=supports_brittle_partitions,
             tension_bars=case.tension_bars,
+            governing_case=case.governing_case,
         )
 
     return design

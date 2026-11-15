@@ -26,6 +26,7 @@ STRUCTURALGUIDE_REQUEST: dict[str, Any] = {
     "element_id": "B1",
     "code": "BS8110",
     "edition": "1997 + Amd 3 (2007)",
+    "bar_mark": "Y",
     "spans_m": [8],
     "supports": ["pinned", "pinned"],
     "b_mm": 225,

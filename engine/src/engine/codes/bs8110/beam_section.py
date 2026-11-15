@@ -149,6 +149,7 @@ def design_section_case(case: SectionCase) -> SectionDesign:
         moment_Nmm=case.moment_Nmm,
         code=_own(case.code, BS8110, "code"),
         tension_bars=case.tension_bars,
+        governing_case=case.governing_case,
     )
 
 

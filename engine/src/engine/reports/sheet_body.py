@@ -38,7 +38,14 @@ OUTPUT_WIDTH = 31 * mm
 REFERENCE_WIDTH = 31 * mm
 STEP_COLUMNS = (REFERENCE_WIDTH, CONTENT_WIDTH - REFERENCE_WIDTH - OUTPUT_WIDTH, OUTPUT_WIDTH)
 SECTION_COLUMNS = (46 * mm, 24 * mm, 27 * mm, 35 * mm, 14 * mm, CONTENT_WIDTH - 146 * mm)
-SECTION_HEADINGS = ("Location", "Design M / V", "As,req / Asv/sv", "Bars / links", "Util.", "")
+# The required-steel heading names the code's link symbol (BS 8110 Asv/sv, EC2 Asw/s).
+DEFAULT_REQUIRED_HEADING = "As,req / Asv/sv"
+
+
+def section_headings(required: str) -> tuple[str, ...]:
+    return ("Location", "Design M / V", required, "Bars / links", "Util.", "")
+
+
 CELL_PADDING = 1.5  # pt, top and bottom of each table cell
 TITLE_SIZE = 8  # pt, step title
 MONO_SIZE = 7.5  # pt, formula, substituted values and results
@@ -95,6 +102,7 @@ def body(
     element_summary: Sequence[tuple[str, str]],
     reinforcement_summary: Sequence[tuple[str, str]],
     diagrams: BeamDiagrams | None = None,
+    required_heading: str = DEFAULT_REQUIRED_HEADING,
 ) -> list[Flowable]:
     content = select_content(model.steps, detail)
     story: list[Flowable] = [*title, Spacer(0, GAP)]
@@ -113,7 +121,11 @@ def body(
     heading = "Design checks" if detail == "standard" else "Calculations"
     story += [para(heading, SANS_BOLD, 10), _checks_table(content), Spacer(0, GAP)]
     if sections:
-        story += [para("Sections", SANS_BOLD, 10), _section_table(sections), Spacer(0, GAP)]
+        story += [
+            para("Sections", SANS_BOLD, 10),
+            _section_table(sections, required_heading),
+            Spacer(0, GAP),
+        ]
     story.append(para("Summary", SANS_BOLD, 10))
     if reinforcement_summary:
         story.append(_key_values(reinforcement_summary))
@@ -224,8 +236,8 @@ def _checks_table(content: SheetContent) -> Table:
     return rows.table(STEP_COLUMNS)
 
 
-def _section_table(sections: Sequence[SectionRow]) -> Table:
-    rows = _Rows(SECTION_HEADINGS)
+def _section_table(sections: Sequence[SectionRow], required_heading: str) -> Table:
+    rows = _Rows(section_headings(required_heading))
     for s in sections:
         failing = s.status == "fail"
         colour = FAIL_RED if failing else colors.black

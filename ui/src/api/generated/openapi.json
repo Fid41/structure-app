@@ -240,6 +240,14 @@
         "title": "CheckModel",
         "type": "object"
       },
+      "CombinationRule": {
+        "enum": [
+          "6.10",
+          "6.10a/b"
+        ],
+        "title": "CombinationRule",
+        "type": "string"
+      },
       "CriticalPointOut": {
         "additionalProperties": false,
         "properties": {
@@ -352,6 +360,14 @@
         ],
         "title": "DesignResultModel",
         "type": "object"
+      },
+      "EC2NationalAnnex": {
+        "enum": [
+          "UK NA",
+          "Recommended (CEN)"
+        ],
+        "title": "EC2NationalAnnex",
+        "type": "string"
       },
       "FlangeIn": {
         "additionalProperties": false,
@@ -523,7 +539,7 @@
       },
       "QuickBeamRequest": {
         "additionalProperties": false,
-        "description": "One continuous beam with a uniform section. UDLs are characteristic, one per span.",
+        "description": "One continuous beam with a uniform section. UDLs are characteristic, one per span.\n\n`code` picks the material fields: BS 8110 needs fcu, fy, fyv and exposure; EC2 needs\nfck, fyk and fywk (with optional Δcdev, partitions and combination rule). Fields of the\nother code are rejected. `edition` is the BS 8110 edition or the EC2 National Annex;\nNone uses the code's default.",
         "properties": {
           "aggregate_mm": {
             "exclusiveMinimum": 0.0,
@@ -535,11 +551,34 @@
             "title": "B Mm",
             "type": "number"
           },
+          "bar_mark": {
+            "default": "Y",
+            "enum": [
+              "Y",
+              "H",
+              "T"
+            ],
+            "title": "Bar Mark",
+            "type": "string"
+          },
           "code": {
-            "const": "BS8110",
             "default": "BS8110",
+            "enum": [
+              "BS8110",
+              "EC2"
+            ],
             "title": "Code",
             "type": "string"
+          },
+          "combination_rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CombinationRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "concrete_unit_weight_kN_per_m3": {
             "anyOf": [
@@ -565,9 +604,31 @@
             "title": "Dead Udl Kn Per M",
             "type": "array"
           },
+          "delta_c_dev_mm": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta C Dev Mm"
+          },
           "edition": {
-            "$ref": "#/components/schemas/BS8110Edition",
-            "default": "1997 + Amd 3 (2007)"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BS8110Edition"
+              },
+              {
+                "$ref": "#/components/schemas/EC2NationalAnnex"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
           },
           "element_id": {
             "minLength": 1,
@@ -576,20 +637,46 @@
             "type": "string"
           },
           "exposure": {
-            "enum": [
-              "mild",
-              "moderate",
-              "severe",
-              "very_severe",
-              "most_severe"
+            "anyOf": [
+              {
+                "enum": [
+                  "mild",
+                  "moderate",
+                  "severe",
+                  "very_severe",
+                  "most_severe"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Exposure",
-            "type": "string"
+            "title": "Exposure"
+          },
+          "fck_MPa": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fck Mpa"
           },
           "fcu_MPa": {
-            "exclusiveMinimum": 0.0,
-            "title": "Fcu Mpa",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fcu Mpa"
           },
           "flange": {
             "anyOf": [
@@ -602,14 +689,52 @@
             ]
           },
           "fy_MPa": {
-            "exclusiveMinimum": 0.0,
-            "title": "Fy Mpa",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fy Mpa"
+          },
+          "fyk_MPa": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fyk Mpa"
           },
           "fyv_MPa": {
-            "exclusiveMinimum": 0.0,
-            "title": "Fyv Mpa",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fyv Mpa"
+          },
+          "fywk_MPa": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fywk Mpa"
           },
           "h_mm": {
             "exclusiveMinimum": 0.0,
@@ -672,11 +797,22 @@
             "title": "Supports",
             "type": "array"
           },
+          "supports_brittle_partitions": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supports Brittle Partitions"
+          },
           "tension_bars": {
             "default": {},
             "patternProperties": {
               "^(span[1-9][0-9]*|support[A-Z]+[0-9]*)$": {
-                "pattern": "^[1-9][0-9]*[RY][1-9][0-9]*$",
+                "pattern": "^[1-9][0-9]*[RYHT][1-9][0-9]*$",
                 "type": "string"
               }
             },
@@ -690,14 +826,10 @@
           "supports",
           "b_mm",
           "h_mm",
-          "fcu_MPa",
-          "fy_MPa",
-          "fyv_MPa",
           "cover_mm",
           "link_diameter_mm",
           "link_legs",
           "aggregate_mm",
-          "exposure",
           "main_bar_diameter_mm",
           "dead_udl_kN_per_m",
           "imposed_udl_kN_per_m"
@@ -714,6 +846,17 @@
           "code": {
             "title": "Code",
             "type": "string"
+          },
+          "combination_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combination Rule"
           },
           "design": {
             "$ref": "#/components/schemas/DesignResultModel"
@@ -1120,7 +1263,7 @@
     },
     "/api/v1/quick/beam": {
       "post": {
-        "description": "Analyse the beam for the code's load arrangements and design it to BS 8110.\n\nReturns 422 with a message when the beam cannot be analysed or designed as entered.",
+        "description": "Analyse the beam for the code's load arrangements and design it to BS 8110 or EC2.\n\nReturns 422 with a message when the beam cannot be analysed or designed as entered.",
         "operationId": "post_quick_beam_api_v1_quick_beam_post",
         "requestBody": {
           "content": {

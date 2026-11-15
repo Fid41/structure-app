@@ -235,7 +235,7 @@ def test_every_suggestion_field_is_a_request_field(payload: dict[str, Any]) -> N
     ("bars", "message"),
     [
         ({"span9": "3Y20"}, "not designed: span9"),
-        ({"span1": "3R20"}, "must use Y for fy 460"),
+        ({"span1": "3R20"}, "must use Y (the bar mark"),
         ({"span1": "3Y14"}, "bar size 14"),
     ],
 )

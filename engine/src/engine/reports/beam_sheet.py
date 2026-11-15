@@ -13,7 +13,7 @@ from engine.analysis.calc_steps import support_label
 from engine.calc_trace.format import format_number
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.calc_trace.types import ResultStatus
-from engine.design.quick_beam import QuickBeamInput, QuickBeamResult, SectionSummary, bar_prefix
+from engine.design.quick_beam import QuickBeamInput, QuickBeamResult, SectionSummary
 from engine.reports.grouping import location_label
 from engine.reports.sheet_content import max_utilisation, raw_location, utilisation_text
 from engine.units import mm_to_m, n_per_mm_to_kn_per_m, n_to_kn
@@ -22,11 +22,7 @@ from engine.units import mm_to_m, n_per_mm_to_kn_per_m, n_to_kn
 _FLEXURE_GROUPS = ("geometry", "flexure", "detailing", "deflection")
 _SHEAR_GROUPS = ("shear",)
 _ACTION_KEY = {"sagging": ("flexure", "M"), "hogging": ("flexure", "M"), "shear": ("shear", "V")}
-_REQUIRED_KEY = {
-    "sagging": ("detailing", "as_design"),
-    "hogging": ("detailing", "as_design"),
-    "shear": ("shear", "asv_sv"),
-}
+_FLEXURE_REQUIRED = ("detailing", "as_design")
 
 
 @dataclass(frozen=True)
@@ -46,9 +42,13 @@ def with_unit(step: CalcStepModel) -> str:
     return f"{step.value_text} {step.unit_text}" if step.unit_text else step.value_text
 
 
-def beam_section_rows(result: QuickBeamResult) -> tuple[SectionRow, ...]:
+def beam_section_rows(
+    result: QuickBeamResult, required_links_key: str = "asv_sv"
+) -> tuple[SectionRow, ...]:
+    """`required_links_key`: the code's required-links step (BS 8110 "asv_sv", EC2 "asw_s",
+    `QuickBeamCode.shear_required_key`)."""
     model = DesignResultModel.from_domain(result.design)
-    return tuple(_row(section, model.steps) for section in result.sections)
+    return tuple(_row(section, model.steps, required_links_key) for section in result.sections)
 
 
 def _find(steps: list[CalcStepModel], location: str, group: str, key: str) -> str:
@@ -59,14 +59,15 @@ def _find(steps: list[CalcStepModel], location: str, group: str, key: str) -> st
     return ""
 
 
-def _row(section: SectionSummary, steps: list[CalcStepModel]) -> SectionRow:
+def _row(section: SectionSummary, steps: list[CalcStepModel], links_key: str) -> SectionRow:
     groups = _SHEAR_GROUPS if section.kind == "shear" else _FLEXURE_GROUPS
+    required = ("shear", links_key) if section.kind == "shear" else _FLEXURE_REQUIRED
     own = [s for s in steps if s.group in groups and raw_location(s) == section.location]
     return SectionRow(
         location=location_label(section.location),
         kind=section.kind,
         design_action=_find(steps, section.location, *_ACTION_KEY[section.kind]),
-        required=_find(steps, section.location, *_REQUIRED_KEY[section.kind]),
+        required=_find(steps, section.location, *required),
         reinforcement=section.reinforcement,
         utilisation=utilisation_text(max_utilisation(own)),
         status=section.status,
@@ -91,14 +92,15 @@ def beam_element_summary(beam: QuickBeamInput) -> tuple[tuple[str, str], ...]:
     if beam.flange is not None:
         f = beam.flange
         rows.append(("Flange", f"{f.kind}-beam, bf × hf = {_n(f.bf_mm)} × {_n(f.hf_mm)} mm"))
+    concrete, steel, *rest = beam.code_inputs.basis_rows(beam.code, beam.aggregate_mm)
     rows += [
-        ("Concrete", f"fcu = {_n(beam.fcu_MPa)} N/mm²"),
-        ("Steel", f"fy = {_n(beam.fy_MPa)} N/mm², fyv = {_n(beam.fyv_MPa)} N/mm²"),
+        concrete,
+        steel,
         ("Cover", f"{_n(beam.cover_mm)} mm (nominal, to links)"),
         ("Links", f"φ{_n(beam.link_diameter_mm)}, {beam.link_legs} legs"),
         ("Main bar size assumed", f"φ{_n(beam.main_bar_diameter_mm)}"),
         ("Smallest main bar", f"φ{_n(beam.min_main_bar_mm)}"),
-        ("Aggregate, exposure", f"{_n(beam.aggregate_mm)} mm, {beam.exposure}"),
+        *rest,
         ("Characteristic UDL", _udls(beam)),
     ]
     for p in beam.point_loads:
@@ -107,7 +109,7 @@ def beam_element_summary(beam: QuickBeamInput) -> tuple[tuple[str, str], ...]:
         rows.append(("Point load", f"{at}: {loads}"))
     if beam.tension_bars:
         given = ", ".join(
-            f"{location_label(loc)} {bars.label(bar_prefix(beam.fy_MPa))}"
+            f"{location_label(loc)} {bars.label(beam.bar_prefix)}"
             for loc, bars in beam.tension_bars.items()
         )
         rows.append(("Tension bars given by engineer", given))

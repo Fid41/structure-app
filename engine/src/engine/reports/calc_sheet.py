@@ -25,7 +25,7 @@ from engine.calc_trace.types import DesignResult
 from engine.reports.beam_sheet import SectionRow
 from engine.reports.diagrams import BeamDiagrams
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
-from engine.reports.sheet_body import body
+from engine.reports.sheet_body import DEFAULT_REQUIRED_HEADING, body
 from engine.reports.sheet_content import Detail
 from engine.reports.styles import (
     CONTENT_WIDTH,
@@ -77,6 +77,7 @@ def build_calc_sheet(
     detail: Detail = "standard",
     sections: Sequence[SectionRow] = (),
     diagrams: BeamDiagrams | None = None,
+    required_heading: str = DEFAULT_REQUIRED_HEADING,
 ) -> bytes:
     """The calc sheet as PDF bytes (byte-identical for identical inputs).
 
@@ -109,7 +110,16 @@ def build_calc_sheet(
         para(f"Calculation sheet: {header.element_id}", SANS_BOLD, 12),
         para(f"Design code: {header.code_label}", SANS, 9),
     ]
-    story = body(title, model, detail, sections, element_summary, reinforcement_summary, diagrams)
+    story = body(
+        title,
+        model,
+        detail,
+        sections,
+        element_summary,
+        reinforcement_summary,
+        diagrams,
+        required_heading,
+    )
 
     def canvas_maker(*args: Any, **kwargs: Any) -> Canvas:
         return _SheetCanvas(*args, sheet_header=header, **kwargs)

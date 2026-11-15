@@ -35,7 +35,7 @@ export interface paths {
         put?: never;
         /**
          * Post Quick Beam
-         * @description Analyse the beam for the code's load arrangements and design it to BS 8110.
+         * @description Analyse the beam for the code's load arrangements and design it to BS 8110 or EC2.
          *
          *     Returns 422 with a message when the beam cannot be analysed or designed as entered.
          */
@@ -176,6 +176,11 @@ export interface components {
             /** Utilisation */
             utilisation: number | null;
         };
+        /**
+         * CombinationRule
+         * @enum {string}
+         */
+        CombinationRule: "6.10" | "6.10a/b";
         /** CriticalPointOut */
         CriticalPointOut: {
             /** Moment Max Case */
@@ -216,6 +221,11 @@ export interface components {
             /** Suggestions */
             suggestions: components["schemas"]["SuggestionModel"][];
         };
+        /**
+         * EC2NationalAnnex
+         * @enum {string}
+         */
+        EC2NationalAnnex: "UK NA" | "Recommended (CEN)";
         /** FlangeIn */
         FlangeIn: {
             /** Bf Mm */
@@ -307,6 +317,11 @@ export interface components {
         /**
          * QuickBeamRequest
          * @description One continuous beam with a uniform section. UDLs are characteristic, one per span.
+         *
+         *     `code` picks the material fields: BS 8110 needs fcu, fy, fyv and exposure; EC2 needs
+         *     fck, fyk and fywk (with optional Δcdev, partitions and combination rule). Fields of the
+         *     other code are rejected. `edition` is the BS 8110 edition or the EC2 National Annex;
+         *     None uses the code's default.
          */
         QuickBeamRequest: {
             /** Aggregate Mm */
@@ -314,33 +329,45 @@ export interface components {
             /** B Mm */
             b_mm: number;
             /**
+             * Bar Mark
+             * @default Y
+             * @enum {string}
+             */
+            bar_mark: "Y" | "H" | "T";
+            /**
              * Code
              * @default BS8110
-             * @constant
+             * @enum {string}
              */
-            code: "BS8110";
+            code: "BS8110" | "EC2";
+            combination_rule?: components["schemas"]["CombinationRule"] | null;
             /** Concrete Unit Weight Kn Per M3 */
             concrete_unit_weight_kN_per_m3?: number | null;
             /** Cover Mm */
             cover_mm: number;
             /** Dead Udl Kn Per M */
             dead_udl_kN_per_m: number[];
-            /** @default 1997 + Amd 3 (2007) */
-            edition: components["schemas"]["BS8110Edition"];
+            /** Delta C Dev Mm */
+            delta_c_dev_mm?: number | null;
+            /** Edition */
+            edition?: components["schemas"]["BS8110Edition"] | components["schemas"]["EC2NationalAnnex"] | null;
             /** Element Id */
             element_id: string;
-            /**
-             * Exposure
-             * @enum {string}
-             */
-            exposure: "mild" | "moderate" | "severe" | "very_severe" | "most_severe";
+            /** Exposure */
+            exposure?: ("mild" | "moderate" | "severe" | "very_severe" | "most_severe") | null;
+            /** Fck Mpa */
+            fck_MPa?: number | null;
             /** Fcu Mpa */
-            fcu_MPa: number;
+            fcu_MPa?: number | null;
             flange?: components["schemas"]["FlangeIn"] | null;
             /** Fy Mpa */
-            fy_MPa: number;
+            fy_MPa?: number | null;
+            /** Fyk Mpa */
+            fyk_MPa?: number | null;
             /** Fyv Mpa */
-            fyv_MPa: number;
+            fyv_MPa?: number | null;
+            /** Fywk Mpa */
+            fywk_MPa?: number | null;
             /** H Mm */
             h_mm: number;
             /** Imposed Udl Kn Per M */
@@ -370,6 +397,8 @@ export interface components {
             spans_m: number[];
             /** Supports */
             supports: components["schemas"]["SupportType"][];
+            /** Supports Brittle Partitions */
+            supports_brittle_partitions?: boolean | null;
             /**
              * Tension Bars
              * @default {}
@@ -383,6 +412,8 @@ export interface components {
             analysis: components["schemas"]["AnalysisSummary"];
             /** Code */
             code: string;
+            /** Combination Rule */
+            combination_rule?: string | null;
             design: components["schemas"]["DesignResultModel"];
             /** Edition */
             edition: string;

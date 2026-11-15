@@ -25,6 +25,7 @@ from engine.codes.base import CodeSettings
 from engine.codes.bs8110.beam import Flange
 from engine.codes.bs8110.code import BS8110
 from engine.design.quick_beam import QuickBeamInput, QuickPointLoad, design_quick_beam
+from engine.design.quick_beam_codes import BS8110BeamInputs
 from engine.reports.beam_sheet import beam_section_rows
 from engine.reports.calc_sheet import DISCLAIMER, SheetHeader, build_calc_sheet, status_label
 from engine.reports.diagrams import HEIGHT, beam_diagrams, envelope_drawing, split_label
@@ -54,7 +55,17 @@ HEADER = SheetHeader(
 
 
 def beam(**changes: object) -> QuickBeamInput:
-    """Founder three-moment reference: spans 6/4/6 m, pinned, gk 25, qk 10 kN/m."""
+    """Founder three-moment reference: spans 6/4/6 m, pinned, gk 25, qk 10 kN/m.
+    BS 8110 material keys (fcu_MPa, fy_MPa, fyv_MPa, exposure) go to `code_inputs`."""
+    materials: dict[str, object] = {
+        "fcu_MPa": 30.0,
+        "fy_MPa": 460.0,
+        "fyv_MPa": 460.0,
+        "exposure": "mild",
+    }
+    for key in list(materials):
+        if key in changes:
+            materials[key] = changes.pop(key)
     base = QuickBeamInput(
         element_id="B1",
         spans_mm=(6000.0, 4000.0, 6000.0),
@@ -62,14 +73,10 @@ def beam(**changes: object) -> QuickBeamInput:
         b_mm=300.0,
         h_mm=600.0,
         flange=None,
-        fcu_MPa=30.0,
-        fy_MPa=460.0,
-        fyv_MPa=460.0,
         cover_mm=30.0,
         link_diameter_mm=10.0,
         link_legs=2,
         aggregate_mm=20.0,
-        exposure="mild",
         main_bar_diameter_mm=20.0,
         dead_udl_N_per_mm=(25.0, 25.0, 25.0),
         imposed_udl_N_per_mm=(10.0, 10.0, 10.0),
@@ -77,6 +84,7 @@ def beam(**changes: object) -> QuickBeamInput:
         include_self_weight=False,
         concrete_unit_weight_kN_per_m3=24.0,
         code=BS8110(),
+        code_inputs=BS8110BeamInputs(**materials),  # type: ignore[arg-type]
     )
     return replace(base, **changes)  # type: ignore[arg-type]
 

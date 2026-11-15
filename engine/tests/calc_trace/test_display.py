@@ -29,6 +29,7 @@ from engine.codes.bs8110 import BS8110
 from engine.codes.bs8110.beam import BeamMaterials, BeamSection, design_flexure
 from engine.codes.bs8110.beam_deflection import check_deflection
 from engine.design.quick_beam import QuickBeamInput, design_quick_beam
+from engine.design.quick_beam_codes import BS8110BeamInputs
 
 
 @pytest.mark.parametrize(
@@ -401,14 +402,10 @@ def test_every_quick_beam_step_formats_and_substituted_has_no_e_notation() -> No
         b_mm=300.0,
         h_mm=600.0,
         flange=None,
-        fcu_MPa=30.0,
-        fy_MPa=460.0,
-        fyv_MPa=460.0,
         cover_mm=30.0,
         link_diameter_mm=10.0,
         link_legs=2,
         aggregate_mm=20.0,
-        exposure="mild",
         main_bar_diameter_mm=20.0,
         dead_udl_N_per_mm=(25.0, 25.0, 25.0),
         imposed_udl_N_per_mm=(10.0, 10.0, 10.0),
@@ -416,6 +413,7 @@ def test_every_quick_beam_step_formats_and_substituted_has_no_e_notation() -> No
         include_self_weight=True,
         concrete_unit_weight_kN_per_m3=24.0,
         code=BS8110(),
+        code_inputs=BS8110BeamInputs(30.0, 460.0, 460.0, "mild"),
     )
     model = DesignResultModel.from_domain(design_quick_beam(beam).design)
     assert model.steps

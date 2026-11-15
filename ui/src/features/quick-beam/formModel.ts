@@ -4,7 +4,7 @@ export type QuickBeamRequest = components["schemas"]["QuickBeamRequest"];
 export type QuickBeamResponse = components["schemas"]["QuickBeamResponse"];
 export type SupportType = components["schemas"]["SupportType"];
 export type Edition = components["schemas"]["BS8110Edition"];
-export type Exposure = QuickBeamRequest["exposure"];
+export type Exposure = NonNullable<QuickBeamRequest["exposure"]>;
 type Suggestion = components["schemas"]["SuggestionModel"];
 
 /** A number field: null while empty. Values are sent to the engine exactly as entered. */
@@ -165,6 +165,7 @@ export function toRequest(values: QuickBeamFormValues): RequestResult {
     element_id: values.element_id,
     code: "BS8110",
     edition: values.edition,
+    bar_mark: "Y",
     spans_m: spans.map((s) => s.length),
     supports: values.supports,
     b_mm: need(values.b_mm, "b"),

@@ -26,6 +26,7 @@ describe("toRequest", () => {
         element_id: "B1",
         code: "BS8110",
         edition: "1997 + Amd 3 (2007)",
+        bar_mark: "Y",
         spans_m: [6, 4, 6],
         supports: ["pinned", "pinned", "pinned", "pinned"],
         b_mm: 300,

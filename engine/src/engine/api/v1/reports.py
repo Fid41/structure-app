@@ -6,7 +6,6 @@ computed: results are never accepted from the caller.
 
 from fastapi import APIRouter, Response
 
-from engine.codes.bs8110.edition import PART_1_LABEL, SHORT_LABEL, BS8110Edition
 from engine.reports.beam_sheet import beam_element_summary, beam_section_rows
 from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
 from engine.reports.diagrams import beam_diagrams
@@ -28,12 +27,13 @@ def post_calc_sheet(request: CalcSheetRequest) -> Response:
     """The calc sheet as PDF bytes. 422 with a message when the beam cannot be designed."""
     code, beam, result = run_quick_beam(request.beam)
     h = request.header
+    code_label, code_short = beam.code_inputs.header_labels(code)
     header = SheetHeader(
         job_number=h.job_number,
         project=h.project,
         element_id=beam.element_id,
-        code_label=PART_1_LABEL[BS8110Edition(code.edition)],
-        code_short=SHORT_LABEL[BS8110Edition(code.edition)],
+        code_label=code_label,
+        code_short=code_short,
         made_by=h.made_by,
         checked_by=h.checked_by,
         date_text=h.date,
@@ -45,8 +45,9 @@ def post_calc_sheet(request: CalcSheetRequest) -> Response:
         result.design,
         beam_element_summary(beam),
         detail=request.detail,
-        sections=beam_section_rows(result),
+        sections=beam_section_rows(result, beam.code_inputs.shear_required_key),
         diagrams=beam_diagrams(result.analysis),
+        required_heading=beam.code_inputs.section_required_heading,
     )
     filename = f"{beam.element_id}-calc-sheet.pdf"
     return Response(

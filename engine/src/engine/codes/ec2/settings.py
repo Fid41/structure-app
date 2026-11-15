@@ -33,3 +33,10 @@ EN_1992_LABEL = MappingProxyType(
         EC2NationalAnnex.CEN: "EN 1992-1-1:2004 (recommended values)",
     }
 )
+# Short code label on every calc sheet page header (founder, unit 2.9). VERIFY wording.
+SHORT_LABEL = MappingProxyType(
+    {
+        EC2NationalAnnex.UK_NA: "EC2 UK NA",
+        EC2NationalAnnex.CEN: "EC2 (CEN)",
+    }
+)
