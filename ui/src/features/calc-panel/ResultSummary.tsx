@@ -10,11 +10,17 @@ const ROWS: { kind: SectionSummary["kind"]; label: string }[] = [
 
 const NONE_FITS = "none fits";
 
+/** "Span 2 (bottom, nominal)" for a span that never sags (engine flag), else "Span 2". */
+function sectionLabel(section: SectionSummary): string {
+  const label = locationLabel(section.location);
+  return section.nominal ? `${label} (bottom, nominal)` : label;
+}
+
 /** One line per kind: "Span 1 3Y20 · Span 3 3Y20". Engine strings only. */
 export function sectionLine(sections: readonly SectionSummary[], kind: SectionSummary["kind"]) {
   return sections
     .filter((s) => s.kind === kind)
-    .map((s) => `${locationLabel(s.location)} ${s.reinforcement || NONE_FITS}`)
+    .map((s) => `${sectionLabel(s)} ${s.reinforcement || NONE_FITS}`)
     .join(" · ");
 }
 

@@ -53,7 +53,7 @@ def _design(
 
 
 def test_founder_beam_end_to_end() -> None:
-    r = _design()
+    r = _design(tension_bars=BarArrangement(4, 20.0))  # the founder hand check's bars
     assert r.flexure.as_req_mm2 == pytest.approx(1147.5, rel=REL)
     assert r.detailing is not None and r.detailing.tension_bars == BarArrangement(4, 20.0)
     assert r.utilisation is not None
@@ -132,7 +132,7 @@ def test_bar_mark_flows_through() -> None:
         cover_mm=30.0, link_diameter_mm=10.0, aggregate_mm=20.0, bar_mark="H"
     )
     steps = {s.id.rsplit(".", 1)[1]: s for s in _design(inputs=inputs).steps}
-    assert steps["bars"].value == "4H20"
+    assert steps["bars"].value == "3H25"
 
 
 def test_schema_round_trip() -> None:

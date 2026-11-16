@@ -11,6 +11,7 @@ from engine.codes.bs8110.code import BS8110
 from engine.design.errors import DesignInputError
 from engine.design.quick_beam import QuickBeamInput, QuickPointLoad, design_quick_beam
 from engine.design.quick_beam_codes import BS8110BeamInputs
+from engine.detailing.bars import BarArrangement
 
 P, FX, FR = SupportType.PINNED, SupportType.FIXED, SupportType.FREE
 
@@ -68,6 +69,17 @@ def textbook(**changes: object) -> QuickBeamInput:
     return beam(**(fields | changes))
 
 
+PUBLISHED_BARS = {"span1": BarArrangement(3, 25.0)}
+
+
+def test_textbook_selection_prefers_two_y32_on_a_narrow_web() -> None:
+    # b 225 < 250: 2 bars allowed. As ≈ 1430: smallest valid 3Y25 (1472.6); 2Y32 (1608.5 ≤
+    # 1.2 × 1472.6 = 1767.1) has fewer bars → 2Y32, d = 597.5 - 25 - 10 - 16 = 546.5.
+    steps = design_quick_beam(textbook()).design.steps
+    assert by_id(steps, "beam.B1.detailing.span1.bars").value == "2Y32"
+    assert num(by_id(steps, "beam.B1.geometry.span1.d")) == pytest.approx(546.5)
+
+
 def by_id(steps: tuple[CalcStep, ...], step_id: str) -> CalcStep:
     return next(s for s in steps if s.id == step_id)
 
@@ -90,7 +102,8 @@ def test_three_moment_reference_through_quick_beam() -> None:
 
 def test_published_singly_example_through_quick_beam() -> None:
     # structuralguide.com: K 0.147, z 437.0; founder hand calc As 1430 mm² (Amd 3). 2 %.
-    steps = design_quick_beam(textbook()).design.steps
+    # 3Y25 pinned: the published d 550 is for φ25 (the 1.2 rule alone picks 2Y32).
+    steps = design_quick_beam(textbook(tension_bars=PUBLISHED_BARS)).design.steps
     assert num(by_id(steps, "beam.B1.flexure.span1.M")) == pytest.approx(250.0, rel=1e-6)  # kN·m
     assert num(by_id(steps, "beam.B1.geometry.span1.d")) == pytest.approx(550.0)
     assert num(by_id(steps, "beam.B1.flexure.span1.K")) == pytest.approx(0.147, rel=0.02)
@@ -101,7 +114,7 @@ def test_published_singly_example_through_quick_beam() -> None:
 def test_d_is_recomputed_when_y25_is_chosen_against_assumed_y20() -> None:
     # Hand calc: assumed φ20 → d = 597.5 - 25 - 10 - 10 = 552.5; As ≈ 1430 picks 3Y25,
     # so d = 597.5 - 25 - 10 - 12.5 = 550 and the redesign keeps 3Y25.
-    result = design_quick_beam(textbook(main_bar_diameter_mm=20.0))
+    result = design_quick_beam(textbook(main_bar_diameter_mm=20.0, tension_bars=PUBLISHED_BARS))
     steps = result.design.steps
     assert num(by_id(steps, "beam.B1.geometry.span1.d")) == pytest.approx(550.0)
     assert by_id(steps, "beam.B1.detailing.span1.bars").value == "3Y25"
@@ -196,8 +209,10 @@ def test_simply_supported_designs_sagging_and_two_shear_ends() -> None:
 
 def test_cantilever_designs_root_hogging_and_no_tip_shear() -> None:
     result = design_quick_beam(textbook(spans_mm=(2500.0,), supports=(FX, FR)))
-    assert [s.location for s in result.sections] == ["supportA", "span1-left"]
-    assert result.sections[0].kind == "hogging"
+    # A cantilever never sags: nominal bottom bars (founder: every span that never sags).
+    assert [s.location for s in result.sections] == ["span1", "supportA", "span1-left"]
+    assert result.sections[0].nominal and result.sections[0].kind == "sagging"
+    assert result.sections[1].kind == "hogging"
     ids = {s.id for s in result.design.steps}
     assert "beam.B1.deflection.supportA.basic" in ids
     assert not any(".shear.span1-right." in i for i in ids)

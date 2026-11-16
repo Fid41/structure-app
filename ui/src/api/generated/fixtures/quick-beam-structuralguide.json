@@ -33,7 +33,9 @@
     "point_loads": [],
     "include_self_weight": false,
     "concrete_unit_weight_kN_per_m3": null,
-    "tension_bars": {}
+    "tension_bars": {
+      "span1": "3Y25"
+    }
   },
   "response": {
     "element_id": "B1",
@@ -446,7 +448,8 @@
         "unit": "kN·m",
         "d_mm": 550.0,
         "reinforcement": "3Y25",
-        "status": "pass"
+        "status": "pass",
+        "nominal": false
       },
       {
         "location": "span1-left",
@@ -455,7 +458,8 @@
         "unit": "kN",
         "d_mm": 550.0,
         "reinforcement": "φ10 2 legs @ 400",
-        "status": "pass"
+        "status": "pass",
+        "nominal": false
       },
       {
         "location": "span1-right",
@@ -464,7 +468,8 @@
         "unit": "kN",
         "d_mm": 550.0,
         "reinforcement": "φ10 2 legs @ 400",
-        "status": "pass"
+        "status": "pass",
+        "nominal": false
       }
     ],
     "design": {
@@ -841,7 +846,7 @@
           "group": "detailing",
           "title": "Tension bars",
           "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.12.11.1",
-          "formula": "one layer, one size ≥ 12 mm and ≤ c + φlink = 35 mm (cover), smallest area ≥ As,req that fits",
+          "formula": "engineer's arrangement, checked below",
           "substituted": "3Y25",
           "value": "3Y25",
           "unit": "",

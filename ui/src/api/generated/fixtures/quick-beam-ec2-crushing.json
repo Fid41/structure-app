@@ -448,7 +448,8 @@
         "unit": "kN·m",
         "d_mm": 630.0,
         "reinforcement": "2Y40",
-        "status": "pass"
+        "status": "pass",
+        "nominal": false
       },
       {
         "location": "span1-left",
@@ -457,7 +458,8 @@
         "unit": "kN",
         "d_mm": 630.0,
         "reinforcement": "",
-        "status": "fail"
+        "status": "fail",
+        "nominal": false
       },
       {
         "location": "span1-right",
@@ -466,7 +468,8 @@
         "unit": "kN",
         "d_mm": 630.0,
         "reinforcement": "",
-        "status": "fail"
+        "status": "fail",
+        "nominal": false
       }
     ],
     "design": {
@@ -899,7 +902,7 @@
           "group": "detailing",
           "title": "Tension bars",
           "clause": "BS EN 1992-1-1:2004 + UK NA cl. 8.2(2)",
-          "formula": "one layer, one size ≥ 12 mm, smallest area ≥ As,req that fits",
+          "formula": "one layer, one size ≥ 12 mm, fewest bars with area ≤ 1.2 × the smallest area ≥ As,req that fits",
           "substituted": "2Y40",
           "value": "2Y40",
           "unit": "",

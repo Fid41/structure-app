@@ -83,7 +83,8 @@ describe("Quick beam form", () => {
 
   it("textbook beam: sends the inputs as entered and shows the textbook numbers", async () => {
     // structuralguide.com "Beam Design to BS 8110": published K 0.147, z 437.0;
-    // As 1430 mm² (Amd 3) from the founder's hand calc (unit 2.3).
+    // As 1430 mm² (Amd 3) from the founder's hand calc (unit 2.3). The published d 550 is
+    // for φ25, so 3Y25 is entered after the first run (the 1.2 bar rule alone picks 2Y32).
     respondWith(structuralguide.response);
     openForm();
     type("Span 1 length", "8");
@@ -96,9 +97,16 @@ describe("Quick beam form", () => {
     type("Assumed main bar", "25");
     fireEvent.click(screen.getByLabelText("Add beam self-weight to the dead load"));
     submit();
-
     await waitFor(() => expect(within(calcPanel()).getByText("B1")).toBeInTheDocument());
-    const [init] = quickBeamCalls();
+    type("Span 1 tension bars", "3Y25");
+    submit();
+
+    await waitFor(() => expect(quickBeamCalls()).toHaveLength(2));
+    const [first, init] = quickBeamCalls();
+    expect(JSON.parse(String(first?.body))).toEqual({
+      ...structuralguide.request,
+      tension_bars: {},
+    });
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual(structuralguide.request);
 
@@ -236,6 +244,12 @@ describe("Quick beam form", () => {
       await waitFor(() => expect(within(calcPanel()).getByText("B1")).toBeInTheDocument());
       expect(JSON.parse(String(quickBeamCalls()[0]?.body))).toEqual(ec2Reference.request);
       expect(within(calcPanel()).getByText("EC2 UK NA")).toBeInTheDocument();
+      // Span 2 never sags under EC2: nominal bottom bars (engine flag); supports 4Y16 (1.2 rule).
+      const results = within(calcPanel()).getByLabelText("Results summary");
+      expect(results).toHaveTextContent(
+        "Span 1 3Y20 · Span 2 (bottom, nominal) 3Y12 · Span 3 3Y20",
+      );
+      expect(results).toHaveTextContent("Support B 4Y16 · Support C 4Y16");
       const flexure = within(calcPanel()).getByRole("region", { name: "Flexure" });
       fireEvent.click(within(flexure).getByRole("button", { name: /^Flexure/ }));
       expect(within(flexure).getAllByText(/fck/).length).toBeGreaterThan(0);

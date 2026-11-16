@@ -61,6 +61,7 @@ def _section_case(
     materials: BeamMaterials = C30,
     inputs: DetailingInputs = INPUTS,
     code: BS8110 = AMD3,
+    tension_bars: BarArrangement | None = None,
 ) -> SectionCase:
     return SectionCase(
         element_id="B1",
@@ -74,6 +75,7 @@ def _section_case(
         moment_Nmm=moment_kNm * 1e6,
         code=code,
         design=design_section_case,
+        tension_bars=tension_bars,
     )
 
 
@@ -162,15 +164,23 @@ def _failing_ids(steps: tuple[CalcStep, ...]) -> tuple[str, ...]:
 FAILING_SECTIONS = {
     # unit 2.5b edge cases (test_beam_edge_cases.py)
     "max steel exceeded": _section_case(600.0, section=BeamSection(600.0, 300.0, 240.0, 60.0)),
+    # Bars pinned to the arrangement each scenario was built with (selected before the 1.2
+    # practicality rule, founder 2026-11-15), so the scenario still fails as designed.
     "deflection fail": _section_case(
-        150.0, section=BeamSection(300.0, 400.0, 340.0, 50.0), span_mm=9000.0
+        150.0,
+        section=BeamSection(300.0, 400.0, 340.0, 50.0),
+        span_mm=9000.0,
+        tension_bars=BarArrangement(4, 20.0),
     ),
     "flanged hf >= 0.45d": _section_case(
         300.0, section=BeamSection(200.0, 350.0, 300.0, 40.0, Flange(bf_mm=600.0, hf_mm=150.0))
     ),
     "no bars fit": _section_case(1200.0),
     "deflection fail, more bars fix it": _section_case(
-        150.0, section=BeamSection(300.0, 450.0, 390.0, 50.0), span_mm=8000.0
+        150.0,
+        section=BeamSection(300.0, 450.0, 390.0, 50.0),
+        span_mm=8000.0,
+        tension_bars=BarArrangement(4, 20.0),
     ),
     "grade not permitted (original edition)": _section_case(
         100.0, materials=BeamMaterials(25.0, 460.0), code=ORIGINAL
@@ -233,10 +243,11 @@ def test_expected_fixes_for_known_cases() -> None:
     def fields(name: str) -> dict[str, float | str]:
         return {s.field: s.proposed_value for s in suggest_section_fixes(FAILING_SECTIONS[name])}
 
-    # h 500 as before. Since beam main bars are ≥ Y12 (founder, 2026-11-14) a 1000 mm wide
-    # section also passes (lower fs with Y12 bars → larger MFt); every suggestion is verified
-    # by re-running the design (test_every_failing_section_gets_a_verified_suggestion).
-    assert fields("deflection fail") == {"h_mm": 500.0, "b_mm": 1000.0}
+    # h 500 as before, with the scenario's 4Y20 kept. (The earlier b 1000 suggestion came
+    # from automatic Y12 bars in the wider section; with 4Y20 pinned no width up to 1000
+    # passes.) Every suggestion is verified by re-running the design
+    # (test_every_failing_section_gets_a_verified_suggestion).
+    assert fields("deflection fail") == {"h_mm": 500.0}
     assert fields("deflection fail, more bars fix it")["tension_bars"] == "3Y25"
     assert fields("flanged hf >= 0.45d")["h_mm"] == 450.0  # d 400: 0.45d = 180 > hf 150
     assert fields("grade not permitted (original edition)")["fcu_MPa"] == 30.0
@@ -295,7 +306,10 @@ SHALLOW = BeamSection(300.0, 400.0, 340.0, 50.0)
 
 
 def test_added_self_weight_changes_the_depth_suggestion() -> None:
-    case = _section_case(147.825, section=SHALLOW, span_mm=9000.0)
+    # 4Y20 pinned: the hand calc was made with the bars selected before the 1.2 rule.
+    case = _section_case(
+        147.825, section=SHALLOW, span_mm=9000.0, tension_bars=BarArrangement(4, 20.0)
+    )
     without = {s.field: s for s in suggest_section_fixes(case)}
     assert without["h_mm"].proposed_value == 475.0  # current M kept
 

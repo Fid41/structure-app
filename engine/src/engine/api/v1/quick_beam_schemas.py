@@ -207,6 +207,8 @@ class SectionOut(BaseModel):
     d_mm: float
     reinforcement: str
     status: Literal["pass", "fail"]
+    # Bottom bars of a span that never sags (As,min only): label "Span n (bottom, nominal)".
+    nominal: bool = False
 
 
 class QuickBeamResponse(BaseModel):

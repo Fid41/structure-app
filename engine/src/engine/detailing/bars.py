@@ -5,7 +5,9 @@ one bar size per face (founder, 2026-11-12).
 
 Selection rule (founder, 2026-11-12): at least 2 bars; where the web width is 250 mm or
 more, prefer at least 3 bars and fall back to 2 only if no 3-bar option is valid. Among
-valid options take the smallest As,prov ≥ As,req; a tie goes to fewer bars. Sizes below
+valid options (the fewest bars of each size giving As,req) take the fewest bars whose
+As,prov ≤ `PRACTICAL_AREA_RATIO` × the smallest valid As,prov; a tie goes to the smaller
+area (founder, Milestone A review 2026-11-15: 4Y16 rather than 6Y12). Sizes below
 `min_diameter_mm` are never chosen (beams: 12 mm by default, founder 2026-11-14), nor sizes
 above `max_diameter_mm` (each code's bond-cover limit, founder 2026-11-15).
 """
@@ -23,6 +25,13 @@ MIN_BARS = 2
 PREFERRED_BARS_WIDE_WEB = 3
 # Founder practice rule (2026-11-12), not a code clause.
 WIDE_WEB_MIN_WIDTH_MM = 250.0
+# Founder practice rule (2026-11-15), not a code clause: fewer, larger bars are preferred
+# while their area stays within this ratio of the smallest valid area.
+PRACTICAL_AREA_RATIO = 1.2
+# The rule as printed in the bars step of both codes.
+SELECTION_RULE_TEXT = (
+    f"fewest bars with area ≤ {PRACTICAL_AREA_RATIO:g} × the smallest area ≥ As,req that fits"
+)
 # Founder practice rules (2026-11-14), not code clauses: beam main bars are never smaller
 # than Y12 unless the setting says otherwise; links are provided at 25 mm spacing steps.
 DEFAULT_MIN_MAIN_BAR_MM = 12.0
@@ -86,9 +95,9 @@ def select_bars(
     min_diameter_mm: float = 0.0,
     max_diameter_mm: float = math.inf,
 ) -> BarArrangement | None:
-    """Smallest valid single-layer arrangement with area ≥ `as_req_mm2` using sizes from
-    `min_diameter_mm` to `max_diameter_mm`, or None when no size and count fits (the caller
-    reports that as a failing check)."""
+    """Practical single-layer arrangement with area ≥ `as_req_mm2` using sizes from
+    `min_diameter_mm` to `max_diameter_mm` (rule in the module docstring), or None when no
+    size and count fits (the caller reports that as a failing check)."""
     for name, value in (
         ("as_req_mm2", as_req_mm2),
         ("available_width_mm", available_width_mm),
@@ -127,7 +136,9 @@ def _best(
     ]
     if not options:
         return None
-    return min(options, key=lambda o: (o.area_mm2, o.count))
+    smallest_mm2 = min(o.area_mm2 for o in options)
+    practical = [o for o in options if o.area_mm2 <= PRACTICAL_AREA_RATIO * smallest_mm2 + 1e-9]
+    return min(practical, key=lambda o: (o.count, o.area_mm2))
 
 
 def _fewest_for_size(

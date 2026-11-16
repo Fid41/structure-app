@@ -150,12 +150,13 @@ def test_mild_steel_columns() -> None:
 
 
 def test_compression_steel_minimum_and_bars() -> None:
-    # As' 300 < 0.2 % × 300 × 600 = 360 → 5Y10 (392.7; gap (220 - 50)/4 = 42.5 ≥ 25)
-    # beats 4Y12 (452) and 3Y16 (603). No maximum spacing for compression bars.
+    # As' 300 < 0.2 % × 300 × 600 = 360. Smallest valid 5Y10 (392.7); 4Y12 (452.4 ≤ 1.2 ×
+    # 392.7 = 471.2) has fewer bars → 4Y12 (gap (220 - 48)/3 = 57.3 ≥ 25); 3Y16 (603) > 471.2.
+    # No maximum spacing for compression bars.
     r = _detail(as2_req_mm2=300.0, inputs=Y10_INPUTS)
     s = _steps(r)
     assert _num(s["as2_min"]) == pytest.approx(360.0, rel=REL)
-    assert r.compression_bars == BarArrangement(5, 10.0)
+    assert r.compression_bars == BarArrangement(4, 12.0)
     assert _status(s["as2_prov"]) == "pass"
     assert "spacing2_min" in s and "spacing2_max" not in s
     assert _status(s["as2_max"]) == "pass"
@@ -205,12 +206,13 @@ def test_no_arrangement_fits() -> None:
 
 
 def test_maximum_spacing_is_checked_on_a_wide_beam() -> None:
-    # b 600, As,req 500: 7Y10 (549.8), gap (520 - 70)/6 = 75 ≤ 160.
+    # b 600, As,req 500: smallest 7Y10 (549.8); 5Y12 (565.5 ≤ 659.7) has fewer bars → 5Y12,
+    # gap (520 - 60)/4 = 115 ≤ 160.
     section = BeamSection(b_mm=600.0, h_mm=600.0, d_mm=540.0, d2_mm=50.0)
     r = _detail(as_req_mm2=500.0, section=section, inputs=Y10_INPUTS)
     s = _steps(r)
-    assert r.tension_bars == BarArrangement(7, 10.0)
-    assert _num(s["spacing_max"]) == pytest.approx(75.0, rel=REL)
+    assert r.tension_bars == BarArrangement(5, 12.0)
+    assert _num(s["spacing_max"]) == pytest.approx(115.0, rel=REL)
     assert _status(s["spacing_max"]) == "pass"
 
 

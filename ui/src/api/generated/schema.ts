@@ -454,6 +454,11 @@ export interface components {
             kind: "sagging" | "hogging" | "shear";
             /** Location */
             location: string;
+            /**
+             * Nominal
+             * @default false
+             */
+            nominal: boolean;
             /** Reinforcement */
             reinforcement: string;
             /**

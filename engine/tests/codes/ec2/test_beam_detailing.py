@@ -89,8 +89,11 @@ def _status(result: EC2DetailingResult, key: str) -> str:
 # --- sources --------------------------------------------------------------------------
 
 
+FOUNDER_BARS = BarArrangement(4, 20.0)  # the arrangement of the founder hand check
+
+
 def test_founder_hand_check() -> None:
-    r = _detail()
+    r = _detail(tension_bars=FOUNDER_BARS)
     assert _value(r, "fctm") == pytest.approx(2.90, rel=HAND_REL)
     assert _value(r, "as_min") == pytest.approx(249.0, rel=HAND_REL)
     assert r.as_design_mm2 == 1147.0
@@ -101,6 +104,14 @@ def test_founder_hand_check() -> None:
     assert _value(r, "sigma_s") == pytest.approx(238.0, rel=HAND_REL)
     assert _value(r, "crack_spacing_max") == pytest.approx(202.0, rel=HAND_REL)
     assert _value(r, "spacing_crack") == pytest.approx(66.7, rel=HAND_REL)
+    assert r.status == "pass"
+
+
+def test_automatic_selection_prefers_fewer_bars_within_1_2() -> None:
+    # As,req 1147: smallest valid 4Y20 (1256.6); 3Y25 (1472.6 ≤ 1.2 × 1256.6 = 1508.0) has
+    # fewer bars → 3Y25.
+    r = _detail()
+    assert r.tension_bars == BarArrangement(3, 25.0)
     assert r.status == "pass"
 
 
@@ -198,7 +209,7 @@ def test_minimum_clear_spacing(bars: BarArrangement, aggregate: float, minimum: 
 
 def test_crack_spacing_capped_at_300() -> None:
     # ratio 0.3: σs = 434.78 × 0.3 × 1147 / 1256.6 = 119.05 < 160 → 300
-    r = _detail(ratio=0.3)
+    r = _detail(ratio=0.3, tension_bars=FOUNDER_BARS)
     assert _value(r, "sigma_s") == pytest.approx(119.05, rel=REL)
     assert _value(r, "crack_spacing_max") == 300.0
 
@@ -253,7 +264,8 @@ def test_cover_uses_deviation_allowance() -> None:
     inputs = EC2DetailingInputs(
         cover_mm=30.0, link_diameter_mm=10.0, aggregate_mm=20.0, delta_c_dev_mm=5.0
     )
-    step = _steps(_detail(inputs=inputs))["cover_bond"]
+    # 4Y20: φ + Δcdev = 20 + 5
+    step = _steps(_detail(inputs=inputs, tension_bars=FOUNDER_BARS))["cover_bond"]
     assert step.check is not None and step.check.limit == 25.0
 
 
@@ -282,7 +294,7 @@ def test_bar_mark_setting(mark: str) -> None:
         aggregate_mm=20.0,
         bar_mark=mark,  # type: ignore[arg-type]
     )
-    assert _steps(_detail(inputs=inputs))["bars"].value == f"4{mark}20"
+    assert _steps(_detail(inputs=inputs))["bars"].value == f"3{mark}25"
 
 
 def test_cen_same_numbers_with_its_annex() -> None:

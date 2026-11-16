@@ -215,4 +215,5 @@ def _section(summary: SectionSummary) -> SectionOut:
         d_mm=summary.d_mm,
         reinforcement=summary.reinforcement,
         status=summary.status,
+        nominal=summary.nominal,
     )

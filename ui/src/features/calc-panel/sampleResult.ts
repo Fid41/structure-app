@@ -192,6 +192,7 @@ export const SAMPLE_SECTIONS: SectionSummary[] = [
     d_mm: 540,
     reinforcement: "3Y20",
     status: "fail",
+    nominal: false,
   },
   {
     location: "span2",
@@ -201,6 +202,7 @@ export const SAMPLE_SECTIONS: SectionSummary[] = [
     d_mm: 542,
     reinforcement: "2Y16",
     status: "pass",
+    nominal: false,
   },
   {
     location: "supportB",
@@ -210,6 +212,7 @@ export const SAMPLE_SECTIONS: SectionSummary[] = [
     d_mm: 540,
     reinforcement: "3Y20",
     status: "pass",
+    nominal: false,
   },
   {
     location: "span1-left",
@@ -219,6 +222,7 @@ export const SAMPLE_SECTIONS: SectionSummary[] = [
     d_mm: 540,
     reinforcement: "φ10 2 legs @ 300",
     status: "pass",
+    nominal: false,
   },
   {
     location: "span1-right",
@@ -228,5 +232,6 @@ export const SAMPLE_SECTIONS: SectionSummary[] = [
     d_mm: 540,
     reinforcement: "",
     status: "fail",
+    nominal: false,
   },
 ];

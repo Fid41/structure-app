@@ -20,8 +20,9 @@ FIXTURES = REPO_ROOT / "ui" / "src" / "api" / "generated" / "fixtures"
 
 # structuralguide.com "Beam Design to BS 8110": M 250 kN·m, b 225, d 550, fcu 25, fy 460
 # (published K 0.147, z 437.0). Simply supported 8 m, 1.4 × 12.5 + 1.6 × 8.59375 = 31.25
-# kN/m → M = 250 kN·m; h = 550 + 25 + 10 + 25/2. The request is exactly what the UI form
-# sends for these inputs.
+# kN/m → M = 250 kN·m; h = 550 + 25 + 10 + 25/2. Tension bars 3Y25 given: the published
+# d 550 is for φ25 (the 1.2 bar rule alone picks 2Y32). The request is exactly what the UI
+# form sends for these inputs.
 STRUCTURALGUIDE_REQUEST: dict[str, Any] = {
     "element_id": "B1",
     "code": "BS8110",
@@ -47,7 +48,7 @@ STRUCTURALGUIDE_REQUEST: dict[str, Any] = {
     "point_loads": [],
     "include_self_weight": False,
     "concrete_unit_weight_kN_per_m3": None,
-    "tension_bars": {},
+    "tension_bars": {"span1": "3Y25"},
 }
 
 # A failing beam whose suggestions fill three different form fields: a 900 mm wide simply

@@ -73,11 +73,12 @@ def test_maximum_steel_exceeded() -> None:
 
 
 def test_k_above_k_prime_selects_compression_bars_and_feeds_mfc() -> None:
-    # M 450 kN·m: K = 450e6/(300 × 540² × 30) = 0.1715 > 0.156 → As' 207 < 360 min → 5Y10.
+    # M 450 kN·m: K = 450e6/(300 × 540² × 30) = 0.1715 > 0.156 → As' 207 < 360 min → 4Y12
+    # (452.4, fewest bars within 1.2 × 392.7 of 5Y10).
     r = _design(450.0, inputs=Y10_INPUTS)
     assert r.flexure.as2_req_mm2 > 0
     assert r.detailing is not None
-    assert r.detailing.compression_bars == BarArrangement(5, 10.0)
+    assert r.detailing.compression_bars == BarArrangement(4, 12.0)
     assert r.deflection is not None and r.deflection.mf_compression is not None
     assert r.deflection.mf_compression > 1.0
     assert r.status == "pass"

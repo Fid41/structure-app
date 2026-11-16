@@ -33,6 +33,7 @@ from engine.detailing.bars import (
     BAR_DIAMETERS_MM,
     DEFAULT_BAR_MARK,
     DEFAULT_MIN_MAIN_BAR_MM,
+    SELECTION_RULE_TEXT,
     BarArrangement,
     BarMark,
     SpacingLimits,
@@ -302,7 +303,7 @@ def _face_bars(
         if chosen
         else (
             f"one layer, one size ≥ {inputs.min_main_bar_mm:g} mm{cover_limit}, "
-            "smallest area ≥ As,req that fits"
+            f"{SELECTION_RULE_TEXT}"
         )
     )
     steps.append(

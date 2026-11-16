@@ -23,6 +23,8 @@ _FLEXURE_GROUPS = ("geometry", "flexure", "detailing", "deflection")
 _SHEAR_GROUPS = ("shear",)
 _ACTION_KEY = {"sagging": ("flexure", "M"), "hogging": ("flexure", "M"), "shear": ("shear", "V")}
 _FLEXURE_REQUIRED = ("detailing", "as_design")
+# Printed as "Span 2 (bottom, nominal)", as in the calc panel summary.
+NOMINAL_KIND = "bottom, nominal"
 
 
 @dataclass(frozen=True)
@@ -65,7 +67,7 @@ def _row(section: SectionSummary, steps: list[CalcStepModel], links_key: str) ->
     own = [s for s in steps if s.group in groups and raw_location(s) == section.location]
     return SectionRow(
         location=location_label(section.location),
-        kind=section.kind,
+        kind=NOMINAL_KIND if section.nominal else section.kind,
         design_action=_find(steps, section.location, *_ACTION_KEY[section.kind]),
         required=_find(steps, section.location, *required),
         reinforcement=section.reinforcement,

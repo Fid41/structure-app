@@ -156,3 +156,30 @@ def test_max_diameter_below_min_gives_none() -> None:
         )
         is None
     )
+
+
+# --- practicality rule (founder, Milestone A review 2026-11-15) -------------------------
+
+
+def test_fewer_bars_within_1_2_of_the_smallest_area() -> None:
+    # As,req 650, 220 mm inside, 300 mm web (≥ 3 bars), min clear max(25, φ):
+    # 9Y10 706.9 gap 16.3 < 25 ✗; 6Y12 678.6 gap 29.6 ✓ (smallest); 4Y16 804.2 gap 52 ✓;
+    # 3Y20 942.5. Limit 1.2 × 678.6 = 814.3: 4Y16 qualifies with fewer bars, 3Y20 does not.
+    bars = select_bars(
+        as_req_mm2=650.0, available_width_mm=220.0, web_width_mm=300.0, limits=_limits(25.0, None)
+    )
+    assert bars == BarArrangement(4, 16.0)
+
+
+def test_fewer_bars_above_1_2_are_not_taken() -> None:
+    # As,req 1100, 220 mm inside, ≥ 3 bars, no max: 6Y16 1206.4 gap 24.8 < 25 ✗;
+    # 4Y20 1256.6 gap 46.7 ✓ (smallest); 3Y25 1472.6 ≤ 1.2 × 1256.6 = 1508.0 → 3Y25.
+    # As,req 1300: 5Y20 1570.8 gap 30 ✓, 3Y25 1472.6 (smallest), 2 bars not allowed, 3Y32
+    # 2412.7 > 1767.1 → 3Y25.
+    wide = _limits(25.0, None)
+    assert select_bars(
+        as_req_mm2=1100.0, available_width_mm=220.0, web_width_mm=300.0, limits=wide
+    ) == BarArrangement(3, 25.0)
+    assert select_bars(
+        as_req_mm2=1300.0, available_width_mm=220.0, web_width_mm=300.0, limits=wide
+    ) == BarArrangement(3, 25.0)

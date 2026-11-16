@@ -81,6 +81,7 @@ def test_founder_flexure_hand_check_through_the_api() -> None:
             supports=["pinned", "pinned"],
             dead_udl_kN_per_m=[12.5],
             imposed_udl_kN_per_m=[31.25 / 1.5 - 12.5 * 1.35 / 1.5],
+            tension_bars={"span1": "4Y20"},  # hand check d 550 is for φ20
         )
     )
     s = steps(result)

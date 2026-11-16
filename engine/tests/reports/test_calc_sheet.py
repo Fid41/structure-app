@@ -26,6 +26,7 @@ from engine.codes.bs8110.beam import Flange
 from engine.codes.bs8110.code import BS8110
 from engine.design.quick_beam import QuickBeamInput, QuickPointLoad, design_quick_beam
 from engine.design.quick_beam_codes import BS8110BeamInputs
+from engine.detailing.bars import BarArrangement
 from engine.reports.beam_sheet import beam_section_rows
 from engine.reports.calc_sheet import DISCLAIMER, SheetHeader, build_calc_sheet, status_label
 from engine.reports.diagrams import HEIGHT, beam_diagrams, envelope_drawing, split_label
@@ -91,7 +92,8 @@ def beam(**changes: object) -> QuickBeamInput:
 
 def textbook() -> QuickBeamInput:
     """structuralguide.com "Beam Design to BS 8110" (SS 8 m, M 250 kN·m, d 550): K 0.147,
-    z 437.0; founder hand calc As 1430 (Amd 3)."""
+    z 437.0; founder hand calc As 1430 (Amd 3). 3Y25 pinned: the published d 550 is for φ25
+    (the 1.2 bar rule alone picks 2Y32)."""
     return beam(
         spans_mm=(8000.0,),
         supports=(P, P),
@@ -102,6 +104,7 @@ def textbook() -> QuickBeamInput:
         main_bar_diameter_mm=25.0,
         dead_udl_N_per_mm=(12.5,),
         imposed_udl_N_per_mm=(8.59375,),
+        tension_bars={"span1": BarArrangement(3, 25.0)},
     )
 
 
@@ -238,7 +241,8 @@ def test_passing_result_overall_line(reference_pdf: bytes) -> None:
     flat = squash(pages_text(reference_pdf)[-1])
     assert "Overall:✓OK(allcheckspass)" in flat
     # Founder checker review: the summary names the governing STRENGTH check.
-    assert "Governingstrengthcheck:Shearutilisation(links),Span1,rightend,utilisation0.98" in flat
+    # 0.99 since support B is 3Y20 (1.2 bar rule; 0.98 with 4Y16).
+    assert "Governingstrengthcheck:Shearutilisation(links),Span1,rightend,utilisation0.99" in flat
 
 
 def test_summaries_print_when_given() -> None:
@@ -375,16 +379,16 @@ def test_standard_is_the_default_and_fits_five_pages_for_the_reference_beam() ->
 
 def test_governing_section_per_group_for_the_reference_beam() -> None:
     by_group = blocks("reference")
-    # Flexure (strength): As / As,prov, support B 720.1 / 804.2 (4Y16) = 0.895 beats
-    # span 1 827.3 / 942.5 (3Y20) = 0.878.
-    assert locations(by_group["flexure"]) == {"supportB"}
-    assert by_group["flexure"].heading == "Governing section: Support B (utilisation 0.90)"
+    # Flexure (strength): As / As,prov, span 1 827.3 / 942.5 (3Y20) = 0.878 beats support B
+    # 723.1 / 942.5 (3Y20, 1.2 bar rule) = 0.767.
+    assert locations(by_group["flexure"]) == {"span1"}
+    assert by_group["flexure"].heading == "Governing section: Span 1 (utilisation 0.88)"
     # Detailing has no strength check (minimum steel, spacing, cover are not utilisations):
     # largest design moment, span 1 (168.5 = span 3, first wins).
     assert locations(by_group["detailing"]) == {"span1"}
     assert by_group["detailing"].heading.endswith("(largest design action)")
     # Geometry follows the flexure section.
-    assert locations(by_group["geometry"]) == {"supportB"}
+    assert locations(by_group["geometry"]) == {"span1"}
     for block in by_group.values():
         assert block.failures == ()
 
@@ -463,13 +467,15 @@ def test_section_rows_are_the_step_strings() -> None:
     span2 = rows[("Span 2", "sagging")]
     assert (span2.reinforcement, span2.utilisation) == ("3Y12", "0.16")
     support = rows[("Support B", "hogging")]
-    assert (support.design_action, support.utilisation) == ("148.8 kN·m", "0.90")
-    # Shear: Asv/sv 0.4093 → sv 157.08 / 0.4093 = 383.8 → provided 375 (25 mm steps);
-    # (Asv/sv)prov 157.08 / 375 = 0.4189; utilisation 0.4093 / 0.4189 = 0.977.
+    # Support B 3Y20 (1.2 bar rule): As 723.1 / 942.5 = 0.767.
+    assert (support.design_action, support.reinforcement) == ("148.8 kN·m", "3Y20")
+    assert support.utilisation == "0.77"
+    # Shear: Asv/sv 0.3902 → sv 157.08 / 0.3902 = 402.5 → provided 400 (25 mm steps);
+    # (Asv/sv)prov 157.08 / 400 = 0.3927; utilisation 0.3902 / 0.3927 = 0.994.
     shear = rows[("Span 1, right end", "shear")]
     assert shear.design_action == "177.8 kN"
-    assert shear.required == "0.409 mm²/mm"
-    assert (shear.reinforcement, shear.utilisation) == ("φ10 2 legs @ 375", "0.98")
+    assert shear.required == "0.390 mm²/mm"
+    assert (shear.reinforcement, shear.utilisation) == ("φ10 2 legs @ 400", "0.99")
     # Minimum links at 0.75d = 414 → 400: 0.300 / (157.08 / 400) = 0.764.
     left = rows[("Span 1, left end", "shear")]
     assert (left.reinforcement, left.utilisation) == ("φ10 2 legs @ 400", "0.76")

@@ -6,7 +6,9 @@ beam's `code_inputs` (`design/quick_beam_codes.py`) supplies the materials, deta
 design functions and support conditions of its code. Units: N, mm.
 
 Sections designed:
-- sagging: each span at its peak sagging moment (stations and critical points), if any;
+- sagging: each span at its peak sagging moment (stations and critical points); a span
+  that never sags gets a nominal bottom section designed at M = 0, so As,req = As,min and
+  bars are selected as usual (founder, Milestone A review 2026-11-15);
 - hogging: each support with a hogging moment;
 - shear: each span end at a support, at the support centreline (no enhancement, no
   face-of-support reduction: conservative).
@@ -124,6 +126,8 @@ class SectionSummary:
     d_mm: float
     reinforcement: str
     status: ResultStatus
+    # A span that never sags: bottom bars for As,min only ("Span n (bottom, nominal)").
+    nominal: bool = False
 
 
 @dataclass(frozen=True)
@@ -140,6 +144,7 @@ class _Section:
     section: BeamSection
     case: SectionCase
     geometry: tuple[CalcStep, ...]
+    nominal: bool = False
 
 
 def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
@@ -171,18 +176,19 @@ def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
             *((p.moment_max_Nmm, p.moment_max_case) for p in env.critical_points),
         ]
         peak, peak_case = max(candidates, key=lambda c: c[0])  # ties keep the first
-        if peak > ZERO_RATIO * scale:
-            sagging[s] = _design(
-                beam,
-                f"span{s + 1}",
-                "sagging",
-                beam.code_inputs.span_support(beam.supports, s),
-                beam.spans_mm[s],
-                peak,
-                loading(s, None),
-                peak_case,
-                None if ratios is None else ratios[s],
-            )
+        sags = peak > ZERO_RATIO * scale
+        designed = _design(
+            beam,
+            f"span{s + 1}",
+            "sagging",
+            beam.code_inputs.span_support(beam.supports, s),
+            beam.spans_mm[s],
+            peak if sags else 0.0,
+            loading(s, None) if sags else None,
+            peak_case if sags else "",
+            None if ratios is None else ratios[s],
+        )
+        sagging[s] = designed if sags else replace(designed, nominal=True)
     for i in range(len(beam.supports)):
         moment, span, end, hog_case = _support_moment(result, i)
         if moment < -ZERO_RATIO * scale:
@@ -205,6 +211,8 @@ def design_quick_beam(beam: QuickBeamInput) -> QuickBeamResult:
     suggestions: list[Suggestion] = []
     summaries: list[SectionSummary] = []
     for sec in (*sagging.values(), *hogging.values()):
+        if sec.nominal:
+            steps.append(_nominal_step(beam.element_id, sec.location))
         steps.extend((*sec.geometry, *sec.design.steps))
         suggestions.extend(_request_field(s, sec.location) for s in suggest_section_fixes(sec.case))
         summaries.append(_section_summary(sec))
@@ -519,6 +527,24 @@ def _no_shear_step(element_id: str, location: str) -> CalcStep:
     )
 
 
+def _nominal_step(element_id: str, location: str) -> CalcStep:
+    """Why a span with no sagging moment still gets bottom bars."""
+    return trace.step(
+        id=f"beam.{element_id}.flexure.{location}.nominal",
+        group="flexure",
+        title="Nominal bottom reinforcement",
+        clause=DETAILING_ASSUMPTION_CLAUSE,
+        formula=(
+            "No load arrangement gives a sagging moment in this span: bottom bars designed "
+            "for M = 0, so As,req = As,min"
+        ),
+        template="",
+        values={},
+        value="nominal",
+        unit="-",
+    )
+
+
 def _top_bar_assumption(element_id: str) -> CalcStep:
     """Detailing assumption printed with the analysis assumptions (curtailment: spec 25)."""
     return trace.step(
@@ -548,6 +574,7 @@ def _section_summary(sec: _Section) -> SectionSummary:
         sec.section.d_mm,
         bars.label(prefix) if bars else "",
         sec.design.status,
+        sec.nominal,
     )
 
 

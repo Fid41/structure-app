@@ -285,8 +285,9 @@ def test_min_main_bar_must_be_positive(value: float) -> None:
 
 def test_links_are_provided_at_25_mm_steps() -> None:
     bars = bars_by_location(body())
-    # Span 1 right end: required 383.8 → 375; left end: 0.75d = 414 → 400.
-    assert bars["span1-right"] == "φ10 2 legs @ 375"
+    # Support B 3Y20 (1.2 rule, was 4Y16) raises vc at span 1 right end: required 403
+    # (strength; 0.75d 413) → 400; left end: 0.75d = 414 → 400.
+    assert bars["span1-right"] == "φ10 2 legs @ 400"
     assert bars["span1-left"] == "φ10 2 legs @ 400"
 
 
@@ -323,7 +324,7 @@ def test_design_moment_names_its_governing_arrangement() -> None:
 def test_max_utilisation_is_the_governing_strength_check() -> None:
     design = post(body()).json()["design"]
     assert design["governing_step_id"] == "beam.B1.shear.span1-right.utilisation"
-    assert design["max_utilisation_text"] == "0.98"
+    assert design["max_utilisation_text"] == "0.99"  # 0.98 with 4Y16 at support B
     strength = {
         s["id"].rsplit(".", 1)[1] for s in design["steps"] if s["check"] and s["check"]["strength"]
     }
