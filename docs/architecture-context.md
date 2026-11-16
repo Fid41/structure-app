@@ -53,6 +53,7 @@
 Project
  ├─ settings: code (BS8110|EC2), code settings → `CodeSettings` { edition: BS 8110 "1997 + Amd 3 (2007)" (default) | "1997 original"; EC2 National Annex "UK NA" (default) | "Recommended (CEN)" · combination_rule: EC2 only, "6.10" (default) | "6.10a/b" }, concrete grade, steel grade, covers, exposure, units
  ├─ grids: [Grid { id, type: orthogonal|skewed, lines[] }]
+ ├─ nodes: [Node { id, x_mm, y_mm }]   ← plan points that beams, columns and walls reference
  ├─ storeys: [Storey { id, name, level_mm, height_mm }]
  ├─ elements:
  │   ├─ Slab   { id, storey, boundary (beam/wall ids), type: one_way|two_way, thickness_mm }
@@ -113,7 +114,7 @@ Every designer returns `DesignResult { status, steps: [CalcStep], suggestions: [
 
 ## 7. Persistence
 
-- **Project file:** a single SQLite file (`.mtsd`, extension TBD) with a `schema_version` table and migration scripts.
+- **Project file:** a single SQLite file with the extension `.mtsd` (Metta Tech Structural Design, D5), a `schema_version` in its `meta` table and numbered migrations (`engine/io/migrations.py`). Records keep typed columns for ids and links plus a JSON `data` column, so a new model field is a data migration. Journal mode **DELETE** (no WAL): after every save the `.mtsd` file alone is complete and self-contained. The engine accepts only `.mtsd` paths; the UI passes only paths from the native Open/Save dialogs.
 - **Autosave:** debounced, about 3 seconds after the last change, written atomically (write to a temp file, then rename).
 - **Backups:** a rolling 10 snapshots in a `backups/` folder next to the project, hidden from the user. Restoring is available from a recovery dialog after a crash.
 - **Crash recovery:** on start-up, if the last session did not close cleanly, offer to restore the newest snapshot.
@@ -145,5 +146,5 @@ Every designer returns `DesignResult { status, steps: [CalcStep], suggestions: [
 | D2 | PDF library | ReportLab |
 | D3 | EC2 two-way slab method | Confirm with the reference text before unit 4.x |
 | D4 | Canvas libraries | Konva (2D plan), three.js + react-three-fiber (3D view) |
-| D5 | Project file extension and product name | TBD |
+| D5 | Project file extension and product name | Extension `.mtsd` decided (2026-11-16); product name TBD |
 | D6 | Notional horizontal loads / imperfections treatment | Follow each code; verify in the design units |

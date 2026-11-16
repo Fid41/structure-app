@@ -1,0 +1,255 @@
+"""Project files: one SQLite file per project, extension `.mtsd` (spec 08 §2, decision D5).
+
+The file is always complete and self-contained: journal mode DELETE (no WAL), and every
+save replaces the whole project in one transaction. Autosave, backups and recovery are
+spec 08 step 2.
+"""
+
+import json
+import sqlite3
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+
+from pydantic import BaseModel, ValidationError
+
+import engine
+from engine.io.errors import ProjectFileError
+from engine.io.migrations import MIGRATIONS, Migration, migrate, schema_version
+from engine.model.elements import Column, Element, SoilProfile, Wall
+from engine.model.geometry import Grid, Node, Storey
+from engine.model.project import Project, ProjectMeta, new_project
+from engine.model.settings import ProjectSettings
+
+PROJECT_EXTENSION = ".mtsd"  # Metta Tech Structural Design (founder, D5)
+FILE_FORMAT = "mtsd"  # `meta.format`: tells a project file from any other SQLite file
+
+_DATA_TABLES = (
+    "settings",
+    "grids",
+    "storeys",
+    "nodes",
+    "elements",
+    "loads",
+    "soils",
+    "results",
+    "overrides",
+    "drawing_edits",
+)
+
+
+def create_project(
+    path: Path,
+    settings: ProjectSettings,
+    now: datetime | None = None,
+    migrations: Sequence[Migration] = MIGRATIONS,
+) -> Project:
+    """Create a new, empty project file at `path` (must not exist) and return the project."""
+    _require_extension(path)
+    if path.exists():
+        raise ProjectFileError(f"{path.name} already exists")
+    project = new_project(settings, now or datetime.now(UTC))
+    try:
+        with _connect(path, "rwc") as conn:
+            migrate(conn, migrations)
+            _write(conn, project)
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+    return project
+
+
+def open_project(path: Path, migrations: Sequence[Migration] = MIGRATIONS) -> Project:
+    """Read the project in `path`, migrating the file first if it is an older version."""
+    _require_extension(path)
+    if not path.is_file():
+        raise ProjectFileError(f"{path.name} was not found")
+    with _connect(path, "rw") as conn:
+        _require_project_file(conn, path)
+        _migrate(conn, path, migrations)
+        return _read(conn, path)
+
+
+def save_project(
+    path: Path,
+    project: Project,
+    now: datetime | None = None,
+    migrations: Sequence[Migration] = MIGRATIONS,
+) -> Project:
+    """Write `project` to the existing project file `path`, replacing what it held.
+
+    Returns the project as saved: `meta.modified` = now and this engine's version.
+    """
+    _require_extension(path)
+    if not path.is_file():
+        raise ProjectFileError(f"{path.name} was not found")
+    meta = ProjectMeta(
+        created=project.meta.created,
+        modified=now or datetime.now(UTC),
+        app_version=engine.__version__,
+    )
+    saved = project.model_copy(update={"meta": meta})
+    with _connect(path, "rw") as conn:
+        _require_project_file(conn, path)
+        _migrate(conn, path, migrations)
+        _write(conn, saved)
+    return saved
+
+
+def _require_extension(path: Path) -> None:
+    if path.suffix.lower() != PROJECT_EXTENSION:
+        raise ProjectFileError(f"{path.name}: project files must end in {PROJECT_EXTENSION}")
+
+
+@contextmanager
+def _connect(path: Path, mode: str) -> Iterator[sqlite3.Connection]:
+    """Autocommit connection (transactions are explicit) in journal mode DELETE."""
+    uri = f"{path.resolve().as_uri()}?mode={mode}"
+    try:
+        conn = sqlite3.connect(uri, uri=True, isolation_level=None)
+    except sqlite3.Error as error:
+        raise ProjectFileError(f"{path.name} cannot be opened: {error}") from None
+    try:
+        try:
+            conn.execute("PRAGMA journal_mode = DELETE")
+            conn.execute("PRAGMA synchronous = FULL")
+        except sqlite3.DatabaseError:
+            raise ProjectFileError(f"{path.name} is not a project file") from None
+        yield conn
+    finally:
+        conn.close()
+
+
+def _require_project_file(conn: sqlite3.Connection, path: Path) -> None:
+    try:
+        version = _named(path, schema_version, conn)
+        row = (
+            conn.execute("SELECT value FROM meta WHERE key = 'format'").fetchone()
+            if version > 0
+            else None
+        )
+    except sqlite3.DatabaseError:
+        raise ProjectFileError(f"{path.name} is not a project file") from None
+    if row is None or row[0] != FILE_FORMAT:
+        raise ProjectFileError(f"{path.name} is not a project file")
+
+
+def _migrate(conn: sqlite3.Connection, path: Path, migrations: Sequence[Migration]) -> None:
+    _named(path, migrate, conn, migrations)
+
+
+def _named[**P, R](path: Path, action: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
+    """Run `action`; a `ProjectFileError` it raises gets the file name in front."""
+    try:
+        return action(*args, **kwargs)
+    except ProjectFileError as error:
+        raise ProjectFileError(f"{path.name}: {error}") from None
+
+
+def _json(model: BaseModel) -> str:
+    return json.dumps(model.model_dump(mode="json"), sort_keys=True, allow_nan=False)
+
+
+def _storey_column(element: Element) -> str | None:
+    """Storey the element sits on (or starts on); None for foundations."""
+    if isinstance(element, Column | Wall):
+        return element.storey_from
+    return getattr(element, "storey_id", None)
+
+
+def _write(conn: sqlite3.Connection, project: Project) -> None:
+    rows = conn.executemany
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        for table in _DATA_TABLES:
+            conn.execute(f"DELETE FROM {table}")  # fixed table names only
+        meta = project.meta
+        rows(
+            "INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)",
+            [
+                ("format", FILE_FORMAT),
+                ("app_version", meta.app_version),
+                ("created", meta.created.isoformat()),
+                ("modified", meta.modified.isoformat()),
+            ],
+        )
+        load_types = json.dumps(list(project.loads.selected_types))
+        rows(
+            "INSERT INTO settings (key, data) VALUES (?, ?)",
+            [("project", _json(project.settings)), ("load_types", load_types)],
+        )
+        id_tables: tuple[tuple[str, Sequence[Grid | Storey | Node | SoilProfile]], ...] = (
+            ("grids", project.grids),
+            ("storeys", project.storeys),
+            ("nodes", project.nodes),
+            ("soils", project.soils),
+        )
+        for table, items in id_tables:
+            rows(
+                f"INSERT INTO {table} (id, position, data) VALUES (?, ?, ?)",
+                [(item.id, i, _json(item)) for i, item in enumerate(items)],
+            )
+        rows(
+            "INSERT INTO elements (id, kind, storey_id, position, data) VALUES (?, ?, ?, ?, ?)",
+            [
+                (e.id, e.kind, _storey_column(e), i, _json(e))
+                for i, e in enumerate(project.elements)
+            ],
+        )
+        loads = [("case", c.id, _json(c)) for c in project.loads.cases]
+        loads += [(a.kind, a.id, _json(a)) for a in project.loads.applied]
+        rows(
+            "INSERT INTO loads (kind, id, position, data) VALUES (?, ?, ?, ?)",
+            [(kind, id_, i, data) for i, (kind, id_, data) in enumerate(loads)],
+        )
+        rows(
+            "INSERT INTO results (element_id, status, input_hash, position, data)"
+            " VALUES (?, ?, ?, ?, ?)",
+            [
+                (r.element_id, r.status, r.input_hash, i, _json(r))
+                for i, r in enumerate(project.results)
+            ],
+        )
+        rows(
+            "INSERT INTO overrides (id, element_id, position, data) VALUES (?, ?, ?, ?)",
+            [(o.id, o.element_id, i, _json(o)) for i, o in enumerate(project.overrides)],
+        )
+        rows(
+            "INSERT INTO drawing_edits (element_id, position, data) VALUES (?, ?, ?)",
+            [(d.element_id, i, _json(d)) for i, d in enumerate(project.drawing_edits)],
+        )
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    conn.execute("COMMIT")
+
+
+def _read(conn: sqlite3.Connection, path: Path) -> Project:
+    def data(table: str, where: str = "") -> list[object]:
+        query = f"SELECT data FROM {table} {where} ORDER BY position"
+        return [json.loads(row[0]) for row in conn.execute(query)]
+
+    try:
+        meta = dict(conn.execute("SELECT key, value FROM meta").fetchall())
+        settings = dict(conn.execute("SELECT key, data FROM settings").fetchall())
+        document = {
+            "meta": {k: meta[k] for k in ("created", "modified", "app_version")},
+            "settings": json.loads(settings["project"]),
+            "grids": data("grids"),
+            "storeys": data("storeys"),
+            "nodes": data("nodes"),
+            "elements": data("elements"),
+            "loads": {
+                "selected_types": json.loads(settings["load_types"]),
+                "cases": data("loads", "WHERE kind = 'case'"),
+                "applied": data("loads", "WHERE kind != 'case'"),
+            },
+            "soils": data("soils"),
+            "results": data("results"),
+            "overrides": data("overrides"),
+            "drawing_edits": data("drawing_edits"),
+        }
+        return Project.model_validate(document)
+    except (sqlite3.DatabaseError, KeyError, ValueError, ValidationError) as error:
+        raise ProjectFileError(f"{path.name} is damaged or incomplete: {error}") from None

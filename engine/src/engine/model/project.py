@@ -1,0 +1,141 @@
+"""The project model: everything a project file stores (spec 08 §2, architecture §3).
+
+`Project` checks that every id is unique and every reference points at something that
+exists. Engineering checks of the model belong to validation/ (spec 12).
+"""
+
+from collections import Counter
+from collections.abc import Iterable
+from datetime import datetime
+from typing import Literal, Self
+
+from pydantic import AwareDatetime, Field, JsonValue, model_validator
+
+import engine
+from engine.model.base import Finite, Frozen, Id, Text
+from engine.model.elements import Beam, Column, Element, Foundation, Slab, SoilProfile, Wall
+from engine.model.geometry import Grid, Node, Storey
+from engine.model.loads import Loads
+from engine.model.settings import ProjectSettings
+
+ElementStatus = Literal["not_designed", "pass", "fail", "out_of_date", "override_fail"]
+
+
+class ProjectMeta(Frozen):
+    created: AwareDatetime
+    modified: AwareDatetime
+    app_version: Text
+
+
+class ElementResult(Frozen):
+    """Stored result of one element; `data` holds analysis, design and calc trace (spec 17)."""
+
+    element_id: Id
+    status: ElementStatus = "not_designed"
+    input_hash: Text = ""
+    data: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+class Override(Frozen):
+    id: Id
+    element_id: Id
+    field: Text
+    value: Finite | Text
+    reason: Text
+    user: Text
+    timestamp: AwareDatetime
+
+
+class DrawingEdit(Frozen):
+    element_id: Id
+    edits: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+class Project(Frozen):
+    meta: ProjectMeta
+    settings: ProjectSettings = ProjectSettings()
+    grids: tuple[Grid, ...] = ()
+    storeys: tuple[Storey, ...] = ()
+    nodes: tuple[Node, ...] = ()
+    elements: tuple[Element, ...] = ()
+    loads: Loads = Loads()
+    soils: tuple[SoilProfile, ...] = ()
+    results: tuple[ElementResult, ...] = ()
+    overrides: tuple[Override, ...] = ()
+    drawing_edits: tuple[DrawingEdit, ...] = ()
+
+    @model_validator(mode="after")
+    def _check_ids_and_references(self) -> Self:
+        _unique("grid", (g.id for g in self.grids))
+        _unique("storey", (s.id for s in self.storeys))
+        _unique("node", (n.id for n in self.nodes))
+        _unique("element", (e.id for e in self.elements))
+        _unique("soil", (s.id for s in self.soils))
+        _unique("load case", (c.id for c in self.loads.cases))
+        _unique("load", (a.id for a in self.loads.applied))
+        _unique("result", (r.element_id for r in self.results))
+        _unique("override", (o.id for o in self.overrides))
+        _unique("drawing edit", (d.element_id for d in self.drawing_edits))
+        _unique("selected load type", self.loads.selected_types)
+
+        storeys = {s.id for s in self.storeys}
+        nodes = {n.id for n in self.nodes}
+        elements = {e.id: e for e in self.elements}
+        for e in self.elements:
+            _known(e.id, "storey", _storey_refs(e), storeys)
+            _known(e.id, "node", _node_refs(e), nodes)
+            if isinstance(e, Slab):
+                supports = {k for k, v in elements.items() if isinstance(v, Beam | Wall)}
+                _known(e.id, "beam or wall", e.boundary, supports)
+            if isinstance(e, Foundation):
+                supports = {k for k, v in elements.items() if isinstance(v, Column | Wall)}
+                _known(e.id, "column or wall", e.supports, supports)
+                _known(e.id, "soil", (e.soil_ref,), {s.id for s in self.soils})
+
+        cases = {c.id for c in self.loads.cases}
+        for load in self.loads.applied:
+            _known(load.id, "load case", (load.case_id,), cases)
+            _known(load.id, "element", (load.target_id,), elements.keys())
+        for what, owners in (
+            ("result", [r.element_id for r in self.results]),
+            ("override", [o.element_id for o in self.overrides]),
+            ("drawing edit", [d.element_id for d in self.drawing_edits]),
+        ):
+            _known(what, "element", owners, elements.keys())
+        return self
+
+
+def new_project(settings: ProjectSettings, now: datetime) -> Project:
+    """An empty project created at `now` (timezone-aware) by this engine version."""
+    meta = ProjectMeta(created=now, modified=now, app_version=engine.__version__)
+    return Project(meta=meta, settings=settings)
+
+
+def _storey_refs(e: Element) -> tuple[str, ...]:
+    if isinstance(e, Slab | Beam):
+        return (e.storey_id,)
+    if isinstance(e, Column | Wall):
+        return (e.storey_from, e.storey_to)
+    return ()
+
+
+def _node_refs(e: Element) -> tuple[str, ...]:
+    if isinstance(e, Beam):
+        return (e.start_node, e.end_node)
+    if isinstance(e, Column):
+        return (e.node,)
+    if isinstance(e, Wall):
+        return e.polyline
+    return ()
+
+
+def _unique(what: str, ids: Iterable[str]) -> None:
+    repeated = sorted(k for k, n in Counter(ids).items() if n > 1)
+    if repeated:
+        raise ValueError(f"duplicate {what} id: {', '.join(repeated)}")
+
+
+def _known(owner: str, what: str, refs: Iterable[str], known: Iterable[str]) -> None:
+    missing = sorted(set(refs) - set(known))
+    if missing:
+        raise ValueError(f"{owner}: unknown {what} {', '.join(missing)}")

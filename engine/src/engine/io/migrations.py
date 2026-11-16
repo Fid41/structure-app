@@ -1,0 +1,98 @@
+"""Numbered project file migrations, so older files open in newer versions (spec 08 §2).
+
+Migration N takes a file from schema version N - 1 to N. Each runs in its own transaction
+and records the new version in `meta`. Version 0 is a file with no tables yet.
+
+Elements and other records keep typed columns for ids and links plus a JSON `data` column,
+so a new model field is a data migration (fill a default) rather than a table change.
+"""
+
+import sqlite3
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from engine.io.errors import ProjectFileError
+
+
+@dataclass(frozen=True)
+class Migration:
+    version: int
+    name: str
+    apply: Callable[[sqlite3.Connection], None]
+
+
+_SCHEMA_V1 = (
+    "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    "CREATE TABLE settings (key TEXT PRIMARY KEY, data TEXT NOT NULL)",
+    "CREATE TABLE grids (id TEXT PRIMARY KEY, position INTEGER NOT NULL, data TEXT NOT NULL)",
+    "CREATE TABLE storeys (id TEXT PRIMARY KEY, position INTEGER NOT NULL, data TEXT NOT NULL)",
+    "CREATE TABLE nodes (id TEXT PRIMARY KEY, position INTEGER NOT NULL, data TEXT NOT NULL)",
+    "CREATE TABLE elements (id TEXT PRIMARY KEY, kind TEXT NOT NULL, storey_id TEXT,"
+    " position INTEGER NOT NULL, data TEXT NOT NULL)",
+    # Load cases (kind "case") and applied loads ("area", "line", "point") share this table.
+    "CREATE TABLE loads (id TEXT NOT NULL, kind TEXT NOT NULL, position INTEGER NOT NULL,"
+    " data TEXT NOT NULL, PRIMARY KEY (kind, id))",
+    "CREATE TABLE soils (id TEXT PRIMARY KEY, position INTEGER NOT NULL, data TEXT NOT NULL)",
+    "CREATE TABLE results (element_id TEXT PRIMARY KEY, status TEXT NOT NULL,"
+    " input_hash TEXT NOT NULL, position INTEGER NOT NULL, data TEXT NOT NULL)",
+    "CREATE TABLE overrides (id TEXT PRIMARY KEY, element_id TEXT NOT NULL,"
+    " position INTEGER NOT NULL, data TEXT NOT NULL)",
+    "CREATE TABLE drawing_edits (element_id TEXT PRIMARY KEY, position INTEGER NOT NULL,"
+    " data TEXT NOT NULL)",
+)
+
+
+def _initial_schema(conn: sqlite3.Connection) -> None:
+    for statement in _SCHEMA_V1:
+        conn.execute(statement)
+
+
+MIGRATIONS: tuple[Migration, ...] = (Migration(1, "initial schema", _initial_schema),)
+LATEST_SCHEMA_VERSION = MIGRATIONS[-1].version
+
+
+def schema_version(conn: sqlite3.Connection) -> int:
+    """The file's schema version; 0 when it has no `meta` table."""
+    has_meta = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'"
+    ).fetchone()
+    if has_meta is None:
+        return 0
+    row = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
+    if row is None:
+        raise ProjectFileError("project file has no schema version")
+    try:
+        return int(row[0])
+    except ValueError:
+        raise ProjectFileError(f"project file schema version {row[0]!r} is not a number") from None
+
+
+def migrate(conn: sqlite3.Connection, migrations: Sequence[Migration] = MIGRATIONS) -> int:
+    """Bring the file up to the latest version; return that version.
+
+    `conn` must be in autocommit mode (`isolation_level=None`). A file newer than the
+    latest migration is refused: this app cannot know what the newer tables mean.
+    """
+    versions = [m.version for m in migrations]
+    if versions != list(range(1, len(migrations) + 1)):
+        raise ValueError(f"migrations must be numbered 1, 2, 3, …; got {versions}")
+    latest = len(migrations)
+    current = schema_version(conn)
+    if current > latest:
+        raise ProjectFileError(
+            f"project file schema version {current} is newer than this app supports"
+            f" ({latest}); update the app to open it"
+        )
+    for migration in migrations[current:]:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            migration.apply(conn)
+            conn.execute(
+                "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)",
+                (str(migration.version),),
+            )
+        except BaseException:
+            conn.execute("ROLLBACK")
+            raise
+        conn.execute("COMMIT")
+    return latest
