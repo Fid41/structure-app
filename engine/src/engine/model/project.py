@@ -4,8 +4,9 @@
 exists. Engineering checks of the model belong to validation/ (spec 12).
 """
 
+import math
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 from typing import Literal, Self
 
@@ -17,6 +18,9 @@ from engine.model.elements import Beam, Column, Element, Foundation, Slab, SoilP
 from engine.model.geometry import Grid, Node, Storey
 from engine.model.loads import Loads
 from engine.model.settings import ProjectSettings
+
+# Two nodes this close are one point entered twice (founder rule, unit 3.1; not a code value).
+NODE_MERGE_TOLERANCE_mm = 1.0
 
 ElementStatus = Literal["not_designed", "pass", "fail", "out_of_date", "override_fail"]
 
@@ -78,6 +82,7 @@ class Project(Frozen):
         _unique("drawing edit", (d.element_id for d in self.drawing_edits))
         _unique("selected load type", self.loads.selected_types)
 
+        _nodes_apart(self.nodes)
         storeys = {s.id for s in self.storeys}
         nodes = {n.id for n in self.nodes}
         elements = {e.id: e for e in self.elements}
@@ -109,6 +114,22 @@ def new_project(settings: ProjectSettings, now: datetime) -> Project:
     """An empty project created at `now` (timezone-aware) by this engine version."""
     meta = ProjectMeta(created=now, modified=now, app_version=engine.__version__)
     return Project(meta=meta, settings=settings)
+
+
+def _nodes_apart(nodes: Sequence[Node]) -> None:
+    """Reject two nodes within `NODE_MERGE_TOLERANCE_mm` of each other (sweep along x)."""
+    by_x = sorted(nodes, key=lambda n: n.x_mm)
+    for i, a in enumerate(by_x):
+        for b in by_x[i + 1 :]:
+            if b.x_mm - a.x_mm > NODE_MERGE_TOLERANCE_mm:
+                break
+            gap_mm = math.hypot(b.x_mm - a.x_mm, b.y_mm - a.y_mm)
+            if gap_mm <= NODE_MERGE_TOLERANCE_mm:
+                first, second = sorted((a.id, b.id))
+                raise ValueError(
+                    f"nodes {first} and {second} are {gap_mm:.3g} mm apart"
+                    f" (must be more than {NODE_MERGE_TOLERANCE_mm:g} mm)"
+                )
 
 
 def _storey_refs(e: Element) -> tuple[str, ...]:

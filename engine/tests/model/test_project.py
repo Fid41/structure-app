@@ -160,3 +160,24 @@ def test_ids_must_not_be_blank() -> None:
     for bad in ("", "B 1", "x" * 65):
         with pytest.raises(ValidationError):
             Storey(id=bad, name="G", level_mm=0, height_mm=3000)
+
+
+@pytest.mark.parametrize(
+    ("x_mm", "y_mm", "rejected"),
+    [
+        (6000.0, 0.0, True),  # same point as N2
+        (6000.3, 0.4, True),  # 0.5 mm away
+        (6000.0, 1.0, True),  # exactly 1 mm: within 1 mm
+        (6001.0, 0.5, False),  # 1.118 mm
+        (6000.0, 1.001, False),
+        (5999.5, 3000.0, False),  # close in x only
+    ],
+)
+def test_nodes_within_1_mm_are_rejected(x_mm: float, y_mm: float, rejected: bool) -> None:
+    data = full_project().model_dump()
+    near = {"id": "N9", "x_mm": x_mm, "y_mm": y_mm}
+    if rejected:
+        with pytest.raises(ValidationError, match=r"nodes N2 and N9 are .* mm apart"):
+            with_changes(nodes=(*data["nodes"], near))
+    else:
+        assert len(with_changes(nodes=(*data["nodes"], near)).nodes) == 5

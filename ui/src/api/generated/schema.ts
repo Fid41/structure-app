@@ -24,6 +24,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Close
+         * @description Forget the open project. Does not save: the UI saves first (autosave in step 2).
+         */
+        post: operations["post_close_api_v1_project_close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Create
+         * @description Create a new project file (the path must not exist) and open it.
+         */
+        post: operations["post_create_api_v1_project_create_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Open
+         * @description Open an existing project file (an older file is migrated first).
+         */
+        post: operations["post_open_api_v1_project_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Save
+         * @description Write the open project to its file; returns it with the new `modified` time.
+         */
+        post: operations["post_save_api_v1_project_save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quick/beam": {
         parameters: {
             query?: never;
@@ -84,11 +164,90 @@ export interface components {
             /** Spans */
             spans: components["schemas"]["SpanEnvelopeOut"][];
         };
+        /** AreaLoad */
+        AreaLoad: {
+            /** Case Id */
+            case_id: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "area";
+            /** Target Id */
+            target_id: string;
+            /** Value N Per Mm2 */
+            value_N_per_mm2: number;
+        };
         /**
          * BS8110Edition
          * @enum {string}
          */
         BS8110Edition: "1997 + Amd 3 (2007)" | "1997 original";
+        /**
+         * BS8110Settings
+         * @description BS 8110 edition and materials. Practice defaults: C30, fy 460, fyv 460, mild.
+         */
+        BS8110Settings: {
+            /** @default 1997 + Amd 3 (2007) */
+            edition: components["schemas"]["BS8110Edition"];
+            /**
+             * Exposure
+             * @default mild
+             * @enum {string}
+             */
+            exposure: "mild" | "moderate" | "severe" | "very_severe" | "most_severe";
+            /**
+             * Fcu Mpa
+             * @default 30
+             */
+            fcu_MPa: number;
+            /**
+             * Fy Mpa
+             * @default 460
+             */
+            fy_MPa: number;
+            /**
+             * Fyv Mpa
+             * @default 460
+             */
+            fyv_MPa: number;
+        };
+        /** Beam */
+        Beam: {
+            /** B Mm */
+            b_mm: number;
+            /** End Node */
+            end_node: string;
+            flange?: components["schemas"]["BeamFlange"] | null;
+            /** H Mm */
+            h_mm: number;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "beam";
+            /** Start Node */
+            start_node: string;
+            /** Storey Id */
+            storey_id: string;
+        };
+        /** BeamFlange */
+        BeamFlange: {
+            /** Bf Mm */
+            bf_mm: number;
+            /**
+             * Flange Kind
+             * @default T
+             * @enum {string}
+             */
+            flange_kind: "T" | "L";
+            /** Hf Mm */
+            hf_mm: number;
+        };
         /**
          * CalcSheetRequest
          * @description The quick beam inputs (the design is re-run, never taken from the caller), the sheet
@@ -176,11 +335,106 @@ export interface components {
             /** Utilisation */
             utilisation: number | null;
         };
+        /** CloseProjectResponse */
+        CloseProjectResponse: {
+            /** Closed */
+            closed: boolean;
+        };
+        /** Column */
+        Column: {
+            /** B Mm */
+            b_mm: number;
+            /** H Mm */
+            h_mm: number;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "column";
+            /** Node */
+            node: string;
+            /** Storey From */
+            storey_from: string;
+            /** Storey To */
+            storey_to: string;
+        };
         /**
          * CombinationRule
          * @enum {string}
          */
         CombinationRule: "6.10" | "6.10a/b";
+        /**
+         * Covers
+         * @description Nominal cover by element type. Practice defaults, checked by each designer.
+         */
+        Covers: {
+            /**
+             * Beam Mm
+             * @default 30
+             */
+            beam_mm: number;
+            /**
+             * Column Mm
+             * @default 40
+             */
+            column_mm: number;
+            /**
+             * Foundation Mm
+             * @default 50
+             */
+            foundation_mm: number;
+            /**
+             * Slab Mm
+             * @default 25
+             */
+            slab_mm: number;
+            /**
+             * Wall Mm
+             * @default 30
+             */
+            wall_mm: number;
+        };
+        /** CreateProjectRequest */
+        CreateProjectRequest: {
+            /** Path */
+            path: string;
+            /**
+             * @default {
+             *       "bar_mark": "Y",
+             *       "bs8110": {
+             *         "edition": "1997 + Amd 3 (2007)",
+             *         "exposure": "mild",
+             *         "fcu_MPa": 30,
+             *         "fy_MPa": 460,
+             *         "fyv_MPa": 460
+             *       },
+             *       "client": "",
+             *       "code": "BS8110",
+             *       "covers": {
+             *         "beam_mm": 30,
+             *         "column_mm": 40,
+             *         "foundation_mm": 50,
+             *         "slab_mm": 25,
+             *         "wall_mm": 30
+             *       },
+             *       "display_units": "kN_m_mm",
+             *       "ec2": {
+             *         "combination_rule": "6.10",
+             *         "delta_c_dev_mm": 10,
+             *         "exposure_class": "XC1",
+             *         "fck_MPa": 30,
+             *         "fyk_MPa": 500,
+             *         "fywk_MPa": 500,
+             *         "national_annex": "UK NA"
+             *       },
+             *       "engineer": "",
+             *       "name": "Untitled project"
+             *     }
+             */
+            settings: components["schemas"]["ProjectSettings"];
+        };
         /** CriticalPointOut */
         CriticalPointOut: {
             /** Moment Max Case */
@@ -221,11 +475,81 @@ export interface components {
             /** Suggestions */
             suggestions: components["schemas"]["SuggestionModel"][];
         };
+        /** DrawingEdit */
+        DrawingEdit: {
+            /** Edits */
+            edits?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Element Id */
+            element_id: string;
+        };
         /**
          * EC2NationalAnnex
          * @enum {string}
          */
         EC2NationalAnnex: "UK NA" | "Recommended (CEN)";
+        /**
+         * EC2Settings
+         * @description EC2 National Annex, combination rule and materials.
+         *
+         *     Practice defaults: C30/37, fyk 500, fywk 500, Δcdev 10 mm, XC1.
+         */
+        EC2Settings: {
+            /** @default 6.10 */
+            combination_rule: components["schemas"]["CombinationRule"];
+            /**
+             * Delta C Dev Mm
+             * @default 10
+             */
+            delta_c_dev_mm: number;
+            /**
+             * Exposure Class
+             * @default XC1
+             * @enum {string}
+             */
+            exposure_class: "X0" | "XC1" | "XC2" | "XC3" | "XC4" | "XD1" | "XD2" | "XD3" | "XS1" | "XS2" | "XS3" | "XF1" | "XF2" | "XF3" | "XF4" | "XA1" | "XA2" | "XA3";
+            /**
+             * Fck Mpa
+             * @default 30
+             */
+            fck_MPa: number;
+            /**
+             * Fyk Mpa
+             * @default 500
+             */
+            fyk_MPa: number;
+            /**
+             * Fywk Mpa
+             * @default 500
+             */
+            fywk_MPa: number;
+            /** @default UK NA */
+            national_annex: components["schemas"]["EC2NationalAnnex"];
+        };
+        /**
+         * ElementResult
+         * @description Stored result of one element; `data` holds analysis, design and calc trace (spec 17).
+         */
+        ElementResult: {
+            /** Data */
+            data?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Element Id */
+            element_id: string;
+            /**
+             * Input Hash
+             * @default
+             */
+            input_hash: string;
+            /**
+             * Status
+             * @default not_designed
+             * @enum {string}
+             */
+            status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
+        };
         /** FlangeIn */
         FlangeIn: {
             /** Bf Mm */
@@ -238,6 +562,74 @@ export interface components {
              * @enum {string}
              */
             kind: "T" | "L";
+        };
+        /** Foundation */
+        Foundation: {
+            /**
+             * Foundation Type
+             * @enum {string}
+             */
+            foundation_type: "pad" | "strip" | "combined";
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "foundation";
+            /** Soil Ref */
+            soil_ref: string;
+            /** Supports */
+            supports: string[];
+        };
+        /**
+         * Grid
+         * @description A set of grid lines; a skewed grid is rotated by `angle_deg` about its origin.
+         */
+        Grid: {
+            /**
+             * Angle Deg
+             * @default 0
+             */
+            angle_deg: number;
+            /**
+             * Grid Type
+             * @default orthogonal
+             * @enum {string}
+             */
+            grid_type: "orthogonal" | "skewed";
+            /** Id */
+            id: string;
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["GridLine"][];
+            /**
+             * Origin X Mm
+             * @default 0
+             */
+            origin_x_mm: number;
+            /**
+             * Origin Y Mm
+             * @default 0
+             */
+            origin_y_mm: number;
+        };
+        /**
+         * GridLine
+         * @description A grid line `offset_mm` from the grid origin, across `axis` ("x" lines are at x).
+         */
+        GridLine: {
+            /**
+             * Axis
+             * @enum {string}
+             */
+            axis: "x" | "y";
+            /** Label */
+            label: string;
+            /** Offset Mm */
+            offset_mm: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -257,6 +649,56 @@ export interface components {
             /** Version */
             version: string;
         };
+        JsonValue: unknown;
+        /** LineLoad */
+        LineLoad: {
+            /** Case Id */
+            case_id: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "line";
+            /** Target Id */
+            target_id: string;
+            /** Value N Per Mm */
+            value_N_per_mm: number;
+        };
+        /** LoadCase */
+        LoadCase: {
+            /** Id */
+            id: string;
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "imposed" | "wind";
+            /** Name */
+            name: string;
+        };
+        /** Loads */
+        Loads: {
+            /**
+             * Applied
+             * @default []
+             */
+            applied: (components["schemas"]["AreaLoad"] | components["schemas"]["LineLoad"] | components["schemas"]["PointLoad"])[];
+            /**
+             * Cases
+             * @default []
+             */
+            cases: components["schemas"]["LoadCase"][];
+            /**
+             * Selected Types
+             * @default [
+             *       "dead",
+             *       "imposed"
+             *     ]
+             */
+            selected_types: ("dead" | "imposed" | "wind")[];
+        };
         /**
          * MomentPointOut
          * @description One BMD plot point; x from the beam's left end.
@@ -268,6 +710,46 @@ export interface components {
             moment_min_kNm: number;
             /** X M */
             x_m: number;
+        };
+        /**
+         * Node
+         * @description A plan point shared by all storeys (founder, unit 3.1).
+         *
+         *     Columns span storeys at a node; beams connect two nodes on one storey; walls run
+         *     through nodes. Two nodes within 1 mm of each other are rejected by `Project`.
+         */
+        Node: {
+            /** Id */
+            id: string;
+            /** X Mm */
+            x_mm: number;
+            /** Y Mm */
+            y_mm: number;
+        };
+        /** OpenProjectRequest */
+        OpenProjectRequest: {
+            /** Path */
+            path: string;
+        };
+        /** Override */
+        Override: {
+            /** Element Id */
+            element_id: string;
+            /** Field */
+            field: string;
+            /** Id */
+            id: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp: string;
+            /** User */
+            user: string;
+            /** Value */
+            value: number | string;
         };
         /**
          * PeakOut
@@ -294,6 +776,24 @@ export interface components {
             /** X M */
             x_m: number;
         };
+        /** PointLoad */
+        PointLoad: {
+            /** Case Id */
+            case_id: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "point";
+            /** Position Mm */
+            position_mm?: number | null;
+            /** Target Id */
+            target_id: string;
+            /** Value N */
+            value_N: number;
+        };
         /**
          * PointLoadIn
          * @description Characteristic point load at `position_m` from the left support of span `span_index`.
@@ -313,6 +813,184 @@ export interface components {
             position_m: number;
             /** Span Index */
             span_index: number;
+        };
+        /** Project */
+        Project: {
+            /**
+             * Drawing Edits
+             * @default []
+             */
+            drawing_edits: components["schemas"]["DrawingEdit"][];
+            /**
+             * Elements
+             * @default []
+             */
+            elements: (components["schemas"]["Slab"] | components["schemas"]["Beam"] | components["schemas"]["Column"] | components["schemas"]["Wall"] | components["schemas"]["Foundation"])[];
+            /**
+             * Grids
+             * @default []
+             */
+            grids: components["schemas"]["Grid"][];
+            /**
+             * @default {
+             *       "applied": [],
+             *       "cases": [],
+             *       "selected_types": [
+             *         "dead",
+             *         "imposed"
+             *       ]
+             *     }
+             */
+            loads: components["schemas"]["Loads"];
+            meta: components["schemas"]["ProjectMeta"];
+            /**
+             * Nodes
+             * @default []
+             */
+            nodes: components["schemas"]["Node"][];
+            /**
+             * Overrides
+             * @default []
+             */
+            overrides: components["schemas"]["Override"][];
+            /**
+             * Results
+             * @default []
+             */
+            results: components["schemas"]["ElementResult"][];
+            /**
+             * @default {
+             *       "bar_mark": "Y",
+             *       "bs8110": {
+             *         "edition": "1997 + Amd 3 (2007)",
+             *         "exposure": "mild",
+             *         "fcu_MPa": 30,
+             *         "fy_MPa": 460,
+             *         "fyv_MPa": 460
+             *       },
+             *       "client": "",
+             *       "code": "BS8110",
+             *       "covers": {
+             *         "beam_mm": 30,
+             *         "column_mm": 40,
+             *         "foundation_mm": 50,
+             *         "slab_mm": 25,
+             *         "wall_mm": 30
+             *       },
+             *       "display_units": "kN_m_mm",
+             *       "ec2": {
+             *         "combination_rule": "6.10",
+             *         "delta_c_dev_mm": 10,
+             *         "exposure_class": "XC1",
+             *         "fck_MPa": 30,
+             *         "fyk_MPa": 500,
+             *         "fywk_MPa": 500,
+             *         "national_annex": "UK NA"
+             *       },
+             *       "engineer": "",
+             *       "name": "Untitled project"
+             *     }
+             */
+            settings: components["schemas"]["ProjectSettings"];
+            /**
+             * Soils
+             * @default []
+             */
+            soils: components["schemas"]["SoilProfile"][];
+            /**
+             * Storeys
+             * @default []
+             */
+            storeys: components["schemas"]["Storey"][];
+        };
+        /** ProjectMeta */
+        ProjectMeta: {
+            /** App Version */
+            app_version: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /**
+             * Modified
+             * Format: date-time
+             */
+            modified: string;
+        };
+        /** ProjectResponse */
+        ProjectResponse: {
+            /** Path */
+            path: string;
+            project: components["schemas"]["Project"];
+        };
+        /** ProjectSettings */
+        ProjectSettings: {
+            /**
+             * Bar Mark
+             * @default Y
+             * @enum {string}
+             */
+            bar_mark: "Y" | "H" | "T";
+            /**
+             * @default {
+             *       "edition": "1997 + Amd 3 (2007)",
+             *       "exposure": "mild",
+             *       "fcu_MPa": 30,
+             *       "fy_MPa": 460,
+             *       "fyv_MPa": 460
+             *     }
+             */
+            bs8110: components["schemas"]["BS8110Settings"];
+            /**
+             * Client
+             * @default
+             */
+            client: string;
+            /**
+             * Code
+             * @default BS8110
+             * @enum {string}
+             */
+            code: "BS8110" | "EC2";
+            /**
+             * @default {
+             *       "beam_mm": 30,
+             *       "column_mm": 40,
+             *       "foundation_mm": 50,
+             *       "slab_mm": 25,
+             *       "wall_mm": 30
+             *     }
+             */
+            covers: components["schemas"]["Covers"];
+            /**
+             * Display Units
+             * @default kN_m_mm
+             * @constant
+             */
+            display_units: "kN_m_mm";
+            /**
+             * @default {
+             *       "combination_rule": "6.10",
+             *       "delta_c_dev_mm": 10,
+             *       "exposure_class": "XC1",
+             *       "fck_MPa": 30,
+             *       "fyk_MPa": 500,
+             *       "fywk_MPa": 500,
+             *       "national_annex": "UK NA"
+             *     }
+             */
+            ec2: components["schemas"]["EC2Settings"];
+            /**
+             * Engineer
+             * @default
+             */
+            engineer: string;
+            /**
+             * Name
+             * @default Untitled project
+             */
+            name: string;
         };
         /**
          * QuickBeamRequest
@@ -526,6 +1204,39 @@ export interface components {
              */
             revision: string;
         };
+        /** Slab */
+        Slab: {
+            /** Boundary */
+            boundary: string[];
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "slab";
+            /**
+             * Slab Type
+             * @default two_way
+             * @enum {string}
+             */
+            slab_type: "one_way" | "two_way";
+            /** Storey Id */
+            storey_id: string;
+            /** Thickness Mm */
+            thickness_mm: number;
+        };
+        /** SoilProfile */
+        SoilProfile: {
+            /** Bearing Capacity Kpa */
+            bearing_capacity_kPa: number;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Unit Weight Kn Per M3 */
+            unit_weight_kN_per_m3: number;
+        };
         /**
          * SpanEnvelopeOut
          * @description Envelope at each station of one span; `x_m` from the span's left support. The plot
@@ -554,6 +1265,17 @@ export interface components {
             x_m: number[];
             /** X Start M */
             x_start_m: number;
+        };
+        /** Storey */
+        Storey: {
+            /** Height Mm */
+            height_mm: number;
+            /** Id */
+            id: string;
+            /** Level Mm */
+            level_mm: number;
+            /** Name */
+            name: string;
         };
         /**
          * SuggestionModel
@@ -591,6 +1313,29 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** Wall */
+        Wall: {
+            /** Id */
+            id: string;
+            /**
+             * Is Core
+             * @default false
+             */
+            is_core: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "wall";
+            /** Polyline */
+            polyline: string[];
+            /** Storey From */
+            storey_from: string;
+            /** Storey To */
+            storey_to: string;
+            /** Thickness Mm */
+            thickness_mm: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -616,6 +1361,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    post_close_api_v1_project_close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloseProjectResponse"];
+                };
+            };
+        };
+    };
+    post_create_api_v1_project_create_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_open_api_v1_project_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_save_api_v1_project_save_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectResponse"];
                 };
             };
         };

@@ -43,6 +43,50 @@
         "title": "AnalysisSummary",
         "type": "object"
       },
+      "AreaLoad": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "area",
+            "default": "area",
+            "title": "Kind",
+            "type": "string"
+          },
+          "target_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "value_N_per_mm2": {
+            "title": "Value N Per Mm2",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "target_id",
+          "value_N_per_mm2"
+        ],
+        "title": "AreaLoad",
+        "type": "object"
+      },
       "BS8110Edition": {
         "enum": [
           "1997 + Amd 3 (2007)",
@@ -50,6 +94,147 @@
         ],
         "title": "BS8110Edition",
         "type": "string"
+      },
+      "BS8110Settings": {
+        "additionalProperties": false,
+        "description": "BS 8110 edition and materials. Practice defaults: C30, fy 460, fyv 460, mild.",
+        "properties": {
+          "edition": {
+            "$ref": "#/components/schemas/BS8110Edition",
+            "default": "1997 + Amd 3 (2007)"
+          },
+          "exposure": {
+            "default": "mild",
+            "enum": [
+              "mild",
+              "moderate",
+              "severe",
+              "very_severe",
+              "most_severe"
+            ],
+            "title": "Exposure",
+            "type": "string"
+          },
+          "fcu_MPa": {
+            "default": 30.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fcu Mpa",
+            "type": "number"
+          },
+          "fy_MPa": {
+            "default": 460.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fy Mpa",
+            "type": "number"
+          },
+          "fyv_MPa": {
+            "default": 460.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fyv Mpa",
+            "type": "number"
+          }
+        },
+        "title": "BS8110Settings",
+        "type": "object"
+      },
+      "Beam": {
+        "additionalProperties": false,
+        "properties": {
+          "b_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "B Mm",
+            "type": "number"
+          },
+          "end_node": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "End Node",
+            "type": "string"
+          },
+          "flange": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeamFlange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "h_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "H Mm",
+            "type": "number"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "beam",
+            "default": "beam",
+            "title": "Kind",
+            "type": "string"
+          },
+          "start_node": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Start Node",
+            "type": "string"
+          },
+          "storey_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "storey_id",
+          "start_node",
+          "end_node",
+          "b_mm",
+          "h_mm"
+        ],
+        "title": "Beam",
+        "type": "object"
+      },
+      "BeamFlange": {
+        "additionalProperties": false,
+        "properties": {
+          "bf_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Bf Mm",
+            "type": "number"
+          },
+          "flange_kind": {
+            "default": "T",
+            "enum": [
+              "T",
+              "L"
+            ],
+            "title": "Flange Kind",
+            "type": "string"
+          },
+          "hf_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Hf Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bf_mm",
+          "hf_mm"
+        ],
+        "title": "BeamFlange",
+        "type": "object"
       },
       "CalcSheetRequest": {
         "additionalProperties": false,
@@ -240,6 +425,78 @@
         "title": "CheckModel",
         "type": "object"
       },
+      "CloseProjectResponse": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "closed"
+        ],
+        "title": "CloseProjectResponse",
+        "type": "object"
+      },
+      "Column": {
+        "additionalProperties": false,
+        "properties": {
+          "b_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "B Mm",
+            "type": "number"
+          },
+          "h_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "H Mm",
+            "type": "number"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "column",
+            "default": "column",
+            "title": "Kind",
+            "type": "string"
+          },
+          "node": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Node",
+            "type": "string"
+          },
+          "storey_from": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey From",
+            "type": "string"
+          },
+          "storey_to": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "node",
+          "storey_from",
+          "storey_to",
+          "b_mm",
+          "h_mm"
+        ],
+        "title": "Column",
+        "type": "object"
+      },
       "CombinationRule": {
         "enum": [
           "6.10",
@@ -247,6 +504,94 @@
         ],
         "title": "CombinationRule",
         "type": "string"
+      },
+      "Covers": {
+        "additionalProperties": false,
+        "description": "Nominal cover by element type. Practice defaults, checked by each designer.",
+        "properties": {
+          "beam_mm": {
+            "default": 30.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Beam Mm",
+            "type": "number"
+          },
+          "column_mm": {
+            "default": 40.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Column Mm",
+            "type": "number"
+          },
+          "foundation_mm": {
+            "default": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Foundation Mm",
+            "type": "number"
+          },
+          "slab_mm": {
+            "default": 25.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Slab Mm",
+            "type": "number"
+          },
+          "wall_mm": {
+            "default": 30.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Wall Mm",
+            "type": "number"
+          }
+        },
+        "title": "Covers",
+        "type": "object"
+      },
+      "CreateProjectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ProjectSettings",
+            "default": {
+              "bar_mark": "Y",
+              "bs8110": {
+                "edition": "1997 + Amd 3 (2007)",
+                "exposure": "mild",
+                "fcu_MPa": 30.0,
+                "fy_MPa": 460.0,
+                "fyv_MPa": 460.0
+              },
+              "client": "",
+              "code": "BS8110",
+              "covers": {
+                "beam_mm": 30.0,
+                "column_mm": 40.0,
+                "foundation_mm": 50.0,
+                "slab_mm": 25.0,
+                "wall_mm": 30.0
+              },
+              "display_units": "kN_m_mm",
+              "ec2": {
+                "combination_rule": "6.10",
+                "delta_c_dev_mm": 10.0,
+                "exposure_class": "XC1",
+                "fck_MPa": 30.0,
+                "fyk_MPa": 500.0,
+                "fywk_MPa": 500.0,
+                "national_annex": "UK NA"
+              },
+              "engineer": "",
+              "name": "Untitled project"
+            }
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "CreateProjectRequest",
+        "type": "object"
       },
       "CriticalPointOut": {
         "additionalProperties": false,
@@ -361,6 +706,30 @@
         "title": "DesignResultModel",
         "type": "object"
       },
+      "DrawingEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "edits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Edits",
+            "type": "object"
+          },
+          "element_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Element Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "element_id"
+        ],
+        "title": "DrawingEdit",
+        "type": "object"
+      },
       "EC2NationalAnnex": {
         "enum": [
           "UK NA",
@@ -368,6 +737,114 @@
         ],
         "title": "EC2NationalAnnex",
         "type": "string"
+      },
+      "EC2Settings": {
+        "additionalProperties": false,
+        "description": "EC2 National Annex, combination rule and materials.\n\nPractice defaults: C30/37, fyk 500, fywk 500, Δcdev 10 mm, XC1.",
+        "properties": {
+          "combination_rule": {
+            "$ref": "#/components/schemas/CombinationRule",
+            "default": "6.10"
+          },
+          "delta_c_dev_mm": {
+            "default": 10.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Delta C Dev Mm",
+            "type": "number"
+          },
+          "exposure_class": {
+            "default": "XC1",
+            "enum": [
+              "X0",
+              "XC1",
+              "XC2",
+              "XC3",
+              "XC4",
+              "XD1",
+              "XD2",
+              "XD3",
+              "XS1",
+              "XS2",
+              "XS3",
+              "XF1",
+              "XF2",
+              "XF3",
+              "XF4",
+              "XA1",
+              "XA2",
+              "XA3"
+            ],
+            "title": "Exposure Class",
+            "type": "string"
+          },
+          "fck_MPa": {
+            "default": 30.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fck Mpa",
+            "type": "number"
+          },
+          "fyk_MPa": {
+            "default": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fyk Mpa",
+            "type": "number"
+          },
+          "fywk_MPa": {
+            "default": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fywk Mpa",
+            "type": "number"
+          },
+          "national_annex": {
+            "$ref": "#/components/schemas/EC2NationalAnnex",
+            "default": "UK NA"
+          }
+        },
+        "title": "EC2Settings",
+        "type": "object"
+      },
+      "ElementResult": {
+        "additionalProperties": false,
+        "description": "Stored result of one element; `data` holds analysis, design and calc trace (spec 17).",
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Data",
+            "type": "object"
+          },
+          "element_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "input_hash": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Input Hash",
+            "type": "string"
+          },
+          "status": {
+            "default": "not_designed",
+            "enum": [
+              "not_designed",
+              "pass",
+              "fail",
+              "out_of_date",
+              "override_fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "element_id"
+        ],
+        "title": "ElementResult",
+        "type": "object"
       },
       "FlangeIn": {
         "additionalProperties": false,
@@ -397,6 +874,140 @@
           "hf_mm"
         ],
         "title": "FlangeIn",
+        "type": "object"
+      },
+      "Foundation": {
+        "additionalProperties": false,
+        "properties": {
+          "foundation_type": {
+            "enum": [
+              "pad",
+              "strip",
+              "combined"
+            ],
+            "title": "Foundation Type",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "foundation",
+            "default": "foundation",
+            "title": "Kind",
+            "type": "string"
+          },
+          "soil_ref": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Soil Ref",
+            "type": "string"
+          },
+          "supports": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^\\S+$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Supports",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "foundation_type",
+          "supports",
+          "soil_ref"
+        ],
+        "title": "Foundation",
+        "type": "object"
+      },
+      "Grid": {
+        "additionalProperties": false,
+        "description": "A set of grid lines; a skewed grid is rotated by `angle_deg` about its origin.",
+        "properties": {
+          "angle_deg": {
+            "default": 0.0,
+            "title": "Angle Deg",
+            "type": "number"
+          },
+          "grid_type": {
+            "default": "orthogonal",
+            "enum": [
+              "orthogonal",
+              "skewed"
+            ],
+            "title": "Grid Type",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "lines": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GridLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "origin_x_mm": {
+            "default": 0.0,
+            "title": "Origin X Mm",
+            "type": "number"
+          },
+          "origin_y_mm": {
+            "default": 0.0,
+            "title": "Origin Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Grid",
+        "type": "object"
+      },
+      "GridLine": {
+        "additionalProperties": false,
+        "description": "A grid line `offset_mm` from the grid origin, across `axis` (\"x\" lines are at x).",
+        "properties": {
+          "axis": {
+            "enum": [
+              "x",
+              "y"
+            ],
+            "title": "Axis",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "offset_mm": {
+            "title": "Offset Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "axis",
+          "offset_mm"
+        ],
+        "title": "GridLine",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -432,6 +1043,141 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "JsonValue": {},
+      "LineLoad": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "line",
+            "default": "line",
+            "title": "Kind",
+            "type": "string"
+          },
+          "target_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "value_N_per_mm": {
+            "title": "Value N Per Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "target_id",
+          "value_N_per_mm"
+        ],
+        "title": "LineLoad",
+        "type": "object"
+      },
+      "LoadCase": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "load_type": {
+            "enum": [
+              "dead",
+              "imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "load_type"
+        ],
+        "title": "LoadCase",
+        "type": "object"
+      },
+      "Loads": {
+        "additionalProperties": false,
+        "properties": {
+          "applied": {
+            "default": [],
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "area": "#/components/schemas/AreaLoad",
+                  "line": "#/components/schemas/LineLoad",
+                  "point": "#/components/schemas/PointLoad"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/AreaLoad"
+                },
+                {
+                  "$ref": "#/components/schemas/LineLoad"
+                },
+                {
+                  "$ref": "#/components/schemas/PointLoad"
+                }
+              ]
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "cases": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LoadCase"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "selected_types": {
+            "default": [
+              "dead",
+              "imposed"
+            ],
+            "items": {
+              "enum": [
+                "dead",
+                "imposed",
+                "wind"
+              ],
+              "type": "string"
+            },
+            "title": "Selected Types",
+            "type": "array"
+          }
+        },
+        "title": "Loads",
+        "type": "object"
+      },
       "MomentPointOut": {
         "additionalProperties": false,
         "description": "One BMD plot point; x from the beam's left end.",
@@ -455,6 +1201,112 @@
           "moment_min_kNm"
         ],
         "title": "MomentPointOut",
+        "type": "object"
+      },
+      "Node": {
+        "additionalProperties": false,
+        "description": "A plan point shared by all storeys (founder, unit 3.1).\n\nColumns span storeys at a node; beams connect two nodes on one storey; walls run\nthrough nodes. Two nodes within 1 mm of each other are rejected by `Project`.",
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "x_mm": {
+            "title": "X Mm",
+            "type": "number"
+          },
+          "y_mm": {
+            "title": "Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "x_mm",
+          "y_mm"
+        ],
+        "title": "Node",
+        "type": "object"
+      },
+      "OpenProjectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "OpenProjectRequest",
+        "type": "object"
+      },
+      "Override": {
+        "additionalProperties": false,
+        "properties": {
+          "element_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "field": {
+            "maxLength": 200,
+            "title": "Field",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "title": "Reason",
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "user": {
+            "maxLength": 200,
+            "title": "User",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "maxLength": 200,
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "element_id",
+          "field",
+          "value",
+          "reason",
+          "user",
+          "timestamp"
+        ],
+        "title": "Override",
         "type": "object"
       },
       "PeakOut": {
@@ -505,6 +1357,62 @@
         "title": "PeakOut",
         "type": "object"
       },
+      "PointLoad": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "point",
+            "default": "point",
+            "title": "Kind",
+            "type": "string"
+          },
+          "position_mm": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Mm"
+          },
+          "target_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "value_N": {
+            "title": "Value N",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "target_id",
+          "value_N"
+        ],
+        "title": "PointLoad",
+        "type": "object"
+      },
       "PointLoadIn": {
         "additionalProperties": false,
         "description": "Characteristic point load at `position_m` from the left support of span `span_index`.",
@@ -535,6 +1443,280 @@
           "position_m"
         ],
         "title": "PointLoadIn",
+        "type": "object"
+      },
+      "Project": {
+        "additionalProperties": false,
+        "properties": {
+          "drawing_edits": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DrawingEdit"
+            },
+            "title": "Drawing Edits",
+            "type": "array"
+          },
+          "elements": {
+            "default": [],
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "beam": "#/components/schemas/Beam",
+                  "column": "#/components/schemas/Column",
+                  "foundation": "#/components/schemas/Foundation",
+                  "slab": "#/components/schemas/Slab",
+                  "wall": "#/components/schemas/Wall"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Slab"
+                },
+                {
+                  "$ref": "#/components/schemas/Beam"
+                },
+                {
+                  "$ref": "#/components/schemas/Column"
+                },
+                {
+                  "$ref": "#/components/schemas/Wall"
+                },
+                {
+                  "$ref": "#/components/schemas/Foundation"
+                }
+              ]
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "grids": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Grid"
+            },
+            "title": "Grids",
+            "type": "array"
+          },
+          "loads": {
+            "$ref": "#/components/schemas/Loads",
+            "default": {
+              "applied": [],
+              "cases": [],
+              "selected_types": [
+                "dead",
+                "imposed"
+              ]
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ProjectMeta"
+          },
+          "nodes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "overrides": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Override"
+            },
+            "title": "Overrides",
+            "type": "array"
+          },
+          "results": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ElementResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ProjectSettings",
+            "default": {
+              "bar_mark": "Y",
+              "bs8110": {
+                "edition": "1997 + Amd 3 (2007)",
+                "exposure": "mild",
+                "fcu_MPa": 30.0,
+                "fy_MPa": 460.0,
+                "fyv_MPa": 460.0
+              },
+              "client": "",
+              "code": "BS8110",
+              "covers": {
+                "beam_mm": 30.0,
+                "column_mm": 40.0,
+                "foundation_mm": 50.0,
+                "slab_mm": 25.0,
+                "wall_mm": 30.0
+              },
+              "display_units": "kN_m_mm",
+              "ec2": {
+                "combination_rule": "6.10",
+                "delta_c_dev_mm": 10.0,
+                "exposure_class": "XC1",
+                "fck_MPa": 30.0,
+                "fyk_MPa": 500.0,
+                "fywk_MPa": 500.0,
+                "national_annex": "UK NA"
+              },
+              "engineer": "",
+              "name": "Untitled project"
+            }
+          },
+          "soils": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SoilProfile"
+            },
+            "title": "Soils",
+            "type": "array"
+          },
+          "storeys": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Storey"
+            },
+            "title": "Storeys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "meta"
+        ],
+        "title": "Project",
+        "type": "object"
+      },
+      "ProjectMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "maxLength": 200,
+            "title": "App Version",
+            "type": "string"
+          },
+          "created": {
+            "format": "date-time",
+            "title": "Created",
+            "type": "string"
+          },
+          "modified": {
+            "format": "date-time",
+            "title": "Modified",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created",
+          "modified",
+          "app_version"
+        ],
+        "title": "ProjectMeta",
+        "type": "object"
+      },
+      "ProjectResponse": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          }
+        },
+        "required": [
+          "path",
+          "project"
+        ],
+        "title": "ProjectResponse",
+        "type": "object"
+      },
+      "ProjectSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "bar_mark": {
+            "default": "Y",
+            "enum": [
+              "Y",
+              "H",
+              "T"
+            ],
+            "title": "Bar Mark",
+            "type": "string"
+          },
+          "bs8110": {
+            "$ref": "#/components/schemas/BS8110Settings",
+            "default": {
+              "edition": "1997 + Amd 3 (2007)",
+              "exposure": "mild",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0
+            }
+          },
+          "client": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Client",
+            "type": "string"
+          },
+          "code": {
+            "default": "BS8110",
+            "enum": [
+              "BS8110",
+              "EC2"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "covers": {
+            "$ref": "#/components/schemas/Covers",
+            "default": {
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "foundation_mm": 50.0,
+              "slab_mm": 25.0,
+              "wall_mm": 30.0
+            }
+          },
+          "display_units": {
+            "const": "kN_m_mm",
+            "default": "kN_m_mm",
+            "title": "Display Units",
+            "type": "string"
+          },
+          "ec2": {
+            "$ref": "#/components/schemas/EC2Settings",
+            "default": {
+              "combination_rule": "6.10",
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "national_annex": "UK NA"
+            }
+          },
+          "engineer": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Engineer",
+            "type": "string"
+          },
+          "name": {
+            "default": "Untitled project",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "title": "ProjectSettings",
         "type": "object"
       },
       "QuickBeamRequest": {
@@ -1065,6 +2247,99 @@
         "title": "SheetHeaderIn",
         "type": "object"
       },
+      "Slab": {
+        "additionalProperties": false,
+        "properties": {
+          "boundary": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^\\S+$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Boundary",
+            "type": "array"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "slab",
+            "default": "slab",
+            "title": "Kind",
+            "type": "string"
+          },
+          "slab_type": {
+            "default": "two_way",
+            "enum": [
+              "one_way",
+              "two_way"
+            ],
+            "title": "Slab Type",
+            "type": "string"
+          },
+          "storey_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "thickness_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Thickness Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "storey_id",
+          "boundary",
+          "thickness_mm"
+        ],
+        "title": "Slab",
+        "type": "object"
+      },
+      "SoilProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "bearing_capacity_kPa": {
+            "exclusiveMinimum": 0.0,
+            "title": "Bearing Capacity Kpa",
+            "type": "number"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "unit_weight_kN_per_m3": {
+            "exclusiveMinimum": 0.0,
+            "title": "Unit Weight Kn Per M3",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "bearing_capacity_kPa",
+          "unit_weight_kN_per_m3"
+        ],
+        "title": "SoilProfile",
+        "type": "object"
+      },
       "SpanEnvelopeOut": {
         "additionalProperties": false,
         "description": "Envelope at each station of one span; `x_m` from the span's left support. The plot\nseries (`moment_plot` adds the critical points) measure x from the beam's left end.",
@@ -1152,6 +2427,40 @@
           "shear_plot"
         ],
         "title": "SpanEnvelopeOut",
+        "type": "object"
+      },
+      "Storey": {
+        "additionalProperties": false,
+        "properties": {
+          "height_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "level_mm": {
+            "title": "Level Mm",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "level_mm",
+          "height_mm"
+        ],
+        "title": "Storey",
         "type": "object"
       },
       "SuggestionModel": {
@@ -1243,6 +2552,68 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "Wall": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_core": {
+            "default": false,
+            "title": "Is Core",
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "wall",
+            "default": "wall",
+            "title": "Kind",
+            "type": "string"
+          },
+          "polyline": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^\\S+$",
+              "type": "string"
+            },
+            "minItems": 2,
+            "title": "Polyline",
+            "type": "array"
+          },
+          "storey_from": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey From",
+            "type": "string"
+          },
+          "storey_to": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey To",
+            "type": "string"
+          },
+          "thickness_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Thickness Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "storey_from",
+          "storey_to",
+          "polyline",
+          "thickness_mm"
+        ],
+        "title": "Wall",
+        "type": "object"
       }
     }
   },
@@ -1269,6 +2640,122 @@
           }
         },
         "summary": "Get Health"
+      }
+    },
+    "/api/v1/project/close": {
+      "post": {
+        "description": "Forget the open project. Does not save: the UI saves first (autosave in step 2).",
+        "operationId": "post_close_api_v1_project_close_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseProjectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Close"
+      }
+    },
+    "/api/v1/project/create": {
+      "post": {
+        "description": "Create a new project file (the path must not exist) and open it.",
+        "operationId": "post_create_api_v1_project_create_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Create"
+      }
+    },
+    "/api/v1/project/open": {
+      "post": {
+        "description": "Open an existing project file (an older file is migrated first).",
+        "operationId": "post_open_api_v1_project_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenProjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Open"
+      }
+    },
+    "/api/v1/project/save": {
+      "post": {
+        "description": "Write the open project to its file; returns it with the new `modified` time.",
+        "operationId": "post_save_api_v1_project_save_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Save"
       }
     },
     "/api/v1/quick/beam": {

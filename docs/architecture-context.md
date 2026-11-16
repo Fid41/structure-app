@@ -70,6 +70,8 @@ Project
 
 **Element status:** `not_designed | pass | fail | out_of_date | override_fail`
 
+**Nodes:** a node is a plan point (`x_mm`, `y_mm`) shared by all storeys. Columns span storeys at a node; beams connect two nodes on one storey; walls run through nodes. Project validation rejects two nodes within 1 mm of each other (`NODE_MERGE_TOLERANCE_mm`).
+
 ### 3.1 2D and 3D views
 - There is **one model**, shown two ways. The data is already 3D: plan geometry plus storey levels.
 - The **2D plan** (Konva) is where all editing happens in v1.
