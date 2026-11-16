@@ -35,7 +35,7 @@ export interface paths {
         put?: never;
         /**
          * Post Close
-         * @description Forget the open project. Does not save: the UI saves first (autosave in step 2).
+         * @description Close the open project (snapshot if saved since the last one) and release the lock.
          */
         post: operations["post_close_api_v1_project_close_post"];
         delete?: never;
@@ -75,9 +75,49 @@ export interface paths {
         put?: never;
         /**
          * Post Open
-         * @description Open an existing project file (an older file is migrated first).
+         * @description Open a project file. `notice` explains a crash recovery or a backup fallback.
          */
         post: operations["post_open_api_v1_project_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Recover
+         * @description Replace the project file with a snapshot (newest valid one by default) and open it.
+         */
+        post: operations["post_recover_api_v1_project_recover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recovery
+         * @description Lock state and snapshots of a project file, for the start screen's Recover offer.
+         */
+        get: operations["get_recovery_api_v1_project_recovery_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -213,6 +253,16 @@ export interface components {
              * @default 460
              */
             fyv_MPa: number;
+        };
+        /** BackupOut */
+        BackupOut: {
+            /** Name */
+            name: string;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
         };
         /** Beam */
         Beam: {
@@ -700,6 +750,11 @@ export interface components {
             selected_types: ("dead" | "imposed" | "wind")[];
         };
         /**
+         * LockState
+         * @enum {string}
+         */
+        LockState: "none" | "in_use" | "crashed";
+        /**
          * MomentPointOut
          * @description One BMD plot point; x from the beam's left end.
          */
@@ -920,6 +975,8 @@ export interface components {
         };
         /** ProjectResponse */
         ProjectResponse: {
+            /** Notice */
+            notice?: string | null;
             /** Path */
             path: string;
             project: components["schemas"]["Project"];
@@ -1114,6 +1171,19 @@ export interface components {
             force_min_kN: number;
             /** Support */
             support: string;
+        };
+        /** RecoverProjectRequest */
+        RecoverProjectRequest: {
+            /** Backup */
+            backup?: string | null;
+            /** Path */
+            path: string;
+        };
+        /** RecoveryResponse */
+        RecoveryResponse: {
+            /** Backups */
+            backups: components["schemas"]["BackupOut"][];
+            lock: components["schemas"]["LockState"];
         };
         /**
          * SectionOut
@@ -1438,6 +1508,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_recover_api_v1_project_recover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoverProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recovery_api_v1_project_recovery_get: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryResponse"];
                 };
             };
             /** @description Validation Error */

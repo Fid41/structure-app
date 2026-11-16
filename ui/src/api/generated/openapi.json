@@ -137,6 +137,25 @@
         "title": "BS8110Settings",
         "type": "object"
       },
+      "BackupOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "saved_at"
+        ],
+        "title": "BackupOut",
+        "type": "object"
+      },
       "Beam": {
         "additionalProperties": false,
         "properties": {
@@ -1178,6 +1197,15 @@
         "title": "Loads",
         "type": "object"
       },
+      "LockState": {
+        "enum": [
+          "none",
+          "in_use",
+          "crashed"
+        ],
+        "title": "LockState",
+        "type": "string"
+      },
       "MomentPointOut": {
         "additionalProperties": false,
         "description": "One BMD plot point; x from the beam's left end.",
@@ -1622,6 +1650,17 @@
       },
       "ProjectResponse": {
         "properties": {
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
           "path": {
             "title": "Path",
             "type": "string"
@@ -2107,6 +2146,54 @@
           "force_min_case"
         ],
         "title": "ReactionOut",
+        "type": "object"
+      },
+      "RecoverProjectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "backup": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "RecoverProjectRequest",
+        "type": "object"
+      },
+      "RecoveryResponse": {
+        "properties": {
+          "backups": {
+            "items": {
+              "$ref": "#/components/schemas/BackupOut"
+            },
+            "title": "Backups",
+            "type": "array"
+          },
+          "lock": {
+            "$ref": "#/components/schemas/LockState"
+          }
+        },
+        "required": [
+          "lock",
+          "backups"
+        ],
+        "title": "RecoveryResponse",
         "type": "object"
       },
       "SectionOut": {
@@ -2644,7 +2731,7 @@
     },
     "/api/v1/project/close": {
       "post": {
-        "description": "Forget the open project. Does not save: the UI saves first (autosave in step 2).",
+        "description": "Close the open project (snapshot if saved since the last one) and release the lock.",
         "operationId": "post_close_api_v1_project_close_post",
         "responses": {
           "200": {
@@ -2702,7 +2789,7 @@
     },
     "/api/v1/project/open": {
       "post": {
-        "description": "Open an existing project file (an older file is migrated first).",
+        "description": "Open a project file. `notice` explains a crash recovery or a backup fallback.",
         "operationId": "post_open_api_v1_project_open_post",
         "requestBody": {
           "content": {
@@ -2737,6 +2824,87 @@
           }
         },
         "summary": "Post Open"
+      }
+    },
+    "/api/v1/project/recover": {
+      "post": {
+        "description": "Replace the project file with a snapshot (newest valid one by default) and open it.",
+        "operationId": "post_recover_api_v1_project_recover_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoverProjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Recover"
+      }
+    },
+    "/api/v1/project/recovery": {
+      "get": {
+        "description": "Lock state and snapshots of a project file, for the start screen's Recover offer.",
+        "operationId": "get_recovery_api_v1_project_recovery_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "title": "Path",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recovery"
       }
     },
     "/api/v1/project/save": {

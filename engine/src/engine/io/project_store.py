@@ -1,12 +1,14 @@
 """Project files: one SQLite file per project, extension `.mtsd` (spec 08 §2, decision D5).
 
-The file is always complete and self-contained: journal mode DELETE (no WAL), and every
-save replaces the whole project in one transaction. Autosave, backups and recovery are
-spec 08 step 2.
+The file is always complete and self-contained: journal mode DELETE (no WAL). Every save
+is atomic (spec 08 step 2): the whole project goes into a new file beside the old one, which
+is flushed to disk and then renamed over it, so a crash mid-write leaves the old file intact.
 """
 
 import json
+import os
 import sqlite3
+import sys
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -46,23 +48,17 @@ def create_project(
     migrations: Sequence[Migration] = MIGRATIONS,
 ) -> Project:
     """Create a new, empty project file at `path` (must not exist) and return the project."""
-    _require_extension(path)
+    require_project_path(path)
     if path.exists():
         raise ProjectFileError(f"{path.name} already exists")
     project = new_project(settings, now or datetime.now(UTC))
-    try:
-        with _connect(path, "rwc") as conn:
-            migrate(conn, migrations)
-            _write(conn, project)
-    except BaseException:
-        path.unlink(missing_ok=True)
-        raise
+    _write_file(path, project, migrations)
     return project
 
 
 def open_project(path: Path, migrations: Sequence[Migration] = MIGRATIONS) -> Project:
     """Read the project in `path`, migrating the file first if it is an older version."""
-    _require_extension(path)
+    require_project_path(path)
     if not path.is_file():
         raise ProjectFileError(f"{path.name} was not found")
     with _connect(path, "rw") as conn:
@@ -76,46 +72,99 @@ def save_project(
     project: Project,
     now: datetime | None = None,
     migrations: Sequence[Migration] = MIGRATIONS,
+    *,
+    allow_damaged: bool = False,
 ) -> Project:
-    """Write `project` to the existing project file `path`, replacing what it held.
+    """Atomically replace the existing project file `path` with `project`.
 
+    The file must be a readable project file, unless `allow_damaged` (the project was
+    recovered from a backup and the damaged file has been kept aside).
     Returns the project as saved: `meta.modified` = now and this engine's version.
     """
-    _require_extension(path)
+    require_project_path(path)
     if not path.is_file():
         raise ProjectFileError(f"{path.name} was not found")
+    if not allow_damaged:
+        with _connect(path, "ro") as conn:
+            _require_project_file(conn, path)
     meta = ProjectMeta(
         created=project.meta.created,
         modified=now or datetime.now(UTC),
         app_version=engine.__version__,
     )
     saved = project.model_copy(update={"meta": meta})
-    with _connect(path, "rw") as conn:
-        _require_project_file(conn, path)
-        _migrate(conn, path, migrations)
-        _write(conn, saved)
+    _write_file(path, saved, migrations)
     return saved
 
 
-def _require_extension(path: Path) -> None:
+def is_project_file(path: Path) -> bool:
+    """True when `path` opens as a project file (used to pick a valid backup)."""
+    try:
+        open_project(path)
+    except ProjectFileError:
+        return False
+    return True
+
+
+def _write_file(path: Path, project: Project, migrations: Sequence[Migration]) -> None:
+    """Write a complete new file beside `path`, flush it, then rename it over `path`."""
+    temp = path.with_name(path.name + ".tmp")
+    temp.unlink(missing_ok=True)
+    try:
+        with _connect(temp, "rwc", name=path.name) as conn:
+            migrate(conn, migrations)
+            _write(conn, project)
+        _fsync_file(temp)
+        try:
+            os.replace(temp, path)
+        except OSError as error:
+            raise ProjectFileError(f"{path.name} could not be replaced: {error}") from None
+        _fsync_folder(path.parent)
+    except BaseException:
+        temp.unlink(missing_ok=True)
+        raise
+
+
+def _fsync_file(path: Path) -> None:
+    with path.open("rb+") as file:
+        os.fsync(file.fileno())
+
+
+def _fsync_folder(folder: Path) -> None:
+    """Make the rename durable. Windows cannot open a folder for fsync (NTFS journals it)."""
+    if sys.platform == "win32":
+        return
+    fd = os.open(folder, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def require_project_path(path: Path) -> None:
+    """Refuse any path that is not a `.mtsd` file (founder: the engine accepts only these)."""
     if path.suffix.lower() != PROJECT_EXTENSION:
         raise ProjectFileError(f"{path.name}: project files must end in {PROJECT_EXTENSION}")
 
 
 @contextmanager
-def _connect(path: Path, mode: str) -> Iterator[sqlite3.Connection]:
-    """Autocommit connection (transactions are explicit) in journal mode DELETE."""
+def _connect(path: Path, mode: str, name: str = "") -> Iterator[sqlite3.Connection]:
+    """Autocommit connection (transactions are explicit) in journal mode DELETE.
+
+    `name` is the file named in errors (the project file when writing its temp file).
+    """
+    name = name or path.name
     uri = f"{path.resolve().as_uri()}?mode={mode}"
     try:
         conn = sqlite3.connect(uri, uri=True, isolation_level=None)
     except sqlite3.Error as error:
-        raise ProjectFileError(f"{path.name} cannot be opened: {error}") from None
+        raise ProjectFileError(f"{name} cannot be opened: {error}") from None
     try:
         try:
             conn.execute("PRAGMA journal_mode = DELETE")
             conn.execute("PRAGMA synchronous = FULL")
         except sqlite3.DatabaseError:
-            raise ProjectFileError(f"{path.name} is not a project file") from None
+            raise ProjectFileError(f"{name} is not a project file") from None
         yield conn
     finally:
         conn.close()

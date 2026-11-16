@@ -71,7 +71,14 @@ def test_save_close_open_restores_everything(client: TestClient, tmp_path: Path)
     assert post(client, "close").json() == {"closed": True}
     reopened = post(client, "open", {"path": str(path)})
     assert Project.model_validate(reopened.json()["project"]) == saved_project
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["job.mtsd"]
+    # While open: the file, its lock and its snapshots (spec 08 step 2).
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "job.mtsd",
+        "job.mtsd.backups",
+        "job.mtsd.lock",
+    ]
+    assert post(client, "close").json() == {"closed": True}
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["job.mtsd", "job.mtsd.backups"]
 
 
 def test_close_without_a_project(client: TestClient) -> None:
@@ -102,7 +109,12 @@ def test_second_project_needs_close_first(client: TestClient, tmp_path: Path, ac
     ("action", "name", "setup", "message"),
     [
         ("open", "missing.mtsd", None, "missing.mtsd was not found"),
-        ("open", "notes.mtsd", b"plain text", "notes.mtsd is not a project file"),
+        (
+            "open",
+            "notes.mtsd",
+            b"plain text",
+            "notes.mtsd is not a project file; no valid backup was found",
+        ),
         ("open", "job.sqlite", b"", "job.sqlite: project files must end in .mtsd"),
         ("create", "job.txt", None, "job.txt: project files must end in .mtsd"),
         ("create", "exists.mtsd", b"keep", "exists.mtsd already exists"),
@@ -172,3 +184,79 @@ def test_routes_are_in_the_openapi_schema(client: TestClient) -> None:
     paths = client.get("/openapi.json", headers=HEADERS).json()["paths"]
     for action in ("create", "open", "save", "close"):
         assert f"/api/v1/project/{action}" in paths
+
+
+# --- spec 08 step 2: lock, recovery, backup fallback -------------------------------
+
+
+def test_open_in_another_window_is_409(tmp_path: Path) -> None:
+    path, _ = full_file(tmp_path)
+    first, second = TestClient(create_app(TOKEN)), TestClient(create_app(TOKEN))
+    assert post(first, "open", {"path": str(path)}).status_code == 200
+    response = post(second, "open", {"path": str(path)})
+    assert response.status_code == 409
+    assert response.json()["detail"] == "job.mtsd is already open in another window"
+
+
+def test_recovery_reports_lock_and_snapshots(client: TestClient, tmp_path: Path) -> None:
+    path, _ = full_file(tmp_path)
+
+    def recovery() -> Any:
+        return client.get("/api/v1/project/recovery", params={"path": str(path)}, headers=HEADERS)
+
+    assert recovery().json() == {"lock": "none", "backups": []}
+    post(client, "open", {"path": str(path)})
+    body = recovery().json()
+    assert body["lock"] == "in_use"
+    assert len(body["backups"]) == 1
+    assert body["backups"][0]["name"].startswith("job-")
+    assert datetime.fromisoformat(body["backups"][0]["saved_at"]).tzinfo is not None
+
+
+@pytest.mark.parametrize(
+    ("path", "message"),
+    [("relative.mtsd", "path must be absolute"), ("ABS/job.txt", "must end in .mtsd")],
+)
+def test_recovery_rejects_bad_paths(
+    client: TestClient, tmp_path: Path, path: str, message: str
+) -> None:
+    path = path.replace("ABS", str(tmp_path))
+    response = client.get("/api/v1/project/recovery", params={"path": path}, headers=HEADERS)
+    assert response.status_code == 422
+    assert message in response.json()["detail"]
+
+
+def test_damaged_file_opens_from_backup_with_notice(client: TestClient, tmp_path: Path) -> None:
+    path, on_disk = full_file(tmp_path)
+    post(client, "open", {"path": str(path)})  # snapshot on open
+    post(client, "close")
+    path.write_bytes(b"garbage")
+    response = post(client, "open", {"path": str(path)})
+    assert response.status_code == 200
+    body = response.json()
+    assert Project.model_validate(body["project"]) == on_disk
+    assert body["notice"].startswith("job.mtsd could not be read")
+    assert "Opened the backup from" in body["notice"]
+    saved = post(client, "save")  # replaces the damaged file
+    assert saved.status_code == 200
+    assert saved.json()["notice"] is None
+
+
+def test_recover_endpoint(client: TestClient, tmp_path: Path) -> None:
+    path, on_disk = full_file(tmp_path)
+    post(client, "open", {"path": str(path)})
+    post(client, "close")
+    response = post(client, "recover", {"path": str(path)})
+    assert response.status_code == 200
+    assert Project.model_validate(response.json()["project"]).settings == on_disk.settings
+    assert response.json()["notice"].startswith("Recovered the snapshot from")
+    post(client, "close")
+    missing = post(client, "recover", {"path": str(path), "backup": "nope.mtsd"})
+    assert missing.status_code == 422
+    assert missing.json()["detail"] == "job.mtsd: no backup named nope.mtsd"
+
+
+def test_recovery_routes_need_the_token(client: TestClient, tmp_path: Path) -> None:
+    path = str(tmp_path / "x.mtsd")
+    assert client.get("/api/v1/project/recovery", params={"path": path}).status_code == 401
+    assert client.post("/api/v1/project/recover", json={"path": path}).status_code == 401

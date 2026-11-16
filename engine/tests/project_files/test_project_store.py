@@ -156,7 +156,7 @@ def test_create_refuses_an_existing_file(tmp_path: Path) -> None:
 
 def test_create_in_a_missing_folder_leaves_nothing(tmp_path: Path) -> None:
     path = tmp_path / "missing" / "job.mtsd"
-    with pytest.raises(ProjectFileError, match="cannot be opened"):
+    with pytest.raises(ProjectFileError, match=r"^job\.mtsd cannot be opened"):
         create_project(path, ProjectSettings())
     assert not path.exists()
 
