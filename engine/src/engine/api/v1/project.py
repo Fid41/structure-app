@@ -1,4 +1,4 @@
-"""/api/v1/project: create, open, save, close, recovery (spec 08 steps 1-2).
+"""/api/v1/project: create, open, save, close, recovery, settings (spec 08 steps 1-3).
 
 The engine holds one open project for the session (`ProjectSession` on `app.state`).
 Session conflicts (none open, one already open, open in another window) are 409; file
@@ -23,6 +23,8 @@ from .project_schemas import (
     RecoverProjectRequest,
     RecoveryResponse,
     SaveStatusResponse,
+    SettingsResponse,
+    UpdateSettingsRequest,
     absolute_path,
 )
 
@@ -45,14 +47,24 @@ def _run[R](action: Callable[[], R]) -> R:
 
 
 def _response(opened: Opened) -> ProjectResponse:
-    return ProjectResponse(path=str(opened.path), project=opened.project, notice=opened.notice)
+    return ProjectResponse(
+        path=str(opened.path),
+        project=opened.project,
+        code_label=opened.project.settings.code_label(),
+        notice=opened.notice,
+    )
 
 
 @router.post("/create")
 def post_create(body: CreateProjectRequest, request: Request) -> ProjectResponse:
-    """Create a new project file (the path must not exist) and open it."""
+    """Create a new project file and open it.
+
+    The path must not exist unless `overwrite`; replacing the open project or one open in
+    another window is 409.
+    """
     session = _session(request)
-    return _response(_run(lambda: session.create(Path(body.path), body.settings)))
+    path = Path(body.path)
+    return _response(_run(lambda: session.create(path, body.settings, body.overwrite)))
 
 
 @router.post("/open")
@@ -73,6 +85,32 @@ def post_save(request: Request) -> ProjectResponse:
             return session.current()
 
     return _response(_run(save))
+
+
+@router.get("/current")
+def get_current(request: Request) -> ProjectResponse | None:
+    """The open project, or null (the UI asks after a reload)."""
+    session = _session(request)
+    with session.lock:
+        if session.path is None:
+            return None
+        return _response(session.current())
+
+
+@router.post("/settings")
+def post_settings(body: UpdateSettingsRequest, request: Request) -> SettingsResponse:
+    """Replace the project settings (autosaved). A design-affecting change (code, edition,
+    materials of the chosen code, covers, bar mark) marks every designed result out of date.
+    """
+    session = _session(request)
+
+    def update() -> SettingsResponse:
+        with session.lock:
+            marked = session.update_settings(body.settings)
+            opened = _response(session.current())
+        return SettingsResponse(**dict(opened), marked_out_of_date=marked)
+
+    return _run(update)
 
 
 @router.post("/close")

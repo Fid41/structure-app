@@ -42,6 +42,12 @@ class ProjectPathRequest(_Request):
 
 class CreateProjectRequest(ProjectPathRequest):
     settings: ProjectSettings = ProjectSettings()
+    # True only after the native Save dialog confirmed replacing an existing file (step 3).
+    overwrite: bool = False
+
+
+class UpdateSettingsRequest(_Request):
+    settings: ProjectSettings
 
 
 class OpenProjectRequest(ProjectPathRequest):
@@ -55,7 +61,12 @@ class RecoverProjectRequest(ProjectPathRequest):
 class ProjectResponse(BaseModel):
     path: str
     project: Project
+    code_label: str  # short code name for the top bar badge, as on the calc sheet header
     notice: str | None = None  # crash recovery or backup fallback, shown to the user
+
+
+class SettingsResponse(ProjectResponse):
+    marked_out_of_date: int  # results made out of date by this change
 
 
 class CloseProjectResponse(BaseModel):

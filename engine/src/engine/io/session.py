@@ -8,11 +8,16 @@ Rules (founder, unit 3.2):
   is kept as `job-damaged-<time>.mtsd` and replaced by the next save.
 - Snapshots: on open, at most one per `BACKUP_MIN_INTERVAL_s` while saving, and on close
   (only if something was saved since the last one).
+- Creating over an existing file (`overwrite`, confirmed in the native Save dialog) is
+  refused while that file is the open project or open in another window; a valid old file
+  is snapshotted first, so it stays recoverable.
+- Changing a design-affecting setting marks every designed result out of date.
 - Edits mark the project unsaved and start the autosave countdown (`AutosaveTimer`). Close
   saves pending changes first, then releases the lock; if that save fails the project stays
   open.
 """
 
+import os
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -39,8 +44,8 @@ from engine.io.project_store import (
     require_project_path,
     save_project,
 )
-from engine.model.project import Project
-from engine.model.settings import ProjectSettings
+from engine.model.project import Project, mark_results_out_of_date
+from engine.model.settings import ProjectSettings, affects_design
 
 
 class SessionStateError(Exception):
@@ -109,11 +114,24 @@ class ProjectSession:
             raise SessionStateError("no project is open")
         return Opened(self.path, self.project, self.notice)
 
-    def create(self, path: Path, settings: ProjectSettings) -> Opened:
+    def create(self, path: Path, settings: ProjectSettings, overwrite: bool = False) -> Opened:
         with self.lock:
+            if self.path is not None and _same_file(self.path, path):
+                raise SessionStateError(
+                    f"{path.name} is the open project; close it before replacing it"
+                )
             self._require_closed()
+            require_project_path(path)
+            if path.exists() and not overwrite:
+                raise ProjectFileError(f"{path.name} already exists")
+            if lock_state(path) is LockState.IN_USE:
+                raise ProjectInUseError(
+                    f"{path.name} is open in another window; close it there before replacing it"
+                )
             now = self._clock()
-            project = create_project(path, settings, now=now)
+            if overwrite and is_project_file(path):
+                take_backup(path, now)  # the replaced project stays recoverable
+            project = create_project(path, settings, now=now, overwrite=overwrite)
             acquire_lock(path, now)
             return self._set(path, project, None)
 
@@ -176,6 +194,18 @@ class ProjectSession:
             self._dirty = True
             self._status = SaveStatus(SaveState.PENDING, self._status.saved_at)
             self._autosave.edited()
+
+    def update_settings(self, settings: ProjectSettings) -> int:
+        """Replace the project settings; returns how many results became out of date."""
+        with self.lock:
+            project = self.current().project
+            if settings == project.settings:
+                return 0
+            marked = 0
+            if affects_design(project.settings, settings):
+                project, marked = mark_results_out_of_date(project)
+            self.edit(project.model_copy(update={"settings": settings}))
+            return marked
 
     def save(self) -> Project:
         """Save now (Ctrl+S, and every autosave)."""
@@ -303,6 +333,11 @@ class ProjectSession:
             if b.path.name == backup_name:
                 return b
         raise ProjectFileError(f"{path.name}: no backup named {backup_name}")
+
+
+def _same_file(first: Path, second: Path) -> bool:
+    """Same path after resolving; case-insensitive on Windows."""
+    return os.path.normcase(first.resolve()) == os.path.normcase(second.resolve())
 
 
 def _newest_valid(path: Path) -> Backup | None:

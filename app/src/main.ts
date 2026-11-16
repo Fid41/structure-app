@@ -1,9 +1,15 @@
 import { app, BrowserWindow, dialog, ipcMain } from "electron";
-import { writeFile } from "node:fs/promises";
+import { access, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { startEngine, type RunningEngine } from "./engine/launcher.js";
 import { closeProject, type EngineConnection } from "./engine/process.js";
+import {
+  chooseNewProjectPath,
+  chooseProjectToOpen,
+  type ProjectDialogDeps,
+} from "./files/projectDialogs.js";
 import { savePdf } from "./files/savePdf.js";
+import { createRecentStore } from "./settings/recent.js";
 
 // Set by the dev workflow to load the Vite dev server instead of the built UI.
 const devServerUrl = process.env["VITE_DEV_SERVER_URL"];
@@ -11,6 +17,26 @@ const devServerUrl = process.env["VITE_DEV_SERVER_URL"];
 const repoRoot = path.join(__dirname, "..", "..");
 
 let engine: RunningEngine | null = null;
+
+async function exists(filePath: string): Promise<boolean> {
+  try {
+    await access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function dialogDeps(window: BrowserWindow | null): ProjectDialogDeps {
+  return {
+    showOpenDialog: (options) =>
+      window ? dialog.showOpenDialog(window, options) : dialog.showOpenDialog(options),
+    showSaveDialog: (options) =>
+      window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options),
+    exists,
+    defaultDir: app.getPath("documents"),
+  };
+}
 
 function stopEngine(): void {
   engine?.stop();
@@ -93,5 +119,25 @@ void app.whenReady().then(() => {
       bytes,
     );
   });
+  ipcMain.handle("project:open-dialog", (event, purpose: unknown) =>
+    chooseProjectToOpen(dialogDeps(BrowserWindow.fromWebContents(event.sender)), purpose),
+  );
+  ipcMain.handle("project:new-dialog", (event, name: unknown) =>
+    chooseNewProjectPath(dialogDeps(BrowserWindow.fromWebContents(event.sender)), name),
+  );
+  const recent = createRecentStore({
+    readFile: (filePath) => readFile(filePath, "utf-8"),
+    writeFile: (filePath, data) => writeFile(filePath, data, "utf-8"),
+    rename,
+    exists,
+    settingsPath: path.join(app.getPath("userData"), "app-settings.json"),
+    now: () => new Date(),
+    caseInsensitive: process.platform === "win32",
+  });
+  ipcMain.handle("recent:list", () => recent.list());
+  ipcMain.handle("recent:add", (_event, filePath: unknown, name: unknown) =>
+    recent.add(filePath, name),
+  );
+  ipcMain.handle("recent:remove", (_event, filePath: unknown) => recent.remove(filePath));
   createWindow();
 });

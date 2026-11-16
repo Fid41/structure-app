@@ -3,20 +3,31 @@
 Both codes' material values are kept, so switching the design code and back restores them.
 The values a new project starts with are PRACTICE DEFAULTS (founder, unit 3.1), not code
 values: the engineer edits them on the project setup screen.
+
+Material and cover limits (unit 3.3, founder): what the designers accept (BS 8110 fy 250 or
+460, EC2 fck ≤ 50, fyk 400-600) plus PRACTICE ranges, which are founder decisions and not
+code values (fcu 20-50, fyv 250 or 460, fck ≥ 16, fywk 400-600, Δcdev 0-15 mm, covers
+15-100 mm). Each limit appears as minimum/maximum or enum in the OpenAPI schema, which the
+setup screen reads; the engine stays the authority (422 with the message below).
 """
 
-from typing import Literal
+from typing import Annotated, Any, Literal
+
+from pydantic import AfterValidator, Field
 
 from engine.codes.base import CodeSettings
-from engine.codes.bs8110.edition import DEFAULT_EDITION, BS8110Edition
+from engine.codes.bs8110.edition import DEFAULT_EDITION, SHORT_LABEL, BS8110Edition
+from engine.codes.bs8110.factors import STEEL_CLASS_BY_FY
+from engine.codes.ec2.factors import FCK_MAX_MPa, FYK_MAX_MPa, FYK_MIN_MPa
 from engine.codes.ec2.settings import (
     DEFAULT_COMBINATION_RULE,
     DEFAULT_NATIONAL_ANNEX,
     CombinationRule,
     EC2NationalAnnex,
 )
+from engine.codes.ec2.settings import SHORT_LABEL as EC2_SHORT_LABEL
 from engine.detailing.bars import DEFAULT_BAR_MARK, BarMark
-from engine.model.base import Frozen, Positive, Text
+from engine.model.base import Frozen, Text
 
 DesignCodeName = Literal["BS8110", "EC2"]
 BS8110Exposure = Literal["mild", "moderate", "severe", "very_severe", "most_severe"]
@@ -45,13 +56,104 @@ EC2ExposureClass = Literal[
 DisplayUnits = Literal["kN_m_mm"]
 
 
+def _in_range(name: str, low: float, high: float, unit: str, basis: str) -> AfterValidator:
+    """Reject values outside [low, high] with a message naming the limit and its basis."""
+
+    def check(value: float) -> float:
+        if not low <= value <= high:
+            limit = f"{low:g} to {high:g} {unit} ({basis})"
+            raise ValueError(f"{name} must be {limit}, got {value:g}")
+        return value
+
+    return AfterValidator(check)
+
+
+def _one_of(name: str, values: tuple[float, ...], unit: str, basis: str) -> AfterValidator:
+    """Reject values other than `values`."""
+
+    def check(value: float) -> float:
+        if value not in values:
+            allowed = " or ".join(f"{v:g}" for v in values)
+            raise ValueError(f"{name} must be {allowed} {unit} ({basis}), got {value:g}")
+        return value
+
+    return AfterValidator(check)
+
+
+def _schema_range(low: float, high: float) -> Any:
+    """The limits as JSON schema minimum/maximum, read by the setup screen."""
+    return Field(allow_inf_nan=False, json_schema_extra={"minimum": low, "maximum": high})
+
+
+def _schema_enum(values: tuple[float, ...]) -> Any:
+    return Field(allow_inf_nan=False, json_schema_extra={"enum": list(values)})
+
+
+# Practice ranges (founder, unit 3.3; decisions log), not code values.
+COVER_MIN_mm = 15.0
+COVER_MAX_mm = 100.0
+FCU_MIN_MPa = 20.0
+FCU_MAX_MPa = 50.0
+FCK_MIN_MPa = 16.0
+DELTA_C_DEV_MIN_mm = 0.0
+DELTA_C_DEV_MAX_mm = 15.0
+PRACTICE = "practice range"
+
+# BS 8110 steel strengths the detailing tables cover (Table 3.25 / 3.28; fy 500 open).
+# Links use the same two grades (practice, founder).
+BS8110_FY_VALUES_MPa = tuple(sorted(STEEL_CLASS_BY_FY))
+
+N_MM2 = "N/mm²"
+Cover = Annotated[
+    float,
+    _schema_range(COVER_MIN_mm, COVER_MAX_mm),
+    _in_range("cover", COVER_MIN_mm, COVER_MAX_mm, "mm", PRACTICE),
+]
+Fcu = Annotated[
+    float,
+    _schema_range(FCU_MIN_MPa, FCU_MAX_MPa),
+    _in_range("fcu", FCU_MIN_MPa, FCU_MAX_MPa, N_MM2, PRACTICE),
+]
+Fy = Annotated[
+    float,
+    _schema_enum(BS8110_FY_VALUES_MPa),
+    _one_of("fy", BS8110_FY_VALUES_MPa, N_MM2, "BS 8110 Table 3.25 / 3.28"),
+]
+Fyv = Annotated[
+    float,
+    _schema_enum(BS8110_FY_VALUES_MPa),
+    _one_of("fyv", BS8110_FY_VALUES_MPa, N_MM2, PRACTICE),
+]
+# fck above 50: the stress block changes (not implemented); below 16: practice.
+Fck = Annotated[
+    float,
+    _schema_range(FCK_MIN_MPa, FCK_MAX_MPa),
+    _in_range("fck", FCK_MIN_MPa, FCK_MAX_MPa, N_MM2, "practice minimum, C50/60 maximum"),
+]
+Fyk = Annotated[
+    float,
+    _schema_range(FYK_MIN_MPa, FYK_MAX_MPa),
+    _in_range("fyk", FYK_MIN_MPa, FYK_MAX_MPa, N_MM2, "EN 1992-1-1 Annex C"),
+]
+Fywk = Annotated[
+    float,
+    _schema_range(FYK_MIN_MPa, FYK_MAX_MPa),
+    _in_range("fywk", FYK_MIN_MPa, FYK_MAX_MPa, N_MM2, PRACTICE),
+]
+DeltaCDev = Annotated[
+    float,
+    _schema_range(DELTA_C_DEV_MIN_mm, DELTA_C_DEV_MAX_mm),
+    _in_range("Δcdev", DELTA_C_DEV_MIN_mm, DELTA_C_DEV_MAX_mm, "mm", PRACTICE),
+]
+
+
 class BS8110Settings(Frozen):
     """BS 8110 edition and materials. Practice defaults: C30, fy 460, fyv 460, mild."""
 
     edition: BS8110Edition = DEFAULT_EDITION
-    fcu_MPa: Positive = 30.0
-    fy_MPa: Positive = 460.0
-    fyv_MPa: Positive = 460.0
+    fcu_MPa: Fcu = 30.0
+    fy_MPa: Fy = 460.0
+    fyv_MPa: Fyv = 460.0
     exposure: BS8110Exposure = "mild"
 
 
@@ -63,21 +165,21 @@ class EC2Settings(Frozen):
 
     national_annex: EC2NationalAnnex = DEFAULT_NATIONAL_ANNEX
     combination_rule: CombinationRule = DEFAULT_COMBINATION_RULE
-    fck_MPa: Positive = 30.0
-    fyk_MPa: Positive = 500.0
-    fywk_MPa: Positive = 500.0
-    delta_c_dev_mm: Positive = 10.0
+    fck_MPa: Fck = 30.0
+    fyk_MPa: Fyk = 500.0
+    fywk_MPa: Fywk = 500.0
+    delta_c_dev_mm: DeltaCDev = 10.0
     exposure_class: EC2ExposureClass = "XC1"
 
 
 class Covers(Frozen):
     """Nominal cover by element type. Practice defaults, checked by each designer."""
 
-    slab_mm: Positive = 25.0
-    beam_mm: Positive = 30.0
-    column_mm: Positive = 40.0
-    wall_mm: Positive = 30.0
-    foundation_mm: Positive = 50.0
+    slab_mm: Cover = 25.0
+    beam_mm: Cover = 30.0
+    column_mm: Cover = 40.0
+    wall_mm: Cover = 30.0
+    foundation_mm: Cover = 50.0
 
 
 class ProjectSettings(Frozen):
@@ -99,3 +201,21 @@ class ProjectSettings(Frozen):
                 combination_rule=self.ec2.combination_rule.value,
             )
         return CodeSettings(edition=self.bs8110.edition.value)
+
+    def code_label(self) -> str:
+        """Short code name as on every calc sheet page ("BS 8110 Amd 3", "EC2 UK NA")."""
+        if self.code == "EC2":
+            return EC2_SHORT_LABEL[self.ec2.national_annex]
+        return SHORT_LABEL[self.bs8110.edition]
+
+    def design_basis(self) -> tuple[object, ...]:
+        """The settings a design depends on: the chosen code with its edition and materials,
+        covers and bar mark (labels). Name, client, engineer, display units and the other
+        code's values are not part of it."""
+        active = self.ec2 if self.code == "EC2" else self.bs8110
+        return (self.code, active, self.covers, self.bar_mark)
+
+
+def affects_design(old: ProjectSettings, new: ProjectSettings) -> bool:
+    """True when changing `old` to `new` makes existing results out of date."""
+    return old.design_basis() != new.design_basis()

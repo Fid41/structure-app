@@ -57,9 +57,32 @@ export interface paths {
         put?: never;
         /**
          * Post Create
-         * @description Create a new project file (the path must not exist) and open it.
+         * @description Create a new project file and open it.
+         *
+         *     The path must not exist unless `overwrite`; replacing the open project or one open in
+         *     another window is 409.
          */
         post: operations["post_create_api_v1_project_create_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Current
+         * @description The open project, or null (the UI asks after a reload).
+         */
+        get: operations["get_current_api_v1_project_current_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -140,6 +163,27 @@ export interface paths {
          * @description Write the open project to its file; returns it with the new `modified` time.
          */
         post: operations["post_save_api_v1_project_save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Settings
+         * @description Replace the project settings (autosaved). A design-affecting change (code, edition,
+         *     materials of the chosen code, covers, bar mark) marks every designed result out of date.
+         */
+        post: operations["post_settings_api_v1_project_settings_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -268,13 +312,15 @@ export interface components {
             /**
              * Fy Mpa
              * @default 460
+             * @enum {number}
              */
-            fy_MPa: number;
+            fy_MPa: 250 | 460;
             /**
              * Fyv Mpa
              * @default 460
+             * @enum {number}
              */
-            fyv_MPa: number;
+            fyv_MPa: 250 | 460;
         };
         /** BackupOut */
         BackupOut: {
@@ -470,6 +516,11 @@ export interface components {
         };
         /** CreateProjectRequest */
         CreateProjectRequest: {
+            /**
+             * Overwrite
+             * @default false
+             */
+            overwrite: boolean;
             /** Path */
             path: string;
             /**
@@ -997,6 +1048,8 @@ export interface components {
         };
         /** ProjectResponse */
         ProjectResponse: {
+            /** Code Label */
+            code_label: string;
             /** Notice */
             notice?: string | null;
             /** Path */
@@ -1258,6 +1311,18 @@ export interface components {
              */
             unit: "kN·m" | "kN";
         };
+        /** SettingsResponse */
+        SettingsResponse: {
+            /** Code Label */
+            code_label: string;
+            /** Marked Out Of Date */
+            marked_out_of_date: number;
+            /** Notice */
+            notice?: string | null;
+            /** Path */
+            path: string;
+            project: components["schemas"]["Project"];
+        };
         /**
          * ShearPointOut
          * @description One SFD plot point (a station); x from the beam's left end.
@@ -1408,6 +1473,10 @@ export interface components {
          * @enum {string}
          */
         SupportType: "pinned" | "fixed" | "free";
+        /** UpdateSettingsRequest */
+        UpdateSettingsRequest: {
+            settings: components["schemas"]["ProjectSettings"];
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -1526,6 +1595,26 @@ export interface operations {
             };
         };
     };
+    get_current_api_v1_project_current_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectResponse"] | null;
+                };
+            };
+        };
+    };
     post_open_api_v1_project_open_post: {
         parameters: {
             query?: never;
@@ -1639,6 +1728,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectResponse"];
+                };
+            };
+        };
+    };
+    post_settings_api_v1_project_settings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

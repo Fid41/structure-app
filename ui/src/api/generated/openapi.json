@@ -117,19 +117,26 @@
           },
           "fcu_MPa": {
             "default": 30.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 50.0,
+            "minimum": 20.0,
             "title": "Fcu Mpa",
             "type": "number"
           },
           "fy_MPa": {
             "default": 460.0,
-            "exclusiveMinimum": 0.0,
+            "enum": [
+              250.0,
+              460.0
+            ],
             "title": "Fy Mpa",
             "type": "number"
           },
           "fyv_MPa": {
             "default": 460.0,
-            "exclusiveMinimum": 0.0,
+            "enum": [
+              250.0,
+              460.0
+            ],
             "title": "Fyv Mpa",
             "type": "number"
           }
@@ -530,31 +537,36 @@
         "properties": {
           "beam_mm": {
             "default": 30.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "minimum": 15.0,
             "title": "Beam Mm",
             "type": "number"
           },
           "column_mm": {
             "default": 40.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "minimum": 15.0,
             "title": "Column Mm",
             "type": "number"
           },
           "foundation_mm": {
             "default": 50.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "minimum": 15.0,
             "title": "Foundation Mm",
             "type": "number"
           },
           "slab_mm": {
             "default": 25.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "minimum": 15.0,
             "title": "Slab Mm",
             "type": "number"
           },
           "wall_mm": {
             "default": 30.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "minimum": 15.0,
             "title": "Wall Mm",
             "type": "number"
           }
@@ -565,6 +577,11 @@
       "CreateProjectRequest": {
         "additionalProperties": false,
         "properties": {
+          "overwrite": {
+            "default": false,
+            "title": "Overwrite",
+            "type": "boolean"
+          },
           "path": {
             "maxLength": 4096,
             "minLength": 1,
@@ -767,7 +784,8 @@
           },
           "delta_c_dev_mm": {
             "default": 10.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 15.0,
+            "minimum": 0.0,
             "title": "Delta C Dev Mm",
             "type": "number"
           },
@@ -798,19 +816,22 @@
           },
           "fck_MPa": {
             "default": 30.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 50.0,
+            "minimum": 16.0,
             "title": "Fck Mpa",
             "type": "number"
           },
           "fyk_MPa": {
             "default": 500.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 600.0,
+            "minimum": 400.0,
             "title": "Fyk Mpa",
             "type": "number"
           },
           "fywk_MPa": {
             "default": 500.0,
-            "exclusiveMinimum": 0.0,
+            "maximum": 600.0,
+            "minimum": 400.0,
             "title": "Fywk Mpa",
             "type": "number"
           },
@@ -1650,6 +1671,10 @@
       },
       "ProjectResponse": {
         "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
           "notice": {
             "anyOf": [
               {
@@ -1671,7 +1696,8 @@
         },
         "required": [
           "path",
-          "project"
+          "project",
+          "code_label"
         ],
         "title": "ProjectResponse",
         "type": "object"
@@ -2306,6 +2332,44 @@
         "title": "SectionOut",
         "type": "object"
       },
+      "SettingsResponse": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "marked_out_of_date": {
+            "title": "Marked Out Of Date",
+            "type": "integer"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          }
+        },
+        "required": [
+          "path",
+          "project",
+          "code_label",
+          "marked_out_of_date"
+        ],
+        "title": "SettingsResponse",
+        "type": "object"
+      },
       "ShearPointOut": {
         "additionalProperties": false,
         "description": "One SFD plot point (a station); x from the beam's left end.",
@@ -2647,6 +2711,19 @@
         "title": "SupportType",
         "type": "string"
       },
+      "UpdateSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/ProjectSettings"
+          }
+        },
+        "required": [
+          "settings"
+        ],
+        "title": "UpdateSettingsRequest",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2797,7 +2874,7 @@
     },
     "/api/v1/project/create": {
       "post": {
-        "description": "Create a new project file (the path must not exist) and open it.",
+        "description": "Create a new project file and open it.\n\nThe path must not exist unless `overwrite`; replacing the open project or one open in\nanother window is 409.",
         "operationId": "post_create_api_v1_project_create_post",
         "requestBody": {
           "content": {
@@ -2832,6 +2909,33 @@
           }
         },
         "summary": "Post Create"
+      }
+    },
+    "/api/v1/project/current": {
+      "get": {
+        "description": "The open project, or null (the UI asks after a reload).",
+        "operationId": "get_current_api_v1_project_current_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProjectResponse"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Current Api V1 Project Current Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Current"
       }
     },
     "/api/v1/project/open": {
@@ -2971,6 +3075,45 @@
           }
         },
         "summary": "Post Save"
+      }
+    },
+    "/api/v1/project/settings": {
+      "post": {
+        "description": "Replace the project settings (autosaved). A design-affecting change (code, edition,\nmaterials of the chosen code, covers, bar mark) marks every designed result out of date.",
+        "operationId": "post_settings_api_v1_project_settings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Settings"
       }
     },
     "/api/v1/project/status": {

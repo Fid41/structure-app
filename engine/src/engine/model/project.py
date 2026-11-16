@@ -23,6 +23,8 @@ from engine.model.settings import ProjectSettings
 NODE_MERGE_TOLERANCE_mm = 1.0
 
 ElementStatus = Literal["not_designed", "pass", "fail", "out_of_date", "override_fail"]
+# Statuses that a change of inputs makes stale (architecture §4); never re-run automatically.
+DESIGNED_STATUSES: frozenset[ElementStatus] = frozenset({"pass", "fail", "override_fail"})
 
 
 class ProjectMeta(Frozen):
@@ -114,6 +116,16 @@ def new_project(settings: ProjectSettings, now: datetime) -> Project:
     """An empty project created at `now` (timezone-aware) by this engine version."""
     meta = ProjectMeta(created=now, modified=now, app_version=engine.__version__)
     return Project(meta=meta, settings=settings)
+
+
+def mark_results_out_of_date(project: Project) -> tuple[Project, int]:
+    """Every designed result becomes `out_of_date`; returns the project and how many."""
+    results = tuple(
+        r.model_copy(update={"status": "out_of_date"}) if r.status in DESIGNED_STATUSES else r
+        for r in project.results
+    )
+    marked = sum(r.status in DESIGNED_STATUSES for r in project.results)
+    return project.model_copy(update={"results": results}), marked
 
 
 def _nodes_apart(nodes: Sequence[Node]) -> None:

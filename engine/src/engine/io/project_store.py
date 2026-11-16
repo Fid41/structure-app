@@ -50,10 +50,17 @@ def create_project(
     settings: ProjectSettings,
     now: datetime | None = None,
     migrations: Sequence[Migration] = MIGRATIONS,
+    *,
+    overwrite: bool = False,
 ) -> Project:
-    """Create a new, empty project file at `path` (must not exist) and return the project."""
+    """Create a new, empty project file at `path` and return the project.
+
+    `path` must not exist unless `overwrite` (the user confirmed replacing it in the native
+    Save dialog). The new file replaces the old one atomically, so a crash mid-write leaves
+    the old file intact.
+    """
     require_project_path(path)
-    if path.exists():
+    if path.exists() and not overwrite:
         raise ProjectFileError(f"{path.name} already exists")
     project = new_project(settings, now or datetime.now(UTC))
     _write_file(path, project, migrations)
