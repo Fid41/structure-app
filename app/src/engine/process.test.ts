@@ -2,6 +2,8 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
+  closeProject,
+  CLOSE_PROJECT_TIMEOUT_MS,
   createToken,
   EngineStartError,
   findFreePort,
@@ -97,5 +99,39 @@ describe("killCommand", () => {
 
   it("uses a normal signal elsewhere", () => {
     expect(killCommand(42, "linux")).toBeNull();
+  });
+});
+
+describe("closeProject", () => {
+  it("posts to the close route with the token", async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 200 }));
+    await expect(closeProject(connection, { fetchFn })).resolves.toBe(true);
+    const [url, init] = fetchFn.mock.calls[0] ?? [];
+    expect(url).toBe("http://127.0.0.1:50123/api/v1/project/close");
+    expect(init?.method).toBe("POST");
+    expect(init?.headers).toEqual({ [TOKEN_HEADER]: "abc" });
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("resolves false when the engine refuses or cannot save", async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 422 }));
+    await expect(closeProject(connection, { fetchFn })).resolves.toBe(false);
+  });
+
+  it("never throws when the engine is gone", async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockRejectedValue(new Error("ECONNREFUSED"));
+    await expect(closeProject(connection, { fetchFn })).resolves.toBe(false);
+  });
+
+  it("gives up after the timeout", async () => {
+    const fetchFn = vi.fn<typeof fetch>((_url, init) => {
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+      });
+    });
+    const started = Date.now();
+    await expect(closeProject(connection, { fetchFn, timeoutMs: 50 })).resolves.toBe(false);
+    expect(Date.now() - started).toBeLessThan(1_000);
+    expect(CLOSE_PROJECT_TIMEOUT_MS).toBe(2_000);
   });
 });

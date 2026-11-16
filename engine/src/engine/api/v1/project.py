@@ -22,6 +22,7 @@ from .project_schemas import (
     ProjectResponse,
     RecoverProjectRequest,
     RecoveryResponse,
+    SaveStatusResponse,
     absolute_path,
 )
 
@@ -76,8 +77,18 @@ def post_save(request: Request) -> ProjectResponse:
 
 @router.post("/close")
 def post_close(request: Request) -> CloseProjectResponse:
-    """Close the open project (snapshot if saved since the last one) and release the lock."""
+    """Save pending changes, snapshot if saved since the last one, release the lock.
+
+    422 (project still open) if the pending changes cannot be saved.
+    """
     return CloseProjectResponse(closed=_run(_session(request).close))
+
+
+@router.get("/status")
+def get_status(request: Request) -> SaveStatusResponse:
+    """Autosave state of the open project; polled by the status bar."""
+    status = _session(request).status()
+    return SaveStatusResponse(state=status.state, saved_at=status.saved_at, message=status.message)
 
 
 @router.get("/recovery")

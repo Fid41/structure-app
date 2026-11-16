@@ -9,6 +9,7 @@ import json
 import os
 import sqlite3
 import sys
+import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -26,6 +27,9 @@ from engine.model.settings import ProjectSettings
 
 PROJECT_EXTENSION = ".mtsd"  # Metta Tech Structural Design (founder, D5)
 FILE_FORMAT = "mtsd"  # `meta.format`: tells a project file from any other SQLite file
+
+_REPLACE_ATTEMPTS = 5
+_REPLACE_RETRY_s = 0.05
 
 _DATA_TABLES = (
     "settings",
@@ -115,14 +119,26 @@ def _write_file(path: Path, project: Project, migrations: Sequence[Migration]) -
             migrate(conn, migrations)
             _write(conn, project)
         _fsync_file(temp)
-        try:
-            os.replace(temp, path)
-        except OSError as error:
-            raise ProjectFileError(f"{path.name} could not be replaced: {error}") from None
+        _replace(temp, path)
         _fsync_folder(path.parent)
     except BaseException:
         temp.unlink(missing_ok=True)
         raise
+
+
+def _replace(temp: Path, path: Path) -> None:
+    """Rename `temp` over `path`. On Windows another program (antivirus, indexer, preview)
+    holding the file open blocks the rename for a moment, so retry briefly."""
+    for attempt in range(_REPLACE_ATTEMPTS):
+        try:
+            os.replace(temp, path)
+            return
+        except PermissionError as error:
+            if attempt == _REPLACE_ATTEMPTS - 1:
+                raise ProjectFileError(f"{path.name} could not be replaced: {error}") from None
+            time.sleep(_REPLACE_RETRY_s)
+        except OSError as error:
+            raise ProjectFileError(f"{path.name} could not be replaced: {error}") from None
 
 
 def _fsync_file(path: Path) -> None:

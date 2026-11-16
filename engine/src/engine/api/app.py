@@ -1,5 +1,8 @@
 """FastAPI application factory."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 import engine
@@ -11,6 +14,14 @@ from engine.io.session import ProjectSession
 API_V1_PREFIX = "/api/v1"
 
 
+@asynccontextmanager
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    yield
+    # Server stopping: save pending changes and release the project lock (spec 08 step 2).
+    session: ProjectSession = app.state.project_session
+    session.shutdown()
+
+
 def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     """Build the engine API. Every route requires the given session token.
 
@@ -18,7 +29,7 @@ def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     """
     if not token:
         raise ValueError("Engine token must not be empty")
-    app = FastAPI(title="Structure App Engine", version=engine.__version__)
+    app = FastAPI(title="Structure App Engine", version=engine.__version__, lifespan=_lifespan)
     app.add_middleware(TokenAuthMiddleware, token=token)
     add_cors(app)  # outermost: preflight is answered before the token check
     app.include_router(health.router, prefix=API_V1_PREFIX)

@@ -74,11 +74,34 @@ def test_failed_rename_leaves_the_old_file_intact(
         raise PermissionError("file in use")
 
     monkeypatch.setattr(os, "replace", refuse)
+    monkeypatch.setattr(project_store, "_REPLACE_RETRY_s", 0.0)
     with pytest.raises(ProjectFileError, match=r"job\.mtsd could not be replaced: file in use"):
         save_project(path, before)
     monkeypatch.undo()
     assert open_project(path) == before
     assert sorted(p.name for p in tmp_path.iterdir()) == ["job.mtsd"]
+
+
+def test_rename_is_retried_while_another_program_holds_the_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "job.mtsd"
+    before = saved_file(path)
+    real_replace = os.replace
+    calls: list[int] = []
+
+    def busy_twice(src: str, dst: str) -> None:
+        calls.append(1)
+        if len(calls) <= 2:
+            raise PermissionError("in use by another process")
+        real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", busy_twice)
+    monkeypatch.setattr(project_store, "_REPLACE_RETRY_s", 0.0)
+    saved = save_project(path, before.model_copy(update={"results": ()}))
+    monkeypatch.undo()
+    assert len(calls) == 3
+    assert open_project(path) == saved
 
 
 def test_save_refuses_a_damaged_file_unless_allowed(tmp_path: Path) -> None:

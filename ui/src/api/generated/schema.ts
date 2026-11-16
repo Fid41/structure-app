@@ -35,7 +35,9 @@ export interface paths {
         put?: never;
         /**
          * Post Close
-         * @description Close the open project (snapshot if saved since the last one) and release the lock.
+         * @description Save pending changes, snapshot if saved since the last one, release the lock.
+         *
+         *     422 (project still open) if the pending changes cannot be saved.
          */
         post: operations["post_close_api_v1_project_close_post"];
         delete?: never;
@@ -138,6 +140,26 @@ export interface paths {
          * @description Write the open project to its file; returns it with the new `modified` time.
          */
         post: operations["post_save_api_v1_project_save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Status
+         * @description Autosave state of the open project; polled by the status bar.
+         */
+        get: operations["get_status_api_v1_project_status_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1186,6 +1208,22 @@ export interface components {
             lock: components["schemas"]["LockState"];
         };
         /**
+         * SaveState
+         * @enum {string}
+         */
+        SaveState: "closed" | "saved" | "pending" | "saving" | "error";
+        /**
+         * SaveStatusResponse
+         * @description For the status bar: "Saving…" (pending, saving), "Saved ✓ <time>", or the error.
+         */
+        SaveStatusResponse: {
+            /** Message */
+            message?: string | null;
+            /** Saved At */
+            saved_at?: string | null;
+            state: components["schemas"]["SaveState"];
+        };
+        /**
          * SectionOut
          * @description A designed section: `design_value` is |M| in kN·m (sagging, hogging) or |V| in kN
          *     (shear).
@@ -1601,6 +1639,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectResponse"];
+                };
+            };
+        };
+    };
+    get_status_api_v1_project_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveStatusResponse"];
                 };
             };
         };

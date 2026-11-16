@@ -8,14 +8,19 @@ Rules (founder, unit 3.2):
   is kept as `job-damaged-<time>.mtsd` and replaced by the next save.
 - Snapshots: on open, at most one per `BACKUP_MIN_INTERVAL_s` while saving, and on close
   (only if something was saved since the last one).
+- Edits mark the project unsaved and start the autosave countdown (`AutosaveTimer`). Close
+  saves pending changes first, then releases the lock; if that save fails the project stays
+  open.
 """
 
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 
+from engine.io.autosave import AUTOSAVE_DELAY_s, AUTOSAVE_MAX_WAIT_s, AutosaveTimer
 from engine.io.backups import (
     Backup,
     BACKUP_MIN_INTERVAL_s,
@@ -55,6 +60,21 @@ class RecoveryInfo:
     backups: tuple[Backup, ...]
 
 
+class SaveState(StrEnum):
+    CLOSED = "closed"  # no project open
+    SAVED = "saved"
+    PENDING = "pending"  # edited, autosave counting down
+    SAVING = "saving"
+    ERROR = "error"  # the last save failed; retried after the autosave delay
+
+
+@dataclass(frozen=True)
+class SaveStatus:
+    state: SaveState
+    saved_at: datetime | None = None
+    message: str | None = None
+
+
 def _utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -69,8 +89,13 @@ class ProjectSession:
         self,
         clock: Callable[[], datetime] = _utc_now,
         backup_interval_s: float = BACKUP_MIN_INTERVAL_s,
+        autosave_delay_s: float = AUTOSAVE_DELAY_s,
+        autosave_max_wait_s: float = AUTOSAVE_MAX_WAIT_s,
     ) -> None:
         self.lock = threading.RLock()
+        self._autosave = AutosaveTimer(self._autosave_now, autosave_delay_s, autosave_max_wait_s)
+        self._dirty = False
+        self._status = SaveStatus(SaveState.CLOSED)
         self._clock = clock
         self._throttle = BackupThrottle(backup_interval_s)
         self.path: Path | None = None
@@ -139,32 +164,93 @@ class ProjectSession:
             notice = f"Recovered the snapshot from {local_time_text(backup.saved_at)}."
             return self._set(path, saved, notice)
 
-    def save(self) -> Project:
+    def status(self) -> SaveStatus:
+        """Read without the lock, so "saving" shows while a save holds it."""
+        return self._status
+
+    def edit(self, project: Project) -> None:
+        """Replace the open project (the hook for editing commands, spec 10) and autosave."""
         with self.lock:
-            current = self.current()
-            now = self._clock()
+            self.current()
+            self.project = project
+            self._dirty = True
+            self._status = SaveStatus(SaveState.PENDING, self._status.saved_at)
+            self._autosave.edited()
+
+    def save(self) -> Project:
+        """Save now (Ctrl+S, and every autosave)."""
+        with self.lock:
+            self._autosave.cancel()
+            return self._save_now()
+
+    def flush(self) -> None:
+        """Save pending changes now, if any."""
+        with self.lock:
+            self._autosave.cancel()
+            if self._dirty:
+                self._save_now()
+
+    def shutdown(self) -> None:
+        """Engine exit: save and close if possible; on failure the lock stays (crash)."""
+        try:
+            self.close()
+        except Exception:  # exiting anyway; the lock left behind marks the crash
+            return
+
+    def _autosave_now(self) -> None:
+        with self.lock:
+            if not self._dirty or self.path is None:
+                return
+            try:
+                self._save_now()
+            except (ProjectFileError, OSError):
+                self._autosave.retry()
+
+    def _save_now(self) -> Project:
+        current = self.current()
+        self._status = SaveStatus(SaveState.SAVING, self._status.saved_at)
+        now = self._clock()
+        try:
             saved = save_project(
                 current.path, current.project, now=now, allow_damaged=self._main_damaged
             )
-            self._main_damaged = False
-            self.project = saved
-            self.notice = None  # it described the open; the file is now current
-            self._saved_since_backup = True
-            if self._throttle.due(now):
-                self._snapshot(current.path, now)
-            return saved
+        except (ProjectFileError, OSError) as error:
+            self._status = SaveStatus(
+                SaveState.ERROR, self._status.saved_at, f"Autosave failed: {error}"
+            )
+            raise
+        self._dirty = False
+        self._status = SaveStatus(SaveState.SAVED, saved.meta.modified)
+        self._main_damaged = False
+        self.project = saved
+        self.notice = None  # it described the open; the file is now current
+        self._saved_since_backup = True
+        if self._throttle.due(now):
+            self._snapshot(current.path, now)
+        return saved
 
     def close(self) -> bool:
-        """Forget the open project; False when none was open."""
+        """Save pending changes, snapshot, release the lock; False when none was open.
+
+        If the pending save fails the project stays open and the error is raised.
+        """
         with self.lock:
             if self.path is None:
                 return False
+            try:
+                self.flush()
+            except (ProjectFileError, OSError) as error:
+                raise ProjectFileError(
+                    f"{self.path.name} could not be saved before closing ({error});"
+                    " the project is still open"
+                ) from None
             if self._saved_since_backup and not self._main_damaged:
                 self._snapshot(self.path, self._clock())
             release_lock(self.path)
             self.path, self.project, self.notice = None, None, None
             self._main_damaged = False
             self._throttle.last_at = None
+            self._status = SaveStatus(SaveState.CLOSED)
             return True
 
     @staticmethod
@@ -178,6 +264,8 @@ class ProjectSession:
 
     def _set(self, path: Path, project: Project, notice: str | None) -> Opened:
         self.path, self.project, self.notice = path, project, notice
+        self._dirty = False
+        self._status = SaveStatus(SaveState.SAVED, project.meta.modified)
         return self.current()
 
     def _snapshot(self, path: Path, now: datetime) -> None:

@@ -2196,6 +2196,53 @@
         "title": "RecoveryResponse",
         "type": "object"
       },
+      "SaveState": {
+        "enum": [
+          "closed",
+          "saved",
+          "pending",
+          "saving",
+          "error"
+        ],
+        "title": "SaveState",
+        "type": "string"
+      },
+      "SaveStatusResponse": {
+        "description": "For the status bar: \"Saving…\" (pending, saving), \"Saved ✓ <time>\", or the error.",
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "saved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SaveState"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "SaveStatusResponse",
+        "type": "object"
+      },
       "SectionOut": {
         "additionalProperties": false,
         "description": "A designed section: `design_value` is |M| in kN·m (sagging, hogging) or |V| in kN\n(shear).",
@@ -2731,7 +2778,7 @@
     },
     "/api/v1/project/close": {
       "post": {
-        "description": "Close the open project (snapshot if saved since the last one) and release the lock.",
+        "description": "Save pending changes, snapshot if saved since the last one, release the lock.\n\n422 (project still open) if the pending changes cannot be saved.",
         "operationId": "post_close_api_v1_project_close_post",
         "responses": {
           "200": {
@@ -2924,6 +2971,25 @@
           }
         },
         "summary": "Post Save"
+      }
+    },
+    "/api/v1/project/status": {
+      "get": {
+        "description": "Autosave state of the open project; polled by the status bar.",
+        "operationId": "get_status_api_v1_project_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Status"
       }
     },
     "/api/v1/quick/beam": {

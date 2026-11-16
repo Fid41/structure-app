@@ -11,6 +11,7 @@ from typing import BinaryIO
 import uvicorn
 
 from engine.api import create_app
+from engine.io.session import ProjectSession
 
 HOST = "127.0.0.1"
 MIN_PORT = 1
@@ -75,8 +76,14 @@ def watch_stdin(stream: BinaryIO, on_close: Callable[[], None]) -> None:
 
 
 def _exit_now() -> None:
-    # Hard exit from a background thread; the engine holds no unsaved state yet.
+    # Hard exit from a background thread.
     os._exit(0)
+
+
+def shutdown_and_exit(session: ProjectSession, exit_now: Callable[[], None] = _exit_now) -> None:
+    """The app died: save pending changes and release the project lock, then exit."""
+    session.shutdown()
+    exit_now()
 
 
 def start_stdin_watchdog(stream: BinaryIO, on_close: Callable[[], None] = _exit_now) -> None:
@@ -89,9 +96,11 @@ def start_stdin_watchdog(stream: BinaryIO, on_close: Callable[[], None] = _exit_
 def main(argv: Sequence[str] | None = None) -> None:
     """Start the engine API on 127.0.0.1 only."""
     args = parse_args(argv)
+    app = create_app(args.token, dev_routes=args.dev)
     if args.exit_on_stdin_close:
-        start_stdin_watchdog(sys.stdin.buffer)
-    uvicorn.run(create_app(args.token, dev_routes=args.dev), host=HOST, port=args.port)
+        session: ProjectSession = app.state.project_session
+        start_stdin_watchdog(sys.stdin.buffer, lambda: shutdown_and_exit(session))
+    uvicorn.run(app, host=HOST, port=args.port)
 
 
 if __name__ == "__main__":

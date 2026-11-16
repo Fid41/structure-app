@@ -74,7 +74,7 @@ def test_main_starts_watchdog_only_when_flag_set(monkeypatch: pytest.MonkeyPatch
     started: list[object] = []
     monkeypatch.setattr(uvicorn, "run", lambda app, **kwargs: None)
     monkeypatch.setattr(
-        "engine.__main__.start_stdin_watchdog", lambda stream: started.append(stream)
+        "engine.__main__.start_stdin_watchdog", lambda stream, on_close: started.append(stream)
     )
     main(["--port", "8123", "--token", "abc"])
     assert started == []
@@ -99,3 +99,17 @@ def test_main_passes_dev_flag_to_app(monkeypatch: pytest.MonkeyPatch) -> None:
     main(["--port", "8123", "--token", "abc"])
     main(["--port", "8123", "--token", "abc", "--dev"])
     assert calls == [("abc", False), ("abc", True)]
+
+
+def test_shutdown_and_exit_saves_before_exiting() -> None:
+    from engine.__main__ import shutdown_and_exit
+    from engine.io.session import ProjectSession
+
+    calls: list[str] = []
+
+    class FakeSession(ProjectSession):
+        def shutdown(self) -> None:
+            calls.append("shutdown")
+
+    shutdown_and_exit(FakeSession(), exit_now=lambda: calls.append("exit"))
+    assert calls == ["shutdown", "exit"]

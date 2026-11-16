@@ -11,6 +11,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 from engine.io.errors import ProjectFileError
 from engine.io.lock import LockState
+from engine.io.session import SaveState
 from engine.model.project import Project
 from engine.model.settings import ProjectSettings
 
@@ -59,6 +60,14 @@ class ProjectResponse(BaseModel):
 
 class CloseProjectResponse(BaseModel):
     closed: bool  # false when no project was open
+
+
+class SaveStatusResponse(BaseModel):
+    """For the status bar: "Saving…" (pending, saving), "Saved ✓ <time>", or the error."""
+
+    state: SaveState  # closed | saved | pending | saving | error
+    saved_at: AwareDatetime | None = None
+    message: str | None = None
 
 
 class BackupOut(BaseModel):

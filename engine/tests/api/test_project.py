@@ -260,3 +260,72 @@ def test_recovery_routes_need_the_token(client: TestClient, tmp_path: Path) -> N
     path = str(tmp_path / "x.mtsd")
     assert client.get("/api/v1/project/recovery", params={"path": path}).status_code == 401
     assert client.post("/api/v1/project/recover", json={"path": path}).status_code == 401
+
+
+def session_of(client: TestClient) -> Any:
+    return client.app.state.project_session  # type: ignore[attr-defined]
+
+
+def test_status_endpoint(client: TestClient, tmp_path: Path) -> None:
+    def status() -> Any:
+        return client.get("/api/v1/project/status", headers=HEADERS).json()
+
+    assert status() == {"state": "closed", "saved_at": None, "message": None}
+    path, on_disk = full_file(tmp_path)
+    post(client, "open", {"path": str(path)})
+    body = status()
+    assert body["state"] == "saved"
+    assert datetime.fromisoformat(body["saved_at"]) == on_disk.meta.modified
+    session = session_of(client)
+    session._autosave.delay_s = 60
+    session.edit(on_disk.model_copy(update={"results": ()}))
+    assert status()["state"] == "pending"
+    post(client, "save")
+    assert status()["state"] == "saved"
+    assert client.get("/api/v1/project/status").status_code == 401
+
+
+def test_close_saves_pending_changes(client: TestClient, tmp_path: Path) -> None:
+    path, on_disk = full_file(tmp_path)
+    post(client, "open", {"path": str(path)})
+    session = session_of(client)
+    session._autosave.delay_s = 60
+    edited = on_disk.model_copy(update={"results": ()})
+    session.edit(edited)
+    assert post(client, "close").json() == {"closed": True}
+    reopened = Project.model_validate(post(client, "open", {"path": str(path)}).json()["project"])
+    assert reopened.results == ()
+
+
+def test_close_that_cannot_save_is_422_and_stays_open(client: TestClient, tmp_path: Path) -> None:
+    path, on_disk = full_file(tmp_path)
+    post(client, "open", {"path": str(path)})
+    session = session_of(client)
+    session._autosave.delay_s = 60
+    session.edit(on_disk)
+    path.unlink()
+    response = post(client, "close")
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "job.mtsd could not be saved before closing (job.mtsd was not found);"
+        " the project is still open"
+    )
+    status = client.get("/api/v1/project/status", headers=HEADERS).json()
+    assert status["state"] == "error"
+    assert status["message"] == "Autosave failed: job.mtsd was not found"
+
+
+def test_server_shutdown_saves_and_releases_the_lock(tmp_path: Path) -> None:
+    path, on_disk = full_file(tmp_path)
+    with TestClient(create_app(TOKEN)) as client:  # runs the lifespan
+        post(client, "open", {"path": str(path)})
+        session = session_of(client)
+        session._autosave.delay_s = 60
+        session.edit(on_disk.model_copy(update={"results": ()}))
+    assert not (tmp_path / "job.mtsd.lock").exists()
+    assert (
+        TestClient(create_app(TOKEN))
+        .post("/api/v1/project/open", json={"path": str(path)}, headers=HEADERS)
+        .json()["project"]["results"]
+        == []
+    )

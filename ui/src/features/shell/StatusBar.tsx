@@ -1,11 +1,12 @@
 import { focusRing } from "../../components/styles";
 import { EngineStatus } from "../engine/EngineStatus";
 import { useErrorStore } from "../errors/errorStore";
+import { SaveStatusText } from "../project/SaveStatusText";
 import { useLayoutStore } from "./layoutStore";
 
 /**
- * Errors counts the Errors panel entries; the other counts are placeholders until validation
- * and design exist (specs 12, 17).
+ * Errors counts the Errors panel entries; autosave state comes from the engine; the other
+ * counts are placeholders until validation and design exist (specs 12, 17).
  * Each item carries a glyph and a label, so it reads without colour.
  */
 export function StatusBar() {
@@ -29,7 +30,7 @@ export function StatusBar() {
       <span>
         ✗ Fails <span className="font-mono tabular-nums">0</span>
       </span>
-      <span>– Autosave not available</span>
+      <SaveStatusText />
       <div className="ml-auto">
         <EngineStatus />
       </div>

@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { startEngine, type RunningEngine } from "./engine/launcher.js";
-import type { EngineConnection } from "./engine/process.js";
+import { closeProject, type EngineConnection } from "./engine/process.js";
 import { savePdf } from "./files/savePdf.js";
 
 // Set by the dev workflow to load the Vite dev server instead of the built UI.
@@ -42,8 +42,6 @@ function createWindow(): void {
     },
   });
 
-  window.on("closed", stopEngine);
-
   if (devServerUrl) {
     void window.loadURL(devServerUrl);
   } else {
@@ -59,7 +57,21 @@ process.on("uncaughtException", (error) => {
   stopEngine();
   app.exit(1);
 });
-app.on("before-quit", stopEngine);
+// On quit, first let the engine save pending changes and release the project lock (up to
+// CLOSE_PROJECT_TIMEOUT_MS), then stop it. Closing the last window quits the app.
+let projectClosed = false;
+app.on("before-quit", (event) => {
+  if (projectClosed || !engine) {
+    stopEngine();
+    return;
+  }
+  event.preventDefault();
+  projectClosed = true;
+  void closeProject(engine.connection).finally(() => {
+    stopEngine();
+    app.quit();
+  });
+});
 app.on("window-all-closed", () => {
   app.quit();
 });

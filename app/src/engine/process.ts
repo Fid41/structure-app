@@ -6,6 +6,8 @@ import path from "node:path";
 export const ENGINE_HOST = "127.0.0.1";
 export const TOKEN_HEADER = "X-Engine-Token";
 export const HEALTH_PATH = "/api/v1/health";
+export const CLOSE_PROJECT_PATH = "/api/v1/project/close";
+export const CLOSE_PROJECT_TIMEOUT_MS = 2_000;
 export const HEALTH_TIMEOUT_MS = 15_000;
 export const HEALTH_INTERVAL_MS = 250;
 const HEALTH_REQUEST_TIMEOUT_MS = 1_000;
@@ -117,6 +119,31 @@ export async function waitForHealth(
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
   throw new EngineStartError(`Engine did not respond within ${timeoutMs / 1000} s`);
+}
+
+/**
+ * Ask the engine to close the open project before it is stopped: pending changes are
+ * saved and the lock file removed, so the next start does not report a crash (spec 08
+ * step 2). Never throws; resolves true when the engine confirmed.
+ */
+export async function closeProject(
+  connection: EngineConnection,
+  options: { timeoutMs?: number; fetchFn?: typeof fetch } = {},
+): Promise<boolean> {
+  const fetchFn = options.fetchFn ?? fetch;
+  try {
+    const response = await fetchFn(
+      `http://${ENGINE_HOST}:${connection.port}${CLOSE_PROJECT_PATH}`,
+      {
+        method: "POST",
+        headers: { [TOKEN_HEADER]: connection.token },
+        signal: AbortSignal.timeout(options.timeoutMs ?? CLOSE_PROJECT_TIMEOUT_MS),
+      },
+    );
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 /**
