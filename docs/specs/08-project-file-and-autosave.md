@@ -50,7 +50,7 @@ confirm modal. Recent projects list stored in app settings.
 
 ## 6. Check when done
 - [ ] Save → close → open restores everything exactly
-- [ ] Killing the app mid-edit loses no more than ~3 s of work
+- [ ] Killing the app mid-edit loses no more than ~3 s of work (~5 s worst case during continuous editing, set by the forced save)
 - [ ] Exactly 10 backups are kept
 - [ ] A corrupted file opens from backup with a clear message
 - [ ] Changing the code shows the warning
