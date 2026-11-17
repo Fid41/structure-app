@@ -51,10 +51,10 @@
 
 ```
 Project
- ├─ settings: code (BS8110|EC2), code settings → `CodeSettings` { edition: BS 8110 "1997 + Amd 3 (2007)" (default) | "1997 original"; EC2 National Annex "UK NA" (default) | "Recommended (CEN)" · combination_rule: EC2 only, "6.10" (default) | "6.10a/b" }, concrete grade, steel grade, covers, exposure, units
+ ├─ settings: code (BS8110|EC2), code settings → `CodeSettings` { edition: BS 8110 "1997 + Amd 3 (2007)" (default) | "1997 original"; EC2 National Annex "UK NA" (default) | "Recommended (CEN)" · combination_rule: EC2 only, "6.10" (default) | "6.10a/b" }, concrete grade, steel grade, covers, exposure, units, base_level_mm (level of the lowest storey, default 0)
  ├─ grids: [Grid { id, type: orthogonal|skewed, lines[] }]
  ├─ nodes: [Node { id, x_mm, y_mm }]   ← plan points that beams, columns and walls reference
- ├─ storeys: [Storey { id, name, level_mm, height_mm }]
+ ├─ storeys: [Storey { id, name, level_mm, height_mm }]   ← lowest first; level_mm engine-computed: level[0] = base level, level[i+1] = level[i] + height[i]
  ├─ elements:
  │   ├─ Slab   { id, storey, boundary (beam/wall ids), type: one_way|two_way, thickness_mm }
  │   ├─ Beam   { id, storey, start_node, end_node, b_mm, h_mm, flange? }

@@ -163,6 +163,20 @@
         "title": "BackupOut",
         "type": "object"
       },
+      "BaseLevelRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "base_level_m": {
+            "title": "Base Level M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "base_level_m"
+        ],
+        "title": "BaseLevelRequest",
+        "type": "object"
+      },
       "Beam": {
         "additionalProperties": false,
         "properties": {
@@ -592,6 +606,7 @@
             "$ref": "#/components/schemas/ProjectSettings",
             "default": {
               "bar_mark": "Y",
+              "base_level_mm": 0.0,
               "bs8110": {
                 "edition": "1997 + Amd 3 (2007)",
                 "exposure": "mild",
@@ -1019,6 +1034,45 @@
         "title": "Grid",
         "type": "object"
       },
+      "GridIn": {
+        "additionalProperties": false,
+        "properties": {
+          "angle_deg": {
+            "default": 0.0,
+            "title": "Angle Deg",
+            "type": "number"
+          },
+          "grid_type": {
+            "default": "orthogonal",
+            "enum": [
+              "orthogonal",
+              "skewed"
+            ],
+            "title": "Grid Type",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/GridLineIn"
+            },
+            "maxItems": 200,
+            "title": "Lines",
+            "type": "array"
+          },
+          "origin_x_m": {
+            "default": 0.0,
+            "title": "Origin X M",
+            "type": "number"
+          },
+          "origin_y_m": {
+            "default": 0.0,
+            "title": "Origin Y M",
+            "type": "number"
+          }
+        },
+        "title": "GridIn",
+        "type": "object"
+      },
       "GridLine": {
         "additionalProperties": false,
         "description": "A grid line `offset_mm` from the grid origin, across `axis` (\"x\" lines are at x).",
@@ -1048,6 +1102,198 @@
           "offset_mm"
         ],
         "title": "GridLine",
+        "type": "object"
+      },
+      "GridLineIn": {
+        "additionalProperties": false,
+        "description": "One line: `spacing_m` from the previous line on the same axis (the first from the\ngrid origin), or an absolute `offset_m` from the origin. Exactly one of the two.",
+        "properties": {
+          "axis": {
+            "enum": [
+              "x",
+              "y"
+            ],
+            "title": "Axis",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "offset_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset M"
+          },
+          "spacing_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing M"
+          }
+        },
+        "required": [
+          "label",
+          "axis"
+        ],
+        "title": "GridLineIn",
+        "type": "object"
+      },
+      "GridLineOut": {
+        "properties": {
+          "axis": {
+            "enum": [
+              "x",
+              "y"
+            ],
+            "title": "Axis",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "offset_m": {
+            "title": "Offset M",
+            "type": "number"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "axis",
+          "offset_m",
+          "spacing_m"
+        ],
+        "title": "GridLineOut",
+        "type": "object"
+      },
+      "GridOut": {
+        "properties": {
+          "angle_deg": {
+            "title": "Angle Deg",
+            "type": "number"
+          },
+          "grid_type": {
+            "enum": [
+              "orthogonal",
+              "skewed"
+            ],
+            "title": "Grid Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/GridLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "origin_x_m": {
+            "title": "Origin X M",
+            "type": "number"
+          },
+          "origin_y_m": {
+            "title": "Origin Y M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "grid_type",
+          "origin_x_m",
+          "origin_y_m",
+          "angle_deg",
+          "lines"
+        ],
+        "title": "GridOut",
+        "type": "object"
+      },
+      "GridsStoreysResponse": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "view": {
+            "$ref": "#/components/schemas/GridsStoreysView"
+          }
+        },
+        "required": [
+          "path",
+          "project",
+          "code_label",
+          "view"
+        ],
+        "title": "GridsStoreysResponse",
+        "type": "object"
+      },
+      "GridsStoreysView": {
+        "description": "Grids and storeys in display units (m), lowest storey first.",
+        "properties": {
+          "base_level_m": {
+            "title": "Base Level M",
+            "type": "number"
+          },
+          "grids": {
+            "items": {
+              "$ref": "#/components/schemas/GridOut"
+            },
+            "title": "Grids",
+            "type": "array"
+          },
+          "storeys": {
+            "items": {
+              "$ref": "#/components/schemas/StoreyOut"
+            },
+            "title": "Storeys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "base_level_m",
+          "grids",
+          "storeys"
+        ],
+        "title": "GridsStoreysView",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1589,6 +1835,7 @@
             "$ref": "#/components/schemas/ProjectSettings",
             "default": {
               "bar_mark": "Y",
+              "base_level_mm": 0.0,
               "bs8110": {
                 "edition": "1997 + Amd 3 (2007)",
                 "exposure": "mild",
@@ -1714,6 +1961,11 @@
             ],
             "title": "Bar Mark",
             "type": "string"
+          },
+          "base_level_mm": {
+            "default": 0.0,
+            "title": "Base Level Mm",
+            "type": "number"
           },
           "bs8110": {
             "$ref": "#/components/schemas/BS8110Settings",
@@ -2629,9 +2881,11 @@
       },
       "Storey": {
         "additionalProperties": false,
+        "description": "A storey; `level_mm` is engine-computed by `stack_storeys`, never input.",
         "properties": {
           "height_mm": {
             "exclusiveMinimum": 0.0,
+            "maximum": 20000.0,
             "title": "Height Mm",
             "type": "number"
           },
@@ -2659,6 +2913,75 @@
           "height_mm"
         ],
         "title": "Storey",
+        "type": "object"
+      },
+      "StoreyIn": {
+        "additionalProperties": false,
+        "description": "A storey's name and height; its level is stacked by the engine.",
+        "properties": {
+          "height_m": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 20.0,
+            "title": "Height M",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "height_m"
+        ],
+        "title": "StoreyIn",
+        "type": "object"
+      },
+      "StoreyOrderRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "StoreyOrderRequest",
+        "type": "object"
+      },
+      "StoreyOut": {
+        "properties": {
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "level_m": {
+            "title": "Level M",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "level_m",
+          "height_m"
+        ],
+        "title": "StoreyOut",
         "type": "object"
       },
       "SuggestionModel": {
@@ -2938,6 +3261,151 @@
         "summary": "Get Current"
       }
     },
+    "/api/v1/project/grids": {
+      "post": {
+        "description": "Add a grid; the engine gives it the next free id (G1, G2, ...).",
+        "operationId": "post_grid_api_v1_project_grids_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GridIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Grid"
+      }
+    },
+    "/api/v1/project/grids-storeys": {
+      "get": {
+        "description": "The open project with its grids and storeys in m.",
+        "operationId": "get_grids_storeys_api_v1_project_grids_storeys_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Grids Storeys"
+      }
+    },
+    "/api/v1/project/grids/{grid_id}": {
+      "delete": {
+        "operationId": "delete_grid_api_v1_project_grids__grid_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grid_id",
+            "required": true,
+            "schema": {
+              "title": "Grid Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Grid"
+      },
+      "put": {
+        "description": "Replace a grid's type, origin, angle and lines.",
+        "operationId": "put_grid_api_v1_project_grids__grid_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grid_id",
+            "required": true,
+            "schema": {
+              "title": "Grid Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GridIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Grid"
+      }
+    },
     "/api/v1/project/open": {
       "post": {
         "description": "Open a project file. `notice` explains a crash recovery or a backup fallback.",
@@ -3133,6 +3601,211 @@
           }
         },
         "summary": "Get Status"
+      }
+    },
+    "/api/v1/project/storeys": {
+      "post": {
+        "description": "Add a storey on top; the engine gives it the next free id (S1, S2, ...).",
+        "operationId": "post_storey_api_v1_project_storeys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoreyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Storey"
+      }
+    },
+    "/api/v1/project/storeys/base-level": {
+      "post": {
+        "description": "Set the level of the lowest storey; every storey level restacks from it.",
+        "operationId": "post_base_level_api_v1_project_storeys_base_level_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BaseLevelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Base Level"
+      }
+    },
+    "/api/v1/project/storeys/order": {
+      "post": {
+        "description": "Put the storeys in this order (lowest first) and restack their levels.",
+        "operationId": "post_storey_order_api_v1_project_storeys_order_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoreyOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Storey Order"
+      }
+    },
+    "/api/v1/project/storeys/{storey_id}": {
+      "delete": {
+        "description": "Remove a storey (refused while an element uses it); the storeys above restack.",
+        "operationId": "delete_storey_api_v1_project_storeys__storey_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "storey_id",
+            "required": true,
+            "schema": {
+              "title": "Storey Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Storey"
+      },
+      "put": {
+        "description": "Rename a storey or change its height; every storey above moves with it.",
+        "operationId": "put_storey_api_v1_project_storeys__storey_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "storey_id",
+            "required": true,
+            "schema": {
+              "title": "Storey Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoreyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Storey"
       }
     },
     "/api/v1/quick/beam": {

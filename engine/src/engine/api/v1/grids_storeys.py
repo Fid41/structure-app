@@ -1,0 +1,242 @@
+"""/api/v1/project grids and storeys: add, edit, delete, reorder (spec 09 step 1).
+
+Every edit replaces the open project through `ProjectSession.edit` (autosaved) after all
+model checks pass again; a refused edit changes nothing. Inputs arrive in m and are
+converted to mm here, the one place that does (founder, unit 3.1). Storey levels are
+stacked by the engine from the base level and the heights (founder, unit 3.4).
+Errors: no project 409, unknown id 404, a broken rule 422 with its message.
+"""
+
+from collections.abc import Callable, Iterable
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import ValidationError
+
+from engine.model.geometry import Grid, GridLine, Storey, stack_storeys
+from engine.model.project import Project, revalidated
+from engine.units import m_to_mm, mm_to_m
+
+from .grids_storeys_schemas import (
+    BaseLevelRequest,
+    GridIn,
+    GridLineOut,
+    GridOut,
+    GridsStoreysResponse,
+    GridsStoreysView,
+    StoreyIn,
+    StoreyOrderRequest,
+    StoreyOut,
+)
+from .project import project_response, run_session_action, session_of
+
+router = APIRouter(prefix="/project")
+
+GRID_ID_PREFIX = "G"
+STOREY_ID_PREFIX = "S"
+# The m view is rounded to 1 µm, dropping float noise from the m → mm → m round trip.
+VIEW_DECIMALS_m = 6
+
+
+def _view_m(value_mm: float) -> float:
+    return round(mm_to_m(value_mm), VIEW_DECIMALS_m) + 0.0  # + 0.0: no negative zero
+
+
+def grids_storeys_view(project: Project) -> GridsStoreysView:
+    """The engine-made m view of the grids and storeys, for the tables (step 2)."""
+    grids = []
+    for grid in project.grids:
+        previous_mm = {"x": 0.0, "y": 0.0}
+        lines = []
+        for line in grid.lines:
+            spacing_mm = line.offset_mm - previous_mm[line.axis]
+            previous_mm[line.axis] = line.offset_mm
+            lines.append(
+                GridLineOut(
+                    label=line.label,
+                    axis=line.axis,
+                    offset_m=_view_m(line.offset_mm),
+                    spacing_m=_view_m(spacing_mm),
+                )
+            )
+        grids.append(
+            GridOut(
+                id=grid.id,
+                grid_type=grid.grid_type,
+                origin_x_m=_view_m(grid.origin_x_mm),
+                origin_y_m=_view_m(grid.origin_y_mm),
+                angle_deg=grid.angle_deg,
+                lines=lines,
+            )
+        )
+    storeys = [
+        StoreyOut(id=s.id, name=s.name, level_m=_view_m(s.level_mm), height_m=_view_m(s.height_mm))
+        for s in project.storeys
+    ]
+    return GridsStoreysView(
+        base_level_m=_view_m(project.settings.base_level_mm), grids=grids, storeys=storeys
+    )
+
+
+def _grid(grid_id: str, body: GridIn) -> Grid:
+    """Convert the m input to a mm `Grid`; spacings accumulate per axis from the origin."""
+    previous_mm = {"x": 0.0, "y": 0.0}
+    lines = []
+    for line in body.lines:
+        if line.offset_m is not None:
+            offset_mm = m_to_mm(line.offset_m)
+        else:
+            offset_mm = previous_mm[line.axis] + m_to_mm(line.spacing_m or 0.0)
+        previous_mm[line.axis] = offset_mm
+        lines.append(GridLine(label=line.label, axis=line.axis, offset_mm=offset_mm))
+    return Grid(
+        id=grid_id,
+        grid_type=body.grid_type,
+        origin_x_mm=m_to_mm(body.origin_x_m),
+        origin_y_mm=m_to_mm(body.origin_y_m),
+        angle_deg=body.angle_deg,
+        lines=tuple(lines),
+    )
+
+
+def _next_id(prefix: str, taken: Iterable[str]) -> str:
+    used = set(taken)
+    number = 1
+    while f"{prefix}{number}" in used:
+        number += 1
+    return f"{prefix}{number}"
+
+
+def _index(ids: list[str], wanted: str, what: str) -> int:
+    if wanted not in ids:
+        raise HTTPException(status_code=404, detail=f"no {what} {wanted}")
+    return ids.index(wanted)
+
+
+def _message(error: ValidationError) -> str:
+    return "; ".join(str(e["msg"]).removeprefix("Value error, ") for e in error.errors())
+
+
+def _apply(request: Request, change: Callable[[Project], Project]) -> GridsStoreysResponse:
+    """Build the changed project, check it fully, then hand it to the session."""
+    session = session_of(request)
+
+    def edit() -> GridsStoreysResponse:
+        with session.lock:
+            current = session.current().project
+            try:
+                changed = revalidated(change(current))
+            except ValidationError as error:
+                raise HTTPException(status_code=422, detail=_message(error)) from error
+            if changed != current:
+                session.edit(changed)
+            response = project_response(session.current())
+        return GridsStoreysResponse(**dict(response), view=grids_storeys_view(response.project))
+
+    return run_session_action(edit)
+
+
+def _with_storeys(project: Project, storeys: Iterable[Storey]) -> Project:
+    stacked = stack_storeys(project.settings.base_level_mm, storeys)
+    return project.model_copy(update={"storeys": stacked})
+
+
+@router.get("/grids-storeys")
+def get_grids_storeys(request: Request) -> GridsStoreysResponse:
+    """The open project with its grids and storeys in m."""
+    return _apply(request, lambda project: project)
+
+
+@router.post("/grids")
+def post_grid(body: GridIn, request: Request) -> GridsStoreysResponse:
+    """Add a grid; the engine gives it the next free id (G1, G2, ...)."""
+
+    def change(project: Project) -> Project:
+        grid = _grid(_next_id(GRID_ID_PREFIX, (g.id for g in project.grids)), body)
+        return project.model_copy(update={"grids": (*project.grids, grid)})
+
+    return _apply(request, change)
+
+
+@router.put("/grids/{grid_id}")
+def put_grid(grid_id: str, body: GridIn, request: Request) -> GridsStoreysResponse:
+    """Replace a grid's type, origin, angle and lines."""
+
+    def change(project: Project) -> Project:
+        grids = list(project.grids)
+        grids[_index([g.id for g in grids], grid_id, "grid")] = _grid(grid_id, body)
+        return project.model_copy(update={"grids": tuple(grids)})
+
+    return _apply(request, change)
+
+
+@router.delete("/grids/{grid_id}")
+def delete_grid(grid_id: str, request: Request) -> GridsStoreysResponse:
+    def change(project: Project) -> Project:
+        _index([g.id for g in project.grids], grid_id, "grid")
+        grids = tuple(g for g in project.grids if g.id != grid_id)
+        return project.model_copy(update={"grids": grids})
+
+    return _apply(request, change)
+
+
+@router.post("/storeys")
+def post_storey(body: StoreyIn, request: Request) -> GridsStoreysResponse:
+    """Add a storey on top; the engine gives it the next free id (S1, S2, ...)."""
+
+    def change(project: Project) -> Project:
+        storey_id = _next_id(STOREY_ID_PREFIX, (s.id for s in project.storeys))
+        height_mm = m_to_mm(body.height_m)
+        storey = Storey(id=storey_id, name=body.name, level_mm=0.0, height_mm=height_mm)
+        return _with_storeys(project, (*project.storeys, storey))
+
+    return _apply(request, change)
+
+
+@router.put("/storeys/{storey_id}")
+def put_storey(storey_id: str, body: StoreyIn, request: Request) -> GridsStoreysResponse:
+    """Rename a storey or change its height; every storey above moves with it."""
+
+    def change(project: Project) -> Project:
+        storeys = list(project.storeys)
+        i = _index([s.id for s in storeys], storey_id, "storey")
+        update = {"name": body.name, "height_mm": m_to_mm(body.height_m)}
+        storeys[i] = storeys[i].model_copy(update=update)
+        return _with_storeys(project, storeys)
+
+    return _apply(request, change)
+
+
+@router.delete("/storeys/{storey_id}")
+def delete_storey(storey_id: str, request: Request) -> GridsStoreysResponse:
+    """Remove a storey (refused while an element uses it); the storeys above restack."""
+
+    def change(project: Project) -> Project:
+        _index([s.id for s in project.storeys], storey_id, "storey")
+        return _with_storeys(project, (s for s in project.storeys if s.id != storey_id))
+
+    return _apply(request, change)
+
+
+@router.post("/storeys/order")
+def post_storey_order(body: StoreyOrderRequest, request: Request) -> GridsStoreysResponse:
+    """Put the storeys in this order (lowest first) and restack their levels."""
+
+    def change(project: Project) -> Project:
+        by_id = {s.id: s for s in project.storeys}
+        if sorted(body.ids) != sorted(by_id):
+            raise HTTPException(status_code=422, detail="ids must list every storey exactly once")
+        return _with_storeys(project, (by_id[i] for i in body.ids))
+
+    return _apply(request, change)
+
+
+@router.post("/storeys/base-level")
+def post_base_level(body: BaseLevelRequest, request: Request) -> GridsStoreysResponse:
+    """Set the level of the lowest storey; every storey level restacks from it."""
+
+    def change(project: Project) -> Project:
+        update = {"base_level_mm": m_to_mm(body.base_level_m)}
+        settings = project.settings.model_copy(update=update)
+        return _with_storeys(project.model_copy(update={"settings": settings}), project.storeys)
+
+    return _apply(request, change)

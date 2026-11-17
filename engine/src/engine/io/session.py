@@ -44,6 +44,7 @@ from engine.io.project_store import (
     require_project_path,
     save_project,
 )
+from engine.model.geometry import stack_storeys
 from engine.model.project import Project, mark_results_out_of_date
 from engine.model.settings import ProjectSettings, affects_design
 
@@ -204,7 +205,9 @@ class ProjectSession:
             marked = 0
             if affects_design(project.settings, settings):
                 project, marked = mark_results_out_of_date(project)
-            self.edit(project.model_copy(update={"settings": settings}))
+            # A new base level restacks every storey level (unit 3.4).
+            storeys = stack_storeys(settings.base_level_mm, project.storeys)
+            self.edit(project.model_copy(update={"settings": settings, "storeys": storeys}))
             return marked
 
     def save(self) -> Project:

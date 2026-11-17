@@ -89,6 +89,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/grids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Grid
+         * @description Add a grid; the engine gives it the next free id (G1, G2, ...).
+         */
+        post: operations["post_grid_api_v1_project_grids_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/grids-storeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Grids Storeys
+         * @description The open project with its grids and storeys in m.
+         */
+        get: operations["get_grids_storeys_api_v1_project_grids_storeys_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/grids/{grid_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Grid
+         * @description Replace a grid's type, origin, angle and lines.
+         */
+        put: operations["put_grid_api_v1_project_grids__grid_id__put"];
+        post?: never;
+        /** Delete Grid */
+        delete: operations["delete_grid_api_v1_project_grids__grid_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/project/open": {
         parameters: {
             query?: never;
@@ -205,6 +266,90 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/storeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Storey
+         * @description Add a storey on top; the engine gives it the next free id (S1, S2, ...).
+         */
+        post: operations["post_storey_api_v1_project_storeys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/storeys/base-level": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Base Level
+         * @description Set the level of the lowest storey; every storey level restacks from it.
+         */
+        post: operations["post_base_level_api_v1_project_storeys_base_level_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/storeys/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Storey Order
+         * @description Put the storeys in this order (lowest first) and restack their levels.
+         */
+        post: operations["post_storey_order_api_v1_project_storeys_order_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/storeys/{storey_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Storey
+         * @description Rename a storey or change its height; every storey above moves with it.
+         */
+        put: operations["put_storey_api_v1_project_storeys__storey_id__put"];
+        post?: never;
+        /**
+         * Delete Storey
+         * @description Remove a storey (refused while an element uses it); the storeys above restack.
+         */
+        delete: operations["delete_storey_api_v1_project_storeys__storey_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -331,6 +476,11 @@ export interface components {
              * Format: date-time
              */
             saved_at: string;
+        };
+        /** BaseLevelRequest */
+        BaseLevelRequest: {
+            /** Base Level M */
+            base_level_m: number;
         };
         /** Beam */
         Beam: {
@@ -526,6 +676,7 @@ export interface components {
             /**
              * @default {
              *       "bar_mark": "Y",
+             *       "base_level_mm": 0,
              *       "bs8110": {
              *         "edition": "1997 + Amd 3 (2007)",
              *         "exposure": "mild",
@@ -739,6 +890,32 @@ export interface components {
              */
             origin_y_mm: number;
         };
+        /** GridIn */
+        GridIn: {
+            /**
+             * Angle Deg
+             * @default 0
+             */
+            angle_deg: number;
+            /**
+             * Grid Type
+             * @default orthogonal
+             * @enum {string}
+             */
+            grid_type: "orthogonal" | "skewed";
+            /** Lines */
+            lines?: components["schemas"]["GridLineIn"][];
+            /**
+             * Origin X M
+             * @default 0
+             */
+            origin_x_m: number;
+            /**
+             * Origin Y M
+             * @default 0
+             */
+            origin_y_m: number;
+        };
         /**
          * GridLine
          * @description A grid line `offset_mm` from the grid origin, across `axis` ("x" lines are at x).
@@ -753,6 +930,79 @@ export interface components {
             label: string;
             /** Offset Mm */
             offset_mm: number;
+        };
+        /**
+         * GridLineIn
+         * @description One line: `spacing_m` from the previous line on the same axis (the first from the
+         *     grid origin), or an absolute `offset_m` from the origin. Exactly one of the two.
+         */
+        GridLineIn: {
+            /**
+             * Axis
+             * @enum {string}
+             */
+            axis: "x" | "y";
+            /** Label */
+            label: string;
+            /** Offset M */
+            offset_m?: number | null;
+            /** Spacing M */
+            spacing_m?: number | null;
+        };
+        /** GridLineOut */
+        GridLineOut: {
+            /**
+             * Axis
+             * @enum {string}
+             */
+            axis: "x" | "y";
+            /** Label */
+            label: string;
+            /** Offset M */
+            offset_m: number;
+            /** Spacing M */
+            spacing_m: number;
+        };
+        /** GridOut */
+        GridOut: {
+            /** Angle Deg */
+            angle_deg: number;
+            /**
+             * Grid Type
+             * @enum {string}
+             */
+            grid_type: "orthogonal" | "skewed";
+            /** Id */
+            id: string;
+            /** Lines */
+            lines: components["schemas"]["GridLineOut"][];
+            /** Origin X M */
+            origin_x_m: number;
+            /** Origin Y M */
+            origin_y_m: number;
+        };
+        /** GridsStoreysResponse */
+        GridsStoreysResponse: {
+            /** Code Label */
+            code_label: string;
+            /** Notice */
+            notice?: string | null;
+            /** Path */
+            path: string;
+            project: components["schemas"]["Project"];
+            view: components["schemas"]["GridsStoreysView"];
+        };
+        /**
+         * GridsStoreysView
+         * @description Grids and storeys in display units (m), lowest storey first.
+         */
+        GridsStoreysView: {
+            /** Base Level M */
+            base_level_m: number;
+            /** Grids */
+            grids: components["schemas"]["GridOut"][];
+            /** Storeys */
+            storeys: components["schemas"]["StoreyOut"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -989,6 +1239,7 @@ export interface components {
             /**
              * @default {
              *       "bar_mark": "Y",
+             *       "base_level_mm": 0,
              *       "bs8110": {
              *         "edition": "1997 + Amd 3 (2007)",
              *         "exposure": "mild",
@@ -1064,6 +1315,11 @@ export interface components {
              * @enum {string}
              */
             bar_mark: "Y" | "H" | "T";
+            /**
+             * Base Level Mm
+             * @default 0
+             */
+            base_level_mm: number;
             /**
              * @default {
              *       "edition": "1997 + Amd 3 (2007)",
@@ -1439,7 +1695,10 @@ export interface components {
             /** X Start M */
             x_start_m: number;
         };
-        /** Storey */
+        /**
+         * Storey
+         * @description A storey; `level_mm` is engine-computed by `stack_storeys`, never input.
+         */
         Storey: {
             /** Height Mm */
             height_mm: number;
@@ -1447,6 +1706,32 @@ export interface components {
             id: string;
             /** Level Mm */
             level_mm: number;
+            /** Name */
+            name: string;
+        };
+        /**
+         * StoreyIn
+         * @description A storey's name and height; its level is stacked by the engine.
+         */
+        StoreyIn: {
+            /** Height M */
+            height_m: number;
+            /** Name */
+            name: string;
+        };
+        /** StoreyOrderRequest */
+        StoreyOrderRequest: {
+            /** Ids */
+            ids: string[];
+        };
+        /** StoreyOut */
+        StoreyOut: {
+            /** Height M */
+            height_m: number;
+            /** Id */
+            id: string;
+            /** Level M */
+            level_m: number;
             /** Name */
             name: string;
         };
@@ -1611,6 +1896,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectResponse"] | null;
+                };
+            };
+        };
+    };
+    post_grid_api_v1_project_grids_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GridIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_grids_storeys_api_v1_project_grids_storeys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+        };
+    };
+    put_grid_api_v1_project_grids__grid_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grid_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GridIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_grid_api_v1_project_grids__grid_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grid_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1781,6 +2185,171 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaveStatusResponse"];
+                };
+            };
+        };
+    };
+    post_storey_api_v1_project_storeys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_base_level_api_v1_project_storeys_base_level_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BaseLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_storey_order_api_v1_project_storeys_order_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreyOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_storey_api_v1_project_storeys__storey_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                storey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_storey_api_v1_project_storeys__storey_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                storey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

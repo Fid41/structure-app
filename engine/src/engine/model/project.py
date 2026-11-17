@@ -15,12 +15,15 @@ from pydantic import AwareDatetime, Field, JsonValue, model_validator
 import engine
 from engine.model.base import Finite, Frozen, Id, Text
 from engine.model.elements import Beam, Column, Element, Foundation, Slab, SoilProfile, Wall
-from engine.model.geometry import Grid, Node, Storey
+from engine.model.geometry import Grid, Node, Storey, stacked_levels_mm
 from engine.model.loads import Loads
 from engine.model.settings import ProjectSettings
+from engine.units import mm_to_m
 
 # Two nodes this close are one point entered twice (founder rule, unit 3.1; not a code value).
 NODE_MERGE_TOLERANCE_mm = 1.0
+# Stored storey levels must equal the stacked ones; this only absorbs float round-off.
+LEVEL_ROUND_OFF_mm = 1e-6
 
 ElementStatus = Literal["not_designed", "pass", "fail", "out_of_date", "override_fail"]
 # Statuses that a change of inputs makes stale (architecture §4); never re-run automatically.
@@ -84,6 +87,8 @@ class Project(Frozen):
         _unique("drawing edit", (d.element_id for d in self.drawing_edits))
         _unique("selected load type", self.loads.selected_types)
 
+        _unique_names("storey", (s.name for s in self.storeys))
+        _levels_stacked(self.settings.base_level_mm, self.storeys)
         _nodes_apart(self.nodes)
         storeys = {s.id for s in self.storeys}
         nodes = {n.id for n in self.nodes}
@@ -126,6 +131,23 @@ def mark_results_out_of_date(project: Project) -> tuple[Project, int]:
     )
     marked = sum(r.status in DESIGNED_STATUSES for r in project.results)
     return project.model_copy(update={"results": results}), marked
+
+
+def _levels_stacked(base_level_mm: float, storeys: Sequence[Storey]) -> None:
+    """Reject stored levels that differ from base level + the heights below (founder)."""
+    expected = stacked_levels_mm(base_level_mm, (s.height_mm for s in storeys))
+    for storey, level_mm in zip(storeys, expected, strict=True):
+        if not math.isclose(storey.level_mm, level_mm, rel_tol=0, abs_tol=LEVEL_ROUND_OFF_mm):
+            raise ValueError(
+                f"storey {storey.id}: level {mm_to_m(storey.level_mm):.3f} m does not match"
+                f" the base level plus the heights below ({mm_to_m(level_mm):.3f} m)"
+            )
+
+
+def _unique_names(what: str, names: Iterable[str]) -> None:
+    repeated = sorted(k for k, n in Counter(names).items() if n > 1)
+    if repeated:
+        raise ValueError(f"duplicate {what} name: {', '.join(repeated)}")
 
 
 def _nodes_apart(nodes: Sequence[Node]) -> None:
@@ -172,3 +194,8 @@ def _known(owner: str, what: str, refs: Iterable[str], known: Iterable[str]) -> 
     missing = sorted(set(refs) - set(known))
     if missing:
         raise ValueError(f"{owner}: unknown {what} {', '.join(missing)}")
+
+
+def revalidated(project: Project) -> Project:
+    """Run every model check again on a project built with `model_copy` (which skips them)."""
+    return Project.model_validate(project.model_dump())
