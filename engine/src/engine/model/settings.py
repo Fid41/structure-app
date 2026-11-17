@@ -194,6 +194,8 @@ class ProjectSettings(Frozen):
     display_units: DisplayUnits = "kN_m_mm"
     # Level of the lowest storey; every storey level is stacked from it (unit 3.4, founder).
     base_level_mm: Finite = 0.0
+    # Suggested grid labels skip I and O (drafting practice, founder, unit 3.4).
+    skip_io_labels: bool = True
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""
@@ -212,8 +214,8 @@ class ProjectSettings(Frozen):
 
     def design_basis(self) -> tuple[object, ...]:
         """The settings a design depends on: the chosen code with its edition and materials,
-        covers and bar mark (labels). Name, client, engineer, display units, base level and
-        the other code's values are not part of it."""
+        covers and bar mark (labels). Name, client, engineer, display units, base level,
+        grid label style and the other code's values are not part of it."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
         return (self.code, active, self.covers, self.bar_mark)
 

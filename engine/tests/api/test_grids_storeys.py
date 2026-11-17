@@ -79,10 +79,10 @@ def test_add_grid_converts_m_to_mm_and_accumulates_spacing(client: TestClient) -
     ]
     lines = response.json()["view"]["grids"][0]["lines"]
     assert [(g["offset_m"], g["spacing_m"]) for g in lines] == [
-        (0.0, 0.0),
+        (0.0, None),
         (6.0, 6.0),
         (10.5, 4.5),
-        (0.0, 0.0),
+        (0.0, None),
         (5.25, 5.25),
     ]
 
@@ -391,3 +391,209 @@ def test_routes_are_in_the_openapi_schema(client: TestClient) -> None:
         "storeys/base-level",
     ):
         assert f"{URL}/{route}" in paths
+
+
+# --- quick entry and suggested labels (step 2a) ---------------------------------------
+
+
+def add_grid(client: TestClient, body: dict[str, Any] | None = None) -> Any:
+    response = call(client, "POST", "grids", body or {})
+    assert response.status_code == 200, response.text
+    return response
+
+
+def lines_of(response: Any, axis: str) -> list[tuple[str, float]]:
+    assert response.status_code == 200, response.text
+    grid = response.json()["view"]["grids"][0]
+    return [(g["label"], g["offset_m"]) for g in grid["lines"] if g["axis"] == axis]
+
+
+@pytest.mark.usefixtures("opened")
+def test_quick_entry_on_an_empty_axis_starts_at_the_origin(client: TestClient) -> None:
+    add_grid(client)
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "5 × 6.0"})
+    assert lines_of(response, "x") == [
+        ("A", 0.0),
+        ("B", 6.0),
+        ("C", 12.0),
+        ("D", 18.0),
+        ("E", 24.0),
+        ("F", 30.0),
+    ]
+    assert response.json()["view"]["grids"][0]["next_labels"] == {"x": "G", "y": "1"}
+
+
+@pytest.mark.usefixtures("opened")
+def test_quick_entry_appends_after_the_last_line(client: TestClient) -> None:
+    add_grid(client, ORTHOGONAL)  # A 0, B 6, C 10.5; 1 0, 2 5.25
+    response = call(client, "POST", "grids/G1/lines", {"axis": "y", "text": "2x4.5"})
+    assert lines_of(response, "y") == [("1", 0.0), ("2", 5.25), ("3", 9.75), ("4", 14.25)]
+    assert lines_of(response, "x") == [("A", 0.0), ("B", 6.0), ("C", 10.5)]
+
+
+@pytest.mark.usefixtures("opened")
+def test_labels_skip_i_and_o_by_default(client: TestClient) -> None:
+    add_grid(client)
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "15 x 3"})
+    labels = [label for label, _ in lines_of(response, "x")]
+    assert labels == list("ABCDEFGHJKLMNPQR")
+
+
+@pytest.mark.usefixtures("opened")
+def test_labels_keep_i_and_o_when_the_setting_is_off(client: TestClient) -> None:
+    project = project_of(call(client, "GET", "grids-storeys"))
+    settings = project.settings.model_copy(update={"skip_io_labels": False})
+    assert (
+        post(client, "settings", {"settings": settings.model_dump(mode="json")}).status_code == 200
+    )
+    add_grid(client)
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "9 x 3"})
+    assert [label for label, _ in lines_of(response, "x")] == list("ABCDEFGHIJ")
+
+
+@pytest.mark.usefixtures("opened")
+def test_text_and_count_plus_spacing_give_the_same_grid(client: TestClient) -> None:
+    add_grid(client)
+    add_grid(client)
+    by_text = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "3 × 6.0"})
+    by_count = call(client, "POST", "grids/G2/lines", {"axis": "x", "count": 3, "spacing_m": 6.0})
+    grids = project_of(by_count).grids
+    assert grids[0].lines == grids[1].lines
+    assert project_of(by_text).grids[0].lines == grids[0].lines
+
+
+@pytest.mark.usefixtures("opened")
+def test_one_line_with_spacing_and_a_given_label(client: TestClient) -> None:
+    add_grid(client, ORTHOGONAL)
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing_m": 3, "label": "C1"})
+    assert lines_of(response, "x")[-1] == ("C1", 13.5)
+    assert response.json()["view"]["grids"][0]["next_labels"]["x"] == "C2"
+
+
+@pytest.mark.usefixtures("opened")
+def test_suggested_label_skips_labels_used_on_the_other_axis(client: TestClient) -> None:
+    add_grid(
+        client,
+        {
+            "lines": [
+                {"label": "A", "axis": "x", "offset_m": 0},
+                {"label": "B", "axis": "y", "offset_m": 0},
+            ]
+        },
+    )
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "6"})
+    assert lines_of(response, "x") == [("A", 0.0), ("C", 6.0)]
+
+
+@pytest.mark.usefixtures("opened")
+def test_next_labels_in_the_view(client: TestClient) -> None:
+    response = add_grid(
+        client,
+        {
+            "lines": [
+                {"label": "Roof", "axis": "x", "offset_m": 0},
+                {"label": "9", "axis": "y", "offset_m": 0},
+            ]
+        },
+    )
+    assert response.json()["view"]["grids"][0]["next_labels"] == {"x": None, "y": "10"}
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ({"axis": "x", "text": "5 x 6,0"}, "use a decimal point"),
+        ({"axis": "x", "text": "lots"}, '"lots" is not a bay entry'),
+        ({"axis": "x", "text": "101 x 6"}, "number of bays must be 1 to 100, got 101"),
+        ({"axis": "x", "text": "5 x 0"}, "bay spacing must be more than 0 m"),
+        ({"axis": "x", "spacing_m": 0}, "bay spacing must be more than 0 m"),
+        ({"axis": "x", "spacing_m": -3}, "bay spacing must be more than 0 m"),
+        ({"axis": "x", "count": 0, "spacing_m": 6}, "greater than or equal to 1"),
+        ({"axis": "x", "count": 101, "spacing_m": 6}, "less than or equal to 100"),
+        ({"axis": "x", "count": 2, "spacing_m": 6, "label": "Z"}, "only when one line is added"),
+        ({"axis": "x", "text": "6", "spacing_m": 6}, "give either text or spacing_m"),
+        ({"axis": "x"}, "give either text or spacing_m"),
+        ({"axis": "x", "text": "2 x 6", "count": 2}, "count goes with spacing_m"),
+        ({"axis": "x", "spacing_m": 3, "label": "A"}, "line labels must be unique"),
+        ({"axis": "z", "text": "6"}, "Input should be 'x' or 'y'"),
+    ],
+)
+@pytest.mark.usefixtures("opened")
+def test_bad_quick_entries_are_422_and_change_nothing(
+    client: TestClient, body: dict[str, Any], message: str
+) -> None:
+    before = project_of(add_grid(client, ORTHOGONAL)).grids
+    response = call(client, "POST", "grids/G1/lines", body)
+    assert response.status_code == 422
+    assert message in str(response.json()["detail"])
+    assert project_of(call(client, "GET", "grids-storeys")).grids == before
+
+
+@pytest.mark.usefixtures("opened")
+def test_no_label_to_suggest_is_422(client: TestClient) -> None:
+    add_grid(client, {"lines": [{"label": "Roof", "axis": "x", "offset_m": 0}]})
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "6"})
+    assert response.status_code == 422
+    assert response.json()["detail"] == "no label follows Roof; give the label of the new line"
+    named = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "6", "label": "R2"})
+    assert lines_of(named, "x") == [("Roof", 0.0), ("R2", 6.0)]
+
+
+@pytest.mark.usefixtures("opened")
+def test_quick_entry_on_unknown_grid_is_404(client: TestClient) -> None:
+    response = call(client, "POST", "grids/G9/lines", {"axis": "x", "text": "6"})
+    assert response.status_code == 404
+
+
+def test_quick_entry_needs_a_project_and_the_token(client: TestClient) -> None:
+    body = {"axis": "x", "text": "6"}
+    assert call(client, "POST", "grids/G1/lines", body).status_code == 409
+    assert client.post(f"{URL}/grids/G1/lines", json=body).status_code == 401
+    paths = client.get("/openapi.json", headers=HEADERS).json()["paths"]
+    assert f"{URL}/grids/{{grid_id}}/lines" in paths
+
+
+# --- first line at the origin (founder, unit 3.4) -------------------------------------
+
+
+@pytest.mark.usefixtures("opened")
+def test_spacing_input_and_quick_entry_give_the_same_grid(client: TestClient) -> None:
+    by_spacing = {
+        "lines": [
+            {"label": "A", "axis": "x", "spacing_m": 0},
+            *({"label": label, "axis": "x", "spacing_m": 6.0} for label in "BCDEF"),
+        ]
+    }
+    add_grid(client, by_spacing)
+    add_grid(client)
+    call(client, "POST", "grids/G2/lines", {"axis": "x", "text": "5 × 6.0"})
+    grids = project_of(call(client, "GET", "grids-storeys")).grids
+    assert grids[0].lines == grids[1].lines
+    assert [line.offset_mm for line in grids[0].lines] == [0, 6000, 12000, 18000, 24000, 30000]
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+@pytest.mark.usefixtures("opened")
+def test_first_line_by_spacing_must_have_spacing_0(client: TestClient, axis: str) -> None:
+    body = {"lines": [{"label": "A", "axis": axis, "spacing_m": 3}]}
+    response = call(client, "POST", "grids", body)
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        f"line A: the first line on the {axis} axis is at the grid origin,"
+        " so its spacing must be 0 (or give offset_m)"
+    )
+    assert project_of(call(client, "GET", "grids-storeys")).grids == ()
+
+
+@pytest.mark.usefixtures("opened")
+def test_offset_input_stays_absolute_for_the_first_line(client: TestClient) -> None:
+    body = {
+        "lines": [
+            {"label": "A", "axis": "x", "offset_m": 2.5},
+            {"label": "B", "axis": "x", "spacing_m": 6},
+        ]
+    }
+    response = add_grid(client, body)
+    assert lines_of(response, "x") == [("A", 2.5), ("B", 8.5)]
+    spacings = [g["spacing_m"] for g in response.json()["view"]["grids"][0]["lines"]]
+    assert spacings == [None, 6.0]

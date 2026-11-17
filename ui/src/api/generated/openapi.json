@@ -1,6 +1,74 @@
 {
   "components": {
     "schemas": {
+      "AddLinesRequest": {
+        "additionalProperties": false,
+        "description": "Append bays after the last line on `axis`, labelled by the engine.\n\nGive either `text` as typed in the quick entry (\"5 × 6.0\", \"5x6\", \"6.0\") or\n`spacing_m` with an optional `count` (default 1). `label` replaces the suggested\nlabel and is allowed only when one line is added.",
+        "properties": {
+          "axis": {
+            "enum": [
+              "x",
+              "y"
+            ],
+            "title": "Axis",
+            "type": "string"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "spacing_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing M"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "axis"
+        ],
+        "title": "AddLinesRequest",
+        "type": "object"
+      },
       "AnalysisSummary": {
         "additionalProperties": false,
         "description": "Signs: sagging moment +, V = dM/dx, reaction up +.",
@@ -634,7 +702,8 @@
                 "national_annex": "UK NA"
               },
               "engineer": "",
-              "name": "Untitled project"
+              "name": "Untitled project",
+              "skip_io_labels": true
             }
           }
         },
@@ -1106,7 +1175,7 @@
       },
       "GridLineIn": {
         "additionalProperties": false,
-        "description": "One line: `spacing_m` from the previous line on the same axis (the first from the\ngrid origin), or an absolute `offset_m` from the origin. Exactly one of the two.",
+        "description": "One line: `spacing_m` from the previous line on the same axis, or an absolute\n`offset_m` from the grid origin. Exactly one of the two. The first line on an axis\ngiven by spacing is at the origin, so its spacing must be 0 (founder, unit 3.4).",
         "properties": {
           "axis": {
             "enum": [
@@ -1171,8 +1240,15 @@
             "type": "number"
           },
           "spacing_m": {
-            "title": "Spacing M",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing M"
           }
         },
         "required": [
@@ -1209,6 +1285,9 @@
             "title": "Lines",
             "type": "array"
           },
+          "next_labels": {
+            "$ref": "#/components/schemas/NextLabels"
+          },
           "origin_x_m": {
             "title": "Origin X M",
             "type": "number"
@@ -1224,7 +1303,8 @@
           "origin_x_m",
           "origin_y_m",
           "angle_deg",
-          "lines"
+          "lines",
+          "next_labels"
         ],
         "title": "GridOut",
         "type": "object"
@@ -1496,6 +1576,39 @@
           "moment_min_kNm"
         ],
         "title": "MomentPointOut",
+        "type": "object"
+      },
+      "NextLabels": {
+        "description": "Suggested label for the next line on each axis; None when there is none.",
+        "properties": {
+          "x": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "NextLabels",
         "type": "object"
       },
       "Node": {
@@ -1863,7 +1976,8 @@
                 "national_annex": "UK NA"
               },
               "engineer": "",
-              "name": "Untitled project"
+              "name": "Untitled project",
+              "skip_io_labels": true
             }
           },
           "soils": {
@@ -2031,6 +2145,11 @@
             "maxLength": 200,
             "title": "Name",
             "type": "string"
+          },
+          "skip_io_labels": {
+            "default": true,
+            "title": "Skip Io Labels",
+            "type": "boolean"
           }
         },
         "title": "ProjectSettings",
@@ -3404,6 +3523,56 @@
           }
         },
         "summary": "Put Grid"
+      }
+    },
+    "/api/v1/project/grids/{grid_id}/lines": {
+      "post": {
+        "description": "Append bays after the last line on an axis (quick entry \"5 × 6.0\" or count + spacing);\nthe engine labels them (A → B …, skipping I and O when the project setting says so).",
+        "operationId": "post_grid_lines_api_v1_project_grids__grid_id__lines_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grid_id",
+            "required": true,
+            "schema": {
+              "title": "Grid Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddLinesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Grid Lines"
       }
     },
     "/api/v1/project/open": {

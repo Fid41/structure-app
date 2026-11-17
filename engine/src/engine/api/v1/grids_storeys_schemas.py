@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from engine.model.base import Label, Text
 from engine.model.geometry import GridAxis, GridType, STOREY_HEIGHT_MAX_mm
+from engine.model.grid_entry import MAX_BAYS
 from engine.units import mm_to_m
 
 from .project_schemas import ProjectResponse
@@ -26,8 +27,9 @@ class _Request(BaseModel):
 
 
 class GridLineIn(_Request):
-    """One line: `spacing_m` from the previous line on the same axis (the first from the
-    grid origin), or an absolute `offset_m` from the origin. Exactly one of the two."""
+    """One line: `spacing_m` from the previous line on the same axis, or an absolute
+    `offset_m` from the grid origin. Exactly one of the two. The first line on an axis
+    given by spacing is at the origin, so its spacing must be 0 (founder, unit 3.4)."""
 
     label: Label
     axis: GridAxis
@@ -49,6 +51,29 @@ class GridIn(_Request):
     lines: list[GridLineIn] = Field(default_factory=list, max_length=200)
 
 
+class AddLinesRequest(_Request):
+    """Append bays after the last line on `axis`, labelled by the engine.
+
+    Give either `text` as typed in the quick entry ("5 × 6.0", "5x6", "6.0") or
+    `spacing_m` with an optional `count` (default 1). `label` replaces the suggested
+    label and is allowed only when one line is added.
+    """
+
+    axis: GridAxis
+    text: str | None = Field(default=None, max_length=64)
+    count: int | None = Field(default=None, ge=1, le=MAX_BAYS)
+    spacing_m: Metres | None = None
+    label: Label | None = None
+
+    @model_validator(mode="after")
+    def _one_form(self) -> Self:
+        if (self.text is None) == (self.spacing_m is None):
+            raise ValueError("give either text or spacing_m")
+        if self.text is not None and self.count is not None:
+            raise ValueError("count goes with spacing_m, not with text")
+        return self
+
+
 class StoreyIn(_Request):
     """A storey's name and height; its level is stacked by the engine."""
 
@@ -68,7 +93,14 @@ class GridLineOut(BaseModel):
     label: str
     axis: GridAxis
     offset_m: float
-    spacing_m: float  # from the previous line on the same axis (the first: from the origin)
+    spacing_m: float | None  # from the previous line on the axis; None for the first line
+
+
+class NextLabels(BaseModel):
+    """Suggested label for the next line on each axis; None when there is none."""
+
+    x: str | None
+    y: str | None
 
 
 class GridOut(BaseModel):
@@ -78,6 +110,7 @@ class GridOut(BaseModel):
     origin_y_m: float
     angle_deg: float
     lines: list[GridLineOut]
+    next_labels: NextLabels
 
 
 class StoreyOut(BaseModel):

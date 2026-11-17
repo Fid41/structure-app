@@ -150,6 +150,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/grids/{grid_id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Grid Lines
+         * @description Append bays after the last line on an axis (quick entry "5 × 6.0" or count + spacing);
+         *     the engine labels them (A → B …, skipping I and O when the project setting says so).
+         */
+        post: operations["post_grid_lines_api_v1_project_grids__grid_id__lines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/project/open": {
         parameters: {
             query?: never;
@@ -401,6 +422,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AddLinesRequest
+         * @description Append bays after the last line on `axis`, labelled by the engine.
+         *
+         *     Give either `text` as typed in the quick entry ("5 × 6.0", "5x6", "6.0") or
+         *     `spacing_m` with an optional `count` (default 1). `label` replaces the suggested
+         *     label and is allowed only when one line is added.
+         */
+        AddLinesRequest: {
+            /**
+             * Axis
+             * @enum {string}
+             */
+            axis: "x" | "y";
+            /** Count */
+            count?: number | null;
+            /** Label */
+            label?: string | null;
+            /** Spacing M */
+            spacing_m?: number | null;
+            /** Text */
+            text?: string | null;
+        };
         /**
          * AnalysisSummary
          * @description Signs: sagging moment +, V = dM/dx, reaction up +.
@@ -704,7 +748,8 @@ export interface components {
              *         "national_annex": "UK NA"
              *       },
              *       "engineer": "",
-             *       "name": "Untitled project"
+             *       "name": "Untitled project",
+             *       "skip_io_labels": true
              *     }
              */
             settings: components["schemas"]["ProjectSettings"];
@@ -933,8 +978,9 @@ export interface components {
         };
         /**
          * GridLineIn
-         * @description One line: `spacing_m` from the previous line on the same axis (the first from the
-         *     grid origin), or an absolute `offset_m` from the origin. Exactly one of the two.
+         * @description One line: `spacing_m` from the previous line on the same axis, or an absolute
+         *     `offset_m` from the grid origin. Exactly one of the two. The first line on an axis
+         *     given by spacing is at the origin, so its spacing must be 0 (founder, unit 3.4).
          */
         GridLineIn: {
             /**
@@ -961,7 +1007,7 @@ export interface components {
             /** Offset M */
             offset_m: number;
             /** Spacing M */
-            spacing_m: number;
+            spacing_m: number | null;
         };
         /** GridOut */
         GridOut: {
@@ -976,6 +1022,7 @@ export interface components {
             id: string;
             /** Lines */
             lines: components["schemas"]["GridLineOut"][];
+            next_labels: components["schemas"]["NextLabels"];
             /** Origin X M */
             origin_x_m: number;
             /** Origin Y M */
@@ -1088,6 +1135,16 @@ export interface components {
             moment_min_kNm: number;
             /** X M */
             x_m: number;
+        };
+        /**
+         * NextLabels
+         * @description Suggested label for the next line on each axis; None when there is none.
+         */
+        NextLabels: {
+            /** X */
+            x: string | null;
+            /** Y */
+            y: string | null;
         };
         /**
          * Node
@@ -1267,7 +1324,8 @@ export interface components {
              *         "national_annex": "UK NA"
              *       },
              *       "engineer": "",
-             *       "name": "Untitled project"
+             *       "name": "Untitled project",
+             *       "skip_io_labels": true
              *     }
              */
             settings: components["schemas"]["ProjectSettings"];
@@ -1379,6 +1437,11 @@ export interface components {
              * @default Untitled project
              */
             name: string;
+            /**
+             * Skip Io Labels
+             * @default true
+             */
+            skip_io_labels: boolean;
         };
         /**
          * QuickBeamRequest
@@ -1998,6 +2061,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_grid_lines_api_v1_project_grids__grid_id__lines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grid_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddLinesRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
