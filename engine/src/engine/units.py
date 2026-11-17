@@ -57,3 +57,16 @@ def kn_per_m2_to_n_per_mm2(value_kN_per_m2: float) -> float:
 
 def n_per_mm2_to_kn_per_m2(value_N_per_mm2: float) -> float:
     return value_N_per_mm2 * KPA_PER_MPA
+
+
+MM_PER_LENGTH_UNIT = {"mm": 1.0, "m": MM_PER_M}  # project length units (unit 3.4)
+
+
+def length_to_mm(value: float, unit: str) -> float:
+    """A plan length in the project length unit ("mm" or "m") to mm."""
+    return value * MM_PER_LENGTH_UNIT[unit]
+
+
+def mm_to_length(value_mm: float, unit: str) -> float:
+    """A plan length in mm to the project length unit ("mm" or "m")."""
+    return value_mm / MM_PER_LENGTH_UNIT[unit]

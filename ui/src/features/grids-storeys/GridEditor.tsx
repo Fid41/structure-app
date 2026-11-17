@@ -21,7 +21,14 @@ import { useGridsStoreysStore } from "./gridsStoreysStore";
 const AXIS_TITLE: Record<Axis, string> = { x: "X lines", y: "Y lines" };
 const DECIMAL = /^(\d+\.?\d*|\.\d+)$/;
 
-export function GridEditor({ grid }: { grid: GridView }) {
+interface Units {
+  /** The engine's unit label for plan lengths ("mm" or "m"). */
+  unit: string;
+  /** The engine's quick entry example ("5 × 6000"). */
+  bayExample: string;
+}
+
+export function GridEditor({ grid, unit, bayExample }: { grid: GridView } & Units) {
   const updateGrid = useGridsStoreysStore((s) => s.updateGrid);
   const send = (body: Parameters<typeof updateGrid>[1]) => updateGrid(grid.id, body);
   return (
@@ -30,15 +37,17 @@ export function GridEditor({ grid }: { grid: GridView }) {
         <div className="w-36">
           <CommitMetres
             label="Origin x"
+            unit={unit}
             text={grid.origin_x_text}
-            onCommit={(x) => send(withOrigin(grid, { origin_x_m: x }))}
+            onCommit={(x) => send(withOrigin(grid, { origin_x: x }))}
           />
         </div>
         <div className="w-36">
           <CommitMetres
             label="Origin y"
+            unit={unit}
             text={grid.origin_y_text}
-            onCommit={(y) => send(withOrigin(grid, { origin_y_m: y }))}
+            onCommit={(y) => send(withOrigin(grid, { origin_y: y }))}
           />
         </div>
         {grid.grid_type === "skewed" && (
@@ -54,14 +63,14 @@ export function GridEditor({ grid }: { grid: GridView }) {
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         {(["x", "y"] as const).map((axis) => (
-          <LineTable key={axis} grid={grid} axis={axis} />
+          <LineTable key={axis} grid={grid} axis={axis} unit={unit} bayExample={bayExample} />
         ))}
       </div>
     </div>
   );
 }
 
-function LineTable({ grid, axis }: { grid: GridView; axis: Axis }) {
+function LineTable({ grid, axis, unit, bayExample }: { grid: GridView; axis: Axis } & Units) {
   const updateGrid = useGridsStoreysStore((s) => s.updateGrid);
   const lines = linesOn(grid, axis);
   const send = (body: Parameters<typeof updateGrid>[1]) => updateGrid(grid.id, body);
@@ -71,9 +80,9 @@ function LineTable({ grid, axis }: { grid: GridView; axis: Axis }) {
       <table className="w-full text-sm">
         <thead className="text-left text-xs text-text-muted">
           <tr>
-            <th className="w-24 font-normal">Label</th>
-            <th className="font-normal">Spacing (m)</th>
-            <th className="w-24 text-right font-normal">Offset (m)</th>
+            <th className="w-24 font-normal whitespace-nowrap">Label</th>
+            <th className="font-normal whitespace-nowrap">Spacing ({unit})</th>
+            <th className="w-24 text-right font-normal whitespace-nowrap">Offset ({unit})</th>
             <th className="w-28 font-normal">
               <span className="sr-only">Actions</span>
             </th>
@@ -98,6 +107,7 @@ function LineTable({ grid, axis }: { grid: GridView; axis: Axis }) {
                   <CommitMetres
                     label={`Spacing to line ${line.label}`}
                     hideLabel
+                    unit={unit}
                     text={line.spacing_text}
                     onCommit={(spacing) => send(withSpacing(grid, axis, index, spacing))}
                   />
@@ -132,14 +142,19 @@ function LineTable({ grid, axis }: { grid: GridView; axis: Axis }) {
           ))}
         </tbody>
       </table>
-      <AddLines grid={grid} axis={axis} />
+      {lines.length === 0 && (
+        <p className="text-sm text-text-muted">
+          No {AXIS_TITLE[axis]} yet. Add the first line (at the grid origin) or bays below.
+        </p>
+      )}
+      <AddLines grid={grid} axis={axis} unit={unit} bayExample={bayExample} />
     </section>
   );
 }
 
 /** Add one line (label suggested by the engine, editable) or quick bays ("5 × 6.0"),
  * always after the last line on the axis. The quick entry text goes to the engine as typed. */
-function AddLines({ grid, axis }: { grid: GridView; axis: Axis }) {
+function AddLines({ grid, axis, unit, bayExample }: { grid: GridView; axis: Axis } & Units) {
   const addLines = useGridsStoreysStore((s) => s.addLines);
   const suggested = grid.next_labels[axis] ?? "";
   const [label, setLabel] = useState(suggested);
@@ -159,9 +174,7 @@ function AddLines({ grid, axis }: { grid: GridView; axis: Axis }) {
     if (!lineReady) return;
     const given = label.trim();
     const named = given ? { label: given } : {};
-    const lines = empty
-      ? { axis, ...named }
-      : { axis, spacing_m: Number(spacing.trim()), ...named };
+    const lines = empty ? { axis, ...named } : { axis, spacing: Number(spacing.trim()), ...named };
     if (await addLines(grid.id, lines)) setSpacing("");
   };
   const addBays = async () => {
@@ -180,7 +193,7 @@ function AddLines({ grid, axis }: { grid: GridView; axis: Axis }) {
         />
         <Input
           label={`New ${name} line spacing`}
-          unit="m"
+          unit={unit}
           className="w-32"
           inputMode="decimal"
           disabled={empty}
@@ -200,7 +213,7 @@ function AddLines({ grid, axis }: { grid: GridView; axis: Axis }) {
       </div>
       <div className="flex flex-wrap items-end gap-2">
         <Input
-          label={`${name} bays (e.g. 5 × 6.0)`}
+          label={`${name} bays (e.g. ${bayExample})`}
           className="w-44"
           value={bays}
           onChange={(e) => setBays(e.target.value)}

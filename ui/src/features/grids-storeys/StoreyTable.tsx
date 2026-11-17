@@ -22,7 +22,7 @@ function reordered(storeys: StoreyView[], index: number, step: 1 | -1): string[]
   return ids;
 }
 
-export function StoreyTable({ storeys }: { storeys: StoreyView[] }) {
+export function StoreyTable({ storeys, unit }: { storeys: StoreyView[]; unit: string }) {
   const { updateStorey, deleteStorey, orderStoreys, addStorey } = useGridsStoreysStore();
   const [deleting, setDeleting] = useState<StoreyView | null>(null);
   const topDown = storeys.map((storey, index) => ({ storey, index })).reverse();
@@ -33,9 +33,9 @@ export function StoreyTable({ storeys }: { storeys: StoreyView[] }) {
         <caption className="sr-only">Storeys, top first</caption>
         <thead className="text-left text-xs text-text-muted">
           <tr>
-            <th className="font-normal">Name</th>
-            <th className="w-32 font-normal">Height (m)</th>
-            <th className="w-28 text-right font-normal">Level (m)</th>
+            <th className="font-normal whitespace-nowrap">Name</th>
+            <th className="w-32 font-normal whitespace-nowrap">Height ({unit})</th>
+            <th className="w-28 text-right font-normal whitespace-nowrap">Level (m)</th>
             <th className="w-28 font-normal">
               <span className="sr-only">Actions</span>
             </th>
@@ -50,13 +50,14 @@ export function StoreyTable({ storeys }: { storeys: StoreyView[] }) {
                   hideLabel
                   value={storey.name}
                   maxLength={200}
-                  onCommit={(name) => updateStorey(storey.id, name, storey.height_m)}
+                  onCommit={(name) => updateStorey(storey.id, name, storey.height)}
                 />
               </td>
               <td className="py-1 pr-2">
                 <CommitMetres
                   label={`Height of ${storey.name}`}
                   hideLabel
+                  unit={unit}
                   text={storey.height_text}
                   onCommit={(height) => updateStorey(storey.id, storey.name, height)}
                 />
@@ -91,7 +92,7 @@ export function StoreyTable({ storeys }: { storeys: StoreyView[] }) {
         </tbody>
       </table>
       {storeys.length === 0 && <p className="text-sm text-text-muted">No storeys yet.</p>}
-      <AddStorey onAdd={addStorey} />
+      <AddStorey onAdd={addStorey} unit={unit} />
       <ConfirmDelete
         what={deleting ? `storey ${deleting.name}` : null}
         onCancel={() => setDeleting(null)}
@@ -104,7 +105,12 @@ export function StoreyTable({ storeys }: { storeys: StoreyView[] }) {
   );
 }
 
-function AddStorey({ onAdd }: { onAdd: (name: string, height_m: number) => Promise<boolean> }) {
+interface AddStoreyProps {
+  onAdd: (name: string, height: number) => Promise<boolean>;
+  unit: string;
+}
+
+function AddStorey({ onAdd, unit }: AddStoreyProps) {
   const [name, setName] = useState("");
   const [height, setHeight] = useState("");
   const ready = name.trim() !== "" && DECIMAL.test(height.trim());
@@ -124,7 +130,7 @@ function AddStorey({ onAdd }: { onAdd: (name: string, height_m: number) => Promi
       />
       <Input
         label="Height"
-        unit="m"
+        unit={unit}
         className="w-32"
         inputMode="decimal"
         value={height}

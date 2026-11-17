@@ -363,6 +363,14 @@ function SettingsFields({ settings, commit, onCodeChange, onValidity }: Settings
           onCommit={() => undefined}
           disabled
         />
+        <CommitSelect
+          label="Length unit (grids, storey heights)"
+          value={settings.length_unit}
+          options={(
+            stringChoices("ProjectSettings", "length_unit") as (typeof settings.length_unit)[]
+          ).map((value) => ({ value, label: value }))}
+          onCommit={(length_unit) => commit((s) => ({ ...s, length_unit }))}
+        />
         <Checkbox
           label="Skip I and O in suggested grid labels"
           className="self-end pb-2"

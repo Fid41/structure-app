@@ -1,8 +1,9 @@
 """/api/v1/project grids and storeys: add, edit, delete, reorder (spec 09 step 1).
 
 Every edit replaces the open project through `ProjectSession.edit` (autosaved) after all
-model checks pass again; a refused edit changes nothing. Inputs arrive in m and are
-converted to mm here, the one place that does (founder, unit 3.1). Storey levels are
+model checks pass again; a refused edit changes nothing. Plan lengths arrive in the project's
+length unit (mm or m; levels in m) and are converted to mm here, the one place that
+does (founder, units 3.1 and 3.4). Storey levels are
 stacked by the engine from the base level and the heights (founder, unit 3.4).
 Errors: no project 409, unknown id 404, a broken rule 422 with its message.
 """
@@ -12,12 +13,20 @@ from collections.abc import Callable, Iterable
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
 
-from engine.calc_trace.display import format_fixed, length_text_m, level_text_m
+from engine.calc_trace.display import format_fixed, length_text, level_text_m
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
-from engine.model.grid_entry import Bays, GridEntryError, check_count, check_spacing, parse_bays
+from engine.model.grid_entry import (
+    BAY_ENTRY_EXAMPLE,
+    Bays,
+    GridEntryError,
+    check_count,
+    check_spacing,
+    parse_bays,
+)
 from engine.model.grid_labels import next_label
 from engine.model.project import Project, revalidated
-from engine.units import m_to_mm, mm_to_m
+from engine.model.settings import LengthUnit, ProjectSettings
+from engine.units import MM_PER_LENGTH_UNIT, length_to_mm, m_to_mm, mm_to_m
 
 from .grids_storeys_schemas import (
     AddLinesRequest,
@@ -38,17 +47,24 @@ router = APIRouter(prefix="/project")
 
 GRID_ID_PREFIX = "G"
 STOREY_ID_PREFIX = "S"
-# The m view is rounded to 1 µm, dropping float noise from the m → mm → m round trip.
-VIEW_DECIMALS_m = 6
+# View numbers are rounded to 1 um, dropping float noise from the unit round trip.
+VIEW_DECIMALS_mm = 3
 ANGLE_DECIMALS_deg = 3
 
 
+def _view(value_mm: float, unit: LengthUnit) -> float:
+    """mm to the length unit for the view (+ 0.0: no negative zero)."""
+    return round(value_mm, VIEW_DECIMALS_mm) / MM_PER_LENGTH_UNIT[unit] + 0.0
+
+
 def _view_m(value_mm: float) -> float:
-    return round(mm_to_m(value_mm), VIEW_DECIMALS_m) + 0.0  # + 0.0: no negative zero
+    return round(mm_to_m(value_mm), VIEW_DECIMALS_mm + 3) + 0.0
 
 
 def grids_storeys_view(project: Project) -> GridsStoreysView:
-    """The engine-made m view of the grids and storeys, for the tables (step 2)."""
+    """The engine-made view of the grids and storeys for the tables: lengths in the
+    project's length unit with display text, levels in m (spec 09 step 2)."""
+    unit = project.settings.length_unit
     grids = []
     for grid in project.grids:
         seen_mm: dict[GridAxis, float] = {}
@@ -56,28 +72,28 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
         for line in grid.lines:
             before_mm = seen_mm.get(line.axis)
             seen_mm[line.axis] = line.offset_mm
-            spacing_m = None if before_mm is None else _view_m(line.offset_mm - before_mm)
-            offset_m = _view_m(line.offset_mm)
+            spacing = None if before_mm is None else _view(line.offset_mm - before_mm, unit)
+            offset = _view(line.offset_mm, unit)
             lines.append(
                 GridLineOut(
                     label=line.label,
                     axis=line.axis,
-                    offset_m=offset_m,
-                    spacing_m=spacing_m,
-                    offset_text=length_text_m(offset_m),
-                    spacing_text=None if spacing_m is None else length_text_m(spacing_m),
+                    offset=offset,
+                    spacing=spacing,
+                    offset_text=length_text(offset, unit),
+                    spacing_text=None if spacing is None else length_text(spacing, unit),
                 )
             )
-        origin_x_m, origin_y_m = _view_m(grid.origin_x_mm), _view_m(grid.origin_y_mm)
+        origin_x, origin_y = _view(grid.origin_x_mm, unit), _view(grid.origin_y_mm, unit)
         grids.append(
             GridOut(
                 id=grid.id,
                 grid_type=grid.grid_type,
-                origin_x_m=origin_x_m,
-                origin_y_m=origin_y_m,
+                origin_x=origin_x,
+                origin_y=origin_y,
                 angle_deg=grid.angle_deg,
-                origin_x_text=length_text_m(origin_x_m),
-                origin_y_text=length_text_m(origin_y_m),
+                origin_x_text=length_text(origin_x, unit),
+                origin_y_text=length_text(origin_y, unit),
                 angle_text=format_fixed(grid.angle_deg, ANGLE_DECIMALS_deg),
                 lines=lines,
                 next_labels=NextLabels(
@@ -86,25 +102,27 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
                 ),
             )
         )
-    storeys = [_storey_out(s) for s in project.storeys]
     base_level_m = _view_m(project.settings.base_level_mm)
     return GridsStoreysView(
+        length_unit=unit,
+        length_unit_label=unit,
+        bay_entry_example=BAY_ENTRY_EXAMPLE[unit],
         base_level_m=base_level_m,
         base_level_text=level_text_m(base_level_m),
         grids=grids,
-        storeys=storeys,
+        storeys=[_storey_out(s, unit) for s in project.storeys],
     )
 
 
-def _storey_out(storey: Storey) -> StoreyOut:
-    level_m, height_m = _view_m(storey.level_mm), _view_m(storey.height_mm)
+def _storey_out(storey: Storey, unit: LengthUnit) -> StoreyOut:
+    level_m, height = _view_m(storey.level_mm), _view(storey.height_mm, unit)
     return StoreyOut(
         id=storey.id,
         name=storey.name,
         level_m=level_m,
-        height_m=height_m,
+        height=height,
         level_text=level_text_m(level_m),
-        height_text=length_text_m(height_m),
+        height_text=length_text(height, unit),
     )
 
 
@@ -114,24 +132,25 @@ def _suggested(grid: Grid, axis: GridAxis, skip_io: bool) -> str | None:
     return next_label(on_axis[-1] if on_axis else None, axis, taken, skip_io=skip_io)
 
 
-def _bays(body: AddLinesRequest) -> Bays:
+def _bays(body: AddLinesRequest, unit: LengthUnit) -> Bays:
     try:
         if body.text is not None:
-            return parse_bays(body.text)
+            return parse_bays(body.text, unit)
         count = check_count(body.count if body.count is not None else 1)
-        return Bays(count=count, spacing_m=check_spacing(body.spacing_m or 0.0))
+        return Bays(count=count, spacing=check_spacing(body.spacing or 0.0, unit))
     except GridEntryError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
-def _appended(grid: Grid, body: AddLinesRequest, skip_io: bool) -> Grid:
+def _appended(grid: Grid, body: AddLinesRequest, settings: ProjectSettings) -> Grid:
     """`grid` with lines added after the last line on the axis (founder: append only).
 
     The first line of an axis is always at the grid origin: it is added on its own
     (no spacing), or comes first in a bay entry ("5 × 6.0" on an empty axis = 6 lines).
     """
+    unit, skip_io = settings.length_unit, settings.skip_io_labels
     on_axis = [line for line in grid.lines if line.axis == body.axis]
-    if body.text is None and body.spacing_m is None:
+    if body.text is None and body.spacing is None:
         if on_axis:
             raise HTTPException(
                 status_code=422,
@@ -147,10 +166,11 @@ def _appended(grid: Grid, body: AddLinesRequest, skip_io: bool) -> Grid:
                     " add it without a spacing"
                 ),
             )
-        bays = _bays(body)
+        bays = _bays(body, unit)
+        spacing_mm = length_to_mm(bays.spacing, unit)
         offsets_mm = [] if on_axis else [0.0]
         start_mm = on_axis[-1].offset_mm if on_axis else 0.0
-        offsets_mm += [start_mm + m_to_mm(bays.spacing_m) * (n + 1) for n in range(bays.count)]
+        offsets_mm += [start_mm + spacing_mm * (n + 1) for n in range(bays.count)]
     if body.label is not None and len(offsets_mm) != 1:
         raise HTTPException(
             status_code=422,
@@ -172,34 +192,34 @@ def _appended(grid: Grid, body: AddLinesRequest, skip_io: bool) -> Grid:
     return grid.model_copy(update={"lines": (*grid.lines, *added)})
 
 
-def _grid(grid_id: str, body: GridIn) -> Grid:
-    """Convert the m input to a mm `Grid` (founder rule, unit 3.4): the first line on an
+def _grid(grid_id: str, body: GridIn, unit: LengthUnit) -> Grid:
+    """Convert the input (length unit) to a mm `Grid` (founder, unit 3.4): the first line on an
     axis given by spacing is at the grid origin (its spacing must be 0); every other
     spacing is the distance from the previous line on the axis. Offsets are absolute."""
     previous_mm: dict[GridAxis, float] = {}
     lines = []
     for line in body.lines:
-        if line.offset_m is not None:
-            offset_mm = m_to_mm(line.offset_m)
+        if line.offset is not None:
+            offset_mm = length_to_mm(line.offset, unit)
         elif line.axis not in previous_mm:
-            if line.spacing_m != 0:
+            if line.spacing != 0:
                 raise HTTPException(
                     status_code=422,
                     detail=(
                         f"line {line.label}: the first line on the {line.axis} axis is at the"
-                        " grid origin, so its spacing must be 0 (or give offset_m)"
+                        " grid origin, so its spacing must be 0 (or give offset)"
                     ),
                 )
             offset_mm = 0.0
         else:
-            offset_mm = previous_mm[line.axis] + m_to_mm(line.spacing_m or 0.0)
+            offset_mm = previous_mm[line.axis] + length_to_mm(line.spacing or 0.0, unit)
         previous_mm[line.axis] = offset_mm
         lines.append(GridLine(label=line.label, axis=line.axis, offset_mm=offset_mm))
     return Grid(
         id=grid_id,
         grid_type=body.grid_type,
-        origin_x_mm=m_to_mm(body.origin_x_m),
-        origin_y_mm=m_to_mm(body.origin_y_m),
+        origin_x_mm=length_to_mm(body.origin_x, unit),
+        origin_y_mm=length_to_mm(body.origin_y, unit),
         angle_deg=body.angle_deg,
         lines=tuple(lines),
     )
@@ -249,7 +269,7 @@ def _with_storeys(project: Project, storeys: Iterable[Storey]) -> Project:
 
 @router.get("/grids-storeys")
 def get_grids_storeys(request: Request) -> GridsStoreysResponse:
-    """The open project with its grids and storeys in m."""
+    """The open project with its grids and storeys in the length unit (levels in m)."""
     return _apply(request, lambda project: project)
 
 
@@ -258,7 +278,8 @@ def post_grid(body: GridIn, request: Request) -> GridsStoreysResponse:
     """Add a grid; the engine gives it the next free id (G1, G2, ...)."""
 
     def change(project: Project) -> Project:
-        grid = _grid(_next_id(GRID_ID_PREFIX, (g.id for g in project.grids)), body)
+        grid_id = _next_id(GRID_ID_PREFIX, (g.id for g in project.grids))
+        grid = _grid(grid_id, body, project.settings.length_unit)
         return project.model_copy(update={"grids": (*project.grids, grid)})
 
     return _apply(request, change)
@@ -270,7 +291,8 @@ def put_grid(grid_id: str, body: GridIn, request: Request) -> GridsStoreysRespon
 
     def change(project: Project) -> Project:
         grids = list(project.grids)
-        grids[_index([g.id for g in grids], grid_id, "grid")] = _grid(grid_id, body)
+        i = _index([g.id for g in grids], grid_id, "grid")
+        grids[i] = _grid(grid_id, body, project.settings.length_unit)
         return project.model_copy(update={"grids": tuple(grids)})
 
     return _apply(request, change)
@@ -284,7 +306,7 @@ def post_grid_lines(grid_id: str, body: AddLinesRequest, request: Request) -> Gr
     def change(project: Project) -> Project:
         grids = list(project.grids)
         i = _index([g.id for g in grids], grid_id, "grid")
-        grids[i] = _appended(grids[i], body, project.settings.skip_io_labels)
+        grids[i] = _appended(grids[i], body, project.settings)
         return project.model_copy(update={"grids": tuple(grids)})
 
     return _apply(request, change)
@@ -306,7 +328,7 @@ def post_storey(body: StoreyIn, request: Request) -> GridsStoreysResponse:
 
     def change(project: Project) -> Project:
         storey_id = _next_id(STOREY_ID_PREFIX, (s.id for s in project.storeys))
-        height_mm = m_to_mm(body.height_m)
+        height_mm = length_to_mm(body.height, project.settings.length_unit)
         storey = Storey(id=storey_id, name=body.name, level_mm=0.0, height_mm=height_mm)
         return _with_storeys(project, (*project.storeys, storey))
 
@@ -320,7 +342,8 @@ def put_storey(storey_id: str, body: StoreyIn, request: Request) -> GridsStoreys
     def change(project: Project) -> Project:
         storeys = list(project.storeys)
         i = _index([s.id for s in storeys], storey_id, "storey")
-        update = {"name": body.name, "height_mm": m_to_mm(body.height_m)}
+        height_mm = length_to_mm(body.height, project.settings.length_unit)
+        update = {"name": body.name, "height_mm": height_mm}
         storeys[i] = storeys[i].model_copy(update=update)
         return _with_storeys(project, storeys)
 

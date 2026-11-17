@@ -54,6 +54,9 @@ EC2ExposureClass = Literal[
 ]
 # One display unit system in v1: forces kN, lengths m (plan) and mm (sections).
 DisplayUnits = Literal["kN_m_mm"]
+# Unit for plan lengths typed and shown in the grid and storey tables (founder, unit 3.4).
+# Storage stays mm; levels are always shown in m.
+LengthUnit = Literal["mm", "m"]
 
 
 def _in_range(name: str, low: float, high: float, unit: str, basis: str) -> AfterValidator:
@@ -196,6 +199,8 @@ class ProjectSettings(Frozen):
     base_level_mm: Finite = 0.0
     # Suggested grid labels skip I and O (drafting practice, founder, unit 3.4).
     skip_io_labels: bool = True
+    # Grid spacings, offsets, origin and storey heights are entered and shown in this unit.
+    length_unit: LengthUnit = "mm"
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""
@@ -215,7 +220,7 @@ class ProjectSettings(Frozen):
     def design_basis(self) -> tuple[object, ...]:
         """The settings a design depends on: the chosen code with its edition and materials,
         covers and bar mark (labels). Name, client, engineer, display units, base level,
-        grid label style and the other code's values are not part of it."""
+        grid label style, length unit and the other code's values are not part of it."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
         return (self.code, active, self.covers, self.bar_mark)
 

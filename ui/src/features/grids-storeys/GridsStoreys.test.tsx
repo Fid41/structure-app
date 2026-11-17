@@ -112,9 +112,9 @@ describe("storeys", () => {
     await openScreen();
     expect(screen.getByText("No storeys yet.")).toBeInTheDocument();
     for (const [name, height] of [
-      ["Ground", "3.5"],
-      ["Level 1", "3"],
-      ["Roof", "3"],
+      ["Ground", "3500"],
+      ["Level 1", "3000"],
+      ["Roof", "3000"],
     ] as const) {
       setField("New storey name", name);
       setField("Height", height);
@@ -123,9 +123,9 @@ describe("storeys", () => {
     }
     expectSent("add-ground", "add-level-1", "add-roof");
     expect(storeyRows()).toEqual([
-      ["Roof", "3.000", "+6.500"],
-      ["Level 1", "3.000", "+3.500"],
-      ["Ground", "3.500", "±0.000"],
+      ["Roof", "3000", "+6.500"],
+      ["Level 1", "3000", "+3.500"],
+      ["Ground", "3500", "±0.000"],
     ]);
   });
 
@@ -133,15 +133,16 @@ describe("storeys", () => {
     await openScreen("add-roof");
     const input = screen.getByLabelText("Height of Ground");
     fireEvent.focus(input);
-    for (const text of ["4", "4.", "4.0"]) fireEvent.change(input, { target: { value: text } });
+    for (const text of ["4", "40", "400", "4000"])
+      fireEvent.change(input, { target: { value: text } });
     expect(edits()).toEqual([]); // nothing per keystroke
     fireEvent.blur(input);
     await settled(1);
     expectSent("ground-height");
     expect(storeyRows()).toEqual([
-      ["Roof", "3.000", "+7.000"],
-      ["Level 1", "3.000", "+4.000"],
-      ["Ground", "4.000", "±0.000"],
+      ["Roof", "3000", "+7.000"],
+      ["Level 1", "3000", "+4.000"],
+      ["Ground", "4000", "±0.000"],
     ]);
   });
 
@@ -184,11 +185,11 @@ describe("storeys", () => {
 
   it("an unchanged or unreadable entry sends nothing", async () => {
     await openScreen("add-roof");
-    commitField("Height of Ground", "3.500");
+    commitField("Height of Ground", "3500");
     commitField("Height of Roof", "three");
     await act(() => Promise.resolve());
     expect(edits()).toEqual([]);
-    expect(screen.getByLabelText("Height of Roof")).toHaveValue("3.000");
+    expect(screen.getByLabelText("Height of Roof")).toHaveValue("3000");
   });
 
   it("deleting a storey needs confirmation; Cancel sends nothing", async () => {
@@ -247,32 +248,32 @@ describe("grids", () => {
     await settled(1);
     expect(screen.getByLabelText("New X line label")).toHaveValue("A");
 
-    setField("X bays (e.g. 5 × 6.0)", "5 × 6.0");
+    setField("X bays (e.g. 5 × 6000)", "5 × 6000");
     click("Add X bays");
     await settled(2);
     expect(lineRows("X")).toEqual([
-      ["A", "first", "0.000"],
-      ["B", "6.000", "6.000"],
-      ["C", "6.000", "12.000"],
-      ["D", "6.000", "18.000"],
-      ["E", "6.000", "24.000"],
-      ["F", "6.000", "30.000"],
+      ["A", "first", "0"],
+      ["B", "6000", "6000"],
+      ["C", "6000", "12000"],
+      ["D", "6000", "18000"],
+      ["E", "6000", "24000"],
+      ["F", "6000", "30000"],
     ]);
     expect(screen.getByLabelText("New X line label")).toHaveValue("G");
 
-    setField("Y bays (e.g. 5 × 6.0)", "3x4.5");
-    fireEvent.keyDown(screen.getByLabelText("Y bays (e.g. 5 × 6.0)"), { key: "Enter" });
+    setField("Y bays (e.g. 5 × 6000)", "3x4500");
+    fireEvent.keyDown(screen.getByLabelText("Y bays (e.g. 5 × 6000)"), { key: "Enter" });
     await settled(3);
 
-    setField("X bays (e.g. 5 × 6.0)", "5 x 6,0");
+    setField("X bays (e.g. 5 × 6000)", "5 x 6,000");
     click("Add X bays");
     await settled(4);
     expect(useErrorStore.getState().errors.map((e) => e.message)).toEqual([
-      '"5 x 6,0": use a decimal point, e.g. "5 × 6.0"',
+      '"5 x 6,000": no commas (use a decimal point, no thousands separator), e.g. "5 × 6000"',
     ]);
-    expect(screen.getByLabelText("X bays (e.g. 5 × 6.0)")).toHaveValue("5 x 6,0");
+    expect(screen.getByLabelText("X bays (e.g. 5 × 6000)")).toHaveValue("5 x 6,000");
 
-    setField("New X line spacing", "3");
+    setField("New X line spacing", "3000");
     click("Add X line");
     await settled(5);
     expect(useErrorStore.getState().errors).toEqual([]); // cleared by the next success
@@ -280,31 +281,31 @@ describe("grids", () => {
     // The suggested label stays editable.
     expect(screen.getByLabelText("New Y line label")).toHaveValue("5");
     setField("New Y line label", "Y5");
-    setField("New Y line spacing", "4");
+    setField("New Y line spacing", "4000");
     fireEvent.keyDown(screen.getByLabelText("New Y line spacing"), { key: "Enter" });
     await settled(6);
     expectSent("add-grid", "x-bays", "y-bays", "bad-bays", "x-line", "y-line-label");
     expect(lineRows("Y")).toEqual([
-      ["1", "first", "0.000"],
-      ["2", "4.500", "4.500"],
-      ["3", "4.500", "9.000"],
-      ["4", "4.500", "13.500"],
-      ["Y5", "4.000", "17.500"],
+      ["1", "first", "0"],
+      ["2", "4500", "4500"],
+      ["3", "4500", "9000"],
+      ["4", "4500", "13500"],
+      ["Y5", "4000", "17500"],
     ]);
   });
 
   it("a spacing edit moves the lines after it; move keeps bays; delete keeps lines put", async () => {
     await openScreen("y-line-label");
-    commitField("Spacing to line C", "7.5");
+    commitField("Spacing to line C", "7500");
     await settled(1);
     expect(lineRows("X").map((r) => r[2])).toEqual([
-      "0.000",
-      "6.000",
-      "13.500",
-      "19.500",
-      "25.500",
-      "31.500",
-      "34.500",
+      "0",
+      "6000",
+      "13500",
+      "19500",
+      "25500",
+      "31500",
+      "34500",
     ]);
     click("Move line D up");
     await settled(2);
@@ -312,12 +313,12 @@ describe("grids", () => {
     await settled(3);
     expectSent("edit-spacing-c", "move-d-up", "delete-b");
     expect(lineRows("X")).toEqual([
-      ["A", "first", "0.000"],
-      ["D", "12.000", "12.000"],
-      ["C", "7.500", "19.500"],
-      ["E", "6.000", "25.500"],
-      ["F", "6.000", "31.500"],
-      ["G", "3.000", "34.500"],
+      ["A", "first", "0"],
+      ["D", "12000", "12000"],
+      ["C", "7500", "19500"],
+      ["E", "6000", "25500"],
+      ["F", "6000", "31500"],
+      ["G", "3000", "34500"],
     ]);
     expect(screen.getByRole("button", { name: "Move line A up" })).toBeDisabled();
   });
@@ -328,11 +329,11 @@ describe("grids", () => {
     await settled(1);
     click("G2 · skewed");
     expect(screen.getByLabelText("Angle")).toHaveValue("30.000");
-    commitField("Origin x", "12");
+    commitField("Origin x", "12000");
     await settled(2);
-    commitField("Origin y", "-0.3");
+    commitField("Origin y", "-300");
     await settled(3);
-    expect(screen.getByLabelText("Origin y")).toHaveValue("-0.300");
+    expect(screen.getByLabelText("Origin y")).toHaveValue("-300");
 
     // Empty axis: "Add line" adds one line at the origin; the spacing field is disabled.
     const spacing = screen.getByLabelText("New X line spacing");
@@ -341,17 +342,17 @@ describe("grids", () => {
     expect(screen.getByLabelText("New X line label")).toHaveValue("A");
     click("Add X line");
     await settled(4);
-    expect(lineRows("X", "G2")).toEqual([["A", "first", "0.000"]]);
+    expect(lineRows("X", "G2")).toEqual([["A", "first", "0"]]);
     expect(screen.getByLabelText("New X line spacing")).toBeEnabled();
     const xSection = screen.getByRole("region", { name: "X lines of grid G2" });
     expect(within(xSection).queryByText("first line is at the grid origin")).toBeNull();
     expect(screen.getByLabelText("New Y line spacing")).toBeDisabled(); // Y still empty
-    setField("New X line spacing", "5");
+    setField("New X line spacing", "5000");
     click("Add X line");
     await settled(5);
     expect(lineRows("X", "G2")).toEqual([
-      ["A", "first", "0.000"],
-      ["B", "5.000", "5.000"],
+      ["A", "first", "0"],
+      ["B", "5000", "5000"],
     ]);
     click("Delete grid G2");
     fireEvent.click(
@@ -396,4 +397,41 @@ it("the project setup sends the skip I and O setting", async () => {
   expect(box).toBeChecked();
   fireEvent.click(box);
   await waitFor(() => expect(project.settingsBodies().at(-1)?.skip_io_labels).toBe(false));
+});
+
+it("field suffixes and table headers show the engine's length unit", async () => {
+  await openScreen("add-grid");
+  const xLines = screen.getByRole("region", { name: "X lines of grid G1" });
+  expect(within(xLines).getByRole("columnheader", { name: "Spacing (mm)" })).toBeInTheDocument();
+  expect(within(xLines).getByRole("columnheader", { name: "Offset (mm)" })).toBeInTheDocument();
+  expect(screen.getByRole("columnheader", { name: "Height (mm)" }).className).toContain(
+    "whitespace-nowrap",
+  );
+  expect(screen.getByRole("columnheader", { name: "Level (m)" })).toBeInTheDocument();
+  const suffix = (label: string) =>
+    within(screen.getByLabelText(label).parentElement as HTMLElement).getByTestId("unit-suffix")
+      .textContent;
+  expect(suffix("Origin x")).toBe("mm");
+  expect(suffix("Height")).toBe("mm");
+  expect(suffix("Height of Ground")).toBe("mm");
+  // Empty axes say how to start.
+  expect(
+    within(xLines).getByText(
+      "No X lines yet. Add the first line (at the grid origin) or bays below.",
+    ),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("X bays (e.g. 5 × 6000)")).toBeInTheDocument();
+});
+
+it("the project setup sends the length unit", async () => {
+  await openScreen();
+  fireEvent.click(
+    within(screen.getByRole("navigation", { name: "Sidebar" })).getByRole("button", {
+      name: "Project",
+    }),
+  );
+  const select = await screen.findByLabelText("Length unit (grids, storey heights)");
+  expect(select).toHaveValue("mm");
+  fireEvent.change(select, { target: { value: "m" } });
+  await waitFor(() => expect(project.settingsBodies().at(-1)?.length_unit).toBe("m"));
 });

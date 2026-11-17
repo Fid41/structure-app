@@ -1,5 +1,7 @@
 """Suggested grid labels and quick bay entry (spec 09 step 2, founder rules)."""
 
+import re
+
 import pytest
 
 from engine.model.grid_entry import MAX_BAYS, Bays, GridEntryError, parse_bays
@@ -94,14 +96,14 @@ def test_skip_io_is_a_project_setting_defaulting_on() -> None:
     ],
 )
 def test_bay_entries_accepted(text: str, count: int, spacing_m: float) -> None:
-    assert parse_bays(text) == Bays(count=count, spacing_m=spacing_m)
+    assert parse_bays(text, "m") == Bays(count=count, spacing=spacing_m)
 
 
 @pytest.mark.parametrize(
     ("text", "message"),
     [
-        ("5 × 6,0", "use a decimal point"),
-        ("6,5", "use a decimal point"),
+        ("5 × 6,0", "no commas"),
+        ("6,5", "no commas"),
         ("", "is not a bay entry"),
         ("five x 6", "is not a bay entry"),
         ("5 x", "is not a bay entry"),
@@ -119,4 +121,25 @@ def test_bay_entries_accepted(text: str, count: int, spacing_m: float) -> None:
 )
 def test_bad_bay_entries_say_what_to_type(text: str, message: str) -> None:
     with pytest.raises(GridEntryError, match=message):
-        parse_bays(text)
+        parse_bays(text, "m")
+
+
+@pytest.mark.parametrize(
+    ("text", "count", "spacing"),
+    [("5 × 6000", 5, 6000.0), ("5x6000", 5, 6000.0), ("3*4500", 3, 4500.0), ("7500", 1, 7500.0)],
+)
+def test_bay_entries_in_mm(text: str, count: int, spacing: float) -> None:
+    assert parse_bays(text, "mm") == Bays(count=count, spacing=spacing)
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("5 x 6,000", 'no commas (use a decimal point, no thousands separator), e.g. "5 × 6000"'),
+        ("lots", 'type e.g. "5 × 6000"'),
+        ("5 x 0", "bay spacing must be more than 0 mm, got 0"),
+    ],
+)
+def test_bad_bay_entries_in_mm_show_the_mm_example(text: str, message: str) -> None:
+    with pytest.raises(GridEntryError, match=re.escape(message)):
+        parse_bays(text, "mm")

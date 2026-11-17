@@ -4,2537 +4,2585 @@
  */
 
 export interface paths {
-    "/api/v1/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Health
-         * @description Report that the engine is running, with its package version.
-         */
-        get: operations["get_health_api_v1_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  "/api/v1/health": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/close": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Close
-         * @description Save pending changes, snapshot if saved since the last one, release the lock.
-         *
-         *     422 (project still open) if the pending changes cannot be saved.
-         */
-        post: operations["post_close_api_v1_project_close_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Health
+     * @description Report that the engine is running, with its package version.
+     */
+    get: operations["get_health_api_v1_health_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/create": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Create
-         * @description Create a new project file and open it.
-         *
-         *     The path must not exist unless `overwrite`; replacing the open project or one open in
-         *     another window is 409.
-         */
-        post: operations["post_create_api_v1_project_create_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Close
+     * @description Save pending changes, snapshot if saved since the last one, release the lock.
+     *
+     *     422 (project still open) if the pending changes cannot be saved.
+     */
+    post: operations["post_close_api_v1_project_close_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/create": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Current
-         * @description The open project, or null (the UI asks after a reload).
-         */
-        get: operations["get_current_api_v1_project_current_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Create
+     * @description Create a new project file and open it.
+     *
+     *     The path must not exist unless `overwrite`; replacing the open project or one open in
+     *     another window is 409.
+     */
+    post: operations["post_create_api_v1_project_create_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/current": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/grids": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Grid
-         * @description Add a grid; the engine gives it the next free id (G1, G2, ...).
-         */
-        post: operations["post_grid_api_v1_project_grids_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Current
+     * @description The open project, or null (the UI asks after a reload).
+     */
+    get: operations["get_current_api_v1_project_current_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/grids": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/grids-storeys": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Grids Storeys
-         * @description The open project with its grids and storeys in m.
-         */
-        get: operations["get_grids_storeys_api_v1_project_grids_storeys_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Grid
+     * @description Add a grid; the engine gives it the next free id (G1, G2, ...).
+     */
+    post: operations["post_grid_api_v1_project_grids_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/grids-storeys": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/grids/{grid_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Put Grid
-         * @description Replace a grid's type, origin, angle and lines.
-         */
-        put: operations["put_grid_api_v1_project_grids__grid_id__put"];
-        post?: never;
-        /** Delete Grid */
-        delete: operations["delete_grid_api_v1_project_grids__grid_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Grids Storeys
+     * @description The open project with its grids and storeys in the length unit (levels in m).
+     */
+    get: operations["get_grids_storeys_api_v1_project_grids_storeys_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/grids/{grid_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/grids/{grid_id}/lines": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Grid Lines
-         * @description Append bays after the last line on an axis (quick entry "5 × 6.0" or count + spacing);
-         *     the engine labels them (A → B …, skipping I and O when the project setting says so).
-         */
-        post: operations["post_grid_lines_api_v1_project_grids__grid_id__lines_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /**
+     * Put Grid
+     * @description Replace a grid's type, origin, angle and lines.
+     */
+    put: operations["put_grid_api_v1_project_grids__grid_id__put"];
+    post?: never;
+    /** Delete Grid */
+    delete: operations["delete_grid_api_v1_project_grids__grid_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/grids/{grid_id}/lines": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/open": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Open
-         * @description Open a project file. `notice` explains a crash recovery or a backup fallback.
-         */
-        post: operations["post_open_api_v1_project_open_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Grid Lines
+     * @description Append bays after the last line on an axis (quick entry "5 × 6.0" or count + spacing);
+     *     the engine labels them (A → B …, skipping I and O when the project setting says so).
+     */
+    post: operations["post_grid_lines_api_v1_project_grids__grid_id__lines_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/open": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/recover": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Recover
-         * @description Replace the project file with a snapshot (newest valid one by default) and open it.
-         */
-        post: operations["post_recover_api_v1_project_recover_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Open
+     * @description Open a project file. `notice` explains a crash recovery or a backup fallback.
+     */
+    post: operations["post_open_api_v1_project_open_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/recover": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/recovery": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Recovery
-         * @description Lock state and snapshots of a project file, for the start screen's Recover offer.
-         */
-        get: operations["get_recovery_api_v1_project_recovery_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Recover
+     * @description Replace the project file with a snapshot (newest valid one by default) and open it.
+     */
+    post: operations["post_recover_api_v1_project_recover_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/recovery": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/save": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Save
-         * @description Write the open project to its file; returns it with the new `modified` time.
-         */
-        post: operations["post_save_api_v1_project_save_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Recovery
+     * @description Lock state and snapshots of a project file, for the start screen's Recover offer.
+     */
+    get: operations["get_recovery_api_v1_project_recovery_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Settings
-         * @description Replace the project settings (autosaved). A design-affecting change (code, edition,
-         *     materials of the chosen code, covers, bar mark) marks every designed result out of date.
-         */
-        post: operations["post_settings_api_v1_project_settings_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Save
+     * @description Write the open project to its file; returns it with the new `modified` time.
+     */
+    post: operations["post_save_api_v1_project_save_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Status
-         * @description Autosave state of the open project; polled by the status bar.
-         */
-        get: operations["get_status_api_v1_project_status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Settings
+     * @description Replace the project settings (autosaved). A design-affecting change (code, edition,
+     *     materials of the chosen code, covers, bar mark) marks every designed result out of date.
+     */
+    post: operations["post_settings_api_v1_project_settings_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/storeys": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Storey
-         * @description Add a storey on top; the engine gives it the next free id (S1, S2, ...).
-         */
-        post: operations["post_storey_api_v1_project_storeys_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /**
+     * Get Status
+     * @description Autosave state of the open project; polled by the status bar.
+     */
+    get: operations["get_status_api_v1_project_status_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/storeys": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/storeys/base-level": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Base Level
-         * @description Set the level of the lowest storey; every storey level restacks from it.
-         */
-        post: operations["post_base_level_api_v1_project_storeys_base_level_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Storey
+     * @description Add a storey on top; the engine gives it the next free id (S1, S2, ...).
+     */
+    post: operations["post_storey_api_v1_project_storeys_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/storeys/base-level": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/storeys/order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Storey Order
-         * @description Put the storeys in this order (lowest first) and restack their levels.
-         */
-        post: operations["post_storey_order_api_v1_project_storeys_order_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Base Level
+     * @description Set the level of the lowest storey; every storey level restacks from it.
+     */
+    post: operations["post_base_level_api_v1_project_storeys_base_level_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/storeys/order": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/project/storeys/{storey_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Put Storey
-         * @description Rename a storey or change its height; every storey above moves with it.
-         */
-        put: operations["put_storey_api_v1_project_storeys__storey_id__put"];
-        post?: never;
-        /**
-         * Delete Storey
-         * @description Remove a storey (refused while an element uses it); the storeys above restack.
-         */
-        delete: operations["delete_storey_api_v1_project_storeys__storey_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Storey Order
+     * @description Put the storeys in this order (lowest first) and restack their levels.
+     */
+    post: operations["post_storey_order_api_v1_project_storeys_order_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/project/storeys/{storey_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/quick/beam": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Quick Beam
-         * @description Analyse the beam for the code's load arrangements and design it to BS 8110 or EC2.
-         *
-         *     Returns 422 with a message when the beam cannot be analysed or designed as entered.
-         */
-        post: operations["post_quick_beam_api_v1_quick_beam_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /**
+     * Put Storey
+     * @description Rename a storey or change its height; every storey above moves with it.
+     */
+    put: operations["put_storey_api_v1_project_storeys__storey_id__put"];
+    post?: never;
+    /**
+     * Delete Storey
+     * @description Remove a storey (refused while an element uses it); the storeys above restack.
+     */
+    delete: operations["delete_storey_api_v1_project_storeys__storey_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quick/beam": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/reports/calc-sheet": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post Calc Sheet
-         * @description The calc sheet as PDF bytes. 422 with a message when the beam cannot be designed.
-         */
-        post: operations["post_calc_sheet_api_v1_reports_calc_sheet_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /**
+     * Post Quick Beam
+     * @description Analyse the beam for the code's load arrangements and design it to BS 8110 or EC2.
+     *
+     *     Returns 422 with a message when the beam cannot be analysed or designed as entered.
+     */
+    post: operations["post_quick_beam_api_v1_quick_beam_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/reports/calc-sheet": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    get?: never;
+    put?: never;
+    /**
+     * Post Calc Sheet
+     * @description The calc sheet as PDF bytes. 422 with a message when the beam cannot be designed.
+     */
+    post: operations["post_calc_sheet_api_v1_reports_calc_sheet_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /**
-         * AddLinesRequest
-         * @description Append lines after the last line on `axis`, labelled by the engine. Three forms:
-         *
-         *     - neither `text` nor `spacing_m`: the first line of an empty axis, at the grid origin;
-         *     - `spacing_m` alone: one line at that spacing after the last (the axis has lines);
-         *     - bays: `text` as typed in the quick entry ("5 × 6.0", "5x6", "6.0") or `spacing_m`
-         *       with `count`; on an empty axis the origin line comes first ("5 × 6.0" = 6 lines).
-         *
-         *     `label` replaces the suggested label and is allowed only when one line is added.
-         */
-        AddLinesRequest: {
-            /**
-             * Axis
-             * @enum {string}
-             */
-            axis: "x" | "y";
-            /** Count */
-            count?: number | null;
-            /** Label */
-            label?: string | null;
-            /** Spacing M */
-            spacing_m?: number | null;
-            /** Text */
-            text?: string | null;
-        };
-        /**
-         * AnalysisSummary
-         * @description Signs: sagging moment +, V = dM/dx, reaction up +.
-         */
-        AnalysisSummary: {
-            /** Arrangements */
-            arrangements: string[];
-            /** Peaks */
-            peaks: components["schemas"]["PeakOut"][];
-            /** Reactions */
-            reactions: components["schemas"]["ReactionOut"][];
-            /** Spans */
-            spans: components["schemas"]["SpanEnvelopeOut"][];
-        };
-        /** AreaLoad */
-        AreaLoad: {
-            /** Case Id */
-            case_id: string;
-            /** Id */
-            id: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "area";
-            /** Target Id */
-            target_id: string;
-            /** Value N Per Mm2 */
-            value_N_per_mm2: number;
-        };
-        /**
-         * BS8110Edition
-         * @enum {string}
-         */
-        BS8110Edition: "1997 + Amd 3 (2007)" | "1997 original";
-        /**
-         * BS8110Settings
-         * @description BS 8110 edition and materials. Practice defaults: C30, fy 460, fyv 460, mild.
-         */
-        BS8110Settings: {
-            /** @default 1997 + Amd 3 (2007) */
-            edition: components["schemas"]["BS8110Edition"];
-            /**
-             * Exposure
-             * @default mild
-             * @enum {string}
-             */
-            exposure: "mild" | "moderate" | "severe" | "very_severe" | "most_severe";
-            /**
-             * Fcu Mpa
-             * @default 30
-             */
-            fcu_MPa: number;
-            /**
-             * Fy Mpa
-             * @default 460
-             * @enum {number}
-             */
-            fy_MPa: 250 | 460;
-            /**
-             * Fyv Mpa
-             * @default 460
-             * @enum {number}
-             */
-            fyv_MPa: 250 | 460;
-        };
-        /** BackupOut */
-        BackupOut: {
-            /** Name */
-            name: string;
-            /**
-             * Saved At
-             * Format: date-time
-             */
-            saved_at: string;
-        };
-        /** BaseLevelRequest */
-        BaseLevelRequest: {
-            /** Base Level M */
-            base_level_m: number;
-        };
-        /** Beam */
-        Beam: {
-            /** B Mm */
-            b_mm: number;
-            /** End Node */
-            end_node: string;
-            flange?: components["schemas"]["BeamFlange"] | null;
-            /** H Mm */
-            h_mm: number;
-            /** Id */
-            id: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "beam";
-            /** Start Node */
-            start_node: string;
-            /** Storey Id */
-            storey_id: string;
-        };
-        /** BeamFlange */
-        BeamFlange: {
-            /** Bf Mm */
-            bf_mm: number;
-            /**
-             * Flange Kind
-             * @default T
-             * @enum {string}
-             */
-            flange_kind: "T" | "L";
-            /** Hf Mm */
-            hf_mm: number;
-        };
-        /**
-         * CalcSheetRequest
-         * @description The quick beam inputs (the design is re-run, never taken from the caller), the sheet
-         *     header and the detail level.
-         */
-        CalcSheetRequest: {
-            beam: components["schemas"]["QuickBeamRequest"];
-            /**
-             * Detail
-             * @default standard
-             * @enum {string}
-             */
-            detail: "standard" | "full";
-            /**
-             * @default {
-             *       "checked_by": "",
-             *       "company": "",
-             *       "date": "",
-             *       "job_number": "",
-             *       "made_by": "",
-             *       "project": "",
-             *       "revision": ""
-             *     }
-             */
-            header: components["schemas"]["SheetHeaderIn"];
-        };
-        /**
-         * CalcStepModel
-         * @description API form of `CalcStep`.
-         *
-         *     `value_text` and `unit_text` are the result as printed (`calc_trace.display`): the panel and
-         *     the PDF show them as they are and never round `value` themselves.
-         */
-        CalcStepModel: {
-            check: components["schemas"]["CheckModel"] | null;
-            /** Clause */
-            clause: string;
-            /** Decimals */
-            decimals: number | null;
-            /** Formula */
-            formula: string;
-            /** Group */
-            group: string;
-            /** Id */
-            id: string;
-            /** Substituted */
-            substituted: string;
-            /** Title */
-            title: string;
-            /** Unit */
-            unit: string;
-            /** Unit Text */
-            unit_text: string;
-            /** Value */
-            value: number | string;
-            /** Value Text */
-            value_text: string;
-        };
-        /**
-         * CheckModel
-         * @description API form of `Check`. `limit_text` is the limit as printed, in the step's unit;
-         *     `relation_text` the check as printed ("21.57 > 21.52" when it fails); `utilisation`
-         *     demand/capacity, None where it means nothing (`calc_trace.display.utilisation`);
-         *     `strength` whether it counts towards utilisation (see `Check`).
-         */
-        CheckModel: {
-            /**
-             * Comparator
-             * @enum {string}
-             */
-            comparator: "<=" | ">=" | "<" | ">" | "==";
-            /** Limit */
-            limit: number;
-            /** Limit Text */
-            limit_text: string;
-            /** Relation Text */
-            relation_text: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pass" | "fail" | "info";
-            /** Strength */
-            strength: boolean;
-            /** Utilisation */
-            utilisation: number | null;
-        };
-        /** CloseProjectResponse */
-        CloseProjectResponse: {
-            /** Closed */
-            closed: boolean;
-        };
-        /** Column */
-        Column: {
-            /** B Mm */
-            b_mm: number;
-            /** H Mm */
-            h_mm: number;
-            /** Id */
-            id: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "column";
-            /** Node */
-            node: string;
-            /** Storey From */
-            storey_from: string;
-            /** Storey To */
-            storey_to: string;
-        };
-        /**
-         * CombinationRule
-         * @enum {string}
-         */
-        CombinationRule: "6.10" | "6.10a/b";
-        /**
-         * Covers
-         * @description Nominal cover by element type. Practice defaults, checked by each designer.
-         */
-        Covers: {
-            /**
-             * Beam Mm
-             * @default 30
-             */
-            beam_mm: number;
-            /**
-             * Column Mm
-             * @default 40
-             */
-            column_mm: number;
-            /**
-             * Foundation Mm
-             * @default 50
-             */
-            foundation_mm: number;
-            /**
-             * Slab Mm
-             * @default 25
-             */
-            slab_mm: number;
-            /**
-             * Wall Mm
-             * @default 30
-             */
-            wall_mm: number;
-        };
-        /** CreateProjectRequest */
-        CreateProjectRequest: {
-            /**
-             * Overwrite
-             * @default false
-             */
-            overwrite: boolean;
-            /** Path */
-            path: string;
-            /**
-             * @default {
-             *       "bar_mark": "Y",
-             *       "base_level_mm": 0,
-             *       "bs8110": {
-             *         "edition": "1997 + Amd 3 (2007)",
-             *         "exposure": "mild",
-             *         "fcu_MPa": 30,
-             *         "fy_MPa": 460,
-             *         "fyv_MPa": 460
-             *       },
-             *       "client": "",
-             *       "code": "BS8110",
-             *       "covers": {
-             *         "beam_mm": 30,
-             *         "column_mm": 40,
-             *         "foundation_mm": 50,
-             *         "slab_mm": 25,
-             *         "wall_mm": 30
-             *       },
-             *       "display_units": "kN_m_mm",
-             *       "ec2": {
-             *         "combination_rule": "6.10",
-             *         "delta_c_dev_mm": 10,
-             *         "exposure_class": "XC1",
-             *         "fck_MPa": 30,
-             *         "fyk_MPa": 500,
-             *         "fywk_MPa": 500,
-             *         "national_annex": "UK NA"
-             *       },
-             *       "engineer": "",
-             *       "name": "Untitled project",
-             *       "skip_io_labels": true
-             *     }
-             */
-            settings: components["schemas"]["ProjectSettings"];
-        };
-        /** CriticalPointOut */
-        CriticalPointOut: {
-            /** Moment Max Case */
-            moment_max_case: string;
-            /** Moment Max Knm */
-            moment_max_kNm: number;
-            /** Moment Min Case */
-            moment_min_case: string;
-            /** Moment Min Knm */
-            moment_min_kNm: number;
-            /** X M */
-            x_m: number;
-        };
-        /**
-         * DesignResultModel
-         * @description API form of `DesignResult`. `max_utilisation` is the largest utilisation of the strength
-         *     checks, with its text (2 dp, "" when no strength check has one) and the step it comes from
-         *     (the governing strength check; first one on a tie).
-         */
-        DesignResultModel: {
-            /** Governing Step Id */
-            governing_step_id: string | null;
-            /** Max Utilisation */
-            max_utilisation: number | null;
-            /** Max Utilisation Text */
-            max_utilisation_text: string;
-            /** Reinforcement */
-            reinforcement: {
-                [key: string]: number | string;
-            };
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pass" | "fail";
-            /** Steps */
-            steps: components["schemas"]["CalcStepModel"][];
-            /** Suggestions */
-            suggestions: components["schemas"]["SuggestionModel"][];
-        };
-        /** DrawingEdit */
-        DrawingEdit: {
-            /** Edits */
-            edits?: {
-                [key: string]: components["schemas"]["JsonValue"];
-            };
-            /** Element Id */
-            element_id: string;
-        };
-        /**
-         * EC2NationalAnnex
-         * @enum {string}
-         */
-        EC2NationalAnnex: "UK NA" | "Recommended (CEN)";
-        /**
-         * EC2Settings
-         * @description EC2 National Annex, combination rule and materials.
-         *
-         *     Practice defaults: C30/37, fyk 500, fywk 500, Δcdev 10 mm, XC1.
-         */
-        EC2Settings: {
-            /** @default 6.10 */
-            combination_rule: components["schemas"]["CombinationRule"];
-            /**
-             * Delta C Dev Mm
-             * @default 10
-             */
-            delta_c_dev_mm: number;
-            /**
-             * Exposure Class
-             * @default XC1
-             * @enum {string}
-             */
-            exposure_class: "X0" | "XC1" | "XC2" | "XC3" | "XC4" | "XD1" | "XD2" | "XD3" | "XS1" | "XS2" | "XS3" | "XF1" | "XF2" | "XF3" | "XF4" | "XA1" | "XA2" | "XA3";
-            /**
-             * Fck Mpa
-             * @default 30
-             */
-            fck_MPa: number;
-            /**
-             * Fyk Mpa
-             * @default 500
-             */
-            fyk_MPa: number;
-            /**
-             * Fywk Mpa
-             * @default 500
-             */
-            fywk_MPa: number;
-            /** @default UK NA */
-            national_annex: components["schemas"]["EC2NationalAnnex"];
-        };
-        /**
-         * ElementResult
-         * @description Stored result of one element; `data` holds analysis, design and calc trace (spec 17).
-         */
-        ElementResult: {
-            /** Data */
-            data?: {
-                [key: string]: components["schemas"]["JsonValue"];
-            };
-            /** Element Id */
-            element_id: string;
-            /**
-             * Input Hash
-             * @default
-             */
-            input_hash: string;
-            /**
-             * Status
-             * @default not_designed
-             * @enum {string}
-             */
-            status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
-        };
-        /** FlangeIn */
-        FlangeIn: {
-            /** Bf Mm */
-            bf_mm: number;
-            /** Hf Mm */
-            hf_mm: number;
-            /**
-             * Kind
-             * @default T
-             * @enum {string}
-             */
-            kind: "T" | "L";
-        };
-        /** Foundation */
-        Foundation: {
-            /**
-             * Foundation Type
-             * @enum {string}
-             */
-            foundation_type: "pad" | "strip" | "combined";
-            /** Id */
-            id: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "foundation";
-            /** Soil Ref */
-            soil_ref: string;
-            /** Supports */
-            supports: string[];
-        };
-        /**
-         * Grid
-         * @description A set of grid lines; a skewed grid is rotated by `angle_deg` about its origin.
-         */
-        Grid: {
-            /**
-             * Angle Deg
-             * @default 0
-             */
-            angle_deg: number;
-            /**
-             * Grid Type
-             * @default orthogonal
-             * @enum {string}
-             */
-            grid_type: "orthogonal" | "skewed";
-            /** Id */
-            id: string;
-            /**
-             * Lines
-             * @default []
-             */
-            lines: components["schemas"]["GridLine"][];
-            /**
-             * Origin X Mm
-             * @default 0
-             */
-            origin_x_mm: number;
-            /**
-             * Origin Y Mm
-             * @default 0
-             */
-            origin_y_mm: number;
-        };
-        /** GridIn */
-        GridIn: {
-            /**
-             * Angle Deg
-             * @default 0
-             */
-            angle_deg: number;
-            /**
-             * Grid Type
-             * @default orthogonal
-             * @enum {string}
-             */
-            grid_type: "orthogonal" | "skewed";
-            /** Lines */
-            lines?: components["schemas"]["GridLineIn"][];
-            /**
-             * Origin X M
-             * @default 0
-             */
-            origin_x_m: number;
-            /**
-             * Origin Y M
-             * @default 0
-             */
-            origin_y_m: number;
-        };
-        /**
-         * GridLine
-         * @description A grid line `offset_mm` from the grid origin, across `axis` ("x" lines are at x).
-         */
-        GridLine: {
-            /**
-             * Axis
-             * @enum {string}
-             */
-            axis: "x" | "y";
-            /** Label */
-            label: string;
-            /** Offset Mm */
-            offset_mm: number;
-        };
-        /**
-         * GridLineIn
-         * @description One line: `spacing_m` from the previous line on the same axis, or an absolute
-         *     `offset_m` from the grid origin. Exactly one of the two. The first line on an axis
-         *     given by spacing is at the origin, so its spacing must be 0 (founder, unit 3.4).
-         */
-        GridLineIn: {
-            /**
-             * Axis
-             * @enum {string}
-             */
-            axis: "x" | "y";
-            /** Label */
-            label: string;
-            /** Offset M */
-            offset_m?: number | null;
-            /** Spacing M */
-            spacing_m?: number | null;
-        };
-        /** GridLineOut */
-        GridLineOut: {
-            /**
-             * Axis
-             * @enum {string}
-             */
-            axis: "x" | "y";
-            /** Label */
-            label: string;
-            /** Offset M */
-            offset_m: number;
-            /** Offset Text */
-            offset_text: string;
-            /** Spacing M */
-            spacing_m: number | null;
-            /** Spacing Text */
-            spacing_text: string | null;
-        };
-        /** GridOut */
-        GridOut: {
-            /** Angle Deg */
-            angle_deg: number;
-            /** Angle Text */
-            angle_text: string;
-            /**
-             * Grid Type
-             * @enum {string}
-             */
-            grid_type: "orthogonal" | "skewed";
-            /** Id */
-            id: string;
-            /** Lines */
-            lines: components["schemas"]["GridLineOut"][];
-            next_labels: components["schemas"]["NextLabels"];
-            /** Origin X M */
-            origin_x_m: number;
-            /** Origin X Text */
-            origin_x_text: string;
-            /** Origin Y M */
-            origin_y_m: number;
-            /** Origin Y Text */
-            origin_y_text: string;
-        };
-        /** GridsStoreysResponse */
-        GridsStoreysResponse: {
-            /** Code Label */
-            code_label: string;
-            /** Notice */
-            notice?: string | null;
-            /** Path */
-            path: string;
-            project: components["schemas"]["Project"];
-            view: components["schemas"]["GridsStoreysView"];
-        };
-        /**
-         * GridsStoreysView
-         * @description Grids and storeys in display units (m), lowest storey first.
-         */
-        GridsStoreysView: {
-            /** Base Level M */
-            base_level_m: number;
-            /** Base Level Text */
-            base_level_text: string;
-            /** Grids */
-            grids: components["schemas"]["GridOut"][];
-            /** Storeys */
-            storeys: components["schemas"]["StoreyOut"][];
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /**
-         * HealthResponse
-         * @description Engine liveness and package version.
-         */
-        HealthResponse: {
-            /**
-             * Status
-             * @constant
-             */
-            status: "ok";
-            /** Version */
-            version: string;
-        };
-        JsonValue: unknown;
-        /** LineLoad */
-        LineLoad: {
-            /** Case Id */
-            case_id: string;
-            /** Id */
-            id: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "line";
-            /** Target Id */
-            target_id: string;
-            /** Value N Per Mm */
-            value_N_per_mm: number;
-        };
-        /** LoadCase */
-        LoadCase: {
-            /** Id */
-            id: string;
-            /**
-             * Load Type
-             * @enum {string}
-             */
-            load_type: "dead" | "imposed" | "wind";
-            /** Name */
-            name: string;
-        };
-        /** Loads */
-        Loads: {
-            /**
-             * Applied
-             * @default []
-             */
-            applied: (components["schemas"]["AreaLoad"] | components["schemas"]["LineLoad"] | components["schemas"]["PointLoad"])[];
-            /**
-             * Cases
-             * @default []
-             */
-            cases: components["schemas"]["LoadCase"][];
-            /**
-             * Selected Types
-             * @default [
-             *       "dead",
-             *       "imposed"
-             *     ]
-             */
-            selected_types: ("dead" | "imposed" | "wind")[];
-        };
-        /**
-         * LockState
-         * @enum {string}
-         */
-        LockState: "none" | "in_use" | "crashed";
-        /**
-         * MomentPointOut
-         * @description One BMD plot point; x from the beam's left end.
-         */
-        MomentPointOut: {
-            /** Moment Max Knm */
-            moment_max_kNm: number;
-            /** Moment Min Knm */
-            moment_min_kNm: number;
-            /** X M */
-            x_m: number;
-        };
-        /**
-         * NextLabels
-         * @description Suggested label for the next line on each axis; None when there is none.
-         */
-        NextLabels: {
-            /** X */
-            x: string | null;
-            /** Y */
-            y: string | null;
-        };
-        /**
-         * Node
-         * @description A plan point shared by all storeys (founder, unit 3.1).
-         *
-         *     Columns span storeys at a node; beams connect two nodes on one storey; walls run
-         *     through nodes. Two nodes within 1 mm of each other are rejected by `Project`.
-         */
-        Node: {
-            /** Id */
-            id: string;
-            /** X Mm */
-            x_mm: number;
-            /** Y Mm */
-            y_mm: number;
-        };
-        /** OpenProjectRequest */
-        OpenProjectRequest: {
-            /** Path */
-            path: string;
-        };
-        /** Override */
-        Override: {
-            /** Element Id */
-            element_id: string;
-            /** Field */
-            field: string;
-            /** Id */
-            id: string;
-            /** Reason */
-            reason: string;
-            /**
-             * Timestamp
-             * Format: date-time
-             */
-            timestamp: string;
-            /** User */
-            user: string;
-            /** Value */
-            value: number | string;
-        };
-        /**
-         * PeakOut
-         * @description A labelled BMD/SFD peak; x from the beam's left end, `label` e.g.
-         *     "168.5 kN·m @ 2.57 m" (shared display formatter). The same peaks as the analysis steps.
-         */
-        PeakOut: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "moment" | "shear";
-            /** Label */
-            label: string;
-            /** Location */
-            location: string;
-            /**
-             * Unit
-             * @enum {string}
-             */
-            unit: "kN·m" | "kN";
-            /** Value */
-            value: number;
-            /** X M */
-            x_m: number;
-        };
-        /** PointLoad */
-        PointLoad: {
-            /** Case Id */
-            case_id: string;
-            /** Id */
-            id: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "point";
-            /** Position Mm */
-            position_mm?: number | null;
-            /** Target Id */
-            target_id: string;
-            /** Value N */
-            value_N: number;
-        };
-        /**
-         * PointLoadIn
-         * @description Characteristic point load at `position_m` from the left support of span `span_index`.
-         */
-        PointLoadIn: {
-            /**
-             * Dead Kn
-             * @default 0
-             */
-            dead_kN: number;
-            /**
-             * Imposed Kn
-             * @default 0
-             */
-            imposed_kN: number;
-            /** Position M */
-            position_m: number;
-            /** Span Index */
-            span_index: number;
-        };
-        /** Project */
-        Project: {
-            /**
-             * Drawing Edits
-             * @default []
-             */
-            drawing_edits: components["schemas"]["DrawingEdit"][];
-            /**
-             * Elements
-             * @default []
-             */
-            elements: (components["schemas"]["Slab"] | components["schemas"]["Beam"] | components["schemas"]["Column"] | components["schemas"]["Wall"] | components["schemas"]["Foundation"])[];
-            /**
-             * Grids
-             * @default []
-             */
-            grids: components["schemas"]["Grid"][];
-            /**
-             * @default {
-             *       "applied": [],
-             *       "cases": [],
-             *       "selected_types": [
-             *         "dead",
-             *         "imposed"
-             *       ]
-             *     }
-             */
-            loads: components["schemas"]["Loads"];
-            meta: components["schemas"]["ProjectMeta"];
-            /**
-             * Nodes
-             * @default []
-             */
-            nodes: components["schemas"]["Node"][];
-            /**
-             * Overrides
-             * @default []
-             */
-            overrides: components["schemas"]["Override"][];
-            /**
-             * Results
-             * @default []
-             */
-            results: components["schemas"]["ElementResult"][];
-            /**
-             * @default {
-             *       "bar_mark": "Y",
-             *       "base_level_mm": 0,
-             *       "bs8110": {
-             *         "edition": "1997 + Amd 3 (2007)",
-             *         "exposure": "mild",
-             *         "fcu_MPa": 30,
-             *         "fy_MPa": 460,
-             *         "fyv_MPa": 460
-             *       },
-             *       "client": "",
-             *       "code": "BS8110",
-             *       "covers": {
-             *         "beam_mm": 30,
-             *         "column_mm": 40,
-             *         "foundation_mm": 50,
-             *         "slab_mm": 25,
-             *         "wall_mm": 30
-             *       },
-             *       "display_units": "kN_m_mm",
-             *       "ec2": {
-             *         "combination_rule": "6.10",
-             *         "delta_c_dev_mm": 10,
-             *         "exposure_class": "XC1",
-             *         "fck_MPa": 30,
-             *         "fyk_MPa": 500,
-             *         "fywk_MPa": 500,
-             *         "national_annex": "UK NA"
-             *       },
-             *       "engineer": "",
-             *       "name": "Untitled project",
-             *       "skip_io_labels": true
-             *     }
-             */
-            settings: components["schemas"]["ProjectSettings"];
-            /**
-             * Soils
-             * @default []
-             */
-            soils: components["schemas"]["SoilProfile"][];
-            /**
-             * Storeys
-             * @default []
-             */
-            storeys: components["schemas"]["Storey"][];
-        };
-        /** ProjectMeta */
-        ProjectMeta: {
-            /** App Version */
-            app_version: string;
-            /**
-             * Created
-             * Format: date-time
-             */
-            created: string;
-            /**
-             * Modified
-             * Format: date-time
-             */
-            modified: string;
-        };
-        /** ProjectResponse */
-        ProjectResponse: {
-            /** Code Label */
-            code_label: string;
-            /** Notice */
-            notice?: string | null;
-            /** Path */
-            path: string;
-            project: components["schemas"]["Project"];
-        };
-        /** ProjectSettings */
-        ProjectSettings: {
-            /**
-             * Bar Mark
-             * @default Y
-             * @enum {string}
-             */
-            bar_mark: "Y" | "H" | "T";
-            /**
-             * Base Level Mm
-             * @default 0
-             */
-            base_level_mm: number;
-            /**
-             * @default {
-             *       "edition": "1997 + Amd 3 (2007)",
-             *       "exposure": "mild",
-             *       "fcu_MPa": 30,
-             *       "fy_MPa": 460,
-             *       "fyv_MPa": 460
-             *     }
-             */
-            bs8110: components["schemas"]["BS8110Settings"];
-            /**
-             * Client
-             * @default
-             */
-            client: string;
-            /**
-             * Code
-             * @default BS8110
-             * @enum {string}
-             */
-            code: "BS8110" | "EC2";
-            /**
-             * @default {
-             *       "beam_mm": 30,
-             *       "column_mm": 40,
-             *       "foundation_mm": 50,
-             *       "slab_mm": 25,
-             *       "wall_mm": 30
-             *     }
-             */
-            covers: components["schemas"]["Covers"];
-            /**
-             * Display Units
-             * @default kN_m_mm
-             * @constant
-             */
-            display_units: "kN_m_mm";
-            /**
-             * @default {
-             *       "combination_rule": "6.10",
-             *       "delta_c_dev_mm": 10,
-             *       "exposure_class": "XC1",
-             *       "fck_MPa": 30,
-             *       "fyk_MPa": 500,
-             *       "fywk_MPa": 500,
-             *       "national_annex": "UK NA"
-             *     }
-             */
-            ec2: components["schemas"]["EC2Settings"];
-            /**
-             * Engineer
-             * @default
-             */
-            engineer: string;
-            /**
-             * Name
-             * @default Untitled project
-             */
-            name: string;
-            /**
-             * Skip Io Labels
-             * @default true
-             */
-            skip_io_labels: boolean;
-        };
-        /**
-         * QuickBeamRequest
-         * @description One continuous beam with a uniform section. UDLs are characteristic, one per span.
-         *
-         *     `code` picks the material fields: BS 8110 needs fcu, fy, fyv and exposure; EC2 needs
-         *     fck, fyk and fywk (with optional Δcdev, partitions and combination rule). Fields of the
-         *     other code are rejected. `edition` is the BS 8110 edition or the EC2 National Annex;
-         *     None uses the code's default.
-         */
-        QuickBeamRequest: {
-            /** Aggregate Mm */
-            aggregate_mm: number;
-            /** B Mm */
-            b_mm: number;
-            /**
-             * Bar Mark
-             * @default Y
-             * @enum {string}
-             */
-            bar_mark: "Y" | "H" | "T";
-            /**
-             * Code
-             * @default BS8110
-             * @enum {string}
-             */
-            code: "BS8110" | "EC2";
-            combination_rule?: components["schemas"]["CombinationRule"] | null;
-            /** Concrete Unit Weight Kn Per M3 */
-            concrete_unit_weight_kN_per_m3?: number | null;
-            /** Cover Mm */
-            cover_mm: number;
-            /** Dead Udl Kn Per M */
-            dead_udl_kN_per_m: number[];
-            /** Delta C Dev Mm */
-            delta_c_dev_mm?: number | null;
-            /** Edition */
-            edition?: components["schemas"]["BS8110Edition"] | components["schemas"]["EC2NationalAnnex"] | null;
-            /** Element Id */
-            element_id: string;
-            /** Exposure */
-            exposure?: ("mild" | "moderate" | "severe" | "very_severe" | "most_severe") | null;
-            /** Fck Mpa */
-            fck_MPa?: number | null;
-            /** Fcu Mpa */
-            fcu_MPa?: number | null;
-            flange?: components["schemas"]["FlangeIn"] | null;
-            /** Fy Mpa */
-            fy_MPa?: number | null;
-            /** Fyk Mpa */
-            fyk_MPa?: number | null;
-            /** Fyv Mpa */
-            fyv_MPa?: number | null;
-            /** Fywk Mpa */
-            fywk_MPa?: number | null;
-            /** H Mm */
-            h_mm: number;
-            /** Imposed Udl Kn Per M */
-            imposed_udl_kN_per_m: number[];
-            /**
-             * Include Self Weight
-             * @default true
-             */
-            include_self_weight: boolean;
-            /** Link Diameter Mm */
-            link_diameter_mm: number;
-            /** Link Legs */
-            link_legs: number;
-            /** Main Bar Diameter Mm */
-            main_bar_diameter_mm: number;
-            /**
-             * Min Main Bar Mm
-             * @default 12
-             */
-            min_main_bar_mm: number;
-            /**
-             * Point Loads
-             * @default []
-             */
-            point_loads: components["schemas"]["PointLoadIn"][];
-            /** Spans M */
-            spans_m: number[];
-            /** Supports */
-            supports: components["schemas"]["SupportType"][];
-            /** Supports Brittle Partitions */
-            supports_brittle_partitions?: boolean | null;
-            /**
-             * Tension Bars
-             * @default {}
-             */
-            tension_bars: {
-                [key: string]: string;
-            };
-        };
-        /** QuickBeamResponse */
-        QuickBeamResponse: {
-            analysis: components["schemas"]["AnalysisSummary"];
-            /** Code */
-            code: string;
-            /** Code Label */
-            code_label: string;
-            /** Combination Rule */
-            combination_rule?: string | null;
-            design: components["schemas"]["DesignResultModel"];
-            /** Edition */
-            edition: string;
-            /** Element Id */
-            element_id: string;
-            /** Sections */
-            sections: components["schemas"]["SectionOut"][];
-        };
-        /** ReactionOut */
-        ReactionOut: {
-            /** Force Max Case */
-            force_max_case: string;
-            /** Force Max Kn */
-            force_max_kN: number;
-            /** Force Min Case */
-            force_min_case: string;
-            /** Force Min Kn */
-            force_min_kN: number;
-            /** Support */
-            support: string;
-        };
-        /** RecoverProjectRequest */
-        RecoverProjectRequest: {
-            /** Backup */
-            backup?: string | null;
-            /** Path */
-            path: string;
-        };
-        /** RecoveryResponse */
-        RecoveryResponse: {
-            /** Backups */
-            backups: components["schemas"]["BackupOut"][];
-            lock: components["schemas"]["LockState"];
-        };
-        /**
-         * SaveState
-         * @enum {string}
-         */
-        SaveState: "closed" | "saved" | "pending" | "saving" | "error";
-        /**
-         * SaveStatusResponse
-         * @description For the status bar: "Saving…" (pending, saving), "Saved ✓ <time>", or the error.
-         */
-        SaveStatusResponse: {
-            /** Message */
-            message?: string | null;
-            /** Saved At */
-            saved_at?: string | null;
-            state: components["schemas"]["SaveState"];
-        };
-        /**
-         * SectionOut
-         * @description A designed section: `design_value` is |M| in kN·m (sagging, hogging) or |V| in kN
-         *     (shear).
-         */
-        SectionOut: {
-            /** D Mm */
-            d_mm: number;
-            /** Design Value */
-            design_value: number;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "sagging" | "hogging" | "shear";
-            /** Location */
-            location: string;
-            /**
-             * Nominal
-             * @default false
-             */
-            nominal: boolean;
-            /** Reinforcement */
-            reinforcement: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pass" | "fail";
-            /**
-             * Unit
-             * @enum {string}
-             */
-            unit: "kN·m" | "kN";
-        };
-        /** SettingsResponse */
-        SettingsResponse: {
-            /** Code Label */
-            code_label: string;
-            /** Marked Out Of Date */
-            marked_out_of_date: number;
-            /** Notice */
-            notice?: string | null;
-            /** Path */
-            path: string;
-            project: components["schemas"]["Project"];
-        };
-        /**
-         * ShearPointOut
-         * @description One SFD plot point (a station); x from the beam's left end.
-         */
-        ShearPointOut: {
-            /** Shear Max Kn */
-            shear_max_kN: number;
-            /** Shear Min Kn */
-            shear_min_kN: number;
-            /** X M */
-            x_m: number;
-        };
-        /**
-         * SheetHeaderIn
-         * @description Header fields printed on every page; blank "Made by" / "Checked by" print as lines
-         *     to sign on. The element ID and design code come from the beam.
-         */
-        SheetHeaderIn: {
-            /**
-             * Checked By
-             * @default
-             */
-            checked_by: string;
-            /**
-             * Company
-             * @default
-             */
-            company: string;
-            /**
-             * Date
-             * @default
-             */
-            date: string;
-            /**
-             * Job Number
-             * @default
-             */
-            job_number: string;
-            /**
-             * Made By
-             * @default
-             */
-            made_by: string;
-            /**
-             * Project
-             * @default
-             */
-            project: string;
-            /**
-             * Revision
-             * @default
-             */
-            revision: string;
-        };
-        /** Slab */
-        Slab: {
-            /** Boundary */
-            boundary: string[];
-            /** Id */
-            id: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "slab";
-            /**
-             * Slab Type
-             * @default two_way
-             * @enum {string}
-             */
-            slab_type: "one_way" | "two_way";
-            /** Storey Id */
-            storey_id: string;
-            /** Thickness Mm */
-            thickness_mm: number;
-        };
-        /** SoilProfile */
-        SoilProfile: {
-            /** Bearing Capacity Kpa */
-            bearing_capacity_kPa: number;
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Unit Weight Kn Per M3 */
-            unit_weight_kN_per_m3: number;
-        };
-        /**
-         * SpanEnvelopeOut
-         * @description Envelope at each station of one span; `x_m` from the span's left support. The plot
-         *     series (`moment_plot` adds the critical points) measure x from the beam's left end.
-         */
-        SpanEnvelopeOut: {
-            /** Critical Points */
-            critical_points: components["schemas"]["CriticalPointOut"][];
-            /** Length M */
-            length_m: number;
-            /** Moment Max Knm */
-            moment_max_kNm: number[];
-            /** Moment Min Knm */
-            moment_min_kNm: number[];
-            /** Moment Plot */
-            moment_plot: components["schemas"]["MomentPointOut"][];
-            /** Shear Max Kn */
-            shear_max_kN: number[];
-            /** Shear Min Kn */
-            shear_min_kN: number[];
-            /** Shear Plot */
-            shear_plot: components["schemas"]["ShearPointOut"][];
-            /** Span Index */
-            span_index: number;
-            /** X M */
-            x_m: number[];
-            /** X Start M */
-            x_start_m: number;
-        };
-        /**
-         * Storey
-         * @description A storey; `level_mm` is engine-computed by `stack_storeys`, never input.
-         */
-        Storey: {
-            /** Height Mm */
-            height_mm: number;
-            /** Id */
-            id: string;
-            /** Level Mm */
-            level_mm: number;
-            /** Name */
-            name: string;
-        };
-        /**
-         * StoreyIn
-         * @description A storey's name and height; its level is stacked by the engine.
-         */
-        StoreyIn: {
-            /** Height M */
-            height_m: number;
-            /** Name */
-            name: string;
-        };
-        /** StoreyOrderRequest */
-        StoreyOrderRequest: {
-            /** Ids */
-            ids: string[];
-        };
-        /** StoreyOut */
-        StoreyOut: {
-            /** Height M */
-            height_m: number;
-            /** Height Text */
-            height_text: string;
-            /** Id */
-            id: string;
-            /** Level M */
-            level_m: number;
-            /** Level Text */
-            level_text: string;
-            /** Name */
-            name: string;
-        };
-        /**
-         * SuggestionModel
-         * @description API form of `Suggestion`.
-         */
-        SuggestionModel: {
-            /**
-             * Check Ids
-             * @default []
-             */
-            check_ids: string[];
-            /** Field */
-            field: string;
-            /** Message */
-            message: string;
-            /** Proposed Value */
-            proposed_value: number | string;
-        };
-        /**
-         * SupportType
-         * @description Vertical support at a beam node. FREE means no support (e.g. a cantilever tip).
-         * @enum {string}
-         */
-        SupportType: "pinned" | "fixed" | "free";
-        /** UpdateSettingsRequest */
-        UpdateSettingsRequest: {
-            settings: components["schemas"]["ProjectSettings"];
-        };
-        /** ValidationError */
-        ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-        };
-        /** Wall */
-        Wall: {
-            /** Id */
-            id: string;
-            /**
-             * Is Core
-             * @default false
-             */
-            is_core: boolean;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "wall";
-            /** Polyline */
-            polyline: string[];
-            /** Storey From */
-            storey_from: string;
-            /** Storey To */
-            storey_to: string;
-            /** Thickness Mm */
-            thickness_mm: number;
-        };
+  schemas: {
+    /**
+     * AddLinesRequest
+     * @description Append lines after the last line on `axis`, labelled by the engine. Three forms:
+     *
+     *     - neither `text` nor `spacing`: the first line of an empty axis, at the grid origin;
+     *     - `spacing` alone: one line at that spacing after the last (the axis has lines);
+     *     - bays: `text` as typed in the quick entry ("5 × 6000" in mm, "5 × 6.0" in m) or
+     *       `spacing` with `count`; on an empty axis the origin line comes first (5 bays =
+     *       6 lines).
+     *
+     *     Lengths are in the project's length unit. `label` replaces the suggested label and is
+     *     allowed only when one line is added.
+     */
+    AddLinesRequest: {
+      /**
+       * Axis
+       * @enum {string}
+       */
+      axis: "x" | "y";
+      /** Count */
+      count?: number | null;
+      /** Label */
+      label?: string | null;
+      /** Spacing */
+      spacing?: number | null;
+      /** Text */
+      text?: string | null;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /**
+     * AnalysisSummary
+     * @description Signs: sagging moment +, V = dM/dx, reaction up +.
+     */
+    AnalysisSummary: {
+      /** Arrangements */
+      arrangements: string[];
+      /** Peaks */
+      peaks: components["schemas"]["PeakOut"][];
+      /** Reactions */
+      reactions: components["schemas"]["ReactionOut"][];
+      /** Spans */
+      spans: components["schemas"]["SpanEnvelopeOut"][];
+    };
+    /** AreaLoad */
+    AreaLoad: {
+      /** Case Id */
+      case_id: string;
+      /** Id */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "area";
+      /** Target Id */
+      target_id: string;
+      /** Value N Per Mm2 */
+      value_N_per_mm2: number;
+    };
+    /**
+     * BS8110Edition
+     * @enum {string}
+     */
+    BS8110Edition: "1997 + Amd 3 (2007)" | "1997 original";
+    /**
+     * BS8110Settings
+     * @description BS 8110 edition and materials. Practice defaults: C30, fy 460, fyv 460, mild.
+     */
+    BS8110Settings: {
+      /** @default 1997 + Amd 3 (2007) */
+      edition: components["schemas"]["BS8110Edition"];
+      /**
+       * Exposure
+       * @default mild
+       * @enum {string}
+       */
+      exposure: "mild" | "moderate" | "severe" | "very_severe" | "most_severe";
+      /**
+       * Fcu Mpa
+       * @default 30
+       */
+      fcu_MPa: number;
+      /**
+       * Fy Mpa
+       * @default 460
+       * @enum {number}
+       */
+      fy_MPa: 250 | 460;
+      /**
+       * Fyv Mpa
+       * @default 460
+       * @enum {number}
+       */
+      fyv_MPa: 250 | 460;
+    };
+    /** BackupOut */
+    BackupOut: {
+      /** Name */
+      name: string;
+      /**
+       * Saved At
+       * Format: date-time
+       */
+      saved_at: string;
+    };
+    /** BaseLevelRequest */
+    BaseLevelRequest: {
+      /** Base Level M */
+      base_level_m: number;
+    };
+    /** Beam */
+    Beam: {
+      /** B Mm */
+      b_mm: number;
+      /** End Node */
+      end_node: string;
+      flange?: components["schemas"]["BeamFlange"] | null;
+      /** H Mm */
+      h_mm: number;
+      /** Id */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "beam";
+      /** Start Node */
+      start_node: string;
+      /** Storey Id */
+      storey_id: string;
+    };
+    /** BeamFlange */
+    BeamFlange: {
+      /** Bf Mm */
+      bf_mm: number;
+      /**
+       * Flange Kind
+       * @default T
+       * @enum {string}
+       */
+      flange_kind: "T" | "L";
+      /** Hf Mm */
+      hf_mm: number;
+    };
+    /**
+     * CalcSheetRequest
+     * @description The quick beam inputs (the design is re-run, never taken from the caller), the sheet
+     *     header and the detail level.
+     */
+    CalcSheetRequest: {
+      beam: components["schemas"]["QuickBeamRequest"];
+      /**
+       * Detail
+       * @default standard
+       * @enum {string}
+       */
+      detail: "standard" | "full";
+      /**
+       * @default {
+       *       "checked_by": "",
+       *       "company": "",
+       *       "date": "",
+       *       "job_number": "",
+       *       "made_by": "",
+       *       "project": "",
+       *       "revision": ""
+       *     }
+       */
+      header: components["schemas"]["SheetHeaderIn"];
+    };
+    /**
+     * CalcStepModel
+     * @description API form of `CalcStep`.
+     *
+     *     `value_text` and `unit_text` are the result as printed (`calc_trace.display`): the panel and
+     *     the PDF show them as they are and never round `value` themselves.
+     */
+    CalcStepModel: {
+      check: components["schemas"]["CheckModel"] | null;
+      /** Clause */
+      clause: string;
+      /** Decimals */
+      decimals: number | null;
+      /** Formula */
+      formula: string;
+      /** Group */
+      group: string;
+      /** Id */
+      id: string;
+      /** Substituted */
+      substituted: string;
+      /** Title */
+      title: string;
+      /** Unit */
+      unit: string;
+      /** Unit Text */
+      unit_text: string;
+      /** Value */
+      value: number | string;
+      /** Value Text */
+      value_text: string;
+    };
+    /**
+     * CheckModel
+     * @description API form of `Check`. `limit_text` is the limit as printed, in the step's unit;
+     *     `relation_text` the check as printed ("21.57 > 21.52" when it fails); `utilisation`
+     *     demand/capacity, None where it means nothing (`calc_trace.display.utilisation`);
+     *     `strength` whether it counts towards utilisation (see `Check`).
+     */
+    CheckModel: {
+      /**
+       * Comparator
+       * @enum {string}
+       */
+      comparator: "<=" | ">=" | "<" | ">" | "==";
+      /** Limit */
+      limit: number;
+      /** Limit Text */
+      limit_text: string;
+      /** Relation Text */
+      relation_text: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pass" | "fail" | "info";
+      /** Strength */
+      strength: boolean;
+      /** Utilisation */
+      utilisation: number | null;
+    };
+    /** CloseProjectResponse */
+    CloseProjectResponse: {
+      /** Closed */
+      closed: boolean;
+    };
+    /** Column */
+    Column: {
+      /** B Mm */
+      b_mm: number;
+      /** H Mm */
+      h_mm: number;
+      /** Id */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "column";
+      /** Node */
+      node: string;
+      /** Storey From */
+      storey_from: string;
+      /** Storey To */
+      storey_to: string;
+    };
+    /**
+     * CombinationRule
+     * @enum {string}
+     */
+    CombinationRule: "6.10" | "6.10a/b";
+    /**
+     * Covers
+     * @description Nominal cover by element type. Practice defaults, checked by each designer.
+     */
+    Covers: {
+      /**
+       * Beam Mm
+       * @default 30
+       */
+      beam_mm: number;
+      /**
+       * Column Mm
+       * @default 40
+       */
+      column_mm: number;
+      /**
+       * Foundation Mm
+       * @default 50
+       */
+      foundation_mm: number;
+      /**
+       * Slab Mm
+       * @default 25
+       */
+      slab_mm: number;
+      /**
+       * Wall Mm
+       * @default 30
+       */
+      wall_mm: number;
+    };
+    /** CreateProjectRequest */
+    CreateProjectRequest: {
+      /**
+       * Overwrite
+       * @default false
+       */
+      overwrite: boolean;
+      /** Path */
+      path: string;
+      /**
+       * @default {
+       *       "bar_mark": "Y",
+       *       "base_level_mm": 0,
+       *       "bs8110": {
+       *         "edition": "1997 + Amd 3 (2007)",
+       *         "exposure": "mild",
+       *         "fcu_MPa": 30,
+       *         "fy_MPa": 460,
+       *         "fyv_MPa": 460
+       *       },
+       *       "client": "",
+       *       "code": "BS8110",
+       *       "covers": {
+       *         "beam_mm": 30,
+       *         "column_mm": 40,
+       *         "foundation_mm": 50,
+       *         "slab_mm": 25,
+       *         "wall_mm": 30
+       *       },
+       *       "display_units": "kN_m_mm",
+       *       "ec2": {
+       *         "combination_rule": "6.10",
+       *         "delta_c_dev_mm": 10,
+       *         "exposure_class": "XC1",
+       *         "fck_MPa": 30,
+       *         "fyk_MPa": 500,
+       *         "fywk_MPa": 500,
+       *         "national_annex": "UK NA"
+       *       },
+       *       "engineer": "",
+       *       "length_unit": "mm",
+       *       "name": "Untitled project",
+       *       "skip_io_labels": true
+       *     }
+       */
+      settings: components["schemas"]["ProjectSettings"];
+    };
+    /** CriticalPointOut */
+    CriticalPointOut: {
+      /** Moment Max Case */
+      moment_max_case: string;
+      /** Moment Max Knm */
+      moment_max_kNm: number;
+      /** Moment Min Case */
+      moment_min_case: string;
+      /** Moment Min Knm */
+      moment_min_kNm: number;
+      /** X M */
+      x_m: number;
+    };
+    /**
+     * DesignResultModel
+     * @description API form of `DesignResult`. `max_utilisation` is the largest utilisation of the strength
+     *     checks, with its text (2 dp, "" when no strength check has one) and the step it comes from
+     *     (the governing strength check; first one on a tie).
+     */
+    DesignResultModel: {
+      /** Governing Step Id */
+      governing_step_id: string | null;
+      /** Max Utilisation */
+      max_utilisation: number | null;
+      /** Max Utilisation Text */
+      max_utilisation_text: string;
+      /** Reinforcement */
+      reinforcement: {
+        [key: string]: number | string;
+      };
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pass" | "fail";
+      /** Steps */
+      steps: components["schemas"]["CalcStepModel"][];
+      /** Suggestions */
+      suggestions: components["schemas"]["SuggestionModel"][];
+    };
+    /** DrawingEdit */
+    DrawingEdit: {
+      /** Edits */
+      edits?: {
+        [key: string]: components["schemas"]["JsonValue"];
+      };
+      /** Element Id */
+      element_id: string;
+    };
+    /**
+     * EC2NationalAnnex
+     * @enum {string}
+     */
+    EC2NationalAnnex: "UK NA" | "Recommended (CEN)";
+    /**
+     * EC2Settings
+     * @description EC2 National Annex, combination rule and materials.
+     *
+     *     Practice defaults: C30/37, fyk 500, fywk 500, Δcdev 10 mm, XC1.
+     */
+    EC2Settings: {
+      /** @default 6.10 */
+      combination_rule: components["schemas"]["CombinationRule"];
+      /**
+       * Delta C Dev Mm
+       * @default 10
+       */
+      delta_c_dev_mm: number;
+      /**
+       * Exposure Class
+       * @default XC1
+       * @enum {string}
+       */
+      exposure_class:
+        | "X0"
+        | "XC1"
+        | "XC2"
+        | "XC3"
+        | "XC4"
+        | "XD1"
+        | "XD2"
+        | "XD3"
+        | "XS1"
+        | "XS2"
+        | "XS3"
+        | "XF1"
+        | "XF2"
+        | "XF3"
+        | "XF4"
+        | "XA1"
+        | "XA2"
+        | "XA3";
+      /**
+       * Fck Mpa
+       * @default 30
+       */
+      fck_MPa: number;
+      /**
+       * Fyk Mpa
+       * @default 500
+       */
+      fyk_MPa: number;
+      /**
+       * Fywk Mpa
+       * @default 500
+       */
+      fywk_MPa: number;
+      /** @default UK NA */
+      national_annex: components["schemas"]["EC2NationalAnnex"];
+    };
+    /**
+     * ElementResult
+     * @description Stored result of one element; `data` holds analysis, design and calc trace (spec 17).
+     */
+    ElementResult: {
+      /** Data */
+      data?: {
+        [key: string]: components["schemas"]["JsonValue"];
+      };
+      /** Element Id */
+      element_id: string;
+      /**
+       * Input Hash
+       * @default
+       */
+      input_hash: string;
+      /**
+       * Status
+       * @default not_designed
+       * @enum {string}
+       */
+      status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
+    };
+    /** FlangeIn */
+    FlangeIn: {
+      /** Bf Mm */
+      bf_mm: number;
+      /** Hf Mm */
+      hf_mm: number;
+      /**
+       * Kind
+       * @default T
+       * @enum {string}
+       */
+      kind: "T" | "L";
+    };
+    /** Foundation */
+    Foundation: {
+      /**
+       * Foundation Type
+       * @enum {string}
+       */
+      foundation_type: "pad" | "strip" | "combined";
+      /** Id */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "foundation";
+      /** Soil Ref */
+      soil_ref: string;
+      /** Supports */
+      supports: string[];
+    };
+    /**
+     * Grid
+     * @description A set of grid lines; a skewed grid is rotated by `angle_deg` about its origin.
+     */
+    Grid: {
+      /**
+       * Angle Deg
+       * @default 0
+       */
+      angle_deg: number;
+      /**
+       * Grid Type
+       * @default orthogonal
+       * @enum {string}
+       */
+      grid_type: "orthogonal" | "skewed";
+      /** Id */
+      id: string;
+      /**
+       * Lines
+       * @default []
+       */
+      lines: components["schemas"]["GridLine"][];
+      /**
+       * Origin X Mm
+       * @default 0
+       */
+      origin_x_mm: number;
+      /**
+       * Origin Y Mm
+       * @default 0
+       */
+      origin_y_mm: number;
+    };
+    /** GridIn */
+    GridIn: {
+      /**
+       * Angle Deg
+       * @default 0
+       */
+      angle_deg: number;
+      /**
+       * Grid Type
+       * @default orthogonal
+       * @enum {string}
+       */
+      grid_type: "orthogonal" | "skewed";
+      /** Lines */
+      lines?: components["schemas"]["GridLineIn"][];
+      /**
+       * Origin X
+       * @default 0
+       */
+      origin_x: number;
+      /**
+       * Origin Y
+       * @default 0
+       */
+      origin_y: number;
+    };
+    /**
+     * GridLine
+     * @description A grid line `offset_mm` from the grid origin, across `axis` ("x" lines are at x).
+     */
+    GridLine: {
+      /**
+       * Axis
+       * @enum {string}
+       */
+      axis: "x" | "y";
+      /** Label */
+      label: string;
+      /** Offset Mm */
+      offset_mm: number;
+    };
+    /**
+     * GridLineIn
+     * @description One line: `spacing` from the previous line on the same axis, or an absolute
+     *     `offset` from the grid origin, in the length unit. Exactly one of the two. The first
+     *     line on an axis given by spacing is at the origin, so its spacing must be 0.
+     */
+    GridLineIn: {
+      /**
+       * Axis
+       * @enum {string}
+       */
+      axis: "x" | "y";
+      /** Label */
+      label: string;
+      /** Offset */
+      offset?: number | null;
+      /** Spacing */
+      spacing?: number | null;
+    };
+    /** GridLineOut */
+    GridLineOut: {
+      /**
+       * Axis
+       * @enum {string}
+       */
+      axis: "x" | "y";
+      /** Label */
+      label: string;
+      /** Offset */
+      offset: number;
+      /** Offset Text */
+      offset_text: string;
+      /** Spacing */
+      spacing: number | null;
+      /** Spacing Text */
+      spacing_text: string | null;
+    };
+    /** GridOut */
+    GridOut: {
+      /** Angle Deg */
+      angle_deg: number;
+      /** Angle Text */
+      angle_text: string;
+      /**
+       * Grid Type
+       * @enum {string}
+       */
+      grid_type: "orthogonal" | "skewed";
+      /** Id */
+      id: string;
+      /** Lines */
+      lines: components["schemas"]["GridLineOut"][];
+      next_labels: components["schemas"]["NextLabels"];
+      /** Origin X */
+      origin_x: number;
+      /** Origin X Text */
+      origin_x_text: string;
+      /** Origin Y */
+      origin_y: number;
+      /** Origin Y Text */
+      origin_y_text: string;
+    };
+    /** GridsStoreysResponse */
+    GridsStoreysResponse: {
+      /** Code Label */
+      code_label: string;
+      /** Notice */
+      notice?: string | null;
+      /** Path */
+      path: string;
+      project: components["schemas"]["Project"];
+      view: components["schemas"]["GridsStoreysView"];
+    };
+    /**
+     * GridsStoreysView
+     * @description Grids and storeys in the length unit (levels in m), lowest storey first.
+     */
+    GridsStoreysView: {
+      /** Base Level M */
+      base_level_m: number;
+      /** Base Level Text */
+      base_level_text: string;
+      /** Bay Entry Example */
+      bay_entry_example: string;
+      /** Grids */
+      grids: components["schemas"]["GridOut"][];
+      /**
+       * Length Unit
+       * @enum {string}
+       */
+      length_unit: "mm" | "m";
+      /** Length Unit Label */
+      length_unit_label: string;
+      /** Storeys */
+      storeys: components["schemas"]["StoreyOut"][];
+    };
+    /** HTTPValidationError */
+    HTTPValidationError: {
+      /** Detail */
+      detail?: components["schemas"]["ValidationError"][];
+    };
+    /**
+     * HealthResponse
+     * @description Engine liveness and package version.
+     */
+    HealthResponse: {
+      /**
+       * Status
+       * @constant
+       */
+      status: "ok";
+      /** Version */
+      version: string;
+    };
+    JsonValue: unknown;
+    /** LineLoad */
+    LineLoad: {
+      /** Case Id */
+      case_id: string;
+      /** Id */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "line";
+      /** Target Id */
+      target_id: string;
+      /** Value N Per Mm */
+      value_N_per_mm: number;
+    };
+    /** LoadCase */
+    LoadCase: {
+      /** Id */
+      id: string;
+      /**
+       * Load Type
+       * @enum {string}
+       */
+      load_type: "dead" | "imposed" | "wind";
+      /** Name */
+      name: string;
+    };
+    /** Loads */
+    Loads: {
+      /**
+       * Applied
+       * @default []
+       */
+      applied: (
+        | components["schemas"]["AreaLoad"]
+        | components["schemas"]["LineLoad"]
+        | components["schemas"]["PointLoad"]
+      )[];
+      /**
+       * Cases
+       * @default []
+       */
+      cases: components["schemas"]["LoadCase"][];
+      /**
+       * Selected Types
+       * @default [
+       *       "dead",
+       *       "imposed"
+       *     ]
+       */
+      selected_types: ("dead" | "imposed" | "wind")[];
+    };
+    /**
+     * LockState
+     * @enum {string}
+     */
+    LockState: "none" | "in_use" | "crashed";
+    /**
+     * MomentPointOut
+     * @description One BMD plot point; x from the beam's left end.
+     */
+    MomentPointOut: {
+      /** Moment Max Knm */
+      moment_max_kNm: number;
+      /** Moment Min Knm */
+      moment_min_kNm: number;
+      /** X M */
+      x_m: number;
+    };
+    /**
+     * NextLabels
+     * @description Suggested label for the next line on each axis; None when there is none.
+     */
+    NextLabels: {
+      /** X */
+      x: string | null;
+      /** Y */
+      y: string | null;
+    };
+    /**
+     * Node
+     * @description A plan point shared by all storeys (founder, unit 3.1).
+     *
+     *     Columns span storeys at a node; beams connect two nodes on one storey; walls run
+     *     through nodes. Two nodes within 1 mm of each other are rejected by `Project`.
+     */
+    Node: {
+      /** Id */
+      id: string;
+      /** X Mm */
+      x_mm: number;
+      /** Y Mm */
+      y_mm: number;
+    };
+    /** OpenProjectRequest */
+    OpenProjectRequest: {
+      /** Path */
+      path: string;
+    };
+    /** Override */
+    Override: {
+      /** Element Id */
+      element_id: string;
+      /** Field */
+      field: string;
+      /** Id */
+      id: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Timestamp
+       * Format: date-time
+       */
+      timestamp: string;
+      /** User */
+      user: string;
+      /** Value */
+      value: number | string;
+    };
+    /**
+     * PeakOut
+     * @description A labelled BMD/SFD peak; x from the beam's left end, `label` e.g.
+     *     "168.5 kN·m @ 2.57 m" (shared display formatter). The same peaks as the analysis steps.
+     */
+    PeakOut: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "moment" | "shear";
+      /** Label */
+      label: string;
+      /** Location */
+      location: string;
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "kN·m" | "kN";
+      /** Value */
+      value: number;
+      /** X M */
+      x_m: number;
+    };
+    /** PointLoad */
+    PointLoad: {
+      /** Case Id */
+      case_id: string;
+      /** Id */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "point";
+      /** Position Mm */
+      position_mm?: number | null;
+      /** Target Id */
+      target_id: string;
+      /** Value N */
+      value_N: number;
+    };
+    /**
+     * PointLoadIn
+     * @description Characteristic point load at `position_m` from the left support of span `span_index`.
+     */
+    PointLoadIn: {
+      /**
+       * Dead Kn
+       * @default 0
+       */
+      dead_kN: number;
+      /**
+       * Imposed Kn
+       * @default 0
+       */
+      imposed_kN: number;
+      /** Position M */
+      position_m: number;
+      /** Span Index */
+      span_index: number;
+    };
+    /** Project */
+    Project: {
+      /**
+       * Drawing Edits
+       * @default []
+       */
+      drawing_edits: components["schemas"]["DrawingEdit"][];
+      /**
+       * Elements
+       * @default []
+       */
+      elements: (
+        | components["schemas"]["Slab"]
+        | components["schemas"]["Beam"]
+        | components["schemas"]["Column"]
+        | components["schemas"]["Wall"]
+        | components["schemas"]["Foundation"]
+      )[];
+      /**
+       * Grids
+       * @default []
+       */
+      grids: components["schemas"]["Grid"][];
+      /**
+       * @default {
+       *       "applied": [],
+       *       "cases": [],
+       *       "selected_types": [
+       *         "dead",
+       *         "imposed"
+       *       ]
+       *     }
+       */
+      loads: components["schemas"]["Loads"];
+      meta: components["schemas"]["ProjectMeta"];
+      /**
+       * Nodes
+       * @default []
+       */
+      nodes: components["schemas"]["Node"][];
+      /**
+       * Overrides
+       * @default []
+       */
+      overrides: components["schemas"]["Override"][];
+      /**
+       * Results
+       * @default []
+       */
+      results: components["schemas"]["ElementResult"][];
+      /**
+       * @default {
+       *       "bar_mark": "Y",
+       *       "base_level_mm": 0,
+       *       "bs8110": {
+       *         "edition": "1997 + Amd 3 (2007)",
+       *         "exposure": "mild",
+       *         "fcu_MPa": 30,
+       *         "fy_MPa": 460,
+       *         "fyv_MPa": 460
+       *       },
+       *       "client": "",
+       *       "code": "BS8110",
+       *       "covers": {
+       *         "beam_mm": 30,
+       *         "column_mm": 40,
+       *         "foundation_mm": 50,
+       *         "slab_mm": 25,
+       *         "wall_mm": 30
+       *       },
+       *       "display_units": "kN_m_mm",
+       *       "ec2": {
+       *         "combination_rule": "6.10",
+       *         "delta_c_dev_mm": 10,
+       *         "exposure_class": "XC1",
+       *         "fck_MPa": 30,
+       *         "fyk_MPa": 500,
+       *         "fywk_MPa": 500,
+       *         "national_annex": "UK NA"
+       *       },
+       *       "engineer": "",
+       *       "length_unit": "mm",
+       *       "name": "Untitled project",
+       *       "skip_io_labels": true
+       *     }
+       */
+      settings: components["schemas"]["ProjectSettings"];
+      /**
+       * Soils
+       * @default []
+       */
+      soils: components["schemas"]["SoilProfile"][];
+      /**
+       * Storeys
+       * @default []
+       */
+      storeys: components["schemas"]["Storey"][];
+    };
+    /** ProjectMeta */
+    ProjectMeta: {
+      /** App Version */
+      app_version: string;
+      /**
+       * Created
+       * Format: date-time
+       */
+      created: string;
+      /**
+       * Modified
+       * Format: date-time
+       */
+      modified: string;
+    };
+    /** ProjectResponse */
+    ProjectResponse: {
+      /** Code Label */
+      code_label: string;
+      /** Notice */
+      notice?: string | null;
+      /** Path */
+      path: string;
+      project: components["schemas"]["Project"];
+    };
+    /** ProjectSettings */
+    ProjectSettings: {
+      /**
+       * Bar Mark
+       * @default Y
+       * @enum {string}
+       */
+      bar_mark: "Y" | "H" | "T";
+      /**
+       * Base Level Mm
+       * @default 0
+       */
+      base_level_mm: number;
+      /**
+       * @default {
+       *       "edition": "1997 + Amd 3 (2007)",
+       *       "exposure": "mild",
+       *       "fcu_MPa": 30,
+       *       "fy_MPa": 460,
+       *       "fyv_MPa": 460
+       *     }
+       */
+      bs8110: components["schemas"]["BS8110Settings"];
+      /**
+       * Client
+       * @default
+       */
+      client: string;
+      /**
+       * Code
+       * @default BS8110
+       * @enum {string}
+       */
+      code: "BS8110" | "EC2";
+      /**
+       * @default {
+       *       "beam_mm": 30,
+       *       "column_mm": 40,
+       *       "foundation_mm": 50,
+       *       "slab_mm": 25,
+       *       "wall_mm": 30
+       *     }
+       */
+      covers: components["schemas"]["Covers"];
+      /**
+       * Display Units
+       * @default kN_m_mm
+       * @constant
+       */
+      display_units: "kN_m_mm";
+      /**
+       * @default {
+       *       "combination_rule": "6.10",
+       *       "delta_c_dev_mm": 10,
+       *       "exposure_class": "XC1",
+       *       "fck_MPa": 30,
+       *       "fyk_MPa": 500,
+       *       "fywk_MPa": 500,
+       *       "national_annex": "UK NA"
+       *     }
+       */
+      ec2: components["schemas"]["EC2Settings"];
+      /**
+       * Engineer
+       * @default
+       */
+      engineer: string;
+      /**
+       * Length Unit
+       * @default mm
+       * @enum {string}
+       */
+      length_unit: "mm" | "m";
+      /**
+       * Name
+       * @default Untitled project
+       */
+      name: string;
+      /**
+       * Skip Io Labels
+       * @default true
+       */
+      skip_io_labels: boolean;
+    };
+    /**
+     * QuickBeamRequest
+     * @description One continuous beam with a uniform section. UDLs are characteristic, one per span.
+     *
+     *     `code` picks the material fields: BS 8110 needs fcu, fy, fyv and exposure; EC2 needs
+     *     fck, fyk and fywk (with optional Δcdev, partitions and combination rule). Fields of the
+     *     other code are rejected. `edition` is the BS 8110 edition or the EC2 National Annex;
+     *     None uses the code's default.
+     */
+    QuickBeamRequest: {
+      /** Aggregate Mm */
+      aggregate_mm: number;
+      /** B Mm */
+      b_mm: number;
+      /**
+       * Bar Mark
+       * @default Y
+       * @enum {string}
+       */
+      bar_mark: "Y" | "H" | "T";
+      /**
+       * Code
+       * @default BS8110
+       * @enum {string}
+       */
+      code: "BS8110" | "EC2";
+      combination_rule?: components["schemas"]["CombinationRule"] | null;
+      /** Concrete Unit Weight Kn Per M3 */
+      concrete_unit_weight_kN_per_m3?: number | null;
+      /** Cover Mm */
+      cover_mm: number;
+      /** Dead Udl Kn Per M */
+      dead_udl_kN_per_m: number[];
+      /** Delta C Dev Mm */
+      delta_c_dev_mm?: number | null;
+      /** Edition */
+      edition?:
+        components["schemas"]["BS8110Edition"] | components["schemas"]["EC2NationalAnnex"] | null;
+      /** Element Id */
+      element_id: string;
+      /** Exposure */
+      exposure?: ("mild" | "moderate" | "severe" | "very_severe" | "most_severe") | null;
+      /** Fck Mpa */
+      fck_MPa?: number | null;
+      /** Fcu Mpa */
+      fcu_MPa?: number | null;
+      flange?: components["schemas"]["FlangeIn"] | null;
+      /** Fy Mpa */
+      fy_MPa?: number | null;
+      /** Fyk Mpa */
+      fyk_MPa?: number | null;
+      /** Fyv Mpa */
+      fyv_MPa?: number | null;
+      /** Fywk Mpa */
+      fywk_MPa?: number | null;
+      /** H Mm */
+      h_mm: number;
+      /** Imposed Udl Kn Per M */
+      imposed_udl_kN_per_m: number[];
+      /**
+       * Include Self Weight
+       * @default true
+       */
+      include_self_weight: boolean;
+      /** Link Diameter Mm */
+      link_diameter_mm: number;
+      /** Link Legs */
+      link_legs: number;
+      /** Main Bar Diameter Mm */
+      main_bar_diameter_mm: number;
+      /**
+       * Min Main Bar Mm
+       * @default 12
+       */
+      min_main_bar_mm: number;
+      /**
+       * Point Loads
+       * @default []
+       */
+      point_loads: components["schemas"]["PointLoadIn"][];
+      /** Spans M */
+      spans_m: number[];
+      /** Supports */
+      supports: components["schemas"]["SupportType"][];
+      /** Supports Brittle Partitions */
+      supports_brittle_partitions?: boolean | null;
+      /**
+       * Tension Bars
+       * @default {}
+       */
+      tension_bars: {
+        [key: string]: string;
+      };
+    };
+    /** QuickBeamResponse */
+    QuickBeamResponse: {
+      analysis: components["schemas"]["AnalysisSummary"];
+      /** Code */
+      code: string;
+      /** Code Label */
+      code_label: string;
+      /** Combination Rule */
+      combination_rule?: string | null;
+      design: components["schemas"]["DesignResultModel"];
+      /** Edition */
+      edition: string;
+      /** Element Id */
+      element_id: string;
+      /** Sections */
+      sections: components["schemas"]["SectionOut"][];
+    };
+    /** ReactionOut */
+    ReactionOut: {
+      /** Force Max Case */
+      force_max_case: string;
+      /** Force Max Kn */
+      force_max_kN: number;
+      /** Force Min Case */
+      force_min_case: string;
+      /** Force Min Kn */
+      force_min_kN: number;
+      /** Support */
+      support: string;
+    };
+    /** RecoverProjectRequest */
+    RecoverProjectRequest: {
+      /** Backup */
+      backup?: string | null;
+      /** Path */
+      path: string;
+    };
+    /** RecoveryResponse */
+    RecoveryResponse: {
+      /** Backups */
+      backups: components["schemas"]["BackupOut"][];
+      lock: components["schemas"]["LockState"];
+    };
+    /**
+     * SaveState
+     * @enum {string}
+     */
+    SaveState: "closed" | "saved" | "pending" | "saving" | "error";
+    /**
+     * SaveStatusResponse
+     * @description For the status bar: "Saving…" (pending, saving), "Saved ✓ <time>", or the error.
+     */
+    SaveStatusResponse: {
+      /** Message */
+      message?: string | null;
+      /** Saved At */
+      saved_at?: string | null;
+      state: components["schemas"]["SaveState"];
+    };
+    /**
+     * SectionOut
+     * @description A designed section: `design_value` is |M| in kN·m (sagging, hogging) or |V| in kN
+     *     (shear).
+     */
+    SectionOut: {
+      /** D Mm */
+      d_mm: number;
+      /** Design Value */
+      design_value: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "sagging" | "hogging" | "shear";
+      /** Location */
+      location: string;
+      /**
+       * Nominal
+       * @default false
+       */
+      nominal: boolean;
+      /** Reinforcement */
+      reinforcement: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pass" | "fail";
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "kN·m" | "kN";
+    };
+    /** SettingsResponse */
+    SettingsResponse: {
+      /** Code Label */
+      code_label: string;
+      /** Marked Out Of Date */
+      marked_out_of_date: number;
+      /** Notice */
+      notice?: string | null;
+      /** Path */
+      path: string;
+      project: components["schemas"]["Project"];
+    };
+    /**
+     * ShearPointOut
+     * @description One SFD plot point (a station); x from the beam's left end.
+     */
+    ShearPointOut: {
+      /** Shear Max Kn */
+      shear_max_kN: number;
+      /** Shear Min Kn */
+      shear_min_kN: number;
+      /** X M */
+      x_m: number;
+    };
+    /**
+     * SheetHeaderIn
+     * @description Header fields printed on every page; blank "Made by" / "Checked by" print as lines
+     *     to sign on. The element ID and design code come from the beam.
+     */
+    SheetHeaderIn: {
+      /**
+       * Checked By
+       * @default
+       */
+      checked_by: string;
+      /**
+       * Company
+       * @default
+       */
+      company: string;
+      /**
+       * Date
+       * @default
+       */
+      date: string;
+      /**
+       * Job Number
+       * @default
+       */
+      job_number: string;
+      /**
+       * Made By
+       * @default
+       */
+      made_by: string;
+      /**
+       * Project
+       * @default
+       */
+      project: string;
+      /**
+       * Revision
+       * @default
+       */
+      revision: string;
+    };
+    /** Slab */
+    Slab: {
+      /** Boundary */
+      boundary: string[];
+      /** Id */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "slab";
+      /**
+       * Slab Type
+       * @default two_way
+       * @enum {string}
+       */
+      slab_type: "one_way" | "two_way";
+      /** Storey Id */
+      storey_id: string;
+      /** Thickness Mm */
+      thickness_mm: number;
+    };
+    /** SoilProfile */
+    SoilProfile: {
+      /** Bearing Capacity Kpa */
+      bearing_capacity_kPa: number;
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Unit Weight Kn Per M3 */
+      unit_weight_kN_per_m3: number;
+    };
+    /**
+     * SpanEnvelopeOut
+     * @description Envelope at each station of one span; `x_m` from the span's left support. The plot
+     *     series (`moment_plot` adds the critical points) measure x from the beam's left end.
+     */
+    SpanEnvelopeOut: {
+      /** Critical Points */
+      critical_points: components["schemas"]["CriticalPointOut"][];
+      /** Length M */
+      length_m: number;
+      /** Moment Max Knm */
+      moment_max_kNm: number[];
+      /** Moment Min Knm */
+      moment_min_kNm: number[];
+      /** Moment Plot */
+      moment_plot: components["schemas"]["MomentPointOut"][];
+      /** Shear Max Kn */
+      shear_max_kN: number[];
+      /** Shear Min Kn */
+      shear_min_kN: number[];
+      /** Shear Plot */
+      shear_plot: components["schemas"]["ShearPointOut"][];
+      /** Span Index */
+      span_index: number;
+      /** X M */
+      x_m: number[];
+      /** X Start M */
+      x_start_m: number;
+    };
+    /**
+     * Storey
+     * @description A storey; `level_mm` is engine-computed by `stack_storeys`, never input.
+     */
+    Storey: {
+      /** Height Mm */
+      height_mm: number;
+      /** Id */
+      id: string;
+      /** Level Mm */
+      level_mm: number;
+      /** Name */
+      name: string;
+    };
+    /**
+     * StoreyIn
+     * @description A storey's name and height (length unit); its level is stacked by the engine.
+     */
+    StoreyIn: {
+      /** Height */
+      height: number;
+      /** Name */
+      name: string;
+    };
+    /** StoreyOrderRequest */
+    StoreyOrderRequest: {
+      /** Ids */
+      ids: string[];
+    };
+    /** StoreyOut */
+    StoreyOut: {
+      /** Height */
+      height: number;
+      /** Height Text */
+      height_text: string;
+      /** Id */
+      id: string;
+      /** Level M */
+      level_m: number;
+      /** Level Text */
+      level_text: string;
+      /** Name */
+      name: string;
+    };
+    /**
+     * SuggestionModel
+     * @description API form of `Suggestion`.
+     */
+    SuggestionModel: {
+      /**
+       * Check Ids
+       * @default []
+       */
+      check_ids: string[];
+      /** Field */
+      field: string;
+      /** Message */
+      message: string;
+      /** Proposed Value */
+      proposed_value: number | string;
+    };
+    /**
+     * SupportType
+     * @description Vertical support at a beam node. FREE means no support (e.g. a cantilever tip).
+     * @enum {string}
+     */
+    SupportType: "pinned" | "fixed" | "free";
+    /** UpdateSettingsRequest */
+    UpdateSettingsRequest: {
+      settings: components["schemas"]["ProjectSettings"];
+    };
+    /** ValidationError */
+    ValidationError: {
+      /** Context */
+      ctx?: Record<string, never>;
+      /** Input */
+      input?: unknown;
+      /** Location */
+      loc: (string | number)[];
+      /** Message */
+      msg: string;
+      /** Error Type */
+      type: string;
+    };
+    /** Wall */
+    Wall: {
+      /** Id */
+      id: string;
+      /**
+       * Is Core
+       * @default false
+       */
+      is_core: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "wall";
+      /** Polyline */
+      polyline: string[];
+      /** Storey From */
+      storey_from: string;
+      /** Storey To */
+      storey_to: string;
+      /** Thickness Mm */
+      thickness_mm: number;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get_health_api_v1_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-        };
+  get_health_api_v1_health_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    post_close_api_v1_project_close_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CloseProjectResponse"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["HealthResponse"];
         };
+      };
     };
-    post_create_api_v1_project_create_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateProjectRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  post_close_api_v1_project_close_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    get_current_api_v1_project_current_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectResponse"] | null;
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["CloseProjectResponse"];
         };
+      };
     };
-    post_grid_api_v1_project_grids_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GridIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  post_create_api_v1_project_create_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    get_grids_storeys_api_v1_project_grids_storeys_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateProjectRequest"];
+      };
     };
-    put_grid_api_v1_project_grids__grid_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                grid_id: string;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GridIn"];
-            };
+        content: {
+          "application/json": components["schemas"]["ProjectResponse"];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    delete_grid_api_v1_project_grids__grid_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                grid_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  get_current_api_v1_project_current_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    post_grid_lines_api_v1_project_grids__grid_id__lines_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                grid_id: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddLinesRequest"];
-            };
+        content: {
+          "application/json": components["schemas"]["ProjectResponse"] | null;
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+      };
     };
-    post_open_api_v1_project_open_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OpenProjectRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  post_grid_api_v1_project_grids_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    post_recover_api_v1_project_recover_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RecoverProjectRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GridIn"];
+      };
     };
-    get_recovery_api_v1_project_recovery_get: {
-        parameters: {
-            query: {
-                path: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecoveryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    post_save_api_v1_project_save_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectResponse"];
-                };
-            };
-        };
+  };
+  get_grids_storeys_api_v1_project_grids_storeys_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    post_settings_api_v1_project_settings_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateSettingsRequest"];
-            };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+      };
     };
-    get_status_api_v1_project_status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaveStatusResponse"];
-                };
-            };
-        };
+  };
+  put_grid_api_v1_project_grids__grid_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grid_id: string;
+      };
+      cookie?: never;
     };
-    post_storey_api_v1_project_storeys_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreyIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GridIn"];
+      };
     };
-    post_base_level_api_v1_project_storeys_base_level_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BaseLevelRequest"];
-            };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    post_storey_order_api_v1_project_storeys_order_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreyOrderRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  delete_grid_api_v1_project_grids__grid_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grid_id: string;
+      };
+      cookie?: never;
     };
-    put_storey_api_v1_project_storeys__storey_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                storey_id: string;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreyIn"];
-            };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    delete_storey_api_v1_project_storeys__storey_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                storey_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  post_grid_lines_api_v1_project_grids__grid_id__lines_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grid_id: string;
+      };
+      cookie?: never;
     };
-    post_quick_beam_api_v1_quick_beam_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["QuickBeamRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuickBeamResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddLinesRequest"];
+      };
     };
-    post_calc_sheet_api_v1_reports_calc_sheet_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CalcSheetRequest"];
-            };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
+  };
+  post_open_api_v1_project_open_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OpenProjectRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_recover_api_v1_project_recover_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecoverProjectRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_recovery_api_v1_project_recovery_get: {
+    parameters: {
+      query: {
+        path: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecoveryResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_save_api_v1_project_save_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectResponse"];
+        };
+      };
+    };
+  };
+  post_settings_api_v1_project_settings_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateSettingsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SettingsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_status_api_v1_project_status_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaveStatusResponse"];
+        };
+      };
+    };
+  };
+  post_storey_api_v1_project_storeys_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StoreyIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_base_level_api_v1_project_storeys_base_level_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BaseLevelRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_storey_order_api_v1_project_storeys_order_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StoreyOrderRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  put_storey_api_v1_project_storeys__storey_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        storey_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StoreyIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_storey_api_v1_project_storeys__storey_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        storey_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GridsStoreysResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_quick_beam_api_v1_quick_beam_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QuickBeamRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuickBeamResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_calc_sheet_api_v1_reports_calc_sheet_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CalcSheetRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
 }

@@ -12,7 +12,6 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from engine.model.base import Finite, Frozen, Id, Label, Text
-from engine.units import mm_to_m
 
 GridType = Literal["orthogonal", "skewed"]
 GridAxis = Literal["x", "y"]
@@ -61,7 +60,7 @@ class Grid(Frozen):
                 if gap_mm <= 0:
                     raise ValueError(
                         f"grid {self.id}: spacing from line {before.label} to {after.label}"
-                        f" is {mm_to_m(gap_mm):.3f} m; it must be more than 0"
+                        f" is {gap_mm:g} mm; it must be more than 0"
                     )
         return self
 

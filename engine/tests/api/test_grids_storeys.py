@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from engine.api import create_app
 from engine.io.project_store import save_project
 from engine.model.project import Project
+from engine.model.settings import ProjectSettings
 
 from .test_project import HEADERS, TOKEN, full_file, post
 
@@ -23,7 +24,9 @@ def client() -> TestClient:
 @pytest.fixture
 def opened(client: TestClient, tmp_path: Path) -> Path:
     path = tmp_path / "job.mtsd"
-    assert post(client, "create", {"path": str(path)}).status_code == 200
+    # These tests enter lengths in m; mm (the default) is covered at the end.
+    body = {"path": str(path), "settings": {"length_unit": "m"}}
+    assert post(client, "create", body).status_code == 200
     return path
 
 
@@ -38,26 +41,25 @@ def project_of(response: Any) -> Project:
 
 ORTHOGONAL = {
     "lines": [
-        {"label": "A", "axis": "x", "spacing_m": 0},
-        {"label": "B", "axis": "x", "spacing_m": 6},
-        {"label": "C", "axis": "x", "spacing_m": 4.5},
-        {"label": "1", "axis": "y", "offset_m": 0},
-        {"label": "2", "axis": "y", "offset_m": 5.25},
+        {"label": "A", "axis": "x", "spacing": 0},
+        {"label": "B", "axis": "x", "spacing": 6},
+        {"label": "C", "axis": "x", "spacing": 4.5},
+        {"label": "1", "axis": "y", "offset": 0},
+        {"label": "2", "axis": "y", "offset": 5.25},
     ]
 }
 
 
 def storeys_view(response: Any) -> list[tuple[str, str, float, float]]:
     return [
-        (s["id"], s["name"], s["level_m"], s["height_m"])
-        for s in response.json()["view"]["storeys"]
+        (s["id"], s["name"], s["level_m"], s["height"]) for s in response.json()["view"]["storeys"]
     ]
 
 
 def add_storeys(client: TestClient, *rows: tuple[str, float]) -> Any:
     response = None
-    for name, height_m in rows:
-        response = call(client, "POST", "storeys", {"name": name, "height_m": height_m})
+    for name, height in rows:
+        response = call(client, "POST", "storeys", {"name": name, "height": height})
         assert response.status_code == 200, response.text
     return response
 
@@ -78,7 +80,7 @@ def test_add_grid_converts_m_to_mm_and_accumulates_spacing(client: TestClient) -
         ("2", "y", 5250.0),
     ]
     lines = response.json()["view"]["grids"][0]["lines"]
-    assert [(g["offset_m"], g["spacing_m"]) for g in lines] == [
+    assert [(g["offset"], g["spacing"]) for g in lines] == [
         (0.0, None),
         (6.0, 6.0),
         (10.5, 4.5),
@@ -91,11 +93,11 @@ def test_add_grid_converts_m_to_mm_and_accumulates_spacing(client: TestClient) -
 def test_spacing_and_offset_inputs_give_the_same_grid(client: TestClient) -> None:
     by_offset = {
         "lines": [
-            {"label": "A", "axis": "x", "offset_m": 0},
-            {"label": "B", "axis": "x", "offset_m": 6},
-            {"label": "C", "axis": "x", "offset_m": 10.5},
-            {"label": "1", "axis": "y", "spacing_m": 0},
-            {"label": "2", "axis": "y", "spacing_m": 5.25},
+            {"label": "A", "axis": "x", "offset": 0},
+            {"label": "B", "axis": "x", "offset": 6},
+            {"label": "C", "axis": "x", "offset": 10.5},
+            {"label": "1", "axis": "y", "spacing": 0},
+            {"label": "2", "axis": "y", "spacing": 5.25},
         ]
     }
     first = project_of(call(client, "POST", "grids", ORTHOGONAL)).grids[0]
@@ -108,10 +110,10 @@ def test_spacing_and_offset_inputs_give_the_same_grid(client: TestClient) -> Non
 def test_skewed_grid_with_origin(client: TestClient) -> None:
     body = {
         "grid_type": "skewed",
-        "origin_x_m": 12,
-        "origin_y_m": -0.3,
+        "origin_x": 12,
+        "origin_y": -0.3,
         "angle_deg": 30,
-        "lines": [{"label": "X1", "axis": "x", "spacing_m": 0}],
+        "lines": [{"label": "X1", "axis": "x", "spacing": 0}],
     }
     response = call(client, "POST", "grids", body)
     grid = project_of(response).grids[0]
@@ -122,13 +124,13 @@ def test_skewed_grid_with_origin(client: TestClient) -> None:
         30.0,
     )
     view = response.json()["view"]["grids"][0]
-    assert (view["origin_x_m"], view["origin_y_m"], view["angle_deg"]) == (12.0, -0.3, 30.0)
+    assert (view["origin_x"], view["origin_y"], view["angle_deg"]) == (12.0, -0.3, 30.0)
 
 
 @pytest.mark.usefixtures("opened")
 def test_edit_and_delete_grid(client: TestClient) -> None:
     call(client, "POST", "grids", ORTHOGONAL)
-    edited = {"lines": [{"label": "A", "axis": "x", "spacing_m": 0}]}
+    edited = {"lines": [{"label": "A", "axis": "x", "spacing": 0}]}
     assert len(project_of(call(client, "PUT", "grids/G1", edited)).grids[0].lines) == 1
     assert project_of(call(client, "DELETE", "grids/G1")).grids == ()
     # the freed id is reused
@@ -141,26 +143,26 @@ def test_edit_and_delete_grid(client: TestClient) -> None:
         (
             {
                 "lines": [
-                    {"label": "A", "axis": "x", "spacing_m": 0},
-                    {"label": "B", "axis": "x", "spacing_m": 0},
+                    {"label": "A", "axis": "x", "spacing": 0},
+                    {"label": "B", "axis": "x", "spacing": 0},
                 ]
             },
-            "grid G1: spacing from line A to B is 0.000 m; it must be more than 0",
+            "grid G1: spacing from line A to B is 0 mm; it must be more than 0",
         ),
         (
             {
                 "lines": [
-                    {"label": "A", "axis": "x", "offset_m": 6},
-                    {"label": "B", "axis": "x", "offset_m": 2},
+                    {"label": "A", "axis": "x", "offset": 6},
+                    {"label": "B", "axis": "x", "offset": 2},
                 ]
             },
-            "spacing from line A to B is -4.000 m",
+            "spacing from line A to B is -4000 mm",
         ),
         (
             {
                 "lines": [
-                    {"label": "A", "axis": "x", "offset_m": 0},
-                    {"label": "A", "axis": "y", "offset_m": 0},
+                    {"label": "A", "axis": "x", "offset": 0},
+                    {"label": "A", "axis": "y", "offset": 0},
                 ]
             },
             "line labels must be unique",
@@ -168,10 +170,10 @@ def test_edit_and_delete_grid(client: TestClient) -> None:
         ({"grid_type": "skewed", "angle_deg": 0}, "use an orthogonal grid for 0°"),
         ({"angle_deg": 10}, "an orthogonal grid has angle 0"),
         (
-            {"lines": [{"label": "A", "axis": "x", "spacing_m": 1, "offset_m": 1}]},
-            "line A: give either spacing_m or offset_m",
+            {"lines": [{"label": "A", "axis": "x", "spacing": 1, "offset": 1}]},
+            "line A: give either spacing or offset",
         ),
-        ({"lines": [{"label": "A", "axis": "x"}]}, "give either spacing_m or offset_m"),
+        ({"lines": [{"label": "A", "axis": "x"}]}, "give either spacing or offset"),
     ],
 )
 @pytest.mark.usefixtures("opened")
@@ -189,8 +191,8 @@ def test_bad_grid_edit_keeps_the_old_grid(client: TestClient) -> None:
     before = project_of(call(client, "POST", "grids", ORTHOGONAL)).grids
     bad = {
         "lines": [
-            {"label": "A", "axis": "x", "offset_m": 1},
-            {"label": "B", "axis": "x", "offset_m": 1},
+            {"label": "A", "axis": "x", "offset": 1},
+            {"label": "B", "axis": "x", "offset": 1},
         ]
     }
     assert call(client, "PUT", "grids/G1", bad).status_code == 422
@@ -202,7 +204,7 @@ def test_unknown_ids_are_404(client: TestClient) -> None:
     for method, route, body in (
         ("PUT", "grids/G9", ORTHOGONAL),
         ("DELETE", "grids/G9", None),
-        ("PUT", "storeys/S9", {"name": "x", "height_m": 3}),
+        ("PUT", "storeys/S9", {"name": "x", "height": 3}),
         ("DELETE", "storeys/S9", None),
     ):
         response = call(client, method, route, body)
@@ -229,7 +231,7 @@ def test_storeys_stack_from_the_base_level(client: TestClient) -> None:
 @pytest.mark.usefixtures("opened")
 def test_changing_a_height_moves_every_storey_above(client: TestClient) -> None:
     add_storeys(client, ("Ground", 3.5), ("Level 1", 3.0), ("Level 2", 3.0))
-    response = call(client, "PUT", "storeys/S1", {"name": "Ground floor", "height_m": 4.0})
+    response = call(client, "PUT", "storeys/S1", {"name": "Ground floor", "height": 4.0})
     assert storeys_view(response) == [
         ("S1", "Ground floor", 0.0, 4.0),
         ("S2", "Level 1", 4.0, 3.0),
@@ -298,10 +300,10 @@ def test_storey_used_by_an_element_cannot_be_deleted(client: TestClient, tmp_pat
 @pytest.mark.parametrize(
     ("body", "fragment"),
     [
-        ({"name": "Roof", "height_m": 0}, "greater than 0"),
-        ({"name": "Roof", "height_m": -3}, "greater than 0"),
-        ({"name": "Roof", "height_m": 20.5}, "less than or equal to 20"),
-        ({"name": "Roof", "height_m": 3, "level_m": 9}, "Extra inputs"),
+        ({"name": "Roof", "height": 0}, "greater than 0"),
+        ({"name": "Roof", "height": -3}, "greater than 0"),
+        ({"name": "Roof", "height": 20.5}, "less than or equal to 20"),
+        ({"name": "Roof", "height": 3, "level_m": 9}, "Extra inputs"),
         ({"name": "Roof"}, "Field required"),
     ],
 )
@@ -315,7 +317,7 @@ def test_bad_storeys_are_422(client: TestClient, body: dict[str, Any], fragment:
 @pytest.mark.usefixtures("opened")
 def test_duplicate_storey_name_is_422(client: TestClient) -> None:
     add_storeys(client, ("Ground", 3.5))
-    response = call(client, "POST", "storeys", {"name": "Ground", "height_m": 3})
+    response = call(client, "POST", "storeys", {"name": "Ground", "height": 3})
     assert response.status_code == 422
     assert response.json()["detail"] == "duplicate storey name: Ground"
 
@@ -359,8 +361,8 @@ ROUTES: list[tuple[str, str, Any]] = [
     ("POST", "grids", ORTHOGONAL),
     ("PUT", "grids/G1", ORTHOGONAL),
     ("DELETE", "grids/G1", None),
-    ("POST", "storeys", {"name": "G", "height_m": 3}),
-    ("PUT", "storeys/S1", {"name": "G", "height_m": 3}),
+    ("POST", "storeys", {"name": "G", "height": 3}),
+    ("PUT", "storeys/S1", {"name": "G", "height": 3}),
     ("DELETE", "storeys/S1", None),
     ("POST", "storeys/order", {"ids": []}),
     ("POST", "storeys/base-level", {"base_level_m": 0}),
@@ -405,7 +407,7 @@ def add_grid(client: TestClient, body: dict[str, Any] | None = None) -> Any:
 def lines_of(response: Any, axis: str) -> list[tuple[str, float]]:
     assert response.status_code == 200, response.text
     grid = response.json()["view"]["grids"][0]
-    return [(g["label"], g["offset_m"]) for g in grid["lines"] if g["axis"] == axis]
+    return [(g["label"], g["offset"]) for g in grid["lines"] if g["axis"] == axis]
 
 
 @pytest.mark.usefixtures("opened")
@@ -456,7 +458,7 @@ def test_text_and_count_plus_spacing_give_the_same_grid(client: TestClient) -> N
     add_grid(client)
     add_grid(client)
     by_text = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "3 × 6.0"})
-    by_count = call(client, "POST", "grids/G2/lines", {"axis": "x", "count": 3, "spacing_m": 6.0})
+    by_count = call(client, "POST", "grids/G2/lines", {"axis": "x", "count": 3, "spacing": 6.0})
     grids = project_of(by_count).grids
     assert grids[0].lines == grids[1].lines
     assert project_of(by_text).grids[0].lines == grids[0].lines
@@ -465,7 +467,7 @@ def test_text_and_count_plus_spacing_give_the_same_grid(client: TestClient) -> N
 @pytest.mark.usefixtures("opened")
 def test_one_line_with_spacing_and_a_given_label(client: TestClient) -> None:
     add_grid(client, ORTHOGONAL)
-    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing_m": 3, "label": "C1"})
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing": 3, "label": "C1"})
     assert lines_of(response, "x")[-1] == ("C1", 13.5)
     assert response.json()["view"]["grids"][0]["next_labels"]["x"] == "C2"
 
@@ -476,8 +478,8 @@ def test_suggested_label_skips_labels_used_on_the_other_axis(client: TestClient)
         client,
         {
             "lines": [
-                {"label": "A", "axis": "x", "offset_m": 0},
-                {"label": "B", "axis": "y", "offset_m": 0},
+                {"label": "A", "axis": "x", "offset": 0},
+                {"label": "B", "axis": "y", "offset": 0},
             ]
         },
     )
@@ -491,8 +493,8 @@ def test_next_labels_in_the_view(client: TestClient) -> None:
         client,
         {
             "lines": [
-                {"label": "Roof", "axis": "x", "offset_m": 0},
-                {"label": "9", "axis": "y", "offset_m": 0},
+                {"label": "Roof", "axis": "x", "offset": 0},
+                {"label": "9", "axis": "y", "offset": 0},
             ]
         },
     )
@@ -502,20 +504,23 @@ def test_next_labels_in_the_view(client: TestClient) -> None:
 @pytest.mark.parametrize(
     ("body", "message"),
     [
-        ({"axis": "x", "text": "5 x 6,0"}, "use a decimal point"),
+        (
+            {"axis": "x", "text": "5 x 6,0"},
+            "no commas (use a decimal point, no thousands separator)",
+        ),
         ({"axis": "x", "text": "lots"}, '"lots" is not a bay entry'),
         ({"axis": "x", "text": "101 x 6"}, "number of bays must be 1 to 100, got 101"),
         ({"axis": "x", "text": "5 x 0"}, "bay spacing must be more than 0 m"),
-        ({"axis": "x", "spacing_m": 0}, "bay spacing must be more than 0 m"),
-        ({"axis": "x", "spacing_m": -3}, "bay spacing must be more than 0 m"),
-        ({"axis": "x", "count": 0, "spacing_m": 6}, "greater than or equal to 1"),
-        ({"axis": "x", "count": 101, "spacing_m": 6}, "less than or equal to 100"),
-        ({"axis": "x", "count": 2, "spacing_m": 6, "label": "Z"}, "only when one line is added"),
-        ({"axis": "x", "text": "6", "spacing_m": 6}, "give text or spacing_m, not both"),
+        ({"axis": "x", "spacing": 0}, "bay spacing must be more than 0 m"),
+        ({"axis": "x", "spacing": -3}, "bay spacing must be more than 0 m"),
+        ({"axis": "x", "count": 0, "spacing": 6}, "greater than or equal to 1"),
+        ({"axis": "x", "count": 101, "spacing": 6}, "less than or equal to 100"),
+        ({"axis": "x", "count": 2, "spacing": 6, "label": "Z"}, "only when one line is added"),
+        ({"axis": "x", "text": "6", "spacing": 6}, "give text or spacing, not both"),
         ({"axis": "x"}, "the x axis already has lines; give the spacing of the new line"),
-        ({"axis": "x", "count": 2}, "count goes with spacing_m"),
-        ({"axis": "x", "text": "2 x 6", "count": 2}, "count goes with spacing_m"),
-        ({"axis": "x", "spacing_m": 3, "label": "A"}, "line labels must be unique"),
+        ({"axis": "x", "count": 2}, "count goes with spacing"),
+        ({"axis": "x", "text": "2 x 6", "count": 2}, "count goes with spacing"),
+        ({"axis": "x", "spacing": 3, "label": "A"}, "line labels must be unique"),
         ({"axis": "z", "text": "6"}, "Input should be 'x' or 'y'"),
     ],
 )
@@ -532,7 +537,7 @@ def test_bad_quick_entries_are_422_and_change_nothing(
 
 @pytest.mark.usefixtures("opened")
 def test_no_label_to_suggest_is_422(client: TestClient) -> None:
-    add_grid(client, {"lines": [{"label": "Roof", "axis": "x", "offset_m": 0}]})
+    add_grid(client, {"lines": [{"label": "Roof", "axis": "x", "offset": 0}]})
     response = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "6"})
     assert response.status_code == 422
     assert response.json()["detail"] == "no label follows Roof; give the label of the new line"
@@ -561,8 +566,8 @@ def test_quick_entry_needs_a_project_and_the_token(client: TestClient) -> None:
 def test_spacing_input_and_quick_entry_give_the_same_grid(client: TestClient) -> None:
     by_spacing = {
         "lines": [
-            {"label": "A", "axis": "x", "spacing_m": 0},
-            *({"label": label, "axis": "x", "spacing_m": 6.0} for label in "BCDEF"),
+            {"label": "A", "axis": "x", "spacing": 0},
+            *({"label": label, "axis": "x", "spacing": 6.0} for label in "BCDEF"),
         ]
     }
     add_grid(client, by_spacing)
@@ -576,12 +581,12 @@ def test_spacing_input_and_quick_entry_give_the_same_grid(client: TestClient) ->
 @pytest.mark.parametrize("axis", ["x", "y"])
 @pytest.mark.usefixtures("opened")
 def test_first_line_by_spacing_must_have_spacing_0(client: TestClient, axis: str) -> None:
-    body = {"lines": [{"label": "A", "axis": axis, "spacing_m": 3}]}
+    body = {"lines": [{"label": "A", "axis": axis, "spacing": 3}]}
     response = call(client, "POST", "grids", body)
     assert response.status_code == 422
     assert response.json()["detail"] == (
         f"line A: the first line on the {axis} axis is at the grid origin,"
-        " so its spacing must be 0 (or give offset_m)"
+        " so its spacing must be 0 (or give offset)"
     )
     assert project_of(call(client, "GET", "grids-storeys")).grids == ()
 
@@ -590,13 +595,13 @@ def test_first_line_by_spacing_must_have_spacing_0(client: TestClient, axis: str
 def test_offset_input_stays_absolute_for_the_first_line(client: TestClient) -> None:
     body = {
         "lines": [
-            {"label": "A", "axis": "x", "offset_m": 2.5},
-            {"label": "B", "axis": "x", "spacing_m": 6},
+            {"label": "A", "axis": "x", "offset": 2.5},
+            {"label": "B", "axis": "x", "spacing": 6},
         ]
     }
     response = add_grid(client, body)
     assert lines_of(response, "x") == [("A", 2.5), ("B", 8.5)]
-    spacings = [g["spacing_m"] for g in response.json()["view"]["grids"][0]["lines"]]
+    spacings = [g["spacing"] for g in response.json()["view"]["grids"][0]["lines"]]
     assert spacings == [None, 6.0]
 
 
@@ -608,12 +613,12 @@ def test_view_carries_engine_display_text(client: TestClient) -> None:
         client,
         {
             "grid_type": "skewed",
-            "origin_x_m": 12,
-            "origin_y_m": -0.3,
+            "origin_x": 12,
+            "origin_y": -0.3,
             "angle_deg": 30,
             "lines": [
-                {"label": "A", "axis": "x", "offset_m": 0},
-                {"label": "B", "axis": "x", "spacing_m": 6},
+                {"label": "A", "axis": "x", "offset": 0},
+                {"label": "B", "axis": "x", "spacing": 6},
             ],
         },
     )
@@ -645,14 +650,14 @@ def test_first_line_alone_goes_at_the_origin_with_the_suggested_label(client: Te
     assert lines_of(response, "x") == [("A", 0.0)]
     response = call(client, "POST", "grids/G1/lines", {"axis": "y", "label": "Y1"})
     assert lines_of(response, "y") == [("Y1", 0.0)]
-    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing_m": 5})
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing": 5})
     assert lines_of(response, "x") == [("A", 0.0), ("B", 5.0)]
 
 
 @pytest.mark.usefixtures("opened")
 def test_spacing_alone_on_an_empty_axis_is_refused(client: TestClient) -> None:
     add_grid(client)
-    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing_m": 6, "label": "A"})
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing": 6, "label": "A"})
     assert response.status_code == 422
     assert response.json()["detail"] == (
         "the first line on the x axis is at the grid origin; add it without a spacing"
@@ -663,7 +668,152 @@ def test_spacing_alone_on_an_empty_axis_is_refused(client: TestClient) -> None:
 @pytest.mark.usefixtures("opened")
 def test_bays_on_an_empty_axis_still_start_with_the_origin_line(client: TestClient) -> None:
     add_grid(client)
-    by_count = call(client, "POST", "grids/G1/lines", {"axis": "x", "count": 1, "spacing_m": 6})
+    by_count = call(client, "POST", "grids/G1/lines", {"axis": "x", "count": 1, "spacing": 6})
     assert lines_of(by_count, "x") == [("A", 0.0), ("B", 6.0)]
     by_text = call(client, "POST", "grids/G1/lines", {"axis": "y", "text": "6.0"})
     assert lines_of(by_text, "y") == [("1", 0.0), ("2", 6.0)]
+
+
+# --- length unit setting (founder, unit 3.4): mm default, or m --------------------------
+
+
+def create_in(client: TestClient, tmp_path: Path, unit: str | None) -> None:
+    body: dict[str, Any] = {"path": str(tmp_path / f"job-{unit}.mtsd")}
+    if unit is not None:
+        body["settings"] = {"length_unit": unit}
+    assert post(client, "create", body).status_code == 200
+
+
+def build(client: TestClient, spacing: float, bays: str, height: float, origin: float) -> Any:
+    add_grid(
+        client,
+        {
+            "origin_x": origin,
+            "lines": [
+                {"label": "A", "axis": "x", "spacing": 0},
+                {"label": "B", "axis": "x", "spacing": spacing},
+            ],
+        },
+    )
+    call(client, "POST", "grids/G1/lines", {"axis": "y", "text": bays})
+    return add_storeys(client, ("Ground", height))
+
+
+def test_new_projects_use_mm(client: TestClient, tmp_path: Path) -> None:
+    create_in(client, tmp_path, None)
+    view = call(client, "GET", "grids-storeys").json()["view"]
+    assert (view["length_unit"], view["length_unit_label"], view["bay_entry_example"]) == (
+        "mm",
+        "mm",
+        "5 × 6000",
+    )
+
+
+def test_same_grid_in_mm_and_in_m_is_identical(tmp_path: Path) -> None:
+    in_mm, in_m = TestClient(create_app(TOKEN)), TestClient(create_app(TOKEN))
+    create_in(in_mm, tmp_path, "mm")
+    create_in(in_m, tmp_path, "m")
+    mm = project_of(build(in_mm, 6000, "3 × 4500", 3500, 1200))
+    m = project_of(build(in_m, 6.0, "3 × 4.5", 3.5, 1.2))
+    assert mm.grids == m.grids
+    assert mm.storeys == m.storeys
+    assert [line.offset_mm for line in mm.grids[0].lines] == [0, 6000, 0, 4500, 9000, 13500]
+
+
+def test_view_text_follows_the_length_unit_and_levels_stay_in_m(tmp_path: Path) -> None:
+    texts = {}
+    for unit, args in (("mm", (6000, "2x4500", 3500, 1200)), ("m", (6.0, "2x4.5", 3.5, 1.2))):
+        client = TestClient(create_app(TOKEN))
+        create_in(client, tmp_path, unit)
+        build(client, *args)
+        response = call(client, "POST", "storeys", {"name": "Level 1", "height": args[2]})
+        view = response.json()["view"]
+        grid = view["grids"][0]
+        texts[unit] = (
+            view["length_unit_label"],
+            grid["origin_x_text"],
+            [(g["offset_text"], g["spacing_text"]) for g in grid["lines"]],
+            [(s["height_text"], s["level_text"]) for s in view["storeys"]],
+            (
+                grid["lines"][1]["offset"],
+                view["storeys"][0]["height"],
+                view["storeys"][1]["level_m"],
+            ),
+        )
+    assert texts["mm"] == (
+        "mm",
+        "1200",
+        [("0", None), ("6000", "6000"), ("0", None), ("4500", "4500"), ("9000", "4500")],
+        [("3500", "±0.000"), ("3500", "+3.500")],
+        (6000.0, 3500.0, 3.5),
+    )
+    assert texts["m"] == (
+        "m",
+        "1.200",
+        [
+            ("0.000", None),
+            ("6.000", "6.000"),
+            ("0.000", None),
+            ("4.500", "4.500"),
+            ("9.000", "4.500"),
+        ],
+        [("3.500", "±0.000"), ("3.500", "+3.500")],
+        (6.0, 3.5, 3.5),
+    )
+
+
+def test_quick_entry_in_mm(client: TestClient, tmp_path: Path) -> None:
+    create_in(client, tmp_path, None)
+    add_grid(client)
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "5 × 6000"})
+    assert [line.offset_mm for line in project_of(response).grids[0].lines] == [
+        0,
+        6000,
+        12000,
+        18000,
+        24000,
+        30000,
+    ]
+    bad = call(client, "POST", "grids/G1/lines", {"axis": "x", "text": "2 x 6,000"})
+    assert bad.status_code == 422
+    assert bad.json()["detail"] == (
+        '"2 x 6,000": no commas (use a decimal point, no thousands separator), e.g. "5 × 6000"'
+    )
+    zero = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing": 0})
+    assert zero.json()["detail"] == "bay spacing must be more than 0 mm, got 0"
+
+
+def test_switching_the_unit_changes_only_the_view_and_marks_nothing(
+    client: TestClient, tmp_path: Path
+) -> None:
+    create_in(client, tmp_path, None)
+    before = project_of(build(client, 6000, "2x4500", 3500, 0))
+    settings = before.settings.model_copy(update={"length_unit": "m"})
+    response = post(client, "settings", {"settings": settings.model_dump(mode="json")})
+    assert response.status_code == 200
+    assert response.json()["marked_out_of_date"] == 0
+    after = call(client, "GET", "grids-storeys").json()
+    assert Project.model_validate(after["project"]).grids == before.grids
+    assert after["view"]["grids"][0]["lines"][1]["offset_text"] == "6.000"
+    assert after["view"]["storeys"][0]["height_text"] == "3.500"
+
+
+def test_a_file_without_the_setting_opens_in_mm(client: TestClient, tmp_path: Path) -> None:
+    path, project = full_file(tmp_path)
+    data = project.settings.model_dump()
+    data.pop("length_unit")
+    assert ProjectSettings.model_validate(data).length_unit == "mm"
+    assert post(client, "open", {"path": str(path)}).status_code == 200
+    assert call(client, "GET", "grids-storeys").json()["view"]["length_unit"] == "mm"
+
+
+def test_length_unit_is_not_part_of_the_design_basis() -> None:
+    settings = ProjectSettings()
+    assert (
+        settings.model_copy(update={"length_unit": "m"}).design_basis() == settings.design_basis()
+    )
+
+
+def test_unknown_length_unit_is_422(client: TestClient, tmp_path: Path) -> None:
+    body = {"path": str(tmp_path / "job.mtsd"), "settings": {"length_unit": "cm"}}
+    assert post(client, "create", body).status_code == 422

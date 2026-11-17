@@ -65,15 +65,17 @@ def format_fixed(x: float, decimals: int) -> str:
     return f"{round_half_away(x, decimals):f}"
 
 
-# Plan lengths and levels in m (spec 09 step 2b, founder): 3 decimals.
+# Plan lengths and levels (spec 09 step 2b, founder): lengths in the project length unit,
+# whole mm or m to 3 decimals; levels always in m to 3 decimals.
 PLAN_DECIMALS_m = 3
+LENGTH_DECIMALS = {"mm": 0, "m": PLAN_DECIMALS_m}
 MINUS_SIGN = "\N{MINUS SIGN}"  # true minus, as on drawings
-PLUS_MINUS_SIGN = "±"
+PLUS_MINUS_SIGN = "\N{PLUS-MINUS SIGN}"
 
 
-def length_text_m(value_m: float) -> str:
-    """A plan length, offset or origin in m: "6.000", "-0.300"."""
-    return format_fixed(value_m, PLAN_DECIMALS_m)
+def length_text(value: float, unit: str) -> str:
+    """A plan length, offset or origin in the length unit: "6000" (mm), "6.000" (m)."""
+    return format_fixed(value, LENGTH_DECIMALS[unit])
 
 
 def level_text_m(level_m: float) -> str:

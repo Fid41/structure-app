@@ -32,7 +32,7 @@ export function GridsStoreysScreen() {
               onCommit={setBaseLevel}
             />
           </div>
-          <StoreyTable storeys={view.storeys} />
+          <StoreyTable storeys={view.storeys} unit={view.length_unit_label} />
         </div>
       </Panel>
       <Panel title="Grids">
@@ -62,7 +62,11 @@ export function GridsStoreysScreen() {
             )}
           </div>
           {grid ? (
-            <GridEditor grid={grid} />
+            <GridEditor
+              grid={grid}
+              unit={view.length_unit_label}
+              bayExample={view.bay_entry_example}
+            />
           ) : (
             <p className="text-sm text-text-muted">No grids yet.</p>
           )}

@@ -11,20 +11,20 @@ const grid = (step: string) => {
 
 describe("gridBodies", () => {
   it("moving the first line down keeps the start offset and hands over the bay", () => {
-    // x-line: X A 0, B 6, …, F 30, G 33; Y 1 0, 2 4.5, 3 9, 4 13.5.
+    // x-line (mm): X A 0, B 6000, …, F 30000, G 33000; Y 1 0, 2 4500, 3 9000, 4 13500.
     const body = moved(grid("x-line"), "x", 0, 1);
     expect(body.lines?.slice(0, 3)).toEqual([
-      { label: "B", axis: "x", offset_m: 0 },
-      { label: "A", axis: "x", spacing_m: 6 },
-      { label: "C", axis: "x", spacing_m: 6 },
+      { label: "B", axis: "x", offset: 0 },
+      { label: "A", axis: "x", spacing: 6000 },
+      { label: "C", axis: "x", spacing: 6000 },
     ]);
   });
 
   it("moving the second line to the top swaps the labels at the start", () => {
     const body = moved(grid("x-line"), "x", 1, -1);
     expect(body.lines?.slice(0, 2)).toEqual([
-      { label: "B", axis: "x", offset_m: 0 },
-      { label: "A", axis: "x", spacing_m: 6 },
+      { label: "B", axis: "x", offset: 0 },
+      { label: "A", axis: "x", spacing: 6000 },
     ]);
   });
 
@@ -42,17 +42,17 @@ describe("gridBodies", () => {
   it("deleting the first line keeps every other line where it is", () => {
     const body = withoutLine(grid("x-line"), "x", 0);
     expect(body.lines?.filter((l) => l.axis === "x")).toEqual(
-      [6, 12, 18, 24, 30, 33].map((offset_m, i) => ({
+      [6000, 12000, 18000, 24000, 30000, 33000].map((offset, i) => ({
         label: "BCDEFG"[i],
         axis: "x",
-        offset_m,
+        offset,
       })),
     );
   });
 
   it("an origin edit keeps type, angle and lines", () => {
-    const body = withOrigin(grid("x-line"), { origin_x_m: 12 });
-    expect(body).toMatchObject({ grid_type: "orthogonal", origin_x_m: 12, origin_y_m: 0 });
+    const body = withOrigin(grid("x-line"), { origin_x: 12000 });
+    expect(body).toMatchObject({ grid_type: "orthogonal", origin_x: 12000, origin_y: 0 });
     expect(body.angle_deg).toBe(0);
   });
 });

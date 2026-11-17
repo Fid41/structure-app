@@ -30,8 +30,8 @@ def test_offsets_increasing_per_axis_are_accepted() -> None:
 
 @pytest.mark.parametrize("second_mm", [6000.0, 5999.0])
 def test_zero_or_negative_spacing_is_rejected(second_mm: float) -> None:
-    gap_m = (second_mm - 6000.0) / 1000
-    with pytest.raises(ValidationError, match=f"from line B to C is {gap_m:.3f} m"):
+    gap_mm = second_mm - 6000.0
+    with pytest.raises(ValidationError, match=f"from line B to C is {gap_mm:g} mm"):
         Grid(id="G1", lines=(line("A", "x", 0), line("B", "x", 6000), line("C", "x", second_mm)))
 
 

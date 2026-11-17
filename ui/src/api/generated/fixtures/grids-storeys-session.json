@@ -45,17 +45,15 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [],
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -67,6 +65,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": 0.0,
           "base_level_text": "±0.000",
           "grids": [],
@@ -80,7 +81,7 @@
       "route": "/api/v1/project/storeys",
       "body": {
         "name": "Ground",
-        "height_m": 3.5
+        "height": 3500
       },
       "status": 200,
       "response": {
@@ -122,7 +123,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [
@@ -136,10 +138,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -151,6 +150,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": 0.0,
           "base_level_text": "±0.000",
           "grids": [],
@@ -159,9 +161,9 @@
               "id": "S1",
               "name": "Ground",
               "level_m": 0.0,
-              "height_m": 3.5,
+              "height": 3500.0,
               "level_text": "±0.000",
-              "height_text": "3.500"
+              "height_text": "3500"
             }
           ]
         }
@@ -173,7 +175,7 @@
       "route": "/api/v1/project/storeys",
       "body": {
         "name": "Level 1",
-        "height_m": 3
+        "height": 3000
       },
       "status": 200,
       "response": {
@@ -215,7 +217,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [
@@ -235,10 +238,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -250,6 +250,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": 0.0,
           "base_level_text": "±0.000",
           "grids": [],
@@ -258,17 +261,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": 0.0,
-              "height_m": 3.5,
+              "height": 3500.0,
               "level_text": "±0.000",
-              "height_text": "3.500"
+              "height_text": "3500"
             },
             {
               "id": "S2",
               "name": "Level 1",
               "level_m": 3.5,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+3.500",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -280,7 +283,7 @@
       "route": "/api/v1/project/storeys",
       "body": {
         "name": "Roof",
-        "height_m": 3
+        "height": 3000
       },
       "status": 200,
       "response": {
@@ -322,7 +325,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [
@@ -348,10 +352,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -363,6 +364,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": 0.0,
           "base_level_text": "±0.000",
           "grids": [],
@@ -371,25 +375,25 @@
               "id": "S1",
               "name": "Ground",
               "level_m": 0.0,
-              "height_m": 3.5,
+              "height": 3500.0,
               "level_text": "±0.000",
-              "height_text": "3.500"
+              "height_text": "3500"
             },
             {
               "id": "S2",
               "name": "Level 1",
               "level_m": 3.5,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+3.500",
-              "height_text": "3.000"
+              "height_text": "3000"
             },
             {
               "id": "S3",
               "name": "Roof",
               "level_m": 6.5,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+6.500",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -401,7 +405,7 @@
       "route": "/api/v1/project/storeys/S1",
       "body": {
         "name": "Ground",
-        "height_m": 4
+        "height": 4000
       },
       "status": 200,
       "response": {
@@ -443,7 +447,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [
@@ -469,10 +474,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -484,6 +486,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": 0.0,
           "base_level_text": "±0.000",
           "grids": [],
@@ -492,25 +497,25 @@
               "id": "S1",
               "name": "Ground",
               "level_m": 0.0,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "±0.000",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S2",
               "name": "Level 1",
               "level_m": 4.0,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+4.000",
-              "height_text": "3.000"
+              "height_text": "3000"
             },
             {
               "id": "S3",
               "name": "Roof",
               "level_m": 7.0,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+7.000",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -522,7 +527,7 @@
       "route": "/api/v1/project/storeys/S3",
       "body": {
         "name": "Roof level",
-        "height_m": 3
+        "height": 3000
       },
       "status": 200,
       "response": {
@@ -564,7 +569,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [
@@ -590,10 +596,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -605,6 +608,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": 0.0,
           "base_level_text": "±0.000",
           "grids": [],
@@ -613,25 +619,25 @@
               "id": "S1",
               "name": "Ground",
               "level_m": 0.0,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "±0.000",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S2",
               "name": "Level 1",
               "level_m": 4.0,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+4.000",
-              "height_text": "3.000"
+              "height_text": "3000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 7.0,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+7.000",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -643,7 +649,7 @@
       "route": "/api/v1/project/storeys/S3",
       "body": {
         "name": "Ground",
-        "height_m": 3
+        "height": 3000
       },
       "status": 422,
       "response": {
@@ -655,11 +661,7 @@
       "method": "POST",
       "route": "/api/v1/project/storeys/order",
       "body": {
-        "ids": [
-          "S1",
-          "S3",
-          "S2"
-        ]
+        "ids": ["S1", "S3", "S2"]
       },
       "status": 200,
       "response": {
@@ -701,7 +703,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [
@@ -727,10 +730,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -742,6 +742,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": 0.0,
           "base_level_text": "±0.000",
           "grids": [],
@@ -750,25 +753,25 @@
               "id": "S1",
               "name": "Ground",
               "level_m": 0.0,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "±0.000",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 4.0,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+4.000",
-              "height_text": "3.000"
+              "height_text": "3000"
             },
             {
               "id": "S2",
               "name": "Level 1",
               "level_m": 7.0,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+7.000",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -821,7 +824,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [
@@ -847,10 +851,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -862,6 +863,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [],
@@ -870,25 +874,25 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             },
             {
               "id": "S2",
               "name": "Level 1",
               "level_m": 5.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+5.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -939,7 +943,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [],
           "storeys": [
@@ -959,10 +964,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -974,6 +976,9 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [],
@@ -982,17 +987,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -1004,8 +1009,8 @@
       "route": "/api/v1/project/grids",
       "body": {
         "grid_type": "orthogonal",
-        "origin_x_m": 0,
-        "origin_y_m": 0,
+        "origin_x": 0,
+        "origin_y": 0,
         "angle_deg": 0,
         "lines": []
       },
@@ -1049,7 +1054,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -1078,10 +1084,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -1093,17 +1096,20 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [],
               "next_labels": {
@@ -1117,17 +1123,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -1139,7 +1145,7 @@
       "route": "/api/v1/project/grids/G1/lines",
       "body": {
         "axis": "x",
-        "text": "5 × 6.0"
+        "text": "5 × 6000"
       },
       "status": 200,
       "response": {
@@ -1181,7 +1187,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -1241,10 +1248,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -1256,66 +1260,69 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "B",
                   "axis": "x",
-                  "offset_m": 6.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "6.000",
-                  "spacing_text": "6.000"
+                  "offset": 6000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "6000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "6.000"
+                  "offset": 12000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 18.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "18.000",
-                  "spacing_text": "6.000"
+                  "offset": 18000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "18000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 24.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "24.000",
-                  "spacing_text": "6.000"
+                  "offset": 24000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "24000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 30.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "30.000",
-                  "spacing_text": "6.000"
+                  "offset": 30000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "30000",
+                  "spacing_text": "6000"
                 }
               ],
               "next_labels": {
@@ -1329,17 +1336,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -1351,7 +1358,7 @@
       "route": "/api/v1/project/grids/G1/lines",
       "body": {
         "axis": "y",
-        "text": "3x4.5"
+        "text": "3x4500"
       },
       "status": 200,
       "response": {
@@ -1393,7 +1400,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -1473,10 +1481,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -1488,98 +1493,101 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "B",
                   "axis": "x",
-                  "offset_m": 6.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "6.000",
-                  "spacing_text": "6.000"
+                  "offset": 6000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "6000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "6.000"
+                  "offset": 12000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 18.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "18.000",
-                  "spacing_text": "6.000"
+                  "offset": 18000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "18000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 24.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "24.000",
-                  "spacing_text": "6.000"
+                  "offset": 24000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "24000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 30.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "30.000",
-                  "spacing_text": "6.000"
+                  "offset": 30000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "30000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 }
               ],
               "next_labels": {
@@ -1593,17 +1601,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -1615,11 +1623,11 @@
       "route": "/api/v1/project/grids/G1/lines",
       "body": {
         "axis": "x",
-        "text": "5 x 6,0"
+        "text": "5 x 6,000"
       },
       "status": 422,
       "response": {
-        "detail": "\"5 x 6,0\": use a decimal point, e.g. \"5 × 6.0\""
+        "detail": "\"5 x 6,000\": no commas (use a decimal point, no thousands separator), e.g. \"5 × 6000\""
       }
     },
     {
@@ -1628,7 +1636,7 @@
       "route": "/api/v1/project/grids/G1/lines",
       "body": {
         "axis": "x",
-        "spacing_m": 3,
+        "spacing": 3000,
         "label": "G"
       },
       "status": 200,
@@ -1671,7 +1679,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -1756,10 +1765,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -1771,106 +1777,109 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "B",
                   "axis": "x",
-                  "offset_m": 6.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "6.000",
-                  "spacing_text": "6.000"
+                  "offset": 6000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "6000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "6.000"
+                  "offset": 12000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 18.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "18.000",
-                  "spacing_text": "6.000"
+                  "offset": 18000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "18000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 24.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "24.000",
-                  "spacing_text": "6.000"
+                  "offset": 24000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "24000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 30.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "30.000",
-                  "spacing_text": "6.000"
+                  "offset": 30000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "30000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 33.0,
-                  "spacing_m": 3.0,
-                  "offset_text": "33.000",
-                  "spacing_text": "3.000"
+                  "offset": 33000.0,
+                  "spacing": 3000.0,
+                  "offset_text": "33000",
+                  "spacing_text": "3000"
                 }
               ],
               "next_labels": {
@@ -1884,17 +1893,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -1906,7 +1915,7 @@
       "route": "/api/v1/project/grids/G1/lines",
       "body": {
         "axis": "y",
-        "spacing_m": 4,
+        "spacing": 4000,
         "label": "Y5"
       },
       "status": 200,
@@ -1949,7 +1958,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -2039,10 +2049,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -2054,114 +2061,117 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "B",
                   "axis": "x",
-                  "offset_m": 6.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "6.000",
-                  "spacing_text": "6.000"
+                  "offset": 6000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "6000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "6.000"
+                  "offset": 12000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 18.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "18.000",
-                  "spacing_text": "6.000"
+                  "offset": 18000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "18000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 24.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "24.000",
-                  "spacing_text": "6.000"
+                  "offset": 24000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "24000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 30.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "30.000",
-                  "spacing_text": "6.000"
+                  "offset": 30000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "30000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 33.0,
-                  "spacing_m": 3.0,
-                  "offset_text": "33.000",
-                  "spacing_text": "3.000"
+                  "offset": 33000.0,
+                  "spacing": 3000.0,
+                  "offset_text": "33000",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -2175,17 +2185,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -2197,69 +2207,69 @@
       "route": "/api/v1/project/grids/G1",
       "body": {
         "grid_type": "orthogonal",
-        "origin_x_m": 0,
-        "origin_y_m": 0,
+        "origin_x": 0,
+        "origin_y": 0,
         "angle_deg": 0,
         "lines": [
           {
             "label": "A",
             "axis": "x",
-            "offset_m": 0
+            "offset": 0
           },
           {
             "label": "B",
             "axis": "x",
-            "spacing_m": 6
+            "spacing": 6000
           },
           {
             "label": "C",
             "axis": "x",
-            "spacing_m": 7.5
+            "spacing": 7500
           },
           {
             "label": "D",
             "axis": "x",
-            "spacing_m": 6
+            "spacing": 6000
           },
           {
             "label": "E",
             "axis": "x",
-            "spacing_m": 6
+            "spacing": 6000
           },
           {
             "label": "F",
             "axis": "x",
-            "spacing_m": 6
+            "spacing": 6000
           },
           {
             "label": "G",
             "axis": "x",
-            "spacing_m": 3
+            "spacing": 3000
           },
           {
             "label": "1",
             "axis": "y",
-            "offset_m": 0
+            "offset": 0
           },
           {
             "label": "2",
             "axis": "y",
-            "spacing_m": 4.5
+            "spacing": 4500
           },
           {
             "label": "3",
             "axis": "y",
-            "spacing_m": 4.5
+            "spacing": 4500
           },
           {
             "label": "4",
             "axis": "y",
-            "spacing_m": 4.5
+            "spacing": 4500
           },
           {
             "label": "Y5",
             "axis": "y",
-            "spacing_m": 4
+            "spacing": 4000
           }
         ]
       },
@@ -2303,7 +2313,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -2393,10 +2404,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -2408,114 +2416,117 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "B",
                   "axis": "x",
-                  "offset_m": 6.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "6.000",
-                  "spacing_text": "6.000"
+                  "offset": 6000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "6000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 13.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "7.500"
+                  "offset": 13500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "19.500",
-                  "spacing_text": "6.000"
+                  "offset": 19500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "19500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -2529,17 +2540,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -2551,69 +2562,69 @@
       "route": "/api/v1/project/grids/G1",
       "body": {
         "grid_type": "orthogonal",
-        "origin_x_m": 0,
-        "origin_y_m": 0,
+        "origin_x": 0,
+        "origin_y": 0,
         "angle_deg": 0,
         "lines": [
           {
             "label": "A",
             "axis": "x",
-            "offset_m": 0
+            "offset": 0
           },
           {
             "label": "B",
             "axis": "x",
-            "spacing_m": 6
+            "spacing": 6000
           },
           {
             "label": "D",
             "axis": "x",
-            "spacing_m": 6
+            "spacing": 6000
           },
           {
             "label": "C",
             "axis": "x",
-            "spacing_m": 7.5
+            "spacing": 7500
           },
           {
             "label": "E",
             "axis": "x",
-            "spacing_m": 6
+            "spacing": 6000
           },
           {
             "label": "F",
             "axis": "x",
-            "spacing_m": 6
+            "spacing": 6000
           },
           {
             "label": "G",
             "axis": "x",
-            "spacing_m": 3
+            "spacing": 3000
           },
           {
             "label": "1",
             "axis": "y",
-            "offset_m": 0
+            "offset": 0
           },
           {
             "label": "2",
             "axis": "y",
-            "spacing_m": 4.5
+            "spacing": 4500
           },
           {
             "label": "3",
             "axis": "y",
-            "spacing_m": 4.5
+            "spacing": 4500
           },
           {
             "label": "4",
             "axis": "y",
-            "spacing_m": 4.5
+            "spacing": 4500
           },
           {
             "label": "Y5",
             "axis": "y",
-            "spacing_m": 4
+            "spacing": 4000
           }
         ]
       },
@@ -2657,7 +2668,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -2747,10 +2759,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -2762,114 +2771,117 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "B",
                   "axis": "x",
-                  "offset_m": 6.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "6.000",
-                  "spacing_text": "6.000"
+                  "offset": 6000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "6000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 6.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "6.000"
+                  "offset": 12000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "19.500",
-                  "spacing_text": "7.500"
+                  "offset": 19500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "19500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -2883,17 +2895,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -2905,64 +2917,64 @@
       "route": "/api/v1/project/grids/G1",
       "body": {
         "grid_type": "orthogonal",
-        "origin_x_m": 0,
-        "origin_y_m": 0,
+        "origin_x": 0,
+        "origin_y": 0,
         "angle_deg": 0,
         "lines": [
           {
             "label": "A",
             "axis": "x",
-            "offset_m": 0
+            "offset": 0
           },
           {
             "label": "D",
             "axis": "x",
-            "offset_m": 12
+            "offset": 12000
           },
           {
             "label": "C",
             "axis": "x",
-            "offset_m": 19.5
+            "offset": 19500
           },
           {
             "label": "E",
             "axis": "x",
-            "offset_m": 25.5
+            "offset": 25500
           },
           {
             "label": "F",
             "axis": "x",
-            "offset_m": 31.5
+            "offset": 31500
           },
           {
             "label": "G",
             "axis": "x",
-            "offset_m": 34.5
+            "offset": 34500
           },
           {
             "label": "1",
             "axis": "y",
-            "offset_m": 0
+            "offset": 0
           },
           {
             "label": "2",
             "axis": "y",
-            "offset_m": 4.5
+            "offset": 4500
           },
           {
             "label": "3",
             "axis": "y",
-            "offset_m": 9
+            "offset": 9000
           },
           {
             "label": "4",
             "axis": "y",
-            "offset_m": 13.5
+            "offset": 13500
           },
           {
             "label": "Y5",
             "axis": "y",
-            "offset_m": 17.5
+            "offset": 17500
           }
         ]
       },
@@ -3006,7 +3018,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -3091,10 +3104,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -3106,106 +3116,109 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 12.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "12.000"
+                  "offset": 12000.0,
+                  "spacing": 12000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "12000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "19.500",
-                  "spacing_text": "7.500"
+                  "offset": 19500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "19500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -3219,17 +3232,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -3241,8 +3254,8 @@
       "route": "/api/v1/project/grids",
       "body": {
         "grid_type": "skewed",
-        "origin_x_m": 0,
-        "origin_y_m": 0,
+        "origin_x": 0,
+        "origin_y": 0,
         "angle_deg": 30,
         "lines": []
       },
@@ -3286,7 +3299,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -3379,10 +3393,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -3394,106 +3405,109 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 12.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "12.000"
+                  "offset": 12000.0,
+                  "spacing": 12000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "12000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "19.500",
-                  "spacing_text": "7.500"
+                  "offset": 19500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "19500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -3504,11 +3518,11 @@
             {
               "id": "G2",
               "grid_type": "skewed",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 30.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "30.000",
               "lines": [],
               "next_labels": {
@@ -3522,17 +3536,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -3544,8 +3558,8 @@
       "route": "/api/v1/project/grids/G2",
       "body": {
         "grid_type": "skewed",
-        "origin_x_m": 12,
-        "origin_y_m": 0,
+        "origin_x": 12000,
+        "origin_y": 0,
         "angle_deg": 30,
         "lines": []
       },
@@ -3589,7 +3603,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -3682,10 +3697,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -3697,106 +3709,109 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 12.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "12.000"
+                  "offset": 12000.0,
+                  "spacing": 12000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "12000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "19.500",
-                  "spacing_text": "7.500"
+                  "offset": 19500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "19500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -3807,11 +3822,11 @@
             {
               "id": "G2",
               "grid_type": "skewed",
-              "origin_x_m": 12.0,
-              "origin_y_m": 0.0,
+              "origin_x": 12000.0,
+              "origin_y": 0.0,
               "angle_deg": 30.0,
-              "origin_x_text": "12.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "12000",
+              "origin_y_text": "0",
               "angle_text": "30.000",
               "lines": [],
               "next_labels": {
@@ -3825,17 +3840,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -3847,8 +3862,8 @@
       "route": "/api/v1/project/grids/G2",
       "body": {
         "grid_type": "skewed",
-        "origin_x_m": 12,
-        "origin_y_m": -0.3,
+        "origin_x": 12000,
+        "origin_y": -300,
         "angle_deg": 30,
         "lines": []
       },
@@ -3892,7 +3907,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -3985,10 +4001,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -4000,106 +4013,109 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 12.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "12.000"
+                  "offset": 12000.0,
+                  "spacing": 12000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "12000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "19.500",
-                  "spacing_text": "7.500"
+                  "offset": 19500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "19500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -4110,11 +4126,11 @@
             {
               "id": "G2",
               "grid_type": "skewed",
-              "origin_x_m": 12.0,
-              "origin_y_m": -0.3,
+              "origin_x": 12000.0,
+              "origin_y": -300.0,
               "angle_deg": 30.0,
-              "origin_x_text": "12.000",
-              "origin_y_text": "-0.300",
+              "origin_x_text": "12000",
+              "origin_y_text": "-300",
               "angle_text": "30.000",
               "lines": [],
               "next_labels": {
@@ -4128,17 +4144,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -4192,7 +4208,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -4291,10 +4308,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -4306,106 +4320,109 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 12.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "12.000"
+                  "offset": 12000.0,
+                  "spacing": 12000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "12000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "19.500",
-                  "spacing_text": "7.500"
+                  "offset": 19500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "19500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -4416,19 +4433,19 @@
             {
               "id": "G2",
               "grid_type": "skewed",
-              "origin_x_m": 12.0,
-              "origin_y_m": -0.3,
+              "origin_x": 12000.0,
+              "origin_y": -300.0,
               "angle_deg": 30.0,
-              "origin_x_text": "12.000",
-              "origin_y_text": "-0.300",
+              "origin_x_text": "12000",
+              "origin_y_text": "-300",
               "angle_text": "30.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 }
               ],
@@ -4443,17 +4460,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -4465,7 +4482,7 @@
       "route": "/api/v1/project/grids/G2/lines",
       "body": {
         "axis": "x",
-        "spacing_m": 5,
+        "spacing": 5000,
         "label": "B"
       },
       "status": 200,
@@ -4508,7 +4525,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -4612,10 +4630,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -4627,106 +4642,109 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 12.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "12.000"
+                  "offset": 12000.0,
+                  "spacing": 12000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "12000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "19.500",
-                  "spacing_text": "7.500"
+                  "offset": 19500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "19500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -4737,28 +4755,28 @@
             {
               "id": "G2",
               "grid_type": "skewed",
-              "origin_x_m": 12.0,
-              "origin_y_m": -0.3,
+              "origin_x": 12000.0,
+              "origin_y": -300.0,
               "angle_deg": 30.0,
-              "origin_x_text": "12.000",
-              "origin_y_text": "-0.300",
+              "origin_x_text": "12000",
+              "origin_y_text": "-300",
               "angle_text": "30.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "B",
                   "axis": "x",
-                  "offset_m": 5.0,
-                  "spacing_m": 5.0,
-                  "offset_text": "5.000",
-                  "spacing_text": "5.000"
+                  "offset": 5000.0,
+                  "spacing": 5000.0,
+                  "offset_text": "5000",
+                  "spacing_text": "5000"
                 }
               ],
               "next_labels": {
@@ -4772,17 +4790,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }
@@ -4833,7 +4851,8 @@
             "bar_mark": "Y",
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
-            "skip_io_labels": true
+            "skip_io_labels": true,
+            "length_unit": "mm"
           },
           "grids": [
             {
@@ -4918,10 +4937,7 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
+            "selected_types": ["dead", "imposed"],
             "cases": [],
             "applied": []
           },
@@ -4933,106 +4949,109 @@
         "code_label": "BS 8110 Amd 3",
         "notice": null,
         "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
           "base_level_m": -1.2,
           "base_level_text": "−1.200",
           "grids": [
             {
               "id": "G1",
               "grid_type": "orthogonal",
-              "origin_x_m": 0.0,
-              "origin_y_m": 0.0,
+              "origin_x": 0.0,
+              "origin_y": 0.0,
               "angle_deg": 0.0,
-              "origin_x_text": "0.000",
-              "origin_y_text": "0.000",
+              "origin_x_text": "0",
+              "origin_y_text": "0",
               "angle_text": "0.000",
               "lines": [
                 {
                   "label": "A",
                   "axis": "x",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "D",
                   "axis": "x",
-                  "offset_m": 12.0,
-                  "spacing_m": 12.0,
-                  "offset_text": "12.000",
-                  "spacing_text": "12.000"
+                  "offset": 12000.0,
+                  "spacing": 12000.0,
+                  "offset_text": "12000",
+                  "spacing_text": "12000"
                 },
                 {
                   "label": "C",
                   "axis": "x",
-                  "offset_m": 19.5,
-                  "spacing_m": 7.5,
-                  "offset_text": "19.500",
-                  "spacing_text": "7.500"
+                  "offset": 19500.0,
+                  "spacing": 7500.0,
+                  "offset_text": "19500",
+                  "spacing_text": "7500"
                 },
                 {
                   "label": "E",
                   "axis": "x",
-                  "offset_m": 25.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "25.500",
-                  "spacing_text": "6.000"
+                  "offset": 25500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "25500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "F",
                   "axis": "x",
-                  "offset_m": 31.5,
-                  "spacing_m": 6.0,
-                  "offset_text": "31.500",
-                  "spacing_text": "6.000"
+                  "offset": 31500.0,
+                  "spacing": 6000.0,
+                  "offset_text": "31500",
+                  "spacing_text": "6000"
                 },
                 {
                   "label": "G",
                   "axis": "x",
-                  "offset_m": 34.5,
-                  "spacing_m": 3.0,
-                  "offset_text": "34.500",
-                  "spacing_text": "3.000"
+                  "offset": 34500.0,
+                  "spacing": 3000.0,
+                  "offset_text": "34500",
+                  "spacing_text": "3000"
                 },
                 {
                   "label": "1",
                   "axis": "y",
-                  "offset_m": 0.0,
-                  "spacing_m": null,
-                  "offset_text": "0.000",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
                   "spacing_text": null
                 },
                 {
                   "label": "2",
                   "axis": "y",
-                  "offset_m": 4.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "4.500",
-                  "spacing_text": "4.500"
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "3",
                   "axis": "y",
-                  "offset_m": 9.0,
-                  "spacing_m": 4.5,
-                  "offset_text": "9.000",
-                  "spacing_text": "4.500"
+                  "offset": 9000.0,
+                  "spacing": 4500.0,
+                  "offset_text": "9000",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "4",
                   "axis": "y",
-                  "offset_m": 13.5,
-                  "spacing_m": 4.5,
-                  "offset_text": "13.500",
-                  "spacing_text": "4.500"
+                  "offset": 13500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "13500",
+                  "spacing_text": "4500"
                 },
                 {
                   "label": "Y5",
                   "axis": "y",
-                  "offset_m": 17.5,
-                  "spacing_m": 4.0,
-                  "offset_text": "17.500",
-                  "spacing_text": "4.000"
+                  "offset": 17500.0,
+                  "spacing": 4000.0,
+                  "offset_text": "17500",
+                  "spacing_text": "4000"
                 }
               ],
               "next_labels": {
@@ -5046,17 +5065,17 @@
               "id": "S1",
               "name": "Ground",
               "level_m": -1.2,
-              "height_m": 4.0,
+              "height": 4000.0,
               "level_text": "−1.200",
-              "height_text": "4.000"
+              "height_text": "4000"
             },
             {
               "id": "S3",
               "name": "Roof level",
               "level_m": 2.8,
-              "height_m": 3.0,
+              "height": 3000.0,
               "level_text": "+2.800",
-              "height_text": "3.000"
+              "height_text": "3000"
             }
           ]
         }

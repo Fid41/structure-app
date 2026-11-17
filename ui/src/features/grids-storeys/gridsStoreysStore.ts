@@ -1,4 +1,4 @@
-// Grids and storeys of the open project, as the engine's m view (spec 09 step 2b). Every
+// Grids and storeys of the open project, as the engine's view (spec 09 step 2b). Every
 // edit is one engine request; the engine's response replaces the view and the project.
 // Failures go to the Errors panel; the edited field then shows the saved value again.
 import { create } from "zustand";
@@ -14,7 +14,7 @@ export type StoreyView = GridsStoreysView["storeys"][number];
 type GridsStoreysResponse = Schemas["GridsStoreysResponse"];
 export type AddLines =
   | { axis: Axis; text: string }
-  | { axis: Axis; spacing_m: number; label?: string }
+  | { axis: Axis; spacing: number; label?: string }
   | { axis: Axis; label?: string }; // the first line of an empty axis, at the origin
 
 const SOURCE = "Grids & storeys";
@@ -27,8 +27,8 @@ interface GridsStoreysState {
   updateGrid: (gridId: string, body: GridBody) => Promise<boolean>;
   deleteGrid: (gridId: string) => Promise<boolean>;
   addLines: (gridId: string, lines: AddLines) => Promise<boolean>;
-  addStorey: (name: string, height_m: number) => Promise<boolean>;
-  updateStorey: (storeyId: string, name: string, height_m: number) => Promise<boolean>;
+  addStorey: (name: string, height: number) => Promise<boolean>;
+  updateStorey: (storeyId: string, name: string, height: number) => Promise<boolean>;
   deleteStorey: (storeyId: string) => Promise<boolean>;
   orderStoreys: (ids: string[]) => Promise<boolean>;
   setBaseLevel: (base_level_m: number) => Promise<boolean>;
@@ -81,8 +81,8 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set) => {
       edit(() =>
         enginePost("/api/v1/project/grids", {
           grid_type: gridType,
-          origin_x_m: 0,
-          origin_y_m: 0,
+          origin_x: 0,
+          origin_y: 0,
           angle_deg: gridType === "skewed" ? NEW_SKEWED_ANGLE_deg : 0,
           lines: [],
         }),
@@ -93,15 +93,11 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set) => {
       edit(() => engineDelete("/api/v1/project/grids/{grid_id}", { grid_id: gridId })),
     addLines: (gridId, lines) =>
       edit(() => enginePostAt("/api/v1/project/grids/{grid_id}/lines", { grid_id: gridId }, lines)),
-    addStorey: (name, height_m) =>
-      edit(() => enginePost("/api/v1/project/storeys", { name, height_m })),
-    updateStorey: (storeyId, name, height_m) =>
+    addStorey: (name, height) =>
+      edit(() => enginePost("/api/v1/project/storeys", { name, height })),
+    updateStorey: (storeyId, name, height) =>
       edit(() =>
-        enginePut(
-          "/api/v1/project/storeys/{storey_id}",
-          { storey_id: storeyId },
-          { name, height_m },
-        ),
+        enginePut("/api/v1/project/storeys/{storey_id}", { storey_id: storeyId }, { name, height }),
       ),
     deleteStorey: (storeyId) =>
       edit(() => engineDelete("/api/v1/project/storeys/{storey_id}", { storey_id: storeyId })),
