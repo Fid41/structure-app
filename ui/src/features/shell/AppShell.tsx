@@ -4,6 +4,11 @@ import { ErrorsPanel } from "../errors/ErrorsPanel";
 import { ExportPdfModal } from "../quick-beam/ExportPdfModal";
 import { QuickBeamForm } from "../quick-beam/QuickBeamForm";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
+import { NoticeBanner } from "../project/NoticeBanner";
+import { ProjectSetup } from "../project/ProjectSetup";
+import { useProjectStore } from "../project/projectStore";
+import { StartScreen } from "../start/StartScreen";
+import { useEffect } from "react";
 import { CanvasArea } from "./CanvasArea";
 import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
@@ -19,14 +24,30 @@ export function AppShell() {
   const mainView = useLayoutStore((state) => state.mainView);
   const exportOpen = useQuickBeamStore((state) => state.exportOpen);
   const setExportOpen = useQuickBeamStore((state) => state.setExportOpen);
+  const projectOpen = useProjectStore((state) => state.opened !== null);
+
+  useEffect(() => {
+    // After a reload the engine may still hold an open project.
+    const { loadCurrent, refreshRecent } = useProjectStore.getState();
+    void loadCurrent();
+    void refreshRecent();
+  }, []);
+
+  let main;
+  if (mainView === "quickBeam") main = <QuickBeamForm />;
+  else if (mainView === "newProject" && !projectOpen) main = <ProjectSetup mode="new" />;
+  else if (!projectOpen) main = <StartScreen />;
+  else if (mainView === "projectSetup") main = <ProjectSetup mode="edit" />;
+  else main = <CanvasArea />;
 
   return (
     <div className="flex h-screen flex-col bg-bg font-sans text-text">
       <TopBar />
+      <NoticeBanner />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         <main className="flex min-w-0 flex-1 flex-col">
-          {mainView === "quickBeam" ? <QuickBeamForm /> : <CanvasArea />}
+          {main}
           <div className={drawerOpen ? "h-48 [&>section]:h-full" : undefined}>
             <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Errors">
               <ErrorsPanel />

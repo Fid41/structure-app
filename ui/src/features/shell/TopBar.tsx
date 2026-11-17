@@ -3,6 +3,7 @@ import { Button, type ButtonVariant } from "../../components/Button";
 import { Select } from "../../components/Select";
 import { focusRing } from "../../components/styles";
 import { Tooltip } from "../../components/Tooltip";
+import { useProjectStore } from "../project/projectStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -14,13 +15,24 @@ const PDF_REASON = "Run a design first";
 export function TopBar() {
   const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
   const openExport = useQuickBeamStore((s) => s.setExportOpen);
+  const opened = useProjectStore((s) => s.opened);
+  const busy = useProjectStore((s) => s.busy);
+  const closeProject = useProjectStore((s) => s.closeProject);
 
   return (
     <header className="flex items-end gap-3 border-b border-border bg-surface px-3 py-2 text-text">
-      <h1 className="self-center text-sm font-semibold">Untitled project</h1>
+      <h1 className="max-w-64 self-center truncate text-sm font-semibold">
+        {opened ? opened.project.settings.name || "Untitled" : "No project open"}
+      </h1>
       <span className="self-center rounded border border-border px-2 py-0.5 text-xs text-text-muted">
-        No code
+        {/* The engine's short code label, as on the calc sheet header. */}
+        {opened ? opened.code_label : "No code"}
       </span>
+      {opened && (
+        <Button className="self-center" disabled={busy} onClick={() => void closeProject()}>
+          Close project
+        </Button>
+      )}
       <Select
         label="Storey"
         options={[{ value: "", label: "No storeys" }]}

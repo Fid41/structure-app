@@ -48,11 +48,16 @@ export class EngineRequestError extends Error {
   }
 }
 
-/** GET an engine path and return its typed JSON body. Throws EngineRequestError on failure. */
-export async function engineGet<P extends GetPath>(path: P): Promise<GetResponse<P>> {
+/** GET an engine path (with optional query parameters) and return its typed JSON body.
+ * Throws EngineRequestError on failure. */
+export async function engineGet<P extends GetPath>(
+  path: P,
+  query?: Record<string, string>,
+): Promise<GetResponse<P>> {
   const connection = await getEngineConnection();
   if (!connection) throw new EngineRequestError("Engine is not connected");
-  const response = await fetch(`http://127.0.0.1:${connection.port}${path}`, {
+  const search = query ? `?${new URLSearchParams(query).toString()}` : "";
+  const response = await fetch(`http://127.0.0.1:${connection.port}${path}${search}`, {
     method: "GET",
     headers: { [TOKEN_HEADER]: connection.token },
   });
@@ -62,11 +67,14 @@ export async function engineGet<P extends GetPath>(path: P): Promise<GetResponse
   return (await response.json()) as GetResponse<P>;
 }
 
+/** The body argument of a POST path: none when the operation takes no body. */
+type BodyArgs<P extends PostPath> = [PostBody<P>] extends [never] ? [] : [body: PostBody<P>];
+
 /** POST a JSON body to an engine path and return its typed JSON body. Throws
  * EngineRequestError on failure, with the engine's message when it gives one (422). */
 export async function enginePost<P extends PostPath>(
   path: P,
-  body: PostBody<P>,
+  ...[body]: BodyArgs<P>
 ): Promise<PostResponse<P>> {
   const response = await post(path, body);
   return (await response.json()) as PostResponse<P>;
@@ -87,8 +95,11 @@ async function post(path: PostPath, body: unknown): Promise<Response> {
   if (!connection) throw new EngineRequestError("Engine is not connected");
   const response = await fetch(`http://127.0.0.1:${connection.port}${path}`, {
     method: "POST",
-    headers: { [TOKEN_HEADER]: connection.token, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    headers:
+      body === undefined
+        ? { [TOKEN_HEADER]: connection.token }
+        : { [TOKEN_HEADER]: connection.token, "Content-Type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   if (!response.ok) {
     const detail = errorDetail(await response.json().catch(() => null));

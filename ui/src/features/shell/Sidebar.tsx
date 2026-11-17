@@ -23,7 +23,8 @@ interface Section {
   icon: LucideIcon;
 }
 
-/** Sections from ui-context.md §3. They open their screens in later specs. */
+/** Sections from ui-context.md §3. Project opens the project setup (the Start screen while
+ * no project is open); the others open their screens in later specs. */
 export const SIDEBAR_SECTIONS: readonly Section[] = [
   { id: "project", label: "Project", icon: FolderOpen },
   { id: "grids", label: "Grids & Storeys", icon: Grid3x3 },
@@ -66,7 +67,8 @@ export function Sidebar() {
             <button
               type="button"
               aria-label={collapsed ? label : undefined}
-              onClick={() => setMainView("canvas")}
+              aria-current={id === "project" && mainView === "projectSetup" ? "page" : undefined}
+              onClick={() => setMainView(id === "project" ? "projectSetup" : "canvas")}
               className={`flex h-8 w-full items-center gap-2 rounded px-2 text-sm text-text-muted hover:bg-bg hover:text-text ${focusRing}`}
             >
               <Icon size={16} aria-hidden="true" className="shrink-0" />

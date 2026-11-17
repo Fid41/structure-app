@@ -16,11 +16,11 @@ function goToHash(hash: string): void {
 }
 
 describe("App", () => {
-  it("renders the shell: top bar, sidebar, canvas and status bar", () => {
+  it("renders the shell: top bar, sidebar, Start screen (no project open) and status bar", () => {
     render(<App />, { wrapper: AppProviders });
-    expect(screen.getByRole("heading", { name: "Untitled project" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No project open" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Sidebar" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Canvas" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Start" })).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Out of date");
   });
 

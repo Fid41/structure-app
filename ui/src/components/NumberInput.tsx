@@ -10,6 +10,9 @@ export interface NumberInputProps extends Omit<
   onChange: (value: number | null) => void;
   min?: number;
   max?: number;
+  /** Called on every accepted keystroke: true when the text is a complete in-range number.
+   * Lets a form tell an empty or out-of-range entry from the last value passed on. */
+  onValidityChange?: (valid: boolean) => void;
 }
 
 const SIGNED_DECIMAL = /^-?\d*\.?\d*$/;
@@ -44,6 +47,7 @@ export function NumberInput({
   unit,
   error,
   onBlur,
+  onValidityChange,
   ...rest
 }: NumberInputProps) {
   const [text, setText] = useState(() => toText(value));
@@ -81,9 +85,12 @@ export function NumberInput({
         if (!pattern.test(next)) return;
         setText(next);
         const nextValue = parse(next);
+        const valid =
+          nextValue !== null && !Number.isNaN(nextValue) && !rangeError(nextValue, min, max);
+        onValidityChange?.(valid);
         if (nextValue === null) {
           onChange(null);
-        } else if (!Number.isNaN(nextValue) && !rangeError(nextValue, min, max)) {
+        } else if (valid) {
           onChange(nextValue);
         }
       }}

@@ -70,15 +70,15 @@ function calcPanel(): HTMLElement {
 }
 
 describe("Quick beam form", () => {
-  it("opens from Sidebar → Quick Design → Beam in place of the canvas", () => {
+  it("opens from Sidebar → Quick Design → Beam in place of the main view (no project needed)", () => {
     render(<AppShell />, { wrapper: AppProviders });
-    expect(screen.getByRole("region", { name: "Canvas" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Start" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Beam" }));
     expect(screen.getByRole("region", { name: "Quick beam" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Canvas" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Start" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Beam" })).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("button", { name: "Project" }));
-    expect(screen.getByRole("region", { name: "Canvas" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Start" })).toBeInTheDocument();
   });
 
   it("textbook beam: sends the inputs as entered and shows the textbook numbers", async () => {

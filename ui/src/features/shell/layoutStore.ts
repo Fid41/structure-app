@@ -8,8 +8,10 @@ export const CALC_PANEL_MIN_WIDTH_PX = 280;
 export const CALC_PANEL_MAX_WIDTH_PX = 640;
 export const CALC_PANEL_DEFAULT_WIDTH_PX = 360;
 
-/** What fills the main area: the canvas, or the Quick Design beam form (spec 05 step 4). */
-export type MainView = "canvas" | "quickBeam";
+/** What fills the main area: the canvas (the Start screen while no project is open), the
+ * Quick Design beam form (spec 05 step 4), or the project setup form for the open project
+ * or a new one (spec 08 step 3). */
+export type MainView = "canvas" | "quickBeam" | "projectSetup" | "newProject";
 
 export interface LayoutState {
   sidebarCollapsed: boolean;
