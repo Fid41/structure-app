@@ -1,0 +1,3 @@
+# Generated from the engine (npm run api:generate, UPDATE_UI_FIXTURES=1); never reformat.
+# Mirrors the root .prettierignore so prettier run from ui/ skips them too.
+src/api/generated/

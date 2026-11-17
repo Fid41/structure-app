@@ -335,3 +335,4 @@ Status values: `not started` · `in progress` · `done` · `blocked`
 | 2026-11-17 | UI tests of the grid/storey screen replay a recorded engine session (exact request match) instead of a fake with its own rules | Founder (spec 09 step 2b) |
 | 2026-11-17 | Deleting a grid line keeps every other line where it is (bays merge); edits and moves keep bay sizes (a bay moves with its row) | Founder (spec 09 step 2b) |
 | 2026-11-17 | Project setting `length_unit` mm (default) or m for grid spacings, offsets, origin and storey heights; levels always in m; storage mm; engine converts in one place and sends the unit label and display text | Founder (unit 3.4) |
+| 2026-11-17 | `ui/.prettierignore` ignores `src/api/generated/` (as the root ignore file does), so prettier run from ui/ never reformats the engine-generated schema and fixtures; checked by `ui/src/api/generated.prettierignore.test.ts` | Prettier run from ui/ reformatted the fixtures (fixed in e3b1170) |
