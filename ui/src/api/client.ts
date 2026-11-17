@@ -90,11 +90,80 @@ export async function enginePostPdf<P extends PostPath>(
   return new Uint8Array(await response.arrayBuffer());
 }
 
-async function post(path: PostPath, body: unknown): Promise<Response> {
+/** Engine paths that have a PUT operation with a JSON body. */
+export type PutPath = {
+  [P in keyof paths]: paths[P] extends { put: object } ? P : never;
+}[keyof paths];
+
+type PutOperation<P extends PutPath> = paths[P] extends { put: infer Op } ? Op : never;
+
+export type PutBody<P extends PutPath> =
+  PutOperation<P> extends { requestBody: { content: { "application/json": infer Body } } }
+    ? Body
+    : never;
+
+export type PutResponse<P extends PutPath> =
+  PutOperation<P> extends { responses: { 200: { content: { "application/json": infer Body } } } }
+    ? Body
+    : never;
+
+/** Engine paths that have a DELETE operation. */
+export type DeletePath = {
+  [P in keyof paths]: paths[P] extends { delete: object } ? P : never;
+}[keyof paths];
+
+type DeleteOperation<P extends DeletePath> = paths[P] extends { delete: infer Op } ? Op : never;
+
+export type DeleteResponse<P extends DeletePath> =
+  DeleteOperation<P> extends {
+    responses: { 200: { content: { "application/json": infer Body } } };
+  }
+    ? Body
+    : never;
+
+/** Fill `{name}` path parameters ("/grids/{grid_id}" with { grid_id: "G1" }). */
+function withParams(path: string, params: Record<string, string>): string {
+  return path.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(params[name] ?? ""));
+}
+
+/** PUT a JSON body to an engine path with path parameters; typed like enginePost. */
+export async function enginePut<P extends PutPath>(
+  path: P,
+  params: Record<string, string>,
+  body: PutBody<P>,
+): Promise<PutResponse<P>> {
+  const response = await send("PUT", withParams(path, params), body);
+  return (await response.json()) as PutResponse<P>;
+}
+
+/** POST to an engine path with path parameters ("/grids/{grid_id}/lines"). */
+export async function enginePostAt<P extends PostPath>(
+  path: P,
+  params: Record<string, string>,
+  body: PostBody<P>,
+): Promise<PostResponse<P>> {
+  const response = await send("POST", withParams(path, params), body);
+  return (await response.json()) as PostResponse<P>;
+}
+
+/** DELETE an engine path with path parameters; typed like enginePost. */
+export async function engineDelete<P extends DeletePath>(
+  path: P,
+  params: Record<string, string>,
+): Promise<DeleteResponse<P>> {
+  const response = await send("DELETE", withParams(path, params), undefined);
+  return (await response.json()) as DeleteResponse<P>;
+}
+
+function post(path: PostPath, body: unknown): Promise<Response> {
+  return send("POST", path, body);
+}
+
+async function send(method: string, path: string, body: unknown): Promise<Response> {
   const connection = await getEngineConnection();
   if (!connection) throw new EngineRequestError("Engine is not connected");
   const response = await fetch(`http://127.0.0.1:${connection.port}${path}`, {
-    method: "POST",
+    method,
     headers:
       body === undefined
         ? { [TOKEN_HEADER]: connection.token }
@@ -103,7 +172,7 @@ async function post(path: PostPath, body: unknown): Promise<Response> {
   });
   if (!response.ok) {
     const detail = errorDetail(await response.json().catch(() => null));
-    const message = detail ?? `POST ${path} failed with ${response.status}`;
+    const message = detail ?? `${method} ${path} failed with ${response.status}`;
     throw new EngineRequestError(message, response.status);
   }
   return response;

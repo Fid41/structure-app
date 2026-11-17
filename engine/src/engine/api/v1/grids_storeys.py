@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterable
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
 
+from engine.calc_trace.display import format_fixed, length_text_m, level_text_m
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
 from engine.model.grid_entry import Bays, GridEntryError, check_count, check_spacing, parse_bays
 from engine.model.grid_labels import next_label
@@ -39,6 +40,7 @@ GRID_ID_PREFIX = "G"
 STOREY_ID_PREFIX = "S"
 # The m view is rounded to 1 µm, dropping float noise from the m → mm → m round trip.
 VIEW_DECIMALS_m = 6
+ANGLE_DECIMALS_deg = 3
 
 
 def _view_m(value_mm: float) -> float:
@@ -55,21 +57,28 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
             before_mm = seen_mm.get(line.axis)
             seen_mm[line.axis] = line.offset_mm
             spacing_m = None if before_mm is None else _view_m(line.offset_mm - before_mm)
+            offset_m = _view_m(line.offset_mm)
             lines.append(
                 GridLineOut(
                     label=line.label,
                     axis=line.axis,
-                    offset_m=_view_m(line.offset_mm),
+                    offset_m=offset_m,
                     spacing_m=spacing_m,
+                    offset_text=length_text_m(offset_m),
+                    spacing_text=None if spacing_m is None else length_text_m(spacing_m),
                 )
             )
+        origin_x_m, origin_y_m = _view_m(grid.origin_x_mm), _view_m(grid.origin_y_mm)
         grids.append(
             GridOut(
                 id=grid.id,
                 grid_type=grid.grid_type,
-                origin_x_m=_view_m(grid.origin_x_mm),
-                origin_y_m=_view_m(grid.origin_y_mm),
+                origin_x_m=origin_x_m,
+                origin_y_m=origin_y_m,
                 angle_deg=grid.angle_deg,
+                origin_x_text=length_text_m(origin_x_m),
+                origin_y_text=length_text_m(origin_y_m),
+                angle_text=format_fixed(grid.angle_deg, ANGLE_DECIMALS_deg),
                 lines=lines,
                 next_labels=NextLabels(
                     x=_suggested(grid, "x", project.settings.skip_io_labels),
@@ -77,12 +86,25 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
                 ),
             )
         )
-    storeys = [
-        StoreyOut(id=s.id, name=s.name, level_m=_view_m(s.level_mm), height_m=_view_m(s.height_mm))
-        for s in project.storeys
-    ]
+    storeys = [_storey_out(s) for s in project.storeys]
+    base_level_m = _view_m(project.settings.base_level_mm)
     return GridsStoreysView(
-        base_level_m=_view_m(project.settings.base_level_mm), grids=grids, storeys=storeys
+        base_level_m=base_level_m,
+        base_level_text=level_text_m(base_level_m),
+        grids=grids,
+        storeys=storeys,
+    )
+
+
+def _storey_out(storey: Storey) -> StoreyOut:
+    level_m, height_m = _view_m(storey.level_mm), _view_m(storey.height_mm)
+    return StoreyOut(
+        id=storey.id,
+        name=storey.name,
+        level_m=level_m,
+        height_m=height_m,
+        level_text=level_text_m(level_m),
+        height_text=length_text_m(height_m),
     )
 
 
@@ -103,16 +125,32 @@ def _bays(body: AddLinesRequest) -> Bays:
 
 
 def _appended(grid: Grid, body: AddLinesRequest, skip_io: bool) -> Grid:
-    """`grid` with the bays added after the last line on the axis (founder: append only).
+    """`grid` with lines added after the last line on the axis (founder: append only).
 
-    On an empty axis the first line goes at the grid origin, then the bays follow, so
-    "5 × 6.0" gives six lines (five bays).
+    The first line of an axis is always at the grid origin: it is added on its own
+    (no spacing), or comes first in a bay entry ("5 × 6.0" on an empty axis = 6 lines).
     """
-    bays = _bays(body)
     on_axis = [line for line in grid.lines if line.axis == body.axis]
-    offsets_mm = [] if on_axis else [0.0]
-    start_mm = on_axis[-1].offset_mm if on_axis else 0.0
-    offsets_mm += [start_mm + m_to_mm(bays.spacing_m) * (n + 1) for n in range(bays.count)]
+    if body.text is None and body.spacing_m is None:
+        if on_axis:
+            raise HTTPException(
+                status_code=422,
+                detail=f"the {body.axis} axis already has lines; give the spacing of the new line",
+            )
+        offsets_mm = [0.0]
+    else:
+        if not on_axis and body.text is None and body.count is None:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"the first line on the {body.axis} axis is at the grid origin;"
+                    " add it without a spacing"
+                ),
+            )
+        bays = _bays(body)
+        offsets_mm = [] if on_axis else [0.0]
+        start_mm = on_axis[-1].offset_mm if on_axis else 0.0
+        offsets_mm += [start_mm + m_to_mm(bays.spacing_m) * (n + 1) for n in range(bays.count)]
     if body.label is not None and len(offsets_mm) != 1:
         raise HTTPException(
             status_code=422,

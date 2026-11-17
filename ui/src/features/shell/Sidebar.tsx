@@ -15,7 +15,7 @@ import {
 import { IconButton } from "../../components/IconButton";
 import { focusRing } from "../../components/styles";
 import { Tooltip } from "../../components/Tooltip";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore, type MainView } from "./layoutStore";
 
 interface Section {
   id: string;
@@ -35,6 +35,12 @@ export const SIDEBAR_SECTIONS: readonly Section[] = [
   { id: "drawings", label: "Drawings", icon: PencilRuler },
   { id: "reports", label: "Reports", icon: FileText },
 ];
+
+/** Sections with their own screen; the rest show the canvas until their spec. */
+const SECTION_VIEW: Partial<Record<string, MainView>> = {
+  project: "projectSetup",
+  grids: "gridsStoreys",
+};
 
 export function Sidebar() {
   const collapsed = useLayoutStore((state) => state.sidebarCollapsed);
@@ -67,8 +73,8 @@ export function Sidebar() {
             <button
               type="button"
               aria-label={collapsed ? label : undefined}
-              aria-current={id === "project" && mainView === "projectSetup" ? "page" : undefined}
-              onClick={() => setMainView(id === "project" ? "projectSetup" : "canvas")}
+              aria-current={SECTION_VIEW[id] === mainView ? "page" : undefined}
+              onClick={() => setMainView(SECTION_VIEW[id] ?? "canvas")}
               className={`flex h-8 w-full items-center gap-2 rounded px-2 text-sm text-text-muted hover:bg-bg hover:text-text ${focusRing}`}
             >
               <Icon size={16} aria-hidden="true" className="shrink-0" />

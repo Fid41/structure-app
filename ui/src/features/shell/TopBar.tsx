@@ -5,6 +5,8 @@ import { focusRing } from "../../components/styles";
 import { Tooltip } from "../../components/Tooltip";
 import { useProjectStore } from "../project/projectStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
+import { shownStoreyId, useEditorStore } from "../editor/editorStore";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** Model actions are wired by later specs; until then each says why it is unavailable. */
@@ -33,12 +35,7 @@ export function TopBar() {
           Close project
         </Button>
       )}
-      <Select
-        label="Storey"
-        options={[{ value: "", label: "No storeys" }]}
-        disabled
-        className="w-40"
-      />
+      <StoreyPicker />
       <div className="ml-auto flex items-center gap-2" role="toolbar" aria-label="Model actions">
         {MODEL_ACTIONS.map((action) => (
           <DisabledAction
@@ -92,5 +89,34 @@ function DisabledAction({ label, reason, variant }: DisabledActionProps) {
         </span>
       </span>
     </Tooltip>
+  );
+}
+
+/** The storey shown on the plan, listed top-down as in the storey table. */
+function StoreyPicker() {
+  const storeys = useGridsStoreysStore((s) => s.view?.storeys ?? null);
+  const current = useEditorStore((s) => s.currentStoreyId);
+  const setCurrent = useEditorStore((s) => s.setCurrentStorey);
+  if (!storeys || storeys.length === 0) {
+    return (
+      <Select
+        label="Storey"
+        options={[{ value: "", label: "No storeys" }]}
+        disabled
+        className="w-48"
+      />
+    );
+  }
+  const options = [...storeys]
+    .reverse()
+    .map((s) => ({ value: s.id, label: `${s.name} (${s.level_text})` }));
+  return (
+    <Select
+      label="Storey"
+      options={options}
+      value={shownStoreyId(current, storeys) ?? ""}
+      onChange={(event) => setCurrent(event.target.value)}
+      className="w-48"
+    />
   );
 }

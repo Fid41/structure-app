@@ -23,10 +23,11 @@ interface CommitTextProps {
   label: string;
   value: string;
   maxLength?: number | undefined;
+  hideLabel?: boolean;
   onCommit: (value: string) => CommitResult;
 }
 
-export function CommitText({ label, value, maxLength, onCommit }: CommitTextProps) {
+export function CommitText({ label, value, maxLength, hideLabel, onCommit }: CommitTextProps) {
   const [text, setText] = useState(value);
   const [shown, setShown] = useState(value);
   if (value !== shown) {
@@ -41,6 +42,7 @@ export function CommitText({ label, value, maxLength, onCommit }: CommitTextProp
   return (
     <Input
       label={label}
+      hideLabel={hideLabel}
       value={text}
       maxLength={maxLength}
       onChange={(event) => setText(event.target.value)}
@@ -129,6 +131,50 @@ export function CommitSelect<T extends string | number>({
         const picked = options.find((o) => String(o.value) === event.target.value);
         if (picked && picked.value !== value) onCommit(picked.value);
       }}
+    />
+  );
+}
+
+interface CommitMetresProps {
+  label: string;
+  /** The engine's display text of the saved value ("6.000"), shown as given. */
+  text: string;
+  unit?: string;
+  hideLabel?: boolean;
+  onCommit: (value: number) => CommitResult;
+}
+
+const DECIMAL = /^-?(\d+\.?\d*|\.\d+)$/;
+
+/** A number field that starts from the engine's display text. On Enter or blur a changed
+ * entry that reads as a decimal number is passed on; anything else shows the saved text. */
+export function CommitMetres({ label, text, unit = "m", hideLabel, onCommit }: CommitMetresProps) {
+  const [entry, setEntry] = useState(text);
+  const [shown, setShown] = useState(text);
+  if (text !== shown) {
+    setShown(text);
+    setEntry(text);
+  }
+  const commit = () => {
+    const next = entry.trim();
+    if (next === text) return;
+    if (!DECIMAL.test(next)) {
+      setEntry(text);
+      return;
+    }
+    revertOnFailure(onCommit(Number(next)), () => setEntry(text));
+  };
+  return (
+    <Input
+      label={label}
+      hideLabel={hideLabel}
+      unit={unit}
+      value={entry}
+      inputMode="decimal"
+      autoComplete="off"
+      onChange={(event) => setEntry(event.target.value)}
+      onBlur={commit}
+      onKeyDown={onEnter(commit)}
     />
   );
 }

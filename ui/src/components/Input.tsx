@@ -7,14 +7,16 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   unit?: string;
   /** Message shown under the field; marks the field invalid. */
   error?: string;
+  /** Keep the label for screen readers only (table cells, where the column says it). */
+  hideLabel?: boolean;
 }
 
-export function Input({ label, unit, error, className = "", ...rest }: InputProps) {
+export function Input({ label, unit, error, hideLabel, className = "", ...rest }: InputProps) {
   const id = useId();
   const errorId = `${id}-error`;
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
-      <label htmlFor={id} className="text-xs text-text-muted">
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "text-xs text-text-muted"}>
         {label}
       </label>
       <div className={`${fieldBox} ${error ? fieldInvalid : ""}`}>

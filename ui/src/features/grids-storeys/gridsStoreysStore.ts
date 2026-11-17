@@ -1,0 +1,112 @@
+// Grids and storeys of the open project, as the engine's m view (spec 09 step 2b). Every
+// edit is one engine request; the engine's response replaces the view and the project.
+// Failures go to the Errors panel; the edited field then shows the saved value again.
+import { create } from "zustand";
+import { engineDelete, engineGet, enginePost, enginePostAt, enginePut } from "../../api/client";
+import type { components } from "../../api/generated/schema";
+import { useErrorStore } from "../errors/errorStore";
+import { useProjectStore } from "../project/projectStore";
+import type { Axis, GridBody } from "./gridBodies";
+
+type Schemas = components["schemas"];
+export type GridsStoreysView = Schemas["GridsStoreysView"];
+export type StoreyView = GridsStoreysView["storeys"][number];
+type GridsStoreysResponse = Schemas["GridsStoreysResponse"];
+export type AddLines =
+  | { axis: Axis; text: string }
+  | { axis: Axis; spacing_m: number; label?: string }
+  | { axis: Axis; label?: string }; // the first line of an empty axis, at the origin
+
+const SOURCE = "Grids & storeys";
+
+interface GridsStoreysState {
+  view: GridsStoreysView | null;
+  load: () => Promise<void>;
+  clear: () => void;
+  addGrid: (gridType: "orthogonal" | "skewed") => Promise<boolean>;
+  updateGrid: (gridId: string, body: GridBody) => Promise<boolean>;
+  deleteGrid: (gridId: string) => Promise<boolean>;
+  addLines: (gridId: string, lines: AddLines) => Promise<boolean>;
+  addStorey: (name: string, height_m: number) => Promise<boolean>;
+  updateStorey: (storeyId: string, name: string, height_m: number) => Promise<boolean>;
+  deleteStorey: (storeyId: string) => Promise<boolean>;
+  orderStoreys: (ids: string[]) => Promise<boolean>;
+  setBaseLevel: (base_level_m: number) => Promise<boolean>;
+}
+
+// A new skewed grid needs a non-zero angle (engine rule 0° < |angle| < 90°); the engineer
+// edits it straight away. A starting value, not a design value.
+export const NEW_SKEWED_ANGLE_deg = 30;
+
+// Edits run one after another, so each is applied to the result of the one before.
+let queue: Promise<unknown> = Promise.resolve();
+
+export const useGridsStoreysStore = create<GridsStoreysState>()((set) => {
+  function show(response: GridsStoreysResponse): void {
+    const { view, ...project } = response;
+    set({ view });
+    const notice = useProjectStore.getState().opened?.notice ?? null;
+    useProjectStore.setState({ opened: { ...project, notice } });
+    useErrorStore.getState().clearSource(SOURCE);
+  }
+
+  function edit(request: () => Promise<GridsStoreysResponse>): Promise<boolean> {
+    const next = queue.then(async () => {
+      try {
+        show(await request());
+        return true;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        useErrorStore.getState().report(SOURCE, message);
+        return false;
+      }
+    });
+    queue = next;
+    return next;
+  }
+
+  return {
+    view: null,
+    load: async () => {
+      try {
+        const response = await engineGet("/api/v1/project/grids-storeys");
+        set({ view: response.view });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        useErrorStore.getState().report(SOURCE, message);
+      }
+    },
+    clear: () => set({ view: null }),
+    addGrid: (gridType) =>
+      edit(() =>
+        enginePost("/api/v1/project/grids", {
+          grid_type: gridType,
+          origin_x_m: 0,
+          origin_y_m: 0,
+          angle_deg: gridType === "skewed" ? NEW_SKEWED_ANGLE_deg : 0,
+          lines: [],
+        }),
+      ),
+    updateGrid: (gridId, body) =>
+      edit(() => enginePut("/api/v1/project/grids/{grid_id}", { grid_id: gridId }, body)),
+    deleteGrid: (gridId) =>
+      edit(() => engineDelete("/api/v1/project/grids/{grid_id}", { grid_id: gridId })),
+    addLines: (gridId, lines) =>
+      edit(() => enginePostAt("/api/v1/project/grids/{grid_id}/lines", { grid_id: gridId }, lines)),
+    addStorey: (name, height_m) =>
+      edit(() => enginePost("/api/v1/project/storeys", { name, height_m })),
+    updateStorey: (storeyId, name, height_m) =>
+      edit(() =>
+        enginePut(
+          "/api/v1/project/storeys/{storey_id}",
+          { storey_id: storeyId },
+          { name, height_m },
+        ),
+      ),
+    deleteStorey: (storeyId) =>
+      edit(() => engineDelete("/api/v1/project/storeys/{storey_id}", { storey_id: storeyId })),
+    orderStoreys: (ids) => edit(() => enginePost("/api/v1/project/storeys/order", { ids })),
+    setBaseLevel: (base_level_m) =>
+      edit(() => enginePost("/api/v1/project/storeys/base-level", { base_level_m })),
+  };
+});

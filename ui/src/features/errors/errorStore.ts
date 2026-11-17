@@ -2,7 +2,8 @@ import { create } from "zustand";
 import { useLayoutStore } from "../shell/layoutStore";
 
 /** Where an error came from, shown beside it in the Errors panel. */
-export type ErrorSource = "Quick beam" | "Export PDF" | "Calc panel" | "Autosave" | "Project";
+export type ErrorSource =
+  "Quick beam" | "Export PDF" | "Calc panel" | "Autosave" | "Project" | "Grids & storeys";
 
 export interface AppError {
   id: number;

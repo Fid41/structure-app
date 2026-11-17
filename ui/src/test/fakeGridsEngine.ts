@@ -1,0 +1,86 @@
+// Test-only replay of the engine's grid and storey routes from a recorded session
+// (`grids-storeys-session.json`, kept current by
+// engine/tests/api/test_ui_fixture_grids_storeys.py). No engine rule is copied here: a
+// request gets the engine's recorded response when it matches a recorded request exactly
+// (method, route, body); GET returns the last successful response. Other routes go to the
+// fetch installed before (the project fake).
+import { vi } from "vitest";
+import session from "../api/generated/fixtures/grids-storeys-session.json";
+import type { components } from "../api/generated/schema";
+import type { EngineCall } from "./fakeProjectEngine";
+
+type GridsStoreysResponse = components["schemas"]["GridsStoreysResponse"];
+
+export interface RecordedStep {
+  name: string;
+  method: string;
+  route: string;
+  body: unknown;
+  status: number;
+  response: unknown;
+}
+
+export const STEPS = session.steps as RecordedStep[];
+export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
+
+export function recorded(name: string): RecordedStep {
+  const step = STEPS.find((s) => s.name === name);
+  if (!step) throw new Error(`no recorded step ${name}`);
+  return step;
+}
+
+/** The engine's response after step `name` (a successful one). */
+export function stateAfter(name: string): GridsStoreysResponse {
+  return recorded(name).response as GridsStoreysResponse;
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status });
+}
+
+function sameJson(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  return ka.every((k) =>
+    sameJson((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]),
+  );
+}
+
+const ROUTES = /^\/api\/v1\/project\/(grids|storeys)/;
+
+/** Replay from the state after step `from` (default: the empty project). */
+export function installGridsReplay(from = "load") {
+  let current: unknown = stateAfter(from);
+  const calls: EngineCall[] = [];
+  const inner = globalThis.fetch;
+
+  const fetchMock = vi.fn<typeof fetch>((input, init) => {
+    const url = new URL(String(input));
+    const path = url.pathname;
+    if (!ROUTES.test(path)) return inner(input, init);
+    const method = init?.method ?? "GET";
+    const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
+    calls.push({ method, path, body });
+    if (method === "GET") return Promise.resolve(json(current));
+    const step = STEPS.find(
+      (s) => s.method === method && s.route === path && sameJson(s.body, body),
+    );
+    if (!step) {
+      const detail = `no recorded engine response for ${method} ${path} ${JSON.stringify(body)}`;
+      return Promise.resolve(json({ detail }, 500));
+    }
+    if (step.status === 200) current = step.response;
+    return Promise.resolve(json(step.response, step.status));
+  });
+
+  vi.stubGlobal("fetch", fetchMock);
+  return {
+    calls,
+    /** Bodies sent other than GET, in order. */
+    edits: () => calls.filter((c) => c.method !== "GET"),
+  };
+}

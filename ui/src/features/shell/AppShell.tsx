@@ -9,6 +9,9 @@ import { ProjectSetup } from "../project/ProjectSetup";
 import { useProjectStore } from "../project/projectStore";
 import { StartScreen } from "../start/StartScreen";
 import { useEffect } from "react";
+import { useEditorStore } from "../editor/editorStore";
+import { GridsStoreysScreen } from "../grids-storeys/GridsStoreysScreen";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { CanvasArea } from "./CanvasArea";
 import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
@@ -25,6 +28,7 @@ export function AppShell() {
   const exportOpen = useQuickBeamStore((state) => state.exportOpen);
   const setExportOpen = useQuickBeamStore((state) => state.setExportOpen);
   const projectOpen = useProjectStore((state) => state.opened !== null);
+  const projectPath = useProjectStore((state) => state.opened?.path ?? null);
 
   useEffect(() => {
     // After a reload the engine may still hold an open project.
@@ -33,11 +37,20 @@ export function AppShell() {
     void refreshRecent();
   }, []);
 
+  useEffect(() => {
+    // Grids and storeys follow the open project: loaded on open, cleared on close.
+    const grids = useGridsStoreysStore.getState();
+    useEditorStore.getState().reset();
+    if (projectPath === null) grids.clear();
+    else void grids.load();
+  }, [projectPath]);
+
   let main;
   if (mainView === "quickBeam") main = <QuickBeamForm />;
   else if (mainView === "newProject" && !projectOpen) main = <ProjectSetup mode="new" />;
   else if (!projectOpen) main = <StartScreen />;
   else if (mainView === "projectSetup") main = <ProjectSetup mode="edit" />;
+  else if (mainView === "gridsStoreys") main = <GridsStoreysScreen />;
   else main = <CanvasArea />;
 
   return (

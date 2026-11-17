@@ -1,0 +1,5066 @@
+{
+  "steps": [
+    {
+      "name": "load",
+      "method": "GET",
+      "route": "/api/v1/project/grids-storeys",
+      "body": null,
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [],
+          "storeys": []
+        }
+      }
+    },
+    {
+      "name": "add-ground",
+      "method": "POST",
+      "route": "/api/v1/project/storeys",
+      "body": {
+        "name": "Ground",
+        "height_m": 3.5
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 3500.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": 0.0,
+              "height_m": 3.5,
+              "level_text": "±0.000",
+              "height_text": "3.500"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "add-level-1",
+      "method": "POST",
+      "route": "/api/v1/project/storeys",
+      "body": {
+        "name": "Level 1",
+        "height_m": 3
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 3500.0
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_mm": 3500.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": 0.0,
+              "height_m": 3.5,
+              "level_text": "±0.000",
+              "height_text": "3.500"
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_m": 3.5,
+              "height_m": 3.0,
+              "level_text": "+3.500",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "add-roof",
+      "method": "POST",
+      "route": "/api/v1/project/storeys",
+      "body": {
+        "name": "Roof",
+        "height_m": 3
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 3500.0
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_mm": 3500.0,
+              "height_mm": 3000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof",
+              "level_mm": 6500.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": 0.0,
+              "height_m": 3.5,
+              "level_text": "±0.000",
+              "height_text": "3.500"
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_m": 3.5,
+              "height_m": 3.0,
+              "level_text": "+3.500",
+              "height_text": "3.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof",
+              "level_m": 6.5,
+              "height_m": 3.0,
+              "level_text": "+6.500",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ground-height",
+      "method": "PUT",
+      "route": "/api/v1/project/storeys/S1",
+      "body": {
+        "name": "Ground",
+        "height_m": 4
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_mm": 4000.0,
+              "height_mm": 3000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof",
+              "level_mm": 7000.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": 0.0,
+              "height_m": 4.0,
+              "level_text": "±0.000",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_m": 4.0,
+              "height_m": 3.0,
+              "level_text": "+4.000",
+              "height_text": "3.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof",
+              "level_m": 7.0,
+              "height_m": 3.0,
+              "level_text": "+7.000",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rename-roof",
+      "method": "PUT",
+      "route": "/api/v1/project/storeys/S3",
+      "body": {
+        "name": "Roof level",
+        "height_m": 3
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_mm": 4000.0,
+              "height_mm": 3000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 7000.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": 0.0,
+              "height_m": 4.0,
+              "level_text": "±0.000",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_m": 4.0,
+              "height_m": 3.0,
+              "level_text": "+4.000",
+              "height_text": "3.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 7.0,
+              "height_m": 3.0,
+              "level_text": "+7.000",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "duplicate-name",
+      "method": "PUT",
+      "route": "/api/v1/project/storeys/S3",
+      "body": {
+        "name": "Ground",
+        "height_m": 3
+      },
+      "status": 422,
+      "response": {
+        "detail": "duplicate storey name: Ground"
+      }
+    },
+    {
+      "name": "move-level-1-up",
+      "method": "POST",
+      "route": "/api/v1/project/storeys/order",
+      "body": {
+        "ids": [
+          "S1",
+          "S3",
+          "S2"
+        ]
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 4000.0,
+              "height_mm": 3000.0
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_mm": 7000.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": 0.0,
+              "height_m": 4.0,
+              "level_text": "±0.000",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 4.0,
+              "height_m": 3.0,
+              "level_text": "+4.000",
+              "height_text": "3.000"
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_m": 7.0,
+              "height_m": 3.0,
+              "level_text": "+7.000",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "base-level",
+      "method": "POST",
+      "route": "/api/v1/project/storeys/base-level",
+      "body": {
+        "base_level_m": -1.2
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_mm": 5800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            },
+            {
+              "id": "S2",
+              "name": "Level 1",
+              "level_m": 5.8,
+              "height_m": 3.0,
+              "level_text": "+5.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "delete-level-1",
+      "method": "DELETE",
+      "route": "/api/v1/project/storeys/S2",
+      "body": null,
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "add-grid",
+      "method": "POST",
+      "route": "/api/v1/project/grids",
+      "body": {
+        "grid_type": "orthogonal",
+        "origin_x_m": 0,
+        "origin_y_m": 0,
+        "angle_deg": 0,
+        "lines": []
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": []
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [],
+              "next_labels": {
+                "x": "A",
+                "y": "1"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "x-bays",
+      "method": "POST",
+      "route": "/api/v1/project/grids/G1/lines",
+      "body": {
+        "axis": "x",
+        "text": "5 × 6.0"
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 18000.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 24000.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 30000.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_m": 6.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "6.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 18.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "18.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 24.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "24.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 30.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "30.000",
+                  "spacing_text": "6.000"
+                }
+              ],
+              "next_labels": {
+                "x": "G",
+                "y": "1"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "y-bays",
+      "method": "POST",
+      "route": "/api/v1/project/grids/G1/lines",
+      "body": {
+        "axis": "y",
+        "text": "3x4.5"
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 18000.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 24000.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 30000.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_m": 6.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "6.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 18.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "18.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 24.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "24.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 30.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "30.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                }
+              ],
+              "next_labels": {
+                "x": "G",
+                "y": "5"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "bad-bays",
+      "method": "POST",
+      "route": "/api/v1/project/grids/G1/lines",
+      "body": {
+        "axis": "x",
+        "text": "5 x 6,0"
+      },
+      "status": 422,
+      "response": {
+        "detail": "\"5 x 6,0\": use a decimal point, e.g. \"5 × 6.0\""
+      }
+    },
+    {
+      "name": "x-line",
+      "method": "POST",
+      "route": "/api/v1/project/grids/G1/lines",
+      "body": {
+        "axis": "x",
+        "spacing_m": 3,
+        "label": "G"
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 18000.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 24000.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 30000.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 33000.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_m": 6.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "6.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 18.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "18.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 24.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "24.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 30.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "30.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 33.0,
+                  "spacing_m": 3.0,
+                  "offset_text": "33.000",
+                  "spacing_text": "3.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "5"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "y-line-label",
+      "method": "POST",
+      "route": "/api/v1/project/grids/G1/lines",
+      "body": {
+        "axis": "y",
+        "spacing_m": 4,
+        "label": "Y5"
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 18000.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 24000.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 30000.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 33000.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_m": 6.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "6.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 18.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "18.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 24.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "24.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 30.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "30.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 33.0,
+                  "spacing_m": 3.0,
+                  "offset_text": "33.000",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "edit-spacing-c",
+      "method": "PUT",
+      "route": "/api/v1/project/grids/G1",
+      "body": {
+        "grid_type": "orthogonal",
+        "origin_x_m": 0,
+        "origin_y_m": 0,
+        "angle_deg": 0,
+        "lines": [
+          {
+            "label": "A",
+            "axis": "x",
+            "offset_m": 0
+          },
+          {
+            "label": "B",
+            "axis": "x",
+            "spacing_m": 6
+          },
+          {
+            "label": "C",
+            "axis": "x",
+            "spacing_m": 7.5
+          },
+          {
+            "label": "D",
+            "axis": "x",
+            "spacing_m": 6
+          },
+          {
+            "label": "E",
+            "axis": "x",
+            "spacing_m": 6
+          },
+          {
+            "label": "F",
+            "axis": "x",
+            "spacing_m": 6
+          },
+          {
+            "label": "G",
+            "axis": "x",
+            "spacing_m": 3
+          },
+          {
+            "label": "1",
+            "axis": "y",
+            "offset_m": 0
+          },
+          {
+            "label": "2",
+            "axis": "y",
+            "spacing_m": 4.5
+          },
+          {
+            "label": "3",
+            "axis": "y",
+            "spacing_m": 4.5
+          },
+          {
+            "label": "4",
+            "axis": "y",
+            "spacing_m": 4.5
+          },
+          {
+            "label": "Y5",
+            "axis": "y",
+            "spacing_m": 4
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_m": 6.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "6.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 13.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "19.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "move-d-up",
+      "method": "PUT",
+      "route": "/api/v1/project/grids/G1",
+      "body": {
+        "grid_type": "orthogonal",
+        "origin_x_m": 0,
+        "origin_y_m": 0,
+        "angle_deg": 0,
+        "lines": [
+          {
+            "label": "A",
+            "axis": "x",
+            "offset_m": 0
+          },
+          {
+            "label": "B",
+            "axis": "x",
+            "spacing_m": 6
+          },
+          {
+            "label": "D",
+            "axis": "x",
+            "spacing_m": 6
+          },
+          {
+            "label": "C",
+            "axis": "x",
+            "spacing_m": 7.5
+          },
+          {
+            "label": "E",
+            "axis": "x",
+            "spacing_m": 6
+          },
+          {
+            "label": "F",
+            "axis": "x",
+            "spacing_m": 6
+          },
+          {
+            "label": "G",
+            "axis": "x",
+            "spacing_m": 3
+          },
+          {
+            "label": "1",
+            "axis": "y",
+            "offset_m": 0
+          },
+          {
+            "label": "2",
+            "axis": "y",
+            "spacing_m": 4.5
+          },
+          {
+            "label": "3",
+            "axis": "y",
+            "spacing_m": 4.5
+          },
+          {
+            "label": "4",
+            "axis": "y",
+            "spacing_m": 4.5
+          },
+          {
+            "label": "Y5",
+            "axis": "y",
+            "spacing_m": 4
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_m": 6.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "6.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 6.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "19.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "delete-b",
+      "method": "PUT",
+      "route": "/api/v1/project/grids/G1",
+      "body": {
+        "grid_type": "orthogonal",
+        "origin_x_m": 0,
+        "origin_y_m": 0,
+        "angle_deg": 0,
+        "lines": [
+          {
+            "label": "A",
+            "axis": "x",
+            "offset_m": 0
+          },
+          {
+            "label": "D",
+            "axis": "x",
+            "offset_m": 12
+          },
+          {
+            "label": "C",
+            "axis": "x",
+            "offset_m": 19.5
+          },
+          {
+            "label": "E",
+            "axis": "x",
+            "offset_m": 25.5
+          },
+          {
+            "label": "F",
+            "axis": "x",
+            "offset_m": 31.5
+          },
+          {
+            "label": "G",
+            "axis": "x",
+            "offset_m": 34.5
+          },
+          {
+            "label": "1",
+            "axis": "y",
+            "offset_m": 0
+          },
+          {
+            "label": "2",
+            "axis": "y",
+            "offset_m": 4.5
+          },
+          {
+            "label": "3",
+            "axis": "y",
+            "offset_m": 9
+          },
+          {
+            "label": "4",
+            "axis": "y",
+            "offset_m": 13.5
+          },
+          {
+            "label": "Y5",
+            "axis": "y",
+            "offset_m": 17.5
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 12.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "12.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "19.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "add-skewed",
+      "method": "POST",
+      "route": "/api/v1/project/grids",
+      "body": {
+        "grid_type": "skewed",
+        "origin_x_m": 0,
+        "origin_y_m": 0,
+        "angle_deg": 30,
+        "lines": []
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 30.0,
+              "lines": []
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 12.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "12.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "19.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 30.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "30.000",
+              "lines": [],
+              "next_labels": {
+                "x": "A",
+                "y": "1"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "skewed-origin-x",
+      "method": "PUT",
+      "route": "/api/v1/project/grids/G2",
+      "body": {
+        "grid_type": "skewed",
+        "origin_x_m": 12,
+        "origin_y_m": 0,
+        "angle_deg": 30,
+        "lines": []
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_mm": 12000.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 30.0,
+              "lines": []
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 12.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "12.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "19.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_m": 12.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 30.0,
+              "origin_x_text": "12.000",
+              "origin_y_text": "0.000",
+              "angle_text": "30.000",
+              "lines": [],
+              "next_labels": {
+                "x": "A",
+                "y": "1"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "skewed-origin-y",
+      "method": "PUT",
+      "route": "/api/v1/project/grids/G2",
+      "body": {
+        "grid_type": "skewed",
+        "origin_x_m": 12,
+        "origin_y_m": -0.3,
+        "angle_deg": 30,
+        "lines": []
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_mm": 12000.0,
+              "origin_y_mm": -300.0,
+              "angle_deg": 30.0,
+              "lines": []
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 12.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "12.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "19.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_m": 12.0,
+              "origin_y_m": -0.3,
+              "angle_deg": 30.0,
+              "origin_x_text": "12.000",
+              "origin_y_text": "-0.300",
+              "angle_text": "30.000",
+              "lines": [],
+              "next_labels": {
+                "x": "A",
+                "y": "1"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "skewed-first-line",
+      "method": "POST",
+      "route": "/api/v1/project/grids/G2/lines",
+      "body": {
+        "axis": "x",
+        "label": "A"
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_mm": 12000.0,
+              "origin_y_mm": -300.0,
+              "angle_deg": 30.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 12.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "12.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "19.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_m": 12.0,
+              "origin_y_m": -0.3,
+              "angle_deg": 30.0,
+              "origin_x_text": "12.000",
+              "origin_y_text": "-0.300",
+              "angle_text": "30.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                }
+              ],
+              "next_labels": {
+                "x": "B",
+                "y": "1"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "skewed-second-line",
+      "method": "POST",
+      "route": "/api/v1/project/grids/G2/lines",
+      "body": {
+        "axis": "x",
+        "spacing_m": 5,
+        "label": "B"
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_mm": 12000.0,
+              "origin_y_mm": -300.0,
+              "angle_deg": 30.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 5000.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 12.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "12.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "19.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            },
+            {
+              "id": "G2",
+              "grid_type": "skewed",
+              "origin_x_m": 12.0,
+              "origin_y_m": -0.3,
+              "angle_deg": 30.0,
+              "origin_x_text": "12.000",
+              "origin_y_text": "-0.300",
+              "angle_text": "30.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_m": 5.0,
+                  "spacing_m": 5.0,
+                  "offset_text": "5.000",
+                  "spacing_text": "5.000"
+                }
+              ],
+              "next_labels": {
+                "x": "C",
+                "y": "1"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "delete-skewed",
+      "method": "DELETE",
+      "route": "/api/v1/project/grids/G2",
+      "body": null,
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": -1200.0,
+            "skip_io_labels": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_mm": 12000.0
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_mm": 19500.0
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_mm": 25500.0
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_mm": 31500.0
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_mm": 34500.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_mm": 9000.0
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_mm": 13500.0
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_mm": 17500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": -1200.0,
+              "height_mm": 4000.0
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_mm": 2800.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": []
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "view": {
+          "base_level_m": -1.2,
+          "base_level_text": "−1.200",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_m": 0.0,
+              "origin_y_m": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0.000",
+              "origin_y_text": "0.000",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "D",
+                  "axis": "x",
+                  "offset_m": 12.0,
+                  "spacing_m": 12.0,
+                  "offset_text": "12.000",
+                  "spacing_text": "12.000"
+                },
+                {
+                  "label": "C",
+                  "axis": "x",
+                  "offset_m": 19.5,
+                  "spacing_m": 7.5,
+                  "offset_text": "19.500",
+                  "spacing_text": "7.500"
+                },
+                {
+                  "label": "E",
+                  "axis": "x",
+                  "offset_m": 25.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "25.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "F",
+                  "axis": "x",
+                  "offset_m": 31.5,
+                  "spacing_m": 6.0,
+                  "offset_text": "31.500",
+                  "spacing_text": "6.000"
+                },
+                {
+                  "label": "G",
+                  "axis": "x",
+                  "offset_m": 34.5,
+                  "spacing_m": 3.0,
+                  "offset_text": "34.500",
+                  "spacing_text": "3.000"
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_m": 0.0,
+                  "spacing_m": null,
+                  "offset_text": "0.000",
+                  "spacing_text": null
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_m": 4.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "4.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "3",
+                  "axis": "y",
+                  "offset_m": 9.0,
+                  "spacing_m": 4.5,
+                  "offset_text": "9.000",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "4",
+                  "axis": "y",
+                  "offset_m": 13.5,
+                  "spacing_m": 4.5,
+                  "offset_text": "13.500",
+                  "spacing_text": "4.500"
+                },
+                {
+                  "label": "Y5",
+                  "axis": "y",
+                  "offset_m": 17.5,
+                  "spacing_m": 4.0,
+                  "offset_text": "17.500",
+                  "spacing_text": "4.000"
+                }
+              ],
+              "next_labels": {
+                "x": "H",
+                "y": "Y6"
+              }
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": -1.2,
+              "height_m": 4.0,
+              "level_text": "−1.200",
+              "height_text": "4.000"
+            },
+            {
+              "id": "S3",
+              "name": "Roof level",
+              "level_m": 2.8,
+              "height_m": 3.0,
+              "level_text": "+2.800",
+              "height_text": "3.000"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

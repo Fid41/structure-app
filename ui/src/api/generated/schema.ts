@@ -424,11 +424,14 @@ export interface components {
     schemas: {
         /**
          * AddLinesRequest
-         * @description Append bays after the last line on `axis`, labelled by the engine.
+         * @description Append lines after the last line on `axis`, labelled by the engine. Three forms:
          *
-         *     Give either `text` as typed in the quick entry ("5 × 6.0", "5x6", "6.0") or
-         *     `spacing_m` with an optional `count` (default 1). `label` replaces the suggested
-         *     label and is allowed only when one line is added.
+         *     - neither `text` nor `spacing_m`: the first line of an empty axis, at the grid origin;
+         *     - `spacing_m` alone: one line at that spacing after the last (the axis has lines);
+         *     - bays: `text` as typed in the quick entry ("5 × 6.0", "5x6", "6.0") or `spacing_m`
+         *       with `count`; on an empty axis the origin line comes first ("5 × 6.0" = 6 lines).
+         *
+         *     `label` replaces the suggested label and is allowed only when one line is added.
          */
         AddLinesRequest: {
             /**
@@ -1006,13 +1009,19 @@ export interface components {
             label: string;
             /** Offset M */
             offset_m: number;
+            /** Offset Text */
+            offset_text: string;
             /** Spacing M */
             spacing_m: number | null;
+            /** Spacing Text */
+            spacing_text: string | null;
         };
         /** GridOut */
         GridOut: {
             /** Angle Deg */
             angle_deg: number;
+            /** Angle Text */
+            angle_text: string;
             /**
              * Grid Type
              * @enum {string}
@@ -1025,8 +1034,12 @@ export interface components {
             next_labels: components["schemas"]["NextLabels"];
             /** Origin X M */
             origin_x_m: number;
+            /** Origin X Text */
+            origin_x_text: string;
             /** Origin Y M */
             origin_y_m: number;
+            /** Origin Y Text */
+            origin_y_text: string;
         };
         /** GridsStoreysResponse */
         GridsStoreysResponse: {
@@ -1046,6 +1059,8 @@ export interface components {
         GridsStoreysView: {
             /** Base Level M */
             base_level_m: number;
+            /** Base Level Text */
+            base_level_text: string;
             /** Grids */
             grids: components["schemas"]["GridOut"][];
             /** Storeys */
@@ -1791,10 +1806,14 @@ export interface components {
         StoreyOut: {
             /** Height M */
             height_m: number;
+            /** Height Text */
+            height_text: string;
             /** Id */
             id: string;
             /** Level M */
             level_m: number;
+            /** Level Text */
+            level_text: string;
             /** Name */
             name: string;
         };

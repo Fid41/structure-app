@@ -2,6 +2,7 @@
 // National Annex, materials, covers by element type, exposure, bar mark, display units.
 // "new" collects the settings for Create…; "edit" applies each committed field to the open
 // project through the engine (autosaved). Limits, choices and defaults come from the engine.
+import { Checkbox } from "../../components/Checkbox";
 import { useRef, useState, type ReactNode } from "react";
 import { Button } from "../../components/Button";
 import { Modal } from "../../components/Modal";
@@ -361,6 +362,15 @@ function SettingsFields({ settings, commit, onCodeChange, onValidity }: Settings
           ]}
           onCommit={() => undefined}
           disabled
+        />
+        <Checkbox
+          label="Skip I and O in suggested grid labels"
+          className="self-end pb-2"
+          checked={settings.skip_io_labels}
+          onChange={(event) => {
+            const skip_io_labels = event.target.checked;
+            void commit((s) => ({ ...s, skip_io_labels }));
+          }}
         />
       </Group>
     </>

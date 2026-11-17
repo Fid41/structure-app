@@ -65,6 +65,28 @@ def format_fixed(x: float, decimals: int) -> str:
     return f"{round_half_away(x, decimals):f}"
 
 
+# Plan lengths and levels in m (spec 09 step 2b, founder): 3 decimals.
+PLAN_DECIMALS_m = 3
+MINUS_SIGN = "\N{MINUS SIGN}"  # true minus, as on drawings
+PLUS_MINUS_SIGN = "±"
+
+
+def length_text_m(value_m: float) -> str:
+    """A plan length, offset or origin in m: "6.000", "-0.300"."""
+    return format_fixed(value_m, PLAN_DECIMALS_m)
+
+
+def level_text_m(level_m: float) -> str:
+    """A level in m in drawing convention: "±0.000", "+3.500", and below zero a
+    true minus sign (U+2212) before the digits."""
+    text = format_fixed(level_m, PLAN_DECIMALS_m)
+    if text.startswith("-"):
+        return MINUS_SIGN + text[1:]
+    if text.strip("0.") == "":
+        return PLUS_MINUS_SIGN + text
+    return "+" + text
+
+
 def check_texts(
     value: float, limit: float, unit: str, decimals: int | None = None
 ) -> tuple[str, str]:

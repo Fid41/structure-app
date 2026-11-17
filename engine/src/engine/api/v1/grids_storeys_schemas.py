@@ -52,11 +52,14 @@ class GridIn(_Request):
 
 
 class AddLinesRequest(_Request):
-    """Append bays after the last line on `axis`, labelled by the engine.
+    """Append lines after the last line on `axis`, labelled by the engine. Three forms:
 
-    Give either `text` as typed in the quick entry ("5 × 6.0", "5x6", "6.0") or
-    `spacing_m` with an optional `count` (default 1). `label` replaces the suggested
-    label and is allowed only when one line is added.
+    - neither `text` nor `spacing_m`: the first line of an empty axis, at the grid origin;
+    - `spacing_m` alone: one line at that spacing after the last (the axis has lines);
+    - bays: `text` as typed in the quick entry ("5 × 6.0", "5x6", "6.0") or `spacing_m`
+      with `count`; on an empty axis the origin line comes first ("5 × 6.0" = 6 lines).
+
+    `label` replaces the suggested label and is allowed only when one line is added.
     """
 
     axis: GridAxis
@@ -67,8 +70,10 @@ class AddLinesRequest(_Request):
 
     @model_validator(mode="after")
     def _one_form(self) -> Self:
-        if (self.text is None) == (self.spacing_m is None):
-            raise ValueError("give either text or spacing_m")
+        if self.text is not None and self.spacing_m is not None:
+            raise ValueError("give text or spacing_m, not both")
+        if self.spacing_m is None and self.text is None and self.count is not None:
+            raise ValueError("count goes with spacing_m")
         if self.text is not None and self.count is not None:
             raise ValueError("count goes with spacing_m, not with text")
         return self
@@ -94,6 +99,8 @@ class GridLineOut(BaseModel):
     axis: GridAxis
     offset_m: float
     spacing_m: float | None  # from the previous line on the axis; None for the first line
+    offset_text: str  # "6.000": display text from the engine; the UI prints it as given
+    spacing_text: str | None
 
 
 class NextLabels(BaseModel):
@@ -109,6 +116,9 @@ class GridOut(BaseModel):
     origin_x_m: float
     origin_y_m: float
     angle_deg: float
+    origin_x_text: str
+    origin_y_text: str
+    angle_text: str
     lines: list[GridLineOut]
     next_labels: NextLabels
 
@@ -118,12 +128,15 @@ class StoreyOut(BaseModel):
     name: str
     level_m: float
     height_m: float
+    level_text: str  # drawing convention: "±0.000", "+3.500", true minus before "1.200"
+    height_text: str
 
 
 class GridsStoreysView(BaseModel):
     """Grids and storeys in display units (m), lowest storey first."""
 
     base_level_m: float
+    base_level_text: str
     grids: list[GridOut]
     storeys: list[StoreyOut]
 

@@ -511,8 +511,9 @@ def test_next_labels_in_the_view(client: TestClient) -> None:
         ({"axis": "x", "count": 0, "spacing_m": 6}, "greater than or equal to 1"),
         ({"axis": "x", "count": 101, "spacing_m": 6}, "less than or equal to 100"),
         ({"axis": "x", "count": 2, "spacing_m": 6, "label": "Z"}, "only when one line is added"),
-        ({"axis": "x", "text": "6", "spacing_m": 6}, "give either text or spacing_m"),
-        ({"axis": "x"}, "give either text or spacing_m"),
+        ({"axis": "x", "text": "6", "spacing_m": 6}, "give text or spacing_m, not both"),
+        ({"axis": "x"}, "the x axis already has lines; give the spacing of the new line"),
+        ({"axis": "x", "count": 2}, "count goes with spacing_m"),
         ({"axis": "x", "text": "2 x 6", "count": 2}, "count goes with spacing_m"),
         ({"axis": "x", "spacing_m": 3, "label": "A"}, "line labels must be unique"),
         ({"axis": "z", "text": "6"}, "Input should be 'x' or 'y'"),
@@ -597,3 +598,72 @@ def test_offset_input_stays_absolute_for_the_first_line(client: TestClient) -> N
     assert lines_of(response, "x") == [("A", 2.5), ("B", 8.5)]
     spacings = [g["spacing_m"] for g in response.json()["view"]["grids"][0]["lines"]]
     assert spacings == [None, 6.0]
+
+
+@pytest.mark.usefixtures("opened")
+def test_view_carries_engine_display_text(client: TestClient) -> None:
+    add_storeys(client, ("Ground", 3.5), ("Level 1", 3.0))
+    call(client, "POST", "storeys/base-level", {"base_level_m": -1.2})
+    response = add_grid(
+        client,
+        {
+            "grid_type": "skewed",
+            "origin_x_m": 12,
+            "origin_y_m": -0.3,
+            "angle_deg": 30,
+            "lines": [
+                {"label": "A", "axis": "x", "offset_m": 0},
+                {"label": "B", "axis": "x", "spacing_m": 6},
+            ],
+        },
+    )
+    view = response.json()["view"]
+    assert view["base_level_text"] == "\N{MINUS SIGN}1.200"
+    assert [(s["level_text"], s["height_text"]) for s in view["storeys"]] == [
+        ("\N{MINUS SIGN}1.200", "3.500"),
+        ("+2.300", "3.000"),
+    ]
+    grid = view["grids"][0]
+    assert (grid["origin_x_text"], grid["origin_y_text"], grid["angle_text"]) == (
+        "12.000",
+        "-0.300",
+        "30.000",
+    )
+    assert [(g["offset_text"], g["spacing_text"]) for g in grid["lines"]] == [
+        ("0.000", None),
+        ("6.000", "6.000"),
+    ]
+
+
+# --- the first line of an empty axis (founder, step 2b) ---------------------------------
+
+
+@pytest.mark.usefixtures("opened")
+def test_first_line_alone_goes_at_the_origin_with_the_suggested_label(client: TestClient) -> None:
+    add_grid(client)
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x"})
+    assert lines_of(response, "x") == [("A", 0.0)]
+    response = call(client, "POST", "grids/G1/lines", {"axis": "y", "label": "Y1"})
+    assert lines_of(response, "y") == [("Y1", 0.0)]
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing_m": 5})
+    assert lines_of(response, "x") == [("A", 0.0), ("B", 5.0)]
+
+
+@pytest.mark.usefixtures("opened")
+def test_spacing_alone_on_an_empty_axis_is_refused(client: TestClient) -> None:
+    add_grid(client)
+    response = call(client, "POST", "grids/G1/lines", {"axis": "x", "spacing_m": 6, "label": "A"})
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "the first line on the x axis is at the grid origin; add it without a spacing"
+    )
+    assert project_of(call(client, "GET", "grids-storeys")).grids[0].lines == ()
+
+
+@pytest.mark.usefixtures("opened")
+def test_bays_on_an_empty_axis_still_start_with_the_origin_line(client: TestClient) -> None:
+    add_grid(client)
+    by_count = call(client, "POST", "grids/G1/lines", {"axis": "x", "count": 1, "spacing_m": 6})
+    assert lines_of(by_count, "x") == [("A", 0.0), ("B", 6.0)]
+    by_text = call(client, "POST", "grids/G1/lines", {"axis": "y", "text": "6.0"})
+    assert lines_of(by_text, "y") == [("1", 0.0), ("2", 6.0)]

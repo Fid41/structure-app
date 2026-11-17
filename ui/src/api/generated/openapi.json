@@ -3,7 +3,7 @@
     "schemas": {
       "AddLinesRequest": {
         "additionalProperties": false,
-        "description": "Append bays after the last line on `axis`, labelled by the engine.\n\nGive either `text` as typed in the quick entry (\"5 × 6.0\", \"5x6\", \"6.0\") or\n`spacing_m` with an optional `count` (default 1). `label` replaces the suggested\nlabel and is allowed only when one line is added.",
+        "description": "Append lines after the last line on `axis`, labelled by the engine. Three forms:\n\n- neither `text` nor `spacing_m`: the first line of an empty axis, at the grid origin;\n- `spacing_m` alone: one line at that spacing after the last (the axis has lines);\n- bays: `text` as typed in the quick entry (\"5 × 6.0\", \"5x6\", \"6.0\") or `spacing_m`\n  with `count`; on an empty axis the origin line comes first (\"5 × 6.0\" = 6 lines).\n\n`label` replaces the suggested label and is allowed only when one line is added.",
         "properties": {
           "axis": {
             "enum": [
@@ -1239,6 +1239,10 @@
             "title": "Offset M",
             "type": "number"
           },
+          "offset_text": {
+            "title": "Offset Text",
+            "type": "string"
+          },
           "spacing_m": {
             "anyOf": [
               {
@@ -1249,13 +1253,26 @@
               }
             ],
             "title": "Spacing M"
+          },
+          "spacing_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing Text"
           }
         },
         "required": [
           "label",
           "axis",
           "offset_m",
-          "spacing_m"
+          "spacing_m",
+          "offset_text",
+          "spacing_text"
         ],
         "title": "GridLineOut",
         "type": "object"
@@ -1265,6 +1282,10 @@
           "angle_deg": {
             "title": "Angle Deg",
             "type": "number"
+          },
+          "angle_text": {
+            "title": "Angle Text",
+            "type": "string"
           },
           "grid_type": {
             "enum": [
@@ -1292,9 +1313,17 @@
             "title": "Origin X M",
             "type": "number"
           },
+          "origin_x_text": {
+            "title": "Origin X Text",
+            "type": "string"
+          },
           "origin_y_m": {
             "title": "Origin Y M",
             "type": "number"
+          },
+          "origin_y_text": {
+            "title": "Origin Y Text",
+            "type": "string"
           }
         },
         "required": [
@@ -1303,6 +1332,9 @@
           "origin_x_m",
           "origin_y_m",
           "angle_deg",
+          "origin_x_text",
+          "origin_y_text",
+          "angle_text",
           "lines",
           "next_labels"
         ],
@@ -1353,6 +1385,10 @@
             "title": "Base Level M",
             "type": "number"
           },
+          "base_level_text": {
+            "title": "Base Level Text",
+            "type": "string"
+          },
           "grids": {
             "items": {
               "$ref": "#/components/schemas/GridOut"
@@ -1370,6 +1406,7 @@
         },
         "required": [
           "base_level_m",
+          "base_level_text",
           "grids",
           "storeys"
         ],
@@ -3081,6 +3118,10 @@
             "title": "Height M",
             "type": "number"
           },
+          "height_text": {
+            "title": "Height Text",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -3088,6 +3129,10 @@
           "level_m": {
             "title": "Level M",
             "type": "number"
+          },
+          "level_text": {
+            "title": "Level Text",
+            "type": "string"
           },
           "name": {
             "title": "Name",
@@ -3098,7 +3143,9 @@
           "id",
           "name",
           "level_m",
-          "height_m"
+          "height_m",
+          "level_text",
+          "height_text"
         ],
         "title": "StoreyOut",
         "type": "object"
