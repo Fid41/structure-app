@@ -53,7 +53,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -138,7 +141,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -238,7 +244,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -352,7 +361,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -474,7 +486,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -596,7 +611,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -661,7 +679,11 @@
       "method": "POST",
       "route": "/api/v1/project/storeys/order",
       "body": {
-        "ids": ["S1", "S3", "S2"]
+        "ids": [
+          "S1",
+          "S3",
+          "S2"
+        ]
       },
       "status": 200,
       "response": {
@@ -730,7 +752,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -851,7 +876,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -964,7 +992,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -1084,7 +1115,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -1248,7 +1282,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -1481,7 +1518,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -1765,7 +1805,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -2049,7 +2092,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -2404,7 +2450,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -2759,7 +2808,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -3104,7 +3156,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -3393,7 +3448,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -3697,7 +3755,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -4001,7 +4062,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -4308,7 +4372,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -4630,7 +4697,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
@@ -4937,7 +5007,10 @@
           "nodes": [],
           "elements": [],
           "loads": {
-            "selected_types": ["dead", "imposed"],
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
             "cases": [],
             "applied": []
           },
