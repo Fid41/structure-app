@@ -6,7 +6,10 @@
         "description": "Append lines after the last line on `axis`, labelled by the engine. Three forms:\n\n- neither `text` nor `spacing`: the first line of an empty axis, at the grid origin;\n- `spacing` alone: one line at that spacing after the last (the axis has lines);\n- bays: `text` as typed in the quick entry (\"5 × 6000\" in mm, \"5 × 6.0\" in m) or\n  `spacing` with `count`; on an empty axis the origin line comes first (5 bays =\n  6 lines).\n\nLengths are in the project's length unit. `label` replaces the suggested label and is\nallowed only when one line is added.",
         "properties": {
           "axis": {
-            "enum": ["x", "y"],
+            "enum": [
+              "x",
+              "y"
+            ],
             "title": "Axis",
             "type": "string"
           },
@@ -60,7 +63,9 @@
             "title": "Text"
           }
         },
-        "required": ["axis"],
+        "required": [
+          "axis"
+        ],
         "title": "AddLinesRequest",
         "type": "object"
       },
@@ -97,7 +102,12 @@
             "type": "array"
           }
         },
-        "required": ["arrangements", "spans", "reactions", "peaks"],
+        "required": [
+          "arrangements",
+          "spans",
+          "reactions",
+          "peaks"
+        ],
         "title": "AnalysisSummary",
         "type": "object"
       },
@@ -136,12 +146,20 @@
             "type": "number"
           }
         },
-        "required": ["id", "case_id", "target_id", "value_N_per_mm2"],
+        "required": [
+          "id",
+          "case_id",
+          "target_id",
+          "value_N_per_mm2"
+        ],
         "title": "AreaLoad",
         "type": "object"
       },
       "BS8110Edition": {
-        "enum": ["1997 + Amd 3 (2007)", "1997 original"],
+        "enum": [
+          "1997 + Amd 3 (2007)",
+          "1997 original"
+        ],
         "title": "BS8110Edition",
         "type": "string"
       },
@@ -155,7 +173,13 @@
           },
           "exposure": {
             "default": "mild",
-            "enum": ["mild", "moderate", "severe", "very_severe", "most_severe"],
+            "enum": [
+              "mild",
+              "moderate",
+              "severe",
+              "very_severe",
+              "most_severe"
+            ],
             "title": "Exposure",
             "type": "string"
           },
@@ -168,13 +192,19 @@
           },
           "fy_MPa": {
             "default": 460.0,
-            "enum": [250.0, 460.0],
+            "enum": [
+              250.0,
+              460.0
+            ],
             "title": "Fy Mpa",
             "type": "number"
           },
           "fyv_MPa": {
             "default": 460.0,
-            "enum": [250.0, 460.0],
+            "enum": [
+              250.0,
+              460.0
+            ],
             "title": "Fyv Mpa",
             "type": "number"
           }
@@ -194,7 +224,10 @@
             "type": "string"
           }
         },
-        "required": ["name", "saved_at"],
+        "required": [
+          "name",
+          "saved_at"
+        ],
         "title": "BackupOut",
         "type": "object"
       },
@@ -206,7 +239,9 @@
             "type": "number"
           }
         },
-        "required": ["base_level_m"],
+        "required": [
+          "base_level_m"
+        ],
         "title": "BaseLevelRequest",
         "type": "object"
       },
@@ -268,7 +303,14 @@
             "type": "string"
           }
         },
-        "required": ["id", "storey_id", "start_node", "end_node", "b_mm", "h_mm"],
+        "required": [
+          "id",
+          "storey_id",
+          "start_node",
+          "end_node",
+          "b_mm",
+          "h_mm"
+        ],
         "title": "Beam",
         "type": "object"
       },
@@ -282,7 +324,10 @@
           },
           "flange_kind": {
             "default": "T",
-            "enum": ["T", "L"],
+            "enum": [
+              "T",
+              "L"
+            ],
             "title": "Flange Kind",
             "type": "string"
           },
@@ -292,7 +337,10 @@
             "type": "number"
           }
         },
-        "required": ["bf_mm", "hf_mm"],
+        "required": [
+          "bf_mm",
+          "hf_mm"
+        ],
         "title": "BeamFlange",
         "type": "object"
       },
@@ -305,7 +353,10 @@
           },
           "detail": {
             "default": "standard",
-            "enum": ["standard", "full"],
+            "enum": [
+              "standard",
+              "full"
+            ],
             "title": "Detail",
             "type": "string"
           },
@@ -322,7 +373,9 @@
             }
           }
         },
-        "required": ["beam"],
+        "required": [
+          "beam"
+        ],
         "title": "CalcSheetRequest",
         "type": "object"
       },
@@ -421,7 +474,13 @@
         "description": "API form of `Check`. `limit_text` is the limit as printed, in the step's unit;\n`relation_text` the check as printed (\"21.57 > 21.52\" when it fails); `utilisation`\ndemand/capacity, None where it means nothing (`calc_trace.display.utilisation`);\n`strength` whether it counts towards utilisation (see `Check`).",
         "properties": {
           "comparator": {
-            "enum": ["<=", ">=", "<", ">", "=="],
+            "enum": [
+              "<=",
+              ">=",
+              "<",
+              ">",
+              "=="
+            ],
             "title": "Comparator",
             "type": "string"
           },
@@ -438,7 +497,11 @@
             "type": "string"
           },
           "status": {
-            "enum": ["pass", "fail", "info"],
+            "enum": [
+              "pass",
+              "fail",
+              "info"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -477,7 +540,9 @@
             "type": "boolean"
           }
         },
-        "required": ["closed"],
+        "required": [
+          "closed"
+        ],
         "title": "CloseProjectResponse",
         "type": "object"
       },
@@ -529,12 +594,22 @@
             "type": "string"
           }
         },
-        "required": ["id", "node", "storey_from", "storey_to", "b_mm", "h_mm"],
+        "required": [
+          "id",
+          "node",
+          "storey_from",
+          "storey_to",
+          "b_mm",
+          "h_mm"
+        ],
         "title": "Column",
         "type": "object"
       },
       "CombinationRule": {
-        "enum": ["6.10", "6.10a/b"],
+        "enum": [
+          "6.10",
+          "6.10a/b"
+        ],
         "title": "CombinationRule",
         "type": "string"
       },
@@ -633,7 +708,9 @@
             }
           }
         },
-        "required": ["path"],
+        "required": [
+          "path"
+        ],
         "title": "CreateProjectRequest",
         "type": "object"
       },
@@ -669,6 +746,30 @@
           "moment_min_case"
         ],
         "title": "CriticalPointOut",
+        "type": "object"
+      },
+      "CursorFormat": {
+        "description": "How the canvas prints the cursor position: world mm / `mm_per_unit`, fixed to\n`decimals`, then `unit_label` (project length unit, founder unit 3.5).",
+        "properties": {
+          "decimals": {
+            "title": "Decimals",
+            "type": "integer"
+          },
+          "mm_per_unit": {
+            "title": "Mm Per Unit",
+            "type": "number"
+          },
+          "unit_label": {
+            "title": "Unit Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mm_per_unit",
+          "decimals",
+          "unit_label"
+        ],
+        "title": "CursorFormat",
         "type": "object"
       },
       "DesignResultModel": {
@@ -716,7 +817,10 @@
             "type": "object"
           },
           "status": {
-            "enum": ["pass", "fail"],
+            "enum": [
+              "pass",
+              "fail"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -747,6 +851,67 @@
         "title": "DesignResultModel",
         "type": "object"
       },
+      "DimensionRowOut": {
+        "description": "A dimension string of one grid axis: the bay chain (row 0) or the overall (row 1).\n\nAnchors are the lines' start points; the UI draws the row `outward` from them by a\nscreen distance outside the bubbles, with `texts[i]` between anchors i and i + 1.",
+        "properties": {
+          "axis": {
+            "enum": [
+              "x",
+              "y"
+            ],
+            "title": "Axis",
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/VectorOut"
+          },
+          "kind": {
+            "enum": [
+              "bays",
+              "overall"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "outward": {
+            "$ref": "#/components/schemas/VectorOut"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "text_angle_deg": {
+            "title": "Text Angle Deg",
+            "type": "number"
+          },
+          "texts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Texts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "axis",
+          "kind",
+          "row",
+          "points",
+          "texts",
+          "direction",
+          "outward",
+          "text_angle_deg"
+        ],
+        "title": "DimensionRowOut",
+        "type": "object"
+      },
       "DrawingEdit": {
         "additionalProperties": false,
         "properties": {
@@ -765,12 +930,17 @@
             "type": "string"
           }
         },
-        "required": ["element_id"],
+        "required": [
+          "element_id"
+        ],
         "title": "DrawingEdit",
         "type": "object"
       },
       "EC2NationalAnnex": {
-        "enum": ["UK NA", "Recommended (CEN)"],
+        "enum": [
+          "UK NA",
+          "Recommended (CEN)"
+        ],
         "title": "EC2NationalAnnex",
         "type": "string"
       },
@@ -869,13 +1039,50 @@
           },
           "status": {
             "default": "not_designed",
-            "enum": ["not_designed", "pass", "fail", "out_of_date", "override_fail"],
+            "enum": [
+              "not_designed",
+              "pass",
+              "fail",
+              "out_of_date",
+              "override_fail"
+            ],
             "title": "Status",
             "type": "string"
           }
         },
-        "required": ["element_id"],
+        "required": [
+          "element_id"
+        ],
         "title": "ElementResult",
+        "type": "object"
+      },
+      "ExtentOut": {
+        "description": "Bounding box of every grid line in world mm (zoom to fit).",
+        "properties": {
+          "max_x_mm": {
+            "title": "Max X Mm",
+            "type": "number"
+          },
+          "max_y_mm": {
+            "title": "Max Y Mm",
+            "type": "number"
+          },
+          "min_x_mm": {
+            "title": "Min X Mm",
+            "type": "number"
+          },
+          "min_y_mm": {
+            "title": "Min Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min_x_mm",
+          "min_y_mm",
+          "max_x_mm",
+          "max_y_mm"
+        ],
+        "title": "ExtentOut",
         "type": "object"
       },
       "FlangeIn": {
@@ -893,12 +1100,18 @@
           },
           "kind": {
             "default": "T",
-            "enum": ["T", "L"],
+            "enum": [
+              "T",
+              "L"
+            ],
             "title": "Kind",
             "type": "string"
           }
         },
-        "required": ["bf_mm", "hf_mm"],
+        "required": [
+          "bf_mm",
+          "hf_mm"
+        ],
         "title": "FlangeIn",
         "type": "object"
       },
@@ -906,7 +1119,11 @@
         "additionalProperties": false,
         "properties": {
           "foundation_type": {
-            "enum": ["pad", "strip", "combined"],
+            "enum": [
+              "pad",
+              "strip",
+              "combined"
+            ],
             "title": "Foundation Type",
             "type": "string"
           },
@@ -942,7 +1159,12 @@
             "type": "array"
           }
         },
-        "required": ["id", "foundation_type", "supports", "soil_ref"],
+        "required": [
+          "id",
+          "foundation_type",
+          "supports",
+          "soil_ref"
+        ],
         "title": "Foundation",
         "type": "object"
       },
@@ -957,7 +1179,10 @@
           },
           "grid_type": {
             "default": "orthogonal",
-            "enum": ["orthogonal", "skewed"],
+            "enum": [
+              "orthogonal",
+              "skewed"
+            ],
             "title": "Grid Type",
             "type": "string"
           },
@@ -987,7 +1212,9 @@
             "type": "number"
           }
         },
-        "required": ["id"],
+        "required": [
+          "id"
+        ],
         "title": "Grid",
         "type": "object"
       },
@@ -1001,7 +1228,10 @@
           },
           "grid_type": {
             "default": "orthogonal",
-            "enum": ["orthogonal", "skewed"],
+            "enum": [
+              "orthogonal",
+              "skewed"
+            ],
             "title": "Grid Type",
             "type": "string"
           },
@@ -1032,7 +1262,10 @@
         "description": "A grid line `offset_mm` from the grid origin, across `axis` (\"x\" lines are at x).",
         "properties": {
           "axis": {
-            "enum": ["x", "y"],
+            "enum": [
+              "x",
+              "y"
+            ],
             "title": "Axis",
             "type": "string"
           },
@@ -1047,7 +1280,11 @@
             "type": "number"
           }
         },
-        "required": ["label", "axis", "offset_mm"],
+        "required": [
+          "label",
+          "axis",
+          "offset_mm"
+        ],
         "title": "GridLine",
         "type": "object"
       },
@@ -1056,7 +1293,10 @@
         "description": "One line: `spacing` from the previous line on the same axis, or an absolute\n`offset` from the grid origin, in the length unit. Exactly one of the two. The first\nline on an axis given by spacing is at the origin, so its spacing must be 0.",
         "properties": {
           "axis": {
-            "enum": ["x", "y"],
+            "enum": [
+              "x",
+              "y"
+            ],
             "title": "Axis",
             "type": "string"
           },
@@ -1089,16 +1329,28 @@
             "title": "Spacing"
           }
         },
-        "required": ["label", "axis"],
+        "required": [
+          "label",
+          "axis"
+        ],
         "title": "GridLineIn",
         "type": "object"
       },
       "GridLineOut": {
         "properties": {
           "axis": {
-            "enum": ["x", "y"],
+            "enum": [
+              "x",
+              "y"
+            ],
             "title": "Axis",
             "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/VectorOut"
+          },
+          "end": {
+            "$ref": "#/components/schemas/PointOut"
           },
           "label": {
             "title": "Label",
@@ -1133,9 +1385,22 @@
               }
             ],
             "title": "Spacing Text"
+          },
+          "start": {
+            "$ref": "#/components/schemas/PointOut"
           }
         },
-        "required": ["label", "axis", "offset", "spacing", "offset_text", "spacing_text"],
+        "required": [
+          "label",
+          "axis",
+          "offset",
+          "spacing",
+          "offset_text",
+          "spacing_text",
+          "start",
+          "end",
+          "direction"
+        ],
         "title": "GridLineOut",
         "type": "object"
       },
@@ -1149,8 +1414,18 @@
             "title": "Angle Text",
             "type": "string"
           },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionRowOut"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
           "grid_type": {
-            "enum": ["orthogonal", "skewed"],
+            "enum": [
+              "orthogonal",
+              "skewed"
+            ],
             "title": "Grid Type",
             "type": "string"
           },
@@ -1195,7 +1470,8 @@
           "origin_y_text",
           "angle_text",
           "lines",
-          "next_labels"
+          "next_labels",
+          "dimensions"
         ],
         "title": "GridOut",
         "type": "object"
@@ -1228,7 +1504,12 @@
             "$ref": "#/components/schemas/GridsStoreysView"
           }
         },
-        "required": ["path", "project", "code_label", "view"],
+        "required": [
+          "path",
+          "project",
+          "code_label",
+          "view"
+        ],
         "title": "GridsStoreysResponse",
         "type": "object"
       },
@@ -1247,6 +1528,9 @@
             "title": "Bay Entry Example",
             "type": "string"
           },
+          "cursor": {
+            "$ref": "#/components/schemas/CursorFormat"
+          },
           "grids": {
             "items": {
               "$ref": "#/components/schemas/GridOut"
@@ -1255,13 +1539,26 @@
             "type": "array"
           },
           "length_unit": {
-            "enum": ["mm", "m"],
+            "enum": [
+              "mm",
+              "m"
+            ],
             "title": "Length Unit",
             "type": "string"
           },
           "length_unit_label": {
             "title": "Length Unit Label",
             "type": "string"
+          },
+          "plan_extent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "storeys": {
             "items": {
@@ -1278,7 +1575,9 @@
           "base_level_m",
           "base_level_text",
           "grids",
-          "storeys"
+          "storeys",
+          "plan_extent",
+          "cursor"
         ],
         "title": "GridsStoreysView",
         "type": "object"
@@ -1309,7 +1608,10 @@
             "type": "string"
           }
         },
-        "required": ["status", "version"],
+        "required": [
+          "status",
+          "version"
+        ],
         "title": "HealthResponse",
         "type": "object"
       },
@@ -1349,7 +1651,12 @@
             "type": "number"
           }
         },
-        "required": ["id", "case_id", "target_id", "value_N_per_mm"],
+        "required": [
+          "id",
+          "case_id",
+          "target_id",
+          "value_N_per_mm"
+        ],
         "title": "LineLoad",
         "type": "object"
       },
@@ -1364,7 +1671,11 @@
             "type": "string"
           },
           "load_type": {
-            "enum": ["dead", "imposed", "wind"],
+            "enum": [
+              "dead",
+              "imposed",
+              "wind"
+            ],
             "title": "Load Type",
             "type": "string"
           },
@@ -1374,7 +1685,11 @@
             "type": "string"
           }
         },
-        "required": ["id", "name", "load_type"],
+        "required": [
+          "id",
+          "name",
+          "load_type"
+        ],
         "title": "LoadCase",
         "type": "object"
       },
@@ -1416,9 +1731,16 @@
             "type": "array"
           },
           "selected_types": {
-            "default": ["dead", "imposed"],
+            "default": [
+              "dead",
+              "imposed"
+            ],
             "items": {
-              "enum": ["dead", "imposed", "wind"],
+              "enum": [
+                "dead",
+                "imposed",
+                "wind"
+              ],
               "type": "string"
             },
             "title": "Selected Types",
@@ -1429,7 +1751,11 @@
         "type": "object"
       },
       "LockState": {
-        "enum": ["none", "in_use", "crashed"],
+        "enum": [
+          "none",
+          "in_use",
+          "crashed"
+        ],
         "title": "LockState",
         "type": "string"
       },
@@ -1450,7 +1776,11 @@
             "type": "number"
           }
         },
-        "required": ["x_m", "moment_max_kNm", "moment_min_kNm"],
+        "required": [
+          "x_m",
+          "moment_max_kNm",
+          "moment_min_kNm"
+        ],
         "title": "MomentPointOut",
         "type": "object"
       },
@@ -1480,7 +1810,10 @@
             "title": "Y"
           }
         },
-        "required": ["x", "y"],
+        "required": [
+          "x",
+          "y"
+        ],
         "title": "NextLabels",
         "type": "object"
       },
@@ -1504,7 +1837,11 @@
             "type": "number"
           }
         },
-        "required": ["id", "x_mm", "y_mm"],
+        "required": [
+          "id",
+          "x_mm",
+          "y_mm"
+        ],
         "title": "Node",
         "type": "object"
       },
@@ -1518,7 +1855,9 @@
             "type": "string"
           }
         },
-        "required": ["path"],
+        "required": [
+          "path"
+        ],
         "title": "OpenProjectRequest",
         "type": "object"
       },
@@ -1572,7 +1911,15 @@
             "title": "Value"
           }
         },
-        "required": ["id", "element_id", "field", "value", "reason", "user", "timestamp"],
+        "required": [
+          "id",
+          "element_id",
+          "field",
+          "value",
+          "reason",
+          "user",
+          "timestamp"
+        ],
         "title": "Override",
         "type": "object"
       },
@@ -1581,7 +1928,10 @@
         "description": "A labelled BMD/SFD peak; x from the beam's left end, `label` e.g.\n\"168.5 kN·m @ 2.57 m\" (shared display formatter). The same peaks as the analysis steps.",
         "properties": {
           "kind": {
-            "enum": ["moment", "shear"],
+            "enum": [
+              "moment",
+              "shear"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -1594,7 +1944,10 @@
             "type": "string"
           },
           "unit": {
-            "enum": ["kN·m", "kN"],
+            "enum": [
+              "kN·m",
+              "kN"
+            ],
             "title": "Unit",
             "type": "string"
           },
@@ -1607,7 +1960,14 @@
             "type": "number"
           }
         },
-        "required": ["kind", "location", "x_m", "value", "unit", "label"],
+        "required": [
+          "kind",
+          "location",
+          "x_m",
+          "value",
+          "unit",
+          "label"
+        ],
         "title": "PeakOut",
         "type": "object"
       },
@@ -1658,7 +2018,12 @@
             "type": "number"
           }
         },
-        "required": ["id", "case_id", "target_id", "value_N"],
+        "required": [
+          "id",
+          "case_id",
+          "target_id",
+          "value_N"
+        ],
         "title": "PointLoad",
         "type": "object"
       },
@@ -1687,8 +2052,30 @@
             "type": "integer"
           }
         },
-        "required": ["span_index", "position_m"],
+        "required": [
+          "span_index",
+          "position_m"
+        ],
         "title": "PointLoadIn",
+        "type": "object"
+      },
+      "PointOut": {
+        "description": "A plan point in world mm, plan y up (canvas world units).",
+        "properties": {
+          "x_mm": {
+            "title": "X Mm",
+            "type": "number"
+          },
+          "y_mm": {
+            "title": "Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x_mm",
+          "y_mm"
+        ],
+        "title": "PointOut",
         "type": "object"
       },
       "Project": {
@@ -1749,7 +2136,10 @@
             "default": {
               "applied": [],
               "cases": [],
-              "selected_types": ["dead", "imposed"]
+              "selected_types": [
+                "dead",
+                "imposed"
+              ]
             }
           },
           "meta": {
@@ -1833,7 +2223,9 @@
             "type": "array"
           }
         },
-        "required": ["meta"],
+        "required": [
+          "meta"
+        ],
         "title": "Project",
         "type": "object"
       },
@@ -1856,7 +2248,11 @@
             "type": "string"
           }
         },
-        "required": ["created", "modified", "app_version"],
+        "required": [
+          "created",
+          "modified",
+          "app_version"
+        ],
         "title": "ProjectMeta",
         "type": "object"
       },
@@ -1885,7 +2281,11 @@
             "$ref": "#/components/schemas/Project"
           }
         },
-        "required": ["path", "project", "code_label"],
+        "required": [
+          "path",
+          "project",
+          "code_label"
+        ],
         "title": "ProjectResponse",
         "type": "object"
       },
@@ -1894,7 +2294,11 @@
         "properties": {
           "bar_mark": {
             "default": "Y",
-            "enum": ["Y", "H", "T"],
+            "enum": [
+              "Y",
+              "H",
+              "T"
+            ],
             "title": "Bar Mark",
             "type": "string"
           },
@@ -1921,7 +2325,10 @@
           },
           "code": {
             "default": "BS8110",
-            "enum": ["BS8110", "EC2"],
+            "enum": [
+              "BS8110",
+              "EC2"
+            ],
             "title": "Code",
             "type": "string"
           },
@@ -1961,7 +2368,10 @@
           },
           "length_unit": {
             "default": "mm",
-            "enum": ["mm", "m"],
+            "enum": [
+              "mm",
+              "m"
+            ],
             "title": "Length Unit",
             "type": "string"
           },
@@ -1996,13 +2406,20 @@
           },
           "bar_mark": {
             "default": "Y",
-            "enum": ["Y", "H", "T"],
+            "enum": [
+              "Y",
+              "H",
+              "T"
+            ],
             "title": "Bar Mark",
             "type": "string"
           },
           "code": {
             "default": "BS8110",
-            "enum": ["BS8110", "EC2"],
+            "enum": [
+              "BS8110",
+              "EC2"
+            ],
             "title": "Code",
             "type": "string"
           },
@@ -2075,7 +2492,13 @@
           "exposure": {
             "anyOf": [
               {
-                "enum": ["mild", "moderate", "severe", "very_severe", "most_severe"],
+                "enum": [
+                  "mild",
+                  "moderate",
+                  "severe",
+                  "very_severe",
+                  "most_severe"
+                ],
                 "type": "string"
               },
               {
@@ -2347,7 +2770,13 @@
             "type": "string"
           }
         },
-        "required": ["support", "force_max_kN", "force_min_kN", "force_max_case", "force_min_case"],
+        "required": [
+          "support",
+          "force_max_kN",
+          "force_min_kN",
+          "force_max_case",
+          "force_min_case"
+        ],
         "title": "ReactionOut",
         "type": "object"
       },
@@ -2373,7 +2802,9 @@
             "type": "string"
           }
         },
-        "required": ["path"],
+        "required": [
+          "path"
+        ],
         "title": "RecoverProjectRequest",
         "type": "object"
       },
@@ -2390,12 +2821,21 @@
             "$ref": "#/components/schemas/LockState"
           }
         },
-        "required": ["lock", "backups"],
+        "required": [
+          "lock",
+          "backups"
+        ],
         "title": "RecoveryResponse",
         "type": "object"
       },
       "SaveState": {
-        "enum": ["closed", "saved", "pending", "saving", "error"],
+        "enum": [
+          "closed",
+          "saved",
+          "pending",
+          "saving",
+          "error"
+        ],
         "title": "SaveState",
         "type": "string"
       },
@@ -2429,7 +2869,9 @@
             "$ref": "#/components/schemas/SaveState"
           }
         },
-        "required": ["state"],
+        "required": [
+          "state"
+        ],
         "title": "SaveStatusResponse",
         "type": "object"
       },
@@ -2446,7 +2888,11 @@
             "type": "number"
           },
           "kind": {
-            "enum": ["sagging", "hogging", "shear"],
+            "enum": [
+              "sagging",
+              "hogging",
+              "shear"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -2464,17 +2910,31 @@
             "type": "string"
           },
           "status": {
-            "enum": ["pass", "fail"],
+            "enum": [
+              "pass",
+              "fail"
+            ],
             "title": "Status",
             "type": "string"
           },
           "unit": {
-            "enum": ["kN·m", "kN"],
+            "enum": [
+              "kN·m",
+              "kN"
+            ],
             "title": "Unit",
             "type": "string"
           }
         },
-        "required": ["location", "kind", "design_value", "unit", "d_mm", "reinforcement", "status"],
+        "required": [
+          "location",
+          "kind",
+          "design_value",
+          "unit",
+          "d_mm",
+          "reinforcement",
+          "status"
+        ],
         "title": "SectionOut",
         "type": "object"
       },
@@ -2507,7 +2967,12 @@
             "$ref": "#/components/schemas/Project"
           }
         },
-        "required": ["path", "project", "code_label", "marked_out_of_date"],
+        "required": [
+          "path",
+          "project",
+          "code_label",
+          "marked_out_of_date"
+        ],
         "title": "SettingsResponse",
         "type": "object"
       },
@@ -2528,7 +2993,11 @@
             "type": "number"
           }
         },
-        "required": ["x_m", "shear_max_kN", "shear_min_kN"],
+        "required": [
+          "x_m",
+          "shear_max_kN",
+          "shear_min_kN"
+        ],
         "title": "ShearPointOut",
         "type": "object"
       },
@@ -2611,7 +3080,10 @@
           },
           "slab_type": {
             "default": "two_way",
-            "enum": ["one_way", "two_way"],
+            "enum": [
+              "one_way",
+              "two_way"
+            ],
             "title": "Slab Type",
             "type": "string"
           },
@@ -2628,7 +3100,12 @@
             "type": "number"
           }
         },
-        "required": ["id", "storey_id", "boundary", "thickness_mm"],
+        "required": [
+          "id",
+          "storey_id",
+          "boundary",
+          "thickness_mm"
+        ],
         "title": "Slab",
         "type": "object"
       },
@@ -2658,7 +3135,12 @@
             "type": "number"
           }
         },
-        "required": ["id", "name", "bearing_capacity_kPa", "unit_weight_kN_per_m3"],
+        "required": [
+          "id",
+          "name",
+          "bearing_capacity_kPa",
+          "unit_weight_kN_per_m3"
+        ],
         "title": "SoilProfile",
         "type": "object"
       },
@@ -2778,7 +3260,12 @@
             "type": "string"
           }
         },
-        "required": ["id", "name", "level_mm", "height_mm"],
+        "required": [
+          "id",
+          "name",
+          "level_mm",
+          "height_mm"
+        ],
         "title": "Storey",
         "type": "object"
       },
@@ -2797,7 +3284,10 @@
             "type": "string"
           }
         },
-        "required": ["name", "height"],
+        "required": [
+          "name",
+          "height"
+        ],
         "title": "StoreyIn",
         "type": "object"
       },
@@ -2813,7 +3303,9 @@
             "type": "array"
           }
         },
-        "required": ["ids"],
+        "required": [
+          "ids"
+        ],
         "title": "StoreyOrderRequest",
         "type": "object"
       },
@@ -2844,7 +3336,14 @@
             "type": "string"
           }
         },
-        "required": ["id", "name", "level_m", "height", "level_text", "height_text"],
+        "required": [
+          "id",
+          "name",
+          "level_m",
+          "height",
+          "level_text",
+          "height_text"
+        ],
         "title": "StoreyOut",
         "type": "object"
       },
@@ -2880,13 +3379,21 @@
             "title": "Proposed Value"
           }
         },
-        "required": ["message", "field", "proposed_value"],
+        "required": [
+          "message",
+          "field",
+          "proposed_value"
+        ],
         "title": "SuggestionModel",
         "type": "object"
       },
       "SupportType": {
         "description": "Vertical support at a beam node. FREE means no support (e.g. a cantilever tip).",
-        "enum": ["pinned", "fixed", "free"],
+        "enum": [
+          "pinned",
+          "fixed",
+          "free"
+        ],
         "title": "SupportType",
         "type": "string"
       },
@@ -2897,7 +3404,9 @@
             "$ref": "#/components/schemas/ProjectSettings"
           }
         },
-        "required": ["settings"],
+        "required": [
+          "settings"
+        ],
         "title": "UpdateSettingsRequest",
         "type": "object"
       },
@@ -2933,8 +3442,31 @@
             "type": "string"
           }
         },
-        "required": ["loc", "msg", "type"],
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VectorOut": {
+        "description": "A unit direction in plan, y up.",
+        "properties": {
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "VectorOut",
         "type": "object"
       },
       "Wall": {
@@ -2989,7 +3521,13 @@
             "type": "number"
           }
         },
-        "required": ["id", "storey_from", "storey_to", "polyline", "thickness_mm"],
+        "required": [
+          "id",
+          "storey_from",
+          "storey_to",
+          "polyline",
+          "thickness_mm"
+        ],
         "title": "Wall",
         "type": "object"
       }

@@ -13,7 +13,12 @@ from collections.abc import Callable, Iterable
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
 
-from engine.calc_trace.display import format_fixed, length_text, level_text_m
+from engine.calc_trace.display import (
+    LENGTH_DECIMALS,
+    format_fixed,
+    length_text,
+    level_text_m,
+)
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
 from engine.model.grid_entry import (
     BAY_ENTRY_EXAMPLE,
@@ -23,6 +28,14 @@ from engine.model.grid_entry import (
     check_spacing,
     parse_bays,
 )
+from engine.model.grid_geometry import (
+    DimensionRow,
+    GridGeometry,
+    Point,
+    Vector,
+    grid_geometry,
+    plan_extent,
+)
 from engine.model.grid_labels import next_label
 from engine.model.project import Project, revalidated
 from engine.model.settings import LengthUnit, ProjectSettings
@@ -31,15 +44,20 @@ from engine.units import MM_PER_LENGTH_UNIT, length_to_mm, m_to_mm, mm_to_m
 from .grids_storeys_schemas import (
     AddLinesRequest,
     BaseLevelRequest,
+    CursorFormat,
+    DimensionRowOut,
+    ExtentOut,
     GridIn,
     GridLineOut,
     GridOut,
     GridsStoreysResponse,
     GridsStoreysView,
     NextLabels,
+    PointOut,
     StoreyIn,
     StoreyOrderRequest,
     StoreyOut,
+    VectorOut,
 )
 from .project import project_response, run_session_action, session_of
 
@@ -50,6 +68,7 @@ STOREY_ID_PREFIX = "S"
 # View numbers are rounded to 1 um, dropping float noise from the unit round trip.
 VIEW_DECIMALS_mm = 3
 ANGLE_DECIMALS_deg = 3
+DIRECTION_DECIMALS = 12  # unit vectors and text angles, float noise dropped
 
 
 def _view(value_mm: float, unit: LengthUnit) -> float:
@@ -61,15 +80,51 @@ def _view_m(value_mm: float) -> float:
     return round(mm_to_m(value_mm), VIEW_DECIMALS_mm + 3) + 0.0
 
 
+def _point(point: Point) -> PointOut:
+    return PointOut(
+        x_mm=round(point.x_mm, VIEW_DECIMALS_mm) + 0.0,
+        y_mm=round(point.y_mm, VIEW_DECIMALS_mm) + 0.0,
+    )
+
+
+def _vector(vector: Vector) -> VectorOut:
+    return VectorOut(
+        x=round(vector.x, DIRECTION_DECIMALS) + 0.0, y=round(vector.y, DIRECTION_DECIMALS) + 0.0
+    )
+
+
+def _dimension(row: DimensionRow, unit: LengthUnit) -> DimensionRowOut:
+    return DimensionRowOut(
+        axis=row.axis,
+        kind=row.kind,
+        row=row.row,
+        points=[_point(p) for p in row.points],
+        texts=[length_text(_view(length_mm, unit), unit) for length_mm in row.lengths_mm],
+        direction=_vector(row.direction),
+        outward=_vector(row.outward),
+        text_angle_deg=round(row.text_angle_deg, DIRECTION_DECIMALS) + 0.0,
+    )
+
+
+def _extent(geometries: list[GridGeometry]) -> ExtentOut | None:
+    extent = plan_extent(geometries)
+    if extent is None:
+        return None
+    low = _point(Point(extent.min_x_mm, extent.min_y_mm))
+    high = _point(Point(extent.max_x_mm, extent.max_y_mm))
+    return ExtentOut(min_x_mm=low.x_mm, min_y_mm=low.y_mm, max_x_mm=high.x_mm, max_y_mm=high.y_mm)
+
+
 def grids_storeys_view(project: Project) -> GridsStoreysView:
     """The engine-made view of the grids and storeys for the tables: lengths in the
     project's length unit with display text, levels in m (spec 09 step 2)."""
     unit = project.settings.length_unit
     grids = []
-    for grid in project.grids:
+    geometries = [grid_geometry(grid) for grid in project.grids]
+    for grid, geometry in zip(project.grids, geometries, strict=True):
         seen_mm: dict[GridAxis, float] = {}
         lines = []
-        for line in grid.lines:
+        for line, drawn in zip(grid.lines, geometry.lines, strict=True):
             before_mm = seen_mm.get(line.axis)
             seen_mm[line.axis] = line.offset_mm
             spacing = None if before_mm is None else _view(line.offset_mm - before_mm, unit)
@@ -82,6 +137,9 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
                     spacing=spacing,
                     offset_text=length_text(offset, unit),
                     spacing_text=None if spacing is None else length_text(spacing, unit),
+                    start=_point(drawn.start),
+                    end=_point(drawn.end),
+                    direction=_vector(drawn.direction),
                 )
             )
         origin_x, origin_y = _view(grid.origin_x_mm, unit), _view(grid.origin_y_mm, unit)
@@ -100,6 +158,7 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
                     x=_suggested(grid, "x", project.settings.skip_io_labels),
                     y=_suggested(grid, "y", project.settings.skip_io_labels),
                 ),
+                dimensions=[_dimension(row, unit) for row in geometry.dimensions],
             )
         )
     base_level_m = _view_m(project.settings.base_level_mm)
@@ -111,6 +170,10 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
         base_level_text=level_text_m(base_level_m),
         grids=grids,
         storeys=[_storey_out(s, unit) for s in project.storeys],
+        plan_extent=_extent(geometries),
+        cursor=CursorFormat(
+            mm_per_unit=MM_PER_LENGTH_UNIT[unit], decimals=LENGTH_DECIMALS[unit], unit_label=unit
+        ),
     )
 
 

@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from engine.model.base import Label, Text
 from engine.model.geometry import GridAxis, GridType
 from engine.model.grid_entry import MAX_BAYS
+from engine.model.grid_geometry import DimensionKind
 from engine.model.settings import LengthUnit
 
 from .project_schemas import ProjectResponse
@@ -98,6 +99,20 @@ class BaseLevelRequest(_Request):
     base_level_m: Metres  # levels are always in m
 
 
+class PointOut(BaseModel):
+    """A plan point in world mm, plan y up (canvas world units)."""
+
+    x_mm: float
+    y_mm: float
+
+
+class VectorOut(BaseModel):
+    """A unit direction in plan, y up."""
+
+    x: float
+    y: float
+
+
 class GridLineOut(BaseModel):
     label: str
     axis: GridAxis
@@ -105,6 +120,26 @@ class GridLineOut(BaseModel):
     spacing: float | None  # from the previous line on the axis; None for the first line
     offset_text: str  # "6000" (mm) / "6.000" (m): engine display text, printed as given
     spacing_text: str | None
+    start: PointOut  # world mm; bubbles at both ends
+    end: PointOut
+    direction: VectorOut  # start to end
+
+
+class DimensionRowOut(BaseModel):
+    """A dimension string of one grid axis: the bay chain (row 0) or the overall (row 1).
+
+    Anchors are the lines' start points; the UI draws the row `outward` from them by a
+    screen distance outside the bubbles, with `texts[i]` between anchors i and i + 1.
+    """
+
+    axis: GridAxis
+    kind: DimensionKind
+    row: int
+    points: list[PointOut]
+    texts: list[str]  # length unit, engine display text
+    direction: VectorOut
+    outward: VectorOut
+    text_angle_deg: float  # anticlockwise in plan, readable (-90, 90]
 
 
 class NextLabels(BaseModel):
@@ -125,6 +160,7 @@ class GridOut(BaseModel):
     angle_text: str
     lines: list[GridLineOut]
     next_labels: NextLabels
+    dimensions: list[DimensionRowOut]
 
 
 class StoreyOut(BaseModel):
@@ -134,6 +170,24 @@ class StoreyOut(BaseModel):
     height: float  # length unit
     level_text: str  # m, drawing convention: "±0.000", "+3.500", true minus before "1.200"
     height_text: str
+
+
+class ExtentOut(BaseModel):
+    """Bounding box of every grid line in world mm (zoom to fit)."""
+
+    min_x_mm: float
+    min_y_mm: float
+    max_x_mm: float
+    max_y_mm: float
+
+
+class CursorFormat(BaseModel):
+    """How the canvas prints the cursor position: world mm / `mm_per_unit`, fixed to
+    `decimals`, then `unit_label` (project length unit, founder unit 3.5)."""
+
+    mm_per_unit: float
+    decimals: int
+    unit_label: str
 
 
 class GridsStoreysView(BaseModel):
@@ -146,6 +200,8 @@ class GridsStoreysView(BaseModel):
     base_level_text: str
     grids: list[GridOut]
     storeys: list[StoreyOut]
+    plan_extent: ExtentOut | None  # None without grid lines
+    cursor: CursorFormat
 
 
 class GridsStoreysResponse(ProjectResponse):
