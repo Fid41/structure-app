@@ -440,6 +440,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/redo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Redo
+         * @description Redo the last undone edit.
+         */
+        post: operations["post_redo_api_v1_redo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/calc-sheet": {
         parameters: {
             query?: never;
@@ -454,6 +474,26 @@ export interface paths {
          * @description The calc sheet as PDF bytes. 422 with a message when the beam cannot be designed.
          */
         post: operations["post_calc_sheet_api_v1_reports_calc_sheet_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Undo
+         * @description Undo the last model edit; `history` names the next undo and the redo.
+         */
+        post: operations["post_undo_api_v1_undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1171,49 +1211,6 @@ export interface components {
             /** Visible */
             visible: boolean;
         };
-        /** GridsStoreysResponse */
-        GridsStoreysResponse: {
-            /** Code Label */
-            code_label: string;
-            /** Notice */
-            notice?: string | null;
-            /** Path */
-            path: string;
-            project: components["schemas"]["Project"];
-            view: components["schemas"]["GridsStoreysView"];
-        };
-        /**
-         * GridsStoreysView
-         * @description Grids and storeys in the length unit (levels in m), lowest storey first.
-         */
-        GridsStoreysView: {
-            /** Base Level M */
-            base_level_m: number;
-            /** Base Level Text */
-            base_level_text: string;
-            /** Bay Entry Example */
-            bay_entry_example: string;
-            cursor: components["schemas"]["CursorFormat"];
-            /** Foundation Count */
-            foundation_count: number;
-            /** Grids */
-            grids: components["schemas"]["GridOut"][];
-            /** Intersections */
-            intersections: components["schemas"]["IntersectionOut"][];
-            /**
-             * Length Unit
-             * @enum {string}
-             */
-            length_unit: "mm" | "m";
-            /** Length Unit Label */
-            length_unit_label: string;
-            plan_extent: components["schemas"]["ExtentOut"] | null;
-            /** Storeys */
-            storeys: components["schemas"]["StoreyOut"][];
-            tree: components["schemas"]["TreeNodeOut"];
-            /** Tree Expanded */
-            tree_expanded: string[];
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1231,6 +1228,20 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /**
+         * HistoryOut
+         * @description Undo / redo state for the Edit menu and Ctrl+Z / Ctrl+Y ("Undo Add storey S1").
+         */
+        HistoryOut: {
+            /** Can Redo */
+            can_redo: boolean;
+            /** Can Undo */
+            can_undo: boolean;
+            /** Redo Label */
+            redo_label: string | null;
+            /** Undo Label */
+            undo_label: string | null;
         };
         /**
          * IntersectionOut
@@ -1306,6 +1317,52 @@ export interface components {
          * @enum {string}
          */
         LockState: "none" | "in_use" | "crashed";
+        /** ModelResponse */
+        ModelResponse: {
+            /** Code Label */
+            code_label: string;
+            history: components["schemas"]["HistoryOut"];
+            /** Notice */
+            notice?: string | null;
+            /** Path */
+            path: string;
+            project: components["schemas"]["Project"];
+            view: components["schemas"]["ModelView"];
+        };
+        /**
+         * ModelView
+         * @description The model as the editor shows it: grids and storeys in the length unit (levels in m),
+         *     lowest storey first, the explorer tree and snap points. Element data joins it in
+         *     spec 10 (renamed from GridsStoreysView, step 1a).
+         */
+        ModelView: {
+            /** Base Level M */
+            base_level_m: number;
+            /** Base Level Text */
+            base_level_text: string;
+            /** Bay Entry Example */
+            bay_entry_example: string;
+            cursor: components["schemas"]["CursorFormat"];
+            /** Foundation Count */
+            foundation_count: number;
+            /** Grids */
+            grids: components["schemas"]["GridOut"][];
+            /** Intersections */
+            intersections: components["schemas"]["IntersectionOut"][];
+            /**
+             * Length Unit
+             * @enum {string}
+             */
+            length_unit: "mm" | "m";
+            /** Length Unit Label */
+            length_unit_label: string;
+            plan_extent: components["schemas"]["ExtentOut"] | null;
+            /** Storeys */
+            storeys: components["schemas"]["StoreyOut"][];
+            tree: components["schemas"]["TreeNodeOut"];
+            /** Tree Expanded */
+            tree_expanded: string[];
+        };
         /**
          * MomentPointOut
          * @description One BMD plot point; x from the beam's left end.
@@ -1558,6 +1615,7 @@ export interface components {
         ProjectResponse: {
             /** Code Label */
             code_label: string;
+            history: components["schemas"]["HistoryOut"];
             /** Notice */
             notice?: string | null;
             /** Path */
@@ -1839,6 +1897,7 @@ export interface components {
         SettingsResponse: {
             /** Code Label */
             code_label: string;
+            history: components["schemas"]["HistoryOut"];
             /** Marked Out Of Date */
             marked_out_of_date: number;
             /** Notice */
@@ -2257,7 +2316,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2286,7 +2345,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
         };
@@ -2312,7 +2371,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2343,7 +2402,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2378,7 +2437,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2413,7 +2472,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2616,7 +2675,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2649,7 +2708,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2682,7 +2741,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2717,7 +2776,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2748,7 +2807,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2781,7 +2840,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
             /** @description Validation Error */
@@ -2828,6 +2887,26 @@ export interface operations {
             };
         };
     };
+    post_redo_api_v1_redo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelResponse"];
+                };
+            };
+        };
+    };
     post_calc_sheet_api_v1_reports_calc_sheet_post: {
         parameters: {
             query?: never;
@@ -2857,6 +2936,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_undo_api_v1_undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelResponse"];
                 };
             };
         };

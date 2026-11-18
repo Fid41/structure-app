@@ -8,7 +8,7 @@ import { Button } from "../../components/Button";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { PlanCanvas } from "../canvas/PlanCanvas";
 import { panBy } from "../canvas/transform";
-import { useGridsStoreysStore, type GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import { dummyBeams, frameStats, type FrameStats } from "./canvasPerf";
 
 export const PERF_BEAM_COUNT = 500;
@@ -39,7 +39,7 @@ export function CanvasPerfPage() {
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
-    useGridsStoreysStore.setState({ view: plan.grids_mm as GridsStoreysView });
+    useGridsStoreysStore.setState({ view: plan.grids_mm as ModelView });
     useCanvasStore.getState().reset();
   }, []);
 

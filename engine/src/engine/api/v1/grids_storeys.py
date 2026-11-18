@@ -54,11 +54,11 @@ from .grids_storeys_schemas import (
     GridIn,
     GridLineOut,
     GridOut,
-    GridsStoreysResponse,
-    GridsStoreysView,
     GridVisibilityRequest,
     IntersectionOut,
     LineRefOut,
+    ModelResponse,
+    ModelView,
     NextLabels,
     PointOut,
     StoreyIn,
@@ -139,7 +139,7 @@ def _extent(geometries: list[GridGeometry]) -> ExtentOut | None:
     return ExtentOut(min_x_mm=low.x_mm, min_y_mm=low.y_mm, max_x_mm=high.x_mm, max_y_mm=high.y_mm)
 
 
-def grids_storeys_view(project: Project) -> GridsStoreysView:
+def model_view(project: Project) -> ModelView:
     """The engine-made view of the grids and storeys for the tables: lengths in the
     project's length unit with display text, levels in m (spec 09 step 2)."""
     unit = project.settings.length_unit
@@ -192,7 +192,7 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
         )
     base_level_m = _view_m(project.settings.base_level_mm)
     tree = model_tree(project)
-    return GridsStoreysView(
+    return ModelView(
         length_unit=unit,
         length_unit_label=unit,
         bay_entry_example=BAY_ENTRY_EXAMPLE[unit],
@@ -352,11 +352,18 @@ def _message(error: ValidationError) -> str:
     return "; ".join(str(e["msg"]).removeprefix("Value error, ") for e in error.errors())
 
 
-def _apply(request: Request, change: Callable[[Project], Project]) -> GridsStoreysResponse:
-    """Build the changed project, check it fully, then hand it to the session."""
+Label = str | Callable[[Project], str] | None
+
+
+def _apply(request: Request, change: Callable[[Project], Project], label: Label) -> ModelResponse:
+    """Build the changed project, check it fully, then hand it to the session.
+
+    A model edit is recorded in the undo history under `label` (text, or made from the
+    changed project); `label` None marks a view-only edit, which is not recorded.
+    """
     session = session_of(request)
 
-    def edit() -> GridsStoreysResponse:
+    def edit() -> ModelResponse:
         with session.lock:
             current = session.current().project
             try:
@@ -364,9 +371,12 @@ def _apply(request: Request, change: Callable[[Project], Project]) -> GridsStore
             except ValidationError as error:
                 raise HTTPException(status_code=422, detail=_message(error)) from error
             if changed != current:
-                session.edit(changed)
+                if label is None:
+                    session.edit(changed)
+                else:
+                    session.apply(label if isinstance(label, str) else label(changed), changed)
             response = project_response(session.current())
-        return GridsStoreysResponse(**dict(response), view=grids_storeys_view(response.project))
+        return ModelResponse(**dict(response), view=model_view(response.project))
 
     return run_session_action(edit)
 
@@ -377,13 +387,13 @@ def _with_storeys(project: Project, storeys: Iterable[Storey]) -> Project:
 
 
 @router.get("/grids-storeys")
-def get_grids_storeys(request: Request) -> GridsStoreysResponse:
+def get_grids_storeys(request: Request) -> ModelResponse:
     """The open project with its grids and storeys in the length unit (levels in m)."""
-    return _apply(request, lambda project: project)
+    return _apply(request, lambda project: project, None)
 
 
 @router.post("/grids")
-def post_grid(body: GridIn, request: Request) -> GridsStoreysResponse:
+def post_grid(body: GridIn, request: Request) -> ModelResponse:
     """Add a grid; the engine gives it the next free id (G1, G2, ...)."""
 
     def change(project: Project) -> Project:
@@ -391,11 +401,11 @@ def post_grid(body: GridIn, request: Request) -> GridsStoreysResponse:
         grid = _grid(grid_id, body, project.settings.length_unit)
         return project.model_copy(update={"grids": (*project.grids, grid)})
 
-    return _apply(request, change)
+    return _apply(request, change, lambda p: f"Add grid {p.grids[-1].id}")
 
 
 @router.put("/grids/{grid_id}")
-def put_grid(grid_id: str, body: GridIn, request: Request) -> GridsStoreysResponse:
+def put_grid(grid_id: str, body: GridIn, request: Request) -> ModelResponse:
     """Replace a grid's type, origin, angle and lines."""
 
     def change(project: Project) -> Project:
@@ -404,11 +414,11 @@ def put_grid(grid_id: str, body: GridIn, request: Request) -> GridsStoreysRespon
         grids[i] = _grid(grid_id, body, project.settings.length_unit)
         return project.model_copy(update={"grids": tuple(grids)})
 
-    return _apply(request, change)
+    return _apply(request, change, f"Edit grid {grid_id}")
 
 
 @router.post("/grids/{grid_id}/lines")
-def post_grid_lines(grid_id: str, body: AddLinesRequest, request: Request) -> GridsStoreysResponse:
+def post_grid_lines(grid_id: str, body: AddLinesRequest, request: Request) -> ModelResponse:
     """Append bays after the last line on an axis (quick entry "5 × 6.0" or count + spacing);
     the engine labels them (A → B …, skipping I and O when the project setting says so)."""
 
@@ -418,11 +428,11 @@ def post_grid_lines(grid_id: str, body: AddLinesRequest, request: Request) -> Gr
         grids[i] = _appended(grids[i], body, project.settings)
         return project.model_copy(update={"grids": tuple(grids)})
 
-    return _apply(request, change)
+    return _apply(request, change, f"Add lines to grid {grid_id}")
 
 
 @router.delete("/grids/{grid_id}")
-def delete_grid(grid_id: str, request: Request) -> GridsStoreysResponse:
+def delete_grid(grid_id: str, request: Request) -> ModelResponse:
     def change(project: Project) -> Project:
         _index([g.id for g in project.grids], grid_id, "grid")
         grids = tuple(g for g in project.grids if g.id != grid_id)
@@ -430,13 +440,13 @@ def delete_grid(grid_id: str, request: Request) -> GridsStoreysResponse:
         view = project.view.model_copy(update={"hidden_grid_ids": hidden})
         return project.model_copy(update={"grids": grids, "view": view})
 
-    return _apply(request, change)
+    return _apply(request, change, f"Delete grid {grid_id}")
 
 
 @router.post("/grids/{grid_id}/visibility")
 def post_grid_visibility(
     grid_id: str, body: GridVisibilityRequest, request: Request
-) -> GridsStoreysResponse:
+) -> ModelResponse:
     """Show or hide a grid on the canvas (model tree eye toggle). A view setting saved with
     the project: it marks nothing out of date (unit 3.5c)."""
 
@@ -448,11 +458,11 @@ def post_grid_visibility(
             update={"view": project.view.model_copy(update={"hidden_grid_ids": hidden})}
         )
 
-    return _apply(request, change)
+    return _apply(request, change, None)
 
 
 @router.post("/view/tree")
-def post_tree_expanded(body: TreeExpandedRequest, request: Request) -> GridsStoreysResponse:
+def post_tree_expanded(body: TreeExpandedRequest, request: Request) -> ModelResponse:
     """Save which model tree nodes are expanded. Keys not in the tree are dropped; a view
     setting that marks nothing out of date (unit 3.5d)."""
 
@@ -464,11 +474,11 @@ def post_tree_expanded(body: TreeExpandedRequest, request: Request) -> GridsStor
         view = project.view.model_copy(update={"tree_expanded": expanded})
         return project.model_copy(update={"view": view})
 
-    return _apply(request, change)
+    return _apply(request, change, None)
 
 
 @router.post("/storeys")
-def post_storey(body: StoreyIn, request: Request) -> GridsStoreysResponse:
+def post_storey(body: StoreyIn, request: Request) -> ModelResponse:
     """Add a storey on top; the engine gives it the next free id (S1, S2, ...)."""
 
     def change(project: Project) -> Project:
@@ -477,11 +487,11 @@ def post_storey(body: StoreyIn, request: Request) -> GridsStoreysResponse:
         storey = Storey(id=storey_id, name=body.name, level_mm=0.0, height_mm=height_mm)
         return _with_storeys(project, (*project.storeys, storey))
 
-    return _apply(request, change)
+    return _apply(request, change, lambda p: f"Add storey {p.storeys[-1].id}")
 
 
 @router.put("/storeys/{storey_id}")
-def put_storey(storey_id: str, body: StoreyIn, request: Request) -> GridsStoreysResponse:
+def put_storey(storey_id: str, body: StoreyIn, request: Request) -> ModelResponse:
     """Rename a storey or change its height; every storey above moves with it."""
 
     def change(project: Project) -> Project:
@@ -492,22 +502,22 @@ def put_storey(storey_id: str, body: StoreyIn, request: Request) -> GridsStoreys
         storeys[i] = storeys[i].model_copy(update=update)
         return _with_storeys(project, storeys)
 
-    return _apply(request, change)
+    return _apply(request, change, f"Edit storey {storey_id}")
 
 
 @router.delete("/storeys/{storey_id}")
-def delete_storey(storey_id: str, request: Request) -> GridsStoreysResponse:
+def delete_storey(storey_id: str, request: Request) -> ModelResponse:
     """Remove a storey (refused while an element uses it); the storeys above restack."""
 
     def change(project: Project) -> Project:
         _index([s.id for s in project.storeys], storey_id, "storey")
         return _with_storeys(project, (s for s in project.storeys if s.id != storey_id))
 
-    return _apply(request, change)
+    return _apply(request, change, f"Delete storey {storey_id}")
 
 
 @router.post("/storeys/order")
-def post_storey_order(body: StoreyOrderRequest, request: Request) -> GridsStoreysResponse:
+def post_storey_order(body: StoreyOrderRequest, request: Request) -> ModelResponse:
     """Put the storeys in this order (lowest first) and restack their levels."""
 
     def change(project: Project) -> Project:
@@ -516,11 +526,11 @@ def post_storey_order(body: StoreyOrderRequest, request: Request) -> GridsStorey
             raise HTTPException(status_code=422, detail="ids must list every storey exactly once")
         return _with_storeys(project, (by_id[i] for i in body.ids))
 
-    return _apply(request, change)
+    return _apply(request, change, "Reorder storeys")
 
 
 @router.post("/storeys/base-level")
-def post_base_level(body: BaseLevelRequest, request: Request) -> GridsStoreysResponse:
+def post_base_level(body: BaseLevelRequest, request: Request) -> ModelResponse:
     """Set the level of the lowest storey; every storey level restacks from it."""
 
     def change(project: Project) -> Project:
@@ -528,4 +538,4 @@ def post_base_level(body: BaseLevelRequest, request: Request) -> GridsStoreysRes
         settings = project.settings.model_copy(update=update)
         return _with_storeys(project.model_copy(update={"settings": settings}), project.storeys)
 
-    return _apply(request, change)
+    return _apply(request, change, "Set base level")

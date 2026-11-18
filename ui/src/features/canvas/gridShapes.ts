@@ -4,7 +4,7 @@
 // bubbles and text keep their size at any zoom (founder, unit 3.5). Hidden grids (model tree
 // eye toggle) are skipped; a selected grid, or a selected single line ("G1:B", unit 3.5d), is
 // flagged for the accent colour (unit 3.5c).
-import type { GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import {
   offsetAlong,
   screenRotation,
@@ -14,7 +14,7 @@ import {
   type ViewTransform,
 } from "./transform";
 
-type GridView = GridsStoreysView["grids"][number];
+type GridView = ModelView["grids"][number];
 
 // Layout in screen pixels (drawing style, not engineering values).
 export const BUBBLE_RADIUS_px = 11;
@@ -139,7 +139,7 @@ function gridShapes(
 
 /** Every visible grid of the view as screen shapes under the transform `t`. */
 export function allGridShapes(
-  view: GridsStoreysView | null,
+  view: ModelView | null,
   t: ViewTransform,
   selectedGridIds: readonly string[] = [],
   selectedLineIds: readonly string[] = [],

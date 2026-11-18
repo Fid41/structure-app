@@ -8,7 +8,7 @@ from fastapi import FastAPI
 import engine
 from engine.api.auth import TokenAuthMiddleware
 from engine.api.cors import add_cors
-from engine.api.v1 import dev, grids_storeys, health, project, quick_beam, reports
+from engine.api.v1 import dev, grids_storeys, health, history, project, quick_beam, reports
 from engine.io.session import ProjectSession
 
 API_V1_PREFIX = "/api/v1"
@@ -37,6 +37,7 @@ def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     app.include_router(reports.router, prefix=API_V1_PREFIX)
     app.include_router(project.router, prefix=API_V1_PREFIX)
     app.include_router(grids_storeys.router, prefix=API_V1_PREFIX)
+    app.include_router(history.router, prefix=API_V1_PREFIX)
     app.state.project_session = ProjectSession()
     if dev_routes:
         app.include_router(dev.router, prefix=API_V1_PREFIX)

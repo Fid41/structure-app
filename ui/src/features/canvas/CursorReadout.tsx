@@ -1,9 +1,9 @@
-import type { GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useCanvasStore } from "./canvasStore";
 import type { WorldPoint } from "./transform";
 
-type CursorFormat = GridsStoreysView["cursor"];
+type CursorFormat = ModelView["cursor"];
 
 /** A world coordinate (mm) in the project length unit, with the engine's factor and decimals. */
 export function coordinateText(value_mm: number, format: CursorFormat): string {

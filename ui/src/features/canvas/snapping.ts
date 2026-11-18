@@ -5,7 +5,7 @@
 // the engine; this only measures distances to the cursor and finds the closest point on a
 // drawn line (interaction geometry, never engineering). Each result carries its source so
 // spec 10 can place nodes that follow the grid.
-import type { GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import {
   screenToWorld,
   worldToScreen,
@@ -56,7 +56,7 @@ export interface SnapTargets {
 
 /** Snap targets from the engine view (visible grids only) and the element segments. */
 export function snapTargets(
-  view: GridsStoreysView | null,
+  view: ModelView | null,
   segments: readonly ElementSegment[] = [],
 ): SnapTargets {
   const grids = view?.grids.filter((g) => g.visible) ?? [];

@@ -9,9 +9,9 @@ import { useProjectStore } from "../project/projectStore";
 import type { Axis, GridBody } from "./gridBodies";
 
 type Schemas = components["schemas"];
-export type GridsStoreysView = Schemas["GridsStoreysView"];
-export type StoreyView = GridsStoreysView["storeys"][number];
-type GridsStoreysResponse = Schemas["GridsStoreysResponse"];
+export type ModelView = Schemas["ModelView"];
+export type StoreyView = ModelView["storeys"][number];
+type ModelResponse = Schemas["ModelResponse"];
 export type AddLines =
   | { axis: Axis; text: string }
   | { axis: Axis; spacing: number; label?: string }
@@ -20,7 +20,7 @@ export type AddLines =
 const SOURCE = "Grids & storeys";
 
 interface GridsStoreysState {
-  view: GridsStoreysView | null;
+  view: ModelView | null;
   /** Explorer expanded keys sent but not yet answered (shown at once; unit 3.5d). */
   pendingExpanded: string[] | null;
   load: () => Promise<void>;
@@ -48,7 +48,7 @@ export const NEW_SKEWED_ANGLE_deg = 30;
 let queue: Promise<unknown> = Promise.resolve();
 
 export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
-  function show(response: GridsStoreysResponse): void {
+  function show(response: ModelResponse): void {
     const { view, ...project } = response;
     set({ view });
     const notice = useProjectStore.getState().opened?.notice ?? null;
@@ -56,7 +56,7 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
     useErrorStore.getState().clearSource(SOURCE);
   }
 
-  function edit(request: () => Promise<GridsStoreysResponse>): Promise<boolean> {
+  function edit(request: () => Promise<ModelResponse>): Promise<boolean> {
     const next = queue.then(async () => {
       try {
         show(await request());

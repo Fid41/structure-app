@@ -11,6 +11,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from engine.io.errors import ProjectFileError
+from engine.io.history import HistoryError
 from engine.io.lock import ProjectInUseError
 from engine.io.session import Opened, ProjectSession, SessionStateError
 
@@ -18,6 +19,7 @@ from .project_schemas import (
     BackupOut,
     CloseProjectResponse,
     CreateProjectRequest,
+    HistoryOut,
     OpenProjectRequest,
     ProjectResponse,
     RecoverProjectRequest,
@@ -40,7 +42,7 @@ def run_session_action[R](action: Callable[[], R]) -> R:
     """Map session and file errors to HTTP status codes."""
     try:
         return action()
-    except (SessionStateError, ProjectInUseError) as error:
+    except (SessionStateError, ProjectInUseError, HistoryError) as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except ProjectFileError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
@@ -52,6 +54,12 @@ def project_response(opened: Opened) -> ProjectResponse:
         project=opened.project,
         code_label=opened.project.settings.code_label(),
         notice=opened.notice,
+        history=HistoryOut(
+            can_undo=opened.history.can_undo,
+            can_redo=opened.history.can_redo,
+            undo_label=opened.history.undo_label,
+            redo_label=opened.history.redo_label,
+        ),
     )
 
 

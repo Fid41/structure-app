@@ -244,8 +244,10 @@ class TreeNodeOut(BaseModel):
     children: list["TreeNodeOut"]
 
 
-class GridsStoreysView(BaseModel):
-    """Grids and storeys in the length unit (levels in m), lowest storey first."""
+class ModelView(BaseModel):
+    """The model as the editor shows it: grids and storeys in the length unit (levels in m),
+    lowest storey first, the explorer tree and snap points. Element data joins it in
+    spec 10 (renamed from GridsStoreysView, step 1a)."""
 
     length_unit: LengthUnit
     length_unit_label: str  # field suffix and table header unit: "mm" or "m"
@@ -262,5 +264,5 @@ class GridsStoreysView(BaseModel):
     cursor: CursorFormat
 
 
-class GridsStoreysResponse(ProjectResponse):
-    view: GridsStoreysView
+class ModelResponse(ProjectResponse):
+    view: ModelView

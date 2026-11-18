@@ -15,12 +15,14 @@ Rules (founder, unit 3.2):
 - Edits mark the project unsaved and start the autosave countdown (`AutosaveTimer`). Close
   saves pending changes first, then releases the lock; if that save fails the project stays
   open.
+- Every model edit is recorded in the undo history (`apply`); view-only edits (`edit`) are
+  not. The history lives for the open session only (spec 10 step 1a).
 """
 
 import os
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -36,6 +38,7 @@ from engine.io.backups import (
     take_backup,
 )
 from engine.io.errors import ProjectFileError
+from engine.io.history import History, HistoryState, model_changed
 from engine.io.lock import LockState, ProjectInUseError, acquire_lock, lock_state, release_lock
 from engine.io.project_store import (
     create_project,
@@ -58,6 +61,7 @@ class Opened:
     path: Path
     project: Project
     notice: str | None = None
+    history: HistoryState = field(default_factory=HistoryState)
 
 
 @dataclass(frozen=True)
@@ -109,11 +113,12 @@ class ProjectSession:
         self.notice: str | None = None
         self._main_damaged = False  # opened from a backup; the next save replaces the file
         self._saved_since_backup = False
+        self._history = History()
 
     def current(self) -> Opened:
         if self.path is None or self.project is None:
             raise SessionStateError("no project is open")
-        return Opened(self.path, self.project, self.notice)
+        return Opened(self.path, self.project, self.notice, self._history.state())
 
     def create(self, path: Path, settings: ProjectSettings, overwrite: bool = False) -> Opened:
         with self.lock:
@@ -188,13 +193,38 @@ class ProjectSession:
         return self._status
 
     def edit(self, project: Project) -> None:
-        """Replace the open project (the hook for editing commands, spec 10) and autosave."""
+        """Replace the open project and autosave, without recording it in the undo history.
+
+        For view-only changes (hidden grids, tree state) and for undo/redo themselves; model
+        edits go through `apply`.
+        """
         with self.lock:
             self.current()
             self.project = project
             self._dirty = True
             self._status = SaveStatus(SaveState.PENDING, self._status.saved_at)
             self._autosave.edited()
+
+    def apply(self, label: str, project: Project) -> None:
+        """A model edit: record it in the undo history (when the model changed), then edit."""
+        with self.lock:
+            current = self.current().project
+            if model_changed(current, project):
+                self._history.record(label, current, project)
+            self.edit(project)
+
+    def undo(self) -> str:
+        """Put back the model before the last edit; returns that edit's label."""
+        with self.lock:
+            project, label = self._history.undo(self.current().project)
+            self.edit(project)
+            return label
+
+    def redo(self) -> str:
+        with self.lock:
+            project, label = self._history.redo(self.current().project)
+            self.edit(project)
+            return label
 
     def update_settings(self, settings: ProjectSettings) -> int:
         """Replace the project settings; returns how many results became out of date."""
@@ -207,7 +237,8 @@ class ProjectSession:
                 project, marked = mark_results_out_of_date(project)
             # A new base level restacks every storey level (unit 3.4).
             storeys = stack_storeys(settings.base_level_mm, project.storeys)
-            self.edit(project.model_copy(update={"settings": settings, "storeys": storeys}))
+            changed = project.model_copy(update={"settings": settings, "storeys": storeys})
+            self.apply("Change settings", changed)
             return marked
 
     def save(self) -> Project:
@@ -281,6 +312,7 @@ class ProjectSession:
                 self._snapshot(self.path, self._clock())
             release_lock(self.path)
             self.path, self.project, self.notice = None, None, None
+            self._history.clear()
             self._main_damaged = False
             self._throttle.last_at = None
             self._status = SaveStatus(SaveState.CLOSED)
@@ -297,6 +329,7 @@ class ProjectSession:
 
     def _set(self, path: Path, project: Project, notice: str | None) -> Opened:
         self.path, self.project, self.notice = path, project, notice
+        self._history.clear()
         self._dirty = False
         self._status = SaveStatus(SaveState.SAVED, project.meta.modified)
         return self.current()

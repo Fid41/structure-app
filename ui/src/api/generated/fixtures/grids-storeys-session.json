@@ -71,6 +71,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": false,
+          "can_redo": false,
+          "undo_label": null,
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -225,6 +231,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add storey S1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -462,6 +474,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add storey S2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -780,6 +798,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add storey S3",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -1173,6 +1197,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Edit storey S1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -1566,6 +1596,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Edit storey S3",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -1975,6 +2011,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Reorder storeys",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -2367,6 +2409,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Set base level",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -2751,6 +2799,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Delete storey S2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -3075,6 +3129,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add grid G1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -3485,6 +3545,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -4194,6 +4260,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -5524,6 +5596,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -6951,6 +7029,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -8597,6 +8681,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Edit grid G1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -10243,6 +10333,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Edit grid G1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -11879,6 +11975,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Edit grid G1",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -13345,6 +13447,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -14867,6 +14975,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Edit grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -16389,6 +16503,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Edit grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -17914,6 +18034,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -19552,6 +19678,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -21301,6 +21433,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -22929,6 +23067,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -24686,6 +24830,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -26438,6 +26588,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add lines to grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",
@@ -28164,6 +28320,12 @@
         },
         "code_label": "BS 8110 Amd 3",
         "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Delete grid G2",
+          "redo_label": null
+        },
         "view": {
           "length_unit": "mm",
           "length_unit_label": "mm",

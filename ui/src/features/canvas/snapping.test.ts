@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import plan from "../../api/generated/fixtures/plan-views.json";
-import type { GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import { SNAP_TOLERANCE_px, closestOnSegment, snap, snapTargets } from "./snapping";
 import { worldToScreen, type ViewTransform, type WorldPoint } from "./transform";
 
 // Recorded engine views (engine/tests/api/test_ui_fixture_plan_view.py): G1 orthogonal
 // A 0, B 6000, C 12000 / 1 0, 2 4500 (lines drawn with a 1500 mm overhang); G2 skewed 30°
 // at (20000, 0), P Q R / 10 11.
-const GRIDS = plan.grids_mm as GridsStoreysView;
-const G2_HIDDEN = plan.g2_hidden_m as GridsStoreysView;
+const GRIDS = plan.grids_mm as ModelView;
+const G2_HIDDEN = plan.g2_hidden_m as ModelView;
 // 0.05 px/mm: 1 px = 20 mm, so the 10 px tolerance is 200 mm.
 const T: ViewTransform = { scale: 0.05, tx: 100, ty: 500 };
 const at = (p: WorldPoint, t: ViewTransform = T) => worldToScreen(t, p);

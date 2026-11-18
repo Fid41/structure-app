@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import plan from "../../api/generated/fixtures/plan-views.json";
-import type { GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import { flattenTree, toggled } from "./flatten";
 
 // The engine's tree of the sample project (engine/tests/api/test_ui_fixture_plan_view.py).
-const SAMPLE = plan.sample as GridsStoreysView;
+const SAMPLE = plan.sample as ModelView;
 const TREE = SAMPLE.tree;
 
 const keys = (expanded: string[]) =>

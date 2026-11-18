@@ -9,7 +9,7 @@ import { PlanCanvas } from "../canvas/PlanCanvas";
 import { fitTo } from "../canvas/transform";
 import { useEditorStore } from "../editor/editorStore";
 import { GridsStoreysScreen } from "../grids-storeys/GridsStoreysScreen";
-import { useGridsStoreysStore, type GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
@@ -19,8 +19,8 @@ import { TopBar } from "../shell/TopBar";
 // Recorded engine views (engine/tests/api/test_ui_fixture_plan_view.py). Sample project:
 // grids G1 (orthogonal) and G2 (skewed, hidden); storeys GF ±0.000 and L1 +3.500;
 // GF 2 columns + 1 wall; L1 1 column, 2 beams, 2 slabs, 1 wall; 3 foundations.
-const SAMPLE = plan.sample as GridsStoreysView;
-const G2_HIDDEN = plan.g2_hidden_m as GridsStoreysView; // G1 visible, G2 hidden
+const SAMPLE = plan.sample as ModelView;
+const G2_HIDDEN = plan.g2_hidden_m as ModelView; // G1 visible, G2 hidden
 const SIZE = { width: 1000, height: 600 };
 
 const descriptors = {
@@ -52,7 +52,7 @@ const setTreeExpanded = vi.fn((expanded: string[]) => {
   return Promise.resolve(true);
 });
 
-function withExpanded(expanded: string[]): GridsStoreysView {
+function withExpanded(expanded: string[]): ModelView {
   return { ...SAMPLE, tree_expanded: expanded };
 }
 
@@ -425,7 +425,7 @@ describe("eye toggle", () => {
   });
 
   it("the canvas draws only the grids the engine says are visible", () => {
-    useGridsStoreysStore.setState({ view: plan.grids_m as GridsStoreysView });
+    useGridsStoreysStore.setState({ view: plan.grids_m as ModelView });
     const { container } = openTree();
     expect(gridLines(container)).toHaveLength(10);
     act(() => useGridsStoreysStore.setState({ view: G2_HIDDEN }));

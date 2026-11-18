@@ -58,11 +58,21 @@ class RecoverProjectRequest(ProjectPathRequest):
     backup: str | None = Field(default=None, max_length=255)  # file name; None = newest valid
 
 
+class HistoryOut(BaseModel):
+    """Undo / redo state for the Edit menu and Ctrl+Z / Ctrl+Y ("Undo Add storey S1")."""
+
+    can_undo: bool
+    can_redo: bool
+    undo_label: str | None
+    redo_label: str | None
+
+
 class ProjectResponse(BaseModel):
     path: str
     project: Project
     code_label: str  # short code name for the top bar badge, as on the calc sheet header
     notice: str | None = None  # crash recovery or backup fallback, shown to the user
+    history: HistoryOut
 
 
 class SettingsResponse(ProjectResponse):

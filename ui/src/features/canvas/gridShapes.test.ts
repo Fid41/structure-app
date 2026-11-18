@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import plan from "../../api/generated/fixtures/plan-views.json";
-import type { GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import {
   BUBBLE_GAP_px,
   BUBBLE_RADIUS_px,
@@ -14,7 +14,7 @@ import type { ViewTransform } from "./transform";
 
 // Recorded engine views (engine/tests/api/test_ui_fixture_plan_view.py): G1 orthogonal
 // A 0, B 6000, C 12000 / 1 0, 2 4500; G2 skewed 30° at (20000, 0), P Q R / 10 11.
-const GRIDS = plan.grids_mm as GridsStoreysView;
+const GRIDS = plan.grids_mm as ModelView;
 const T: ViewTransform = { scale: 0.01, tx: 100, ty: 500 };
 const CENTRE_px = BUBBLE_GAP_px + BUBBLE_RADIUS_px; // 15
 const ROW0_px = BUBBLE_GAP_px + 2 * BUBBLE_RADIUS_px + DIMENSION_GAP_px; // 38
@@ -102,7 +102,7 @@ describe("grid shapes", () => {
   });
 
   it("skips hidden grids and flags the selected grid (model tree, unit 3.5c)", () => {
-    const hidden = allGridShapes(plan.g2_hidden_m as GridsStoreysView, T, ["G1"]);
+    const hidden = allGridShapes(plan.g2_hidden_m as ModelView, T, ["G1"]);
     expect(new Set(hidden.lines.map((l) => l.key.split(".")[0]))).toEqual(new Set(["G1"]));
     expect(hidden.dimensions.every((d) => d.key.startsWith("G1"))).toBe(true);
     expect(hidden.lines.every((l) => l.selected)).toBe(true);
@@ -119,7 +119,7 @@ describe("grid shapes", () => {
   });
 
   it("draws nothing without grids", () => {
-    expect(allGridShapes(plan.empty as GridsStoreysView, T)).toEqual({
+    expect(allGridShapes(plan.empty as ModelView, T)).toEqual({
       lines: [],
       bubbles: [],
       dimensions: [],

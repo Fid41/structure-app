@@ -9,7 +9,7 @@ import session from "../api/generated/fixtures/grids-storeys-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
-type GridsStoreysResponse = components["schemas"]["GridsStoreysResponse"];
+type ModelResponse = components["schemas"]["ModelResponse"];
 
 export interface RecordedStep {
   name: string;
@@ -30,8 +30,8 @@ export function recorded(name: string): RecordedStep {
 }
 
 /** The engine's response after step `name` (a successful one). */
-export function stateAfter(name: string): GridsStoreysResponse {
-  return recorded(name).response as GridsStoreysResponse;
+export function stateAfter(name: string): ModelResponse {
+  return recorded(name).response as ModelResponse;
 }
 
 function json(body: unknown, status = 200): Response {

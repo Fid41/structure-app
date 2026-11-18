@@ -1540,137 +1540,6 @@
         "title": "GridVisibilityRequest",
         "type": "object"
       },
-      "GridsStoreysResponse": {
-        "properties": {
-          "code_label": {
-            "title": "Code Label",
-            "type": "string"
-          },
-          "notice": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notice"
-          },
-          "path": {
-            "title": "Path",
-            "type": "string"
-          },
-          "project": {
-            "$ref": "#/components/schemas/Project"
-          },
-          "view": {
-            "$ref": "#/components/schemas/GridsStoreysView"
-          }
-        },
-        "required": [
-          "path",
-          "project",
-          "code_label",
-          "view"
-        ],
-        "title": "GridsStoreysResponse",
-        "type": "object"
-      },
-      "GridsStoreysView": {
-        "description": "Grids and storeys in the length unit (levels in m), lowest storey first.",
-        "properties": {
-          "base_level_m": {
-            "title": "Base Level M",
-            "type": "number"
-          },
-          "base_level_text": {
-            "title": "Base Level Text",
-            "type": "string"
-          },
-          "bay_entry_example": {
-            "title": "Bay Entry Example",
-            "type": "string"
-          },
-          "cursor": {
-            "$ref": "#/components/schemas/CursorFormat"
-          },
-          "foundation_count": {
-            "title": "Foundation Count",
-            "type": "integer"
-          },
-          "grids": {
-            "items": {
-              "$ref": "#/components/schemas/GridOut"
-            },
-            "title": "Grids",
-            "type": "array"
-          },
-          "intersections": {
-            "items": {
-              "$ref": "#/components/schemas/IntersectionOut"
-            },
-            "title": "Intersections",
-            "type": "array"
-          },
-          "length_unit": {
-            "enum": [
-              "mm",
-              "m"
-            ],
-            "title": "Length Unit",
-            "type": "string"
-          },
-          "length_unit_label": {
-            "title": "Length Unit Label",
-            "type": "string"
-          },
-          "plan_extent": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ExtentOut"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "storeys": {
-            "items": {
-              "$ref": "#/components/schemas/StoreyOut"
-            },
-            "title": "Storeys",
-            "type": "array"
-          },
-          "tree": {
-            "$ref": "#/components/schemas/TreeNodeOut"
-          },
-          "tree_expanded": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Tree Expanded",
-            "type": "array"
-          }
-        },
-        "required": [
-          "length_unit",
-          "length_unit_label",
-          "bay_entry_example",
-          "base_level_m",
-          "base_level_text",
-          "grids",
-          "storeys",
-          "plan_extent",
-          "foundation_count",
-          "intersections",
-          "tree",
-          "tree_expanded",
-          "cursor"
-        ],
-        "title": "GridsStoreysView",
-        "type": "object"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1702,6 +1571,49 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HistoryOut": {
+        "description": "Undo / redo state for the Edit menu and Ctrl+Z / Ctrl+Y (\"Undo Add storey S1\").",
+        "properties": {
+          "can_redo": {
+            "title": "Can Redo",
+            "type": "boolean"
+          },
+          "can_undo": {
+            "title": "Can Undo",
+            "type": "boolean"
+          },
+          "redo_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redo Label"
+          },
+          "undo_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undo Label"
+          }
+        },
+        "required": [
+          "can_undo",
+          "can_redo",
+          "undo_label",
+          "redo_label"
+        ],
+        "title": "HistoryOut",
         "type": "object"
       },
       "IntersectionOut": {
@@ -1891,6 +1803,141 @@
         ],
         "title": "LockState",
         "type": "string"
+      },
+      "ModelResponse": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "history": {
+            "$ref": "#/components/schemas/HistoryOut"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "view": {
+            "$ref": "#/components/schemas/ModelView"
+          }
+        },
+        "required": [
+          "path",
+          "project",
+          "code_label",
+          "history",
+          "view"
+        ],
+        "title": "ModelResponse",
+        "type": "object"
+      },
+      "ModelView": {
+        "description": "The model as the editor shows it: grids and storeys in the length unit (levels in m),\nlowest storey first, the explorer tree and snap points. Element data joins it in\nspec 10 (renamed from GridsStoreysView, step 1a).",
+        "properties": {
+          "base_level_m": {
+            "title": "Base Level M",
+            "type": "number"
+          },
+          "base_level_text": {
+            "title": "Base Level Text",
+            "type": "string"
+          },
+          "bay_entry_example": {
+            "title": "Bay Entry Example",
+            "type": "string"
+          },
+          "cursor": {
+            "$ref": "#/components/schemas/CursorFormat"
+          },
+          "foundation_count": {
+            "title": "Foundation Count",
+            "type": "integer"
+          },
+          "grids": {
+            "items": {
+              "$ref": "#/components/schemas/GridOut"
+            },
+            "title": "Grids",
+            "type": "array"
+          },
+          "intersections": {
+            "items": {
+              "$ref": "#/components/schemas/IntersectionOut"
+            },
+            "title": "Intersections",
+            "type": "array"
+          },
+          "length_unit": {
+            "enum": [
+              "mm",
+              "m"
+            ],
+            "title": "Length Unit",
+            "type": "string"
+          },
+          "length_unit_label": {
+            "title": "Length Unit Label",
+            "type": "string"
+          },
+          "plan_extent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "storeys": {
+            "items": {
+              "$ref": "#/components/schemas/StoreyOut"
+            },
+            "title": "Storeys",
+            "type": "array"
+          },
+          "tree": {
+            "$ref": "#/components/schemas/TreeNodeOut"
+          },
+          "tree_expanded": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tree Expanded",
+            "type": "array"
+          }
+        },
+        "required": [
+          "length_unit",
+          "length_unit_label",
+          "bay_entry_example",
+          "base_level_m",
+          "base_level_text",
+          "grids",
+          "storeys",
+          "plan_extent",
+          "foundation_count",
+          "intersections",
+          "tree",
+          "tree_expanded",
+          "cursor"
+        ],
+        "title": "ModelView",
+        "type": "object"
       },
       "MomentPointOut": {
         "additionalProperties": false,
@@ -2401,6 +2448,9 @@
             "title": "Code Label",
             "type": "string"
           },
+          "history": {
+            "$ref": "#/components/schemas/HistoryOut"
+          },
           "notice": {
             "anyOf": [
               {
@@ -2423,7 +2473,8 @@
         "required": [
           "path",
           "project",
-          "code_label"
+          "code_label",
+          "history"
         ],
         "title": "ProjectResponse",
         "type": "object"
@@ -3083,6 +3134,9 @@
             "title": "Code Label",
             "type": "string"
           },
+          "history": {
+            "$ref": "#/components/schemas/HistoryOut"
+          },
           "marked_out_of_date": {
             "title": "Marked Out Of Date",
             "type": "integer"
@@ -3110,6 +3164,7 @@
           "path",
           "project",
           "code_label",
+          "history",
           "marked_out_of_date"
         ],
         "title": "SettingsResponse",
@@ -3982,7 +4037,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4011,7 +4066,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4040,7 +4095,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4088,7 +4143,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4138,7 +4193,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4188,7 +4243,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4424,7 +4479,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4463,7 +4518,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4502,7 +4557,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4542,7 +4597,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4590,7 +4645,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4629,7 +4684,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                  "$ref": "#/components/schemas/ModelResponse"
                 }
               }
             },
@@ -4688,6 +4743,25 @@
         "summary": "Post Quick Beam"
       }
     },
+    "/api/v1/redo": {
+      "post": {
+        "description": "Redo the last undone edit.",
+        "operationId": "post_redo_api_v1_redo_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Redo"
+      }
+    },
     "/api/v1/reports/calc-sheet": {
       "post": {
         "description": "The calc sheet as PDF bytes. 422 with a message when the beam cannot be designed.",
@@ -4726,6 +4800,25 @@
           }
         },
         "summary": "Post Calc Sheet"
+      }
+    },
+    "/api/v1/undo": {
+      "post": {
+        "description": "Undo the last model edit; `history` names the next undo and the redo.",
+        "operationId": "post_undo_api_v1_undo_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Undo"
       }
     }
   }

@@ -4,7 +4,7 @@ import plan from "../../api/generated/fixtures/plan-views.json";
 import { AppProviders } from "../../test/AppProviders";
 import { renderCounts } from "../../test/konvaMock";
 import { dummyBeams } from "../dev/canvasPerf";
-import { useGridsStoreysStore, type GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
+import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import { useCanvasStore } from "./canvasStore";
 import { CursorReadout, coordinateText } from "./CursorReadout";
 import { FIT_MARGIN_px, GRID_LINE_DASH_px } from "./gridShapes";
@@ -12,9 +12,9 @@ import { CANVAS_LAYERS, PlanCanvas } from "./PlanCanvas";
 import { fitTo, screenToWorld, worldToScreen } from "./transform";
 
 // Recorded engine views (engine/tests/api/test_ui_fixture_plan_view.py).
-const GRIDS_MM = plan.grids_mm as GridsStoreysView;
-const GRIDS_M = plan.grids_m as GridsStoreysView;
-const EMPTY = plan.empty as GridsStoreysView;
+const GRIDS_MM = plan.grids_mm as ModelView;
+const GRIDS_M = plan.grids_m as ModelView;
+const EMPTY = plan.empty as ModelView;
 const SIZE = { width: 1000, height: 600 };
 
 // jsdom lays nothing out: give every element the canvas size.
@@ -44,7 +44,7 @@ beforeEach(() => {
   useGridsStoreysStore.setState({ view: GRIDS_MM });
 });
 
-function show(view: GridsStoreysView = GRIDS_MM) {
+function show(view: ModelView = GRIDS_MM) {
   useGridsStoreysStore.setState({ view });
   return render(
     <AppProviders>
