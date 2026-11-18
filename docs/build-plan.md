@@ -94,6 +94,9 @@ Done when: the user can type orthogonal and skewed grids and storey levels/heigh
 **3.5 Canvas basics**
 Done when: pan, zoom, grid display, snapping to grid intersections and a storey switcher all work smoothly with 500+ elements.
 
+**3.5c Model tree**
+Done when: Sidebar → Elements shows a tree of Grids (type, angle, eye toggle saved as a view setting), Storeys (top-down, current storey marked) and the current storey's Columns, Beams, Slabs and Walls with counts, plus a project-wide Foundations section. Clicking a grid selects it, highlights it on the canvas and zooms to it; double-click or Enter opens it in Grids & Storeys; clicking a storey switches the current storey. Arrow keys move through the tree. Tree and canvas share one selection store (kind-qualified ids such as `grid:G1`).
+
 **3.6 Place columns and beams**
 Done when: the user can draw columns at nodes and beams between nodes, edit sizes in the properties panel, and undo/redo works.
 

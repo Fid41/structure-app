@@ -1,8 +1,9 @@
 """Recorded plan views for the canvas UI tests (spec 09 step 3b).
 
 The canvas tests draw these engine views, so line ends, dimension anchors, text angles,
-dimension text, the extent and the cursor format are the engine's. Three views: an
-orthogonal and a skewed grid in mm (default), the same project in m, and no grids.
+dimension text, the extent and the cursor format are the engine's. Four views: an
+orthogonal and a skewed grid in mm (default), the same project in m, the m project with
+G2 hidden (model tree eye toggle), and no grids.
 
 Regenerate after an intended engine change:
     UPDATE_UI_FIXTURES=1 pytest tests/api/test_ui_fixture_plan_view.py
@@ -72,8 +73,9 @@ def _record(tmp_path: Path) -> dict[str, Any]:
     )
     assert changed.status_code == 200, changed.text
     grids_m = _view(client, "GET", "grids-storeys")
+    g2_hidden = _view(client, "POST", "grids/G2/visibility", {"visible": False})
     client.post("/api/v1/project/close", headers=HEADERS)
-    return {"empty": empty, "grids_mm": grids_mm, "grids_m": grids_m}
+    return {"empty": empty, "grids_mm": grids_mm, "grids_m": grids_m, "g2_hidden_m": g2_hidden}
 
 
 def test_recorded_views_hold_both_grids(tmp_path: Path) -> None:
@@ -88,6 +90,9 @@ def test_recorded_views_hold_both_grids(tmp_path: Path) -> None:
     assert views["grids_m"]["grids"][1]["dimensions"][0]["texts"] == ["5.000", "5.000"]
     assert views["grids_m"]["cursor"]["unit_label"] == "m"
     assert views["grids_m"]["plan_extent"] == views["grids_mm"]["plan_extent"]
+    hidden = views["g2_hidden_m"]
+    assert [g["visible"] for g in hidden["grids"]] == [True, False]
+    assert hidden["plan_extent"] == hidden["grids"][0]["extent"]
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

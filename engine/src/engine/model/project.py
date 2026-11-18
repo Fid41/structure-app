@@ -60,6 +60,13 @@ class DrawingEdit(Frozen):
     edits: dict[str, JsonValue] = Field(default_factory=dict)
 
 
+class ViewSettings(Frozen):
+    """Display choices saved with the project (unit 3.5c). Never part of a design: changing
+    them marks nothing out of date."""
+
+    hidden_grid_ids: tuple[Id, ...] = ()
+
+
 class Project(Frozen):
     meta: ProjectMeta
     settings: ProjectSettings = ProjectSettings()
@@ -72,6 +79,7 @@ class Project(Frozen):
     results: tuple[ElementResult, ...] = ()
     overrides: tuple[Override, ...] = ()
     drawing_edits: tuple[DrawingEdit, ...] = ()
+    view: ViewSettings = ViewSettings()
 
     @model_validator(mode="after")
     def _check_ids_and_references(self) -> Self:
@@ -86,6 +94,8 @@ class Project(Frozen):
         _unique("override", (o.id for o in self.overrides))
         _unique("drawing edit", (d.element_id for d in self.drawing_edits))
         _unique("selected load type", self.loads.selected_types)
+        _unique("hidden grid", self.view.hidden_grid_ids)
+        _known("view settings", "grid", self.view.hidden_grid_ids, (g.id for g in self.grids))
 
         _unique_names("storey", (s.name for s in self.storeys))
         _levels_stacked(self.settings.base_level_mm, self.storeys)

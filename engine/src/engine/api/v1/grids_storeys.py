@@ -39,6 +39,7 @@ from engine.model.grid_geometry import (
 from engine.model.grid_labels import next_label
 from engine.model.project import Project, revalidated
 from engine.model.settings import LengthUnit, ProjectSettings
+from engine.model.tree_counts import StoreyCounts, foundation_count, storey_element_counts
 from engine.units import MM_PER_LENGTH_UNIT, length_to_mm, m_to_mm, mm_to_m
 
 from .grids_storeys_schemas import (
@@ -46,12 +47,14 @@ from .grids_storeys_schemas import (
     BaseLevelRequest,
     CursorFormat,
     DimensionRowOut,
+    ElementCounts,
     ExtentOut,
     GridIn,
     GridLineOut,
     GridOut,
     GridsStoreysResponse,
     GridsStoreysView,
+    GridVisibilityRequest,
     NextLabels,
     PointOut,
     StoreyIn,
@@ -106,6 +109,12 @@ def _dimension(row: DimensionRow, unit: LengthUnit) -> DimensionRowOut:
     )
 
 
+def _tree_text(grid: Grid) -> str:
+    if grid.grid_type == "skewed":
+        return f"{grid.id} · skewed {format_fixed(grid.angle_deg, ANGLE_DECIMALS_deg)}°"
+    return f"{grid.id} · orthogonal"
+
+
 def _extent(geometries: list[GridGeometry]) -> ExtentOut | None:
     extent = plan_extent(geometries)
     if extent is None:
@@ -121,6 +130,8 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
     unit = project.settings.length_unit
     grids = []
     geometries = [grid_geometry(grid) for grid in project.grids]
+    hidden = set(project.view.hidden_grid_ids)
+    counts = storey_element_counts(project)
     for grid, geometry in zip(project.grids, geometries, strict=True):
         seen_mm: dict[GridAxis, float] = {}
         lines = []
@@ -159,6 +170,9 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
                     y=_suggested(grid, "y", project.settings.skip_io_labels),
                 ),
                 dimensions=[_dimension(row, unit) for row in geometry.dimensions],
+                visible=grid.id not in hidden,
+                extent=_extent([geometry]),
+                tree_text=_tree_text(grid),
             )
         )
     base_level_m = _view_m(project.settings.base_level_mm)
@@ -169,15 +183,18 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
         base_level_m=base_level_m,
         base_level_text=level_text_m(base_level_m),
         grids=grids,
-        storeys=[_storey_out(s, unit) for s in project.storeys],
-        plan_extent=_extent(geometries),
+        storeys=[_storey_out(s, unit, counts[s.id]) for s in project.storeys],
+        plan_extent=_extent(
+            [g for grid, g in zip(project.grids, geometries, strict=True) if grid.id not in hidden]
+        ),
+        foundation_count=foundation_count(project),
         cursor=CursorFormat(
             mm_per_unit=MM_PER_LENGTH_UNIT[unit], decimals=LENGTH_DECIMALS[unit], unit_label=unit
         ),
     )
 
 
-def _storey_out(storey: Storey, unit: LengthUnit) -> StoreyOut:
+def _storey_out(storey: Storey, unit: LengthUnit, counts: StoreyCounts) -> StoreyOut:
     level_m, height = _view_m(storey.level_mm), _view(storey.height_mm, unit)
     return StoreyOut(
         id=storey.id,
@@ -186,6 +203,9 @@ def _storey_out(storey: Storey, unit: LengthUnit) -> StoreyOut:
         height=height,
         level_text=level_text_m(level_m),
         height_text=length_text(height, unit),
+        element_counts=ElementCounts(
+            columns=counts.columns, beams=counts.beams, slabs=counts.slabs, walls=counts.walls
+        ),
     )
 
 
@@ -380,7 +400,27 @@ def delete_grid(grid_id: str, request: Request) -> GridsStoreysResponse:
     def change(project: Project) -> Project:
         _index([g.id for g in project.grids], grid_id, "grid")
         grids = tuple(g for g in project.grids if g.id != grid_id)
-        return project.model_copy(update={"grids": grids})
+        hidden = tuple(h for h in project.view.hidden_grid_ids if h != grid_id)
+        view = project.view.model_copy(update={"hidden_grid_ids": hidden})
+        return project.model_copy(update={"grids": grids, "view": view})
+
+    return _apply(request, change)
+
+
+@router.post("/grids/{grid_id}/visibility")
+def post_grid_visibility(
+    grid_id: str, body: GridVisibilityRequest, request: Request
+) -> GridsStoreysResponse:
+    """Show or hide a grid on the canvas (model tree eye toggle). A view setting saved with
+    the project: it marks nothing out of date (unit 3.5c)."""
+
+    def change(project: Project) -> Project:
+        _index([g.id for g in project.grids], grid_id, "grid")
+        others = tuple(h for h in project.view.hidden_grid_ids if h != grid_id)
+        hidden = others if body.visible else (*others, grid_id)
+        return project.model_copy(
+            update={"view": project.view.model_copy(update={"hidden_grid_ids": hidden})}
+        )
 
     return _apply(request, change)
 

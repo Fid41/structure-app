@@ -91,6 +91,10 @@ class StoreyIn(_Request):
     height: PositiveLength
 
 
+class GridVisibilityRequest(_Request):
+    visible: bool
+
+
 class StoreyOrderRequest(_Request):
     ids: list[str] = Field(max_length=500)  # every storey id, lowest storey first
 
@@ -149,6 +153,15 @@ class NextLabels(BaseModel):
     y: str | None
 
 
+class ExtentOut(BaseModel):
+    """Bounding box of every grid line in world mm (zoom to fit)."""
+
+    min_x_mm: float
+    min_y_mm: float
+    max_x_mm: float
+    max_y_mm: float
+
+
 class GridOut(BaseModel):
     id: str
     grid_type: GridType
@@ -161,6 +174,18 @@ class GridOut(BaseModel):
     lines: list[GridLineOut]
     next_labels: NextLabels
     dimensions: list[DimensionRowOut]
+    visible: bool  # eye toggle in the model tree (view setting, unit 3.5c)
+    extent: ExtentOut | None  # this grid's line ends (zoom to the grid); None without lines
+    tree_text: str  # "G1 · orthogonal" / "G2 · skewed 30.000°"
+
+
+class ElementCounts(BaseModel):
+    """Elements on one storey (columns and walls on every storey they span)."""
+
+    columns: int
+    beams: int
+    slabs: int
+    walls: int
 
 
 class StoreyOut(BaseModel):
@@ -170,15 +195,7 @@ class StoreyOut(BaseModel):
     height: float  # length unit
     level_text: str  # m, drawing convention: "±0.000", "+3.500", true minus before "1.200"
     height_text: str
-
-
-class ExtentOut(BaseModel):
-    """Bounding box of every grid line in world mm (zoom to fit)."""
-
-    min_x_mm: float
-    min_y_mm: float
-    max_x_mm: float
-    max_y_mm: float
+    element_counts: ElementCounts
 
 
 class CursorFormat(BaseModel):
@@ -200,7 +217,8 @@ class GridsStoreysView(BaseModel):
     base_level_text: str
     grids: list[GridOut]
     storeys: list[StoreyOut]
-    plan_extent: ExtentOut | None  # None without grid lines
+    plan_extent: ExtentOut | None  # visible grids only; None without visible lines
+    foundation_count: int  # project-wide (model tree section "Foundations")
     cursor: CursorFormat
 
 

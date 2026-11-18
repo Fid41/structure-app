@@ -7,7 +7,14 @@ from engine.codes.ec2.settings import CombinationRule, EC2NationalAnnex
 from engine.model.elements import Beam, BeamFlange, Column, Foundation, Slab, SoilProfile, Wall
 from engine.model.geometry import Grid, GridLine, Node, Storey
 from engine.model.loads import AreaLoad, LineLoad, LoadCase, Loads, PointLoad
-from engine.model.project import DrawingEdit, ElementResult, Override, Project, ProjectMeta
+from engine.model.project import (
+    DrawingEdit,
+    ElementResult,
+    Override,
+    Project,
+    ProjectMeta,
+    ViewSettings,
+)
 from engine.model.settings import BS8110Settings, Covers, EC2Settings, ProjectSettings
 
 CREATED = datetime(2026, 11, 16, 9, 30, 0, tzinfo=UTC)
@@ -156,4 +163,5 @@ def full_project() -> Project:
         results=results,
         overrides=overrides,
         drawing_edits=drawing_edits,
+        view=ViewSettings(hidden_grid_ids=("G2",)),
     )

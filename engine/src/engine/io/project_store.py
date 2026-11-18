@@ -249,7 +249,11 @@ def _write(conn: sqlite3.Connection, project: Project) -> None:
         load_types = json.dumps(list(project.loads.selected_types))
         rows(
             "INSERT INTO settings (key, data) VALUES (?, ?)",
-            [("project", _json(project.settings)), ("load_types", load_types)],
+            [
+                ("project", _json(project.settings)),
+                ("load_types", load_types),
+                ("view", _json(project.view)),
+            ],
         )
         id_tables: tuple[tuple[str, Sequence[Grid | Storey | Node | SoilProfile]], ...] = (
             ("grids", project.grids),
@@ -321,6 +325,8 @@ def _read(conn: sqlite3.Connection, path: Path) -> Project:
             "results": data("results"),
             "overrides": data("overrides"),
             "drawing_edits": data("drawing_edits"),
+            # Files saved before unit 3.5c have no view row: nothing hidden.
+            "view": json.loads(settings["view"]) if "view" in settings else {},
         }
         return Project.model_validate(document)
     except (sqlite3.DatabaseError, KeyError, ValueError, ValidationError) as error:

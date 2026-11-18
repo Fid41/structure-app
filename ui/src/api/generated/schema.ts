@@ -171,6 +171,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/grids/{grid_id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Grid Visibility
+         * @description Show or hide a grid on the canvas (model tree eye toggle). A view setting saved with
+         *     the project: it marks nothing out of date (unit 3.5c).
+         */
+        post: operations["post_grid_visibility_api_v1_project_grids__grid_id__visibility_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/project/open": {
         parameters: {
             query?: never;
@@ -895,6 +916,20 @@ export interface components {
             national_annex: components["schemas"]["EC2NationalAnnex"];
         };
         /**
+         * ElementCounts
+         * @description Elements on one storey (columns and walls on every storey they span).
+         */
+        ElementCounts: {
+            /** Beams */
+            beams: number;
+            /** Columns */
+            columns: number;
+            /** Slabs */
+            slabs: number;
+            /** Walls */
+            walls: number;
+        };
+        /**
          * ElementResult
          * @description Stored result of one element; `data` holds analysis, design and calc trace (spec 17).
          */
@@ -1086,6 +1121,7 @@ export interface components {
             angle_text: string;
             /** Dimensions */
             dimensions: components["schemas"]["DimensionRowOut"][];
+            extent: components["schemas"]["ExtentOut"] | null;
             /**
              * Grid Type
              * @enum {string}
@@ -1104,6 +1140,15 @@ export interface components {
             origin_y: number;
             /** Origin Y Text */
             origin_y_text: string;
+            /** Tree Text */
+            tree_text: string;
+            /** Visible */
+            visible: boolean;
+        };
+        /** GridVisibilityRequest */
+        GridVisibilityRequest: {
+            /** Visible */
+            visible: boolean;
         };
         /** GridsStoreysResponse */
         GridsStoreysResponse: {
@@ -1128,6 +1173,8 @@ export interface components {
             /** Bay Entry Example */
             bay_entry_example: string;
             cursor: components["schemas"]["CursorFormat"];
+            /** Foundation Count */
+            foundation_count: number;
             /** Grids */
             grids: components["schemas"]["GridOut"][];
             /**
@@ -1440,6 +1487,12 @@ export interface components {
              * @default []
              */
             storeys: components["schemas"]["Storey"][];
+            /**
+             * @default {
+             *       "hidden_grid_ids": []
+             *     }
+             */
+            view: components["schemas"]["ViewSettings"];
         };
         /** ProjectMeta */
         ProjectMeta: {
@@ -1896,6 +1949,7 @@ export interface components {
         };
         /** StoreyOut */
         StoreyOut: {
+            element_counts: components["schemas"]["ElementCounts"];
             /** Height */
             height: number;
             /** Height Text */
@@ -1958,6 +2012,18 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /**
+         * ViewSettings
+         * @description Display choices saved with the project (unit 3.5c). Never part of a design: changing
+         *     them marks nothing out of date.
+         */
+        ViewSettings: {
+            /**
+             * Hidden Grid Ids
+             * @default []
+             */
+            hidden_grid_ids: string[];
         };
         /** Wall */
         Wall: {
@@ -2215,6 +2281,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AddLinesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_grid_visibility_api_v1_project_grids__grid_id__visibility_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grid_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GridVisibilityRequest"];
             };
         };
         responses: {

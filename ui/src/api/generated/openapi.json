@@ -1013,6 +1013,35 @@
         "title": "EC2Settings",
         "type": "object"
       },
+      "ElementCounts": {
+        "description": "Elements on one storey (columns and walls on every storey they span).",
+        "properties": {
+          "beams": {
+            "title": "Beams",
+            "type": "integer"
+          },
+          "columns": {
+            "title": "Columns",
+            "type": "integer"
+          },
+          "slabs": {
+            "title": "Slabs",
+            "type": "integer"
+          },
+          "walls": {
+            "title": "Walls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "columns",
+          "beams",
+          "slabs",
+          "walls"
+        ],
+        "title": "ElementCounts",
+        "type": "object"
+      },
       "ElementResult": {
         "additionalProperties": false,
         "description": "Stored result of one element; `data` holds analysis, design and calc trace (spec 17).",
@@ -1421,6 +1450,16 @@
             "title": "Dimensions",
             "type": "array"
           },
+          "extent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "grid_type": {
             "enum": [
               "orthogonal",
@@ -1458,6 +1497,14 @@
           "origin_y_text": {
             "title": "Origin Y Text",
             "type": "string"
+          },
+          "tree_text": {
+            "title": "Tree Text",
+            "type": "string"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1471,9 +1518,26 @@
           "angle_text",
           "lines",
           "next_labels",
-          "dimensions"
+          "dimensions",
+          "visible",
+          "extent",
+          "tree_text"
         ],
         "title": "GridOut",
+        "type": "object"
+      },
+      "GridVisibilityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "visible"
+        ],
+        "title": "GridVisibilityRequest",
         "type": "object"
       },
       "GridsStoreysResponse": {
@@ -1531,6 +1595,10 @@
           "cursor": {
             "$ref": "#/components/schemas/CursorFormat"
           },
+          "foundation_count": {
+            "title": "Foundation Count",
+            "type": "integer"
+          },
           "grids": {
             "items": {
               "$ref": "#/components/schemas/GridOut"
@@ -1577,6 +1645,7 @@
           "grids",
           "storeys",
           "plan_extent",
+          "foundation_count",
           "cursor"
         ],
         "title": "GridsStoreysView",
@@ -2221,6 +2290,12 @@
             },
             "title": "Storeys",
             "type": "array"
+          },
+          "view": {
+            "$ref": "#/components/schemas/ViewSettings",
+            "default": {
+              "hidden_grid_ids": []
+            }
           }
         },
         "required": [
@@ -3311,6 +3386,9 @@
       },
       "StoreyOut": {
         "properties": {
+          "element_counts": {
+            "$ref": "#/components/schemas/ElementCounts"
+          },
           "height": {
             "title": "Height",
             "type": "number"
@@ -3342,7 +3420,8 @@
           "level_m",
           "height",
           "level_text",
-          "height_text"
+          "height_text",
+          "element_counts"
         ],
         "title": "StoreyOut",
         "type": "object"
@@ -3467,6 +3546,25 @@
           "y"
         ],
         "title": "VectorOut",
+        "type": "object"
+      },
+      "ViewSettings": {
+        "additionalProperties": false,
+        "description": "Display choices saved with the project (unit 3.5c). Never part of a design: changing\nthem marks nothing out of date.",
+        "properties": {
+          "hidden_grid_ids": {
+            "default": [],
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^\\S+$",
+              "type": "string"
+            },
+            "title": "Hidden Grid Ids",
+            "type": "array"
+          }
+        },
+        "title": "ViewSettings",
         "type": "object"
       },
       "Wall": {
@@ -3836,6 +3934,56 @@
           }
         },
         "summary": "Post Grid Lines"
+      }
+    },
+    "/api/v1/project/grids/{grid_id}/visibility": {
+      "post": {
+        "description": "Show or hide a grid on the canvas (model tree eye toggle). A view setting saved with\nthe project: it marks nothing out of date (unit 3.5c).",
+        "operationId": "post_grid_visibility_api_v1_project_grids__grid_id__visibility_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grid_id",
+            "required": true,
+            "schema": {
+              "title": "Grid Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GridVisibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Grid Visibility"
       }
     },
     "/api/v1/project/open": {

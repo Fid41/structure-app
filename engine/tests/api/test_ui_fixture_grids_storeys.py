@@ -148,6 +148,9 @@ STEPS += [
     # Empty axis: "Add line" adds the origin line alone, then lines at a spacing.
     ("skewed-first-line", "POST", "grids/G2/lines", {"axis": "x", "label": "A"}),
     ("skewed-second-line", "POST", "grids/G2/lines", {"axis": "x", "spacing": 5000, "label": "B"}),
+    # Model tree eye toggle (unit 3.5c): hide the skewed grid, then show it again.
+    ("hide-skewed", "POST", "grids/G2/visibility", {"visible": False}),
+    ("show-skewed", "POST", "grids/G2/visibility", {"visible": True}),
     ("delete-skewed", "DELETE", "grids/G2", None),
 ]
 

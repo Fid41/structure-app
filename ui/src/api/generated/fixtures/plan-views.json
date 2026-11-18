@@ -8,6 +8,7 @@
     "grids": [],
     "storeys": [],
     "plan_extent": null,
+    "foundation_count": 0,
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -223,7 +224,15 @@
             },
             "text_angle_deg": 90.0
           }
-        ]
+        ],
+        "visible": true,
+        "extent": {
+          "min_x_mm": -1500.0,
+          "min_y_mm": -1500.0,
+          "max_x_mm": 13500.0,
+          "max_y_mm": 6000.0
+        },
+        "tree_text": "G1 · orthogonal"
       },
       {
         "id": "G2",
@@ -427,7 +436,15 @@
             },
             "text_angle_deg": -60.0
           }
-        ]
+        ],
+        "visible": true,
+        "extent": {
+          "min_x_mm": 16700.962,
+          "min_y_mm": -1299.038,
+          "max_x_mm": 29959.292,
+          "max_y_mm": 9763.14
+        },
+        "tree_text": "G2 · skewed 30.000°"
       }
     ],
     "storeys": [],
@@ -437,6 +454,7 @@
       "max_x_mm": 29959.292,
       "max_y_mm": 9763.14
     },
+    "foundation_count": 0,
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -652,7 +670,15 @@
             },
             "text_angle_deg": 90.0
           }
-        ]
+        ],
+        "visible": true,
+        "extent": {
+          "min_x_mm": -1500.0,
+          "min_y_mm": -1500.0,
+          "max_x_mm": 13500.0,
+          "max_y_mm": 6000.0
+        },
+        "tree_text": "G1 · orthogonal"
       },
       {
         "id": "G2",
@@ -856,7 +882,15 @@
             },
             "text_angle_deg": -60.0
           }
-        ]
+        ],
+        "visible": true,
+        "extent": {
+          "min_x_mm": 16700.962,
+          "min_y_mm": -1299.038,
+          "max_x_mm": 29959.292,
+          "max_y_mm": 9763.14
+        },
+        "tree_text": "G2 · skewed 30.000°"
       }
     ],
     "storeys": [],
@@ -866,6 +900,453 @@
       "max_x_mm": 29959.292,
       "max_y_mm": 9763.14
     },
+    "foundation_count": 0,
+    "cursor": {
+      "mm_per_unit": 1000.0,
+      "decimals": 3,
+      "unit_label": "m"
+    }
+  },
+  "g2_hidden_m": {
+    "length_unit": "m",
+    "length_unit_label": "m",
+    "bay_entry_example": "5 × 6.0",
+    "base_level_m": 0.0,
+    "base_level_text": "±0.000",
+    "grids": [
+      {
+        "id": "G1",
+        "grid_type": "orthogonal",
+        "origin_x": 0.0,
+        "origin_y": 0.0,
+        "angle_deg": 0.0,
+        "origin_x_text": "0.000",
+        "origin_y_text": "0.000",
+        "angle_text": "0.000",
+        "lines": [
+          {
+            "label": "A",
+            "axis": "x",
+            "offset": 0.0,
+            "spacing": null,
+            "offset_text": "0.000",
+            "spacing_text": null,
+            "start": {
+              "x_mm": 0.0,
+              "y_mm": -1500.0
+            },
+            "end": {
+              "x_mm": 0.0,
+              "y_mm": 6000.0
+            },
+            "direction": {
+              "x": 0.0,
+              "y": 1.0
+            }
+          },
+          {
+            "label": "B",
+            "axis": "x",
+            "offset": 6.0,
+            "spacing": 6.0,
+            "offset_text": "6.000",
+            "spacing_text": "6.000",
+            "start": {
+              "x_mm": 6000.0,
+              "y_mm": -1500.0
+            },
+            "end": {
+              "x_mm": 6000.0,
+              "y_mm": 6000.0
+            },
+            "direction": {
+              "x": 0.0,
+              "y": 1.0
+            }
+          },
+          {
+            "label": "C",
+            "axis": "x",
+            "offset": 12.0,
+            "spacing": 6.0,
+            "offset_text": "12.000",
+            "spacing_text": "6.000",
+            "start": {
+              "x_mm": 12000.0,
+              "y_mm": -1500.0
+            },
+            "end": {
+              "x_mm": 12000.0,
+              "y_mm": 6000.0
+            },
+            "direction": {
+              "x": 0.0,
+              "y": 1.0
+            }
+          },
+          {
+            "label": "1",
+            "axis": "y",
+            "offset": 0.0,
+            "spacing": null,
+            "offset_text": "0.000",
+            "spacing_text": null,
+            "start": {
+              "x_mm": -1500.0,
+              "y_mm": 0.0
+            },
+            "end": {
+              "x_mm": 13500.0,
+              "y_mm": 0.0
+            },
+            "direction": {
+              "x": 1.0,
+              "y": 0.0
+            }
+          },
+          {
+            "label": "2",
+            "axis": "y",
+            "offset": 4.5,
+            "spacing": 4.5,
+            "offset_text": "4.500",
+            "spacing_text": "4.500",
+            "start": {
+              "x_mm": -1500.0,
+              "y_mm": 4500.0
+            },
+            "end": {
+              "x_mm": 13500.0,
+              "y_mm": 4500.0
+            },
+            "direction": {
+              "x": 1.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "next_labels": {
+          "x": "D",
+          "y": "3"
+        },
+        "dimensions": [
+          {
+            "axis": "x",
+            "kind": "bays",
+            "row": 0,
+            "points": [
+              {
+                "x_mm": 0.0,
+                "y_mm": -1500.0
+              },
+              {
+                "x_mm": 6000.0,
+                "y_mm": -1500.0
+              },
+              {
+                "x_mm": 12000.0,
+                "y_mm": -1500.0
+              }
+            ],
+            "texts": [
+              "6.000",
+              "6.000"
+            ],
+            "direction": {
+              "x": 1.0,
+              "y": 0.0
+            },
+            "outward": {
+              "x": 0.0,
+              "y": -1.0
+            },
+            "text_angle_deg": 0.0
+          },
+          {
+            "axis": "x",
+            "kind": "overall",
+            "row": 1,
+            "points": [
+              {
+                "x_mm": 0.0,
+                "y_mm": -1500.0
+              },
+              {
+                "x_mm": 12000.0,
+                "y_mm": -1500.0
+              }
+            ],
+            "texts": [
+              "12.000"
+            ],
+            "direction": {
+              "x": 1.0,
+              "y": 0.0
+            },
+            "outward": {
+              "x": 0.0,
+              "y": -1.0
+            },
+            "text_angle_deg": 0.0
+          },
+          {
+            "axis": "y",
+            "kind": "bays",
+            "row": 0,
+            "points": [
+              {
+                "x_mm": -1500.0,
+                "y_mm": 0.0
+              },
+              {
+                "x_mm": -1500.0,
+                "y_mm": 4500.0
+              }
+            ],
+            "texts": [
+              "4.500"
+            ],
+            "direction": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "outward": {
+              "x": -1.0,
+              "y": 0.0
+            },
+            "text_angle_deg": 90.0
+          }
+        ],
+        "visible": true,
+        "extent": {
+          "min_x_mm": -1500.0,
+          "min_y_mm": -1500.0,
+          "max_x_mm": 13500.0,
+          "max_y_mm": 6000.0
+        },
+        "tree_text": "G1 · orthogonal"
+      },
+      {
+        "id": "G2",
+        "grid_type": "skewed",
+        "origin_x": 20.0,
+        "origin_y": 0.0,
+        "angle_deg": 30.0,
+        "origin_x_text": "20.000",
+        "origin_y_text": "0.000",
+        "angle_text": "30.000",
+        "lines": [
+          {
+            "label": "P",
+            "axis": "x",
+            "offset": 0.0,
+            "spacing": null,
+            "offset_text": "0.000",
+            "spacing_text": null,
+            "start": {
+              "x_mm": 20750.0,
+              "y_mm": -1299.038
+            },
+            "end": {
+              "x_mm": 17250.0,
+              "y_mm": 4763.14
+            },
+            "direction": {
+              "x": -0.5,
+              "y": 0.866025403784
+            }
+          },
+          {
+            "label": "Q",
+            "axis": "x",
+            "offset": 5.0,
+            "spacing": 5.0,
+            "offset_text": "5.000",
+            "spacing_text": "5.000",
+            "start": {
+              "x_mm": 25080.127,
+              "y_mm": 1200.962
+            },
+            "end": {
+              "x_mm": 21580.127,
+              "y_mm": 7263.14
+            },
+            "direction": {
+              "x": -0.5,
+              "y": 0.866025403784
+            }
+          },
+          {
+            "label": "R",
+            "axis": "x",
+            "offset": 10.0,
+            "spacing": 5.0,
+            "offset_text": "10.000",
+            "spacing_text": "5.000",
+            "start": {
+              "x_mm": 29410.254,
+              "y_mm": 3700.962
+            },
+            "end": {
+              "x_mm": 25910.254,
+              "y_mm": 9763.14
+            },
+            "direction": {
+              "x": -0.5,
+              "y": 0.866025403784
+            }
+          },
+          {
+            "label": "10",
+            "axis": "y",
+            "offset": 0.0,
+            "spacing": null,
+            "offset_text": "0.000",
+            "spacing_text": null,
+            "start": {
+              "x_mm": 18700.962,
+              "y_mm": -750.0
+            },
+            "end": {
+              "x_mm": 29959.292,
+              "y_mm": 5750.0
+            },
+            "direction": {
+              "x": 0.866025403784,
+              "y": 0.5
+            }
+          },
+          {
+            "label": "11",
+            "axis": "y",
+            "offset": 4.0,
+            "spacing": 4.0,
+            "offset_text": "4.000",
+            "spacing_text": "4.000",
+            "start": {
+              "x_mm": 16700.962,
+              "y_mm": 2714.102
+            },
+            "end": {
+              "x_mm": 27959.292,
+              "y_mm": 9214.102
+            },
+            "direction": {
+              "x": 0.866025403784,
+              "y": 0.5
+            }
+          }
+        ],
+        "next_labels": {
+          "x": "S",
+          "y": "12"
+        },
+        "dimensions": [
+          {
+            "axis": "x",
+            "kind": "bays",
+            "row": 0,
+            "points": [
+              {
+                "x_mm": 20750.0,
+                "y_mm": -1299.038
+              },
+              {
+                "x_mm": 25080.127,
+                "y_mm": 1200.962
+              },
+              {
+                "x_mm": 29410.254,
+                "y_mm": 3700.962
+              }
+            ],
+            "texts": [
+              "5.000",
+              "5.000"
+            ],
+            "direction": {
+              "x": 0.866025403784,
+              "y": 0.5
+            },
+            "outward": {
+              "x": 0.5,
+              "y": -0.866025403784
+            },
+            "text_angle_deg": 30.0
+          },
+          {
+            "axis": "x",
+            "kind": "overall",
+            "row": 1,
+            "points": [
+              {
+                "x_mm": 20750.0,
+                "y_mm": -1299.038
+              },
+              {
+                "x_mm": 29410.254,
+                "y_mm": 3700.962
+              }
+            ],
+            "texts": [
+              "10.000"
+            ],
+            "direction": {
+              "x": 0.866025403784,
+              "y": 0.5
+            },
+            "outward": {
+              "x": 0.5,
+              "y": -0.866025403784
+            },
+            "text_angle_deg": 30.0
+          },
+          {
+            "axis": "y",
+            "kind": "bays",
+            "row": 0,
+            "points": [
+              {
+                "x_mm": 18700.962,
+                "y_mm": -750.0
+              },
+              {
+                "x_mm": 16700.962,
+                "y_mm": 2714.102
+              }
+            ],
+            "texts": [
+              "4.000"
+            ],
+            "direction": {
+              "x": -0.5,
+              "y": 0.866025403784
+            },
+            "outward": {
+              "x": -0.866025403784,
+              "y": -0.5
+            },
+            "text_angle_deg": -60.0
+          }
+        ],
+        "visible": false,
+        "extent": {
+          "min_x_mm": 16700.962,
+          "min_y_mm": -1299.038,
+          "max_x_mm": 29959.292,
+          "max_y_mm": 9763.14
+        },
+        "tree_text": "G2 · skewed 30.000°"
+      }
+    ],
+    "storeys": [],
+    "plan_extent": {
+      "min_x_mm": -1500.0,
+      "min_y_mm": -1500.0,
+      "max_x_mm": 13500.0,
+      "max_y_mm": 6000.0
+    },
+    "foundation_count": 0,
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
