@@ -124,3 +124,38 @@ def test_skewed_points_are_rounded_world_mm(client: TestClient, tmp_path: Path) 
     assert b["start"] == {"x_mm": 6946.152, "y_mm": 3700.962}
     assert b["end"] == {"x_mm": 3446.152, "y_mm": 9763.14}
     assert g["dimensions"][1]["text_angle_deg"] == -60
+
+
+def test_view_intersections_of_visible_grids(client: TestClient, tmp_path: Path) -> None:
+    open_project(client, tmp_path, "mm")
+    call(client, "POST", "grids", {"lines": lines_mm(1)})  # A B C / 1 2
+    view = call(
+        client,
+        "POST",
+        "grids",
+        {"origin_x": 3000, "origin_y": 2000, "lines": [{"label": "P", "axis": "x", "offset": 0}]},
+    )
+    found = [(i["label"], i["point"], i["sources"]) for i in view["intersections"]]
+    assert len(found) == 7  # 6 within G1, 1 between grids
+    assert found[0] == (
+        "A/1",
+        {"x_mm": 0, "y_mm": 0},
+        [{"grid_id": "G1", "line_label": "A"}, {"grid_id": "G1", "line_label": "1"}],
+    )
+    # G2 P (x 3000, drawn y 500..13500) crosses G1 2 (y 4500), not G1 1 (y 0).
+    assert found[-1] == (
+        "G1 2 × G2 P",
+        {"x_mm": 3000, "y_mm": 4500},
+        [{"grid_id": "G1", "line_label": "2"}, {"grid_id": "G2", "line_label": "P"}],
+    )
+    hidden = call(client, "POST", "grids/G2/visibility", {"visible": False})
+    assert [i["label"] for i in hidden["intersections"]] == [
+        "A/1",
+        "A/2",
+        "B/1",
+        "B/2",
+        "C/1",
+        "C/2",
+    ]
+    none = call(client, "POST", "grids/G1/visibility", {"visible": False})
+    assert none["intersections"] == []

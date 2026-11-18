@@ -1606,6 +1606,13 @@
             "title": "Grids",
             "type": "array"
           },
+          "intersections": {
+            "items": {
+              "$ref": "#/components/schemas/IntersectionOut"
+            },
+            "title": "Intersections",
+            "type": "array"
+          },
           "length_unit": {
             "enum": [
               "mm",
@@ -1656,6 +1663,7 @@
           "storeys",
           "plan_extent",
           "foundation_count",
+          "intersections",
           "tree",
           "tree_expanded",
           "cursor"
@@ -1694,6 +1702,32 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "IntersectionOut": {
+        "description": "A grid intersection to snap to (spec 09 step 4): within a grid, or between two\nvisible grids where both drawn lines meet; `sources` are every line through it.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "point": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/LineRefOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "point",
+          "label",
+          "sources"
+        ],
+        "title": "IntersectionOut",
         "type": "object"
       },
       "JsonValue": {},
@@ -1739,6 +1773,24 @@
           "value_N_per_mm"
         ],
         "title": "LineLoad",
+        "type": "object"
+      },
+      "LineRefOut": {
+        "properties": {
+          "grid_id": {
+            "title": "Grid Id",
+            "type": "string"
+          },
+          "line_label": {
+            "title": "Line Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grid_id",
+          "line_label"
+        ],
+        "title": "LineRefOut",
         "type": "object"
       },
       "LoadCase": {

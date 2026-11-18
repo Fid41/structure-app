@@ -89,7 +89,8 @@ def _axes(grid: Grid) -> tuple[Vector, Vector]:
     return Vector(cos, sin), Vector(-sin, cos)
 
 
-def _world(grid: Grid, u_mm: float, v_mm: float) -> Point:
+def world_point(grid: Grid, u_mm: float, v_mm: float) -> Point:
+    """The plan point at grid coordinates (u, v) from the grid origin."""
     eu, ev = _axes(grid)
     return Point(
         grid.origin_x_mm + u_mm * eu.x + v_mm * ev.x,
@@ -126,11 +127,11 @@ def _line(grid: Grid, line: GridLine, span_mm: tuple[float, float]) -> LineGeome
     eu, ev = _axes(grid)
     low, high = span_mm
     if line.axis == "x":
-        start = _world(grid, line.offset_mm, low)
-        end = _world(grid, line.offset_mm, high)
+        start = world_point(grid, line.offset_mm, low)
+        end = world_point(grid, line.offset_mm, high)
         return LineGeometry(line.label, line.axis, start, end, ev)
-    start = _world(grid, low, line.offset_mm)
-    end = _world(grid, high, line.offset_mm)
+    start = world_point(grid, low, line.offset_mm)
+    end = world_point(grid, high, line.offset_mm)
     return LineGeometry(line.label, line.axis, start, end, eu)
 
 

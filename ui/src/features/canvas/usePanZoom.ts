@@ -24,14 +24,24 @@ export interface PanZoomState {
   panning: boolean;
 }
 
-export function usePanZoom(ref: RefObject<HTMLElement | null>, fit: () => void): PanZoomState {
+/**
+ * `onHover` gets the cursor's screen point inside the canvas (null when it leaves or a pan
+ * starts), for snapping.
+ */
+export function usePanZoom(
+  ref: RefObject<HTMLElement | null>,
+  fit: () => void,
+  onHover: (at: ScreenPoint | null) => void = () => undefined,
+): PanZoomState {
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
   const spaceRef = useRef(false);
   const fitRef = useRef(fit);
+  const hoverRef = useRef(onHover);
   useEffect(() => {
     fitRef.current = fit;
-  }, [fit]);
+    hoverRef.current = onHover;
+  }, [fit, onHover]);
 
   useEffect(() => {
     const element = ref.current;
@@ -59,6 +69,7 @@ export function usePanZoom(ref: RefObject<HTMLElement | null>, fit: () => void):
       event.preventDefault(); // no middle-click autoscroll, no text selection
       last = { x: event.clientX, y: event.clientY };
       setPanning(true);
+      hoverRef.current(null); // no snapping while panning
     };
 
     const onWindowMove = (event: MouseEvent) => {
@@ -77,10 +88,16 @@ export function usePanZoom(ref: RefObject<HTMLElement | null>, fit: () => void):
 
     const onMove = (event: MouseEvent) => {
       const t = store().transform;
-      if (t !== null) store().setCursor(screenToWorld(t, local(event)));
+      if (t === null) return;
+      const at = local(event);
+      store().setCursor(screenToWorld(t, at));
+      if (last === null) hoverRef.current(at);
     };
 
-    const onLeave = () => store().setCursor(null);
+    const onLeave = () => {
+      store().setCursor(null);
+      hoverRef.current(null);
+    };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTyping(event.target) || event.ctrlKey || event.altKey || event.metaKey) return;

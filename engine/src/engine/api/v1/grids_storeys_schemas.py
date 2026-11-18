@@ -215,6 +215,20 @@ class CursorFormat(BaseModel):
     unit_label: str
 
 
+class LineRefOut(BaseModel):
+    grid_id: str
+    line_label: str
+
+
+class IntersectionOut(BaseModel):
+    """A grid intersection to snap to (spec 09 step 4): within a grid, or between two
+    visible grids where both drawn lines meet; `sources` are every line through it."""
+
+    point: PointOut
+    label: str  # "B/2" / "G1 B × G2 Q"
+    sources: list[LineRefOut]
+
+
 class TreeNodeOut(BaseModel):
     """A model explorer node (unit 3.5d); see engine/model/tree.py."""
 
@@ -242,6 +256,7 @@ class GridsStoreysView(BaseModel):
     storeys: list[StoreyOut]
     plan_extent: ExtentOut | None  # visible grids only; None without visible lines
     foundation_count: int  # project-wide (model tree section "Foundations")
+    intersections: list[IntersectionOut]  # visible grids only (snapping)
     tree: TreeNodeOut  # the model explorer (unit 3.5d)
     tree_expanded: list[str]  # expanded node keys that exist (saved, or the default)
     cursor: CursorFormat

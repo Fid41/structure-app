@@ -1198,6 +1198,8 @@ export interface components {
             foundation_count: number;
             /** Grids */
             grids: components["schemas"]["GridOut"][];
+            /** Intersections */
+            intersections: components["schemas"]["IntersectionOut"][];
             /**
              * Length Unit
              * @enum {string}
@@ -1230,6 +1232,18 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * IntersectionOut
+         * @description A grid intersection to snap to (spec 09 step 4): within a grid, or between two
+         *     visible grids where both drawn lines meet; `sources` are every line through it.
+         */
+        IntersectionOut: {
+            /** Label */
+            label: string;
+            point: components["schemas"]["PointOut"];
+            /** Sources */
+            sources: components["schemas"]["LineRefOut"][];
+        };
         JsonValue: unknown;
         /** LineLoad */
         LineLoad: {
@@ -1246,6 +1260,13 @@ export interface components {
             target_id: string;
             /** Value N Per Mm */
             value_N_per_mm: number;
+        };
+        /** LineRefOut */
+        LineRefOut: {
+            /** Grid Id */
+            grid_id: string;
+            /** Line Label */
+            line_label: string;
         };
         /** LoadCase */
         LoadCase: {

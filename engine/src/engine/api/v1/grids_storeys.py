@@ -36,6 +36,7 @@ from engine.model.grid_geometry import (
     grid_geometry,
     plan_extent,
 )
+from engine.model.grid_intersections import grid_intersections
 from engine.model.grid_labels import next_label
 from engine.model.project import Project, revalidated
 from engine.model.settings import LengthUnit, ProjectSettings
@@ -56,6 +57,8 @@ from .grids_storeys_schemas import (
     GridsStoreysResponse,
     GridsStoreysView,
     GridVisibilityRequest,
+    IntersectionOut,
+    LineRefOut,
     NextLabels,
     PointOut,
     StoreyIn,
@@ -201,6 +204,14 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
             [g for grid, g in zip(project.grids, geometries, strict=True) if grid.id not in hidden]
         ),
         foundation_count=foundation_count(project),
+        intersections=[
+            IntersectionOut(
+                point=_point(i.point),
+                label=i.label,
+                sources=[LineRefOut(grid_id=s.grid_id, line_label=s.line_label) for s in i.sources],
+            )
+            for i in grid_intersections([g for g in project.grids if g.id not in hidden])
+        ],
         tree=_tree_out(tree),
         tree_expanded=list(expanded_keys(project, tree)),
         cursor=CursorFormat(

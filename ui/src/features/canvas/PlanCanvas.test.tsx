@@ -241,3 +241,56 @@ describe("cursor readout", () => {
     expect(coordinateText(-0.6, mm)).toBe("-1");
   });
 });
+
+describe("snapping on the canvas", () => {
+  // 0.05 px/mm with the origin at (100, 500) px: B/2 (6000, 4500) mm is at (400, 275) px.
+  const T = { scale: 0.05, tx: 100, ty: 500 };
+  const marker = (container: HTMLElement) =>
+    container.querySelector('[data-konva="Group"][data-name="snap-marker"]');
+
+  it("shows a square marker and its label at the intersection, and the snapped readout", () => {
+    const { container } = show();
+    act(() => useCanvasStore.getState().setTransform(T));
+    fireEvent.mouseMove(canvas(), { clientX: 404, clientY: 272 });
+    const group = marker(container);
+    expect(group?.getAttribute("data-x")).toBe("400");
+    expect(group?.getAttribute("data-y")).toBe("275");
+    expect(group?.querySelector('[data-name="snap-intersection"]')).not.toBeNull();
+    expect(group).toHaveTextContent("Intersection B/2");
+    // The marker sits on the annotations layer.
+    expect(group?.closest('[data-konva="Layer"]')?.getAttribute("data-name")).toBe("annotations");
+    expect(screen.getByLabelText("Cursor position")).toHaveTextContent(
+      "x 6000 · y 4500 mm · Intersection B/2",
+    );
+  });
+
+  it("an × marker on a grid line; nothing away from the grid", () => {
+    const { container } = show();
+    act(() => useCanvasStore.getState().setTransform(T));
+    // (100 + 0.05 × 100, 500 − 0.05 × 2000) = 5 px right of line A at y 2000 mm.
+    fireEvent.mouseMove(canvas(), { clientX: 105, clientY: 400 });
+    expect(marker(container)?.querySelector('[data-name="snap-line"]')).not.toBeNull();
+    expect(marker(container)).toHaveTextContent("On line A (G1)");
+    fireEvent.mouseMove(canvas(), { clientX: 250, clientY: 400 }); // 3000, 2000 mm
+    expect(marker(container)).toBeNull();
+    expect(screen.getByLabelText("Cursor position")).toHaveTextContent("x 3000 · y 2000 mm");
+  });
+
+  it("no snapping while panning; the marker goes when the cursor leaves", () => {
+    const { container } = show();
+    act(() => useCanvasStore.getState().setTransform(T));
+    fireEvent.mouseMove(canvas(), { clientX: 404, clientY: 272 });
+    expect(marker(container)).not.toBeNull();
+    fireEvent.mouseDown(canvas(), { button: 1, clientX: 404, clientY: 272 });
+    expect(marker(container)).toBeNull();
+    fireEvent.mouseMove(canvas(), { clientX: 420, clientY: 280 });
+    expect(useCanvasStore.getState().snap).toBeNull();
+    fireEvent.mouseUp(window);
+    // The drag panned 16 px right and 8 px down: B/2 is now at (416, 283).
+    fireEvent.mouseMove(canvas(), { clientX: 418, clientY: 281 });
+    expect(marker(container)?.getAttribute("data-x")).toBe("416");
+    expect(marker(container)?.getAttribute("data-y")).toBe("283");
+    fireEvent.mouseLeave(canvas());
+    expect(marker(container)).toBeNull();
+  });
+});

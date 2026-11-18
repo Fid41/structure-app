@@ -7,7 +7,9 @@ import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { useCanvasStore } from "./canvasStore";
 import { GridLayer } from "./GridLayer";
 import { FIT_MARGIN_px, allGridShapes } from "./gridShapes";
-import { fitTo } from "./transform";
+import { SnapMarker } from "./SnapMarker";
+import { snap, snapTargets, type ElementSegment } from "./snapping";
+import { fitTo, type ScreenPoint } from "./transform";
 import { useCanvasColours } from "./useCanvasColours";
 import { useElementSize } from "./useElementSize";
 import { usePanZoom } from "./usePanZoom";
@@ -15,7 +17,10 @@ import { usePanZoom } from "./usePanZoom";
 /** Konva layers, bottom to top (spec 09 §2). Underlay arrives in spec 11, elements in 10. */
 export const CANVAS_LAYERS = ["underlay", "grids", "elements", "selection", "annotations"] as const;
 
-export function PlanCanvas() {
+const NO_SEGMENTS: readonly ElementSegment[] = [];
+
+/** `segments`: elements drawn as segments (snap endpoints / midpoints); none until spec 10. */
+export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly ElementSegment[] }) {
   const ref = useRef<HTMLElement>(null);
   const size = useElementSize(ref);
   const view = useGridsStoreysStore((state) => state.view);
@@ -49,7 +54,16 @@ export function PlanCanvas() {
     clearZoomTarget();
   }, [zoomTarget, hasSize, size]);
 
-  const { spaceHeld, panning } = usePanZoom(ref, fit);
+  const currentSnap = useCanvasStore((state) => state.snap);
+  const targets = useMemo(() => snapTargets(view, segments), [view, segments]);
+  const onHover = useCallback(
+    (at: ScreenPoint | null) => {
+      const { transform: t, setSnap } = useCanvasStore.getState();
+      setSnap(at === null || t === null ? null : snap(at, t, targets));
+    },
+    [targets],
+  );
+  const { spaceHeld, panning } = usePanZoom(ref, fit, onHover);
   const selectedGrids = useMemo(() => selectedOfKind(selectedIds, "grid"), [selectedIds]);
   const selectedLines = useMemo(() => selectedOfKind(selectedIds, "gridline"), [selectedIds]);
   const shapes = useMemo(
@@ -79,6 +93,9 @@ export function PlanCanvas() {
             <Layer key={name} name={name} listening={name !== "underlay" && name !== "grids"}>
               {name === "grids" && shapes !== null && (
                 <GridLayer shapes={shapes} colours={colours} />
+              )}
+              {name === "annotations" && currentSnap !== null && (
+                <SnapMarker snap={currentSnap} colours={colours} />
               )}
             </Layer>
           ))}
