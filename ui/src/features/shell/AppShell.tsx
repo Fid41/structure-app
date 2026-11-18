@@ -9,10 +9,11 @@ import { ProjectSetup } from "../project/ProjectSetup";
 import { useProjectStore } from "../project/projectStore";
 import { StartScreen } from "../start/StartScreen";
 import { useEffect } from "react";
+import { useCanvasStore } from "../canvas/canvasStore";
+import { PlanCanvas } from "../canvas/PlanCanvas";
 import { useEditorStore } from "../editor/editorStore";
 import { GridsStoreysScreen } from "../grids-storeys/GridsStoreysScreen";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
-import { CanvasArea } from "./CanvasArea";
 import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
@@ -41,6 +42,7 @@ export function AppShell() {
     // Grids and storeys follow the open project: loaded on open, cleared on close.
     const grids = useGridsStoreysStore.getState();
     useEditorStore.getState().reset();
+    useCanvasStore.getState().reset();
     if (projectPath === null) grids.clear();
     else void grids.load();
   }, [projectPath]);
@@ -51,7 +53,7 @@ export function AppShell() {
   else if (!projectOpen) main = <StartScreen />;
   else if (mainView === "projectSetup") main = <ProjectSetup mode="edit" />;
   else if (mainView === "gridsStoreys") main = <GridsStoreysScreen />;
-  else main = <CanvasArea />;
+  else main = <PlanCanvas />;
 
   return (
     <div className="flex h-screen flex-col bg-bg font-sans text-text">

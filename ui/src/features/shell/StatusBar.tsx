@@ -1,4 +1,5 @@
 import { focusRing } from "../../components/styles";
+import { CursorReadout } from "../canvas/CursorReadout";
 import { EngineStatus } from "../engine/EngineStatus";
 import { useErrorStore } from "../errors/errorStore";
 import { SaveStatusText } from "../project/SaveStatusText";
@@ -31,7 +32,8 @@ export function StatusBar() {
         ✗ Fails <span className="font-mono tabular-nums">0</span>
       </span>
       <SaveStatusText />
-      <div className="ml-auto">
+      <div className="ml-auto flex items-center gap-4">
+        <CursorReadout />
         <EngineStatus />
       </div>
     </footer>
