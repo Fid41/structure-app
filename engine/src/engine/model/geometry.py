@@ -93,13 +93,23 @@ def stack_storeys(base_level_mm: float, storeys: Iterable[Storey]) -> tuple[Stor
     )
 
 
+class GridLineRef(Frozen):
+    """A grid line a node lies on: grid id + line label (labels are unique per grid)."""
+
+    grid_id: Id
+    label: Label
+
+
 class Node(Frozen):
     """A plan point shared by all storeys (founder, unit 3.1).
 
     Columns span storeys at a node; beams connect two nodes on one storey; walls run
     through nodes. Two nodes within 1 mm of each other are rejected by `Project`.
+    `grid_lines` are the grid lines the node was placed on (engine-found, spec 10 step 1b);
+    step 2 makes the node follow them when the grid is edited (founder).
     """
 
     id: Id
     x_mm: Finite
     y_mm: Finite
+    grid_lines: tuple[GridLineRef, ...] = ()

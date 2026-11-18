@@ -1,0 +1,428 @@
+"""Model editing commands (spec 10 step 1b): pure functions, project in → project out.
+
+Lengths are mm (the API converts from the project unit). Each command returns the changed
+project (not yet re-validated: the caller runs every model check before using it), a label
+for the undo history and the ids it created. Rules:
+
+- Points become nodes: an existing node within `NODE_MERGE_TOLERANCE_mm` is reused,
+  otherwise a new node `N<n>` records the grid lines it lies on (`Node.grid_lines`).
+- Ids: the first free number per prefix (C, B, S, W, F; soils SP), unique across elements.
+- New elements take their size from `ProjectSettings.default_sizes` unless one is given.
+- Deleting elements also deletes their dependents (slabs bounded by a deleted beam or wall,
+  foundations under a deleted column or wall) and everything attached to the deleted ones
+  (loads, results, overrides, drawing edits), in one command (founder). `preview_delete`
+  lists them first, for the UI's confirmation.
+- Nodes no element uses are removed after every command.
+"""
+
+import itertools
+import math
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+
+from pydantic import JsonValue, ValidationError
+
+from engine.model.elements import (
+    Beam,
+    BeamFlange,
+    Column,
+    Element,
+    Foundation,
+    FoundationType,
+    Slab,
+    SlabType,
+    SoilProfile,
+    Wall,
+)
+from engine.model.geometry import Grid, GridLineRef, Node
+from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
+
+COLUMN_PREFIX = "C"
+BEAM_PREFIX = "B"
+SLAB_PREFIX = "S"
+WALL_PREFIX = "W"
+FOUNDATION_PREFIX = "F"
+SOIL_PREFIX = "SP"
+NODE_PREFIX = "N"
+
+# Fields `set_property` may change, per element kind (multi-select edit, spec 10).
+EDITABLE_FIELDS: dict[str, frozenset[str]] = {
+    "column": frozenset({"b_mm", "h_mm", "storey_from", "storey_to"}),
+    "beam": frozenset({"b_mm", "h_mm", "flange"}),
+    "slab": frozenset({"slab_type", "thickness_mm"}),
+    "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
+    "foundation": frozenset({"foundation_type", "soil_ref"}),
+}
+
+
+class CommandError(ValueError):
+    """The command cannot be applied (422 with the message)."""
+
+
+class UnknownIdError(LookupError):
+    """The command names an element or soil that does not exist (404)."""
+
+
+@dataclass(frozen=True)
+class PlanPoint:
+    x_mm: float
+    y_mm: float
+
+
+Location = PlanPoint | str  # a plan point, or an existing node id
+
+
+@dataclass(frozen=True)
+class Applied:
+    project: Project
+    label: str
+    created: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class DeletePreview:
+    elements: tuple[str, ...]  # the ids asked for
+    dependents: tuple[str, ...]  # slabs and foundations that go with them
+    loads: tuple[str, ...]  # applied loads on any of them
+
+
+def next_id(prefix: str, taken: Iterable[str]) -> str:
+    """`prefix` + the first number not in `taken` (G1, S2, C3, ...)."""
+    used = set(taken)
+    number = 1
+    while f"{prefix}{number}" in used:
+        number += 1
+    return f"{prefix}{number}"
+
+
+# --- nodes -------------------------------------------------------------------------------
+
+
+def grid_lines_through(grids: Sequence[Grid], x_mm: float, y_mm: float) -> tuple[GridLineRef, ...]:
+    """Every grid line (extended without end) that passes within the merge tolerance."""
+    refs: list[GridLineRef] = []
+    for grid in grids:
+        angle = math.radians(grid.angle_deg)
+        dx, dy = x_mm - grid.origin_x_mm, y_mm - grid.origin_y_mm
+        u_mm = dx * math.cos(angle) + dy * math.sin(angle)
+        v_mm = -dx * math.sin(angle) + dy * math.cos(angle)
+        for line in grid.lines:
+            along = u_mm if line.axis == "x" else v_mm
+            if abs(along - line.offset_mm) <= NODE_MERGE_TOLERANCE_mm:
+                refs.append(GridLineRef(grid_id=grid.id, label=line.label))
+    return tuple(refs)
+
+
+def node_at(project: Project, at: Location) -> tuple[Project, str]:
+    """The node at `at`: the named one, an existing one within the tolerance, or a new one."""
+    if isinstance(at, str):
+        if at not in {n.id for n in project.nodes}:
+            raise UnknownIdError(f"no node {at}")
+        return project, at
+    for n in project.nodes:
+        if math.hypot(n.x_mm - at.x_mm, n.y_mm - at.y_mm) <= NODE_MERGE_TOLERANCE_mm:
+            return project, n.id
+    node = Node(
+        id=next_id(NODE_PREFIX, (n.id for n in project.nodes)),
+        x_mm=at.x_mm,
+        y_mm=at.y_mm,
+        grid_lines=grid_lines_through(project.grids, at.x_mm, at.y_mm),
+    )
+    return project.model_copy(update={"nodes": (*project.nodes, node)}), node.id
+
+
+def without_unused_nodes(project: Project) -> Project:
+    used: set[str] = set()
+    for e in project.elements:
+        if isinstance(e, Column):
+            used.add(e.node)
+        elif isinstance(e, Beam):
+            used.update((e.start_node, e.end_node))
+        elif isinstance(e, Wall):
+            used.update(e.polyline)
+    nodes = tuple(n for n in project.nodes if n.id in used)
+    return project if nodes == project.nodes else project.model_copy(update={"nodes": nodes})
+
+
+def without_missing_grid_refs(project: Project) -> Project:
+    """Drop node refs to grid lines that no longer exist (a grid edit); nodes stay put."""
+    lines = {(g.id, line.label) for g in project.grids for line in g.lines}
+    nodes = tuple(
+        n.model_copy(
+            update={"grid_lines": tuple(r for r in n.grid_lines if (r.grid_id, r.label) in lines)}
+        )
+        for n in project.nodes
+    )
+    return project if nodes == project.nodes else project.model_copy(update={"nodes": nodes})
+
+
+# --- adding elements ---------------------------------------------------------------------
+
+
+ElementModel = type[Slab] | type[Beam] | type[Column] | type[Wall] | type[Foundation]
+
+
+def _added(
+    project: Project, prefix: str, kind: str, build: ElementModel, **fields: object
+) -> Applied:
+    element_id = next_id(prefix, (e.id for e in project.elements))
+    try:
+        element = build.model_validate({"id": element_id, **fields})
+    except ValidationError as error:
+        raise CommandError(_message(error)) from error
+    changed = project.model_copy(update={"elements": (*project.elements, element)})
+    return Applied(without_unused_nodes(changed), f"Add {kind} {element_id}", (element_id,))
+
+
+def add_column(
+    project: Project,
+    at: Location,
+    storey_from: str,
+    storey_to: str | None = None,
+    b_mm: float | None = None,
+    h_mm: float | None = None,
+) -> Applied:
+    sizes = project.settings.default_sizes
+    project, node = node_at(project, at)
+    return _added(
+        project,
+        COLUMN_PREFIX,
+        "column",
+        Column,
+        node=node,
+        storey_from=storey_from,
+        storey_to=storey_to or storey_from,
+        b_mm=sizes.column_b_mm if b_mm is None else b_mm,
+        h_mm=sizes.column_h_mm if h_mm is None else h_mm,
+    )
+
+
+def add_beam(
+    project: Project,
+    storey_id: str,
+    start: Location,
+    end: Location,
+    b_mm: float | None = None,
+    h_mm: float | None = None,
+    flange: BeamFlange | None = None,
+) -> Applied:
+    sizes = project.settings.default_sizes
+    project, start_node = node_at(project, start)
+    project, end_node = node_at(project, end)
+    if start_node == end_node:
+        raise CommandError("a beam needs two different points")
+    return _added(
+        project,
+        BEAM_PREFIX,
+        "beam",
+        Beam,
+        storey_id=storey_id,
+        start_node=start_node,
+        end_node=end_node,
+        b_mm=sizes.beam_b_mm if b_mm is None else b_mm,
+        h_mm=sizes.beam_h_mm if h_mm is None else h_mm,
+        flange=flange,
+    )
+
+
+def add_slab(
+    project: Project,
+    storey_id: str,
+    boundary: Sequence[str],
+    slab_type: SlabType = "two_way",
+    thickness_mm: float | None = None,
+) -> Applied:
+    thickness = project.settings.default_sizes.slab_thickness_mm
+    return _added(
+        project,
+        SLAB_PREFIX,
+        "slab",
+        Slab,
+        storey_id=storey_id,
+        boundary=tuple(boundary),
+        slab_type=slab_type,
+        thickness_mm=thickness if thickness_mm is None else thickness_mm,
+    )
+
+
+def add_wall(
+    project: Project,
+    storey_from: str,
+    storey_to: str | None,
+    points: Sequence[Location],
+    thickness_mm: float | None = None,
+    is_core: bool = False,
+) -> Applied:
+    polyline: list[str] = []
+    for point in points:
+        project, node = node_at(project, point)
+        polyline.append(node)
+    if any(a == b for a, b in itertools.pairwise(polyline)):
+        raise CommandError("a wall cannot have two consecutive points at the same place")
+    thickness = project.settings.default_sizes.wall_thickness_mm
+    return _added(
+        project,
+        WALL_PREFIX,
+        "wall",
+        Wall,
+        storey_from=storey_from,
+        storey_to=storey_to or storey_from,
+        polyline=tuple(polyline),
+        thickness_mm=thickness if thickness_mm is None else thickness_mm,
+        is_core=is_core,
+    )
+
+
+def add_foundation(
+    project: Project, foundation_type: FoundationType, supports: Sequence[str], soil_ref: str
+) -> Applied:
+    return _added(
+        project,
+        FOUNDATION_PREFIX,
+        "foundation",
+        Foundation,
+        foundation_type=foundation_type,
+        supports=tuple(supports),
+        soil_ref=soil_ref,
+    )
+
+
+# --- editing elements --------------------------------------------------------------------
+
+
+def move_column(project: Project, column_id: str, to: Location) -> Applied:
+    column = _element(project, column_id)
+    if not isinstance(column, Column):
+        raise CommandError(f"{column_id} is not a column")
+    project, node = node_at(project, to)
+    moved = column.model_copy(update={"node": node})
+    return Applied(
+        without_unused_nodes(_replaced(project, {column_id: moved})), f"Move column {column_id}"
+    )
+
+
+def set_property(
+    project: Project, element_ids: Sequence[str], field: str, value: JsonValue
+) -> Applied:
+    """Set one field on every listed element (multi-select edit)."""
+    if not element_ids:
+        raise CommandError("select at least one element")
+    if len(set(element_ids)) != len(element_ids):
+        raise CommandError("each element may be listed once")
+    changed: dict[str, Element] = {}
+    for element_id in element_ids:
+        element = _element(project, element_id)
+        if field not in EDITABLE_FIELDS[element.kind]:
+            allowed = ", ".join(sorted(EDITABLE_FIELDS[element.kind]))
+            raise CommandError(f"{element_id}: {field} cannot be edited here (allowed: {allowed})")
+        data = {**element.model_dump(), field: value}
+        try:
+            changed[element_id] = type(element).model_validate(data)
+        except ValidationError as error:
+            raise CommandError(f"{element_id}: {_message(error)}") from error
+    who = element_ids[0] if len(element_ids) == 1 else f"{len(element_ids)} elements"
+    return Applied(_replaced(project, changed), f"Edit {who}: {field}")
+
+
+def preview_delete(project: Project, element_ids: Sequence[str]) -> DeletePreview:
+    """What deleting `element_ids` removes: the elements, their dependents and loads."""
+    for element_id in element_ids:
+        _element(project, element_id)
+    if not element_ids:
+        raise CommandError("select at least one element")
+    asked = set(element_ids)
+    dependents = [
+        e.id
+        for e in project.elements
+        if e.id not in asked
+        and (
+            (isinstance(e, Slab) and asked & set(e.boundary))
+            or (isinstance(e, Foundation) and asked & set(e.supports))
+        )
+    ]
+    gone = asked | set(dependents)
+    loads = [load.id for load in project.loads.applied if load.target_id in gone]
+    return DeletePreview(tuple(dict.fromkeys(element_ids)), tuple(dependents), tuple(loads))
+
+
+def delete_elements(project: Project, element_ids: Sequence[str]) -> Applied:
+    preview = preview_delete(project, element_ids)
+    gone = set(preview.elements) | set(preview.dependents)
+    loads = project.loads.model_copy(
+        update={"applied": tuple(a for a in project.loads.applied if a.id not in preview.loads)}
+    )
+    changed = project.model_copy(
+        update={
+            "elements": tuple(e for e in project.elements if e.id not in gone),
+            "loads": loads,
+            "results": tuple(r for r in project.results if r.element_id not in gone),
+            "overrides": tuple(o for o in project.overrides if o.element_id not in gone),
+            "drawing_edits": tuple(d for d in project.drawing_edits if d.element_id not in gone),
+        }
+    )
+    what = ", ".join(preview.elements)
+    extra = len(preview.dependents)
+    label = f"Delete {what}" + (f" (+{extra} dependent{'s' if extra > 1 else ''})" if extra else "")
+    return Applied(without_unused_nodes(changed), label)
+
+
+# --- soils -------------------------------------------------------------------------------
+
+
+def add_soil(project: Project, fields: dict[str, JsonValue]) -> Applied:
+    soil_id = next_id(SOIL_PREFIX, (s.id for s in project.soils))
+    soil = _soil({"id": soil_id, **fields})
+    changed = project.model_copy(update={"soils": (*project.soils, soil)})
+    return Applied(changed, f"Add soil {soil_id}", (soil_id,))
+
+
+def edit_soil(project: Project, soil_id: str, fields: dict[str, JsonValue]) -> Applied:
+    soils = list(project.soils)
+    i = _soil_index(project, soil_id)
+    soils[i] = _soil({"id": soil_id, **fields})
+    return Applied(project.model_copy(update={"soils": tuple(soils)}), f"Edit soil {soil_id}")
+
+
+def delete_soil(project: Project, soil_id: str) -> Applied:
+    _soil_index(project, soil_id)
+    users = [e.id for e in project.elements if isinstance(e, Foundation) and e.soil_ref == soil_id]
+    if users:
+        raise CommandError(f"soil {soil_id} is used by {', '.join(users)}; change them first")
+    soils = tuple(s for s in project.soils if s.id != soil_id)
+    return Applied(project.model_copy(update={"soils": soils}), f"Delete soil {soil_id}")
+
+
+# --- helpers -----------------------------------------------------------------------------
+
+
+def _element(project: Project, element_id: str) -> Element:
+    for e in project.elements:
+        if e.id == element_id:
+            return e
+    raise UnknownIdError(f"no element {element_id}")
+
+
+def _replaced(project: Project, changed: dict[str, Element]) -> Project:
+    elements = tuple(changed.get(e.id, e) for e in project.elements)
+    return project.model_copy(update={"elements": elements})
+
+
+def _soil_index(project: Project, soil_id: str) -> int:
+    for i, s in enumerate(project.soils):
+        if s.id == soil_id:
+            return i
+    raise UnknownIdError(f"no soil {soil_id}")
+
+
+def _soil(data: dict[str, JsonValue]) -> SoilProfile:
+    try:
+        return SoilProfile.model_validate(data)
+    except ValidationError as error:
+        raise CommandError(_message(error)) from error
+
+
+def _message(error: ValidationError) -> str:
+    return "; ".join(
+        f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" if e["loc"] else str(e["msg"])
+        for e in error.errors()
+    ).replace("Value error, ", "")

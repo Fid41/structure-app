@@ -19,6 +19,7 @@ from engine.calc_trace.display import (
     length_text,
     level_text_m,
 )
+from engine.model.commands import next_id, without_missing_grid_refs
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
 from engine.model.grid_entry import (
     BAY_ENTRY_EXAMPLE,
@@ -334,14 +335,6 @@ def _grid(grid_id: str, body: GridIn, unit: LengthUnit) -> Grid:
     )
 
 
-def _next_id(prefix: str, taken: Iterable[str]) -> str:
-    used = set(taken)
-    number = 1
-    while f"{prefix}{number}" in used:
-        number += 1
-    return f"{prefix}{number}"
-
-
 def _index(ids: list[str], wanted: str, what: str) -> int:
     if wanted not in ids:
         raise HTTPException(status_code=404, detail=f"no {what} {wanted}")
@@ -367,7 +360,7 @@ def _apply(request: Request, change: Callable[[Project], Project], label: Label)
         with session.lock:
             current = session.current().project
             try:
-                changed = revalidated(change(current))
+                changed = revalidated(without_missing_grid_refs(change(current)))
             except ValidationError as error:
                 raise HTTPException(status_code=422, detail=_message(error)) from error
             if changed != current:
@@ -397,7 +390,7 @@ def post_grid(body: GridIn, request: Request) -> ModelResponse:
     """Add a grid; the engine gives it the next free id (G1, G2, ...)."""
 
     def change(project: Project) -> Project:
-        grid_id = _next_id(GRID_ID_PREFIX, (g.id for g in project.grids))
+        grid_id = next_id(GRID_ID_PREFIX, (g.id for g in project.grids))
         grid = _grid(grid_id, body, project.settings.length_unit)
         return project.model_copy(update={"grids": (*project.grids, grid)})
 
@@ -482,7 +475,7 @@ def post_storey(body: StoreyIn, request: Request) -> ModelResponse:
     """Add a storey on top; the engine gives it the next free id (S1, S2, ...)."""
 
     def change(project: Project) -> Project:
-        storey_id = _next_id(STOREY_ID_PREFIX, (s.id for s in project.storeys))
+        storey_id = next_id(STOREY_ID_PREFIX, (s.id for s in project.storeys))
         height_mm = length_to_mm(body.height, project.settings.length_unit)
         storey = Storey(id=storey_id, name=body.name, level_mm=0.0, height_mm=height_mm)
         return _with_storeys(project, (*project.storeys, storey))

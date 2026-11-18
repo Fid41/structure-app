@@ -46,7 +46,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [],
@@ -199,7 +207,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [
@@ -436,7 +452,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [
@@ -754,7 +778,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [
@@ -1153,7 +1185,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [
@@ -1552,7 +1592,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [
@@ -1967,7 +2015,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": 0.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [
@@ -2365,7 +2421,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [
@@ -2761,7 +2825,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [],
           "storeys": [
@@ -3082,7 +3154,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -3467,7 +3547,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -4162,7 +4250,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -5493,7 +5589,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -6921,7 +7025,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -8573,7 +8685,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -10225,7 +10345,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -11872,7 +12000,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -13336,7 +13472,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -14864,7 +15008,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -16392,7 +16544,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -17917,7 +18077,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -19556,7 +19724,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -21309,7 +21485,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -22945,7 +23129,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -24703,7 +24895,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -26464,7 +26664,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {
@@ -28215,7 +28423,15 @@
             "display_units": "kN_m_mm",
             "base_level_mm": -1200.0,
             "skip_io_labels": true,
-            "length_unit": "mm"
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
           },
           "grids": [
             {

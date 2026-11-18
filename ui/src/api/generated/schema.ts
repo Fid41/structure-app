@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Command
+         * @description Apply one editing command to the open project (undoable).
+         */
+        post: operations["post_command_api_v1_commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -504,6 +524,60 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddBeam */
+        AddBeam: {
+            /** B Mm */
+            b_mm?: number | null;
+            /** End */
+            end: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
+            flange?: components["schemas"]["BeamFlange"] | null;
+            /** H Mm */
+            h_mm?: number | null;
+            /** Start */
+            start: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
+            /** Storey Id */
+            storey_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_beam";
+        };
+        /** AddColumn */
+        AddColumn: {
+            /** At */
+            at: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
+            /** B Mm */
+            b_mm?: number | null;
+            /** H Mm */
+            h_mm?: number | null;
+            /** Storey From */
+            storey_from: string;
+            /** Storey To */
+            storey_to?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_column";
+        };
+        /** AddFoundation */
+        AddFoundation: {
+            /**
+             * Foundation Type
+             * @enum {string}
+             */
+            foundation_type: "pad" | "strip" | "combined";
+            /** Soil Ref */
+            soil_ref: string;
+            /** Supports */
+            supports: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_foundation";
+        };
         /**
          * AddLinesRequest
          * @description Append lines after the last line on `axis`, labelled by the engine. Three forms:
@@ -531,6 +605,63 @@ export interface components {
             spacing?: number | null;
             /** Text */
             text?: string | null;
+        };
+        /** AddSlab */
+        AddSlab: {
+            /** Boundary */
+            boundary: string[];
+            /**
+             * Slab Type
+             * @default two_way
+             * @enum {string}
+             */
+            slab_type: "one_way" | "two_way";
+            /** Storey Id */
+            storey_id: string;
+            /** Thickness Mm */
+            thickness_mm?: number | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_slab";
+        };
+        /** AddSoil */
+        AddSoil: {
+            /** Bearing Capacity Kpa */
+            bearing_capacity_kPa: number;
+            /** Founding Depth Mm */
+            founding_depth_mm?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_soil";
+            /** Unit Weight Kn Per M3 */
+            unit_weight_kN_per_m3: number;
+        };
+        /** AddWall */
+        AddWall: {
+            /**
+             * Is Core
+             * @default false
+             */
+            is_core: boolean;
+            /** Points */
+            points: (components["schemas"]["PointIn"] | components["schemas"]["NodeIn"])[];
+            /** Storey From */
+            storey_from: string;
+            /** Storey To */
+            storey_to?: string | null;
+            /** Thickness Mm */
+            thickness_mm?: number | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_wall";
         };
         /**
          * AnalysisSummary
@@ -764,6 +895,21 @@ export interface components {
          * @enum {string}
          */
         CombinationRule: "6.10" | "6.10a/b";
+        /** CommandResponse */
+        CommandResponse: {
+            /** Code Label */
+            code_label: string;
+            /** Created */
+            created: string[];
+            history: components["schemas"]["HistoryOut"];
+            /** Notice */
+            notice?: string | null;
+            /** Path */
+            path: string;
+            preview?: components["schemas"]["DeletePreviewOut"] | null;
+            project: components["schemas"]["Project"];
+            view: components["schemas"]["ModelView"];
+        };
         /**
          * Covers
          * @description Nominal cover by element type. Practice defaults, checked by each designer.
@@ -824,6 +970,14 @@ export interface components {
              *         "slab_mm": 25,
              *         "wall_mm": 30
              *       },
+             *       "default_sizes": {
+             *         "beam_b_mm": 230,
+             *         "beam_h_mm": 450,
+             *         "column_b_mm": 230,
+             *         "column_h_mm": 230,
+             *         "slab_thickness_mm": 150,
+             *         "wall_thickness_mm": 200
+             *       },
              *       "display_units": "kN_m_mm",
              *       "ec2": {
              *         "combination_rule": "6.10",
@@ -867,6 +1021,80 @@ export interface components {
             mm_per_unit: number;
             /** Unit Label */
             unit_label: string;
+        };
+        /**
+         * DefaultSizes
+         * @description Sizes a newly placed element starts with (founder practice defaults, spec 10; editable
+         *     in project setup later). Not part of the design basis: elements store their own sizes.
+         */
+        DefaultSizes: {
+            /**
+             * Beam B Mm
+             * @default 230
+             */
+            beam_b_mm: number;
+            /**
+             * Beam H Mm
+             * @default 450
+             */
+            beam_h_mm: number;
+            /**
+             * Column B Mm
+             * @default 230
+             */
+            column_b_mm: number;
+            /**
+             * Column H Mm
+             * @default 230
+             */
+            column_h_mm: number;
+            /**
+             * Slab Thickness Mm
+             * @default 150
+             */
+            slab_thickness_mm: number;
+            /**
+             * Wall Thickness Mm
+             * @default 200
+             */
+            wall_thickness_mm: number;
+        };
+        /**
+         * DeleteElements
+         * @description Delete elements with their dependents; `dry_run` only lists what would go.
+         */
+        DeleteElements: {
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /** Ids */
+            ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "delete_elements";
+        };
+        /** DeletePreviewOut */
+        DeletePreviewOut: {
+            /** Dependents */
+            dependents: string[];
+            /** Elements */
+            elements: string[];
+            /** Loads */
+            loads: string[];
+        };
+        /** DeleteSoil */
+        DeleteSoil: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "delete_soil";
         };
         /**
          * DesignResultModel
@@ -975,6 +1203,24 @@ export interface components {
             fywk_MPa: number;
             /** @default UK NA */
             national_annex: components["schemas"]["EC2NationalAnnex"];
+        };
+        /** EditSoil */
+        EditSoil: {
+            /** Bearing Capacity Kpa */
+            bearing_capacity_kPa: number;
+            /** Founding Depth Mm */
+            founding_depth_mm?: number | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "edit_soil";
+            /** Unit Weight Kn Per M3 */
+            unit_weight_kN_per_m3: number;
         };
         /**
          * ElementCounts
@@ -1173,6 +1419,16 @@ export interface components {
             /** Spacing Text */
             spacing_text: string | null;
             start: components["schemas"]["PointOut"];
+        };
+        /**
+         * GridLineRef
+         * @description A grid line a node lies on: grid id + line label (labels are unique per grid).
+         */
+        GridLineRef: {
+            /** Grid Id */
+            grid_id: string;
+            /** Label */
+            label: string;
         };
         /** GridOut */
         GridOut: {
@@ -1375,6 +1631,18 @@ export interface components {
             /** X M */
             x_m: number;
         };
+        /** MoveColumn */
+        MoveColumn: {
+            /** Id */
+            id: string;
+            /** To */
+            to: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "move_column";
+        };
         /**
          * NextLabels
          * @description Suggested label for the next line on each axis; None when there is none.
@@ -1391,14 +1659,26 @@ export interface components {
          *
          *     Columns span storeys at a node; beams connect two nodes on one storey; walls run
          *     through nodes. Two nodes within 1 mm of each other are rejected by `Project`.
+         *     `grid_lines` are the grid lines the node was placed on (engine-found, spec 10 step 1b);
+         *     step 2 makes the node follow them when the grid is edited (founder).
          */
         Node: {
+            /**
+             * Grid Lines
+             * @default []
+             */
+            grid_lines: components["schemas"]["GridLineRef"][];
             /** Id */
             id: string;
             /** X Mm */
             x_mm: number;
             /** Y Mm */
             y_mm: number;
+        };
+        /** NodeIn */
+        NodeIn: {
+            /** Node */
+            node: string;
         };
         /** OpenProjectRequest */
         OpenProjectRequest: {
@@ -1449,6 +1729,13 @@ export interface components {
             value: number;
             /** X M */
             x_m: number;
+        };
+        /** PointIn */
+        PointIn: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /** PointLoad */
         PointLoad: {
@@ -1562,6 +1849,14 @@ export interface components {
              *         "slab_mm": 25,
              *         "wall_mm": 30
              *       },
+             *       "default_sizes": {
+             *         "beam_b_mm": 230,
+             *         "beam_h_mm": 450,
+             *         "column_b_mm": 230,
+             *         "column_h_mm": 230,
+             *         "slab_thickness_mm": 150,
+             *         "wall_thickness_mm": 200
+             *       },
              *       "display_units": "kN_m_mm",
              *       "ec2": {
              *         "combination_rule": "6.10",
@@ -1666,6 +1961,17 @@ export interface components {
              *     }
              */
             covers: components["schemas"]["Covers"];
+            /**
+             * @default {
+             *       "beam_b_mm": 230,
+             *       "beam_h_mm": 450,
+             *       "column_b_mm": 230,
+             *       "column_h_mm": 230,
+             *       "slab_thickness_mm": 150,
+             *       "wall_thickness_mm": 200
+             *     }
+             */
+            default_sizes: components["schemas"]["DefaultSizes"];
             /**
              * Display Units
              * @default kN_m_mm
@@ -1893,6 +2199,22 @@ export interface components {
              */
             unit: "kN·m" | "kN";
         };
+        /**
+         * SetProperty
+         * @description Set one field on every listed element (multi-select edit).
+         */
+        SetProperty: {
+            /** Field */
+            field: string;
+            /** Ids */
+            ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_property";
+            value: components["schemas"]["JsonValue"];
+        };
         /** SettingsResponse */
         SettingsResponse: {
             /** Code Label */
@@ -1986,6 +2308,8 @@ export interface components {
         SoilProfile: {
             /** Bearing Capacity Kpa */
             bearing_capacity_kPa: number;
+            /** Founding Depth Mm */
+            founding_depth_mm?: number | null;
             /** Id */
             id: string;
             /** Name */
@@ -2204,6 +2528,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    post_command_api_v1_commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_health_api_v1_health_get: {
         parameters: {
             query?: never;

@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from engine.codes.bs8110.edition import BS8110Edition
 from engine.codes.ec2.settings import CombinationRule, EC2NationalAnnex
 from engine.model.elements import Beam, BeamFlange, Column, Foundation, Slab, SoilProfile, Wall
-from engine.model.geometry import Grid, GridLine, Node, Storey
+from engine.model.geometry import Grid, GridLine, GridLineRef, Node, Storey
 from engine.model.loads import AreaLoad, LineLoad, LoadCase, Loads, PointLoad
 from engine.model.project import (
     DrawingEdit,
@@ -64,7 +64,12 @@ def full_project() -> Project:
         Storey(id="L1", name="Level 1", level_mm=3500, height_mm=3000),
     )
     nodes = (
-        Node(id="N1", x_mm=0, y_mm=0),
+        Node(
+            id="N1",
+            x_mm=0,
+            y_mm=0,
+            grid_lines=(GridLineRef(grid_id="G1", label="A"), GridLineRef(grid_id="G1", label="1")),
+        ),
         Node(id="N2", x_mm=6000, y_mm=0),
         Node(id="N3", x_mm=6000, y_mm=4500.25),
         Node(id="N4", x_mm=0.1 + 0.2, y_mm=4500.25),  # 0.30000000000000004 must survive

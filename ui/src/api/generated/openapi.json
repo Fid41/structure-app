@@ -1,6 +1,190 @@
 {
   "components": {
     "schemas": {
+      "AddBeam": {
+        "additionalProperties": false,
+        "properties": {
+          "b_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B Mm"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/NodeIn"
+              }
+            ],
+            "title": "End"
+          },
+          "flange": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeamFlange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "h_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Mm"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/NodeIn"
+              }
+            ],
+            "title": "Start"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "add_beam",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "storey_id",
+          "start",
+          "end"
+        ],
+        "title": "AddBeam",
+        "type": "object"
+      },
+      "AddColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/NodeIn"
+              }
+            ],
+            "title": "At"
+          },
+          "b_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B Mm"
+          },
+          "h_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Mm"
+          },
+          "storey_from": {
+            "title": "Storey From",
+            "type": "string"
+          },
+          "storey_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey To"
+          },
+          "type": {
+            "const": "add_column",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "at",
+          "storey_from"
+        ],
+        "title": "AddColumn",
+        "type": "object"
+      },
+      "AddFoundation": {
+        "additionalProperties": false,
+        "properties": {
+          "foundation_type": {
+            "enum": [
+              "pad",
+              "strip",
+              "combined"
+            ],
+            "title": "Foundation Type",
+            "type": "string"
+          },
+          "soil_ref": {
+            "title": "Soil Ref",
+            "type": "string"
+          },
+          "supports": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Supports",
+            "type": "array"
+          },
+          "type": {
+            "const": "add_foundation",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "foundation_type",
+          "supports",
+          "soil_ref"
+        ],
+        "title": "AddFoundation",
+        "type": "object"
+      },
       "AddLinesRequest": {
         "additionalProperties": false,
         "description": "Append lines after the last line on `axis`, labelled by the engine. Three forms:\n\n- neither `text` nor `spacing`: the first line of an empty axis, at the grid origin;\n- `spacing` alone: one line at that spacing after the last (the axis has lines);\n- bays: `text` as typed in the quick entry (\"5 × 6000\" in mm, \"5 × 6.0\" in m) or\n  `spacing` with `count`; on an empty axis the origin line comes first (5 bays =\n  6 lines).\n\nLengths are in the project's length unit. `label` replaces the suggested label and is\nallowed only when one line is added.",
@@ -67,6 +251,164 @@
           "axis"
         ],
         "title": "AddLinesRequest",
+        "type": "object"
+      },
+      "AddSlab": {
+        "additionalProperties": false,
+        "properties": {
+          "boundary": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Boundary",
+            "type": "array"
+          },
+          "slab_type": {
+            "default": "two_way",
+            "enum": [
+              "one_way",
+              "two_way"
+            ],
+            "title": "Slab Type",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          },
+          "type": {
+            "const": "add_slab",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "storey_id",
+          "boundary"
+        ],
+        "title": "AddSlab",
+        "type": "object"
+      },
+      "AddSoil": {
+        "additionalProperties": false,
+        "properties": {
+          "bearing_capacity_kPa": {
+            "exclusiveMinimum": 0.0,
+            "title": "Bearing Capacity Kpa",
+            "type": "number"
+          },
+          "founding_depth_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Founding Depth Mm"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "add_soil",
+            "title": "Type",
+            "type": "string"
+          },
+          "unit_weight_kN_per_m3": {
+            "exclusiveMinimum": 0.0,
+            "title": "Unit Weight Kn Per M3",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "bearing_capacity_kPa",
+          "unit_weight_kN_per_m3",
+          "type"
+        ],
+        "title": "AddSoil",
+        "type": "object"
+      },
+      "AddWall": {
+        "additionalProperties": false,
+        "properties": {
+          "is_core": {
+            "default": false,
+            "title": "Is Core",
+            "type": "boolean"
+          },
+          "points": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PointIn"
+                },
+                {
+                  "$ref": "#/components/schemas/NodeIn"
+                }
+              ]
+            },
+            "minItems": 2,
+            "title": "Points",
+            "type": "array"
+          },
+          "storey_from": {
+            "title": "Storey From",
+            "type": "string"
+          },
+          "storey_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey To"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          },
+          "type": {
+            "const": "add_wall",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "storey_from",
+          "points"
+        ],
+        "title": "AddWall",
         "type": "object"
       },
       "AnalysisSummary": {
@@ -613,6 +955,65 @@
         "title": "CombinationRule",
         "type": "string"
       },
+      "CommandResponse": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "history": {
+            "$ref": "#/components/schemas/HistoryOut"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeletePreviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "view": {
+            "$ref": "#/components/schemas/ModelView"
+          }
+        },
+        "required": [
+          "path",
+          "project",
+          "code_label",
+          "history",
+          "view",
+          "created"
+        ],
+        "title": "CommandResponse",
+        "type": "object"
+      },
       "Covers": {
         "additionalProperties": false,
         "description": "Nominal cover by element type. Practice defaults, checked by each designer.",
@@ -690,6 +1091,14 @@
                 "foundation_mm": 50.0,
                 "slab_mm": 25.0,
                 "wall_mm": 30.0
+              },
+              "default_sizes": {
+                "beam_b_mm": 230.0,
+                "beam_h_mm": 450.0,
+                "column_b_mm": 230.0,
+                "column_h_mm": 230.0,
+                "slab_thickness_mm": 150.0,
+                "wall_thickness_mm": 200.0
               },
               "display_units": "kN_m_mm",
               "ec2": {
@@ -770,6 +1179,132 @@
           "unit_label"
         ],
         "title": "CursorFormat",
+        "type": "object"
+      },
+      "DefaultSizes": {
+        "additionalProperties": false,
+        "description": "Sizes a newly placed element starts with (founder practice defaults, spec 10; editable\nin project setup later). Not part of the design basis: elements store their own sizes.",
+        "properties": {
+          "beam_b_mm": {
+            "default": 230.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Beam B Mm",
+            "type": "number"
+          },
+          "beam_h_mm": {
+            "default": 450.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Beam H Mm",
+            "type": "number"
+          },
+          "column_b_mm": {
+            "default": 230.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Column B Mm",
+            "type": "number"
+          },
+          "column_h_mm": {
+            "default": 230.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Column H Mm",
+            "type": "number"
+          },
+          "slab_thickness_mm": {
+            "default": 150.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Slab Thickness Mm",
+            "type": "number"
+          },
+          "wall_thickness_mm": {
+            "default": 200.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Wall Thickness Mm",
+            "type": "number"
+          }
+        },
+        "title": "DefaultSizes",
+        "type": "object"
+      },
+      "DeleteElements": {
+        "additionalProperties": false,
+        "description": "Delete elements with their dependents; `dry_run` only lists what would go.",
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "delete_elements",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "ids"
+        ],
+        "title": "DeleteElements",
+        "type": "object"
+      },
+      "DeletePreviewOut": {
+        "properties": {
+          "dependents": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dependents",
+            "type": "array"
+          },
+          "elements": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "loads": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Loads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "elements",
+          "dependents",
+          "loads"
+        ],
+        "title": "DeletePreviewOut",
+        "type": "object"
+      },
+      "DeleteSoil": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "delete_soil",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "DeleteSoil",
         "type": "object"
       },
       "DesignResultModel": {
@@ -1011,6 +1546,55 @@
           }
         },
         "title": "EC2Settings",
+        "type": "object"
+      },
+      "EditSoil": {
+        "additionalProperties": false,
+        "properties": {
+          "bearing_capacity_kPa": {
+            "exclusiveMinimum": 0.0,
+            "title": "Bearing Capacity Kpa",
+            "type": "number"
+          },
+          "founding_depth_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Founding Depth Mm"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "edit_soil",
+            "title": "Type",
+            "type": "string"
+          },
+          "unit_weight_kN_per_m3": {
+            "exclusiveMinimum": 0.0,
+            "title": "Unit Weight Kn Per M3",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "bearing_capacity_kPa",
+          "unit_weight_kN_per_m3",
+          "type",
+          "id"
+        ],
+        "title": "EditSoil",
         "type": "object"
       },
       "ElementCounts": {
@@ -1431,6 +2015,31 @@
           "direction"
         ],
         "title": "GridLineOut",
+        "type": "object"
+      },
+      "GridLineRef": {
+        "additionalProperties": false,
+        "description": "A grid line a node lies on: grid id + line label (labels are unique per grid).",
+        "properties": {
+          "grid_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Grid Id",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grid_id",
+          "label"
+        ],
+        "title": "GridLineRef",
         "type": "object"
       },
       "GridOut": {
@@ -1964,6 +2573,38 @@
         "title": "MomentPointOut",
         "type": "object"
       },
+      "MoveColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/NodeIn"
+              }
+            ],
+            "title": "To"
+          },
+          "type": {
+            "const": "move_column",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "to"
+        ],
+        "title": "MoveColumn",
+        "type": "object"
+      },
       "NextLabels": {
         "description": "Suggested label for the next line on each axis; None when there is none.",
         "properties": {
@@ -1999,8 +2640,16 @@
       },
       "Node": {
         "additionalProperties": false,
-        "description": "A plan point shared by all storeys (founder, unit 3.1).\n\nColumns span storeys at a node; beams connect two nodes on one storey; walls run\nthrough nodes. Two nodes within 1 mm of each other are rejected by `Project`.",
+        "description": "A plan point shared by all storeys (founder, unit 3.1).\n\nColumns span storeys at a node; beams connect two nodes on one storey; walls run\nthrough nodes. Two nodes within 1 mm of each other are rejected by `Project`.\n`grid_lines` are the grid lines the node was placed on (engine-found, spec 10 step 1b);\nstep 2 makes the node follow them when the grid is edited (founder).",
         "properties": {
+          "grid_lines": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GridLineRef"
+            },
+            "title": "Grid Lines",
+            "type": "array"
+          },
           "id": {
             "maxLength": 64,
             "minLength": 1,
@@ -2023,6 +2672,21 @@
           "y_mm"
         ],
         "title": "Node",
+        "type": "object"
+      },
+      "NodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "minLength": 1,
+            "title": "Node",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node"
+        ],
+        "title": "NodeIn",
         "type": "object"
       },
       "OpenProjectRequest": {
@@ -2149,6 +2813,25 @@
           "label"
         ],
         "title": "PeakOut",
+        "type": "object"
+      },
+      "PointIn": {
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "PointIn",
         "type": "object"
       },
       "PointLoad": {
@@ -2370,6 +3053,14 @@
                 "slab_mm": 25.0,
                 "wall_mm": 30.0
               },
+              "default_sizes": {
+                "beam_b_mm": 230.0,
+                "beam_h_mm": 450.0,
+                "column_b_mm": 230.0,
+                "column_h_mm": 230.0,
+                "slab_thickness_mm": 150.0,
+                "wall_thickness_mm": 200.0
+              },
               "display_units": "kN_m_mm",
               "ec2": {
                 "combination_rule": "6.10",
@@ -2530,6 +3221,17 @@
               "foundation_mm": 50.0,
               "slab_mm": 25.0,
               "wall_mm": 30.0
+            }
+          },
+          "default_sizes": {
+            "$ref": "#/components/schemas/DefaultSizes",
+            "default": {
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
             }
           },
           "display_units": {
@@ -3128,6 +3830,40 @@
         "title": "SectionOut",
         "type": "object"
       },
+      "SetProperty": {
+        "additionalProperties": false,
+        "description": "Set one field on every listed element (multi-select edit).",
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "set_property",
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/JsonValue"
+          }
+        },
+        "required": [
+          "type",
+          "ids",
+          "field",
+          "value"
+        ],
+        "title": "SetProperty",
+        "type": "object"
+      },
       "SettingsResponse": {
         "properties": {
           "code_label": {
@@ -3310,6 +4046,18 @@
             "exclusiveMinimum": 0.0,
             "title": "Bearing Capacity Kpa",
             "type": "number"
+          },
+          "founding_depth_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Founding Depth Mm"
           },
           "id": {
             "maxLength": 64,
@@ -3914,6 +4662,96 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/commands": {
+      "post": {
+        "description": "Apply one editing command to the open project (undoable).",
+        "operationId": "post_command_api_v1_commands_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "add_beam": "#/components/schemas/AddBeam",
+                    "add_column": "#/components/schemas/AddColumn",
+                    "add_foundation": "#/components/schemas/AddFoundation",
+                    "add_slab": "#/components/schemas/AddSlab",
+                    "add_soil": "#/components/schemas/AddSoil",
+                    "add_wall": "#/components/schemas/AddWall",
+                    "delete_elements": "#/components/schemas/DeleteElements",
+                    "delete_soil": "#/components/schemas/DeleteSoil",
+                    "edit_soil": "#/components/schemas/EditSoil",
+                    "move_column": "#/components/schemas/MoveColumn",
+                    "set_property": "#/components/schemas/SetProperty"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AddColumn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddBeam"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddSlab"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddWall"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddFoundation"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoveColumn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetProperty"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeleteElements"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddSoil"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EditSoil"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeleteSoil"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Command"
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Report that the engine is running, with its package version.",

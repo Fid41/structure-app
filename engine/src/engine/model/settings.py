@@ -27,7 +27,7 @@ from engine.codes.ec2.settings import (
 )
 from engine.codes.ec2.settings import SHORT_LABEL as EC2_SHORT_LABEL
 from engine.detailing.bars import DEFAULT_BAR_MARK, BarMark
-from engine.model.base import Finite, Frozen, Text
+from engine.model.base import Finite, Frozen, Positive, Text
 
 DesignCodeName = Literal["BS8110", "EC2"]
 BS8110Exposure = Literal["mild", "moderate", "severe", "very_severe", "most_severe"]
@@ -185,6 +185,18 @@ class Covers(Frozen):
     foundation_mm: Cover = 50.0
 
 
+class DefaultSizes(Frozen):
+    """Sizes a newly placed element starts with (founder practice defaults, spec 10; editable
+    in project setup later). Not part of the design basis: elements store their own sizes."""
+
+    column_b_mm: Positive = 230.0
+    column_h_mm: Positive = 230.0
+    beam_b_mm: Positive = 230.0
+    beam_h_mm: Positive = 450.0
+    slab_thickness_mm: Positive = 150.0
+    wall_thickness_mm: Positive = 200.0
+
+
 class ProjectSettings(Frozen):
     name: Text = "Untitled project"
     client: Text = ""
@@ -201,6 +213,7 @@ class ProjectSettings(Frozen):
     skip_io_labels: bool = True
     # Grid spacings, offsets, origin and storey heights are entered and shown in this unit.
     length_unit: LengthUnit = "mm"
+    default_sizes: DefaultSizes = DefaultSizes()
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""

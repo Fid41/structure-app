@@ -1,0 +1,131 @@
+"""POST /api/v1/commands: every element and soil edit is a command (spec 10 step 1b).
+
+The engine converts plan points from the project length unit to mm (the one place), runs
+the command, checks the whole changed project and records it in the undo history under the
+command's label. A refused command changes nothing. Errors: no project 409, unknown id 404,
+a broken rule 422 with its message. `delete_elements` with `dry_run` returns what would be
+deleted (the element, its dependents and their loads) without changing anything.
+"""
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import JsonValue, ValidationError
+
+from engine.model import commands as cmd
+from engine.model.project import Project, revalidated
+from engine.units import length_to_mm
+
+from .commands_schemas import (
+    AddBeam,
+    AddColumn,
+    AddFoundation,
+    AddSlab,
+    AddSoil,
+    AddWall,
+    Command,
+    CommandResponse,
+    DeleteElements,
+    DeletePreviewOut,
+    DeleteSoil,
+    EditSoil,
+    Location,
+    MoveColumn,
+    NodeIn,
+    SetProperty,
+)
+from .grids_storeys import model_view
+from .project import project_response, run_session_action, session_of
+
+router = APIRouter()
+
+
+def _location(at: Location, project: Project) -> cmd.Location:
+    if isinstance(at, NodeIn):
+        return at.node
+    unit = project.settings.length_unit
+    return cmd.PlanPoint(length_to_mm(at.x, unit), length_to_mm(at.y, unit))
+
+
+def _soil_fields(body: AddSoil | EditSoil) -> dict[str, JsonValue]:
+    return body.model_dump(exclude={"type", "id"})
+
+
+def _run(project: Project, body: Command) -> cmd.Applied:
+    match body:
+        case AddColumn():
+            at = _location(body.at, project)
+            return cmd.add_column(
+                project, at, body.storey_from, body.storey_to, body.b_mm, body.h_mm
+            )
+        case AddBeam():
+            start, end = _location(body.start, project), _location(body.end, project)
+            return cmd.add_beam(
+                project, body.storey_id, start, end, body.b_mm, body.h_mm, body.flange
+            )
+        case AddSlab():
+            return cmd.add_slab(
+                project, body.storey_id, body.boundary, body.slab_type, body.thickness_mm
+            )
+        case AddWall():
+            points = [_location(p, project) for p in body.points]
+            return cmd.add_wall(
+                project, body.storey_from, body.storey_to, points, body.thickness_mm, body.is_core
+            )
+        case AddFoundation():
+            return cmd.add_foundation(project, body.foundation_type, body.supports, body.soil_ref)
+        case MoveColumn():
+            return cmd.move_column(project, body.id, _location(body.to, project))
+        case SetProperty():
+            return cmd.set_property(project, body.ids, body.field, body.value)
+        case DeleteElements():
+            return cmd.delete_elements(project, body.ids)
+        case AddSoil():
+            return cmd.add_soil(project, _soil_fields(body))
+        case EditSoil():
+            return cmd.edit_soil(project, body.id, _soil_fields(body))
+        case DeleteSoil():
+            return cmd.delete_soil(project, body.id)
+
+
+def _message(error: ValidationError) -> str:
+    return "; ".join(str(e["msg"]).removeprefix("Value error, ") for e in error.errors())
+
+
+@router.post("/commands")
+def post_command(body: Command, request: Request) -> CommandResponse:
+    """Apply one editing command to the open project (undoable)."""
+    session = session_of(request)
+
+    def run() -> CommandResponse:
+        with session.lock:
+            current = session.current().project
+            created: list[str] = []
+            preview: DeletePreviewOut | None = None
+            try:
+                if isinstance(body, DeleteElements) and body.dry_run:
+                    found = cmd.preview_delete(current, body.ids)
+                    preview = DeletePreviewOut(
+                        elements=list(found.elements),
+                        dependents=list(found.dependents),
+                        loads=list(found.loads),
+                    )
+                else:
+                    applied = _run(current, body)
+                    changed = revalidated(applied.project)
+                    created = list(applied.created)
+                    if changed != current:
+                        session.apply(applied.label, changed)
+            except cmd.UnknownIdError as error:
+                raise HTTPException(status_code=404, detail=str(error)) from error
+            except cmd.CommandError as error:
+                raise HTTPException(status_code=422, detail=str(error)) from error
+            except ValidationError as error:
+                raise HTTPException(status_code=422, detail=_message(error)) from error
+            response = project_response(session.current())
+        return CommandResponse(
+            **dict(response),
+            view=model_view(response.project),
+            created=created,
+            preview=preview,
+        )
+
+    return run_session_action(run)

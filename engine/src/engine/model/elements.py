@@ -83,3 +83,5 @@ class SoilProfile(Frozen):
     name: Text
     bearing_capacity_kPa: Positive
     unit_weight_kN_per_m3: Positive
+    # Depth below ground of the founding level; None until entered (spec 10 step 1b).
+    founding_depth_mm: Positive | None = None

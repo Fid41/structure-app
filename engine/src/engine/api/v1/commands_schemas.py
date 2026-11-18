@@ -1,0 +1,147 @@
+"""Request and response models for POST /api/v1/commands (spec 10 step 1b).
+
+Plan points (`x`, `y`) are in the project's length unit and converted to mm by the engine;
+section sizes and the founding depth are always mm (their field names say so).
+"""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
+
+from engine.model.elements import BeamFlange, FoundationType, SlabType
+
+from .grids_storeys_schemas import ModelResponse
+
+Finite = Annotated[float, Field(allow_inf_nan=False)]
+Size = Annotated[float, Field(gt=0, allow_inf_nan=False)]
+Ids = Annotated[list[str], Field(min_length=1)]
+
+
+class _Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class PointIn(_Request):
+    x: Finite
+    y: Finite
+
+
+class NodeIn(_Request):
+    node: str = Field(min_length=1)
+
+
+Location = PointIn | NodeIn
+
+
+class AddColumn(_Request):
+    type: Literal["add_column"]
+    at: Location
+    storey_from: str
+    storey_to: str | None = None  # None: the column spans `storey_from` only
+    b_mm: Size | None = None  # None: the project's default size
+    h_mm: Size | None = None
+
+
+class AddBeam(_Request):
+    type: Literal["add_beam"]
+    storey_id: str
+    start: Location
+    end: Location
+    b_mm: Size | None = None
+    h_mm: Size | None = None
+    flange: BeamFlange | None = None
+
+
+class AddSlab(_Request):
+    type: Literal["add_slab"]
+    storey_id: str
+    boundary: Ids  # supporting beam / wall ids (panel detection arrives in step 3)
+    slab_type: SlabType = "two_way"
+    thickness_mm: Size | None = None
+
+
+class AddWall(_Request):
+    type: Literal["add_wall"]
+    storey_from: str
+    storey_to: str | None = None
+    points: Annotated[list[Location], Field(min_length=2)]
+    thickness_mm: Size | None = None
+    is_core: bool = False
+
+
+class AddFoundation(_Request):
+    type: Literal["add_foundation"]
+    foundation_type: FoundationType
+    supports: Ids  # column / wall ids
+    soil_ref: str
+
+
+class MoveColumn(_Request):
+    type: Literal["move_column"]
+    id: str
+    to: Location
+
+
+class SetProperty(_Request):
+    """Set one field on every listed element (multi-select edit)."""
+
+    type: Literal["set_property"]
+    ids: Ids
+    field: str
+    value: JsonValue
+
+
+class DeleteElements(_Request):
+    """Delete elements with their dependents; `dry_run` only lists what would go."""
+
+    type: Literal["delete_elements"]
+    ids: Ids
+    dry_run: bool = False
+
+
+class SoilFields(_Request):
+    name: str
+    bearing_capacity_kPa: Size
+    unit_weight_kN_per_m3: Size
+    founding_depth_mm: Size | None = None
+
+
+class AddSoil(SoilFields):
+    type: Literal["add_soil"]
+
+
+class EditSoil(SoilFields):
+    type: Literal["edit_soil"]
+    id: str
+
+
+class DeleteSoil(_Request):
+    type: Literal["delete_soil"]
+    id: str
+
+
+Command = Annotated[
+    AddColumn
+    | AddBeam
+    | AddSlab
+    | AddWall
+    | AddFoundation
+    | MoveColumn
+    | SetProperty
+    | DeleteElements
+    | AddSoil
+    | EditSoil
+    | DeleteSoil,
+    Field(discriminator="type"),
+]
+
+
+class DeletePreviewOut(BaseModel):
+    elements: list[str]  # the ids asked for
+    dependents: list[str]  # slabs and foundations deleted with them
+    loads: list[str]  # applied loads on any of them
+
+
+class CommandResponse(ModelResponse):
+    created: list[str]  # ids the command made (empty for edits and deletes)
+    preview: DeletePreviewOut | None = None  # set for a dry-run delete; nothing changed

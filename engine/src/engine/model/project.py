@@ -103,6 +103,16 @@ class Project(Frozen):
         _unique_names("storey", (s.name for s in self.storeys))
         _levels_stacked(self.settings.base_level_mm, self.storeys)
         _nodes_apart(self.nodes)
+        lines = {(g.id, line.label) for g in self.grids for line in g.lines}
+        for n in self.nodes:
+            refs = [(r.grid_id, r.label) for r in n.grid_lines]
+            _unique(f"node {n.id} grid line", (f"{g}/{label}" for g, label in refs))
+            _known(
+                n.id,
+                "grid line",
+                (f"{g} {label}" for g, label in refs),
+                (f"{g} {label}" for g, label in lines),
+            )
         storeys = {s.id for s in self.storeys}
         nodes = {n.id for n in self.nodes}
         elements = {e.id: e for e in self.elements}

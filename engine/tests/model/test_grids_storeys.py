@@ -43,7 +43,7 @@ def test_spacing_is_checked_on_each_axis_separately() -> None:
 def test_labels_unique_within_one_grid_only() -> None:
     with pytest.raises(ValidationError, match="labels must be unique"):
         Grid(id="G1", lines=(line("A", "x", 0), line("A", "y", 0)))
-    first = Grid(id="G1", lines=(line("A", "x", 0),))
+    first = Grid(id="G1", lines=(line("A", "x", 0), line("1", "y", 0)))  # sample N1 is on A/1
     second = Grid(id="G2", lines=(line("A", "x", 0),))
     Project.model_validate({**full_project().model_dump(), "grids": [first, second]})
 
