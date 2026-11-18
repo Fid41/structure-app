@@ -46,6 +46,7 @@ export function PropertiesPanel() {
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const project = useProjectStore((s) => s.opened?.project ?? null);
   const storeys = useGridsStoreysStore((s) => s.view?.storeys ?? NO_STOREYS);
+  const beamPlans = useGridsStoreysStore((s) => s.view?.beams);
   const command = useGridsStoreysStore((s) => s.command);
   const ids = selectedOfKind(selectedIds, "element");
   const elements = ids
@@ -57,7 +58,13 @@ export function PropertiesPanel() {
   }
   const kinds = [...new Set(elements.map((e) => e.kind))];
   const title = elements.length === 1 ? (elements[0]?.id ?? "") : `${elements.length} elements`;
-  const kindName = kinds.length === 1 ? (KIND_NAME[kinds[0] ?? ""] ?? "") : "Mixed";
+  // "Beam (cantilever)" when every selected beam is one (the engine decides).
+  const cantilevers = new Set(beamPlans?.filter((b) => b.is_cantilever).map((b) => b.id));
+  const allCantilevers = elements.every((e) => cantilevers.has(e.id));
+  const kindName =
+    kinds.length !== 1
+      ? "Mixed"
+      : `${KIND_NAME[kinds[0] ?? ""] ?? ""}${allCantilevers ? " (cantilever)" : ""}`;
   const fields = shared(elements);
   const set = (field: string, value: unknown) =>
     command({

@@ -280,6 +280,9 @@ class BeamPlanOut(BaseModel):
     label_point: PointOut
     text_angle_deg: float  # kept readable, (-90, 90]
     status: ElementStatus
+    is_cantilever: bool  # free end not held by a column or wall (spec 10 step 2d)
+    free_end: PointOut | None  # the cantilever tip, for the open-end marker
+    note_text: str | None  # "(cant.)": printed after the label and size
 
 
 class ModelView(BaseModel):

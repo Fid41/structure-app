@@ -38,6 +38,20 @@ def _beam(storey: str, start: dict[str, Any], end: dict[str, Any]) -> dict[str, 
     return {"type": "add_beam", "storey_id": storey, "start": start, "end": end}
 
 
+_C2 = {"x_mm": 12000, "y_mm": 4500}
+_B2 = {"x_mm": 6000, "y_mm": 4500}
+
+
+def _free(x_mm: float, y_mm: float, length: float, along: str) -> dict[str, Any]:
+    """A free end as the canvas sends it: toward the cursor snap, along a shared grid line."""
+    return {
+        "toward_x_mm": x_mm,
+        "toward_y_mm": y_mm,
+        "length": length,
+        "along": {"grid_id": "G1", "label": along},
+    }
+
+
 _FLANGE = {"bf_mm": 900, "hf_mm": 150, "flange_kind": "T"}
 
 
@@ -141,6 +155,12 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("delete-preview", "POST", "commands", _delete(["B1"], dry_run=True), 200),
     ("delete-b1", "POST", "commands", _delete(["B1"]), 200),
     ("delete-undo", "POST", "undo", None, 200),
+    # Cantilevers (step 2d): from C/2 along line C (in line with B3), Tab + 1500; one from
+    # B/2 up line B (perpendicular to B5, no column) refused; delete preview warns; undo.
+    ("cant-c2", "POST", "commands", _beam("S1", _C2, _free(12000, 5200, 1500, "C")), 200),
+    ("cant-lone", "POST", "commands", _beam("S1", _B2, _free(6000, 5200, 1000, "B")), 422),
+    ("cant-delete-preview", "POST", "commands", _delete(["B3"], dry_run=True), 200),
+    ("cant-undo", "POST", "undo", None, 200),
 ]
 
 
@@ -198,10 +218,24 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
         "elements": ["B1"],
         "dependents": ["S1"],
         "loads": [],
+        "warnings": [],
     }
     assert by_name["delete-b1"]["history"]["undo_label"] == "Delete B1 (+1 dependent)"
     restored = [e["id"] for e in by_name["delete-undo"]["project"]["elements"]]
     assert "B1" in restored and "S1" in restored
+    cant = next(b for b in by_name["cant-c2"]["view"]["beams"] if b["id"] == "B7")
+    assert (cant["is_cantilever"], cant["free_end"], cant["note_text"]) == (
+        True,
+        {"x_mm": 12000, "y_mm": 6000},
+        "(cant.)",
+    )
+    assert by_name["cant-lone"]["detail"] == (
+        "B8 is a cantilever with no back span or moment support"
+    )
+    assert by_name["cant-delete-preview"]["preview"]["warnings"] == [
+        "B7 will become an unsupported cantilever"
+    ]
+    assert by_name["cant-undo"]["history"]["redo_label"] == "Add beam B7"
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

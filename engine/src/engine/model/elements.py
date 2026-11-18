@@ -30,6 +30,12 @@ class BeamFlange(Frozen):
     flange_kind: FlangeKind = "T"
 
 
+# How the beam's end was drawn (spec 10 step 2d, founder): "free" for a typed length off any
+# snap. Whether the beam is a cantilever is worked out from this and the supports
+# (`validation/cantilevers.py`).
+EndCondition = Literal["supported", "free"]
+
+
 class Beam(Frozen):
     kind: Literal["beam"] = "beam"
     id: Id
@@ -39,6 +45,7 @@ class Beam(Frozen):
     b_mm: WholeMm
     h_mm: WholeMm
     flange: BeamFlange | None = None
+    end_condition: EndCondition = "supported"
 
     @model_validator(mode="after")
     def _check(self) -> Self:

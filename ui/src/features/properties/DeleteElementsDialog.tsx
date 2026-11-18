@@ -56,6 +56,11 @@ export function DeleteElementsDialog() {
             <p>Also deleted with them: {pending.dependents.map(kindOf).join(", ")}</p>
           )}
           {pending.loads.length > 0 && <p>Loads removed: {pending.loads.join(", ")}</p>}
+          {pending.warnings.map((warning) => (
+            <p key={warning} className="font-medium">
+              Warning: {warning} (kept; fix it before analysis).
+            </p>
+          ))}
         </div>
       )}
     </Modal>

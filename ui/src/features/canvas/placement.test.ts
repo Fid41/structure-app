@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { elementLabel, insideOutline, placementAt } from "./placement";
+import { elementLabel, freeEnd, insideOutline, placementAt, typedLength } from "./placement";
 import type { SnapResult } from "./snapping";
 
 function snapped(kind: SnapResult["kind"], node_id?: string): SnapResult {
@@ -46,5 +46,55 @@ describe("placement", () => {
     expect(insideOutline({ x_mm: 0, y_mm: 0 }, outline)).toBe(true);
     expect(insideOutline({ x_mm: 200, y_mm: -200 }, outline)).toBe(false); // in the box, off the turned shape
     expect(insideOutline({ x_mm: 150, y_mm: -100 }, outline)).toBe(true);
+  });
+});
+
+describe("free (cantilever) ends", () => {
+  const start = {
+    location: { x_mm: 6000, y_mm: 0 },
+    point: { x_mm: 6000, y_mm: 0 },
+    lines: [
+      { grid_id: "G1", line_label: "B" },
+      { grid_id: "G1", line_label: "1" },
+    ],
+  };
+  const snapOn = (lines: { grid_id: string; line_label: string }[]) => ({
+    kind: "line" as const,
+    point: { x_mm: 8000, y_mm: 0 },
+    screen: { x: 0, y: 0 },
+    label: "",
+    source: { lines },
+  });
+
+  it("reads only a plain number more than 0 as a length", () => {
+    expect(["1500", " 1.5 ", "0.25", ".5", "2."].map(typedLength)).toEqual([
+      1500, 1.5, 0.25, 0.5, 2,
+    ]);
+    expect(["", "0", "-5", "1,5", "abc", "1e3", "Infinity"].map(typedLength)).toEqual(
+      Array(7).fill(null),
+    );
+  });
+
+  it("runs along a grid line the start and the snap share, toward the snap", () => {
+    expect(freeEnd(start, snapOn([{ grid_id: "G1", line_label: "1" }]), null, 1500)).toEqual({
+      toward_x_mm: 8000,
+      toward_y_mm: 0,
+      length: 1500,
+      along: { grid_id: "G1", label: "1" },
+    });
+  });
+
+  it("goes toward the snap or cursor without a shared line; nothing without either", () => {
+    expect(freeEnd(start, snapOn([{ grid_id: "G1", line_label: "2" }]), null, 1)).toEqual({
+      toward_x_mm: 8000,
+      toward_y_mm: 0,
+      length: 1,
+    });
+    expect(freeEnd(start, null, { x_mm: 7000, y_mm: 300 }, 1)).toEqual({
+      toward_x_mm: 7000,
+      toward_y_mm: 300,
+      length: 1,
+    });
+    expect(freeEnd(start, null, null, 1)).toBeNull();
   });
 });

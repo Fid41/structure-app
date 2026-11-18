@@ -529,7 +529,7 @@ export interface components {
             /** B Mm */
             b_mm?: number | null;
             /** End */
-            end: components["schemas"]["PointIn"] | components["schemas"]["PlanPointMmIn"] | components["schemas"]["NodeIn"];
+            end: components["schemas"]["PointIn"] | components["schemas"]["PlanPointMmIn"] | components["schemas"]["NodeIn"] | components["schemas"]["FreeEndIn"];
             flange?: components["schemas"]["BeamFlange"] | null;
             /** H Mm */
             h_mm?: number | null;
@@ -750,6 +750,12 @@ export interface components {
         Beam: {
             /** B Mm */
             b_mm: number;
+            /**
+             * End Condition
+             * @default supported
+             * @enum {string}
+             */
+            end_condition: "supported" | "free";
             /** End Node */
             end_node: string;
             flange?: components["schemas"]["BeamFlange"] | null;
@@ -790,15 +796,20 @@ export interface components {
             end: components["schemas"]["PointOut"];
             /** End Node */
             end_node: string;
+            free_end: components["schemas"]["PointOut"] | null;
             /** H Mm */
             h_mm: number;
             /** Id */
             id: string;
+            /** Is Cantilever */
+            is_cantilever: boolean;
             /** Label */
             label: string;
             label_point: components["schemas"]["PointOut"];
             /** Label Text */
             label_text: string;
+            /** Note Text */
+            note_text: string | null;
             /** Outline */
             outline: components["schemas"]["PointOut"][];
             /** Size Text */
@@ -1164,6 +1175,11 @@ export interface components {
             elements: string[];
             /** Loads */
             loads: string[];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
         };
         /** DeleteSoil */
         DeleteSoil: {
@@ -1385,6 +1401,21 @@ export interface components {
             supports: string[];
         };
         /**
+         * FreeEndIn
+         * @description A free beam end (cantilever tip, spec 10 step 2d): `length` in the project length
+         *     unit from the start point, toward the world-mm point (`toward_x_mm`, `toward_y_mm`),
+         *     or along grid line `along` (through the start point) in that point's sense.
+         */
+        FreeEndIn: {
+            along?: components["schemas"]["GridLineRefIn"] | null;
+            /** Length */
+            length: number;
+            /** Toward X Mm */
+            toward_x_mm: number;
+            /** Toward Y Mm */
+            toward_y_mm: number;
+        };
+        /**
          * Grid
          * @description A set of grid lines; a skewed grid is rotated by `angle_deg` about its origin.
          */
@@ -1504,6 +1535,13 @@ export interface components {
          * @description A grid line a node lies on: grid id + line label (labels are unique per grid).
          */
         GridLineRef: {
+            /** Grid Id */
+            grid_id: string;
+            /** Label */
+            label: string;
+        };
+        /** GridLineRefIn */
+        GridLineRefIn: {
             /** Grid Id */
             grid_id: string;
             /** Label */

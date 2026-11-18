@@ -20,6 +20,7 @@ from engine.model.elements import Beam, Column, Element, Foundation, Slab, Wall
 from engine.model.geometry import Grid, Storey
 from engine.model.project import Project
 from engine.units import mm_to_length, mm_to_m
+from engine.validation.cantilevers import is_cantilever
 
 # How a node behaves: folders expand on a label click (VS Code); the rest select.
 NodeKind = Literal["folder", "grid", "grid_line", "storey", "element"]
@@ -98,8 +99,11 @@ def _mm(value_mm: float) -> str:
     return format_fixed(value_mm, SECTION_DECIMALS_mm)
 
 
-def _element_detail(element: Element) -> str:
-    if isinstance(element, Column | Beam):
+def _element_detail(element: Element, project: Project) -> str:
+    if isinstance(element, Beam):
+        size = f"{_mm(element.b_mm)} × {_mm(element.h_mm)} mm"
+        return size + (" · cantilever" if is_cantilever(project, element) else "")
+    if isinstance(element, Column):
         return f"{_mm(element.b_mm)} × {_mm(element.h_mm)} mm"
     if isinstance(element, Slab):
         return f"{_mm(element.thickness_mm)} mm"
@@ -159,7 +163,7 @@ def _storey_node(storey: Storey, project: Project, order: dict[str, int]) -> Tre
                 kind="element",
                 icon=_ELEMENT_ICON[folder],
                 label=e.id,
-                detail=_element_detail(e),
+                detail=_element_detail(e, project),
                 select_key=f"element:{e.id}",
                 storey_id=storey.id,
             )
@@ -190,7 +194,7 @@ def model_tree(project: Project) -> TreeNode:
             kind="element",
             icon="foundation",
             label=e.id,
-            detail=_element_detail(e),
+            detail=_element_detail(e, project),
             select_key=f"element:{e.id}",
         )
         for e in project.elements

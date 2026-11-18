@@ -195,7 +195,12 @@ def test_dry_run_delete_lists_dependents_and_changes_nothing(client: TestClient)
     frame(client)
     before = call(client, "GET", "project/current")
     preview = command(client, {"type": "delete_elements", "ids": ["C1"], "dry_run": True})
-    assert preview["preview"] == {"elements": ["C1"], "dependents": ["F1"], "loads": []}
+    assert preview["preview"] == {
+        "elements": ["C1"],
+        "dependents": ["F1"],
+        "loads": [],
+        "warnings": [],
+    }
     assert preview["project"] == before["project"]
     assert preview["history"] == before["history"]  # not recorded
 

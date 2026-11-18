@@ -11,6 +11,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import JsonValue, ValidationError
 
 from engine.model import commands as cmd
+from engine.model.geometry import GridLineRef
 from engine.model.project import Project, revalidated
 from engine.units import length_to_mm
 
@@ -27,6 +28,7 @@ from .commands_schemas import (
     DeletePreviewOut,
     DeleteSoil,
     EditSoil,
+    FreeEndIn,
     Location,
     MoveColumn,
     NodeIn,
@@ -49,6 +51,16 @@ def _location(at: Location, project: Project) -> cmd.Location:
     return cmd.PlanPoint(length_to_mm(at.x, unit), length_to_mm(at.y, unit))
 
 
+def _end(end: Location | FreeEndIn, project: Project) -> cmd.Location | cmd.FreeEnd:
+    if not isinstance(end, FreeEndIn):
+        return _location(end, project)
+    along = (
+        None if end.along is None else GridLineRef(grid_id=end.along.grid_id, label=end.along.label)
+    )
+    toward = cmd.PlanPoint(end.toward_x_mm, end.toward_y_mm)
+    return cmd.FreeEnd(toward, length_to_mm(end.length, project.settings.length_unit), along)
+
+
 def _soil_fields(body: AddSoil | EditSoil) -> dict[str, JsonValue]:
     return body.model_dump(exclude={"type", "id"})
 
@@ -67,7 +79,7 @@ def _run(project: Project, body: Command) -> cmd.Applied:
                 body.angle_deg,
             )
         case AddBeam():
-            start, end = _location(body.start, project), _location(body.end, project)
+            start, end = _location(body.start, project), _end(body.end, project)
             return cmd.add_beam(
                 project, body.storey_id, start, end, body.b_mm, body.h_mm, body.flange
             )
@@ -119,6 +131,7 @@ def post_command(body: Command, request: Request) -> CommandResponse:
                         elements=list(found.elements),
                         dependents=list(found.dependents),
                         loads=list(found.loads),
+                        warnings=list(found.warnings),
                     )
                 else:
                     applied = _run(current, body)

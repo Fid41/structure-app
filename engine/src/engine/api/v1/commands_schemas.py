@@ -41,6 +41,22 @@ class NodeIn(_Request):
 Location = PointIn | PlanPointMmIn | NodeIn
 
 
+class GridLineRefIn(_Request):
+    grid_id: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+
+
+class FreeEndIn(_Request):
+    """A free beam end (cantilever tip, spec 10 step 2d): `length` in the project length
+    unit from the start point, toward the world-mm point (`toward_x_mm`, `toward_y_mm`),
+    or along grid line `along` (through the start point) in that point's sense."""
+
+    toward_x_mm: Finite
+    toward_y_mm: Finite
+    length: Size
+    along: GridLineRefIn | None = None
+
+
 class AddColumn(_Request):
     type: Literal["add_column"]
     at: Location
@@ -55,7 +71,7 @@ class AddBeam(_Request):
     type: Literal["add_beam"]
     storey_id: str
     start: Location
-    end: Location
+    end: Location | FreeEndIn
     b_mm: Size | None = None
     h_mm: Size | None = None
     flange: BeamFlange | None = None
@@ -157,6 +173,7 @@ class DeletePreviewOut(BaseModel):
     elements: list[str]  # the ids asked for
     dependents: list[str]  # slabs and foundations deleted with them
     loads: list[str]  # applied loads on any of them
+    warnings: list[str] = []  # "B7 will become an unsupported cantilever" (not deleted)
 
 
 class CommandResponse(ModelResponse):

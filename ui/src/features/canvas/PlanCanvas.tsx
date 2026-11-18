@@ -12,6 +12,7 @@ import { CanvasToolbar } from "./CanvasToolbar";
 import { useCanvasStore } from "./canvasStore";
 import { ElementLayer } from "./ElementLayer";
 import { GridLayer } from "./GridLayer";
+import { LengthEntry } from "./LengthEntry";
 import { FIT_MARGIN_px, allGridShapes } from "./gridShapes";
 import { SnapMarker } from "./SnapMarker";
 import { NO_SNAP_HINT, beamSegments, elementAt, placementAt, storeyPlans } from "./placement";
@@ -63,6 +64,7 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
 
   useToolShortcuts();
   const beamStart = useEditorStore((state) => state.beamStart);
+  const lengthEntry = useEditorStore((state) => state.lengthEntry);
   const showSizes = useLayoutStore((state) => state.showSizes);
   const currentStoreyId = useEditorStore((state) => state.currentStoreyId);
   const storeyId = view === null ? null : shownStoreyId(currentStoreyId, view.storeys);
@@ -104,12 +106,13 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         return;
       }
       const start = editor.beamStart;
+      const next = { location, point: snapped.point, lines: snapped.source.lines };
       if (start === null) {
-        editor.setBeamStart({ location, point: snapped.point });
+        editor.setBeamStart(next);
         return;
       }
       void command({ type: "add_beam", storey_id: storeyId, start: start.location, end: location });
-      editor.setBeamStart(editor.chain ? { location, point: snapped.point } : null);
+      editor.setBeamStart(editor.chain ? next : null);
     },
     [plans, storeyId, targets],
   );
@@ -172,12 +175,16 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         </Stage>
       )}
       {view !== null && <CanvasToolbar />}
+      {lengthEntry && beamStart !== null && storeyId !== null && (
+        <LengthEntry storeyId={storeyId} />
+      )}
       {hint !== null && (
         <p className="pointer-events-none absolute left-3 top-14 text-sm text-text-muted">{hint}</p>
       )}
       <p id="canvas-help" className="sr-only">
         Pan with the middle mouse button or Space and drag; zoom with the wheel; F zooms to fit.
         Tools: C column, B beam, Esc cancels or returns to Select; R turns the selected columns 90°.
+        After a beam start, Tab types a cantilever length.
       </p>
     </section>
   );

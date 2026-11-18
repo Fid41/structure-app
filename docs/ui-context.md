@@ -80,7 +80,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 - Changing the design code marks **all** results out of date.
 - Overrides need a reason in a modal before they're saved, and show the hatch pattern afterwards.
 - Undo/redo for every model edit (Ctrl+Z / Ctrl+Y).
-- Keyboard shortcuts for the main tools (B beam, C column, S slab, W wall, Shift+F foundation, R rotate selected columns 90°, Esc cancel). F is zoom to fit (spec 09), so the foundation tool uses Shift+F (founder, 2026-11-18).
+- Keyboard shortcuts for the main tools (B beam, C column, S slab, W wall, Shift+F foundation, R rotate selected columns 90°, Tab cantilever length after a beam start, Esc cancel). F is zoom to fit (spec 09), so the foundation tool uses Shift+F (founder, 2026-11-18).
 - A long analysis shows a progress bar and can be cancelled.
 
 ## 6. Print style

@@ -46,6 +46,7 @@ from engine.model.settings import LengthUnit, ProjectSettings
 from engine.model.tree import TreeNode, expanded_keys, grid_tree_text, model_tree, tree_keys
 from engine.model.tree_counts import StoreyCounts, foundation_count, storey_element_counts
 from engine.units import MM_PER_LENGTH_UNIT, length_to_mm, m_to_mm, mm_to_m
+from engine.validation.cantilevers import is_cantilever
 
 from .grids_storeys_schemas import (
     AddLinesRequest,
@@ -222,11 +223,14 @@ def model_view(project: Project) -> ModelView:
         tree=_tree_out(tree),
         tree_expanded=list(expanded_keys(project, tree)),
         columns=[_column_out(c, status) for c in columns],
-        beams=[_beam_out(b, status) for b in beams],
+        beams=[_beam_out(b, status, is_cantilever(project, b.beam)) for b in beams],
         cursor=CursorFormat(
             mm_per_unit=MM_PER_LENGTH_UNIT[unit], decimals=LENGTH_DECIMALS[unit], unit_label=unit
         ),
     )
+
+
+CANTILEVER_NOTE = "(cant.)"
 
 
 def size_text(b_mm: float, h_mm: float) -> str:
@@ -252,7 +256,7 @@ def _column_out(plan: ColumnPlan, status: dict[str, ElementStatus]) -> ColumnPla
     )
 
 
-def _beam_out(plan: BeamPlan, status: dict[str, ElementStatus]) -> BeamPlanOut:
+def _beam_out(plan: BeamPlan, status: dict[str, ElementStatus], cantilever: bool) -> BeamPlanOut:
     b = plan.beam
     return BeamPlanOut(
         id=b.id,
@@ -270,6 +274,9 @@ def _beam_out(plan: BeamPlan, status: dict[str, ElementStatus]) -> BeamPlanOut:
         label_point=_point(plan.label_point),
         text_angle_deg=round(plan.text_angle_deg, DIRECTION_DECIMALS) + 0.0,
         status=status.get(b.id, "not_designed"),
+        is_cantilever=cantilever,
+        free_end=_point(plan.end) if cantilever else None,
+        note_text=CANTILEVER_NOTE if cantilever else None,
     )
 
 

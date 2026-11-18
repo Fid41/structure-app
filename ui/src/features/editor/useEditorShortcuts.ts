@@ -1,4 +1,5 @@
-// Editor keys (spec 10 step 2b; ui-context §5): C column, B beam, Esc cancel, R rotate the
+// Editor keys (spec 10 step 2b; ui-context §5): C column, B beam, Esc cancel, Tab cantilever
+// length after a beam start (step 2d), R rotate the
 // selected columns 90°, Delete (asks first, step 2c-2), Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z
 // redo. Ignored while typing in a
 // field (its own undo applies there). Shift+F (foundation) arrives in step 4.
@@ -48,6 +49,8 @@ export function useToolShortcuts(): void {
       else if (key === "r") rotateSelectedColumns();
       else if (event.key === "Delete") void requestDelete();
       else if (event.key === "Escape") cancel();
+      else if (event.key === "Tab" && editor.tool === "beam" && editor.beamStart !== null)
+        editor.setLengthEntry(true); // free (cantilever) end, spec 10 step 2d
       else return;
       event.preventDefault();
     }

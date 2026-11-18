@@ -4,7 +4,7 @@
 // their data). Lines keep a constant on-screen width. Labels are few and stay a fixed size
 // on screen, so they are placed in screen pixels from the engine's label points.
 import { memo } from "react";
-import { Group, Line, Text } from "react-konva";
+import { Circle, Group, Line, Text } from "react-konva";
 import {
   elementLabel,
   type BeamPlan,
@@ -140,7 +140,8 @@ function columnLabels(c: ColumnPlan, t: ViewTransform, showSizes: boolean) {
 }
 
 function beamLabel(b: BeamPlan, t: ViewTransform, showSizes: boolean) {
-  const text = showSizes ? `${elementLabel(b)} ${b.size_text}` : elementLabel(b);
+  const parts = [elementLabel(b), showSizes ? b.size_text : null, b.note_text];
+  const text = parts.filter((part) => part !== null).join(" ");
   return { key: b.id, name: "element-label", text, ...beamLabelAt(b, t), plan: b };
 }
 
@@ -199,6 +200,44 @@ function Labels({
   );
 }
 
+/** Radius of the open circle at a cantilever's free end, in screen pixels. */
+export const FREE_END_MARKER_px = 4;
+
+/** An open circle at each cantilever tip (engine `free_end`), screen size. */
+function FreeEnds({
+  plans,
+  transform,
+  colours,
+  selected,
+}: {
+  plans: StoreyPlans;
+  transform: ViewTransform;
+  colours: CanvasColours;
+  selected: ReadonlySet<string>;
+}) {
+  return (
+    <Group name="free-ends" listening={false}>
+      {plans.beams.map((b) => {
+        if (b.free_end === null) return null;
+        const at = worldToScreen(transform, b.free_end);
+        return (
+          <Circle
+            key={b.id}
+            name="free-end"
+            x={at.x}
+            y={at.y}
+            radius={FREE_END_MARKER_px}
+            stroke={selected.has(b.id) ? colours.accent : colours.text}
+            strokeWidth={1.5}
+            fill={colours.background}
+            listening={false}
+          />
+        );
+      })}
+    </Group>
+  );
+}
+
 const NO_PLANS: StoreyPlans = { columns: [], beams: [] };
 const NONE_SELECTED: ReadonlySet<string> = new Set();
 
@@ -225,6 +264,7 @@ export function ElementLayer({
         <SegmentShapes segments={segments} stroke={colours.text} />
         <ModelShapes plans={plans} selected={selected} colours={colours} />
       </Group>
+      <FreeEnds plans={plans} transform={transform} colours={colours} selected={selected} />
       <Labels plans={plans} transform={transform} colours={colours} showSizes={showSizes} />
     </>
   );

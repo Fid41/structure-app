@@ -6,12 +6,15 @@ A node records the grid lines it was placed on (`Node.grid_lines`). After a grid
   on a referenced line becomes that line's new offset, the others stay, and the point is
   placed with the edited grid (so an origin move or a new angle carries the node along);
 - references to lines that no longer exist are dropped and the node stays where it is.
+- the tip node of a free beam end (spec 10 step 2d) has no grid lines: it moves by the same
+  displacement as its beam's start node, so the cantilever keeps its length and direction.
 Columns, beams and walls follow because they reference nodes. Two nodes that end up within
 1 mm of each other are refused by the model check (founder).
 """
 
 import math
 
+from engine.model.elements import Beam
 from engine.model.geometry import Grid, GridLineRef, Node
 from engine.model.grid_geometry import Point, Vector, world_point
 from engine.model.project import Project
@@ -88,5 +91,27 @@ def nodes_following_grids(before: Project, after: Project) -> Project:
         return after
     old = {g.id: g for g in before.grids}
     new = {g.id: g for g in after.grids}
-    nodes = tuple(_followed(n, old, new) for n in after.nodes)
+    nodes = _tips_following_roots(after, tuple(_followed(n, old, new) for n in after.nodes))
     return after if nodes == after.nodes else after.model_copy(update={"nodes": nodes})
+
+
+def _tips_following_roots(project: Project, moved: tuple[Node, ...]) -> tuple[Node, ...]:
+    """Free-end tips without grid lines moved by their beam's start-node displacement."""
+    before = {n.id: n for n in project.nodes}
+    after = {n.id: n for n in moved}
+    shift: dict[str, tuple[float, float]] = {}
+    for e in project.elements:
+        if not isinstance(e, Beam) or e.end_condition != "free" or e.end_node in shift:
+            continue
+        if before[e.end_node].grid_lines:
+            continue
+        root_before, root_after = before[e.start_node], after[e.start_node]
+        dx, dy = root_after.x_mm - root_before.x_mm, root_after.y_mm - root_before.y_mm
+        if dx or dy:
+            shift[e.end_node] = (dx, dy)
+    return tuple(
+        n.model_copy(update={"x_mm": n.x_mm + shift[n.id][0], "y_mm": n.y_mm + shift[n.id][1]})
+        if n.id in shift
+        else n
+        for n in moved
+    )

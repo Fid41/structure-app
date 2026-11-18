@@ -267,3 +267,106 @@ describe("selection, rotate, undo and redo", () => {
     expect(stateAfter("undo", PLACEMENT_STEPS).history.redo_label).toBe("Rotate C1 90°");
   });
 });
+
+describe("cantilevers (step 2d)", () => {
+  beforeEach(() => useEditorStore.getState().setChain(true)); // reset() keeps the toggle
+  // From C/2 (700, 275) up line C: the cursor at (700, 240) snaps to line C at
+  // (12000, 5200) mm, a line C/2 also lies on, so the free end runs along it.
+  async function placeCantilever(container: HTMLElement) {
+    fireEvent.keyDown(window, { key: "b" });
+    click(701, 276); // C/2
+    fireEvent.mouseMove(canvas(), { clientX: 700, clientY: 240 });
+    fireEvent.keyDown(window, { key: "Tab" });
+    const box = await screen.findByRole("textbox", { name: /Cantilever length/ });
+    expect(box).toHaveFocus();
+    expect(within(canvas()).getByTestId("unit-suffix")).toHaveTextContent("mm");
+    fireEvent.change(box, { target: { value: "1500" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await sends("cant-c2");
+    // Chain: the next beam starts at the tip, once the engine has answered.
+    await waitFor(() =>
+      expect(useEditorStore.getState().beamStart?.point).toEqual({ x_mm: 12000, y_mm: 6000 }),
+    );
+    return container;
+  }
+
+  it("Tab types a length; the engine places the tip; marker and (cant.) label drawn", async () => {
+    const { container } = await openPlan("delete-undo");
+    await placeCantilever(container);
+    const marker = container.querySelector('[data-konva="Circle"][data-name="free-end"]');
+    // Tip (12000, 6000) mm → screen (700, 200)
+    expect([marker?.getAttribute("data-x"), marker?.getAttribute("data-y")]).toEqual([
+      "700",
+      "200",
+    ]);
+    expect(labels(container)).toContain("B7 230×450 (cant.)");
+    expect(screen.queryByRole("textbox", { name: /Cantilever length/ })).toBeNull();
+    fireEvent.click(within(tools()).getByRole("button", { name: "Show sizes" }));
+    expect(labels(container)).toContain("B7 (cant.)");
+  });
+
+  it("nothing is sent for text that is not a length; Esc closes the box and keeps the start", async () => {
+    await openPlan("delete-undo");
+    fireEvent.keyDown(window, { key: "b" });
+    click(701, 276);
+    fireEvent.mouseMove(canvas(), { clientX: 700, clientY: 240 });
+    fireEvent.keyDown(window, { key: "Tab" });
+    const box = await screen.findByRole("textbox", { name: /Cantilever length/ });
+    for (const text of ["", "abc", "0", "-5", "1,5"]) {
+      fireEvent.change(box, { target: { value: text } });
+      fireEvent.keyDown(box, { key: "Enter" });
+    }
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: /Cantilever length/ })).toBeNull();
+    expect(useEditorStore.getState().beamStart).not.toBeNull();
+    expect(sent()).toEqual([]);
+  });
+
+  it("Tab does nothing before a beam start", async () => {
+    await openPlan("delete-undo");
+    fireEvent.keyDown(window, { key: "b" });
+    fireEvent.keyDown(window, { key: "Tab" });
+    expect(screen.queryByRole("textbox", { name: /Cantilever length/ })).toBeNull();
+  });
+
+  it("a lone cantilever is refused: the engine message goes to the Errors panel", async () => {
+    const { container } = await openPlan("delete-undo");
+    await placeCantilever(container);
+    fireEvent.keyDown(window, { key: "Escape" }); // drop the chained start
+    click(401, 276); // B/2: B5 ends here along line 2; up line B is perpendicular
+    fireEvent.mouseMove(canvas(), { clientX: 400, clientY: 240 });
+    fireEvent.keyDown(window, { key: "Tab" });
+    const box = await screen.findByRole("textbox", { name: /Cantilever length/ });
+    fireEvent.change(box, { target: { value: "1000" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await sends("cant-c2", "cant-lone");
+    await waitFor(() =>
+      expect(useErrorStore.getState().errors.map((e) => e.message)).toEqual([
+        "B8 is a cantilever with no back span or moment support",
+      ]),
+    );
+  });
+
+  it("Properties says Beam (cantilever); deleting its back span warns; Ctrl+Z undoes it", async () => {
+    const { container } = await openPlan("delete-undo");
+    await placeCantilever(container);
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(window, { key: "Escape" }); // Select tool
+    click(700, 220); // on B7
+    const panel = await screen.findByRole("region", { name: "Properties" });
+    expect(within(panel).getByText("Beam (cantilever)")).toBeInTheDocument();
+    click(700, 400); // B3, the back span
+    expect(await within(panel).findByText("Beam")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Delete" });
+    const dialog = await screen.findByRole("dialog", { name: "Delete B3?" });
+    expect(
+      within(dialog).getByText(
+        "Warning: B7 will become an unsupported cantilever (kept; fix it before analysis).",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await sends("cant-c2", "cant-delete-preview", "cant-undo");
+    await waitFor(() => expect(labels(container)).not.toContain("B7 230×450 (cant.)"));
+  });
+});

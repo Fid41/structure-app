@@ -3594,7 +3594,10 @@
           "y_mm": 0.0
         },
         "text_angle_deg": 0.0,
-        "status": "fail"
+        "status": "fail",
+        "is_cantilever": false,
+        "free_end": null,
+        "note_text": null
       },
       {
         "id": "B2",
@@ -3637,7 +3640,10 @@
           "y_mm": 2250.125
         },
         "text_angle_deg": 90.0,
-        "status": "not_designed"
+        "status": "not_designed",
+        "is_cantilever": false,
+        "free_end": null,
+        "note_text": null
       }
     ],
     "cursor": {

@@ -26,6 +26,9 @@
               },
               {
                 "$ref": "#/components/schemas/NodeIn"
+              },
+              {
+                "$ref": "#/components/schemas/FreeEndIn"
               }
             ],
             "title": "End"
@@ -618,6 +621,15 @@
             "title": "B Mm",
             "type": "number"
           },
+          "end_condition": {
+            "default": "supported",
+            "enum": [
+              "supported",
+              "free"
+            ],
+            "title": "End Condition",
+            "type": "string"
+          },
           "end_node": {
             "maxLength": 64,
             "minLength": 1,
@@ -723,6 +735,16 @@
             "title": "End Node",
             "type": "string"
           },
+          "free_end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "h_mm": {
             "title": "H Mm",
             "type": "number"
@@ -730,6 +752,10 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "is_cantilever": {
+            "title": "Is Cantilever",
+            "type": "boolean"
           },
           "label": {
             "title": "Label",
@@ -741,6 +767,17 @@
           "label_text": {
             "title": "Label Text",
             "type": "string"
+          },
+          "note_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Text"
           },
           "outline": {
             "items": {
@@ -795,7 +832,10 @@
           "outline",
           "label_point",
           "text_angle_deg",
-          "status"
+          "status",
+          "is_cantilever",
+          "free_end",
+          "note_text"
         ],
         "title": "BeamPlanOut",
         "type": "object"
@@ -1480,6 +1520,14 @@
             },
             "title": "Loads",
             "type": "array"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -1984,6 +2032,42 @@
         "title": "Foundation",
         "type": "object"
       },
+      "FreeEndIn": {
+        "additionalProperties": false,
+        "description": "A free beam end (cantilever tip, spec 10 step 2d): `length` in the project length\nunit from the start point, toward the world-mm point (`toward_x_mm`, `toward_y_mm`),\nor along grid line `along` (through the start point) in that point's sense.",
+        "properties": {
+          "along": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GridLineRefIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "length": {
+            "exclusiveMinimum": 0.0,
+            "title": "Length",
+            "type": "number"
+          },
+          "toward_x_mm": {
+            "title": "Toward X Mm",
+            "type": "number"
+          },
+          "toward_y_mm": {
+            "title": "Toward Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "toward_x_mm",
+          "toward_y_mm",
+          "length"
+        ],
+        "title": "FreeEndIn",
+        "type": "object"
+      },
       "Grid": {
         "additionalProperties": false,
         "description": "A set of grid lines; a skewed grid is rotated by `angle_deg` about its origin.",
@@ -2243,6 +2327,27 @@
           "label"
         ],
         "title": "GridLineRef",
+        "type": "object"
+      },
+      "GridLineRefIn": {
+        "additionalProperties": false,
+        "properties": {
+          "grid_id": {
+            "minLength": 1,
+            "title": "Grid Id",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grid_id",
+          "label"
+        ],
+        "title": "GridLineRefIn",
         "type": "object"
       },
       "GridOut": {

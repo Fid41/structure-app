@@ -3,7 +3,7 @@
 // and which element is under the cursor. Interaction geometry only (point in an outline the
 // engine computed); never engineering.
 import type { ModelView } from "../grids-storeys/gridsStoreysStore";
-import type { PlacementLocation, Tool } from "../editor/editorStore";
+import type { BeamStart, PlacementLocation, Tool } from "../editor/editorStore";
 import type { ElementSegment, SnapKind, SnapResult } from "./snapping";
 import type { WorldPoint } from "./transform";
 
@@ -95,4 +95,40 @@ export const STATUS_GLYPH: Record<ElementStatus, string> = {
 export function elementLabel(plan: { label_text: string; status: ElementStatus }): string {
   const glyph = STATUS_GLYPH[plan.status];
   return glyph === "" ? plan.label_text : `${plan.label_text} ${glyph}`;
+}
+
+/** A free (cantilever) end as the engine takes it (spec 10 step 2d). */
+export interface FreeEndBody {
+  toward_x_mm: number;
+  toward_y_mm: number;
+  length: number;
+  along?: { grid_id: string; label: string };
+}
+
+/** The typed length as a number in the project unit, or null if it is not one more than
+ * 0 (nothing is sent). The engine converts it to mm. */
+export function typedLength(text: string): number | null {
+  const trimmed = text.trim();
+  if (!/^\d*\.?\d+$|^\d+\.$/.test(trimmed)) return null;
+  const value = Number(trimmed);
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/** The free end for `length`: toward the snap (or the cursor), along the first grid line
+ * the start and that snap share (both from engine snap data; no geometry here). Null
+ * without a cursor point. */
+export function freeEnd(
+  start: BeamStart,
+  snapped: SnapResult | null,
+  cursor: WorldPoint | null,
+  length: number,
+): FreeEndBody | null {
+  const toward = snapped?.point ?? cursor;
+  if (toward === null) return null;
+  const body: FreeEndBody = { toward_x_mm: toward.x_mm, toward_y_mm: toward.y_mm, length };
+  const shared = snapped?.source.lines.find((line) =>
+    start.lines.some((s) => s.grid_id === line.grid_id && s.line_label === line.line_label),
+  );
+  if (shared !== undefined) body.along = { grid_id: shared.grid_id, label: shared.line_label };
+  return body;
 }

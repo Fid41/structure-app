@@ -13,6 +13,9 @@ for the undo history and the ids it created. Rules:
   (loads, results, overrides, drawing edits), in one command (founder). `preview_delete`
   lists them first, for the UI's confirmation.
 - Nodes no element uses are removed after every command.
+- A beam end may be free (spec 10 step 2d): a length from the start point toward a point
+  or along a grid line through the start. Its tip node records no grid lines, so it follows
+  its start node (`node_follow`). A cantilever that would not be held is refused.
 """
 
 import itertools
@@ -39,6 +42,7 @@ from engine.model.elements import (
 from engine.model.geometry import Grid, GridLineRef, Node
 from engine.model.node_follow import grid_local
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
+from engine.validation.cantilevers import is_cantilever, is_held, unsupported_message
 
 COLUMN_PREFIX = "C"
 BEAM_PREFIX = "B"
@@ -76,6 +80,16 @@ Location = PlanPoint | str  # a plan point, or an existing node id
 
 
 @dataclass(frozen=True)
+class FreeEnd:
+    """A beam end `length_mm` from the start point: toward `toward`, or along the grid line
+    `along` (which must pass through the start point) in the sense of `toward`."""
+
+    toward: PlanPoint
+    length_mm: float
+    along: GridLineRef | None = None
+
+
+@dataclass(frozen=True)
 class Applied:
     project: Project
     label: str
@@ -87,6 +101,7 @@ class DeletePreview:
     elements: tuple[str, ...]  # the ids asked for
     dependents: tuple[str, ...]  # slabs and foundations that go with them
     loads: tuple[str, ...]  # applied loads on any of them
+    warnings: tuple[str, ...] = ()  # beams left as unsupported cantilevers (not deleted)
 
 
 def next_id(prefix: str, taken: Iterable[str]) -> str:
@@ -224,17 +239,20 @@ def add_beam(
     project: Project,
     storey_id: str,
     start: Location,
-    end: Location,
+    end: Location | FreeEnd,
     b_mm: float | None = None,
     h_mm: float | None = None,
     flange: BeamFlange | None = None,
 ) -> Applied:
     sizes = project.settings.default_sizes
     project, start_node = node_at(project, start)
-    project, end_node = node_at(project, end)
+    if isinstance(end, FreeEnd):
+        project, end_node = _free_end_node(project, start_node, end)
+    else:
+        project, end_node = node_at(project, end)
     if start_node == end_node:
         raise CommandError("a beam needs two different points")
-    return _added(
+    applied = _added(
         project,
         BEAM_PREFIX,
         "beam",
@@ -245,7 +263,55 @@ def add_beam(
         b_mm=sizes.beam_b_mm if b_mm is None else b_mm,
         h_mm=sizes.beam_h_mm if h_mm is None else h_mm,
         flange=flange,
+        end_condition="free" if isinstance(end, FreeEnd) else "supported",
     )
+    beam = _element(applied.project, applied.created[0])
+    assert isinstance(beam, Beam)
+    if is_cantilever(applied.project, beam) and not is_held(applied.project, beam):
+        raise CommandError(unsupported_message(beam.id))
+    return applied
+
+
+def _free_end_node(project: Project, start_node: str, end: FreeEnd) -> tuple[Project, str]:
+    """The tip node of a free end: an existing node within the tolerance, or a new node
+    with no grid lines (it follows its start node, not the grid)."""
+    if not (math.isfinite(end.length_mm) and end.length_mm > 0):
+        raise CommandError("the cantilever length must be more than 0")
+    origin = next(n for n in project.nodes if n.id == start_node)
+    dx, dy = end.toward.x_mm - origin.x_mm, end.toward.y_mm - origin.y_mm
+    if math.hypot(dx, dy) <= NODE_MERGE_TOLERANCE_mm:
+        raise CommandError("point away from the start point to give the direction")
+    if end.along is not None:
+        ux, uy = _line_direction(project, end.along, origin)
+        sense = 1.0 if dx * ux + dy * uy >= 0 else -1.0
+        ux, uy = sense * ux, sense * uy
+    else:
+        norm = math.hypot(dx, dy)
+        ux, uy = dx / norm, dy / norm
+    tip = PlanPoint(origin.x_mm + end.length_mm * ux, origin.y_mm + end.length_mm * uy)
+    for n in project.nodes:
+        if math.hypot(n.x_mm - tip.x_mm, n.y_mm - tip.y_mm) <= NODE_MERGE_TOLERANCE_mm:
+            return project, n.id
+    node = Node(
+        id=next_id(NODE_PREFIX, (n.id for n in project.nodes)), x_mm=tip.x_mm, y_mm=tip.y_mm
+    )
+    return project.model_copy(update={"nodes": (*project.nodes, node)}), node.id
+
+
+def _line_direction(project: Project, ref: GridLineRef, through: Node) -> tuple[float, float]:
+    """Unit direction of grid line `ref`, which must pass through `through`."""
+    grid = next((g for g in project.grids if g.id == ref.grid_id), None)
+    line = None if grid is None else next((ln for ln in grid.lines if ln.label == ref.label), None)
+    if grid is None or line is None:
+        raise CommandError(f"no grid line {ref.label} in grid {ref.grid_id}")
+    if ref not in grid_lines_through((grid,), through.x_mm, through.y_mm):
+        raise CommandError(
+            f"grid line {ref.label} ({ref.grid_id}) does not pass through the start point"
+        )
+    angle = math.radians(grid.angle_deg)
+    if line.axis == "x":  # x lines run along the grid's v axis
+        return -math.sin(angle), math.cos(angle)
+    return math.cos(angle), math.sin(angle)
 
 
 def add_slab(
@@ -381,7 +447,28 @@ def preview_delete(project: Project, element_ids: Sequence[str]) -> DeletePrevie
     ]
     gone = asked | set(dependents)
     loads = [load.id for load in project.loads.applied if load.target_id in gone]
-    return DeletePreview(tuple(dict.fromkeys(element_ids)), tuple(dependents), tuple(loads))
+    return DeletePreview(
+        tuple(dict.fromkeys(element_ids)),
+        tuple(dependents),
+        tuple(loads),
+        _left_unsupported(project, gone),
+    )
+
+
+def _left_unsupported(project: Project, gone: set[str]) -> tuple[str, ...]:
+    """Warnings for beams that stay but would become unsupported cantilevers (founder:
+    warn, do not delete them)."""
+    after = project.model_copy(
+        update={"elements": tuple(e for e in project.elements if e.id not in gone)}
+    )
+    return tuple(
+        f"{e.id} will become an unsupported cantilever"
+        for e in after.elements
+        if isinstance(e, Beam)
+        and is_cantilever(after, e)
+        and not is_held(after, e)
+        and not (is_cantilever(project, e) and not is_held(project, e))
+    )
 
 
 def delete_elements(project: Project, element_ids: Sequence[str]) -> Applied:
