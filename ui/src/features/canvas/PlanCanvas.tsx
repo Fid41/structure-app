@@ -12,13 +12,16 @@ import { CanvasToolbar } from "./CanvasToolbar";
 import { useCanvasStore } from "./canvasStore";
 import { ElementLayer } from "./ElementLayer";
 import { GridLayer } from "./GridLayer";
+import { CantileverSlabEntry } from "./CantileverSlabEntry";
 import { LengthEntry } from "./LengthEntry";
 import { FIT_MARGIN_px, allGridShapes } from "./gridShapes";
 import { SnapMarker } from "./SnapMarker";
 import {
   NO_PANEL_HINT,
   NO_SNAP_HINT,
+  beamNear,
   beamSegments,
+  cantileverHint,
   elementAt,
   isPointTool,
   panelAt,
@@ -29,13 +32,14 @@ import {
   wallSegments,
   type PanelPlan,
 } from "./placement";
-import { snap, snapTargets, type ElementSegment } from "./snapping";
+import { SNAP_TOLERANCE_px, snap, snapTargets, type ElementSegment } from "./snapping";
 import {
   fitTo,
   screenToWorld,
   worldToScreen,
   type ScreenPoint,
   type ViewTransform,
+  type WorldPoint,
 } from "./transform";
 import { useCanvasColours, type CanvasColours } from "./useCanvasColours";
 import { useElementSize } from "./useElementSize";
@@ -87,6 +91,8 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   const tool = useEditorStore((state) => state.tool);
   const wallPoints = useEditorStore((state) => state.wallPoints);
   const hoverPanel = useCanvasStore((state) => state.hoverPanel);
+  const hoverBeam = useCanvasStore((state) => state.hoverBeam);
+  const slabCantilever = useEditorStore((state) => state.slabCantilever);
   const showSizes = useLayoutStore((state) => state.showSizes);
   const currentStoreyId = useEditorStore((state) => state.currentStoreyId);
   const storeyId = view === null ? null : shownStoreyId(currentStoreyId, view.storeys);
@@ -101,24 +107,37 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   const targets = useMemo(() => snapTargets(view, snapSegments), [view, snapSegments]);
   const onHover = useCallback(
     (at: ScreenPoint | null) => {
-      const { transform: t, setSnap, setHint, setHoverPanel } = useCanvasStore.getState();
+      const {
+        transform: t,
+        setSnap,
+        setHint,
+        setHoverPanel,
+        setHoverBeam,
+      } = useCanvasStore.getState();
       const active = useEditorStore.getState().tool;
       if (active === "slab") {
         // The slab tool picks a panel, not a snap.
         const world = at === null || t === null ? null : screenToWorld(t, at);
         const panel = world === null ? null : panelAt(world, plans.panels);
+        // Outside every panel, the beam near the cursor takes a cantilever slab (Tab).
+        const beam =
+          world === null || t === null || panel !== null
+            ? null
+            : beamNear(world, plans.beams, SNAP_TOLERANCE_px / t.scale);
         setSnap(null);
         setHoverPanel(panel?.key ?? null);
-        setHint(at === null ? null : panelHint(panel));
+        setHoverBeam(beam?.id ?? null);
+        setHint(at === null ? null : beam !== null ? cantileverHint(beam.id) : panelHint(panel));
         return;
       }
       setHoverPanel(null);
+      setHoverBeam(null);
       const snapped = at === null || t === null ? null : snap(at, t, targets);
       setSnap(snapped);
       const refused = at !== null && isPointTool(active) && placementAt(active, snapped) === null;
       setHint(refused && isPointTool(active) ? NO_SNAP_HINT[active] : null);
     },
-    [targets, plans.panels],
+    [targets, plans.panels, plans.beams],
   );
   const onClick = useCallback(
     (at: ScreenPoint, { shift }: { shift: boolean }) => {
@@ -210,8 +229,17 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
                 />
               )}
               {name === "selection" && transform !== null && tool === "slab" && (
-                <PanelHighlight
-                  panel={plans.panels.find((p) => p.key === hoverPanel) ?? null}
+                <HoverHighlight
+                  name="panel-highlight"
+                  item={plans.panels.find((p) => p.key === hoverPanel) ?? null}
+                  transform={transform}
+                  colours={colours}
+                />
+              )}
+              {name === "selection" && transform !== null && tool === "slab" && (
+                <HoverHighlight
+                  name="beam-highlight"
+                  item={beamOutline(plans.beams.find((b) => b.id === hoverBeam))}
                   transform={transform}
                   colours={colours}
                 />
@@ -247,6 +275,7 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
       {lengthEntry && beamStart !== null && storeyId !== null && (
         <LengthEntry storeyId={storeyId} />
       )}
+      {slabCantilever !== null && storeyId !== null && <CantileverSlabEntry storeyId={storeyId} />}
       {hint !== null && (
         <p className="pointer-events-none absolute left-3 top-14 text-sm text-text-muted">{hint}</p>
       )}
@@ -254,7 +283,9 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         Pan with the middle mouse button or Space and drag; zoom with the wheel; F zooms to fit.
         Tools: C column, B beam, S slab (click inside a closed panel), W wall (click points; Enter
         or double-click finishes, Backspace removes the last point), Esc cancels or returns to
-        Select; R turns the selected columns 90°. After a beam start, Tab types a cantilever length.
+        Select; R turns the selected columns 90°. After a beam start, Tab types a cantilever length;
+        with the slab tool next to a beam outside every panel, Tab types a cantilever slab
+        projection.
       </p>
     </section>
   );
@@ -312,25 +343,33 @@ function RubberBand({
 /** Fill strength of the hovered panel (display value). */
 const PANEL_HIGHLIGHT_OPACITY = 0.25;
 
-/** The engine panel under the cursor with the slab tool: accent outline and a light fill. */
-function PanelHighlight({
-  panel,
+/** A beam's outline as a highlight item. */
+function beamOutline(beam: { id: string; outline: WorldPoint[] } | undefined) {
+  return beam === undefined ? null : { key: beam.id, polygon: beam.outline };
+}
+
+/** What the slab tool would use under the cursor (a panel, or the beam a cantilever slab
+ * hangs off): accent outline and a light fill. */
+function HoverHighlight({
+  name,
+  item,
   transform,
   colours,
 }: {
-  panel: PanelPlan | null;
+  name: string;
+  item: { key: string; polygon: readonly WorldPoint[] } | null;
   transform: ViewTransform;
   colours: CanvasColours;
 }) {
-  if (panel === null) return null;
-  const points = panel.polygon.flatMap((p) => {
+  if (item === null) return null;
+  const points = item.polygon.flatMap((p) => {
     const at = worldToScreen(transform, p);
     return [at.x, at.y];
   });
   return (
     <Line
-      name="panel-highlight"
-      id={panel.key}
+      name={name}
+      id={item.key}
       points={points}
       closed
       fill={colours.accent}

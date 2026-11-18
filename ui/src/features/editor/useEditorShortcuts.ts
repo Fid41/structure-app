@@ -4,17 +4,19 @@
 // step 2c-2), Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z redo. Ignored while typing in a field (its
 // own undo applies there). Shift+F (foundation) arrives in step 4.
 import { useEffect } from "react";
+import { useCanvasStore } from "../canvas/canvasStore";
 import { isTyping } from "../canvas/usePanZoom";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
-import { shownStoreyId, useEditorStore } from "./editorStore";
+import { shownStoreyId, useEditorStore, type SlabCantileverTarget } from "./editorStore";
 
 /** Esc: drop a pending beam start or wall, else go back to Select, else clear the
  * selection. */
 export function cancel(): void {
   const editor = useEditorStore.getState();
-  if (editor.beamStart !== null) editor.setBeamStart(null);
+  if (editor.slabCantilever !== null) editor.setSlabCantilever(null);
+  else if (editor.beamStart !== null) editor.setBeamStart(null);
   else if (editor.wallPoints.length > 0) editor.setWallPoints([]);
   else if (editor.tool !== "select") editor.setTool("select");
   else useSelectionStore.getState().clear();
@@ -39,6 +41,13 @@ export function finishWall(): void {
     is_core: editor.wallOptions.isCore,
   });
   editor.setWallPoints([]);
+}
+
+/** The beam near the cursor (slab tool, outside every panel) and the cursor point, for the
+ * cantilever slab box; null when there is none. */
+export function cantileverSlabTarget(): SlabCantileverTarget | null {
+  const { hoverBeam, cursor } = useCanvasStore.getState();
+  return hoverBeam === null || cursor === null ? null : { support: hoverBeam, toward: cursor };
 }
 
 /** The selected columns, turned 90° (one undoable command). */
@@ -79,6 +88,8 @@ export function useToolShortcuts(): void {
       else if (event.key === "Escape") cancel();
       else if (event.key === "Tab" && editor.tool === "beam" && editor.beamStart !== null)
         editor.setLengthEntry(true); // free (cantilever) end, spec 10 step 2d
+      else if (event.key === "Tab" && editor.tool === "slab" && cantileverSlabTarget() !== null)
+        editor.setSlabCantilever(cantileverSlabTarget()); // cantilever slab, spec 10 step 3c
       else return;
       event.preventDefault();
     }

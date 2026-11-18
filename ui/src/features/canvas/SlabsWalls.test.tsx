@@ -276,3 +276,104 @@ describe("properties of slabs and walls", () => {
     );
   });
 });
+
+describe("cantilever slabs (spec 10 step 3c)", () => {
+  it("next to a beam outside every panel: hint, highlight, Tab, Enter sends the slab", async () => {
+    const { container } = await openPlan("slab-wall-undo");
+    fireEvent.keyDown(window, { key: "s" });
+    hover(550, 505); // world (9000, -100): just below B2, outside the panel
+    await waitFor(() => expect(readout()).toHaveTextContent("Tab: cantilever slab off B2"));
+    expect(ids(container, "beam-highlight")).toEqual(["B2"]);
+    expect(ids(container, "panel-highlight")).toEqual([]);
+    fireEvent.keyDown(window, { key: "Tab" });
+    const box = await screen.findByRole("textbox", { name: /Cantilever slab off B2/ });
+    expect(box).toHaveFocus();
+    fireEvent.change(box, { target: { value: "1500" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await sends("cant-slab");
+    expect(screen.queryByRole("textbox", { name: /Cantilever slab off/ })).toBeNull();
+    await waitFor(() => expect(ids(container, "slab")).toEqual(["S1", "S2"]));
+    expect(labels(container)).toContain("S2 150 (cant.)");
+  });
+
+  it("a cantilever without a back slab is refused: the engine message goes to the Errors panel", async () => {
+    await openPlan("slab-wall-undo");
+    fireEvent.keyDown(window, { key: "s" });
+    hover(250, 505); // world (3000, -100): below B1, no slab behind it
+    await waitFor(() => expect(readout()).toHaveTextContent("Tab: cantilever slab off B1"));
+    fireEvent.keyDown(window, { key: "Tab" });
+    const box = await screen.findByRole("textbox", { name: /Cantilever slab off B1/ });
+    fireEvent.change(box, { target: { value: "1500" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await sends("cant-slab-bad");
+    await waitFor(() =>
+      expect(useErrorStore.getState().errors.map((e) => e.message)).toEqual([
+        "S2 is a cantilever slab with no back slab across B1",
+      ]),
+    );
+  });
+
+  it("Tab away from beams does nothing; Esc closes the box without sending", async () => {
+    await openPlan("slab-wall-undo");
+    fireEvent.keyDown(window, { key: "s" });
+    hover(550, 590); // world (9000, -1800): 90 px from B2
+    fireEvent.keyDown(window, { key: "Tab" });
+    expect(screen.queryByRole("textbox", { name: /Cantilever slab off/ })).toBeNull();
+    hover(550, 505);
+    fireEvent.keyDown(window, { key: "Tab" });
+    const box = await screen.findByRole("textbox", { name: /Cantilever slab off B2/ });
+    fireEvent.change(box, { target: { value: "x" } });
+    fireEvent.keyDown(box, { key: "Enter" }); // not a number: nothing sent, box stays
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: /Cantilever slab off/ })).toBeNull();
+    expect(sent()).toEqual([]);
+  });
+
+  it("Properties: cantilever kind and projection, shared thickness with a normal slab", async () => {
+    await openPlan("cant-slab");
+    click(550, 530); // S2: world (9000, -600)
+    await screen.findByRole("region", { name: "Properties" });
+    expect(within(properties()).getByText("Slab (cantilever)")).toBeInTheDocument();
+    expect(within(properties()).queryByRole("combobox", { name: "Slab type" })).toBeNull();
+    const projection = within(properties()).getByRole("textbox", {
+      name: "Projection from the beam face",
+    });
+    expect(projection).toHaveValue("1500");
+    fireEvent.change(projection, { target: { value: "1200" } });
+    fireEvent.blur(projection);
+    await sends("cant-slab-projection");
+    click(550, 400); // S1
+    click(550, 530, true); // + S2
+    expect(within(properties()).getByText("2 elements")).toBeInTheDocument();
+    expect(within(properties()).getByText("Slab")).toBeInTheDocument();
+    expect(
+      within(properties()).queryByRole("textbox", { name: "Projection from the beam face" }),
+    ).toBeNull();
+    const thickness = within(properties()).getByRole("textbox", { name: "Thickness" });
+    fireEvent.change(thickness, { target: { value: "175" } });
+    fireEvent.blur(thickness);
+    await sends("cant-slab-projection", "cant-slab-thickness");
+  });
+
+  it("delete: the back slab warns, the beam lists the cantilever slab; Ctrl+Z", async () => {
+    await openPlan("cant-slab-thickness");
+    click(550, 400); // S1, behind the cantilever
+    fireEvent.keyDown(window, { key: "Delete" });
+    await sends("cant-slab-delete-preview");
+    let dialog = await screen.findByRole("dialog", { name: "Delete S1?" });
+    expect(dialog).toHaveTextContent(
+      "Warning: S2 will become an unsupported cantilever slab (kept; fix it before analysis).",
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    click(550, 500); // B2, which S2 hangs off
+    fireEvent.keyDown(window, { key: "Delete" });
+    await sends("cant-slab-delete-preview", "cant-slab-beam-preview");
+    dialog = await screen.findByRole("dialog", { name: "Delete B2?" });
+    expect(dialog).toHaveTextContent("Also deleted with them: S1 (slab), S2 (cantilever slab)");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await sends("cant-slab-delete-preview", "cant-slab-beam-preview", "cant-slab-undo");
+  });
+});

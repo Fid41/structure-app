@@ -202,7 +202,8 @@ function linearLabel(m: LinearPlan, width_mm: number, t: ViewTransform, showSize
 function slabLabel(s: SlabPlan, t: ViewTransform, showSizes: boolean) {
   if (s.label_point === null) return [];
   const at = worldToScreen(t, s.label_point);
-  const parts = [elementLabel(s), showSizes ? s.size_text : null, s.type_text];
+  // "S5 150 (cant.)" for a cantilever slab; "S1 150 two-way" otherwise.
+  const parts = [elementLabel(s), showSizes ? s.size_text : null, s.note_text ?? s.type_text];
   const text = parts.filter((part) => part !== null).join(" ");
   return [{ key: s.id, name: "element-label", text, x: at.x, y: at.y, rotation: 0, plan: s }];
 }

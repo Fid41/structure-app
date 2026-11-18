@@ -433,3 +433,21 @@ def test_deleting_the_back_slab_warns_and_leaves_an_issue(client: TestClient) ->
     after = command(client, {"type": "delete_elements", "ids": ["S1"]})
     (slab,) = after["view"]["slabs"]
     assert slab["issue"] == "S2 is a cantilever slab with no back slab across B3"
+
+
+def test_deleting_the_supporting_beam_lists_the_cantilever_slab(client: TestClient) -> None:
+    bay(client)
+    add_slab_at(client, 1000, 1000)
+    cantilever(client)
+    before = call(client, "GET", "project/current")
+    preview = command(client, {"type": "delete_elements", "ids": ["B3"], "dry_run": True})
+    assert preview["preview"] == {
+        "elements": ["B3"],
+        "dependents": ["S1", "S2"],  # the bay's slab and the cantilever off B3
+        "loads": [],
+        "warnings": [],
+    }
+    assert call(client, "GET", "project/current") == before
+    deleted = command(client, {"type": "delete_elements", "ids": ["B3"]})
+    assert deleted["history"]["undo_label"] == "Delete B3 (+2 dependents)"
+    assert deleted["view"]["slabs"] == []

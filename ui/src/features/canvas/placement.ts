@@ -4,7 +4,7 @@
 // engine computed); never engineering.
 import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import type { BeamStart, PlacementLocation, Tool } from "../editor/editorStore";
-import type { ElementSegment, SnapKind, SnapResult } from "./snapping";
+import { closestOnSegment, type ElementSegment, type SnapKind, type SnapResult } from "./snapping";
 import type { WorldPoint } from "./transform";
 
 export type ColumnPlan = ModelView["columns"][number];
@@ -31,6 +31,9 @@ export const NO_SNAP_HINT: Record<PointTool, string> = {
 };
 
 export const NO_PANEL_HINT = "No closed panel here: click inside beams or walls that close a loop";
+/** Hint near a beam outside every panel (slab tool): Tab places a cantilever slab. */
+export const cantileverHint = (beamId: string) => `Tab: cantilever slab off ${beamId}`;
+
 /** Hint over a panel that has a slab: "S2 already here". */
 export const panelTakenHint = (slabId: string) => `${slabId} already here`;
 
@@ -142,6 +145,26 @@ export function elementAt(p: WorldPoint, plans: StoreyPlans): string | null {
   for (const s of [...plans.slabs].reverse())
     if (s.polygon !== null && insideOutline(p, s.polygon)) return s.id;
   return null;
+}
+
+/** The beam whose centreline is nearest `p` within `tolerance_mm`, or null (interaction
+ * only: which beam the Tab box would use). */
+export function beamNear(
+  p: WorldPoint,
+  beams: readonly BeamPlan[],
+  tolerance_mm: number,
+): BeamPlan | null {
+  let best: BeamPlan | null = null;
+  let bestDistance = tolerance_mm;
+  for (const b of beams) {
+    const at = closestOnSegment(p, b.start, b.end);
+    const distance = Math.hypot(at.x_mm - p.x_mm, at.y_mm - p.y_mm);
+    if (distance <= bestDistance) {
+      best = b;
+      bestDistance = distance;
+    }
+  }
+  return best;
 }
 
 /** Same placement twice (the second click of a double-click). */

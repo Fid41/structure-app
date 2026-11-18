@@ -19,6 +19,7 @@ import type { components } from "../../api/generated/schema";
 type Project = components["schemas"]["Project"];
 type Element = Project["elements"][number];
 type Flange = components["schemas"]["BeamFlange"];
+type Cantilever = components["schemas"]["SlabCantilever"];
 
 /** Fields per kind, in panel order (the engine's editable fields, spec 10 steps 2c, 3b). */
 const FIELDS: Record<string, readonly string[]> = {
@@ -42,8 +43,17 @@ const SLAB_TYPES = [
 export const MIXED = "—";
 const NO_STOREYS: readonly { id: string; name: string }[] = [];
 
+/** A cantilever slab has no type to choose (one-way, spec 10 step 3c); its projection is
+ * edited instead. */
+const CANTILEVER_SLAB_FIELDS = ["thickness_mm", "cantilever"] as const;
+
+function fieldsOf(e: Element): readonly string[] {
+  if (e.kind === "slab" && e.cantilever) return CANTILEVER_SLAB_FIELDS;
+  return FIELDS[e.kind] ?? [];
+}
+
 function shared(elements: readonly Element[]): string[] {
-  const [first, ...rest] = elements.map((e) => FIELDS[e.kind] ?? []);
+  const [first, ...rest] = elements.map(fieldsOf);
   return (first ?? []).filter((f) => rest.every((fields) => fields.includes(f)));
 }
 
@@ -72,8 +82,10 @@ export function PropertiesPanel() {
   }
   const kinds = [...new Set(elements.map((e) => e.kind))];
   const title = elements.length === 1 ? (elements[0]?.id ?? "") : `${elements.length} elements`;
-  // "Beam (cantilever)" when every selected beam is one (the engine decides).
-  const cantilevers = new Set(beamPlans?.filter((b) => b.is_cantilever).map((b) => b.id));
+  // "Beam (cantilever)" / "Slab (cantilever)" when every selected one is (the engine decides).
+  const cantilevers = new Set(
+    [...(beamPlans ?? []), ...(slabPlans ?? [])].filter((p) => p.is_cantilever).map((p) => p.id),
+  );
   const allCantilevers = elements.every((e) => cantilevers.has(e.id));
   const kindName =
     kinds.length !== 1
@@ -119,6 +131,12 @@ export function PropertiesPanel() {
           unit="mm"
           value={common(elements, "thickness_mm")}
           onCommit={(v) => set("thickness_mm", v)}
+        />
+      )}
+      {fields.includes("cantilever") && (
+        <ProjectionField
+          value={common(elements, "cantilever") as Cantilever | null | undefined}
+          onCommit={(v) => set("cantilever", v)}
         />
       )}
       {fields.includes("is_core") && (
@@ -256,6 +274,26 @@ function PropertyChoice({
         if (event.target.value !== "" && event.target.value !== current)
           void onCommit(event.target.value);
       }}
+    />
+  );
+}
+
+/** A cantilever slab's clear projection from the beam's outer face (mm, as stored); its side
+ * is kept. Shown only when every selected cantilever slab is on the same side. */
+function ProjectionField({
+  value,
+  onCommit,
+}: {
+  value: Cantilever | null | undefined;
+  onCommit: (value: Cantilever) => Promise<boolean>;
+}) {
+  if (value === null || value === undefined) return null;
+  return (
+    <PropertyNumber
+      label="Projection from the beam face"
+      unit="mm"
+      value={value.projection_mm}
+      onCommit={(projection_mm) => onCommit({ projection_mm, side: value.side })}
     />
   );
 }

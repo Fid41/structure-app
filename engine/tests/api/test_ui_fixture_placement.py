@@ -223,8 +223,8 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("slab-wall-undo", "POST", "undo", None, 200),
     # Cantilever slabs (spec 10 step 3c): refused off B1 (no slab behind it), placed off B2
     # (S1 behind it), edited, thickness with S1, the back slab's delete warning, undo.
-    ("cant-slab-bad", "POST", "commands", _cant_slab("B1", 3000, -1000), 422),
-    ("cant-slab", "POST", "commands", _cant_slab("B2", 9000, -1000), 200),
+    ("cant-slab-bad", "POST", "commands", _cant_slab("B1", 3000, -100), 422),
+    ("cant-slab", "POST", "commands", _cant_slab("B2", 9000, -100), 200),
     (
         "cant-slab-projection",
         "POST",
@@ -234,6 +234,7 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ),
     ("cant-slab-thickness", "POST", "commands", _set(["S1", "S2"], "thickness_mm", 175), 200),
     ("cant-slab-delete-preview", "POST", "commands", _delete(["S1"], dry_run=True), 200),
+    ("cant-slab-beam-preview", "POST", "commands", _delete(["B2"], dry_run=True), 200),
     ("cant-slab-undo", "POST", "undo", None, 200),
 ]
 
@@ -338,6 +339,7 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     assert by_name["cant-slab-delete-preview"]["preview"]["warnings"] == [
         "S2 will become an unsupported cantilever slab"
     ]
+    assert by_name["cant-slab-beam-preview"]["preview"]["dependents"] == ["S1", "S2"]
     assert by_name["cant-slab-undo"]["history"]["redo_label"] == "Edit 2 elements: thickness_mm"
 
 

@@ -23,8 +23,11 @@ export function DeleteElementsDialog() {
   const elements = useProjectStore((s) => s.opened?.project.elements);
   const command = useGridsStoreysStore((s) => s.command);
   const kindOf = (id: string) => {
-    const kind = elements?.find((e) => e.id === id)?.kind;
-    return kind === undefined ? id : `${id} (${KIND_NAME[kind] ?? kind})`;
+    const element = elements?.find((e) => e.id === id);
+    if (element === undefined) return id;
+    // "S5 (cantilever slab)": the cantilever is named, as everywhere (spec 10 step 3c).
+    const kind = element.kind === "slab" && element.cantilever ? "cantilever slab" : null;
+    return `${id} (${kind ?? KIND_NAME[element.kind] ?? element.kind})`;
   };
   const what = pending?.elements.join(", ") ?? "";
   const confirm = async () => {

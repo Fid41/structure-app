@@ -19,6 +19,8 @@ interface CanvasState {
   hint: string | null;
   /** The engine panel under the cursor while the slab tool is active (its key). */
   hoverPanel: string | null;
+  /** The beam a cantilever slab would hang off (slab tool, outside every panel). */
+  hoverBeam: string | null;
   /** A pan or zoom by the user. */
   setTransform: (transform: ViewTransform) => void;
   /** A zoom to fit. */
@@ -27,6 +29,7 @@ interface CanvasState {
   setSnap: (snap: SnapResult | null) => void;
   setHint: (hint: string | null) => void;
   setHoverPanel: (key: string | null) => void;
+  setHoverBeam: (id: string | null) => void;
   zoomTo: (extent: Extent) => void;
   clearZoomTarget: () => void;
   reset: () => void;
@@ -40,12 +43,14 @@ export const useCanvasStore = create<CanvasState>()((set) => ({
   zoomTarget: null,
   hint: null,
   hoverPanel: null,
+  hoverBeam: null,
   setTransform: (transform) => set({ transform, fitted: false }),
   setFitted: (transform) => set({ transform, fitted: true }),
   setCursor: (cursor) => set({ cursor }),
   setSnap: (snap) => set({ snap }),
   setHint: (hint) => set({ hint }),
   setHoverPanel: (hoverPanel) => set({ hoverPanel }),
+  setHoverBeam: (hoverBeam) => set({ hoverBeam }),
   zoomTo: (extent) => set({ zoomTarget: extent }),
   clearZoomTarget: () => set({ zoomTarget: null }),
   reset: () =>
@@ -57,5 +62,6 @@ export const useCanvasStore = create<CanvasState>()((set) => ({
       zoomTarget: null,
       hint: null,
       hoverPanel: null,
+      hoverBeam: null,
     }),
 }));

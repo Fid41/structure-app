@@ -30,6 +30,13 @@ export interface WallOptions {
   isCore: boolean;
 }
 
+/** The Tab box for a cantilever slab (spec 10 step 3c): the beam and the cursor point
+ * (its side) when Tab was pressed. */
+export interface SlabCantileverTarget {
+  support: string;
+  toward: WorldPoint;
+}
+
 /** A delete waiting for the user's confirmation, with the engine's preview. */
 export interface PendingDelete {
   elements: string[];
@@ -50,6 +57,9 @@ interface EditorState {
   /** The wall polyline clicked so far (Enter or double-click sends it). */
   wallPoints: WallPoint[];
   wallOptions: WallOptions;
+  /** The cantilever slab box is open for this beam (null = closed). */
+  slabCantilever: SlabCantileverTarget | null;
+  setSlabCantilever: (target: SlabCantileverTarget | null) => void;
   setWallPoints: (points: WallPoint[]) => void;
   setWallOptions: (options: WallOptions) => void;
   /** The Tab length box for a free (cantilever) end is open (spec 10 step 2d). */
@@ -71,14 +81,23 @@ export const useEditorStore = create<EditorState>()((set) => ({
   pendingDelete: null,
   wallPoints: [],
   wallOptions: { storeyTo: null, isCore: false },
+  slabCantilever: null,
   lengthEntry: false,
+  setSlabCantilever: (slabCantilever) => set({ slabCantilever }),
   setWallPoints: (wallPoints) => set({ wallPoints }),
   setWallOptions: (wallOptions) => set({ wallOptions }),
   setLengthEntry: (lengthEntry) => set({ lengthEntry }),
   setPendingDelete: (pendingDelete) => set({ pendingDelete }),
   setCurrentStorey: (id) =>
-    set({ currentStoreyId: id, beamStart: null, wallPoints: [], lengthEntry: false }),
-  setTool: (tool) => set({ tool, beamStart: null, wallPoints: [], lengthEntry: false }),
+    set({
+      currentStoreyId: id,
+      beamStart: null,
+      wallPoints: [],
+      slabCantilever: null,
+      lengthEntry: false,
+    }),
+  setTool: (tool) =>
+    set({ tool, beamStart: null, wallPoints: [], slabCantilever: null, lengthEntry: false }),
   setBeamStart: (beamStart) => set({ beamStart, lengthEntry: false }),
   setChain: (chain) => set({ chain }),
   reset: () =>
@@ -89,6 +108,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
       pendingDelete: null,
       wallPoints: [],
       wallOptions: { storeyTo: null, isCore: false },
+      slabCantilever: null,
       lengthEntry: false,
     }),
 }));
