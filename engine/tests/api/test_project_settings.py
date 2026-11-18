@@ -9,7 +9,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from engine.api import create_app
-from engine.io import project_store
 from engine.io.backups import list_backups
 from engine.io.errors import ProjectFileError
 from engine.io.lock import lock_path
@@ -18,6 +17,7 @@ from engine.io.session import ProjectSession
 from engine.model.project import Project
 from engine.model.settings import ProjectSettings
 from model.sample import CREATED, full_project
+from project_files.power_cut import power_cut_while_writing
 
 from .test_project import HEADERS, LAST_YEAR, TOKEN, full_file, post
 
@@ -152,13 +152,7 @@ def test_crash_mid_overwrite_leaves_the_old_file_intact(
     """Session level: a KeyboardInterrupt cannot pass through the HTTP test client."""
     path, old = full_file(tmp_path)
     session = ProjectSession()
-    real_write = project_store._write
-
-    def write_then_die(conn: object, project: Project) -> None:
-        real_write(conn, project)  # type: ignore[arg-type]
-        raise KeyboardInterrupt("power cut")
-
-    monkeypatch.setattr(project_store, "_write", write_then_die)
+    power_cut_while_writing(monkeypatch, path)
     with pytest.raises(KeyboardInterrupt):
         session.create(path, ProjectSettings(name="New"), overwrite=True)
     monkeypatch.undo()

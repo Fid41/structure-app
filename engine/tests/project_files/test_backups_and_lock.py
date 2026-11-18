@@ -33,6 +33,7 @@ from engine.io.project_store import create_project, open_project, save_project
 from engine.model.project import Project
 from engine.model.settings import ProjectSettings
 from model.sample import CREATED, full_project
+from project_files.power_cut import power_cut_while_writing
 
 T0 = datetime(2026, 11, 16, 12, 0, 0, tzinfo=UTC)
 
@@ -50,13 +51,7 @@ def test_crash_while_writing_leaves_the_old_file_intact(
 ) -> None:
     path = tmp_path / "job.mtsd"
     before = saved_file(path)
-    real_write = project_store._write
-
-    def write_then_die(conn: object, project: Project) -> None:
-        real_write(conn, project)  # type: ignore[arg-type]
-        raise KeyboardInterrupt("power cut")
-
-    monkeypatch.setattr(project_store, "_write", write_then_die)
+    power_cut_while_writing(monkeypatch, path)
     with pytest.raises(KeyboardInterrupt):
         save_project(path, before.model_copy(update={"results": ()}))
     monkeypatch.undo()
