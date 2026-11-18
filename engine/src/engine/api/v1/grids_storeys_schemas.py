@@ -16,6 +16,7 @@ from engine.model.geometry import GridAxis, GridType
 from engine.model.grid_entry import MAX_BAYS
 from engine.model.grid_geometry import DimensionKind
 from engine.model.settings import LengthUnit
+from engine.model.tree import NodeIcon, NodeKind
 
 from .project_schemas import ProjectResponse
 
@@ -93,6 +94,13 @@ class StoreyIn(_Request):
 
 class GridVisibilityRequest(_Request):
     visible: bool
+
+
+class TreeExpandedRequest(_Request):
+    """The model tree nodes shown expanded (keys from the view's tree; unknown keys are
+    dropped). A view setting saved with the project (unit 3.5d)."""
+
+    expanded: list[str] = Field(max_length=10_000)
 
 
 class StoreyOrderRequest(_Request):
@@ -207,6 +215,21 @@ class CursorFormat(BaseModel):
     unit_label: str
 
 
+class TreeNodeOut(BaseModel):
+    """A model explorer node (unit 3.5d); see engine/model/tree.py."""
+
+    key: str
+    kind: NodeKind
+    icon: NodeIcon
+    label: str
+    detail: str | None
+    count: int | None
+    select_key: str | None
+    storey_id: str | None
+    visible: bool | None
+    children: list["TreeNodeOut"]
+
+
 class GridsStoreysView(BaseModel):
     """Grids and storeys in the length unit (levels in m), lowest storey first."""
 
@@ -219,6 +242,8 @@ class GridsStoreysView(BaseModel):
     storeys: list[StoreyOut]
     plan_extent: ExtentOut | None  # visible grids only; None without visible lines
     foundation_count: int  # project-wide (model tree section "Foundations")
+    tree: TreeNodeOut  # the model explorer (unit 3.5d)
+    tree_expanded: list[str]  # expanded node keys that exist (saved, or the default)
     cursor: CursorFormat
 
 

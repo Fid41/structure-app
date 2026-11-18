@@ -397,6 +397,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/view/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Tree Expanded
+         * @description Save which model tree nodes are expanded. Keys not in the tree are dropped; a view
+         *     setting that marks nothing out of date (unit 3.5d).
+         */
+        post: operations["post_tree_expanded_api_v1_project_view_tree_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quick/beam": {
         parameters: {
             query?: never;
@@ -1187,6 +1208,9 @@ export interface components {
             plan_extent: components["schemas"]["ExtentOut"] | null;
             /** Storeys */
             storeys: components["schemas"]["StoreyOut"][];
+            tree: components["schemas"]["TreeNodeOut"];
+            /** Tree Expanded */
+            tree_expanded: string[];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1986,6 +2010,47 @@ export interface components {
          * @enum {string}
          */
         SupportType: "pinned" | "fixed" | "free";
+        /**
+         * TreeExpandedRequest
+         * @description The model tree nodes shown expanded (keys from the view's tree; unknown keys are
+         *     dropped). A view setting saved with the project (unit 3.5d).
+         */
+        TreeExpandedRequest: {
+            /** Expanded */
+            expanded: string[];
+        };
+        /**
+         * TreeNodeOut
+         * @description A model explorer node (unit 3.5d); see engine/model/tree.py.
+         */
+        TreeNodeOut: {
+            /** Children */
+            children: components["schemas"]["TreeNodeOut"][];
+            /** Count */
+            count: number | null;
+            /** Detail */
+            detail: string | null;
+            /**
+             * Icon
+             * @enum {string}
+             */
+            icon: "project" | "grids" | "grid" | "grid_lines_x" | "grid_lines_y" | "grid_line" | "storeys" | "storey" | "columns" | "column" | "beams" | "beam" | "slabs" | "slab" | "walls" | "wall" | "foundations" | "foundation";
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "folder" | "grid" | "grid_line" | "storey" | "element";
+            /** Label */
+            label: string;
+            /** Select Key */
+            select_key: string | null;
+            /** Storey Id */
+            storey_id: string | null;
+            /** Visible */
+            visible: boolean | null;
+        };
         /** UpdateSettingsRequest */
         UpdateSettingsRequest: {
             settings: components["schemas"]["ProjectSettings"];
@@ -2024,6 +2089,8 @@ export interface components {
              * @default []
              */
             hidden_grid_ids: string[];
+            /** Tree Expanded */
+            tree_expanded?: string[] | null;
         };
         /** Wall */
         Wall: {
@@ -2653,6 +2720,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GridsStoreysResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_tree_expanded_api_v1_project_view_tree_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TreeExpandedRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

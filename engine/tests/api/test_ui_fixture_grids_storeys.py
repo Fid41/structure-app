@@ -151,6 +151,15 @@ STEPS += [
     # Model tree eye toggle (unit 3.5c): hide the skewed grid, then show it again.
     ("hide-skewed", "POST", "grids/G2/visibility", {"visible": False}),
     ("show-skewed", "POST", "grids/G2/visibility", {"visible": True}),
+    # Model explorer expanded state (unit 3.5d): expand G1 from the default, then
+    # "Collapse all" (everything except the root).
+    (
+        "expand-g1",
+        "POST",
+        "view/tree",
+        {"expanded": ["project", "grids", "storeys", "grid:G1"]},
+    ),
+    ("collapse-all", "POST", "view/tree", {"expanded": ["project"]}),
     ("delete-skewed", "DELETE", "grids/G2", None),
 ]
 

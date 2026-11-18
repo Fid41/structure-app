@@ -9,6 +9,60 @@
     "storeys": [],
     "plan_extent": null,
     "foundation_count": 0,
+    "tree": {
+      "key": "project",
+      "kind": "folder",
+      "icon": "project",
+      "label": "Untitled project",
+      "detail": null,
+      "count": null,
+      "select_key": null,
+      "storey_id": null,
+      "visible": null,
+      "children": [
+        {
+          "key": "grids",
+          "kind": "folder",
+          "icon": "grids",
+          "label": "Grids",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        },
+        {
+          "key": "storeys",
+          "kind": "folder",
+          "icon": "storeys",
+          "label": "Storeys",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        },
+        {
+          "key": "foundations",
+          "kind": "folder",
+          "icon": "foundations",
+          "label": "Foundations",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        }
+      ]
+    },
+    "tree_expanded": [
+      "project",
+      "grids",
+      "storeys"
+    ],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -455,6 +509,259 @@
       "max_y_mm": 9763.14
     },
     "foundation_count": 0,
+    "tree": {
+      "key": "project",
+      "kind": "folder",
+      "icon": "project",
+      "label": "Untitled project",
+      "detail": null,
+      "count": null,
+      "select_key": null,
+      "storey_id": null,
+      "visible": null,
+      "children": [
+        {
+          "key": "grids",
+          "kind": "folder",
+          "icon": "grids",
+          "label": "Grids",
+          "detail": null,
+          "count": 2,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": [
+            {
+              "key": "grid:G1",
+              "kind": "grid",
+              "icon": "grid",
+              "label": "G1 · orthogonal",
+              "detail": null,
+              "count": null,
+              "select_key": "grid:G1",
+              "storey_id": null,
+              "visible": true,
+              "children": [
+                {
+                  "key": "grid:G1/x",
+                  "kind": "folder",
+                  "icon": "grid_lines_x",
+                  "label": "X lines",
+                  "detail": null,
+                  "count": 3,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G1/x/A",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "A",
+                      "detail": "0",
+                      "count": null,
+                      "select_key": "gridline:G1:A",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/x/B",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "B",
+                      "detail": "6000",
+                      "count": null,
+                      "select_key": "gridline:G1:B",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/x/C",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "C",
+                      "detail": "12000",
+                      "count": null,
+                      "select_key": "gridline:G1:C",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "grid:G1/y",
+                  "kind": "folder",
+                  "icon": "grid_lines_y",
+                  "label": "Y lines",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G1/y/1",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "1",
+                      "detail": "0",
+                      "count": null,
+                      "select_key": "gridline:G1:1",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/y/2",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "2",
+                      "detail": "4500",
+                      "count": null,
+                      "select_key": "gridline:G1:2",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "grid:G2",
+              "kind": "grid",
+              "icon": "grid",
+              "label": "G2 · skewed 30.000°",
+              "detail": null,
+              "count": null,
+              "select_key": "grid:G2",
+              "storey_id": null,
+              "visible": true,
+              "children": [
+                {
+                  "key": "grid:G2/x",
+                  "kind": "folder",
+                  "icon": "grid_lines_x",
+                  "label": "X lines",
+                  "detail": null,
+                  "count": 3,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G2/x/P",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "P",
+                      "detail": "0",
+                      "count": null,
+                      "select_key": "gridline:G2:P",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/x/Q",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "Q",
+                      "detail": "5000",
+                      "count": null,
+                      "select_key": "gridline:G2:Q",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/x/R",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "R",
+                      "detail": "10000",
+                      "count": null,
+                      "select_key": "gridline:G2:R",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "grid:G2/y",
+                  "kind": "folder",
+                  "icon": "grid_lines_y",
+                  "label": "Y lines",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G2/y/10",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "10",
+                      "detail": "0",
+                      "count": null,
+                      "select_key": "gridline:G2:10",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/y/11",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "11",
+                      "detail": "4000",
+                      "count": null,
+                      "select_key": "gridline:G2:11",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "storeys",
+          "kind": "folder",
+          "icon": "storeys",
+          "label": "Storeys",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        },
+        {
+          "key": "foundations",
+          "kind": "folder",
+          "icon": "foundations",
+          "label": "Foundations",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        }
+      ]
+    },
+    "tree_expanded": [
+      "project",
+      "grids",
+      "storeys"
+    ],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -901,6 +1208,259 @@
       "max_y_mm": 9763.14
     },
     "foundation_count": 0,
+    "tree": {
+      "key": "project",
+      "kind": "folder",
+      "icon": "project",
+      "label": "Untitled project",
+      "detail": null,
+      "count": null,
+      "select_key": null,
+      "storey_id": null,
+      "visible": null,
+      "children": [
+        {
+          "key": "grids",
+          "kind": "folder",
+          "icon": "grids",
+          "label": "Grids",
+          "detail": null,
+          "count": 2,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": [
+            {
+              "key": "grid:G1",
+              "kind": "grid",
+              "icon": "grid",
+              "label": "G1 · orthogonal",
+              "detail": null,
+              "count": null,
+              "select_key": "grid:G1",
+              "storey_id": null,
+              "visible": true,
+              "children": [
+                {
+                  "key": "grid:G1/x",
+                  "kind": "folder",
+                  "icon": "grid_lines_x",
+                  "label": "X lines",
+                  "detail": null,
+                  "count": 3,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G1/x/A",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "A",
+                      "detail": "0.000",
+                      "count": null,
+                      "select_key": "gridline:G1:A",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/x/B",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "B",
+                      "detail": "6.000",
+                      "count": null,
+                      "select_key": "gridline:G1:B",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/x/C",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "C",
+                      "detail": "12.000",
+                      "count": null,
+                      "select_key": "gridline:G1:C",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "grid:G1/y",
+                  "kind": "folder",
+                  "icon": "grid_lines_y",
+                  "label": "Y lines",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G1/y/1",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "1",
+                      "detail": "0.000",
+                      "count": null,
+                      "select_key": "gridline:G1:1",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/y/2",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "2",
+                      "detail": "4.500",
+                      "count": null,
+                      "select_key": "gridline:G1:2",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "grid:G2",
+              "kind": "grid",
+              "icon": "grid",
+              "label": "G2 · skewed 30.000°",
+              "detail": null,
+              "count": null,
+              "select_key": "grid:G2",
+              "storey_id": null,
+              "visible": true,
+              "children": [
+                {
+                  "key": "grid:G2/x",
+                  "kind": "folder",
+                  "icon": "grid_lines_x",
+                  "label": "X lines",
+                  "detail": null,
+                  "count": 3,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G2/x/P",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "P",
+                      "detail": "0.000",
+                      "count": null,
+                      "select_key": "gridline:G2:P",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/x/Q",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "Q",
+                      "detail": "5.000",
+                      "count": null,
+                      "select_key": "gridline:G2:Q",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/x/R",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "R",
+                      "detail": "10.000",
+                      "count": null,
+                      "select_key": "gridline:G2:R",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "grid:G2/y",
+                  "kind": "folder",
+                  "icon": "grid_lines_y",
+                  "label": "Y lines",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G2/y/10",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "10",
+                      "detail": "0.000",
+                      "count": null,
+                      "select_key": "gridline:G2:10",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/y/11",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "11",
+                      "detail": "4.000",
+                      "count": null,
+                      "select_key": "gridline:G2:11",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "storeys",
+          "kind": "folder",
+          "icon": "storeys",
+          "label": "Storeys",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        },
+        {
+          "key": "foundations",
+          "kind": "folder",
+          "icon": "foundations",
+          "label": "Foundations",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        }
+      ]
+    },
+    "tree_expanded": [
+      "project",
+      "grids",
+      "storeys"
+    ],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -1347,6 +1907,259 @@
       "max_y_mm": 6000.0
     },
     "foundation_count": 0,
+    "tree": {
+      "key": "project",
+      "kind": "folder",
+      "icon": "project",
+      "label": "Untitled project",
+      "detail": null,
+      "count": null,
+      "select_key": null,
+      "storey_id": null,
+      "visible": null,
+      "children": [
+        {
+          "key": "grids",
+          "kind": "folder",
+          "icon": "grids",
+          "label": "Grids",
+          "detail": null,
+          "count": 2,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": [
+            {
+              "key": "grid:G1",
+              "kind": "grid",
+              "icon": "grid",
+              "label": "G1 · orthogonal",
+              "detail": null,
+              "count": null,
+              "select_key": "grid:G1",
+              "storey_id": null,
+              "visible": true,
+              "children": [
+                {
+                  "key": "grid:G1/x",
+                  "kind": "folder",
+                  "icon": "grid_lines_x",
+                  "label": "X lines",
+                  "detail": null,
+                  "count": 3,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G1/x/A",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "A",
+                      "detail": "0.000",
+                      "count": null,
+                      "select_key": "gridline:G1:A",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/x/B",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "B",
+                      "detail": "6.000",
+                      "count": null,
+                      "select_key": "gridline:G1:B",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/x/C",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "C",
+                      "detail": "12.000",
+                      "count": null,
+                      "select_key": "gridline:G1:C",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "grid:G1/y",
+                  "kind": "folder",
+                  "icon": "grid_lines_y",
+                  "label": "Y lines",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G1/y/1",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "1",
+                      "detail": "0.000",
+                      "count": null,
+                      "select_key": "gridline:G1:1",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/y/2",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "2",
+                      "detail": "4.500",
+                      "count": null,
+                      "select_key": "gridline:G1:2",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "grid:G2",
+              "kind": "grid",
+              "icon": "grid",
+              "label": "G2 · skewed 30.000°",
+              "detail": null,
+              "count": null,
+              "select_key": "grid:G2",
+              "storey_id": null,
+              "visible": false,
+              "children": [
+                {
+                  "key": "grid:G2/x",
+                  "kind": "folder",
+                  "icon": "grid_lines_x",
+                  "label": "X lines",
+                  "detail": null,
+                  "count": 3,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G2/x/P",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "P",
+                      "detail": "0.000",
+                      "count": null,
+                      "select_key": "gridline:G2:P",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/x/Q",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "Q",
+                      "detail": "5.000",
+                      "count": null,
+                      "select_key": "gridline:G2:Q",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/x/R",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "R",
+                      "detail": "10.000",
+                      "count": null,
+                      "select_key": "gridline:G2:R",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "grid:G2/y",
+                  "kind": "folder",
+                  "icon": "grid_lines_y",
+                  "label": "Y lines",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G2/y/10",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "10",
+                      "detail": "0.000",
+                      "count": null,
+                      "select_key": "gridline:G2:10",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G2/y/11",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "11",
+                      "detail": "4.000",
+                      "count": null,
+                      "select_key": "gridline:G2:11",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "storeys",
+          "kind": "folder",
+          "icon": "storeys",
+          "label": "Storeys",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        },
+        {
+          "key": "foundations",
+          "kind": "folder",
+          "icon": "foundations",
+          "label": "Foundations",
+          "detail": null,
+          "count": 0,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": []
+        }
+      ]
+    },
+    "tree_expanded": [
+      "project",
+      "grids",
+      "storeys"
+    ],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -1603,6 +2416,472 @@
       "max_y_mm": 6000.25
     },
     "foundation_count": 3,
+    "tree": {
+      "key": "project",
+      "kind": "folder",
+      "icon": "project",
+      "label": "Four-storey office, Lekki — Block A",
+      "detail": null,
+      "count": null,
+      "select_key": null,
+      "storey_id": null,
+      "visible": null,
+      "children": [
+        {
+          "key": "grids",
+          "kind": "folder",
+          "icon": "grids",
+          "label": "Grids",
+          "detail": null,
+          "count": 2,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": [
+            {
+              "key": "grid:G1",
+              "kind": "grid",
+              "icon": "grid",
+              "label": "G1 · orthogonal",
+              "detail": null,
+              "count": null,
+              "select_key": "grid:G1",
+              "storey_id": null,
+              "visible": true,
+              "children": [
+                {
+                  "key": "grid:G1/x",
+                  "kind": "folder",
+                  "icon": "grid_lines_x",
+                  "label": "X lines",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G1/x/A",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "A",
+                      "detail": "0",
+                      "count": null,
+                      "select_key": "gridline:G1:A",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/x/B",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "B",
+                      "detail": "6000",
+                      "count": null,
+                      "select_key": "gridline:G1:B",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "grid:G1/y",
+                  "kind": "folder",
+                  "icon": "grid_lines_y",
+                  "label": "Y lines",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G1/y/1",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "1",
+                      "detail": "0",
+                      "count": null,
+                      "select_key": "gridline:G1:1",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "grid:G1/y/2",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "2",
+                      "detail": "4500",
+                      "count": null,
+                      "select_key": "gridline:G1:2",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "grid:G2",
+              "kind": "grid",
+              "icon": "grid",
+              "label": "G2 · skewed 17.500°",
+              "detail": null,
+              "count": null,
+              "select_key": "grid:G2",
+              "storey_id": null,
+              "visible": false,
+              "children": [
+                {
+                  "key": "grid:G2/x",
+                  "kind": "folder",
+                  "icon": "grid_lines_x",
+                  "label": "X lines",
+                  "detail": null,
+                  "count": 1,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "grid:G2/x/X1",
+                      "kind": "grid_line",
+                      "icon": "grid_line",
+                      "label": "X1",
+                      "detail": "0",
+                      "count": null,
+                      "select_key": "gridline:G2:X1",
+                      "storey_id": null,
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "grid:G2/y",
+                  "kind": "folder",
+                  "icon": "grid_lines_y",
+                  "label": "Y lines",
+                  "detail": null,
+                  "count": 0,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "storeys",
+          "kind": "folder",
+          "icon": "storeys",
+          "label": "Storeys",
+          "detail": null,
+          "count": 2,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": [
+            {
+              "key": "storey:L1",
+              "kind": "storey",
+              "icon": "storey",
+              "label": "Level 1",
+              "detail": "+3.500",
+              "count": null,
+              "select_key": "storey:L1",
+              "storey_id": "L1",
+              "visible": null,
+              "children": [
+                {
+                  "key": "storey:L1/columns",
+                  "kind": "folder",
+                  "icon": "columns",
+                  "label": "Columns",
+                  "detail": null,
+                  "count": 1,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "storey:L1/columns/C1",
+                      "kind": "element",
+                      "icon": "column",
+                      "label": "C1",
+                      "detail": "300 × 300 mm",
+                      "count": null,
+                      "select_key": "element:C1",
+                      "storey_id": "L1",
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "storey:L1/beams",
+                  "kind": "folder",
+                  "icon": "beams",
+                  "label": "Beams",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "storey:L1/beams/B1",
+                      "kind": "element",
+                      "icon": "beam",
+                      "label": "B1",
+                      "detail": "300 × 600 mm",
+                      "count": null,
+                      "select_key": "element:B1",
+                      "storey_id": "L1",
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "storey:L1/beams/B2",
+                      "kind": "element",
+                      "icon": "beam",
+                      "label": "B2",
+                      "detail": "250 × 500 mm",
+                      "count": null,
+                      "select_key": "element:B2",
+                      "storey_id": "L1",
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "storey:L1/slabs",
+                  "kind": "folder",
+                  "icon": "slabs",
+                  "label": "Slabs",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "storey:L1/slabs/S1",
+                      "kind": "element",
+                      "icon": "slab",
+                      "label": "S1",
+                      "detail": "175 mm",
+                      "count": null,
+                      "select_key": "element:S1",
+                      "storey_id": "L1",
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "storey:L1/slabs/S2",
+                      "kind": "element",
+                      "icon": "slab",
+                      "label": "S2",
+                      "detail": "150 mm",
+                      "count": null,
+                      "select_key": "element:S2",
+                      "storey_id": "L1",
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "storey:L1/walls",
+                  "kind": "folder",
+                  "icon": "walls",
+                  "label": "Walls",
+                  "detail": null,
+                  "count": 1,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "storey:L1/walls/W1",
+                      "kind": "element",
+                      "icon": "wall",
+                      "label": "W1",
+                      "detail": "200 mm · core",
+                      "count": null,
+                      "select_key": "element:W1",
+                      "storey_id": "L1",
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "storey:GF",
+              "kind": "storey",
+              "icon": "storey",
+              "label": "Ground floor",
+              "detail": "±0.000",
+              "count": null,
+              "select_key": "storey:GF",
+              "storey_id": "GF",
+              "visible": null,
+              "children": [
+                {
+                  "key": "storey:GF/columns",
+                  "kind": "folder",
+                  "icon": "columns",
+                  "label": "Columns",
+                  "detail": null,
+                  "count": 2,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "storey:GF/columns/C1",
+                      "kind": "element",
+                      "icon": "column",
+                      "label": "C1",
+                      "detail": "300 × 300 mm",
+                      "count": null,
+                      "select_key": "element:C1",
+                      "storey_id": "GF",
+                      "visible": null,
+                      "children": []
+                    },
+                    {
+                      "key": "storey:GF/columns/C2",
+                      "kind": "element",
+                      "icon": "column",
+                      "label": "C2",
+                      "detail": "300 × 450 mm",
+                      "count": null,
+                      "select_key": "element:C2",
+                      "storey_id": "GF",
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "key": "storey:GF/beams",
+                  "kind": "folder",
+                  "icon": "beams",
+                  "label": "Beams",
+                  "detail": null,
+                  "count": 0,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": []
+                },
+                {
+                  "key": "storey:GF/slabs",
+                  "kind": "folder",
+                  "icon": "slabs",
+                  "label": "Slabs",
+                  "detail": null,
+                  "count": 0,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": []
+                },
+                {
+                  "key": "storey:GF/walls",
+                  "kind": "folder",
+                  "icon": "walls",
+                  "label": "Walls",
+                  "detail": null,
+                  "count": 1,
+                  "select_key": null,
+                  "storey_id": null,
+                  "visible": null,
+                  "children": [
+                    {
+                      "key": "storey:GF/walls/W1",
+                      "kind": "element",
+                      "icon": "wall",
+                      "label": "W1",
+                      "detail": "200 mm · core",
+                      "count": null,
+                      "select_key": "element:W1",
+                      "storey_id": "GF",
+                      "visible": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "foundations",
+          "kind": "folder",
+          "icon": "foundations",
+          "label": "Foundations",
+          "detail": null,
+          "count": 3,
+          "select_key": null,
+          "storey_id": null,
+          "visible": null,
+          "children": [
+            {
+              "key": "foundations/F1",
+              "kind": "element",
+              "icon": "foundation",
+              "label": "F1",
+              "detail": "pad",
+              "count": null,
+              "select_key": "element:F1",
+              "storey_id": null,
+              "visible": null,
+              "children": []
+            },
+            {
+              "key": "foundations/F2",
+              "kind": "element",
+              "icon": "foundation",
+              "label": "F2",
+              "detail": "combined",
+              "count": null,
+              "select_key": "element:F2",
+              "storey_id": null,
+              "visible": null,
+              "children": []
+            },
+            {
+              "key": "foundations/F3",
+              "kind": "element",
+              "icon": "foundation",
+              "label": "F3",
+              "detail": "strip",
+              "count": null,
+              "select_key": "element:F3",
+              "storey_id": null,
+              "visible": null,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    "tree_expanded": [
+      "project",
+      "grids",
+      "storeys"
+    ],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,

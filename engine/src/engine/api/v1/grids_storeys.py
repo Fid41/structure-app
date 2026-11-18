@@ -39,6 +39,7 @@ from engine.model.grid_geometry import (
 from engine.model.grid_labels import next_label
 from engine.model.project import Project, revalidated
 from engine.model.settings import LengthUnit, ProjectSettings
+from engine.model.tree import TreeNode, expanded_keys, grid_tree_text, model_tree, tree_keys
 from engine.model.tree_counts import StoreyCounts, foundation_count, storey_element_counts
 from engine.units import MM_PER_LENGTH_UNIT, length_to_mm, m_to_mm, mm_to_m
 
@@ -60,6 +61,8 @@ from .grids_storeys_schemas import (
     StoreyIn,
     StoreyOrderRequest,
     StoreyOut,
+    TreeExpandedRequest,
+    TreeNodeOut,
     VectorOut,
 )
 from .project import project_response, run_session_action, session_of
@@ -109,10 +112,19 @@ def _dimension(row: DimensionRow, unit: LengthUnit) -> DimensionRowOut:
     )
 
 
-def _tree_text(grid: Grid) -> str:
-    if grid.grid_type == "skewed":
-        return f"{grid.id} · skewed {format_fixed(grid.angle_deg, ANGLE_DECIMALS_deg)}°"
-    return f"{grid.id} · orthogonal"
+def _tree_out(node: TreeNode) -> TreeNodeOut:
+    return TreeNodeOut(
+        key=node.key,
+        kind=node.kind,
+        icon=node.icon,
+        label=node.label,
+        detail=node.detail,
+        count=node.count,
+        select_key=node.select_key,
+        storey_id=node.storey_id,
+        visible=node.visible,
+        children=[_tree_out(child) for child in node.children],
+    )
 
 
 def _extent(geometries: list[GridGeometry]) -> ExtentOut | None:
@@ -172,10 +184,11 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
                 dimensions=[_dimension(row, unit) for row in geometry.dimensions],
                 visible=grid.id not in hidden,
                 extent=_extent([geometry]),
-                tree_text=_tree_text(grid),
+                tree_text=grid_tree_text(grid),
             )
         )
     base_level_m = _view_m(project.settings.base_level_mm)
+    tree = model_tree(project)
     return GridsStoreysView(
         length_unit=unit,
         length_unit_label=unit,
@@ -188,6 +201,8 @@ def grids_storeys_view(project: Project) -> GridsStoreysView:
             [g for grid, g in zip(project.grids, geometries, strict=True) if grid.id not in hidden]
         ),
         foundation_count=foundation_count(project),
+        tree=_tree_out(tree),
+        tree_expanded=list(expanded_keys(project, tree)),
         cursor=CursorFormat(
             mm_per_unit=MM_PER_LENGTH_UNIT[unit], decimals=LENGTH_DECIMALS[unit], unit_label=unit
         ),
@@ -421,6 +436,22 @@ def post_grid_visibility(
         return project.model_copy(
             update={"view": project.view.model_copy(update={"hidden_grid_ids": hidden})}
         )
+
+    return _apply(request, change)
+
+
+@router.post("/view/tree")
+def post_tree_expanded(body: TreeExpandedRequest, request: Request) -> GridsStoreysResponse:
+    """Save which model tree nodes are expanded. Keys not in the tree are dropped; a view
+    setting that marks nothing out of date (unit 3.5d)."""
+
+    def change(project: Project) -> Project:
+        existing = tree_keys(model_tree(project))
+        expanded = tuple(dict.fromkeys(k for k in body.expanded if k in existing))
+        if expanded == expanded_keys(project, model_tree(project)):
+            return project  # unchanged: not an edit
+        view = project.view.model_copy(update={"tree_expanded": expanded})
+        return project.model_copy(update={"view": view})
 
     return _apply(request, change)
 

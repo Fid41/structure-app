@@ -65,6 +65,8 @@ class ViewSettings(Frozen):
     them marks nothing out of date."""
 
     hidden_grid_ids: tuple[Id, ...] = ()
+    # Model tree nodes shown expanded (unit 3.5d); None = never set, the default applies.
+    tree_expanded: tuple[Text, ...] | None = None
 
 
 class Project(Frozen):
@@ -95,6 +97,7 @@ class Project(Frozen):
         _unique("drawing edit", (d.element_id for d in self.drawing_edits))
         _unique("selected load type", self.loads.selected_types)
         _unique("hidden grid", self.view.hidden_grid_ids)
+        _unique("expanded tree node", self.view.tree_expanded or ())
         _known("view settings", "grid", self.view.hidden_grid_ids, (g.id for g in self.grids))
 
         _unique_names("storey", (s.name for s in self.storeys))

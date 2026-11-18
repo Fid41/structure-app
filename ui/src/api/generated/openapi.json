@@ -1634,6 +1634,16 @@
             },
             "title": "Storeys",
             "type": "array"
+          },
+          "tree": {
+            "$ref": "#/components/schemas/TreeNodeOut"
+          },
+          "tree_expanded": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tree Expanded",
+            "type": "array"
           }
         },
         "required": [
@@ -1646,6 +1656,8 @@
           "storeys",
           "plan_extent",
           "foundation_count",
+          "tree",
+          "tree_expanded",
           "cursor"
         ],
         "title": "GridsStoreysView",
@@ -3476,6 +3488,149 @@
         "title": "SupportType",
         "type": "string"
       },
+      "TreeExpandedRequest": {
+        "additionalProperties": false,
+        "description": "The model tree nodes shown expanded (keys from the view's tree; unknown keys are\ndropped). A view setting saved with the project (unit 3.5d).",
+        "properties": {
+          "expanded": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10000,
+            "title": "Expanded",
+            "type": "array"
+          }
+        },
+        "required": [
+          "expanded"
+        ],
+        "title": "TreeExpandedRequest",
+        "type": "object"
+      },
+      "TreeNodeOut": {
+        "description": "A model explorer node (unit 3.5d); see engine/model/tree.py.",
+        "properties": {
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/TreeNodeOut"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "icon": {
+            "enum": [
+              "project",
+              "grids",
+              "grid",
+              "grid_lines_x",
+              "grid_lines_y",
+              "grid_line",
+              "storeys",
+              "storey",
+              "columns",
+              "column",
+              "beams",
+              "beam",
+              "slabs",
+              "slab",
+              "walls",
+              "wall",
+              "foundations",
+              "foundation"
+            ],
+            "title": "Icon",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "folder",
+              "grid",
+              "grid_line",
+              "storey",
+              "element"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "select_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Select Key"
+          },
+          "storey_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey Id"
+          },
+          "visible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visible"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "icon",
+          "label",
+          "detail",
+          "count",
+          "select_key",
+          "storey_id",
+          "visible",
+          "children"
+        ],
+        "title": "TreeNodeOut",
+        "type": "object"
+      },
       "UpdateSettingsRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3562,6 +3717,21 @@
             },
             "title": "Hidden Grid Ids",
             "type": "array"
+          },
+          "tree_expanded": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tree Expanded"
           }
         },
         "title": "ViewSettings",
@@ -4386,6 +4556,45 @@
           }
         },
         "summary": "Put Storey"
+      }
+    },
+    "/api/v1/project/view/tree": {
+      "post": {
+        "description": "Save which model tree nodes are expanded. Keys not in the tree are dropped; a view\nsetting that marks nothing out of date (unit 3.5d).",
+        "operationId": "post_tree_expanded_api_v1_project_view_tree_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreeExpandedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GridsStoreysResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Tree Expanded"
       }
     },
     "/api/v1/quick/beam": {
