@@ -227,6 +227,48 @@ describe("editing", () => {
   });
 });
 
+describe("delete", () => {
+  it("Delete asks first, listing the dependents; Cancel sends nothing more", async () => {
+    await openPlan("slab-on-b1");
+    click(250, 500); // B1
+    fireEvent.keyDown(window, { key: "Delete" });
+    await sends("delete-preview"); // the engine's dry run: nothing changes
+    const dialog = await screen.findByRole("dialog", { name: "Delete B1?" });
+    expect(dialog).toHaveTextContent("Deleted: B1 (beam)");
+    expect(dialog).toHaveTextContent("Also deleted with them: S1 (slab)");
+    expect(dialog).toHaveTextContent("You can undo this with Ctrl+Z.");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sent()).toEqual(asRecorded("delete-preview"));
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:B1"]);
+  });
+
+  it("confirming deletes in one command; Ctrl+Z brings the beam and its slab back", async () => {
+    const { container } = await openPlan("slab-on-b1");
+    click(250, 500);
+    fireEvent.click(within(panel()).getByRole("button", { name: "Delete (Del)" }));
+    const dialog = await screen.findByRole("dialog", { name: "Delete B1?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await sends("delete-preview", "delete-b1");
+    await waitFor(() => expect(useSelectionStore.getState().selectedIds).toEqual([]));
+    const beams = () =>
+      [...container.querySelectorAll('[data-konva="Line"][data-name="beam"]')].map((b) =>
+        b.getAttribute("data-id"),
+      );
+    await waitFor(() => expect(beams()).not.toContain("B1"));
+    expect(
+      await screen.findByRole("button", { name: "Undo Delete B1 (+1 dependent) (Ctrl+Z)" }),
+    ).toBeEnabled();
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await sends("delete-preview", "delete-b1", "delete-undo");
+    await waitFor(() => expect(beams()).toContain("B1"));
+    const slabs = useProjectStore
+      .getState()
+      .opened?.project.elements.filter((e) => e.kind === "slab");
+    expect(slabs?.map((e) => e.id)).toEqual(["S1"]);
+  });
+});
+
 describe("size labels", () => {
   it("columns print the size below the label, beams after it; the toggle hides and is saved", async () => {
     const { container } = await openPlan("redo");

@@ -14,6 +14,7 @@ import {
   choices,
   defaultSettings,
   numberLimits,
+  sizeLimits,
   textMaxLength,
   type DesignCode,
   type ProjectSettings,
@@ -186,6 +187,16 @@ interface SettingsFieldsProps {
   onValidity?: (field: string, ok: boolean) => void;
 }
 
+/** Sizes a newly placed element starts with (engine practice defaults, spec 10). */
+const SIZE_FIELDS = [
+  ["column_b_mm", "Column b"],
+  ["column_h_mm", "Column h"],
+  ["beam_b_mm", "Beam b"],
+  ["beam_h_mm", "Beam h"],
+  ["slab_thickness_mm", "Slab thickness"],
+  ["wall_thickness_mm", "Wall thickness"],
+] as const;
+
 function SettingsFields({ settings, commit, onCodeChange, onValidity }: SettingsFieldsProps) {
   const { bs8110, ec2, covers } = settings;
   const setBs = (patch: Partial<typeof bs8110>) =>
@@ -340,6 +351,22 @@ function SettingsFields({ settings, commit, onCodeChange, onValidity }: Settings
             commit((s) => ({ ...s, covers: { ...s.covers, [field]: v } })),
           ),
         )}
+      </Group>
+
+      <Group title="Default sizes for new elements">
+        {SIZE_FIELDS.map(([field, label]) => (
+          <CommitNumber
+            key={field}
+            label={label}
+            unit="mm"
+            value={settings.default_sizes[field]}
+            {...sizeLimits(field)}
+            onCommit={(v) =>
+              commit((s) => ({ ...s, default_sizes: { ...s.default_sizes, [field]: v } }))
+            }
+            onValidity={validity(`DefaultSizes.${field}`)}
+          />
+        ))}
       </Group>
 
       <Group title="Detailing and display">

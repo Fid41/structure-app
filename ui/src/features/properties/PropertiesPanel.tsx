@@ -4,13 +4,13 @@
 // until a value is entered. Only fields every selected element has are shown. The engine
 // checks every value (whole millimetres, storeys, flange); a refused value shows the saved
 // one again and the engine's message goes to the Errors panel.
-import { RotateCw } from "lucide-react";
+import { RotateCw, Trash2 } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
 import { NumberInput } from "../../components/NumberInput";
 import { Select } from "../../components/Select";
-import { rotateSelectedColumns } from "../editor/useEditorShortcuts";
+import { requestDelete, rotateSelectedColumns } from "../editor/useEditorShortcuts";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
@@ -125,6 +125,11 @@ export function PropertiesPanel() {
           onCommit={(v) => set("flange", v)}
         />
       )}
+      <div className="border-t border-border pt-3">
+        <Button variant="danger" onClick={() => void requestDelete()}>
+          <Trash2 size={14} aria-hidden="true" /> Delete (Del)
+        </Button>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 // Editor keys (spec 10 step 2b; ui-context §5): C column, B beam, Esc cancel, R rotate the
-// selected columns 90°, Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z redo. Ignored while typing in a
+// selected columns 90°, Delete (asks first, step 2c-2), Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z
+// redo. Ignored while typing in a
 // field (its own undo applies there). Shift+F (foundation) arrives in step 4.
 import { useEffect } from "react";
 import { isTyping } from "../canvas/usePanZoom";
@@ -25,6 +26,15 @@ export function rotateSelectedColumns(): void {
   if (ids.length > 0) void useGridsStoreysStore.getState().command({ type: "rotate_columns", ids });
 }
 
+/** Delete the selected elements: the engine's dry run first, then a confirmation
+ * listing what goes with them (founder). Nothing changes until the user confirms. */
+export async function requestDelete(): Promise<void> {
+  const ids = selectedOfKind(useSelectionStore.getState().selectedIds, "element");
+  if (ids.length === 0) return;
+  const preview = await useGridsStoreysStore.getState().previewDelete(ids);
+  if (preview !== null) useEditorStore.getState().setPendingDelete(preview);
+}
+
 /** Tool keys, while the plan is shown. */
 export function useToolShortcuts(): void {
   useEffect(() => {
@@ -36,6 +46,7 @@ export function useToolShortcuts(): void {
       if (key === "c") editor.setTool("column");
       else if (key === "b") editor.setTool("beam");
       else if (key === "r") rotateSelectedColumns();
+      else if (event.key === "Delete") void requestDelete();
       else if (event.key === "Escape") cancel();
       else return;
       event.preventDefault();

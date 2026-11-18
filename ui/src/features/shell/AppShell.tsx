@@ -22,6 +22,7 @@ import { TopBar } from "./TopBar";
 import { useShellShortcuts } from "./useShellShortcuts";
 import { useUndoShortcuts } from "../editor/useEditorShortcuts";
 import { useShowSelection } from "../properties/useShowSelection";
+import { DeleteElementsDialog } from "../properties/DeleteElementsDialog";
 
 /** Main window layout (ui-context.md §3). */
 export function AppShell() {
@@ -80,6 +81,7 @@ export function AppShell() {
       <StatusBar />
       {/* One dialog for the calc panel's Export PDF and the top bar's PDF. */}
       <ExportPdfModal open={exportOpen} onOpenChange={setExportOpen} />
+      <DeleteElementsDialog />
     </div>
   );
 }

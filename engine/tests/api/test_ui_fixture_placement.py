@@ -41,6 +41,10 @@ def _beam(storey: str, start: dict[str, Any], end: dict[str, Any]) -> dict[str, 
 _FLANGE = {"bf_mm": 900, "hf_mm": 150, "flange_kind": "T"}
 
 
+def _delete(ids: list[str], dry_run: bool = False) -> dict[str, Any]:
+    return {"type": "delete_elements", "ids": ids, "dry_run": dry_run}  # as the UI sends it
+
+
 def _set(ids: list[str], field: str, value: Any) -> dict[str, Any]:
     return {"type": "set_property", "ids": ids, "field": field, "value": value}
 
@@ -126,6 +130,17 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("props-b1-flange", "POST", "commands", _set(["B1"], "flange", _FLANGE), 200),
     ("props-bad-b", "POST", "commands", _set(["C3"], "b_mm", 230.5), 422),
     ("props-undo", "POST", "undo", None, 200),
+    # Delete (step 2c-2): a slab on B1, then B1 with a dry run first; one undo restores both.
+    (
+        "slab-on-b1",
+        "POST",
+        "commands",
+        {"type": "add_slab", "storey_id": "S1", "boundary": ["B1"]},
+        200,
+    ),
+    ("delete-preview", "POST", "commands", _delete(["B1"], dry_run=True), 200),
+    ("delete-b1", "POST", "commands", _delete(["B1"]), 200),
+    ("delete-undo", "POST", "undo", None, 200),
 ]
 
 
@@ -179,6 +194,14 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     assert (c1["size_text"], c1["angle_deg"]) == ("300×400", 45)
     assert by_name["props-bad-b"]["detail"] == "C3: b_mm: 230.5 mm: use whole millimetres"
     assert by_name["props-undo"]["history"]["redo_label"] == "Edit B1: flange"
+    assert by_name["delete-preview"]["preview"] == {
+        "elements": ["B1"],
+        "dependents": ["S1"],
+        "loads": [],
+    }
+    assert by_name["delete-b1"]["history"]["undo_label"] == "Delete B1 (+1 dependent)"
+    restored = [e["id"] for e in by_name["delete-undo"]["project"]["elements"]]
+    assert "B1" in restored and "S1" in restored
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

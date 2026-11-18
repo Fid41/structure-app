@@ -14,6 +14,13 @@ export interface BeamStart {
   point: WorldPoint;
 }
 
+/** A delete waiting for the user's confirmation, with the engine's preview. */
+export interface PendingDelete {
+  elements: string[];
+  dependents: string[];
+  loads: string[];
+}
+
 interface EditorState {
   /** The storey picked in the top bar; null = the lowest storey. */
   currentStoreyId: string | null;
@@ -21,6 +28,8 @@ interface EditorState {
   beamStart: BeamStart | null;
   /** Chain mode: the end of a beam starts the next one (spec 10 §2). */
   chain: boolean;
+  pendingDelete: PendingDelete | null;
+  setPendingDelete: (pending: PendingDelete | null) => void;
   setCurrentStorey: (id: string) => void;
   setTool: (tool: Tool) => void;
   setBeamStart: (start: BeamStart | null) => void;
@@ -33,11 +42,13 @@ export const useEditorStore = create<EditorState>()((set) => ({
   tool: "select",
   beamStart: null,
   chain: true,
+  pendingDelete: null,
+  setPendingDelete: (pendingDelete) => set({ pendingDelete }),
   setCurrentStorey: (id) => set({ currentStoreyId: id, beamStart: null }),
   setTool: (tool) => set({ tool, beamStart: null }),
   setBeamStart: (beamStart) => set({ beamStart }),
   setChain: (chain) => set({ chain }),
-  reset: () => set({ currentStoreyId: null, tool: "select", beamStart: null }),
+  reset: () => set({ currentStoreyId: null, tool: "select", beamStart: null, pendingDelete: null }),
 }));
 
 /** The storey to show: the picked one while it exists, else the lowest (stored first). */

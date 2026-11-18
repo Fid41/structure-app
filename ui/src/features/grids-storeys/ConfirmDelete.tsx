@@ -15,7 +15,7 @@ export function ConfirmDelete({ what, onConfirm, onCancel }: ConfirmDeleteProps)
       open={what !== null}
       onOpenChange={(open) => !open && onCancel()}
       title={`Delete ${what ?? ""}?`}
-      description="This cannot be undone yet (undo arrives with spec 10)."
+      description="You can undo this with Ctrl+Z."
       footer={
         <>
           <Button onClick={onCancel}>Cancel</Button>

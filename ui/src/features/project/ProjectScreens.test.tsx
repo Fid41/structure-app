@@ -290,6 +290,29 @@ describe("Project setup (open project)", () => {
     expect(engine.settingsBodies()).toHaveLength(1);
   });
 
+  it("default sizes for new elements are shown and committed on blur", async () => {
+    renderApp();
+    await openFromRecent("Block A");
+    await openSetup();
+    // The engine's practice defaults (founder): column 230 × 230, beam 230 × 450.
+    expect(field("Column b")).toHaveValue("230");
+    expect(field("Beam h")).toHaveValue("450");
+    expect(field("Slab thickness")).toHaveValue("150");
+    expect(field("Wall thickness")).toHaveValue("200");
+    typeKeys("Column b", "300");
+    expect(engine.settingsBodies()).toHaveLength(0);
+    fireEvent.blur(field("Column b"));
+    await waitFor(() => expect(engine.settingsBodies()).toHaveLength(1));
+    expect(engine.settingsBodies()[0]?.default_sizes).toEqual({
+      column_b_mm: 300,
+      column_h_mm: 230,
+      beam_b_mm: 230,
+      beam_h_mm: 450,
+      slab_thickness_mm: 150,
+      wall_thickness_mm: 200,
+    });
+  });
+
   it("Enter commits a text field once with the whole text", async () => {
     renderApp();
     await openFromRecent("Block A");

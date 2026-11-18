@@ -15,6 +15,7 @@ export type DesignCode = ProjectSettings["code"];
 interface PropertySchema {
   minimum?: number;
   maximum?: number;
+  exclusiveMinimum?: number;
   enum?: (string | number)[];
   maxLength?: number;
   $ref?: string;
@@ -43,6 +44,16 @@ export function numberLimits(model: "BS8110Settings" | "EC2Settings" | "Covers",
     throw new Error(`engine schema gives no range for ${model}.${field}`);
   }
   return { min: minimum, max: maximum } satisfies NumberLimits;
+}
+
+/** Limits of a default size: more than the engine's exclusive minimum (0), no upper
+ * limit. The engine also refuses sizes that are not whole millimetres (422). */
+export function sizeLimits(field: string): NumberLimits {
+  const { exclusiveMinimum, maximum } = property("DefaultSizes", field);
+  if (exclusiveMinimum === undefined) {
+    throw new Error(`engine schema gives no minimum for DefaultSizes.${field}`);
+  }
+  return { min: exclusiveMinimum, max: maximum ?? Number.POSITIVE_INFINITY };
 }
 
 /** The engine's allowed values for a setting (an inline enum or a referenced enum type). */
