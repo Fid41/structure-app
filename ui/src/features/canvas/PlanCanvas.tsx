@@ -51,9 +51,11 @@ export function PlanCanvas() {
 
   const { spaceHeld, panning } = usePanZoom(ref, fit);
   const selectedGrids = useMemo(() => selectedOfKind(selectedIds, "grid"), [selectedIds]);
+  const selectedLines = useMemo(() => selectedOfKind(selectedIds, "gridline"), [selectedIds]);
   const shapes = useMemo(
-    () => (transform === null ? null : allGridShapes(view, transform, selectedGrids)),
-    [view, transform, selectedGrids],
+    () =>
+      transform === null ? null : allGridShapes(view, transform, selectedGrids, selectedLines),
+    [view, transform, selectedGrids, selectedLines],
   );
   const withLines = view?.grids.filter((grid) => grid.lines.length > 0) ?? [];
   let hint: string | null = null;

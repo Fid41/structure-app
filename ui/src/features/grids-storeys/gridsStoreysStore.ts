@@ -21,6 +21,8 @@ const SOURCE = "Grids & storeys";
 
 interface GridsStoreysState {
   view: GridsStoreysView | null;
+  /** Explorer expanded keys sent but not yet answered (shown at once; unit 3.5d). */
+  pendingExpanded: string[] | null;
   load: () => Promise<void>;
   clear: () => void;
   addGrid: (gridType: "orthogonal" | "skewed") => Promise<boolean>;
@@ -28,6 +30,8 @@ interface GridsStoreysState {
   deleteGrid: (gridId: string) => Promise<boolean>;
   /** Model tree eye toggle: a view setting saved with the project (unit 3.5c). */
   setGridVisible: (gridId: string, visible: boolean) => Promise<boolean>;
+  /** Save the model explorer's expanded nodes (a view setting; unit 3.5d). */
+  setTreeExpanded: (expanded: string[]) => Promise<boolean>;
   addLines: (gridId: string, lines: AddLines) => Promise<boolean>;
   addStorey: (name: string, height: number) => Promise<boolean>;
   updateStorey: (storeyId: string, name: string, height: number) => Promise<boolean>;
@@ -43,7 +47,7 @@ export const NEW_SKEWED_ANGLE_deg = 30;
 // Edits run one after another, so each is applied to the result of the one before.
 let queue: Promise<unknown> = Promise.resolve();
 
-export const useGridsStoreysStore = create<GridsStoreysState>()((set) => {
+export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
   function show(response: GridsStoreysResponse): void {
     const { view, ...project } = response;
     set({ view });
@@ -69,6 +73,7 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set) => {
 
   return {
     view: null,
+    pendingExpanded: null,
     load: async () => {
       try {
         const response = await engineGet("/api/v1/project/grids-storeys");
@@ -78,7 +83,7 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set) => {
         useErrorStore.getState().report(SOURCE, message);
       }
     },
-    clear: () => set({ view: null }),
+    clear: () => set({ view: null, pendingExpanded: null }),
     addGrid: (gridType) =>
       edit(() =>
         enginePost("/api/v1/project/grids", {
@@ -101,6 +106,13 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set) => {
           { visible },
         ),
       ),
+    setTreeExpanded: async (expanded) => {
+      // Shown at once; the engine's answer (or, on a refusal, its last state) replaces it.
+      set({ pendingExpanded: expanded });
+      const saved = await edit(() => enginePost("/api/v1/project/view/tree", { expanded }));
+      if (get().pendingExpanded === expanded) set({ pendingExpanded: null });
+      return saved;
+    },
     addLines: (gridId, lines) =>
       edit(() => enginePostAt("/api/v1/project/grids/{grid_id}/lines", { grid_id: gridId }, lines)),
     addStorey: (name, height) =>

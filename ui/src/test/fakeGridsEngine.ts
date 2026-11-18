@@ -50,7 +50,7 @@ function sameJson(a: unknown, b: unknown): boolean {
   );
 }
 
-const ROUTES = /^\/api\/v1\/project\/(grids|storeys)/;
+const ROUTES = /^\/api\/v1\/project\/(grids|storeys|view)/;
 
 /** Replay from the state after step `from` (default: the empty project). */
 export function installGridsReplay(from = "load") {

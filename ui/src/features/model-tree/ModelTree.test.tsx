@@ -44,6 +44,17 @@ afterAll(() => {
 });
 
 const setGridVisible = vi.fn(() => Promise.resolve(true));
+// Stands in for the engine: echoes the expanded keys back into the view, as the engine does
+// for known keys (the real request is replayed in GridsStoreys.test.tsx).
+const setTreeExpanded = vi.fn((expanded: string[]) => {
+  const view = useGridsStoreysStore.getState().view;
+  if (view) useGridsStoreysStore.setState({ view: { ...view, tree_expanded: expanded } });
+  return Promise.resolve(true);
+});
+
+function withExpanded(expanded: string[]): GridsStoreysView {
+  return { ...SAMPLE, tree_expanded: expanded };
+}
 
 function defined<T>(value: T | null | undefined, what: string): T {
   if (value === null || value === undefined) throw new Error(`missing ${what}`);
@@ -52,11 +63,17 @@ function defined<T>(value: T | null | undefined, what: string): T {
 
 beforeEach(() => {
   setGridVisible.mockClear();
+  setTreeExpanded.mockClear();
   // An open project, as the engine sent it in the recorded session.
   const response = defined(session.steps[0], "recorded step").response as Record<string, unknown>;
   const opened = Object.fromEntries(Object.entries(response).filter(([k]) => k !== "view"));
   useProjectStore.setState({ opened: { ...opened, notice: null } as never });
-  useGridsStoreysStore.setState({ view: SAMPLE, setGridVisible });
+  useGridsStoreysStore.setState({
+    view: SAMPLE,
+    pendingExpanded: null,
+    setGridVisible,
+    setTreeExpanded,
+  });
   useLayoutStore.setState({ sidebarCollapsed: false, modelTreeOpen: false, mainView: "canvas" });
   useEditorStore.getState().reset();
   useSelectionStore.getState().clear();
@@ -83,11 +100,17 @@ function openTree() {
 }
 
 const tree = () => screen.getByRole("tree", { name: "Model tree" });
-const item = (name: string | RegExp) => within(tree()).getByRole("treeitem", { name });
-const rowTexts = () =>
+const rowKeys = () =>
   within(tree())
     .getAllByRole("treeitem")
-    .map((r) => r.textContent);
+    .map((r) => r.getAttribute("data-key"));
+const row = (key: string) => {
+  const found = within(tree())
+    .getAllByRole("treeitem")
+    .find((r) => r.getAttribute("data-key") === key);
+  if (!found) throw new Error(`no row ${key}; rows: ${rowKeys().join(", ")}`);
+  return found;
+};
 const storeyPicker = () => screen.getByRole("combobox", { name: "Storey" }) as HTMLSelectElement;
 const gridLines = (container: HTMLElement) => [
   ...container.querySelectorAll('[data-konva="Line"][data-name="grid-line"]'),
@@ -142,7 +165,8 @@ describe("model tree in the sidebar", () => {
     const elements = within(icons).getByRole("button", { name: "Elements" });
     expect(elements).toHaveAttribute("aria-expanded", "true");
     expect(elements.className).toContain("text-accent");
-    const treeBox = tree().parentElement as HTMLElement;
+    const treeBox = screen.getByTestId("model-tree-box");
+    expect(treeBox).toContainElement(tree());
     expect(treeBox.className).toContain("flex-1");
     expect(treeBox.className).toContain("min-h-0");
     expect(treeBox.className).toContain("overflow-auto");
@@ -205,70 +229,181 @@ describe("model tree in the sidebar", () => {
     render(<Harness />);
     expect(screen.queryByRole("tree")).toBeNull();
   });
+});
 
-  it("shows the engine's grids, storeys top-down, counts and foundations", () => {
+describe("explorer structure", () => {
+  it("renders the engine's tree with its default expanded nodes", () => {
     openTree();
-    expect(rowTexts()).toEqual([
-      "Grids (2)",
-      "G1 · orthogonal",
-      "G2 · skewed 17.500°(hidden)",
-      "Storeys (2)",
-      "Level 1+3.500",
-      "●Ground floor(current storey)±0.000",
-      "Elements· Ground floor",
-      "Columns2",
-      "Beams0",
-      "Slabs0",
-      "Walls1",
-      "Foundations (3)",
+    expect(rowKeys()).toEqual([
+      "project",
+      "grids",
+      "grid:G1",
+      "grid:G2",
+      "storeys",
+      "storey:L1",
+      "storey:GF",
+      "foundations",
     ]);
-    expect(item("G1 · orthogonal")).toHaveAttribute("aria-level", "2");
-    expect(item(/^Grids/)).toHaveAttribute("aria-expanded", "true");
-    expect(within(item(/G2/)).getByRole("button", { name: "Show grid G2" })).toBeInTheDocument();
-    expect(within(item(/G1/)).getByRole("button", { name: "Hide grid G1" })).toBeInTheDocument();
+    expect(row("project")).toHaveTextContent("Four-storey office, Lekki — Block A");
+    expect(row("grids")).toHaveTextContent("Grids2"); // label + grey count
+    expect(row("grid:G2")).toHaveTextContent("G2 · skewed 17.500°(hidden)");
+    expect(row("storey:L1")).toHaveTextContent("Level 1+3.500");
+    expect(row("storey:GF")).toHaveTextContent("●Ground floor(current storey)±0.000");
+    expect(row("foundations")).toHaveTextContent("Foundations3");
+    expect(row("project")).toHaveAttribute("aria-level", "1");
+    expect(row("grid:G1")).toHaveAttribute("aria-level", "3");
+    expect(row("grids")).toHaveAttribute("aria-expanded", "true");
+    expect(row("grid:G1")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("draws one indent guide per ancestor level and a type icon on every row", () => {
+    useGridsStoreysStore.setState({
+      view: withExpanded(["project", "grids", "grid:G1", "grid:G1/x"]),
+    });
+    openTree();
+    const guides = (key: string) =>
+      row(key).querySelectorAll('[data-testid="indent-guide"]').length;
+    expect(guides("project")).toBe(0);
+    expect(guides("grids")).toBe(1);
+    expect(guides("grid:G1")).toBe(2);
+    expect(guides("grid:G1/x/B")).toBe(4);
+    for (const element of within(tree()).getAllByRole("treeitem")) {
+      expect(element.querySelector("svg")).not.toBeNull();
+    }
+  });
+
+  it("the chevron only expands; it does not select", () => {
+    openTree();
+    fireEvent.click(within(row("grid:G1")).getByRole("button", { name: "Expand G1 · orthogonal" }));
+    expect(setTreeExpanded).toHaveBeenLastCalledWith(["project", "grids", "storeys", "grid:G1"]);
+    expect(rowKeys()).toContain("grid:G1/x");
+    expect(row("grid:G1/x")).toHaveTextContent("X lines2");
+    expect(useSelectionStore.getState().selectedIds).toEqual([]);
+    expect(useCanvasStore.getState().zoomTarget).toBeNull();
+    fireEvent.click(
+      within(row("grid:G1")).getByRole("button", { name: "Collapse G1 · orthogonal" }),
+    );
+    expect(setTreeExpanded).toHaveBeenLastCalledWith(["project", "grids", "storeys"]);
+  });
+
+  it("a folder label click toggles it (VS Code)", () => {
+    openTree();
+    fireEvent.click(row("grids"));
+    expect(setTreeExpanded).toHaveBeenLastCalledWith(["project", "storeys"]);
+    expect(rowKeys()).not.toContain("grid:G1");
+    fireEvent.click(row("grids"));
+    expect(setTreeExpanded).toHaveBeenLastCalledWith(["project", "storeys", "grids"]);
+  });
+
+  it("Collapse all leaves only the project open", () => {
+    useGridsStoreysStore.setState({
+      view: withExpanded(["project", "grids", "grid:G1", "storeys"]),
+    });
+    openTree();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+    expect(setTreeExpanded).toHaveBeenLastCalledWith(["project"]);
+    // Only the root stays expanded: its three folders show, closed.
+    expect(rowKeys()).toEqual(["project", "grids", "storeys", "foundations"]);
+  });
+
+  it("a selected row has the tint and the accent bar; others do not", () => {
+    openTree();
+    fireEvent.click(row("grid:G1"));
+    expect(row("grid:G1")).toHaveAttribute("aria-selected", "true");
+    expect(row("grid:G1").className).toContain("bg-selection");
+    expect(within(row("grid:G1")).getByTestId("selection-bar").className).toContain("bg-accent");
+    expect(row("grid:G2")).toHaveAttribute("aria-selected", "false");
+    expect(within(row("grid:G2")).queryByTestId("selection-bar")).toBeNull();
+    expect(row("grid:G2").className).toContain("hover:bg-bg");
+    // Keyboard focus draws a stronger outline inside the row.
+    expect(row("grid:G1").className).toContain("focus-visible:outline-2");
+    expect(row("grid:G1").className).toContain("focus-visible:outline-accent");
+    // Folders are not selectable.
+    expect(row("grids")).not.toHaveAttribute("aria-selected");
   });
 });
 
-describe("selecting in the tree", () => {
+describe("selecting in the explorer", () => {
   it("a grid click selects it, draws it in the accent colour and zooms to it", () => {
     const style = document.createElement("style");
     style.textContent = ":root { --token-text-muted: #5c6670; --token-accent: #0b7373; }";
     document.head.append(style);
     const { container } = openTree();
-    fireEvent.click(item("G1 · orthogonal"));
+    fireEvent.click(row("grid:G1"));
     expect(useSelectionStore.getState().selectedIds).toEqual(["grid:G1"]);
-    expect(item("G1 · orthogonal")).toHaveAttribute("aria-selected", "true");
     const g1 = defined(SAMPLE.grids[0], "grid G1");
     expect(useCanvasStore.getState().transform).toEqual(fitTo(g1.extent, SIZE, FIT_MARGIN_px));
-    expect(useCanvasStore.getState().fitted).toBe(false); // a user view: no auto refit
+    expect(useCanvasStore.getState().fitted).toBe(false);
     const lines = gridLines(container);
     expect(lines).toHaveLength(g1.lines.length); // G2 is hidden
-    for (const line of lines) {
-      expect(line.getAttribute("data-stroke")).toBe("#0b7373");
-      expect(line.getAttribute("data-strokewidth")).toBe("2");
-    }
+    for (const line of lines) expect(line.getAttribute("data-stroke")).toBe("#0b7373");
     style.remove();
   });
 
-  it("a storey click makes it the current storey, as the top-bar picker does", () => {
+  it("a grid line click selects that line and highlights only it on the canvas", () => {
+    const style = document.createElement("style");
+    style.textContent = ":root { --token-text-muted: #5c6670; --token-accent: #0b7373; }";
+    document.head.append(style);
+    useGridsStoreysStore.setState({
+      view: withExpanded(["project", "grids", "grid:G1", "grid:G1/x"]),
+    });
+    const { container } = openTree();
+    fireEvent.click(row("grid:G1/x/B"));
+    expect(useSelectionStore.getState().selectedIds).toEqual(["gridline:G1:B"]);
+    expect(row("grid:G1/x/B")).toHaveTextContent("B6000");
+    const strokes = gridLines(container).map((l) => [
+      l.getAttribute("data-stroke"),
+      l.getAttribute("data-strokewidth"),
+    ]);
+    // G1 lines in order A, B, 1, 2: only B is accent and 2 px.
+    expect(strokes).toEqual([
+      ["#5c6670", "1"],
+      ["#0b7373", "2"],
+      ["#5c6670", "1"],
+      ["#5c6670", "1"],
+    ]);
+    style.remove();
+  });
+
+  it("a storey click makes it current, as the top-bar picker does, and back", () => {
     openTree();
     expect(storeyPicker().value).toBe("GF");
-    fireEvent.click(item(/^Level 1/));
+    fireEvent.click(row("storey:L1"));
     expect(useEditorStore.getState().currentStoreyId).toBe("L1");
     expect(useSelectionStore.getState().selectedIds).toEqual(["storey:L1"]);
     expect(storeyPicker().value).toBe("L1");
-    expect(item(/^Elements/)).toHaveTextContent("Level 1");
-    expect(item(/^Beams/)).toHaveTextContent("2");
-    // ...and the picker moves the tree's current storey back.
+    expect(row("storey:L1")).toHaveTextContent("(current storey)");
     fireEvent.change(storeyPicker(), { target: { value: "GF" } });
-    expect(item(/^Ground floor/)).toHaveTextContent("current storey");
-    expect(item(/^Beams/)).toHaveTextContent("0");
+    expect(row("storey:GF")).toHaveTextContent("(current storey)");
+    expect(row("storey:L1")).not.toHaveTextContent("(current storey)");
+  });
+
+  it("an element on another storey switches to that storey, then selects it", () => {
+    useGridsStoreysStore.setState({
+      view: withExpanded([
+        "project",
+        "storeys",
+        "storey:L1",
+        "storey:L1/beams",
+        "storey:GF",
+        "storey:GF/columns",
+      ]),
+    });
+    openTree();
+    expect(row("storey:L1/beams/B1")).toHaveTextContent("B1300 × 600 mm");
+    fireEvent.click(row("storey:L1/beams/B1"));
+    expect(useEditorStore.getState().currentStoreyId).toBe("L1");
+    expect(storeyPicker().value).toBe("L1");
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:B1"]);
+    // C1 spans both storeys: the row clicked decides the storey.
+    fireEvent.click(row("storey:GF/columns/C1"));
+    expect(useEditorStore.getState().currentStoreyId).toBe("GF");
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:C1"]);
   });
 
   it("double-click on a grid opens Grids & Storeys on that grid", () => {
-    useGridsStoreysStore.setState({ view: SAMPLE });
     openTree();
-    fireEvent.doubleClick(item(/G2/));
+    fireEvent.doubleClick(row("grid:G2"));
     expect(useLayoutStore.getState().mainView).toBe("gridsStoreys");
     expect(useSelectionStore.getState().selectedIds).toEqual(["grid:G2"]);
     const grids = screen.getByRole("group", { name: "Grids" });
@@ -282,9 +417,9 @@ describe("selecting in the tree", () => {
 describe("eye toggle", () => {
   it("asks the engine to show or hide the grid, without selecting it", () => {
     openTree();
-    fireEvent.click(within(item(/G2/)).getByRole("button", { name: "Show grid G2" }));
+    fireEvent.click(within(row("grid:G2")).getByRole("button", { name: "Show grid G2" }));
     expect(setGridVisible).toHaveBeenCalledWith("G2", true);
-    fireEvent.click(within(item(/G1/)).getByRole("button", { name: "Hide grid G1" }));
+    fireEvent.click(within(row("grid:G1")).getByRole("button", { name: "Hide grid G1" }));
     expect(setGridVisible).toHaveBeenLastCalledWith("G1", false);
     expect(useSelectionStore.getState().selectedIds).toEqual([]);
   });
@@ -293,9 +428,9 @@ describe("eye toggle", () => {
     useGridsStoreysStore.setState({ view: plan.grids_m as GridsStoreysView });
     const { container } = openTree();
     expect(gridLines(container)).toHaveLength(10);
-    act(() => useGridsStoreysStore.setState({ view: G2_HIDDEN })); // the engine's response
+    act(() => useGridsStoreysStore.setState({ view: G2_HIDDEN }));
     expect(gridLines(container)).toHaveLength(5);
-    expect(item(/G2/)).toHaveTextContent("(hidden)");
+    expect(row("grid:G2")).toHaveTextContent("(hidden)");
   });
 
   it("tells the user when every grid is hidden", () => {
@@ -316,48 +451,57 @@ describe("keyboard", () => {
   const key = (k: string) =>
     fireEvent.keyDown(defined(document.activeElement, "focused element"), { key: k });
 
-  it("arrows move, collapse, expand and go to the parent; one row is the tab stop", () => {
+  it("arrows move, expand, collapse and go to the parent; one row is the tab stop", () => {
     openTree();
     const rows = within(tree()).getAllByRole("treeitem");
     expect(rows.filter((r) => r.tabIndex === 0)).toHaveLength(1);
     defined(rows[0], "first row").focus();
     key("ArrowDown");
-    expect(document.activeElement).toBe(item("G1 · orthogonal"));
-    key("ArrowLeft"); // to the parent
-    expect(document.activeElement).toBe(item(/^Grids/));
-    key("ArrowLeft"); // collapse
-    expect(item(/^Grids/)).toHaveAttribute("aria-expanded", "false");
-    expect(within(tree()).queryByRole("treeitem", { name: /G1/ })).toBeNull();
-    key("ArrowRight"); // expand
-    expect(item(/^Grids/)).toHaveAttribute("aria-expanded", "true");
-    key("ArrowRight"); // into the section
-    expect(document.activeElement).toBe(item("G1 · orthogonal"));
+    expect(document.activeElement).toBe(row("grids"));
+    key("ArrowDown");
+    expect(document.activeElement).toBe(row("grid:G1"));
+    key("ArrowRight"); // expand G1
+    expect(row("grid:G1")).toHaveAttribute("aria-expanded", "true");
+    key("ArrowRight"); // into G1
+    expect(document.activeElement).toBe(row("grid:G1/x"));
+    key("ArrowLeft"); // X lines is collapsed: go to the parent
+    expect(document.activeElement).toBe(row("grid:G1"));
+    key("ArrowLeft"); // collapse G1
+    expect(row("grid:G1")).toHaveAttribute("aria-expanded", "false");
     key("End");
-    expect(document.activeElement).toBe(item(/^Foundations/));
+    expect(document.activeElement).toBe(row("foundations"));
     key("Home");
-    expect(document.activeElement).toBe(item(/^Grids/));
-    key("ArrowUp"); // already first
-    expect(document.activeElement).toBe(item(/^Grids/));
-    expect(item(/^Grids/).tabIndex).toBe(0);
+    expect(document.activeElement).toBe(row("project"));
+    key("ArrowUp");
+    expect(document.activeElement).toBe(row("project"));
   });
 
-  it("Space selects, Enter opens, V toggles the grid's visibility", () => {
+  it("Space selects a grid line, V toggles a grid, Enter opens a grid", () => {
+    useGridsStoreysStore.setState({
+      view: withExpanded(["project", "grids", "grid:G1", "grid:G1/y"]),
+    });
     openTree();
-    item("G1 · orthogonal").focus();
+    row("grid:G1/y/2").focus();
     key(" ");
-    expect(useSelectionStore.getState().selectedIds).toEqual(["grid:G1"]);
-    expect(useLayoutStore.getState().mainView).toBe("canvas");
+    expect(useSelectionStore.getState().selectedIds).toEqual(["gridline:G1:2"]);
+    row("grid:G1").focus();
     key("v");
     expect(setGridVisible).toHaveBeenCalledWith("G1", false);
     key("Enter");
     expect(useLayoutStore.getState().mainView).toBe("gridsStoreys");
   });
 
-  it("Enter on a storey makes it current", () => {
+  it("Enter on a storey or an element makes its storey current", () => {
+    useGridsStoreysStore.setState({
+      view: withExpanded(["project", "storeys", "storey:L1", "storey:L1/slabs"]),
+    });
     openTree();
-    item(/^Level 1/).focus();
+    row("storey:L1/slabs/S2").focus();
     key("Enter");
     expect(useEditorStore.getState().currentStoreyId).toBe("L1");
-    expect(storeyPicker().value).toBe("L1");
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:S2"]);
+    row("storey:GF").focus();
+    key("Enter");
+    expect(storeyPicker().value).toBe("GF");
   });
 });

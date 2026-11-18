@@ -19,6 +19,8 @@
   --token-on-accent: #ffffff;
   /* Destructive actions only. Not a status colour. */
   --token-danger: #b42318;
+  /* Selected row (model explorer): accent tinted into the surface; text stays text. */
+  --token-selection: #e2efef;
 
   /* ui-context.md gives one value per status for both themes. */
   --token-status-pass: #1e9e5a;
@@ -36,6 +38,7 @@
   --token-accent: #2bb3b3;
   --token-on-accent: #0f1316;
   --token-danger: #f04438;
+  --token-selection: #1b373a;
 }
 
 /*
@@ -57,6 +60,7 @@
   --color-accent: var(--token-accent);
   --color-on-accent: var(--token-on-accent);
   --color-danger: var(--token-danger);
+  --color-selection: var(--token-selection);
   --color-status-pass: var(--token-status-pass);
   --color-status-fail: var(--token-status-fail);
   --color-status-out-of-date: var(--token-status-out-of-date);

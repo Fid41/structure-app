@@ -460,3 +460,47 @@ it("closing the project clears the selection", async () => {
   await act(() => useProjectStore.getState().closeProject());
   expect(useSelectionStore.getState().selectedIds).toEqual([]);
 });
+
+it("the explorer saves its expanded nodes through the engine (unit 3.5d)", async () => {
+  await openScreen("skewed-second-line");
+  const sidebar = screen.getByRole("navigation", { name: "Sidebar" });
+  fireEvent.click(within(sidebar).getByRole("button", { name: "Elements" }));
+  const tree = screen.getByRole("tree", { name: "Model tree" });
+  const rowKeys = () =>
+    within(tree)
+      .getAllByRole("treeitem")
+      .map((r) => r.getAttribute("data-key"));
+  fireEvent.click(screen.getByRole("button", { name: "Expand G1 · orthogonal" }));
+  expect(rowKeys()).toContain("grid:G1/x"); // shown at once
+  await waitFor(() =>
+    expect(useGridsStoreysStore.getState().view?.tree_expanded).toEqual([
+      "project",
+      "grids",
+      "storeys",
+      "grid:G1",
+    ]),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+  await waitFor(() =>
+    expect(useGridsStoreysStore.getState().view?.tree_expanded).toEqual(["project"]),
+  );
+  expect(rowKeys()).toEqual(["project", "grids", "storeys", "foundations"]);
+  expectSent("expand-g1", "collapse-all");
+  expect(useErrorStore.getState().errors).toEqual([]);
+});
+
+it("a refused expand state goes back to the engine's and is reported (unit 3.5d)", async () => {
+  await openScreen("skewed-second-line");
+  const sidebar = screen.getByRole("navigation", { name: "Sidebar" });
+  fireEvent.click(within(sidebar).getByRole("button", { name: "Elements" }));
+  const g2 = () =>
+    within(screen.getByRole("tree", { name: "Model tree" }))
+      .getAllByRole("treeitem")
+      .find((r) => r.getAttribute("data-key") === "grid:G2");
+  // Not a recorded request: the replay answers with an error, as a refusing engine would.
+  fireEvent.click(screen.getByRole("button", { name: "Expand G2 · skewed 30.000°" }));
+  expect(g2()).toHaveAttribute("aria-expanded", "true");
+  await waitFor(() => expect(g2()).toHaveAttribute("aria-expanded", "false"));
+  expect(useErrorStore.getState().errors.map((e) => e.source)).toEqual(["Grids & storeys"]);
+  expect(useGridsStoreysStore.getState().pendingExpanded).toBeNull();
+});

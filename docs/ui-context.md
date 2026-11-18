@@ -15,8 +15,10 @@ A **serious engineering tool**: calm, dense with information but never cluttered
 | `accent` (teal) | #0B7373 | #2BB3B3 |
 | `on-accent` | #FFFFFF | #0F1316 |
 | `danger` | #B42318 | #F04438 |
+| `selection` | #E2EFEF | #1B373A |
 
 - `on-accent` is the text/icon colour on an `accent` fill. It must stay at **≥ 4.5:1** (WCAG AA) against `accent` in both themes, and a test enforces this. The light accent was darkened from #0F8C8C (4.08:1 with white) to #0B7373 (5.65:1).
+- `selection` is the selected-row tint (model explorer): `text` and `text-muted` on it stay ≥ 4.5:1 and the `accent` bar ≥ 3:1 in both themes (contrast test).
 - `danger` is for **destructive actions only** (delete, discard). It is not a status colour; failures use the status red below.
 
 Status colours (meaning only; never decorative):
@@ -52,7 +54,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 ```
 
 - **Sidebar** (collapsible): Project, Grids and Storeys, Elements, Loads, Soils, Results, Drawings, Reports.
-  - **Model tree** (Elements opens or closes it; while it is open the sidebar widens, the section list and Quick Design fold into a compact row of icons at the top (tooltips, keyboard focusable, active section shown in the accent colour) and the tree fills the remaining height; closing the tree restores the full list; hidden when the sidebar is collapsed): **Grids** (id, type, angle when skewed, eye toggle to show or hide the grid on the canvas, saved with the project as a view setting that marks nothing out of date) · **Storeys** (top-down with level text, current storey marked ●) · **Elements** of the current storey (Columns, Beams, Slabs, Walls with counts) · **Foundations (n)** for the whole project. Click a grid: select it, draw it in the accent colour and zoom to it. Double-click or Enter: open it in Grids & Storeys. Click a storey: make it current (same as the top-bar picker). Keyboard: ↑ ↓ Home End move, → expands or enters a section, ← collapses or goes to the parent, Space selects, Enter opens, V shows or hides the focused grid. Every label and count comes from the engine.
+  - **Model explorer** (VS Code style; Elements opens or closes it; while it is open the sidebar widens, the section list and Quick Design fold into a compact row of icons at the top (tooltips, keyboard focusable, active section in the accent colour) and the explorer fills the remaining height; closing it restores the full list; hidden when the sidebar is collapsed). The engine builds the tree: root = project name → **Grids** → each grid (eye toggle: show or hide on the canvas) → X lines / Y lines → line labels; **Storeys** (top-down, current storey ●) → each storey → Columns / Beams / Slabs / Walls with counts → element ids; **Foundations** → ids. Rows: chevron (click = expand only), indent guides, type icon, label, grey detail and count; hover row; selected row = `selection` tint with normal text and a 2 px accent bar on the left; keyboard focus = 2 px accent outline inside the row; "Collapse all" in the header. Folder label click toggles it (VS Code). Click a grid: select, highlight on the canvas, zoom to it; double-click or Enter: open it in Grids & Storeys. Click a grid line: select and highlight only that line. Click a storey: make it current (same as the top-bar picker). Click an element: switch to its storey, then select it. Keyboard: ↑ ↓ Home End move, → expands or goes to the first child, ← collapses or goes to the parent, Space selects, Enter opens, V shows or hides the focused grid. The expanded nodes are saved with the project as a view setting that marks nothing out of date.
 - **Canvas:** fills the screen. A view switch in the top-left corner toggles **2D Plan | 3D | Split**.
   - **2D Plan:** pan, zoom, snap to grid, intersections and underlay. All editing happens here.
   - **3D:** rotate (left-drag), pan (right-drag), zoom (wheel), view cube with Top/Front/Side/Iso presets, a storey visibility filter, and click to select. View-only in v1.
@@ -72,7 +74,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 8. **Report builder:** choose elements, generate calc sheets, BBS and drawings as PDF
 
 ## 5. Interaction rules
-- Selecting an element anywhere (canvas, model tree, table, error list) selects it everywhere. There is one selection store; its keys name the kind and the id (`grid:G1`, `storey:S1`, `element:B3`) because ids are unique only within a kind.
+- Selecting an element anywhere (canvas, model tree, table, error list) selects it everywhere. There is one selection store; its keys name the kind and the id (`grid:G1`, `gridline:G1:B`, `storey:S1`, `element:B3`) because ids are unique only within a kind.
 - Destructive actions (delete storey, change design code) need confirmation and are undoable.
 - Changing the design code marks **all** results out of date.
 - Overrides need a reason in a modal before they're saved, and show the hatch pattern afterwards.

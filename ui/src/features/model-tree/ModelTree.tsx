@@ -1,23 +1,67 @@
-// Sidebar → Elements model tree (unit 3.5c), like a building tree: Grids · Storeys ·
-// Elements of the current storey · Foundations. Click a grid: select it, highlight it on the
-// canvas and zoom to it; double-click or Enter: open it in Grids & Storeys. Click a storey:
-// make it the current storey (same as the top-bar picker). Keyboard: ↑ ↓ Home End move,
-// → expands or enters a section, ← collapses or goes to the parent, Enter opens, Space
-// selects, V shows or hides the focused grid.
-import { ChevronDown, ChevronRight, Eye, EyeOff } from "lucide-react";
+// Model explorer (unit 3.5d), VS Code style. The engine builds the tree (root project →
+// Grids → grids → X/Y lines → lines; Storeys → storeys → Columns/Beams/Slabs/Walls → ids;
+// Foundations → ids) and saves which nodes are expanded; this only renders and reacts.
+// Chevron: expand only. Label: folders expand (VS Code); grids select + zoom; lines select;
+// storeys become current; elements switch to their storey, then select. Double-click or
+// Enter on a grid opens it in Grids & Storeys. Keyboard: ↑ ↓ Home End, → expand / first
+// child, ← collapse / parent, Space select, Enter open, V show or hide the focused grid.
+import type { LucideIcon } from "lucide-react";
+import {
+  Boxes,
+  BrickWall,
+  Building2,
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  Columns3,
+  Eye,
+  EyeOff,
+  Grid2x2,
+  Grid3x3,
+  Layers,
+  Layers2,
+  Minus,
+  RectangleHorizontal,
+  Rows3,
+  Square,
+  SquareDashed,
+} from "lucide-react";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { focusRing } from "../../components/styles";
+import { IconButton } from "../../components/IconButton";
 import { useCanvasStore } from "../canvas/canvasStore";
-import { useEditorStore } from "../editor/editorStore";
+import { shownStoreyId, useEditorStore } from "../editor/editorStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
-import { useSelectionStore } from "../selection/selectionStore";
+import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
-import { treeRows, type GridRow, type TreeRow } from "./treeItems";
+import { flattenTree, toggled, type FlatRow, type TreeNode } from "./flatten";
 
-const INDENT_px = 14;
+const ICONS: Record<TreeNode["icon"], LucideIcon> = {
+  project: Building2,
+  grids: Grid3x3,
+  grid: Grid2x2,
+  grid_lines_x: Columns3,
+  grid_lines_y: Rows3,
+  grid_line: Minus,
+  storeys: Layers,
+  storey: Layers2,
+  columns: Square,
+  column: Square,
+  beams: RectangleHorizontal,
+  beam: RectangleHorizontal,
+  slabs: SquareDashed,
+  slab: SquareDashed,
+  walls: BrickWall,
+  wall: BrickWall,
+  foundations: Boxes,
+  foundation: Boxes,
+};
+
+const gridIdOf = (node: TreeNode) => selectedOfKind([node.select_key ?? ""], "grid")[0] ?? null;
 
 export function ModelTree() {
   const view = useGridsStoreysStore((s) => s.view);
+  const pendingExpanded = useGridsStoreysStore((s) => s.pendingExpanded);
+  const setTreeExpanded = useGridsStoreysStore((s) => s.setTreeExpanded);
   const setGridVisible = useGridsStoreysStore((s) => s.setGridVisible);
   const currentStoreyId = useEditorStore((s) => s.currentStoreyId);
   const setCurrentStorey = useEditorStore((s) => s.setCurrentStorey);
@@ -25,81 +69,89 @@ export function ModelTree() {
   const select = useSelectionStore((s) => s.select);
   const setMainView = useLayoutStore((s) => s.setMainView);
   const zoomTo = useCanvasStore((s) => s.zoomTo);
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
-  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+  const treeRef = useRef<HTMLDivElement>(null);
 
-  const rows = useMemo(
-    () => treeRows(view, currentStoreyId, collapsed),
-    [view, currentStoreyId, collapsed],
+  const expanded = useMemo(
+    () => pendingExpanded ?? view?.tree_expanded ?? [],
+    [pendingExpanded, view],
   );
-  if (rows.length === 0) return null;
-  // The focus stop: the focused row while it is shown, else the first row.
-  const tabKey = rows.some((r) => r.key === focusedKey) ? focusedKey : (rows[0]?.key ?? null);
+  const rows = useMemo(() => flattenTree(view?.tree ?? null, new Set(expanded)), [view, expanded]);
+  if (view === null || rows.length === 0) return null;
+  const currentStorey = shownStoreyId(currentStoreyId, view.storeys);
+  const tabKey = rows.some((r) => r.node.key === focusedKey) ? focusedKey : rows[0]?.node.key;
 
-  const focusRow = (key: string | undefined) => {
-    if (key === undefined) return;
+  const focusRow = (key: string | null | undefined) => {
+    if (key === null || key === undefined) return;
     setFocusedKey(key);
-    rowRefs.current.get(key)?.focus();
+    const rows = treeRef.current?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [];
+    [...rows].find((element) => element.dataset.key === key)?.focus();
   };
-  const toggleSection = (key: string, expand?: boolean) =>
-    setCollapsed((old) => {
-      const next = new Set(old);
-      if (expand ?? next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+  const setOpen = (key: string, open?: boolean) =>
+    void setTreeExpanded(toggled(expanded, key, open));
 
-  /** Click or Space: select (grid: zoom to it on the canvas; storey: make it current). */
-  const activate = (row: TreeRow) => {
-    setFocusedKey(row.key);
-    if (row.kind === "grid") {
-      select([row.key]);
-      setMainView("canvas");
-      if (row.extent !== null) zoomTo(row.extent);
-    } else if (row.kind === "storey") {
-      select([row.key]);
-      setCurrentStorey(row.storeyId);
-    } else if (row.kind === "section" && row.expandable) {
-      toggleSection(row.key);
+  /** Label click or Space. */
+  const activate = (row: FlatRow) => {
+    const { node } = row;
+    setFocusedKey(node.key);
+    switch (node.kind) {
+      case "folder":
+        if (row.expandable) setOpen(node.key);
+        break;
+      case "grid": {
+        if (node.select_key !== null) select([node.select_key]);
+        setMainView("canvas");
+        const extent = view.grids.find((g) => g.id === gridIdOf(node))?.extent ?? null;
+        if (extent !== null) zoomTo(extent);
+        break;
+      }
+      case "grid_line":
+        if (node.select_key !== null) select([node.select_key]);
+        setMainView("canvas");
+        break;
+      case "storey":
+      case "element":
+        if (node.storey_id !== null) setCurrentStorey(node.storey_id);
+        if (node.select_key !== null) select([node.select_key]);
+        break;
     }
   };
 
-  /** Double-click or Enter: open (grid: Grids & Storeys on that grid). */
-  const open = (row: TreeRow) => {
-    if (row.kind === "grid") {
-      setFocusedKey(row.key);
-      select([row.key]);
-      setMainView("gridsStoreys");
-    } else {
-      activate(row);
-    }
+  /** Double-click or Enter: a grid opens in Grids & Storeys; the rest act as a click. */
+  const open = (row: FlatRow) => {
+    if (row.node.kind !== "grid") return activate(row);
+    setFocusedKey(row.node.key);
+    if (row.node.select_key !== null) select([row.node.select_key]);
+    setMainView("gridsStoreys");
   };
 
-  const toggleVisible = (row: GridRow) => void setGridVisible(row.gridId, !row.visible);
+  const toggleVisible = (node: TreeNode) => {
+    const gridId = gridIdOf(node);
+    if (gridId !== null && node.visible !== null) void setGridVisible(gridId, !node.visible);
+  };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>, row: TreeRow, index: number) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>, row: FlatRow, index: number) => {
     let handled = true;
     switch (event.key) {
       case "ArrowDown":
-        focusRow(rows[index + 1]?.key);
+        focusRow(rows[index + 1]?.node.key);
         break;
       case "ArrowUp":
-        focusRow(rows[index - 1]?.key);
+        focusRow(rows[index - 1]?.node.key);
         break;
       case "Home":
-        focusRow(rows[0]?.key);
+        focusRow(rows[0]?.node.key);
         break;
       case "End":
-        focusRow(rows[rows.length - 1]?.key);
+        focusRow(rows[rows.length - 1]?.node.key);
         break;
       case "ArrowRight":
-        if (row.kind === "section" && row.expandable && !row.expanded) toggleSection(row.key, true);
-        else if (row.kind === "section" && row.expanded) focusRow(rows[index + 1]?.key);
+        if (row.expandable && !row.expanded) setOpen(row.node.key, true);
+        else if (row.expanded) focusRow(rows[index + 1]?.node.key);
         break;
       case "ArrowLeft":
-        if (row.kind === "section" && row.expanded) toggleSection(row.key, false);
-        else if (row.parent !== null) focusRow(row.parent);
+        if (row.expanded) setOpen(row.node.key, false);
+        else focusRow(row.parentKey);
         break;
       case "Enter":
         open(row);
@@ -109,7 +161,7 @@ export function ModelTree() {
         break;
       case "v":
       case "V":
-        if (row.kind === "grid") toggleVisible(row);
+        if (row.node.kind === "grid") toggleVisible(row.node);
         else handled = false;
         break;
       default:
@@ -118,108 +170,149 @@ export function ModelTree() {
     if (handled) event.preventDefault();
   };
 
+  const root = rows[0]?.node;
   return (
-    <div role="tree" aria-label="Model tree" className="flex flex-col text-sm">
-      {rows.map((row, index) => {
-        const selected =
-          (row.kind === "grid" || row.kind === "storey") && selectedIds.includes(row.key);
-        const muted = row.kind === "grid" && !row.visible;
-        return (
-          <div
-            key={row.key}
-            ref={(element) => {
-              if (element) rowRefs.current.set(row.key, element);
-              else rowRefs.current.delete(row.key);
-            }}
-            role="treeitem"
-            aria-level={row.level}
-            aria-posinset={row.posinset}
-            aria-setsize={row.setsize}
-            aria-expanded={row.kind === "section" && row.expandable ? row.expanded : undefined}
-            aria-selected={row.kind === "grid" || row.kind === "storey" ? selected : undefined}
-            aria-keyshortcuts={row.kind === "grid" ? "V" : undefined}
-            tabIndex={row.key === tabKey ? 0 : -1}
-            onClick={() => activate(row)}
-            onDoubleClick={() => open(row)}
+    <div className="flex flex-col">
+      <div className="flex items-center justify-between pb-1 pl-1">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-text-muted">Model</h3>
+        <IconButton
+          icon={ChevronsDownUp}
+          label="Collapse all"
+          onClick={() => root && void setTreeExpanded([root.key])}
+        />
+      </div>
+      <div ref={treeRef} role="tree" aria-label="Model tree" className="flex flex-col text-sm">
+        {rows.map((row, index) => (
+          <Row
+            key={row.node.key}
+            row={row}
+            selected={row.node.select_key !== null && selectedIds.includes(row.node.select_key)}
+            current={row.node.kind === "storey" && row.node.storey_id === currentStorey}
+            tabbable={row.node.key === tabKey}
+            onActivate={() => activate(row)}
+            onOpen={() => open(row)}
+            onChevron={() => setOpen(row.node.key)}
+            onToggleVisible={() => toggleVisible(row.node)}
             onKeyDown={(event) => onKeyDown(event, row, index)}
-            onFocus={() => setFocusedKey(row.key)}
-            style={{ paddingLeft: (row.level - 1) * INDENT_px + 4 }}
-            className={`flex h-7 cursor-default select-none items-center gap-1 rounded border-l-2 pr-1 ${
-              selected ? "border-accent bg-bg text-text" : "border-transparent hover:bg-bg"
-            } ${muted ? "text-text-muted" : ""} ${focusRing}`}
-          >
-            <RowContent row={row} onToggleVisible={toggleVisible} />
-          </div>
-        );
-      })}
+            onFocus={() => setFocusedKey(row.node.key)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
-function RowContent({
-  row,
-  onToggleVisible,
-}: {
-  row: TreeRow;
-  onToggleVisible: (row: GridRow) => void;
-}) {
-  switch (row.kind) {
-    case "section": {
-      const Chevron = row.expanded ? ChevronDown : ChevronRight;
-      return (
-        <>
-          <span className="w-4 shrink-0 text-text-muted" aria-hidden="true">
-            {row.expandable && <Chevron size={14} />}
-          </span>
-          <span className="truncate font-medium">
-            {row.label}
-            {row.count !== null && ` (${row.count})`}
-          </span>
-          {row.detail !== null && <span className="truncate text-text-muted">· {row.detail}</span>}
-        </>
-      );
-    }
-    case "grid": {
-      const Icon = row.visible ? Eye : EyeOff;
-      const action = row.visible ? "Hide" : "Show";
-      return (
-        <>
-          <span className="flex-1 truncate">{row.label}</span>
-          {!row.visible && <span className="sr-only">(hidden)</span>}
+interface RowProps {
+  row: FlatRow;
+  selected: boolean;
+  current: boolean;
+  tabbable: boolean;
+  onActivate: () => void;
+  onOpen: () => void;
+  onChevron: () => void;
+  onToggleVisible: () => void;
+  onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
+  onFocus: () => void;
+}
+
+function Row({ row, selected, current, tabbable, ...on }: RowProps) {
+  const { node, level, expandable, expanded } = row;
+  const Icon = ICONS[node.icon];
+  const Chevron = expanded ? ChevronDown : ChevronRight;
+  const hidden = node.kind === "grid" && node.visible === false;
+  return (
+    <div
+      role="treeitem"
+      aria-level={level}
+      aria-posinset={row.posinset}
+      aria-setsize={row.setsize}
+      aria-expanded={expandable ? expanded : undefined}
+      aria-selected={node.select_key !== null ? selected : undefined}
+      aria-keyshortcuts={node.kind === "grid" ? "V" : undefined}
+      data-key={node.key}
+      tabIndex={tabbable ? 0 : -1}
+      onClick={on.onActivate}
+      onDoubleClick={on.onOpen}
+      onKeyDown={on.onKeyDown}
+      onFocus={on.onFocus}
+      className={`relative flex h-6 cursor-default select-none items-center pr-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+        selected ? "bg-selection" : "hover:bg-bg"
+      } ${hidden ? "text-text-muted" : ""}`}
+    >
+      {selected && (
+        <span
+          aria-hidden="true"
+          data-testid="selection-bar"
+          className="absolute inset-y-0 left-0 w-0.5 bg-accent"
+        />
+      )}
+      {Array.from({ length: level - 1 }, (_, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          data-testid="indent-guide"
+          className="flex h-full w-4 shrink-0 justify-center"
+        >
+          <span className="h-full border-l border-border" />
+        </span>
+      ))}
+      <span className="flex w-4 shrink-0 justify-center text-text-muted">
+        {expandable && (
           <button
             type="button"
             tabIndex={-1}
-            aria-label={`${action} grid ${row.gridId}`}
-            title={`${action} grid ${row.gridId} (V)`}
+            aria-label={`${expanded ? "Collapse" : "Expand"} ${node.label}`}
             onClick={(event) => {
               event.stopPropagation();
-              onToggleVisible(row);
+              on.onChevron();
             }}
             onDoubleClick={(event) => event.stopPropagation()}
-            className="shrink-0 rounded p-0.5 text-text-muted hover:text-text"
+            className="rounded hover:text-text"
           >
-            <Icon size={14} aria-hidden="true" />
+            <Chevron size={14} aria-hidden="true" />
           </button>
-        </>
-      );
-    }
-    case "storey":
-      return (
-        <>
-          <span className="w-3 shrink-0 text-accent" aria-hidden="true">
-            {row.current ? "●" : ""}
-          </span>
-          <span className="flex-1 truncate">{row.label}</span>
-          {row.current && <span className="sr-only">(current storey)</span>}
-          <span className="shrink-0 font-mono tabular-nums text-text-muted">{row.levelText}</span>
-        </>
-      );
-    case "category":
-      return (
-        <>
-          <span className="flex-1 truncate">{row.label}</span>
-          <span className="shrink-0 font-mono tabular-nums text-text-muted">{row.count}</span>
-        </>
-      );
-  }
+        )}
+      </span>
+      <Icon size={14} aria-hidden="true" className="mr-1.5 shrink-0 text-text-muted" />
+      {current && (
+        <span aria-hidden="true" className="mr-1 text-accent">
+          ●
+        </span>
+      )}
+      <span className="truncate">{node.label}</span>
+      {current && <span className="sr-only">(current storey)</span>}
+      {hidden && <span className="sr-only">(hidden)</span>}
+      {node.detail !== null && (
+        <span className="ml-2 truncate font-mono text-xs tabular-nums text-text-muted">
+          {node.detail}
+        </span>
+      )}
+      <span className="flex-1" />
+      {node.count !== null && (
+        <span className="ml-2 shrink-0 font-mono text-xs tabular-nums text-text-muted">
+          {node.count}
+        </span>
+      )}
+      {node.kind === "grid" && node.visible !== null && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={`${node.visible ? "Hide" : "Show"} grid ${gridIdOf(node) ?? ""}`}
+          title={`${node.visible ? "Hide" : "Show"} grid (V)`}
+          onClick={(event) => {
+            event.stopPropagation();
+            on.onToggleVisible();
+          }}
+          onDoubleClick={(event) => event.stopPropagation()}
+          className="ml-1 shrink-0 rounded p-0.5 text-text-muted hover:text-text"
+        >
+          {node.visible ? (
+            <Eye size={14} aria-hidden="true" />
+          ) : (
+            <EyeOff size={14} aria-hidden="true" />
+          )}
+        </button>
+      )}
+    </div>
+  );
 }

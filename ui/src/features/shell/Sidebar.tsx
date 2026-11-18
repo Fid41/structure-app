@@ -130,7 +130,10 @@ export function Sidebar() {
           <li className="ml-1 border-l border-border pl-1">{quickBeam}</li>
           <li className="ml-auto">{collapseButton}</li>
         </ul>
-        <div className="relative min-h-0 flex-1 overflow-auto border-t border-border p-1.5">
+        <div
+          data-testid="model-tree-box"
+          className="relative min-h-0 flex-1 overflow-auto border-t border-border p-1.5"
+        >
           <ModelTree />
         </div>
       </nav>

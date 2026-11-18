@@ -1,10 +1,10 @@
 // The one selection of the app (unit 3.5c; ui-context.md §5: selecting anywhere selects
 // everywhere). Keys are kind-qualified, because ids are unique only within a kind (storey
-// S1 and slab S1 can both exist): "grid:G1", "storey:S1", later "element:B3" (spec 10/12).
+// S1 and slab S1 can both exist): "grid:G1", "gridline:G1:B", "storey:S1", "element:B3".
 // The model tree and the canvas use it now; the error list, results table and 3D view later.
 import { create } from "zustand";
 
-export type SelectionKind = "grid" | "storey" | "element";
+export type SelectionKind = "grid" | "gridline" | "storey" | "element";
 
 export function selectionKey(kind: SelectionKind, id: string): string {
   return `${kind}:${id}`;

@@ -45,6 +45,22 @@ describe("token contrast (WCAG AA)", () => {
   describe.each(["light", "dark"] as const)("%s theme", (theme) => {
     const tokens = themeTokens(theme);
 
+    it("selected row: text and muted text on the selection tint are at least 4.5:1", () => {
+      const selection = token(tokens, "selection");
+      expect(contrastRatio(token(tokens, "text"), selection)).toBeGreaterThanOrEqual(
+        WCAG_AA_NORMAL_TEXT,
+      );
+      expect(contrastRatio(token(tokens, "text-muted"), selection)).toBeGreaterThanOrEqual(
+        WCAG_AA_NORMAL_TEXT,
+      );
+    });
+
+    it("selected row: the accent bar and focus outline stand out (non-text, at least 3:1)", () => {
+      const accent = token(tokens, "accent");
+      expect(contrastRatio(accent, token(tokens, "selection"))).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(accent, token(tokens, "surface"))).toBeGreaterThanOrEqual(3);
+    });
+
     it("on-accent text on an accent fill is at least 4.5:1", () => {
       const ratio = contrastRatio(token(tokens, "on-accent"), token(tokens, "accent"));
       expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);

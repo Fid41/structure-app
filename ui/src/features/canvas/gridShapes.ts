@@ -2,7 +2,8 @@
 // dimension rows outside the bubbles. World points, directions, text angles and every text
 // come from the engine; this only places them on screen with fixed pixel distances, so
 // bubbles and text keep their size at any zoom (founder, unit 3.5). Hidden grids (model tree
-// eye toggle) are skipped; the selected grid is flagged for the accent colour (unit 3.5c).
+// eye toggle) are skipped; a selected grid, or a selected single line ("G1:B", unit 3.5d), is
+// flagged for the accent colour (unit 3.5c).
 import type { GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
 import {
   offsetAlong,
@@ -74,8 +75,15 @@ function distance(a: ScreenPoint, b: ScreenPoint): number {
   return Math.hypot(b.x - a.x, b.y - a.y);
 }
 
-function gridShapes(grid: GridView, t: ViewTransform, selected: boolean, out: GridShapes): void {
+function gridShapes(
+  grid: GridView,
+  t: ViewTransform,
+  gridSelected: boolean,
+  selectedLines: readonly string[],
+  out: GridShapes,
+): void {
   for (const line of grid.lines) {
+    const selected = gridSelected || selectedLines.includes(`${grid.id}:${line.label}`);
     const start = worldToScreen(t, line.start);
     const end = worldToScreen(t, line.end);
     const key = `${grid.id}.${line.label}`;
@@ -134,10 +142,13 @@ export function allGridShapes(
   view: GridsStoreysView | null,
   t: ViewTransform,
   selectedGridIds: readonly string[] = [],
+  selectedLineIds: readonly string[] = [],
 ): GridShapes {
   const out: GridShapes = { lines: [], bubbles: [], dimensions: [] };
   for (const grid of view?.grids ?? []) {
-    if (grid.visible) gridShapes(grid, t, selectedGridIds.includes(grid.id), out);
+    if (grid.visible) {
+      gridShapes(grid, t, selectedGridIds.includes(grid.id), selectedLineIds, out);
+    }
   }
   return out;
 }
