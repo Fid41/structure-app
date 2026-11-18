@@ -123,3 +123,39 @@ def test_grid_edit_that_makes_nodes_meet_is_refused(client: TestClient) -> None:
     response = call(client, "PUT", "project/grids/G1", {"lines": lines}, status=422)
     assert response["detail"] == "nodes N1 and N2 are 0.5 mm apart (must be more than 1 mm)"
     assert call(client, "GET", "project/current") == before
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        (
+            {"type": "add_column", "at": {"x": 0, "y": 0}, "storey_from": "S1"},
+            "C2 duplicates C1: same node N1 on overlapping storeys",
+        ),
+        (
+            {
+                "type": "add_beam",
+                "storey_id": "S1",
+                "start": {"x": 3000, "y": 0},
+                "end": {"x": 9000, "y": 0},
+            },
+            "B2 overlaps B1 on storey S1 (collinear beams sharing a length)",
+        ),
+    ],
+)
+def test_duplicates_are_422_naming_the_existing_element(
+    client: TestClient, body: dict[str, Any], message: str
+) -> None:
+    command(client, {"type": "add_column", "at": {"x": 0, "y": 0}, "storey_from": "S1"})
+    command(
+        client,
+        {
+            "type": "add_beam",
+            "storey_id": "S1",
+            "start": {"node": "N1"},
+            "end": {"x": 6000, "y": 0},
+        },
+    )
+    before = call(client, "GET", "project/current")
+    assert command(client, body, status=422)["detail"] == message
+    assert call(client, "GET", "project/current") == before

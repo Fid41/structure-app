@@ -30,6 +30,7 @@ from .commands_schemas import (
     Location,
     MoveColumn,
     NodeIn,
+    PlanPointMmIn,
     RotateColumns,
     SetProperty,
 )
@@ -42,6 +43,8 @@ router = APIRouter()
 def _location(at: Location, project: Project) -> cmd.Location:
     if isinstance(at, NodeIn):
         return at.node
+    if isinstance(at, PlanPointMmIn):
+        return cmd.PlanPoint(at.x_mm, at.y_mm)
     unit = project.settings.length_unit
     return cmd.PlanPoint(length_to_mm(at.x, unit), length_to_mm(at.y, unit))
 

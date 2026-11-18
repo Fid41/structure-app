@@ -529,12 +529,12 @@ export interface components {
             /** B Mm */
             b_mm?: number | null;
             /** End */
-            end: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
+            end: components["schemas"]["PointIn"] | components["schemas"]["PlanPointMmIn"] | components["schemas"]["NodeIn"];
             flange?: components["schemas"]["BeamFlange"] | null;
             /** H Mm */
             h_mm?: number | null;
             /** Start */
-            start: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
+            start: components["schemas"]["PointIn"] | components["schemas"]["PlanPointMmIn"] | components["schemas"]["NodeIn"];
             /** Storey Id */
             storey_id: string;
             /**
@@ -548,7 +548,7 @@ export interface components {
             /** Angle Deg */
             angle_deg?: number | null;
             /** At */
-            at: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
+            at: components["schemas"]["PointIn"] | components["schemas"]["PlanPointMmIn"] | components["schemas"]["NodeIn"];
             /** B Mm */
             b_mm?: number | null;
             /** H Mm */
@@ -652,7 +652,7 @@ export interface components {
              */
             is_core: boolean;
             /** Points */
-            points: (components["schemas"]["PointIn"] | components["schemas"]["NodeIn"])[];
+            points: (components["schemas"]["PointIn"] | components["schemas"]["PlanPointMmIn"] | components["schemas"]["NodeIn"])[];
             /** Storey From */
             storey_from: string;
             /** Storey To */
@@ -1711,7 +1711,7 @@ export interface components {
             /** Id */
             id: string;
             /** To */
-            to: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
+            to: components["schemas"]["PointIn"] | components["schemas"]["PlanPointMmIn"] | components["schemas"]["NodeIn"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1804,6 +1804,16 @@ export interface components {
             value: number;
             /** X M */
             x_m: number;
+        };
+        /**
+         * PlanPointMmIn
+         * @description A plan point in world mm, as the engine sent it (canvas snaps): no conversion.
+         */
+        PlanPointMmIn: {
+            /** X Mm */
+            x_mm: number;
+            /** Y Mm */
+            y_mm: number;
         };
         /** PointIn */
         PointIn: {

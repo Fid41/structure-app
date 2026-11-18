@@ -6,6 +6,8 @@ import { WHEEL_ZOOM_FACTOR, panBy, screenToWorld, zoomAt, type ScreenPoint } fro
 
 const MIDDLE_BUTTON = 1;
 const LEFT_BUTTON = 0;
+/** A left press and release within this distance is a click, not a drag (interaction value). */
+export const CLICK_SLOP_px = 4;
 
 /** True while the user is typing in a field, where F and Space are text. */
 export function isTyping(target: EventTarget | null): boolean {
@@ -24,30 +26,36 @@ export interface PanZoomState {
   panning: boolean;
 }
 
+export type CanvasClick = (at: ScreenPoint, modifiers: { shift: boolean }) => void;
+
 /**
  * `onHover` gets the cursor's screen point inside the canvas (null when it leaves or a pan
- * starts), for snapping.
+ * starts), for snapping. `onClick` gets a left click that is not a pan (spec 10 tools).
  */
 export function usePanZoom(
   ref: RefObject<HTMLElement | null>,
   fit: () => void,
   onHover: (at: ScreenPoint | null) => void = () => undefined,
+  onClick: CanvasClick = () => undefined,
 ): PanZoomState {
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
   const spaceRef = useRef(false);
   const fitRef = useRef(fit);
   const hoverRef = useRef(onHover);
+  const clickRef = useRef(onClick);
   useEffect(() => {
     fitRef.current = fit;
     hoverRef.current = onHover;
-  }, [fit, onHover]);
+    clickRef.current = onClick;
+  }, [fit, onHover, onClick]);
 
   useEffect(() => {
     const element = ref.current;
     if (element === null) return;
     const store = useCanvasStore.getState;
     let last: ScreenPoint | null = null;
+    let pressedAt: ScreenPoint | null = null; // a left press that may become a click
 
     const local = (event: MouseEvent): ScreenPoint => {
       const rect = element.getBoundingClientRect();
@@ -65,7 +73,10 @@ export function usePanZoom(
     const onMouseDown = (event: MouseEvent) => {
       const pans =
         event.button === MIDDLE_BUTTON || (event.button === LEFT_BUTTON && spaceRef.current);
-      if (!pans) return;
+      if (!pans) {
+        pressedAt = event.button === LEFT_BUTTON ? local(event) : null;
+        return;
+      }
       event.preventDefault(); // no middle-click autoscroll, no text selection
       last = { x: event.clientX, y: event.clientY };
       setPanning(true);
@@ -94,6 +105,15 @@ export function usePanZoom(
       if (last === null) hoverRef.current(at);
     };
 
+    const onMouseUp = (event: MouseEvent) => {
+      const from = pressedAt;
+      pressedAt = null;
+      if (from === null || event.button !== LEFT_BUTTON) return;
+      const at = local(event);
+      if (Math.hypot(at.x - from.x, at.y - from.y) > CLICK_SLOP_px) return;
+      clickRef.current(at, { shift: event.shiftKey });
+    };
+
     const onLeave = () => {
       store().setCursor(null);
       hoverRef.current(null);
@@ -120,6 +140,7 @@ export function usePanZoom(
     element.addEventListener("wheel", onWheel, { passive: false });
     element.addEventListener("mousedown", onMouseDown);
     element.addEventListener("mousemove", onMove);
+    element.addEventListener("mouseup", onMouseUp);
     element.addEventListener("mouseleave", onLeave);
     window.addEventListener("mousemove", onWindowMove);
     window.addEventListener("mouseup", onWindowUp);
@@ -129,6 +150,7 @@ export function usePanZoom(
       element.removeEventListener("wheel", onWheel);
       element.removeEventListener("mousedown", onMouseDown);
       element.removeEventListener("mousemove", onMove);
+      element.removeEventListener("mouseup", onMouseUp);
       element.removeEventListener("mouseleave", onLeave);
       window.removeEventListener("mousemove", onWindowMove);
       window.removeEventListener("mouseup", onWindowUp);

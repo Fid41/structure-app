@@ -30,6 +30,8 @@ export interface SnapSource {
   lines: LineRef[];
   /** The element whose end or middle it is. */
   element_id?: string;
+  /** The node at an element end (placements then reuse it). */
+  node_id?: string;
 }
 
 export interface SnapResult {
@@ -41,11 +43,13 @@ export interface SnapResult {
   source: SnapSource;
 }
 
-/** An element drawn as a segment (beams, walls; spec 10); none until then. */
+/** An element drawn as a segment (beams, walls; spec 10), with its end nodes if known. */
 export interface ElementSegment {
   id: string;
   start: WorldPoint;
   end: WorldPoint;
+  start_node?: string;
+  end_node?: string;
 }
 
 export interface SnapTargets {
@@ -100,8 +104,12 @@ function candidates(cursor: WorldPoint, t: ViewTransform, targets: SnapTargets):
     add("intersection", i.point, `Intersection ${i.label}`, { lines: i.sources });
   }
   for (const s of targets.segments) {
-    add("endpoint", s.start, `Endpoint ${s.id}`, { lines: [], element_id: s.id });
-    add("endpoint", s.end, `Endpoint ${s.id}`, { lines: [], element_id: s.id });
+    const end = (node: string | undefined): SnapSource =>
+      node === undefined
+        ? { lines: [], element_id: s.id }
+        : { lines: [], element_id: s.id, node_id: node };
+    add("endpoint", s.start, `Endpoint ${s.id}`, end(s.start_node));
+    add("endpoint", s.end, `Endpoint ${s.id}`, end(s.end_node));
     const middle = { x_mm: (s.start.x_mm + s.end.x_mm) / 2, y_mm: (s.start.y_mm + s.end.y_mm) / 2 };
     add("midpoint", middle, `Midpoint ${s.id}`, { lines: [], element_id: s.id });
   }

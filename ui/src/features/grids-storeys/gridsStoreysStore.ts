@@ -2,7 +2,14 @@
 // edit is one engine request; the engine's response replaces the view and the project.
 // Failures go to the Errors panel; the edited field then shows the saved value again.
 import { create } from "zustand";
-import { engineDelete, engineGet, enginePost, enginePostAt, enginePut } from "../../api/client";
+import {
+  engineDelete,
+  engineGet,
+  enginePost,
+  enginePostAt,
+  enginePut,
+  type PostBody,
+} from "../../api/client";
 import type { components } from "../../api/generated/schema";
 import { useErrorStore } from "../errors/errorStore";
 import { useProjectStore } from "../project/projectStore";
@@ -12,12 +19,16 @@ type Schemas = components["schemas"];
 export type ModelView = Schemas["ModelView"];
 export type StoreyView = ModelView["storeys"][number];
 type ModelResponse = Schemas["ModelResponse"];
+type CommandResponse = Schemas["CommandResponse"];
+/** An editing command (spec 10): the body of POST /api/v1/commands. */
+export type Command = PostBody<"/api/v1/commands">;
 export type AddLines =
   | { axis: Axis; text: string }
   | { axis: Axis; spacing: number; label?: string }
   | { axis: Axis; label?: string }; // the first line of an empty axis, at the origin
 
 const SOURCE = "Grids & storeys";
+const EDITOR_SOURCE = "Editor";
 
 interface GridsStoreysState {
   view: ModelView | null;
@@ -38,6 +49,10 @@ interface GridsStoreysState {
   deleteStorey: (storeyId: string) => Promise<boolean>;
   orderStoreys: (ids: string[]) => Promise<boolean>;
   setBaseLevel: (base_level_m: number) => Promise<boolean>;
+  /** An editing command (place, rotate, ...); undoable in the engine. */
+  command: (body: Command) => Promise<boolean>;
+  undo: () => Promise<boolean>;
+  redo: () => Promise<boolean>;
 }
 
 // A new skewed grid needs a non-zero angle (engine rule 0° < |angle| < 90°); the engineer
@@ -48,22 +63,28 @@ export const NEW_SKEWED_ANGLE_deg = 30;
 let queue: Promise<unknown> = Promise.resolve();
 
 export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
-  function show(response: ModelResponse): void {
-    const { view, ...project } = response;
+  function show(
+    response: ModelResponse | CommandResponse,
+    source: typeof SOURCE | typeof EDITOR_SOURCE,
+  ): void {
+    const { view, path, project, code_label, history } = response;
     set({ view });
     const notice = useProjectStore.getState().opened?.notice ?? null;
-    useProjectStore.setState({ opened: { ...project, notice } });
-    useErrorStore.getState().clearSource(SOURCE);
+    useProjectStore.setState({ opened: { path, project, code_label, history, notice } });
+    useErrorStore.getState().clearSource(source);
   }
 
-  function edit(request: () => Promise<ModelResponse>): Promise<boolean> {
+  function edit(
+    request: () => Promise<ModelResponse | CommandResponse>,
+    source: typeof SOURCE | typeof EDITOR_SOURCE = SOURCE,
+  ): Promise<boolean> {
     const next = queue.then(async () => {
       try {
-        show(await request());
+        show(await request(), source);
         return true;
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        useErrorStore.getState().report(SOURCE, message);
+        useErrorStore.getState().report(source, message);
         return false;
       }
     });
@@ -126,5 +147,8 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
     orderStoreys: (ids) => edit(() => enginePost("/api/v1/project/storeys/order", { ids })),
     setBaseLevel: (base_level_m) =>
       edit(() => enginePost("/api/v1/project/storeys/base-level", { base_level_m })),
+    command: (body) => edit(() => enginePost("/api/v1/commands", body), EDITOR_SOURCE),
+    undo: () => edit(() => enginePost("/api/v1/undo"), EDITOR_SOURCE),
+    redo: () => edit(() => enginePost("/api/v1/redo"), EDITOR_SOURCE),
   };
 });

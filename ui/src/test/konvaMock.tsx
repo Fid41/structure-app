@@ -8,6 +8,7 @@ type Props = Record<string, unknown> & { children?: ReactNode };
 
 const SHOWN = [
   "name",
+  "id",
   "width",
   "height",
   "points",

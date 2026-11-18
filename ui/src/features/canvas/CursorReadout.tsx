@@ -19,17 +19,19 @@ export function cursorText(cursor: WorldPoint, format: CursorFormat, snapLabel?:
 }
 
 /** Cursor position on the plan, in the status bar, while the cursor is over the canvas;
- * when it snaps, the snapped point and what it snapped to. */
+ * when it snaps, the snapped point and what it snapped to; with a placement tool and no
+ * snap it accepts, what to do instead. */
 export function CursorReadout() {
   const cursor = useCanvasStore((state) => state.cursor);
   const snapped = useCanvasStore((state) => state.snap);
+  const hint = useCanvasStore((state) => state.hint);
   const format = useGridsStoreysStore((state) => state.view?.cursor ?? null);
   if (cursor === null || format === null) return null;
   return (
     <span aria-label="Cursor position" className="font-mono tabular-nums">
       {snapped === null
-        ? cursorText(cursor, format)
-        : cursorText(snapped.point, format, snapped.label)}
+        ? cursorText(cursor, format, hint ?? undefined)
+        : cursorText(snapped.point, format, hint ?? snapped.label)}
     </span>
   );
 }

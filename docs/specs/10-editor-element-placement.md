@@ -6,7 +6,7 @@
 Users build the structure on the plan: columns, beams, slabs, walls/cores and foundations, plus soil profiles. Every edit can be undone.
 
 ## 2. Design
-- **Tools** (with keyboard shortcuts): Select (Esc) · Column (C) · Beam (B) · Slab (S) · Wall (W) · Foundation (F)
+- **Tools** (with keyboard shortcuts): Select (Esc) · Column (C) · Beam (B) · Slab (S) · Wall (W) · Foundation (Shift+F; F stays zoom to fit, founder 2026-11-18) · Rotate selected columns 90° (R)
 - **Column:** click a node to place it. Default size from project settings. It spans the current storey; "copy to storeys" lets the user repeat it.
 - **Beam:** click start node, then end node. Chain mode continues from the last end.
 - **Slab:** click inside a closed region bounded by beams/walls; the panel is detected automatically. Type: one-way / two-way (auto-suggested from aspect ratio, user can change). Thickness.

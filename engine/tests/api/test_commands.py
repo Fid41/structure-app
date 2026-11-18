@@ -399,3 +399,12 @@ def test_route_is_in_the_openapi_schema(client: TestClient) -> None:
     schema = client.get("/openapi.json", headers=HEADERS).json()
     assert "/api/v1/commands" in schema["paths"]
     assert "CommandResponse" in schema["components"]["schemas"]
+
+
+def test_world_mm_points_are_not_converted(tmp_path: Path) -> None:
+    client = TestClient(create_app(TOKEN))
+    open_with_grid(client, tmp_path / "m.mtsd", unit="m")
+    body = {"type": "add_column", "at": {"x_mm": 6000, "y_mm": 4500}, "storey_from": "S1"}
+    n1 = project_of(command(client, body)).nodes[0]
+    assert (n1.x_mm, n1.y_mm) == (6000, 4500)
+    assert [r.label for r in n1.grid_lines] == ["B", "2"]

@@ -9,8 +9,10 @@ export interface CanvasColours {
   text: string;
   /** Bubble fill, so labels read over the lines. */
   background: string;
-  /** The selected grid. */
+  /** The selected grid or element. */
   accent: string;
+  /** Element status colours (meaning only; always paired with a glyph or label). */
+  status: { pass: string; fail: string; out_of_date: string; not_designed: string };
 }
 
 function readColours(theme: string): CanvasColours {
@@ -22,6 +24,12 @@ function readColours(theme: string): CanvasColours {
     text: token("--token-text"),
     background: token("--token-bg"),
     accent: token("--token-accent"),
+    status: {
+      pass: token("--token-status-pass"),
+      fail: token("--token-status-fail"),
+      out_of_date: token("--token-status-out-of-date"),
+      not_designed: token("--token-text-muted"),
+    },
   };
 }
 

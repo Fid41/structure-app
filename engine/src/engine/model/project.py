@@ -127,6 +127,10 @@ class Project(Frozen):
                 _known(e.id, "column or wall", e.supports, supports)
                 _known(e.id, "soil", (e.soil_ref,), {s.id for s in self.soils})
 
+        # References are known now (checked above).
+        _no_duplicate_columns(self.elements, [s.id for s in self.storeys])
+        _no_overlapping_beams(self.elements, {n.id: n for n in self.nodes})
+
         cases = {c.id for c in self.loads.cases}
         for load in self.loads.applied:
             _known(load.id, "load case", (load.case_id,), cases)
@@ -187,6 +191,58 @@ def _nodes_apart(nodes: Sequence[Node]) -> None:
                     f"nodes {first} and {second} are {gap_mm:.3g} mm apart"
                     f" (must be more than {NODE_MERGE_TOLERANCE_mm:g} mm)"
                 )
+
+
+def _no_duplicate_columns(elements: Sequence[Element], storey_order: list[str]) -> None:
+    """Two columns at one node may not share a storey (spec 10 step 2b, founder)."""
+    seen: dict[str, list[tuple[Column, int, int]]] = {}
+    for e in elements:
+        if not isinstance(e, Column):
+            continue
+        low, high = sorted((storey_order.index(e.storey_from), storey_order.index(e.storey_to)))
+        for other, other_low, other_high in seen.get(e.node, []):
+            if low <= other_high and other_low <= high:
+                raise ValueError(
+                    f"{e.id} duplicates {other.id}: same node {e.node} on overlapping storeys"
+                )
+        seen.setdefault(e.node, []).append((e, low, high))
+
+
+def _no_overlapping_beams(elements: Sequence[Element], nodes: dict[str, Node]) -> None:
+    """Two beams on one storey may not lie on the same line and overlap (spec 10 step 2b,
+    founder): the same two nodes, or collinear with a shared length. Meeting end to end is
+    allowed. Tolerance: `NODE_MERGE_TOLERANCE_mm` off the line and along it."""
+    by_storey: dict[str, list[Beam]] = {}
+    for e in elements:
+        if isinstance(e, Beam):
+            by_storey.setdefault(e.storey_id, []).append(e)
+    for storey_id, beams in by_storey.items():
+        for i, later in enumerate(beams):
+            for earlier in beams[:i]:
+                if {later.start_node, later.end_node} == {earlier.start_node, earlier.end_node}:
+                    raise ValueError(
+                        f"{later.id} duplicates {earlier.id}: same nodes"
+                        f" {earlier.start_node}-{earlier.end_node} on storey {storey_id}"
+                    )
+                if _collinear_overlap_mm(earlier, later, nodes) > NODE_MERGE_TOLERANCE_mm:
+                    raise ValueError(
+                        f"{later.id} overlaps {earlier.id} on storey {storey_id}"
+                        " (collinear beams sharing a length)"
+                    )
+
+
+def _collinear_overlap_mm(first: Beam, second: Beam, nodes: dict[str, Node]) -> float:
+    """Shared length of two beams on one line (0 when not on one line)."""
+    a, b = nodes[first.start_node], nodes[first.end_node]
+    length = math.hypot(b.x_mm - a.x_mm, b.y_mm - a.y_mm)
+    ux, uy = (b.x_mm - a.x_mm) / length, (b.y_mm - a.y_mm) / length
+    along: list[float] = []
+    for n in (nodes[second.start_node], nodes[second.end_node]):
+        dx, dy = n.x_mm - a.x_mm, n.y_mm - a.y_mm
+        if abs(dx * uy - dy * ux) > NODE_MERGE_TOLERANCE_mm:
+            return 0.0  # off the first beam's line
+        along.append(dx * ux + dy * uy)
+    return min(length, max(along)) - max(0.0, min(along))
 
 
 def _storey_refs(e: Element) -> tuple[str, ...]:

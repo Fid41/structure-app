@@ -1,11 +1,13 @@
-// Test-only replay of the engine's grid and storey routes from a recorded session
-// (`grids-storeys-session.json`, kept current by
-// engine/tests/api/test_ui_fixture_grids_storeys.py). No engine rule is copied here: a
+// Test-only replay of engine routes from a recorded session: grids and storeys
+// (`grids-storeys-session.json`, engine/tests/api/test_ui_fixture_grids_storeys.py) and
+// placement (`placement-session.json`, engine/tests/api/test_ui_fixture_placement.py; spec
+// 10 step 2b). No engine rule is copied here: a
 // request gets the engine's recorded response when it matches a recorded request exactly
 // (method, route, body); GET returns the last successful response. Other routes go to the
 // fetch installed before (the project fake).
 import { vi } from "vitest";
 import session from "../api/generated/fixtures/grids-storeys-session.json";
+import placement from "../api/generated/fixtures/placement-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -21,17 +23,18 @@ export interface RecordedStep {
 }
 
 export const STEPS = session.steps as RecordedStep[];
+export const PLACEMENT_STEPS = placement.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
-export function recorded(name: string): RecordedStep {
-  const step = STEPS.find((s) => s.name === name);
+export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
+  const step = steps.find((s) => s.name === name);
   if (!step) throw new Error(`no recorded step ${name}`);
   return step;
 }
 
 /** The engine's response after step `name` (a successful one). */
-export function stateAfter(name: string): ModelResponse {
-  return recorded(name).response as ModelResponse;
+export function stateAfter(name: string, steps: RecordedStep[] = STEPS): ModelResponse {
+  return recorded(name, steps).response as ModelResponse;
 }
 
 function json(body: unknown, status = 200): Response {
@@ -51,22 +54,33 @@ function sameJson(a: unknown, b: unknown): boolean {
 }
 
 const ROUTES = /^\/api\/v1\/project\/(grids|storeys|view)/;
+const PLACEMENT_ROUTES = /^\/api\/v1\/(project\/(grids|storeys|view)|commands|undo|redo)/;
 
-/** Replay from the state after step `from` (default: the empty project). */
+/** Replay the grid session from the state after step `from` (default: the empty project). */
 export function installGridsReplay(from = "load") {
-  let current: unknown = stateAfter(from);
+  return installReplay(STEPS, ROUTES, from);
+}
+
+/** Replay the placement session from the state after step `from` (default: grid and two
+ * storeys, no elements). */
+export function installPlacementReplay(from = "load") {
+  return installReplay(PLACEMENT_STEPS, PLACEMENT_ROUTES, from);
+}
+
+function installReplay(steps: RecordedStep[], routes: RegExp, from: string) {
+  let current: unknown = stateAfter(from, steps);
   const calls: EngineCall[] = [];
   const inner = globalThis.fetch;
 
   const fetchMock = vi.fn<typeof fetch>((input, init) => {
     const url = new URL(String(input));
     const path = url.pathname;
-    if (!ROUTES.test(path)) return inner(input, init);
+    if (!routes.test(path)) return inner(input, init);
     const method = init?.method ?? "GET";
     const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
     calls.push({ method, path, body });
     if (method === "GET") return Promise.resolve(json(current));
-    const step = STEPS.find(
+    const step = steps.find(
       (s) => s.method === method && s.route === path && sameJson(s.body, body),
     );
     if (!step) {

@@ -1,6 +1,7 @@
 """Request and response models for POST /api/v1/commands (spec 10 step 1b).
 
-Plan points (`x`, `y`) are in the project's length unit and converted to mm by the engine;
+Plan points (`x`, `y`) are in the project's length unit and converted to mm by the engine
+(typed entry); `x_mm`, `y_mm` are world mm as the engine sent them (canvas snaps);
 section sizes and the founding depth are always mm (their field names say so).
 """
 
@@ -26,11 +27,18 @@ class PointIn(_Request):
     y: Finite
 
 
+class PlanPointMmIn(_Request):
+    """A plan point in world mm, as the engine sent it (canvas snaps): no conversion."""
+
+    x_mm: Finite
+    y_mm: Finite
+
+
 class NodeIn(_Request):
     node: str = Field(min_length=1)
 
 
-Location = PointIn | NodeIn
+Location = PointIn | PlanPointMmIn | NodeIn
 
 
 class AddColumn(_Request):

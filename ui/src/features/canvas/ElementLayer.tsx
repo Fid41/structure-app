@@ -1,15 +1,43 @@
-// Elements on the plan (spec 09 step 4b; filled by spec 10). They are drawn in world mm
+// Elements on the plan (spec 09 step 4b; spec 10 step 2b). Outlines are drawn in world mm
 // inside one group that carries the screen transform, so panning and zooming change only
-// the group's position and scale: the element shapes are not rebuilt or re-rendered
-// (`ElementShapes` is memoised on its data). Lines keep a constant on-screen width.
+// the group's position and scale: the shapes are not rebuilt or re-rendered (memoised on
+// their data). Lines keep a constant on-screen width. Labels are few and stay a fixed size
+// on screen, so they are placed in screen pixels from the engine's label points.
 import { memo } from "react";
-import { Group, Line } from "react-konva";
+import { Group, Line, Text } from "react-konva";
+import {
+  elementLabel,
+  type BeamPlan,
+  type ColumnPlan,
+  type ElementStatus,
+  type StoreyPlans,
+} from "./placement";
 import type { ElementSegment } from "./snapping";
-import { groupTransform, type ViewTransform } from "./transform";
+import {
+  groupTransform,
+  screenRotation,
+  worldToScreen,
+  type ViewTransform,
+  type WorldPoint,
+} from "./transform";
+import type { CanvasColours } from "./useCanvasColours";
 
 export const ELEMENT_STROKE_px = 2;
+export const ELEMENT_LABEL_FONT_px = 11;
+const LABEL_GAP_px = 6; // label clear of the outline
+const LABEL_BOX_px = 80; // text box width, centred on the label point
+const FONT_FAMILY = "Inter Variable, ui-sans-serif, sans-serif";
 
-const ElementShapes = memo(function ElementShapes({
+const flat = (points: readonly WorldPoint[]) => points.flatMap((p) => [p.x_mm, p.y_mm]);
+
+function statusColour(status: ElementStatus, colours: CanvasColours): string {
+  if (status === "pass") return colours.status.pass;
+  if (status === "fail" || status === "override_fail") return colours.status.fail;
+  if (status === "out_of_date") return colours.status.out_of_date;
+  return colours.status.not_designed;
+}
+
+const SegmentShapes = memo(function SegmentShapes({
   segments,
   stroke,
 }: {
@@ -34,18 +62,133 @@ const ElementShapes = memo(function ElementShapes({
   );
 });
 
+const ModelShapes = memo(function ModelShapes({
+  plans,
+  selected,
+  colours,
+}: {
+  plans: StoreyPlans;
+  selected: ReadonlySet<string>;
+  colours: CanvasColours;
+}) {
+  const edge = (id: string, status: ElementStatus) =>
+    selected.has(id) ? colours.accent : statusColour(status, colours);
+  return (
+    <>
+      {plans.beams.map((b) => (
+        <Line
+          key={b.id}
+          name="beam"
+          id={b.id}
+          points={flat(b.outline)}
+          closed
+          fill={colours.background}
+          stroke={edge(b.id, b.status)}
+          strokeWidth={selected.has(b.id) ? ELEMENT_STROKE_px : 1}
+          strokeScaleEnabled={false}
+          listening={false}
+          perfectDrawEnabled={false}
+        />
+      ))}
+      {plans.columns.map((c) => (
+        <Line
+          key={c.id}
+          name="column"
+          id={c.id}
+          points={flat(c.outline)}
+          closed
+          fill={statusColour(c.status, colours)}
+          stroke={selected.has(c.id) ? colours.accent : colours.text}
+          strokeWidth={selected.has(c.id) ? ELEMENT_STROKE_px : 1}
+          strokeScaleEnabled={false}
+          listening={false}
+          perfectDrawEnabled={false}
+        />
+      ))}
+    </>
+  );
+});
+
+function columnLabelAt(c: ColumnPlan, t: ViewTransform) {
+  const corners = c.outline.map((p) => worldToScreen(t, p));
+  const top = Math.min(...corners.map((p) => p.y));
+  const centre = worldToScreen(t, c.centre);
+  return { x: centre.x, y: top - LABEL_GAP_px - ELEMENT_LABEL_FONT_px / 2, rotation: 0 };
+}
+
+function beamLabelAt(b: BeamPlan, t: ViewTransform) {
+  const at = worldToScreen(t, b.label_point);
+  const angle = (b.text_angle_deg * Math.PI) / 180;
+  // Clear of the beam on its upper side (screen y down): half the drawn width plus a gap.
+  const clear = (b.b_mm * t.scale) / 2 + LABEL_GAP_px + ELEMENT_LABEL_FONT_px / 2;
+  return {
+    x: at.x - Math.sin(angle) * clear,
+    y: at.y - Math.cos(angle) * clear,
+    rotation: screenRotation(b.text_angle_deg),
+  };
+}
+
+function Labels({
+  plans,
+  transform,
+  colours,
+}: {
+  plans: StoreyPlans;
+  transform: ViewTransform;
+  colours: CanvasColours;
+}) {
+  const items = [
+    ...plans.columns.map((c) => ({ plan: c, ...columnLabelAt(c, transform) })),
+    ...plans.beams.map((b) => ({ plan: b, ...beamLabelAt(b, transform) })),
+  ];
+  return (
+    <Group name="element-labels" listening={false}>
+      {items.map(({ plan, x, y, rotation }) => (
+        <Text
+          key={plan.id}
+          name="element-label"
+          text={elementLabel(plan)}
+          x={x}
+          y={y}
+          width={LABEL_BOX_px}
+          offsetX={LABEL_BOX_px / 2}
+          offsetY={ELEMENT_LABEL_FONT_px / 2}
+          align="center"
+          rotation={rotation}
+          fontSize={ELEMENT_LABEL_FONT_px}
+          fontFamily={FONT_FAMILY}
+          fill={plan.status === "not_designed" ? colours.text : statusColour(plan.status, colours)}
+          listening={false}
+        />
+      ))}
+    </Group>
+  );
+}
+
+const NO_PLANS: StoreyPlans = { columns: [], beams: [] };
+const NONE_SELECTED: ReadonlySet<string> = new Set();
+
 export function ElementLayer({
   segments,
   transform,
-  stroke,
+  colours,
+  plans = NO_PLANS,
+  selected = NONE_SELECTED,
 }: {
+  /** Extra segments (dev performance page). */
   segments: readonly ElementSegment[];
   transform: ViewTransform;
-  stroke: string;
+  colours: CanvasColours;
+  plans?: StoreyPlans;
+  selected?: ReadonlySet<string>;
 }) {
   return (
-    <Group name="world" {...groupTransform(transform)} listening={false}>
-      <ElementShapes segments={segments} stroke={stroke} />
-    </Group>
+    <>
+      <Group name="world" {...groupTransform(transform)} listening={false}>
+        <SegmentShapes segments={segments} stroke={colours.text} />
+        <ModelShapes plans={plans} selected={selected} colours={colours} />
+      </Group>
+      <Labels plans={plans} transform={transform} colours={colours} />
+    </>
   );
 }

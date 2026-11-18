@@ -1,0 +1,265 @@
+// Placing columns and beams on the plan (spec 10 step 2b), against recorded engine
+// responses (placement-session.json). Every request is checked against the recorded one;
+// every outline drawn is the engine's.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { AppProviders } from "../../test/AppProviders";
+import {
+  PLACEMENT_STEPS,
+  RECORDED_PATH,
+  installPlacementReplay,
+  recorded,
+  stateAfter,
+} from "../../test/fakeGridsEngine";
+import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
+import { useEditorStore } from "../editor/editorStore";
+import { resetErrorStore, useErrorStore } from "../errors/errorStore";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { resetProjectStore, useProjectStore } from "../project/projectStore";
+import { resetQuickBeamStore } from "../quick-beam/quickBeamStore";
+import { useSelectionStore } from "../selection/selectionStore";
+import { AppShell } from "../shell/AppShell";
+import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
+import { useCanvasStore } from "./canvasStore";
+import type { ViewTransform } from "./transform";
+
+const SIZE = { width: 1000, height: 600 };
+// world (x, y) mm → screen (100 + 0.05 x, 500 − 0.05 y): A/1 (100, 500), B/1 (400, 500),
+// C/1 (700, 500), A/2 (100, 275), B/2 (400, 275), C/2 (700, 275).
+const T: ViewTransform = { scale: 0.05, tx: 100, ty: 500 };
+
+const descriptors = {
+  clientWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth"),
+  clientHeight: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight"),
+};
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get: () => SIZE.width,
+  });
+  Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+    configurable: true,
+    get: () => SIZE.height,
+  });
+});
+afterAll(() => {
+  if (descriptors.clientWidth)
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", descriptors.clientWidth);
+  if (descriptors.clientHeight)
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", descriptors.clientHeight);
+});
+
+let engine: ReturnType<typeof installPlacementReplay>;
+
+beforeEach(() => {
+  useLayoutStore.setState(LAYOUT_DEFAULTS);
+  resetQuickBeamStore();
+  resetErrorStore();
+  resetProjectStore();
+  useGridsStoreysStore.getState().clear();
+  useEditorStore.getState().reset();
+  useSelectionStore.getState().clear();
+  useCanvasStore.getState().reset();
+  installFakeProjectEngine().addFile(RECORDED_PATH);
+});
+
+afterEach(() => {
+  uninstallFakeProjectEngine();
+});
+
+/** Open the recorded project as after step `from`, on the plan, at transform T. */
+async function openPlan(from = "load") {
+  engine = installPlacementReplay(from);
+  await act(() => useProjectStore.getState().openProject(RECORDED_PATH));
+  const view = render(<AppShell />, { wrapper: AppProviders });
+  await waitFor(() => expect(useGridsStoreysStore.getState().view).not.toBeNull());
+  act(() => useCanvasStore.getState().setTransform(T));
+  return view;
+}
+
+const canvas = () => screen.getByRole("region", { name: "Canvas" });
+const tools = () => screen.getByRole("toolbar", { name: "Plan tools" });
+
+function click(x: number, y: number, shift = false): void {
+  fireEvent.mouseMove(canvas(), { clientX: x, clientY: y });
+  fireEvent.mouseDown(canvas(), { clientX: x, clientY: y, button: 0 });
+  fireEvent.mouseUp(canvas(), { clientX: x, clientY: y, button: 0, shiftKey: shift });
+}
+
+/** The engine requests sent since opening (method, route, body), GETs left out. */
+const sent = () => engine.edits().map((c) => [c.method, c.path, c.body]);
+const asRecorded = (...names: string[]) =>
+  names.map((n) => {
+    const step = recorded(n, PLACEMENT_STEPS);
+    return [step.method, step.route, step.body];
+  });
+
+async function sends(...names: string[]): Promise<void> {
+  await waitFor(() => expect(sent()).toEqual(asRecorded(...names)));
+}
+
+const shapes = (container: HTMLElement, name: string) => [
+  ...container.querySelectorAll(`[data-konva="Line"][data-name="${name}"]`),
+];
+const ids = (container: HTMLElement, name: string) =>
+  shapes(container, name).map((s) => s.getAttribute("data-id"));
+const labels = (container: HTMLElement) =>
+  [...container.querySelectorAll('[data-name="element-label"]')].map((l) => l.textContent);
+
+describe("plan tools", () => {
+  it("C, B and Esc switch the tool; the toolbar shows it; keys are ignored while typing", async () => {
+    await openPlan();
+    const pressed = () =>
+      within(tools())
+        .getAllByRole("button")
+        .filter((b) => b.getAttribute("aria-pressed") === "true")
+        .map((b) => b.getAttribute("aria-label"));
+    expect(pressed()).toEqual(["Select (Esc)", "Chain beams: each beam starts at the last end"]);
+    fireEvent.keyDown(window, { key: "c" });
+    expect(useEditorStore.getState().tool).toBe("column");
+    fireEvent.keyDown(window, { key: "B" });
+    expect(pressed()[0]).toBe("Beam (B)");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(useEditorStore.getState().tool).toBe("select");
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Storey" }), { key: "c" });
+    expect(useEditorStore.getState().tool).toBe("select");
+    fireEvent.click(within(tools()).getByRole("button", { name: "Column (C)" }));
+    expect(useEditorStore.getState().tool).toBe("column");
+  });
+
+  it("places a column at an intersection, on a grid line, spanning storeys as recorded", async () => {
+    const { container } = await openPlan();
+    fireEvent.keyDown(window, { key: "c" });
+    click(102, 498); // near A/1
+    await sends("column-a1");
+    // The canvas draws the engine's outline (230 × 230 about A/1) and its label.
+    const column = shapes(container, "column")[0];
+    expect(JSON.parse(column?.getAttribute("data-points") ?? "[]")).toEqual([
+      -115, -115, 115, -115, 115, 115, -115, 115,
+    ]);
+    expect(labels(container)).toEqual(["C1"]);
+    act(() => useEditorStore.getState().setTool("column"));
+    // The recorded spanning column is placed from the top-bar flow in step 2c; here the
+    // engine's request for a click on line A at y 2000 mm.
+    click(103, 400);
+    await sends("column-a1", "column-on-a");
+  });
+
+  it("sends nothing without an accepted snap and says why in the status bar", async () => {
+    await openPlan();
+    fireEvent.keyDown(window, { key: "c" });
+    fireEvent.mouseMove(canvas(), { clientX: 250, clientY: 400 }); // (3000, 2000): no snap
+    expect(screen.getByLabelText("Cursor position")).toHaveTextContent(
+      "Snap to a grid point (intersection, grid line or beam end)",
+    );
+    click(250, 400);
+    await act(() => Promise.resolve());
+    expect(sent()).toEqual([]);
+  });
+
+  it("draws a beam chain: each end starts the next beam; Esc ends the chain", async () => {
+    const { container } = await openPlan("column-on-a");
+    fireEvent.keyDown(window, { key: "b" });
+    click(100, 500); // A/1
+    expect(container.querySelector('[data-name="rubber-band"]')).not.toBeNull();
+    click(400, 500); // B/1
+    click(700, 500); // C/1
+    click(700, 275); // C/2
+    await sends("beam-a1-b1", "beam-b1-c1", "beam-c1-c2");
+    fireEvent.keyDown(window, { key: "Escape" }); // drop the pending start (C/2)
+    expect(useEditorStore.getState().beamStart).toBeNull();
+    expect(useEditorStore.getState().tool).toBe("beam");
+    click(100, 275); // A/2
+    click(250, 275); // on line 2 at x 3000
+    await sends("beam-a1-b1", "beam-b1-c1", "beam-c1-c2", "beam-a2-mid");
+    fireEvent.keyDown(window, { key: "Escape" });
+    click(251, 276); // the end of B4: an endpoint snap, sent as its node
+    click(400, 275); // B/2
+    await sends("beam-a1-b1", "beam-b1-c1", "beam-c1-c2", "beam-a2-mid", "beam-from-end");
+    expect(ids(container, "beam")).toEqual(["B1", "B2", "B3", "B4", "B5"]);
+  });
+
+  it("chain off: one beam per two clicks; a refused beam goes to the Errors panel", async () => {
+    await openPlan("beam-from-end");
+    fireEvent.keyDown(window, { key: "b" });
+    fireEvent.click(within(tools()).getByRole("button", { name: /^Chain beams/ }));
+    expect(useEditorStore.getState().chain).toBe(false);
+    click(400, 500); // B/1
+    click(100, 500); // A/1: the same nodes as B1
+    await sends("beam-duplicate");
+    expect(useEditorStore.getState().beamStart).toBeNull();
+    await waitFor(() =>
+      expect(useErrorStore.getState().errors.map((e) => [e.source, e.message])).toEqual([
+        ["Editor", "B6 duplicates B1: same nodes N1-N4 on storey S1"],
+      ]),
+    );
+  });
+
+  it("each storey shows its beams and the columns spanning it", async () => {
+    const { container } = await openPlan("beam-first");
+    expect(ids(container, "beam")).toEqual(["B1", "B2", "B3", "B4", "B5"]);
+    expect(ids(container, "column")).toEqual(["C1", "C2", "C3"]);
+    fireEvent.change(screen.getByRole("combobox", { name: "Storey" }), {
+      target: { value: "S2" },
+    });
+    expect(ids(container, "beam")).toEqual(["B6"]);
+    expect(ids(container, "column")).toEqual(["C2"]); // C2 spans Ground and First
+  });
+});
+
+describe("selection, rotate, undo and redo", () => {
+  it("click selects, Shift+click adds and removes, empty space clears", async () => {
+    const { container } = await openPlan("beam-first");
+    click(100, 500); // inside C1 (drawn on top of B1)
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:C1"]);
+    const c1 = shapes(container, "column")[0];
+    const accent = getComputedStyle(document.documentElement)
+      .getPropertyValue("--token-accent")
+      .trim();
+    expect(c1?.getAttribute("data-stroke") ?? "").toBe(accent);
+    expect(c1?.getAttribute("data-strokewidth")).toBe("2");
+    click(250, 500, true); // B1 middle, with Shift
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:C1", "element:B1"]);
+    click(100, 500, true); // C1 again: removed
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:B1"]);
+    click(550, 400); // empty
+    expect(useSelectionStore.getState().selectedIds).toEqual([]);
+  });
+
+  it("R turns the selected column; Ctrl+Z and Ctrl+Y undo and redo with the engine's labels", async () => {
+    await openPlan("beam-first");
+    click(100, 500);
+    fireEvent.keyDown(window, { key: "r" });
+    await sends("rotate-c1");
+    const undo = await screen.findByRole("button", { name: "Undo Rotate C1 90° (Ctrl+Z)" });
+    expect(undo).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Nothing to redo" })).toBeDisabled();
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await sends("rotate-c1", "undo");
+    expect(
+      await screen.findByRole("button", { name: "Redo Rotate C1 90° (Ctrl+Y)" }),
+    ).toBeEnabled();
+    fireEvent.keyDown(window, { key: "y", ctrlKey: true });
+    await sends("rotate-c1", "undo", "redo");
+    const columns = useGridsStoreysStore.getState().view?.columns ?? [];
+    expect(columns.find((c) => c.id === "C1")?.angle_deg).toBe(90);
+  });
+
+  it("after opening there is nothing to undo: buttons disabled, Ctrl+Z sends nothing", async () => {
+    await openPlan("rotate-c1");
+    expect(screen.getByRole("button", { name: "Nothing to undo" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Nothing to redo" })).toBeDisabled();
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await act(() => Promise.resolve());
+    expect(sent()).toEqual([]);
+  });
+
+  it("the Undo button sends undo", async () => {
+    await openPlan("beam-first");
+    click(100, 500);
+    fireEvent.keyDown(window, { key: "r" });
+    fireEvent.click(await screen.findByRole("button", { name: "Undo Rotate C1 90° (Ctrl+Z)" }));
+    await sends("rotate-c1", "undo");
+    expect(stateAfter("undo", PLACEMENT_STEPS).history.redo_label).toBe("Rotate C1 90°");
+  });
+});

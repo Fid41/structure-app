@@ -1,5 +1,7 @@
+import { Redo2, Undo2 } from "lucide-react";
 import { useId } from "react";
 import { Button, type ButtonVariant } from "../../components/Button";
+import { IconButton } from "../../components/IconButton";
 import { Select } from "../../components/Select";
 import { focusRing } from "../../components/styles";
 import { Tooltip } from "../../components/Tooltip";
@@ -35,6 +37,7 @@ export function TopBar() {
           Close project
         </Button>
       )}
+      {opened && <UndoRedo />}
       <StoreyPicker />
       <div className="ml-auto flex items-center gap-2" role="toolbar" aria-label="Model actions">
         {MODEL_ACTIONS.map((action) => (
@@ -89,6 +92,32 @@ function DisabledAction({ label, reason, variant }: DisabledActionProps) {
         </span>
       </span>
     </Tooltip>
+  );
+}
+
+/** Undo / redo of model edits; the labels are the engine's ("Undo Add column C1"). */
+function UndoRedo() {
+  const history = useProjectStore((s) => s.opened?.history ?? null);
+  const undo = useGridsStoreysStore((s) => s.undo);
+  const redo = useGridsStoreysStore((s) => s.redo);
+  if (history === null) return null;
+  const undoLabel = history.undo_label ? `Undo ${history.undo_label} (Ctrl+Z)` : "Nothing to undo";
+  const redoLabel = history.redo_label ? `Redo ${history.redo_label} (Ctrl+Y)` : "Nothing to redo";
+  return (
+    <div className="flex items-center self-center" role="group" aria-label="Undo and redo">
+      <IconButton
+        icon={Undo2}
+        label={undoLabel}
+        disabled={!history.can_undo}
+        onClick={() => void undo()}
+      />
+      <IconButton
+        icon={Redo2}
+        label={redoLabel}
+        disabled={!history.can_redo}
+        onClick={() => void redo()}
+      />
+    </div>
   );
 }
 

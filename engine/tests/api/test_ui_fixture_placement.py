@@ -1,0 +1,171 @@
+"""Recorded placement session for the UI tests (spec 10 step 2b).
+
+The canvas tests replay these engine responses: every request is what the canvas sends
+for a click (snapped points as world mm {x_mm, y_mm}, a beam end snapped as {node}), and
+every response is the engine's, with the file path and times made fixed. Requests are
+unique, so the replay can match them exactly.
+
+Regenerate after an intended engine change:
+    UPDATE_UI_FIXTURES=1 pytest tests/api/test_ui_fixture_placement.py
+"""
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+from fastapi.testclient import TestClient
+
+from engine.api import create_app
+from engine.api.auth import TOKEN_HEADER
+
+from .test_ui_fixture_grids_storeys import _fixed
+from .test_ui_fixtures import FIXTURES
+
+FIXTURE = FIXTURES / "placement-session.json"
+
+_LINES = [
+    {"label": "A", "axis": "x", "offset": 0},
+    {"label": "B", "axis": "x", "spacing": 6000},
+    {"label": "C", "axis": "x", "spacing": 6000},
+    {"label": "1", "axis": "y", "offset": 0},
+    {"label": "2", "axis": "y", "spacing": 4500},
+]
+_GRID = {"grid_type": "orthogonal", "origin_x": 0, "origin_y": 0, "angle_deg": 0}
+
+
+def _beam(storey: str, start: dict[str, Any], end: dict[str, Any]) -> dict[str, Any]:
+    return {"type": "add_beam", "storey_id": storey, "start": start, "end": end}
+
+
+def _column(at: dict[str, Any], storey_from: str, storey_to: str | None = None) -> dict[str, Any]:
+    body: dict[str, Any] = {"type": "add_column", "at": at, "storey_from": storey_from}
+    if storey_to is not None:
+        body["storey_to"] = storey_to
+    return body
+
+
+# (name, method, route under /api/v1, body, expected status)
+STEPS: list[tuple[str, str, str, Any, int]] = [
+    ("add-grid", "POST", "project/grids", _GRID | {"lines": _LINES}, 200),
+    ("add-ground", "POST", "project/storeys", {"name": "Ground", "height": 3500}, 200),
+    ("add-first", "POST", "project/storeys", {"name": "First", "height": 3000}, 200),
+    ("load", "GET", "project/grids-storeys", None, 200),
+    # Column tool: intersection A/1; C/1 spanning both storeys; a point on line A.
+    ("column-a1", "POST", "commands", _column({"x_mm": 0, "y_mm": 0}, "S1"), 200),
+    ("column-c1", "POST", "commands", _column({"x_mm": 12000, "y_mm": 0}, "S1", "S2"), 200),
+    ("column-on-a", "POST", "commands", _column({"x_mm": 0, "y_mm": 2000}, "S1"), 200),
+    # Beam tool, chain on: A/1 → B/1 → C/1 → C/2.
+    (
+        "beam-a1-b1",
+        "POST",
+        "commands",
+        _beam("S1", {"x_mm": 0, "y_mm": 0}, {"x_mm": 6000, "y_mm": 0}),
+        200,
+    ),
+    (
+        "beam-b1-c1",
+        "POST",
+        "commands",
+        _beam("S1", {"x_mm": 6000, "y_mm": 0}, {"x_mm": 12000, "y_mm": 0}),
+        200,
+    ),
+    (
+        "beam-c1-c2",
+        "POST",
+        "commands",
+        _beam("S1", {"x_mm": 12000, "y_mm": 0}, {"x_mm": 12000, "y_mm": 4500}),
+        200,
+    ),
+    # A beam ending on a grid line, then one starting from that beam end (endpoint snap).
+    (
+        "beam-a2-mid",
+        "POST",
+        "commands",
+        _beam("S1", {"x_mm": 0, "y_mm": 4500}, {"x_mm": 3000, "y_mm": 4500}),
+        200,
+    ),
+    (
+        "beam-from-end",
+        "POST",
+        "commands",
+        _beam("S1", {"node": "N7"}, {"x_mm": 6000, "y_mm": 4500}),
+        200,
+    ),
+    # The first beam again, drawn the other way: refused, naming B1.
+    (
+        "beam-duplicate",
+        "POST",
+        "commands",
+        _beam("S1", {"x_mm": 6000, "y_mm": 0}, {"x_mm": 0, "y_mm": 0}),
+        422,
+    ),
+    # A beam on the first storey (drawn only there).
+    (
+        "beam-first",
+        "POST",
+        "commands",
+        _beam("S2", {"x_mm": 0, "y_mm": 0}, {"x_mm": 0, "y_mm": 4500}),
+        200,
+    ),
+    ("rotate-c1", "POST", "commands", {"type": "rotate_columns", "ids": ["C1"]}, 200),
+    ("undo", "POST", "undo", None, 200),
+    ("redo", "POST", "redo", None, 200),
+]
+
+
+def _record(tmp_path: Path) -> list[dict[str, Any]]:
+    client = TestClient(create_app("fixture-token"))
+    headers = {TOKEN_HEADER: "fixture-token"}
+    path = tmp_path / "job.mtsd"
+    created = client.post("/api/v1/project/create", json={"path": str(path)}, headers=headers)
+    assert created.status_code == 200
+    session = []
+    for name, method, route, body, status in STEPS:
+        response = client.request(method, f"/api/v1/{route}", json=body, headers=headers)
+        assert response.status_code == status, (name, response.text)
+        session.append(
+            {
+                "name": name,
+                "method": method,
+                "route": f"/api/v1/{route}",
+                "body": body,
+                "status": response.status_code,
+                "response": _fixed(response.json()),
+            }
+        )
+    client.post("/api/v1/project/close", headers=headers)
+    return session
+
+
+def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
+    by_name = {step["name"]: step["response"] for step in _record(tmp_path)}
+    assert by_name["beam-from-end"]["view"]["beams"][-1]["start_node"] == "N7"
+    assert by_name["beam-duplicate"]["detail"] == (
+        "B6 duplicates B1: same nodes N1-N4 on storey S1"
+    )
+    view = by_name["redo"]["view"]
+    assert [(c["id"], c["storey_ids"], c["angle_deg"]) for c in view["columns"]] == [
+        ("C1", ["S1"], 90),
+        ("C2", ["S1", "S2"], 0),
+        ("C3", ["S1"], 0),
+    ]
+    assert [(b["id"], b["storey_id"]) for b in view["beams"]] == [
+        ("B1", "S1"),
+        ("B2", "S1"),
+        ("B3", "S1"),
+        ("B4", "S1"),
+        ("B5", "S1"),
+        ("B6", "S2"),
+    ]
+    assert by_name["undo"]["history"]["redo_label"] == "Rotate C1 90°"
+
+
+def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:
+    current = {"steps": _record(tmp_path)}
+    if os.environ.get("UPDATE_UI_FIXTURES") == "1":
+        FIXTURE.write_text(
+            json.dumps(current, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    committed = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    assert committed == current, "Engine output changed: regenerate the fixture (see docstring)"

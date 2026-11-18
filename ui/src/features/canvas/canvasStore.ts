@@ -15,12 +15,15 @@ interface CanvasState {
   snap: SnapResult | null;
   /** An extent to zoom to (model tree: zoom to a grid); the canvas applies it at its size. */
   zoomTarget: Extent | null;
+  /** Why a placement click would do nothing here ("Snap to a grid point"), for the status bar. */
+  hint: string | null;
   /** A pan or zoom by the user. */
   setTransform: (transform: ViewTransform) => void;
   /** A zoom to fit. */
   setFitted: (transform: ViewTransform) => void;
   setCursor: (cursor: WorldPoint | null) => void;
   setSnap: (snap: SnapResult | null) => void;
+  setHint: (hint: string | null) => void;
   zoomTo: (extent: Extent) => void;
   clearZoomTarget: () => void;
   reset: () => void;
@@ -32,11 +35,14 @@ export const useCanvasStore = create<CanvasState>()((set) => ({
   cursor: null,
   snap: null,
   zoomTarget: null,
+  hint: null,
   setTransform: (transform) => set({ transform, fitted: false }),
   setFitted: (transform) => set({ transform, fitted: true }),
   setCursor: (cursor) => set({ cursor }),
   setSnap: (snap) => set({ snap }),
+  setHint: (hint) => set({ hint }),
   zoomTo: (extent) => set({ zoomTarget: extent }),
   clearZoomTarget: () => set({ zoomTarget: null }),
-  reset: () => set({ transform: null, fitted: true, cursor: null, snap: null, zoomTarget: null }),
+  reset: () =>
+    set({ transform: null, fitted: true, cursor: null, snap: null, zoomTarget: null, hint: null }),
 }));
