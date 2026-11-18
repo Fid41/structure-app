@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 
 class Frozen(BaseModel):
@@ -20,3 +20,13 @@ Text = Annotated[str, StringConstraints(max_length=200)]
 Finite = Annotated[float, Field(allow_inf_nan=False)]
 Positive = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 NonNegative = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+
+def _whole_mm(value: float) -> float:
+    if value != round(value):
+        raise ValueError(f"{value:g} mm: use whole millimetres")
+    return value
+
+
+# Section sizes (b, h, flange, thicknesses) are whole millimetres (founder, spec 10 step 2c).
+WholeMm = Annotated[float, Field(gt=0, allow_inf_nan=False), AfterValidator(_whole_mm)]

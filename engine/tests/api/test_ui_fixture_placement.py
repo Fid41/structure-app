@@ -38,6 +38,13 @@ def _beam(storey: str, start: dict[str, Any], end: dict[str, Any]) -> dict[str, 
     return {"type": "add_beam", "storey_id": storey, "start": start, "end": end}
 
 
+_FLANGE = {"bf_mm": 900, "hf_mm": 150, "flange_kind": "T"}
+
+
+def _set(ids: list[str], field: str, value: Any) -> dict[str, Any]:
+    return {"type": "set_property", "ids": ids, "field": field, "value": value}
+
+
 def _column(at: dict[str, Any], storey_from: str, storey_to: str | None = None) -> dict[str, Any]:
     body: dict[str, Any] = {"type": "add_column", "at": at, "storey_from": storey_from}
     if storey_to is not None:
@@ -111,6 +118,14 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("rotate-c1", "POST", "commands", {"type": "rotate_columns", "ids": ["C1"]}, 200),
     ("undo", "POST", "undo", None, 200),
     ("redo", "POST", "redo", None, 200),
+    # Properties panel (step 2c-1): one field on the selected elements, on Enter or blur.
+    ("props-c1-b", "POST", "commands", _set(["C1"], "b_mm", 300), 200),
+    ("props-multi-h", "POST", "commands", _set(["C1", "C3"], "h_mm", 400), 200),
+    ("props-c1-angle", "POST", "commands", _set(["C1"], "angle_deg", 45), 200),
+    ("props-c2-storey-to", "POST", "commands", _set(["C2"], "storey_to", "S1"), 200),
+    ("props-b1-flange", "POST", "commands", _set(["B1"], "flange", _FLANGE), 200),
+    ("props-bad-b", "POST", "commands", _set(["C3"], "b_mm", 230.5), 422),
+    ("props-undo", "POST", "undo", None, 200),
 ]
 
 
@@ -159,6 +174,11 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
         ("B6", "S2"),
     ]
     assert by_name["undo"]["history"]["redo_label"] == "Rotate C1 90°"
+    assert by_name["props-multi-h"]["history"]["undo_label"] == "Edit 2 elements: h_mm"
+    c1 = by_name["props-c1-angle"]["view"]["columns"][0]
+    assert (c1["size_text"], c1["angle_deg"]) == ("300×400", 45)
+    assert by_name["props-bad-b"]["detail"] == "C3: b_mm: 230.5 mm: use whole millimetres"
+    assert by_name["props-undo"]["history"]["redo_label"] == "Edit B1: flange"
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

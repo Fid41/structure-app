@@ -35,7 +35,8 @@ function calcSheetBodies(): unknown[] {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 10, 14, 9, 30));
-  useLayoutStore.setState(LAYOUT_DEFAULTS);
+  // A shown quick beam result is on the Calculations tab (a submit opens it).
+  useLayoutStore.setState({ ...LAYOUT_DEFAULTS, dockTab: "calc" });
   resetQuickBeamStore();
   resetErrorStore();
   useQuickBeamStore.setState({

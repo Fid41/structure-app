@@ -738,12 +738,20 @@
           "label_point": {
             "$ref": "#/components/schemas/PointOut"
           },
+          "label_text": {
+            "title": "Label Text",
+            "type": "string"
+          },
           "outline": {
             "items": {
               "$ref": "#/components/schemas/PointOut"
             },
             "title": "Outline",
             "type": "array"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
           },
           "start": {
             "$ref": "#/components/schemas/PointOut"
@@ -775,6 +783,8 @@
         "required": [
           "id",
           "label",
+          "label_text",
+          "size_text",
           "storey_id",
           "start_node",
           "end_node",
@@ -1085,6 +1095,10 @@
             "title": "Label",
             "type": "string"
           },
+          "label_text": {
+            "title": "Label Text",
+            "type": "string"
+          },
           "node": {
             "title": "Node",
             "type": "string"
@@ -1095,6 +1109,10 @@
             },
             "title": "Outline",
             "type": "array"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
           },
           "status": {
             "enum": [
@@ -1118,6 +1136,8 @@
         "required": [
           "id",
           "label",
+          "label_text",
+          "size_text",
           "node",
           "storey_ids",
           "centre",

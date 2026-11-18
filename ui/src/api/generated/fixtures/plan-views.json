@@ -3481,6 +3481,8 @@
       {
         "id": "C1",
         "label": "C1",
+        "label_text": "C1",
+        "size_text": "300×300",
         "node": "N1",
         "storey_ids": [
           "GF",
@@ -3516,6 +3518,8 @@
       {
         "id": "C2",
         "label": "C2",
+        "label_text": "C2",
+        "size_text": "300×450",
         "node": "N2",
         "storey_ids": [
           "GF"
@@ -3552,6 +3556,8 @@
       {
         "id": "B1",
         "label": "B1",
+        "label_text": "B1",
+        "size_text": "300×600",
         "storey_id": "L1",
         "start_node": "N1",
         "end_node": "N2",
@@ -3593,6 +3599,8 @@
       {
         "id": "B2",
         "label": "B2",
+        "label_text": "B2",
+        "size_text": "250×500",
         "storey_id": "L1",
         "start_node": "N2",
         "end_node": "N3",

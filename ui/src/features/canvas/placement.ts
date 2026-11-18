@@ -92,7 +92,7 @@ export const STATUS_GLYPH: Record<ElementStatus, string> = {
   override_fail: "✗",
 };
 
-export function elementLabel(plan: { label: string; status: ElementStatus }): string {
+export function elementLabel(plan: { label_text: string; status: ElementStatus }): string {
   const glyph = STATUS_GLYPH[plan.status];
-  return glyph === "" ? plan.label : `${plan.label} ${glyph}`;
+  return glyph === "" ? plan.label_text : `${plan.label_text} ${glyph}`;
 }

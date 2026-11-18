@@ -229,11 +229,18 @@ def model_view(project: Project) -> ModelView:
     )
 
 
+def size_text(b_mm: float, h_mm: float) -> str:
+    """ "230×450": b × h in whole millimetres (sizes are whole mm by the model rule)."""
+    return f"{format_fixed(b_mm, 0)}×{format_fixed(h_mm, 0)}"
+
+
 def _column_out(plan: ColumnPlan, status: dict[str, ElementStatus]) -> ColumnPlanOut:
     c = plan.column
     return ColumnPlanOut(
         id=c.id,
         label=c.id,
+        label_text=c.id,
+        size_text=size_text(c.b_mm, c.h_mm),
         node=c.node,
         storey_ids=list(plan.storey_ids),
         centre=_point(plan.centre),
@@ -250,6 +257,8 @@ def _beam_out(plan: BeamPlan, status: dict[str, ElementStatus]) -> BeamPlanOut:
     return BeamPlanOut(
         id=b.id,
         label=b.id,
+        label_text=b.id,
+        size_text=size_text(b.b_mm, b.h_mm),
         storey_id=b.storey_id,
         start_node=b.start_node,
         end_node=b.end_node,

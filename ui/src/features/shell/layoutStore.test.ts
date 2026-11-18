@@ -44,6 +44,10 @@ describe("layoutStore", () => {
       calcPanelWidth_px: 500,
       sidebarWidth_px: 256,
       modelTreeOpen: true,
+      // spec 10 step 2c: the dock tab, a chosen Calculations tab and the sizes toggle
+      dockTab: "properties",
+      calcChosen: false,
+      showSizes: true,
     });
   });
 

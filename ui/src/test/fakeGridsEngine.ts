@@ -69,6 +69,7 @@ export function installPlacementReplay(from = "load") {
 
 function installReplay(steps: RecordedStep[], routes: RegExp, from: string) {
   let current: unknown = stateAfter(from, steps);
+  let last = steps.findIndex((s) => s.name === from);
   const calls: EngineCall[] = [];
   const inner = globalThis.fetch;
 
@@ -80,9 +81,13 @@ function installReplay(steps: RecordedStep[], routes: RegExp, from: string) {
     const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
     calls.push({ method, path, body });
     if (method === "GET") return Promise.resolve(json(current));
-    const step = steps.find(
-      (s) => s.method === method && s.route === path && sameJson(s.body, body),
-    );
+    // The next matching step after the last one replayed (a request recorded twice, such
+    // as undo, answers in order); else the first match.
+    const matches = (s: RecordedStep) =>
+      s.method === method && s.route === path && sameJson(s.body, body);
+    const index = steps.findIndex((s, i) => i > last && matches(s));
+    const step = index >= 0 ? steps[index] : steps.find(matches);
+    if (index >= 0) last = index;
     if (!step) {
       const detail = `no recorded engine response for ${method} ${path} ${JSON.stringify(body)}`;
       return Promise.resolve(json({ detail }, 500));

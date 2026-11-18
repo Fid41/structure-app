@@ -109,11 +109,39 @@ const ModelShapes = memo(function ModelShapes({
   );
 });
 
-function columnLabelAt(c: ColumnPlan, t: ViewTransform) {
+// Columns: the label above the outline, the size below it. Beams: "B1 230×450" along the
+// beam, on its upper side. All text is the engine's (label_text, size_text).
+function columnLabels(c: ColumnPlan, t: ViewTransform, showSizes: boolean) {
   const corners = c.outline.map((p) => worldToScreen(t, p));
   const top = Math.min(...corners.map((p) => p.y));
+  const bottom = Math.max(...corners.map((p) => p.y));
   const centre = worldToScreen(t, c.centre);
-  return { x: centre.x, y: top - LABEL_GAP_px - ELEMENT_LABEL_FONT_px / 2, rotation: 0 };
+  const half = ELEMENT_LABEL_FONT_px / 2;
+  const label = {
+    key: c.id,
+    name: "element-label",
+    text: elementLabel(c),
+    x: centre.x,
+    y: top - LABEL_GAP_px - half,
+    rotation: 0,
+    plan: c,
+  };
+  if (!showSizes) return [label];
+  const size = {
+    key: `${c.id}-size`,
+    name: "element-size",
+    text: c.size_text,
+    x: centre.x,
+    y: bottom + LABEL_GAP_px + half,
+    rotation: 0,
+    plan: c,
+  };
+  return [label, size];
+}
+
+function beamLabel(b: BeamPlan, t: ViewTransform, showSizes: boolean) {
+  const text = showSizes ? `${elementLabel(b)} ${b.size_text}` : elementLabel(b);
+  return { key: b.id, name: "element-label", text, ...beamLabelAt(b, t), plan: b };
 }
 
 function beamLabelAt(b: BeamPlan, t: ViewTransform) {
@@ -132,22 +160,24 @@ function Labels({
   plans,
   transform,
   colours,
+  showSizes,
 }: {
   plans: StoreyPlans;
   transform: ViewTransform;
   colours: CanvasColours;
+  showSizes: boolean;
 }) {
   const items = [
-    ...plans.columns.map((c) => ({ plan: c, ...columnLabelAt(c, transform) })),
-    ...plans.beams.map((b) => ({ plan: b, ...beamLabelAt(b, transform) })),
+    ...plans.columns.flatMap((c) => columnLabels(c, transform, showSizes)),
+    ...plans.beams.map((b) => beamLabel(b, transform, showSizes)),
   ];
   return (
     <Group name="element-labels" listening={false}>
-      {items.map(({ plan, x, y, rotation }) => (
+      {items.map(({ key, name, text, plan, x, y, rotation }) => (
         <Text
-          key={plan.id}
-          name="element-label"
-          text={elementLabel(plan)}
+          key={key}
+          name={name}
+          text={text}
           x={x}
           y={y}
           width={LABEL_BOX_px}
@@ -157,7 +187,11 @@ function Labels({
           rotation={rotation}
           fontSize={ELEMENT_LABEL_FONT_px}
           fontFamily={FONT_FAMILY}
-          fill={plan.status === "not_designed" ? colours.text : statusColour(plan.status, colours)}
+          fill={
+            name === "element-size" || plan.status === "not_designed"
+              ? colours.text
+              : statusColour(plan.status, colours)
+          }
           listening={false}
         />
       ))}
@@ -174,6 +208,7 @@ export function ElementLayer({
   colours,
   plans = NO_PLANS,
   selected = NONE_SELECTED,
+  showSizes = true,
 }: {
   /** Extra segments (dev performance page). */
   segments: readonly ElementSegment[];
@@ -181,6 +216,8 @@ export function ElementLayer({
   colours: CanvasColours;
   plans?: StoreyPlans;
   selected?: ReadonlySet<string>;
+  /** Print the section sizes (toolbar toggle). */
+  showSizes?: boolean;
 }) {
   return (
     <>
@@ -188,7 +225,7 @@ export function ElementLayer({
         <SegmentShapes segments={segments} stroke={colours.text} />
         <ModelShapes plans={plans} selected={selected} colours={colours} />
       </Group>
-      <Labels plans={plans} transform={transform} colours={colours} />
+      <Labels plans={plans} transform={transform} colours={colours} showSizes={showSizes} />
     </>
   );
 }

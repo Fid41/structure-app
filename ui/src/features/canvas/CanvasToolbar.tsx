@@ -1,8 +1,9 @@
 // Plan tools (spec 10 step 2b): Select (Esc), Column (C), Beam (B) and chain mode for beams.
-import { Link2, MousePointer2, Slash, Square, type LucideIcon } from "lucide-react";
+import { Link2, MousePointer2, Ruler, Slash, Square, type LucideIcon } from "lucide-react";
 import { focusRing } from "../../components/styles";
 import { Tooltip } from "../../components/Tooltip";
 import { useEditorStore, type Tool } from "../editor/editorStore";
+import { useLayoutStore } from "../shell/layoutStore";
 
 const TOOLS: { tool: Tool; label: string; key: string; icon: LucideIcon }[] = [
   { tool: "select", label: "Select", key: "Esc", icon: MousePointer2 },
@@ -43,6 +44,8 @@ export function CanvasToolbar() {
   const chain = useEditorStore((s) => s.chain);
   const setTool = useEditorStore((s) => s.setTool);
   const setChain = useEditorStore((s) => s.setChain);
+  const showSizes = useLayoutStore((s) => s.showSizes);
+  const setShowSizes = useLayoutStore((s) => s.setShowSizes);
   return (
     <div
       role="toolbar"
@@ -64,6 +67,12 @@ export function CanvasToolbar() {
         pressed={chain}
         icon={Link2}
         onClick={() => setChain(!chain)}
+      />
+      <ToolButton
+        label="Show sizes"
+        pressed={showSizes}
+        icon={Ruler}
+        onClick={() => setShowSizes(!showSizes)}
       />
     </div>
   );

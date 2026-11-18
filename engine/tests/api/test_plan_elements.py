@@ -6,9 +6,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from engine.api import create_app
 from engine.io.history import model_state
+from engine.model.settings import DefaultSizes
 
 from .test_commands import GRID, call, command, open_with_grid, project_of
 from .test_project import TOKEN
@@ -159,3 +161,67 @@ def test_duplicates_are_422_naming_the_existing_element(
     before = call(client, "GET", "project/current")
     assert command(client, body, status=422)["detail"] == message
     assert call(client, "GET", "project/current") == before
+
+
+def test_label_and_size_text_follow_property_edits(client: TestClient) -> None:
+    command(client, {"type": "add_column", "at": {"x": 0, "y": 0}, "storey_from": "S1"})
+    added = command(
+        client,
+        {
+            "type": "add_beam",
+            "storey_id": "S1",
+            "start": {"node": "N1"},
+            "end": {"x": 6000, "y": 0},
+        },
+    )
+    column, beam = view(added)["columns"][0], view(added)["beams"][0]
+    assert (column["label_text"], column["size_text"]) == ("C1", "230×230")
+    assert (beam["label_text"], beam["size_text"]) == ("B1", "230×450")
+    edited = command(
+        client, {"type": "set_property", "ids": ["C1", "B1"], "field": "h_mm", "value": 600}
+    )
+    assert [c["size_text"] for c in view(edited)["columns"]] == ["230×600"]
+    assert [b["size_text"] for b in view(edited)["beams"]] == ["230×600"]
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        (
+            {"type": "add_column", "at": {"x": 0, "y": 0}, "storey_from": "S1", "b_mm": 230.5},
+            "b_mm: 230.5 mm: use whole millimetres",
+        ),
+        (
+            {
+                "type": "set_property",
+                "ids": ["B1"],
+                "field": "flange",
+                "value": {"bf_mm": 900, "hf_mm": 150.2},
+            },
+            "B1: flange.hf_mm: 150.2 mm: use whole millimetres",
+        ),
+        (
+            {"type": "add_slab", "storey_id": "S1", "boundary": ["B1"], "thickness_mm": 175.5},
+            "thickness_mm: 175.5 mm: use whole millimetres",
+        ),
+    ],
+)
+def test_section_sizes_must_be_whole_millimetres(
+    client: TestClient, body: dict[str, Any], message: str
+) -> None:
+    command(client, {"type": "add_column", "at": {"x": 0, "y": 0}, "storey_from": "S1"})
+    command(
+        client,
+        {
+            "type": "add_beam",
+            "storey_id": "S1",
+            "start": {"node": "N1"},
+            "end": {"x": 6000, "y": 0},
+        },
+    )
+    assert message in command(client, body, status=422)["detail"]
+
+
+def test_default_sizes_must_be_whole_millimetres() -> None:
+    with pytest.raises(ValidationError, match=r"230\.5 mm: use whole millimetres"):
+        DefaultSizes(column_b_mm=230.5)

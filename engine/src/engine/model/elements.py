@@ -8,7 +8,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
-from engine.model.base import Frozen, Id, Positive, Text
+from engine.model.base import Frozen, Id, Positive, Text, WholeMm
 
 SlabType = Literal["one_way", "two_way"]
 FlangeKind = Literal["T", "L"]
@@ -21,12 +21,12 @@ class Slab(Frozen):
     storey_id: Id
     boundary: tuple[Id, ...] = Field(min_length=1)  # supporting beam / wall ids
     slab_type: SlabType = "two_way"
-    thickness_mm: Positive
+    thickness_mm: WholeMm
 
 
 class BeamFlange(Frozen):
-    bf_mm: Positive
-    hf_mm: Positive
+    bf_mm: WholeMm
+    hf_mm: WholeMm
     flange_kind: FlangeKind = "T"
 
 
@@ -36,8 +36,8 @@ class Beam(Frozen):
     storey_id: Id
     start_node: Id
     end_node: Id
-    b_mm: Positive
-    h_mm: Positive
+    b_mm: WholeMm
+    h_mm: WholeMm
     flange: BeamFlange | None = None
 
     @model_validator(mode="after")
@@ -61,8 +61,8 @@ class Column(Frozen):
     node: Id
     storey_from: Id
     storey_to: Id
-    b_mm: Positive
-    h_mm: Positive
+    b_mm: WholeMm
+    h_mm: WholeMm
     angle_deg: Annotated[
         float, Field(gt=COLUMN_ANGLE_MIN_deg, le=COLUMN_ANGLE_MAX_deg, allow_inf_nan=False)
     ] = 0.0
@@ -74,7 +74,7 @@ class Wall(Frozen):
     storey_from: Id
     storey_to: Id
     polyline: tuple[Id, ...] = Field(min_length=2)  # node ids in order
-    thickness_mm: Positive
+    thickness_mm: WholeMm
     is_core: bool = False
 
 
@@ -95,4 +95,4 @@ class SoilProfile(Frozen):
     bearing_capacity_kPa: Positive
     unit_weight_kN_per_m3: Positive
     # Depth below ground of the founding level; None until entered (spec 10 step 1b).
-    founding_depth_mm: Positive | None = None
+    founding_depth_mm: WholeMm | None = None

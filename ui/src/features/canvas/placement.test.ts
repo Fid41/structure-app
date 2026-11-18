@@ -28,11 +28,11 @@ describe("placement", () => {
   });
 
   it("labels gain the status glyph only once designed", () => {
-    expect(elementLabel({ label: "C1", status: "not_designed" })).toBe("C1");
-    expect(elementLabel({ label: "C1", status: "pass" })).toBe("C1 ✓");
-    expect(elementLabel({ label: "B2", status: "fail" })).toBe("B2 ✗");
-    expect(elementLabel({ label: "B2", status: "out_of_date" })).toBe("B2 ⟳");
-    expect(elementLabel({ label: "B2", status: "override_fail" })).toBe("B2 ✗");
+    expect(elementLabel({ label_text: "C1", status: "not_designed" })).toBe("C1");
+    expect(elementLabel({ label_text: "C1", status: "pass" })).toBe("C1 ✓");
+    expect(elementLabel({ label_text: "B2", status: "fail" })).toBe("B2 ✗");
+    expect(elementLabel({ label_text: "B2", status: "out_of_date" })).toBe("B2 ⟳");
+    expect(elementLabel({ label_text: "B2", status: "override_fail" })).toBe("B2 ✗");
   });
 
   it("finds points inside a turned outline", () => {

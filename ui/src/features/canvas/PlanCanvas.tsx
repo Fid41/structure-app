@@ -7,6 +7,7 @@ import { shownStoreyId, useEditorStore } from "../editor/editorStore";
 import { useToolShortcuts } from "../editor/useEditorShortcuts";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
+import { useLayoutStore } from "../shell/layoutStore";
 import { CanvasToolbar } from "./CanvasToolbar";
 import { useCanvasStore } from "./canvasStore";
 import { ElementLayer } from "./ElementLayer";
@@ -62,6 +63,7 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
 
   useToolShortcuts();
   const beamStart = useEditorStore((state) => state.beamStart);
+  const showSizes = useLayoutStore((state) => state.showSizes);
   const currentStoreyId = useEditorStore((state) => state.currentStoreyId);
   const storeyId = view === null ? null : shownStoreyId(currentStoreyId, view.storeys);
   const plans = useMemo(() => storeyPlans(view, storeyId), [view, storeyId]);
@@ -149,6 +151,7 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
                   colours={colours}
                   plans={plans}
                   selected={selected}
+                  showSizes={showSizes}
                 />
               )}
               {name === "annotations" && transform !== null && beamStart !== null && (

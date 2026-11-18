@@ -27,7 +27,7 @@ from engine.codes.ec2.settings import (
 )
 from engine.codes.ec2.settings import SHORT_LABEL as EC2_SHORT_LABEL
 from engine.detailing.bars import DEFAULT_BAR_MARK, BarMark
-from engine.model.base import Finite, Frozen, Positive, Text
+from engine.model.base import Finite, Frozen, Text, WholeMm
 
 DesignCodeName = Literal["BS8110", "EC2"]
 BS8110Exposure = Literal["mild", "moderate", "severe", "very_severe", "most_severe"]
@@ -189,12 +189,12 @@ class DefaultSizes(Frozen):
     """Sizes a newly placed element starts with (founder practice defaults, spec 10; editable
     in project setup later). Not part of the design basis: elements store their own sizes."""
 
-    column_b_mm: Positive = 230.0
-    column_h_mm: Positive = 230.0
-    beam_b_mm: Positive = 230.0
-    beam_h_mm: Positive = 450.0
-    slab_thickness_mm: Positive = 150.0
-    wall_thickness_mm: Positive = 200.0
+    column_b_mm: WholeMm = 230.0
+    column_h_mm: WholeMm = 230.0
+    beam_b_mm: WholeMm = 230.0
+    beam_h_mm: WholeMm = 450.0
+    slab_thickness_mm: WholeMm = 150.0
+    wall_thickness_mm: WholeMm = 200.0
 
 
 class ProjectSettings(Frozen):

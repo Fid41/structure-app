@@ -1,0 +1,275 @@
+// Properties of the selected elements (spec 10 step 2c-1). Values come from the engine's
+// project; a field sends one set_property for every selected element, on Enter or when it
+// loses focus (one undoable step). Where the selected elements differ the field shows "—"
+// until a value is entered. Only fields every selected element has are shown. The engine
+// checks every value (whole millimetres, storeys, flange); a refused value shows the saved
+// one again and the engine's message goes to the Errors panel.
+import { RotateCw } from "lucide-react";
+import { useState, type KeyboardEvent } from "react";
+import { Button } from "../../components/Button";
+import { Checkbox } from "../../components/Checkbox";
+import { NumberInput } from "../../components/NumberInput";
+import { Select } from "../../components/Select";
+import { rotateSelectedColumns } from "../editor/useEditorShortcuts";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { useProjectStore } from "../project/projectStore";
+import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
+import type { components } from "../../api/generated/schema";
+
+type Project = components["schemas"]["Project"];
+type Element = Project["elements"][number];
+type Flange = components["schemas"]["BeamFlange"];
+
+/** Fields per kind, in panel order (the engine's editable fields for columns and beams). */
+const FIELDS: Record<string, readonly string[]> = {
+  column: ["b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"],
+  beam: ["b_mm", "h_mm", "flange"],
+};
+const KIND_NAME: Record<string, string> = { column: "Column", beam: "Beam" };
+export const MIXED = "—";
+const NO_STOREYS: readonly { id: string; name: string }[] = [];
+
+function shared(elements: readonly Element[]): string[] {
+  const [first, ...rest] = elements.map((e) => FIELDS[e.kind] ?? []);
+  return (first ?? []).filter((f) => rest.every((fields) => fields.includes(f)));
+}
+
+/** The one value all elements have for `field`, or undefined when they differ. */
+function common(elements: readonly Element[], field: string): unknown {
+  const values = elements.map((e) => JSON.stringify((e as Record<string, unknown>)[field] ?? null));
+  return values.every((v) => v === values[0]) && values[0] !== undefined
+    ? (JSON.parse(values[0]) as unknown)
+    : undefined;
+}
+
+export function PropertiesPanel() {
+  const selectedIds = useSelectionStore((s) => s.selectedIds);
+  const project = useProjectStore((s) => s.opened?.project ?? null);
+  const storeys = useGridsStoreysStore((s) => s.view?.storeys ?? NO_STOREYS);
+  const command = useGridsStoreysStore((s) => s.command);
+  const ids = selectedOfKind(selectedIds, "element");
+  const elements = ids
+    .map((id) => project?.elements.find((e) => e.id === id))
+    .filter((e): e is Element => e !== undefined && e.kind in FIELDS);
+
+  if (elements.length === 0) {
+    return <p className="text-text-muted">Select a column or beam to see its properties.</p>;
+  }
+  const kinds = [...new Set(elements.map((e) => e.kind))];
+  const title = elements.length === 1 ? (elements[0]?.id ?? "") : `${elements.length} elements`;
+  const kindName = kinds.length === 1 ? (KIND_NAME[kinds[0] ?? ""] ?? "") : "Mixed";
+  const fields = shared(elements);
+  const set = (field: string, value: unknown) =>
+    command({
+      type: "set_property",
+      ids: elements.map((e) => e.id),
+      field,
+      value: value as never,
+    });
+  const storeyOptions = [...storeys].reverse().map((s) => ({ value: s.id, label: s.name }));
+
+  return (
+    <section aria-label="Properties" className="flex flex-col gap-3">
+      <header>
+        <h3 className="font-mono text-sm font-semibold">{title}</h3>
+        <p className="text-xs text-text-muted">{kindName}</p>
+      </header>
+      {fields.includes("b_mm") && (
+        <PropertyNumber
+          label="b"
+          unit="mm"
+          value={common(elements, "b_mm")}
+          onCommit={(v) => set("b_mm", v)}
+        />
+      )}
+      {fields.includes("h_mm") && (
+        <PropertyNumber
+          label="h"
+          unit="mm"
+          value={common(elements, "h_mm")}
+          onCommit={(v) => set("h_mm", v)}
+        />
+      )}
+      {fields.includes("angle_deg") && (
+        <div className="flex items-end gap-2">
+          <PropertyNumber
+            label="Rotation"
+            unit="°"
+            value={common(elements, "angle_deg")}
+            onCommit={(v) => set("angle_deg", v)}
+          />
+          <Button onClick={rotateSelectedColumns}>
+            <RotateCw size={14} aria-hidden="true" /> Rotate 90° (R)
+          </Button>
+        </div>
+      )}
+      {fields.includes("storey_from") && (
+        <PropertyStorey
+          label="From storey"
+          value={common(elements, "storey_from")}
+          options={storeyOptions}
+          onCommit={(v) => set("storey_from", v)}
+        />
+      )}
+      {fields.includes("storey_to") && (
+        <PropertyStorey
+          label="To storey"
+          value={common(elements, "storey_to")}
+          options={storeyOptions}
+          onCommit={(v) => set("storey_to", v)}
+        />
+      )}
+      {fields.includes("flange") && (
+        <FlangeFields
+          value={common(elements, "flange") as Flange | null | undefined}
+          onCommit={(v) => set("flange", v)}
+        />
+      )}
+    </section>
+  );
+}
+
+function onEnter(commit: () => void) {
+  return (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") commit();
+  };
+}
+
+/** A number committed on Enter or blur; `value` undefined = the selection differs ("—"). */
+function PropertyNumber({
+  label,
+  unit,
+  value,
+  onCommit,
+}: {
+  label: string;
+  unit: string;
+  value: unknown;
+  onCommit: (value: number) => Promise<boolean>;
+}) {
+  const saved = typeof value === "number" ? value : null;
+  const [entry, setEntry] = useState<number | null>(saved);
+  const [shown, setShown] = useState(saved);
+  const [valid, setValid] = useState(true);
+  if (saved !== shown) {
+    setShown(saved);
+    setEntry(saved);
+  }
+  const commit = () => {
+    if (valid && entry !== null && entry !== saved) {
+      void onCommit(entry).then((ok) => !ok && setEntry(saved));
+    }
+  };
+  return (
+    <NumberInput
+      label={label}
+      unit={unit}
+      value={entry}
+      placeholder={saved === null ? MIXED : undefined}
+      onChange={setEntry}
+      onValidityChange={setValid}
+      onBlur={commit}
+      onKeyDown={onEnter(commit)}
+    />
+  );
+}
+
+function PropertyStorey({
+  label,
+  value,
+  options,
+  onCommit,
+}: {
+  label: string;
+  value: unknown;
+  options: { value: string; label: string }[];
+  onCommit: (value: string) => Promise<boolean>;
+}) {
+  const current = typeof value === "string" ? value : "";
+  const shown = current === "" ? [{ value: "", label: MIXED }, ...options] : options;
+  return (
+    <Select
+      label={label}
+      value={current}
+      options={shown}
+      onChange={(event) => {
+        if (event.target.value !== "" && event.target.value !== current)
+          void onCommit(event.target.value);
+      }}
+    />
+  );
+}
+
+/** Flange of a beam: nothing is sent until both bf and hf are entered (founder). */
+function FlangeFields({
+  value,
+  onCommit,
+}: {
+  value: Flange | null | undefined;
+  onCommit: (value: Flange | null) => Promise<boolean>;
+}) {
+  const [open, setOpen] = useState(value !== null && value !== undefined);
+  const [bf, setBf] = useState<number | null>(value?.bf_mm ?? null);
+  const [hf, setHf] = useState<number | null>(value?.hf_mm ?? null);
+  const [kind, setKind] = useState<Flange["flange_kind"]>(value?.flange_kind ?? "T");
+  const [shown, setShown] = useState(value);
+  if (JSON.stringify(value) !== JSON.stringify(shown)) {
+    setShown(value);
+    setOpen(value !== null && value !== undefined);
+    setBf(value?.bf_mm ?? null);
+    setHf(value?.hf_mm ?? null);
+    setKind(value?.flange_kind ?? "T");
+  }
+  const send = (next: { bf: number | null; hf: number | null; kind: Flange["flange_kind"] }) => {
+    if (next.bf === null || next.hf === null) return; // both needed
+    const flange: Flange = { bf_mm: next.bf, hf_mm: next.hf, flange_kind: next.kind };
+    if (JSON.stringify(flange) !== JSON.stringify(value)) void onCommit(flange);
+  };
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <Checkbox
+        label="Flanged (T or L beam)"
+        checked={open}
+        onChange={(event) => {
+          setOpen(event.target.checked);
+          if (!event.target.checked && value) void onCommit(null);
+        }}
+      />
+      {open && (
+        <>
+          <NumberInput
+            label="Flange width bf"
+            unit="mm"
+            value={bf}
+            placeholder={value === undefined ? MIXED : undefined}
+            onChange={setBf}
+            onBlur={() => send({ bf, hf, kind })}
+            onKeyDown={onEnter(() => send({ bf, hf, kind }))}
+          />
+          <NumberInput
+            label="Flange depth hf"
+            unit="mm"
+            value={hf}
+            placeholder={value === undefined ? MIXED : undefined}
+            onChange={setHf}
+            onBlur={() => send({ bf, hf, kind })}
+            onKeyDown={onEnter(() => send({ bf, hf, kind }))}
+          />
+          <Select
+            label="Flange shape"
+            value={kind}
+            options={[
+              { value: "T", label: "T (both sides)" },
+              { value: "L", label: "L (one side)" },
+            ]}
+            onChange={(event) => {
+              const next = event.target.value === "L" ? "L" : "T";
+              setKind(next);
+              send({ bf, hf, kind: next });
+            }}
+          />
+        </>
+      )}
+    </fieldset>
+  );
+}

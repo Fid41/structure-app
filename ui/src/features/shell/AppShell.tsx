@@ -21,11 +21,13 @@ import { StatusBar } from "./StatusBar";
 import { TopBar } from "./TopBar";
 import { useShellShortcuts } from "./useShellShortcuts";
 import { useUndoShortcuts } from "../editor/useEditorShortcuts";
+import { useShowSelection } from "../properties/useShowSelection";
 
 /** Main window layout (ui-context.md §3). */
 export function AppShell() {
   useShellShortcuts();
   useUndoShortcuts();
+  useShowSelection();
   const drawerOpen = useLayoutStore((state) => state.bottomDrawerOpen);
   const setDrawerOpen = useLayoutStore((state) => state.setBottomDrawerOpen);
   const mainView = useLayoutStore((state) => state.mainView);

@@ -114,7 +114,11 @@ describe("plan tools", () => {
         .getAllByRole("button")
         .filter((b) => b.getAttribute("aria-pressed") === "true")
         .map((b) => b.getAttribute("aria-label"));
-    expect(pressed()).toEqual(["Select (Esc)", "Chain beams: each beam starts at the last end"]);
+    expect(pressed()).toEqual([
+      "Select (Esc)",
+      "Chain beams: each beam starts at the last end",
+      "Show sizes",
+    ]);
     fireEvent.keyDown(window, { key: "c" });
     expect(useEditorStore.getState().tool).toBe("column");
     fireEvent.keyDown(window, { key: "B" });

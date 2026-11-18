@@ -22,6 +22,7 @@ function toolbar(): HTMLElement {
 }
 
 function showQuickBeamResult(): void {
+  useLayoutStore.setState({ dockTab: "calc" }); // a submit shows the result there
   useQuickBeamStore.setState({
     result: structuralguide.response as QuickBeamResponse,
     resultRequest: structuralguide.request as QuickBeamRequest,

@@ -797,8 +797,12 @@ export interface components {
             /** Label */
             label: string;
             label_point: components["schemas"]["PointOut"];
+            /** Label Text */
+            label_text: string;
             /** Outline */
             outline: components["schemas"]["PointOut"][];
+            /** Size Text */
+            size_text: string;
             start: components["schemas"]["PointOut"];
             /** Start Node */
             start_node: string;
@@ -949,10 +953,14 @@ export interface components {
             id: string;
             /** Label */
             label: string;
+            /** Label Text */
+            label_text: string;
             /** Node */
             node: string;
             /** Outline */
             outline: components["schemas"]["PointOut"][];
+            /** Size Text */
+            size_text: string;
             /**
              * Status
              * @enum {string}

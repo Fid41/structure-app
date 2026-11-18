@@ -250,6 +250,8 @@ class ColumnPlanOut(BaseModel):
 
     id: str
     label: str
+    label_text: str  # "C1": printed as given
+    size_text: str  # "230×230" (b × h, whole mm): printed below the label
     node: str
     storey_ids: list[str]  # every storey it spans, lowest first
     centre: PointOut
@@ -265,6 +267,8 @@ class BeamPlanOut(BaseModel):
 
     id: str
     label: str
+    label_text: str  # "B1"
+    size_text: str  # "230×450" (b × h, whole mm): printed after the label, along the beam
     storey_id: str
     start_node: str
     end_node: str
