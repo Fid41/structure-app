@@ -273,8 +273,8 @@ class ProjectSession:
     def _save_now(self) -> Project:
         current = self.current()
         self._status = SaveStatus(SaveState.SAVING, self._status.saved_at)
-        now = self._clock()
         try:
+            now = self._clock()
             saved = save_project(
                 current.path, current.project, now=now, allow_damaged=self._main_damaged
             )
@@ -283,6 +283,14 @@ class ProjectSession:
                 SaveState.ERROR, self._status.saved_at, f"Autosave failed: {error}"
             )
             raise
+        except Exception as error:  # any other failure: never left showing "Saving…" (unit 3.2)
+            failure = ProjectFileError(
+                f"{current.path.name} could not be saved ({type(error).__name__}: {error})"
+            )
+            self._status = SaveStatus(
+                SaveState.ERROR, self._status.saved_at, f"Autosave failed: {failure}"
+            )
+            raise failure from error
         self._dirty = False
         self._status = SaveStatus(SaveState.SAVED, saved.meta.modified)
         self._main_damaged = False

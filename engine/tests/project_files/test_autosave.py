@@ -187,6 +187,50 @@ def test_autosave_failure_is_reported_and_retried(
     assert len(attempts) == 2
 
 
+class FailingClock:
+    """A session clock that raises a non-file error once when armed (only this session)."""
+
+    def __init__(self) -> None:
+        self.armed = False
+
+    def __call__(self) -> datetime:
+        if self.armed:
+            self.armed = False
+            raise RuntimeError("unexpected bug")
+        return datetime.now(UTC)
+
+
+def test_any_save_error_is_reported_and_retried(tmp_path: Path) -> None:
+    clock = FailingClock()
+    session = ProjectSession(clock=clock, autosave_delay_s=FAST_S, autosave_max_wait_s=10 * FAST_S)
+    path = tmp_path / "job.mtsd"
+    session.create(path, ProjectSettings(name="start"))
+    clock.armed = True
+    rename(session, "after the bug")
+    wait_for(lambda: session.status().state is SaveState.ERROR)
+    assert session.status().message == (
+        "Autosave failed: job.mtsd could not be saved (RuntimeError: unexpected bug)"
+    )
+    wait_for(lambda: session.status().state is SaveState.SAVED)  # retried, not stuck
+    assert saved_name(path) == "after the bug"
+    session.close()
+
+
+def test_manual_save_with_any_error_is_a_file_error(tmp_path: Path) -> None:
+    clock = FailingClock()
+    session = ProjectSession(clock=clock, autosave_delay_s=3600, autosave_max_wait_s=3600)
+    path = tmp_path / "job.mtsd"
+    session.create(path, ProjectSettings(name="start"))
+    rename(session, "edited")
+    clock.armed = True
+    with pytest.raises(ProjectFileError, match=r"could not be saved \(RuntimeError"):
+        session.save()
+    assert session.status().state is SaveState.ERROR  # never left "saving"
+    session.save()
+    assert session.status().state is SaveState.SAVED
+    session.close()
+
+
 def test_manual_save_cancels_the_countdown(fast: tuple[ProjectSession, Path]) -> None:
     session, path = fast
     session._autosave.delay_s = 60
