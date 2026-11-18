@@ -2,8 +2,10 @@
 // Clears ELECTRON_RUN_AS_NODE (set by the VS Code terminal) so Electron runs as an app, not plain Node.
 // Usage: npm run dev
 import { spawn, spawnSync } from "node:child_process";
+import { listeningPid, portBusyMessage, portInUse } from "./devPort.mjs";
 
-const devServerUrl = "http://localhost:5173";
+const devServerPort = 5173;
+const devServerUrl = `http://localhost:${devServerPort}`;
 const readyTimeoutMs = 30_000;
 
 const env = { ...process.env };
@@ -46,6 +48,12 @@ process.on("SIGINT", () => {
   stopAll();
   process.exit(130);
 });
+
+// A second dev server would make Vite (--strictPort) fail with a stack trace: say why instead.
+if (await portInUse(devServerPort)) {
+  console.error(portBusyMessage(devServerPort, listeningPid(devServerPort)));
+  process.exit(1);
+}
 
 const vite = run("npm run dev -w ui -- --strictPort");
 vite.on("exit", (code) => {

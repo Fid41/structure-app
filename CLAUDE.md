@@ -18,3 +18,4 @@ This is a desktop RC structural design app (Electron + React/TS/Tailwind UI, Pyt
 - Never invent a code clause, table value or coefficient. Write `# VERIFY: <what>` and report it.
 - Never change an expected value in an engineering test to make it pass. Stop and report instead.
 - After each step: run `npm run lint`, `npm run typecheck`, `npm run test` (and `pytest`, `mypy`, `ruff` in /engine), show results, update `docs/progress-tracker.md`, and suggest a commit message `unit X.Y: <summary>`.
+- After any real-app check, stop every process you started (Vite, Electron, the engine) and confirm port 5173 is free. Stopping a background shell may leave its child running: check the processes and the port, and stop only what you started.
