@@ -3741,6 +3741,8 @@
         "label_text": "S1",
         "size_text": "175",
         "type_text": "two-way",
+        "note_text": null,
+        "is_cantilever": false,
         "storey_id": "L1",
         "boundary": [
           "B1",
@@ -3779,6 +3781,8 @@
         "label_text": "S2",
         "size_text": "150",
         "type_text": "one-way",
+        "note_text": null,
+        "is_cantilever": false,
         "storey_id": "L1",
         "boundary": [
           "B1"

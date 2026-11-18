@@ -106,7 +106,8 @@ def _element_detail(element: Element, project: Project) -> str:
     if isinstance(element, Column):
         return f"{_mm(element.b_mm)} × {_mm(element.h_mm)} mm"
     if isinstance(element, Slab):
-        return f"{_mm(element.thickness_mm)} mm"
+        size = f"{_mm(element.thickness_mm)} mm"
+        return size + (" · cantilever" if element.cantilever is not None else "")
     if isinstance(element, Wall):
         return f"{_mm(element.thickness_mm)} mm" + (" · core" if element.is_core else "")
     return element.foundation_type

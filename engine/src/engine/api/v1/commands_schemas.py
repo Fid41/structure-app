@@ -96,6 +96,20 @@ class AddSlab(_Request):
         return self
 
 
+class AddCantileverSlab(_Request):
+    """A cantilever slab along beam `support` (spec 10 step 3c): `projection` in the project
+    length unit, clear of the beam's outer face, on the side of the world-mm point
+    (`toward_x_mm`, `toward_y_mm`), the cursor."""
+
+    type: Literal["add_cantilever_slab"]
+    storey_id: str
+    support: str = Field(min_length=1)
+    projection: Size
+    toward_x_mm: Finite
+    toward_y_mm: Finite
+    thickness_mm: Size | None = None
+
+
 class AddWall(_Request):
     type: Literal["add_wall"]
     storey_from: str
@@ -167,6 +181,7 @@ Command = Annotated[
     AddColumn
     | AddBeam
     | AddSlab
+    | AddCantileverSlab
     | AddWall
     | AddFoundation
     | MoveColumn

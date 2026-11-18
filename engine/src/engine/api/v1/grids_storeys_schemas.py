@@ -311,7 +311,9 @@ class SlabPlanOut(BaseModel):
     id: str
     label_text: str  # "S1"
     size_text: str  # "150" (thickness, whole mm)
-    type_text: str  # "two-way" / "one-way" / "irregular"
+    type_text: str  # "two-way" / "one-way" / "irregular" / "cantilever"
+    note_text: str | None  # "(cant.)": printed after the label and size (spec 10 step 3c)
+    is_cantilever: bool
     storey_id: str
     boundary: list[str]
     slab_type: SlabType

@@ -17,6 +17,7 @@ from engine.units import length_to_mm
 
 from .commands_schemas import (
     AddBeam,
+    AddCantileverSlab,
     AddColumn,
     AddFoundation,
     AddSlab,
@@ -88,6 +89,15 @@ def _run(project: Project, body: Command) -> cmd.Applied:
             assert not isinstance(inside, str)
             return cmd.add_slab(
                 project, body.storey_id, body.boundary, body.slab_type, body.thickness_mm, inside
+            )
+        case AddCantileverSlab():
+            return cmd.add_cantilever_slab(
+                project,
+                body.storey_id,
+                body.support,
+                length_to_mm(body.projection, project.settings.length_unit),
+                cmd.PlanPoint(body.toward_x_mm, body.toward_y_mm),
+                body.thickness_mm,
             )
         case AddWall():
             points = [_location(p, project) for p in body.points]

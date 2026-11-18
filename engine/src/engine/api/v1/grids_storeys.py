@@ -19,6 +19,7 @@ from engine.calc_trace.display import (
     length_text,
     level_text_m,
 )
+from engine.model.cantilever_slabs import outline as cantilever_outline
 from engine.model.commands import next_id, without_missing_grid_refs
 from engine.model.element_geometry import (
     BeamPlan,
@@ -27,7 +28,7 @@ from engine.model.element_geometry import (
     element_plans,
     wall_plans,
 )
-from engine.model.elements import Slab, SlabType
+from engine.model.elements import Beam, Slab, SlabType
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
 from engine.model.grid_entry import (
     BAY_ENTRY_EXAMPLE,
@@ -326,30 +327,48 @@ def _wall_out(plan: WallPlan, status: dict[str, ElementStatus]) -> WallPlanOut:
 def _slabs_out(
     project: Project, panels: dict[str, tuple[Panel, ...]], status: dict[str, ElementStatus]
 ) -> list[SlabPlanOut]:
-    issues = dict(slab_issues(project))
+    issues: dict[str, str] = {}
+    for slab_id, message in slab_issues(project):  # one line per problem, joined
+        issues[slab_id] = f"{issues[slab_id]}; {message}" if slab_id in issues else message
     slabs: list[SlabPlanOut] = []
     for e in project.elements:
         if not isinstance(e, Slab):
             continue
-        found = matching(panels[e.storey_id], e.boundary)
-        panel = found[0] if len(found) == 1 else None
+        polygon = _slab_polygon(project, e, panels[e.storey_id])
         slabs.append(
             SlabPlanOut(
                 id=e.id,
                 label_text=e.id,
                 size_text=format_fixed(e.thickness_mm, 0),
-                type_text=TYPE_TEXT[e.slab_type],
+                type_text=CANTILEVER_TEXT if e.cantilever else TYPE_TEXT[e.slab_type],
+                note_text=CANTILEVER_NOTE if e.cantilever else None,
+                is_cantilever=e.cantilever is not None,
                 storey_id=e.storey_id,
                 boundary=list(e.boundary),
                 slab_type=e.slab_type,
                 thickness_mm=e.thickness_mm,
-                polygon=None if panel is None else [_point(p) for p in panel.polygon],
-                label_point=None if panel is None else _point(label_point(panel.polygon)),
+                polygon=None if polygon is None else [_point(p) for p in polygon],
+                label_point=None if polygon is None else _point(label_point(polygon)),
                 issue=issues.get(e.id),
                 status=status.get(e.id, "not_designed"),
             )
         )
     return slabs
+
+
+CANTILEVER_TEXT = "cantilever"
+
+
+def _slab_polygon(
+    project: Project, slab: Slab, panels: tuple[Panel, ...]
+) -> tuple[Point, ...] | None:
+    """A cantilever slab's outline, or the one panel matching the slab's boundary."""
+    if slab.cantilever is not None:
+        beam = next(e for e in project.elements if e.id == slab.boundary[0])
+        assert isinstance(beam, Beam)
+        return cantilever_outline(project, beam, slab.cantilever)
+    found = matching(panels, slab.boundary)
+    return found[0].polygon if len(found) == 1 else None
 
 
 def _panels_out(project: Project, panels: dict[str, tuple[Panel, ...]]) -> list[PanelOut]:
@@ -363,7 +382,10 @@ def _panels_out(project: Project, panels: dict[str, tuple[Panel, ...]]) -> list[
                 (
                     s.id
                     for s in slabs
-                    if unique and s.storey_id == storey_id and set(s.boundary) == panel.member_set
+                    if unique
+                    and s.cantilever is None
+                    and s.storey_id == storey_id
+                    and set(s.boundary) == panel.member_set
                 ),
                 None,
             )

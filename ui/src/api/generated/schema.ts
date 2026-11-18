@@ -543,6 +543,31 @@ export interface components {
              */
             type: "add_beam";
         };
+        /**
+         * AddCantileverSlab
+         * @description A cantilever slab along beam `support` (spec 10 step 3c): `projection` in the project
+         *     length unit, clear of the beam's outer face, on the side of the world-mm point
+         *     (`toward_x_mm`, `toward_y_mm`), the cursor.
+         */
+        AddCantileverSlab: {
+            /** Projection */
+            projection: number;
+            /** Storey Id */
+            storey_id: string;
+            /** Support */
+            support: string;
+            /** Thickness Mm */
+            thickness_mm?: number | null;
+            /** Toward X Mm */
+            toward_x_mm: number;
+            /** Toward Y Mm */
+            toward_y_mm: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_cantilever_slab";
+        };
         /** AddColumn */
         AddColumn: {
             /** Angle Deg */
@@ -2474,6 +2499,7 @@ export interface components {
         Slab: {
             /** Boundary */
             boundary: string[];
+            cantilever?: components["schemas"]["SlabCantilever"] | null;
             /** Id */
             id: string;
             /**
@@ -2493,6 +2519,21 @@ export interface components {
             thickness_mm: number;
         };
         /**
+         * SlabCantilever
+         * @description A cantilever slab off one beam (unit 3.7, founder): the full beam length, from the
+         *     beam's outer face out by the clear projection (as dimensioned on architectural
+         *     drawings), on the beam's left or right (start to end).
+         */
+        SlabCantilever: {
+            /** Projection Mm */
+            projection_mm: number;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "left" | "right";
+        };
+        /**
          * SlabPlanOut
          * @description A slab on the plan, drawn as its panel (unit 3.7).
          */
@@ -2501,11 +2542,15 @@ export interface components {
             boundary: string[];
             /** Id */
             id: string;
+            /** Is Cantilever */
+            is_cantilever: boolean;
             /** Issue */
             issue: string | null;
             label_point: components["schemas"]["PointOut"] | null;
             /** Label Text */
             label_text: string;
+            /** Note Text */
+            note_text: string | null;
             /** Polygon */
             polygon: components["schemas"]["PointOut"][] | null;
             /** Size Text */
@@ -2794,7 +2839,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"];
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"];
             };
         };
         responses: {

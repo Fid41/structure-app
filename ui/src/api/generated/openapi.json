@@ -88,6 +88,61 @@
         "title": "AddBeam",
         "type": "object"
       },
+      "AddCantileverSlab": {
+        "additionalProperties": false,
+        "description": "A cantilever slab along beam `support` (spec 10 step 3c): `projection` in the project\nlength unit, clear of the beam's outer face, on the side of the world-mm point\n(`toward_x_mm`, `toward_y_mm`), the cursor.",
+        "properties": {
+          "projection": {
+            "exclusiveMinimum": 0.0,
+            "title": "Projection",
+            "type": "number"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "support": {
+            "minLength": 1,
+            "title": "Support",
+            "type": "string"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          },
+          "toward_x_mm": {
+            "title": "Toward X Mm",
+            "type": "number"
+          },
+          "toward_y_mm": {
+            "title": "Toward Y Mm",
+            "type": "number"
+          },
+          "type": {
+            "const": "add_cantilever_slab",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "storey_id",
+          "support",
+          "projection",
+          "toward_x_mm",
+          "toward_y_mm"
+        ],
+        "title": "AddCantileverSlab",
+        "type": "object"
+      },
       "AddColumn": {
         "additionalProperties": false,
         "properties": {
@@ -4530,6 +4585,16 @@
             "title": "Boundary",
             "type": "array"
           },
+          "cantilever": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlabCantilever"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "maxLength": 64,
             "minLength": 1,
@@ -4575,6 +4640,31 @@
         "title": "Slab",
         "type": "object"
       },
+      "SlabCantilever": {
+        "additionalProperties": false,
+        "description": "A cantilever slab off one beam (unit 3.7, founder): the full beam length, from the\nbeam's outer face out by the clear projection (as dimensioned on architectural\ndrawings), on the beam's left or right (start to end).",
+        "properties": {
+          "projection_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Projection Mm",
+            "type": "number"
+          },
+          "side": {
+            "enum": [
+              "left",
+              "right"
+            ],
+            "title": "Side",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projection_mm",
+          "side"
+        ],
+        "title": "SlabCantilever",
+        "type": "object"
+      },
       "SlabPlanOut": {
         "description": "A slab on the plan, drawn as its panel (unit 3.7).",
         "properties": {
@@ -4588,6 +4678,10 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "is_cantilever": {
+            "title": "Is Cantilever",
+            "type": "boolean"
           },
           "issue": {
             "anyOf": [
@@ -4613,6 +4707,17 @@
           "label_text": {
             "title": "Label Text",
             "type": "string"
+          },
+          "note_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Text"
           },
           "polygon": {
             "anyOf": [
@@ -4670,6 +4775,8 @@
           "label_text",
           "size_text",
           "type_text",
+          "note_text",
+          "is_cantilever",
           "storey_id",
           "boundary",
           "slab_type",
@@ -5418,6 +5525,7 @@
                 "discriminator": {
                   "mapping": {
                     "add_beam": "#/components/schemas/AddBeam",
+                    "add_cantilever_slab": "#/components/schemas/AddCantileverSlab",
                     "add_column": "#/components/schemas/AddColumn",
                     "add_foundation": "#/components/schemas/AddFoundation",
                     "add_slab": "#/components/schemas/AddSlab",
@@ -5441,6 +5549,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/AddSlab"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddCantileverSlab"
                   },
                   {
                     "$ref": "#/components/schemas/AddWall"

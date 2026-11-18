@@ -122,6 +122,12 @@ class Project(Frozen):
             if isinstance(e, Slab):
                 supports = {k for k, v in elements.items() if isinstance(v, Beam | Wall)}
                 _known(e.id, "beam or wall", e.boundary, supports)
+                if e.cantilever is not None:
+                    support = elements[e.boundary[0]]
+                    if not (isinstance(support, Beam) and support.storey_id == e.storey_id):
+                        raise ValueError(
+                            f"{e.id}: a cantilever slab needs a beam on storey {e.storey_id}"
+                        )
             if isinstance(e, Foundation):
                 supports = {k for k, v in elements.items() if isinstance(v, Column | Wall)}
                 _known(e.id, "column or wall", e.supports, supports)
@@ -282,14 +288,16 @@ def _no_overlapping_walls(
 
 
 def _no_duplicate_slabs(elements: Sequence[Element]) -> None:
-    """One slab per boundary on a storey (unit 3.7)."""
-    seen: dict[tuple[str, frozenset[str]], str] = {}
+    """One slab per boundary on a storey, one cantilever slab per side of a beam (unit 3.7)."""
+    seen: dict[tuple[str, frozenset[str], str | None], str] = {}
     for e in elements:
         if isinstance(e, Slab):
-            key = (e.storey_id, frozenset(e.boundary))
+            side = None if e.cantilever is None else e.cantilever.side
+            key = (e.storey_id, frozenset(e.boundary), side)
             if key in seen:
+                where = "boundary" if side is None else f"side of {e.boundary[0]}"
                 raise ValueError(
-                    f"{e.id} duplicates {seen[key]}: same boundary on storey {e.storey_id}"
+                    f"{e.id} duplicates {seen[key]}: same {where} on storey {e.storey_id}"
                 )
             seen[key] = e.id
 

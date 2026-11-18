@@ -14,7 +14,8 @@ for the undo history and the ids it created. Rules:
   lists them first, for the UI's confirmation.
 - Nodes no element uses are removed after every command.
 - A slab goes in a panel (closed loop of beams/walls, `panels.py`), picked by a point inside
-  it; its type must fit the panel's shape (unit 3.7).
+  it; its type must fit the panel's shape (unit 3.7). A cantilever slab runs along one beam
+  with a slab across it (`cantilever_slabs.py`).
 - A beam end may be free (spec 10 step 2d): a length from the start point toward a point
   or along a grid line through the start. Its tip node records no grid lines, so it follows
   its start node (`node_follow`). A cantilever that would not be held is refused.
@@ -28,6 +29,12 @@ from dataclasses import dataclass
 
 from pydantic import JsonValue, ValidationError
 
+from engine.model.cantilever_slabs import (
+    CantileverSlabError,
+    back_slab,
+    problems,
+    side_toward,
+)
 from engine.model.elements import (
     Beam,
     BeamFlange,
@@ -60,7 +67,7 @@ NODE_PREFIX = "N"
 EDITABLE_FIELDS: dict[str, frozenset[str]] = {
     "column": frozenset({"b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"}),
     "beam": frozenset({"b_mm", "h_mm", "flange"}),
-    "slab": frozenset({"slab_type", "thickness_mm"}),
+    "slab": frozenset({"slab_type", "thickness_mm", "cantilever"}),
     "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
     "foundation": frozenset({"foundation_type", "soil_ref"}),
 }
@@ -380,6 +387,48 @@ def add_slab(
     return applied
 
 
+def add_cantilever_slab(
+    project: Project,
+    storey_id: str,
+    support: str,
+    projection_mm: float,
+    toward: PlanPoint,
+    thickness_mm: float | None = None,
+) -> Applied:
+    """A cantilever slab along beam `support`, on the side `toward` lies, `projection_mm`
+    clear of the beam's outer face (unit 3.7, founder). One-way; refused without a slab
+    across the beam or where it would overlap a panel or another cantilever slab."""
+    if storey_id not in {s.id for s in project.storeys}:
+        raise CommandError(f"unknown storey {storey_id}")
+    beam = _element(project, support)
+    if not isinstance(beam, Beam) or beam.storey_id != storey_id:
+        raise CommandError(f"{support} is not a beam on storey {storey_id}")
+    if not (math.isfinite(projection_mm) and projection_mm > 0):
+        raise CommandError("the cantilever projection must be more than 0")
+    try:
+        side = side_toward(project, beam, Point(toward.x_mm, toward.y_mm))
+    except CantileverSlabError as error:
+        raise CommandError(str(error)) from error
+    thickness = project.settings.default_sizes.slab_thickness_mm
+    applied = _added(
+        project,
+        SLAB_PREFIX,
+        "slab",
+        Slab,
+        storey_id=storey_id,
+        boundary=(support,),
+        slab_type="one_way",
+        thickness_mm=thickness if thickness_mm is None else thickness_mm,
+        cantilever={"projection_mm": projection_mm, "side": side},
+    )
+    slab = _element(applied.project, applied.created[0])
+    assert isinstance(slab, Slab)
+    found = problems(applied.project, slab, detect_panels(applied.project, storey_id))
+    if found:
+        raise CommandError(found[0])
+    return applied
+
+
 def add_wall(
     project: Project,
     storey_from: str,
@@ -466,6 +515,12 @@ def set_property(
         if field not in EDITABLE_FIELDS[element.kind]:
             allowed = ", ".join(sorted(EDITABLE_FIELDS[element.kind]))
             raise CommandError(f"{element_id}: {field} cannot be edited here (allowed: {allowed})")
+        if field == "cantilever" and (
+            not isinstance(element, Slab) or element.cantilever is None or value is None
+        ):
+            raise CommandError(
+                f"{element_id}: only a cantilever slab's projection and side can be edited"
+            )
         data = {**element.model_dump(), field: value}
         try:
             edited = type(element).model_validate(data)
@@ -477,7 +532,14 @@ def set_property(
                 raise CommandError(problem)
         changed[element_id] = edited
     who = element_ids[0] if len(element_ids) == 1 else f"{len(element_ids)} elements"
-    return Applied(_replaced(project, changed), f"Edit {who}: {field}")
+    result = _replaced(project, changed)
+    if field == "cantilever":
+        for slab in changed.values():
+            assert isinstance(slab, Slab)
+            found = problems(result, slab, detect_panels(result, slab.storey_id))
+            if found:
+                raise CommandError(found[0])
+    return Applied(result, f"Edit {who}: {field}")
 
 
 def preview_delete(project: Project, element_ids: Sequence[str]) -> DeletePreview:
@@ -507,12 +569,12 @@ def preview_delete(project: Project, element_ids: Sequence[str]) -> DeletePrevie
 
 
 def _left_unsupported(project: Project, gone: set[str]) -> tuple[str, ...]:
-    """Warnings for beams that stay but would become unsupported cantilevers (founder:
-    warn, do not delete them)."""
+    """Warnings for beams and cantilever slabs that stay but would lose their support
+    (founder: warn, do not delete them)."""
     after = project.model_copy(
         update={"elements": tuple(e for e in project.elements if e.id not in gone)}
     )
-    return tuple(
+    beams = tuple(
         f"{e.id} will become an unsupported cantilever"
         for e in after.elements
         if isinstance(e, Beam)
@@ -520,6 +582,22 @@ def _left_unsupported(project: Project, gone: set[str]) -> tuple[str, ...]:
         and not is_held(after, e)
         and not (is_cantilever(project, e) and not is_held(project, e))
     )
+    return beams + tuple(
+        f"{e.id} will become an unsupported cantilever slab"
+        for e in after.elements
+        if isinstance(e, Slab)
+        and e.cantilever is not None
+        and _has_back_slab(project, e)
+        and not _has_back_slab(after, e)
+    )
+
+
+def _has_back_slab(project: Project, slab: Slab) -> bool:
+    assert slab.cantilever is not None
+    beam = _element(project, slab.boundary[0])
+    assert isinstance(beam, Beam)
+    panels = detect_panels(project, slab.storey_id)
+    return back_slab(project, beam, slab.cantilever.side, panels) is not None
 
 
 def delete_elements(project: Project, element_ids: Sequence[str]) -> Applied:

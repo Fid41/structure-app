@@ -79,6 +79,8 @@ def test_slab_by_a_point_in_the_view(client: TestClient) -> None:
         "label_text": "S1",
         "size_text": "150",
         "type_text": "two-way",
+        "note_text": None,
+        "is_cantilever": False,
         "storey_id": "S1",
         "boundary": ["B1", "B2", "B3", "B4"],
         "slab_type": "two_way",
@@ -333,3 +335,101 @@ def test_wall_undo_and_delete_with_its_slab(client: TestClient) -> None:
     assert [w["id"] for w in restored["view"]["walls"]] == ["W1"]
     assert [s["id"] for s in restored["view"]["slabs"]] == ["S1"]
     assert project_of(restored).elements[0].kind == "wall"
+
+
+# --- cantilever slabs (spec 10 step 3c) ----------------------------------------------------
+
+
+def corners(polygon: list[dict[str, float]]) -> set[tuple[float, float]]:
+    return {(p["x_mm"], p["y_mm"]) for p in polygon}
+
+
+def cantilever(client: TestClient, status: int = 200, **fields: Any) -> Any:
+    body = {
+        "type": "add_cantilever_slab",
+        "storey_id": "S1",
+        "support": "B3",
+        "projection": 1500,
+        "toward_x_mm": 3000,
+        "toward_y_mm": 5500,
+        **fields,
+    }
+    return command(client, body, status)
+
+
+def test_cantilever_slab_in_the_view(client: TestClient) -> None:
+    bay(client)  # B3 runs (6000, 4500) → (0, 4500)
+    add_slab_at(client, 1000, 1000)
+    response = cantilever(client)
+    assert response["created"] == ["S2"]
+    slab = response["view"]["slabs"][1]
+    assert (slab["id"], slab["is_cantilever"], slab["type_text"], slab["note_text"]) == (
+        "S2",
+        True,
+        "cantilever",
+        "(cant.)",
+    )
+    # Outer edge 115 + 1500 = 1615 from the centreline (founder check).
+    assert corners(slab["polygon"]) == {(0, 4615), (6000, 4615), (6000, 6115), (0, 6115)}
+    assert slab["label_point"] == {"x_mm": 3000, "y_mm": 5365}
+    assert slab["issue"] is None
+    assert len(response["view"]["panels"]) == 1  # a cantilever is not a panel
+
+
+def test_cantilever_projection_in_metres(tmp_path: Path) -> None:
+    client = TestClient(create_app(TOKEN))
+    open_with_grid(client, tmp_path / "m.mtsd", unit="m")
+    bay(client)
+    add_slab_at(client, 1000, 1000)
+    slab = cantilever(client, projection=1.5)["view"]["slabs"][1]
+    assert corners(slab["polygon"]) == {(0, 4615), (6000, 4615), (6000, 6115), (0, 6115)}
+
+
+def test_refused_cantilever_slabs_change_nothing(client: TestClient) -> None:
+    bay(client)
+    before = call(client, "GET", "project/current")
+    assert cantilever(client, status=422)["detail"] == (
+        "S1 is a cantilever slab with no back slab across B3"
+    )
+    add_slab_at(client, 1000, 1000)
+    before = call(client, "GET", "project/current")
+    assert cantilever(client, status=422, toward_y_mm=3000)["detail"] == (
+        "S2 overlaps a panel on storey S1: place a slab inside the panel instead"
+    )
+    assert cantilever(client, status=404, support="B9")["detail"] == "no element B9"
+    assert call(client, "GET", "project/current") == before
+
+
+def test_cantilever_slab_follows_the_grid_undo_and_reopen(
+    client: TestClient, tmp_path: Path
+) -> None:
+    bay(client)
+    add_slab_at(client, 1000, 1000)
+    placed = cantilever(client)
+    lines = [{**line, "offset": 5000} if line["label"] == "2" else line for line in GRID["lines"]]
+    moved = call(client, "PUT", "project/grids/G1", {"lines": lines})
+    assert corners(moved["view"]["slabs"][1]["polygon"]) == {
+        (0, 5115),
+        (6000, 5115),
+        (6000, 6615),
+        (0, 6615),
+    }
+    assert call(client, "POST", "undo")["view"]["slabs"] == placed["view"]["slabs"]
+    assert call(client, "POST", "undo")["view"]["slabs"][1:] == []
+    assert call(client, "POST", "redo")["view"]["slabs"] == placed["view"]["slabs"]
+    call(client, "POST", "project/save")
+    call(client, "POST", "project/close")
+    assert post(client, "open", {"path": str(tmp_path / "job.mtsd")}).status_code == 200
+    reopened = call(client, "GET", "project/grids-storeys")
+    assert reopened["view"]["slabs"] == placed["view"]["slabs"]
+
+
+def test_deleting_the_back_slab_warns_and_leaves_an_issue(client: TestClient) -> None:
+    bay(client)
+    add_slab_at(client, 1000, 1000)
+    cantilever(client)
+    preview = command(client, {"type": "delete_elements", "ids": ["S1"], "dry_run": True})
+    assert preview["preview"]["warnings"] == ["S2 will become an unsupported cantilever slab"]
+    after = command(client, {"type": "delete_elements", "ids": ["S1"]})
+    (slab,) = after["view"]["slabs"]
+    assert slab["issue"] == "S2 is a cantilever slab with no back slab across B3"

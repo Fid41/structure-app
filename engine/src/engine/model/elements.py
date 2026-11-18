@@ -16,6 +16,18 @@ FlangeKind = Literal["T", "L"]
 FoundationType = Literal["pad", "strip", "combined"]
 
 
+CantileverSide = Literal["left", "right"]
+
+
+class SlabCantilever(Frozen):
+    """A cantilever slab off one beam (unit 3.7, founder): the full beam length, from the
+    beam's outer face out by the clear projection (as dimensioned on architectural
+    drawings), on the beam's left or right (start to end)."""
+
+    projection_mm: Positive
+    side: CantileverSide
+
+
 class Slab(Frozen):
     kind: Literal["slab"] = "slab"
     id: Id
@@ -23,6 +35,13 @@ class Slab(Frozen):
     boundary: tuple[Id, ...] = Field(min_length=1)  # supporting beam / wall ids
     slab_type: SlabType = "two_way"
     thickness_mm: WholeMm
+    cantilever: SlabCantilever | None = None
+
+    @model_validator(mode="after")
+    def _cantilever(self) -> Self:
+        if self.cantilever is not None and (len(self.boundary) != 1 or self.slab_type != "one_way"):
+            raise ValueError("a cantilever slab is one-way and spans from one beam")
+        return self
 
 
 class BeamFlange(Frozen):
