@@ -1,4 +1,4 @@
-// Placing and picking on the plan (spec 10 step 2b). Pure functions over the engine view:
+// Placing and picking on the plan (spec 10 steps 2b, 3b). Pure functions over the engine view:
 // which snaps a tool accepts, what a click sends, which elements the current storey shows,
 // and which element is under the cursor. Interaction geometry only (point in an outline the
 // engine computed); never engineering.
@@ -9,24 +9,39 @@ import type { WorldPoint } from "./transform";
 
 export type ColumnPlan = ModelView["columns"][number];
 export type BeamPlan = ModelView["beams"][number];
+export type WallPlan = ModelView["walls"][number];
+export type SlabPlan = ModelView["slabs"][number];
+export type PanelPlan = ModelView["panels"][number];
 export type ElementStatus = ColumnPlan["status"];
+type PointTool = "column" | "beam" | "wall";
 
 /** Snaps a placement tool accepts (founder): columns sit at a grid point or a beam end;
- * beams take any snap. Free placement arrives with the snap toggle. */
-export const ACCEPTED_SNAPS: Record<Exclude<Tool, "select">, readonly SnapKind[]> = {
+ * beams and wall points take any snap. Free placement arrives with the snap toggle. The
+ * slab tool picks a panel instead of a snap. */
+export const ACCEPTED_SNAPS: Record<PointTool, readonly SnapKind[]> = {
   column: ["intersection", "endpoint", "line"],
   beam: ["intersection", "endpoint", "midpoint", "line"],
+  wall: ["intersection", "endpoint", "midpoint", "line"],
 };
 
-export const NO_SNAP_HINT: Record<Exclude<Tool, "select">, string> = {
+export const NO_SNAP_HINT: Record<PointTool, string> = {
   column: "Snap to a grid point (intersection, grid line or beam end)",
   beam: "Snap to a grid point or a beam",
+  wall: "Snap to a grid point, a beam or a wall",
 };
+
+export const NO_PANEL_HINT = "No closed panel here: click inside beams or walls that close a loop";
+/** Hint over a panel that has a slab: "S2 already here". */
+export const panelTakenHint = (slabId: string) => `${slabId} already here`;
+
+export function isPointTool(tool: Tool): tool is PointTool {
+  return tool === "column" || tool === "beam" || tool === "wall";
+}
 
 /** What a click with `tool` places at `snapped`, or null when the tool does not accept it.
  * A beam end is sent as its node; any other snap as the engine's world point. */
 export function placementAt(tool: Tool, snapped: SnapResult | null): PlacementLocation | null {
-  if (tool === "select" || snapped === null) return null;
+  if (!isPointTool(tool) || snapped === null) return null;
   if (!ACCEPTED_SNAPS[tool].includes(snapped.kind)) return null;
   if (snapped.kind === "endpoint" && snapped.source.node_id !== undefined) {
     return { node: snapped.source.node_id };
@@ -37,17 +52,58 @@ export function placementAt(tool: Tool, snapped: SnapResult | null): PlacementLo
 export interface StoreyPlans {
   columns: ColumnPlan[];
   beams: BeamPlan[];
+  walls: WallPlan[];
+  slabs: SlabPlan[];
+  panels: PanelPlan[];
 }
 
-const NONE: StoreyPlans = { columns: [], beams: [] };
+export const NO_PLANS: StoreyPlans = { columns: [], beams: [], walls: [], slabs: [], panels: [] };
 
-/** Elements drawn on `storeyId`: columns spanning it, beams on it. */
+/** Elements drawn on `storeyId`: columns and walls spanning it, beams, slabs and panels on
+ * it. */
 export function storeyPlans(view: ModelView | null, storeyId: string | null): StoreyPlans {
-  if (view === null || storeyId === null) return NONE;
+  if (view === null || storeyId === null) return NO_PLANS;
   return {
     columns: view.columns.filter((c) => c.storey_ids.includes(storeyId)),
     beams: view.beams.filter((b) => b.storey_id === storeyId),
+    walls: view.walls.filter((w) => w.storey_ids.includes(storeyId)),
+    slabs: view.slabs.filter((s) => s.storey_id === storeyId),
+    panels: view.panels.filter((p) => p.storey_id === storeyId),
   };
+}
+
+/** Wall segments for snapping (ends and middles), with their nodes. */
+export function wallSegments(walls: readonly WallPlan[]): ElementSegment[] {
+  return walls.flatMap((w) =>
+    w.points.slice(1).map((end, i) => ({
+      id: w.id,
+      start: w.points[i] ?? end,
+      end,
+      start_node: w.nodes[i],
+      end_node: w.nodes[i + 1],
+    })),
+  );
+}
+
+/** Twice the signed area: only to pick the innermost of nested panels under the cursor. */
+function doubleArea(polygon: readonly WorldPoint[]): number {
+  let total = 0;
+  polygon.forEach((p, i) => {
+    const q = polygon[(i + 1) % polygon.length] ?? p;
+    total += p.x_mm * q.y_mm - q.x_mm * p.y_mm;
+  });
+  return Math.abs(total);
+}
+
+/** The engine panel under `p` (the innermost one), or null. Hover only: the engine picks
+ * the panel again from the clicked point. */
+export function panelAt(p: WorldPoint, panels: readonly PanelPlan[]): PanelPlan | null {
+  const inside = panels.filter((panel) => insideOutline(p, panel.polygon));
+  return inside.reduce<PanelPlan | null>(
+    (best, panel) =>
+      best === null || doubleArea(panel.polygon) < doubleArea(best.polygon) ? panel : best,
+    null,
+  );
 }
 
 /** Beams as snap segments (ends and middles), with their end nodes. */
@@ -76,11 +132,21 @@ export function insideOutline(p: WorldPoint, outline: readonly WorldPoint[]): bo
   return inside;
 }
 
-/** The element under `p`: columns (drawn on top) before beams; the last drawn wins. */
+/** The element under `p`, top to bottom: columns, walls, beams, then slabs (drawn under
+ * everything); the last drawn wins within a kind. */
 export function elementAt(p: WorldPoint, plans: StoreyPlans): string | null {
   for (const c of [...plans.columns].reverse()) if (insideOutline(p, c.outline)) return c.id;
+  for (const w of [...plans.walls].reverse())
+    if (w.outlines.some((outline) => insideOutline(p, outline))) return w.id;
   for (const b of [...plans.beams].reverse()) if (insideOutline(p, b.outline)) return b.id;
+  for (const s of [...plans.slabs].reverse())
+    if (s.polygon !== null && insideOutline(p, s.polygon)) return s.id;
   return null;
+}
+
+/** Same placement twice (the second click of a double-click). */
+export function samePlace(a: PlacementLocation, b: PlacementLocation): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
 }
 
 /** Status shown with the colour, never by colour alone (ui-context §2): none until designed. */

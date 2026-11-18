@@ -1,4 +1,6 @@
-// Elements on the plan (spec 09 step 4b; spec 10 step 2b). Outlines are drawn in world mm
+// Elements on the plan (spec 09 step 4b; spec 10 steps 2b, 3b). Slabs are drawn first (a
+// light fill of their panel, under everything), then beams, walls and columns. Outlines are
+// drawn in world mm
 // inside one group that carries the screen transform, so panning and zooming change only
 // the group's position and scale: the shapes are not rebuilt or re-rendered (memoised on
 // their data). Lines keep a constant on-screen width. Labels are few and stay a fixed size
@@ -6,11 +8,13 @@
 import { memo } from "react";
 import { Circle, Group, Line, Text } from "react-konva";
 import {
+  NO_PLANS,
   elementLabel,
-  type BeamPlan,
   type ColumnPlan,
   type ElementStatus,
+  type SlabPlan,
   type StoreyPlans,
+  type WallPlan,
 } from "./placement";
 import type { ElementSegment } from "./snapping";
 import {
@@ -29,6 +33,9 @@ const LABEL_BOX_px = 80; // text box width, centred on the label point
 const FONT_FAMILY = "Inter Variable, ui-sans-serif, sans-serif";
 
 const flat = (points: readonly WorldPoint[]) => points.flatMap((p) => [p.x_mm, p.y_mm]);
+// Slab fill strength (display values): light, so beams and grid lines read over it.
+const SLAB_OPACITY = 0.12;
+const SLAB_SELECTED_OPACITY = 0.3;
 
 function statusColour(status: ElementStatus, colours: CanvasColours): string {
   if (status === "pass") return colours.status.pass;
@@ -75,6 +82,24 @@ const ModelShapes = memo(function ModelShapes({
     selected.has(id) ? colours.accent : statusColour(status, colours);
   return (
     <>
+      {plans.slabs.map((s) =>
+        s.polygon === null ? null : (
+          <Line
+            key={s.id}
+            name="slab"
+            id={s.id}
+            points={flat(s.polygon)}
+            closed
+            fill={statusColour(s.status, colours)}
+            opacity={selected.has(s.id) ? SLAB_SELECTED_OPACITY : SLAB_OPACITY}
+            stroke={selected.has(s.id) ? colours.accent : undefined}
+            strokeWidth={selected.has(s.id) ? ELEMENT_STROKE_px : 0}
+            strokeScaleEnabled={false}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        ),
+      )}
       {plans.beams.map((b) => (
         <Line
           key={b.id}
@@ -90,6 +115,23 @@ const ModelShapes = memo(function ModelShapes({
           perfectDrawEnabled={false}
         />
       ))}
+      {plans.walls.flatMap((w) =>
+        w.outlines.map((outline, i) => (
+          <Line
+            key={`${w.id}-${String(i)}`}
+            name="wall"
+            id={w.id}
+            points={flat(outline)}
+            closed
+            fill={statusColour(w.status, colours)}
+            stroke={selected.has(w.id) ? colours.accent : colours.text}
+            strokeWidth={selected.has(w.id) ? ELEMENT_STROKE_px : 1}
+            strokeScaleEnabled={false}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        )),
+      )}
       {plans.columns.map((c) => (
         <Line
           key={c.id}
@@ -139,21 +181,45 @@ function columnLabels(c: ColumnPlan, t: ViewTransform, showSizes: boolean) {
   return [label, size];
 }
 
-function beamLabel(b: BeamPlan, t: ViewTransform, showSizes: boolean) {
-  const parts = [elementLabel(b), showSizes ? b.size_text : null, b.note_text];
-  const text = parts.filter((part) => part !== null).join(" ");
-  return { key: b.id, name: "element-label", text, ...beamLabelAt(b, t), plan: b };
+// Beams and walls: label, size and note along the member; slabs: at the engine's label
+// point, level.
+interface LinearPlan {
+  id: string;
+  label_text: string;
+  size_text: string;
+  note_text: string | null;
+  status: ElementStatus;
+  label_point: WorldPoint;
+  text_angle_deg: number;
 }
 
-function beamLabelAt(b: BeamPlan, t: ViewTransform) {
-  const at = worldToScreen(t, b.label_point);
-  const angle = (b.text_angle_deg * Math.PI) / 180;
-  // Clear of the beam on its upper side (screen y down): half the drawn width plus a gap.
-  const clear = (b.b_mm * t.scale) / 2 + LABEL_GAP_px + ELEMENT_LABEL_FONT_px / 2;
+function linearLabel(m: LinearPlan, width_mm: number, t: ViewTransform, showSizes: boolean) {
+  const parts = [elementLabel(m), showSizes ? m.size_text : null, m.note_text];
+  const text = parts.filter((part) => part !== null).join(" ");
+  return { key: m.id, name: "element-label", text, ...labelAlong(m, width_mm, t), plan: m };
+}
+
+function slabLabel(s: SlabPlan, t: ViewTransform, showSizes: boolean) {
+  if (s.label_point === null) return [];
+  const at = worldToScreen(t, s.label_point);
+  const parts = [elementLabel(s), showSizes ? s.size_text : null, s.type_text];
+  const text = parts.filter((part) => part !== null).join(" ");
+  return [{ key: s.id, name: "element-label", text, x: at.x, y: at.y, rotation: 0, plan: s }];
+}
+
+function wallLabel(w: WallPlan, t: ViewTransform, showSizes: boolean) {
+  return linearLabel(w, w.thickness_mm, t, showSizes);
+}
+
+function labelAlong(m: LinearPlan, width_mm: number, t: ViewTransform) {
+  const at = worldToScreen(t, m.label_point);
+  const angle = (m.text_angle_deg * Math.PI) / 180;
+  // Clear of the member on its upper side (screen y down): half the drawn width plus a gap.
+  const clear = (width_mm * t.scale) / 2 + LABEL_GAP_px + ELEMENT_LABEL_FONT_px / 2;
   return {
     x: at.x - Math.sin(angle) * clear,
     y: at.y - Math.cos(angle) * clear,
-    rotation: screenRotation(b.text_angle_deg),
+    rotation: screenRotation(m.text_angle_deg),
   };
 }
 
@@ -170,7 +236,9 @@ function Labels({
 }) {
   const items = [
     ...plans.columns.flatMap((c) => columnLabels(c, transform, showSizes)),
-    ...plans.beams.map((b) => beamLabel(b, transform, showSizes)),
+    ...plans.slabs.flatMap((s) => slabLabel(s, transform, showSizes)),
+    ...plans.beams.map((b) => linearLabel(b, b.b_mm, transform, showSizes)),
+    ...plans.walls.map((w) => wallLabel(w, transform, showSizes)),
   ];
   return (
     <Group name="element-labels" listening={false}>
@@ -238,7 +306,6 @@ function FreeEnds({
   );
 }
 
-const NO_PLANS: StoreyPlans = { columns: [], beams: [] };
 const NONE_SELECTED: ReadonlySet<string> = new Set();
 
 export function ElementLayer({

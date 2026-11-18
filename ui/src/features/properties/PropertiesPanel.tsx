@@ -20,12 +20,25 @@ type Project = components["schemas"]["Project"];
 type Element = Project["elements"][number];
 type Flange = components["schemas"]["BeamFlange"];
 
-/** Fields per kind, in panel order (the engine's editable fields for columns and beams). */
+/** Fields per kind, in panel order (the engine's editable fields, spec 10 steps 2c, 3b). */
 const FIELDS: Record<string, readonly string[]> = {
   column: ["b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"],
   beam: ["b_mm", "h_mm", "flange"],
+  slab: ["slab_type", "thickness_mm"],
+  wall: ["thickness_mm", "is_core", "storey_from", "storey_to"],
 };
-const KIND_NAME: Record<string, string> = { column: "Column", beam: "Beam" };
+const KIND_NAME: Record<string, string> = {
+  column: "Column",
+  beam: "Beam",
+  slab: "Slab",
+  wall: "Wall",
+};
+/** Slab types; the engine refuses one that does not fit the panel's shape (unit 3.7). */
+const SLAB_TYPES = [
+  { value: "two_way", label: "Two-way" },
+  { value: "one_way", label: "One-way" },
+  { value: "irregular", label: "Irregular (non-rectangular panel)" },
+];
 export const MIXED = "—";
 const NO_STOREYS: readonly { id: string; name: string }[] = [];
 
@@ -47,6 +60,7 @@ export function PropertiesPanel() {
   const project = useProjectStore((s) => s.opened?.project ?? null);
   const storeys = useGridsStoreysStore((s) => s.view?.storeys ?? NO_STOREYS);
   const beamPlans = useGridsStoreysStore((s) => s.view?.beams);
+  const slabPlans = useGridsStoreysStore((s) => s.view?.slabs);
   const command = useGridsStoreysStore((s) => s.command);
   const ids = selectedOfKind(selectedIds, "element");
   const elements = ids
@@ -54,7 +68,7 @@ export function PropertiesPanel() {
     .filter((e): e is Element => e !== undefined && e.kind in FIELDS);
 
   if (elements.length === 0) {
-    return <p className="text-text-muted">Select a column or beam to see its properties.</p>;
+    return <p className="text-text-muted">Select an element to see its properties.</p>;
   }
   const kinds = [...new Set(elements.map((e) => e.kind))];
   const title = elements.length === 1 ? (elements[0]?.id ?? "") : `${elements.length} elements`;
@@ -74,6 +88,11 @@ export function PropertiesPanel() {
       value: value as never,
     });
   const storeyOptions = [...storeys].reverse().map((s) => ({ value: s.id, label: s.name }));
+  // The engine's slab issues (broken panel, type that no longer fits), as given.
+  const issues = elements.flatMap((e) => {
+    const issue = slabPlans?.find((s) => s.id === e.id)?.issue;
+    return issue === undefined || issue === null ? [] : [issue];
+  });
 
   return (
     <section aria-label="Properties" className="flex flex-col gap-3">
@@ -81,6 +100,34 @@ export function PropertiesPanel() {
         <h3 className="font-mono text-sm font-semibold">{title}</h3>
         <p className="text-xs text-text-muted">{kindName}</p>
       </header>
+      {issues.map((issue) => (
+        <p key={issue} role="note" className="text-xs text-status-fail">
+          ✗ {issue}
+        </p>
+      ))}
+      {fields.includes("slab_type") && (
+        <PropertyChoice
+          label="Slab type"
+          value={common(elements, "slab_type")}
+          options={SLAB_TYPES}
+          onCommit={(v) => set("slab_type", v)}
+        />
+      )}
+      {fields.includes("thickness_mm") && (
+        <PropertyNumber
+          label="Thickness"
+          unit="mm"
+          value={common(elements, "thickness_mm")}
+          onCommit={(v) => set("thickness_mm", v)}
+        />
+      )}
+      {fields.includes("is_core") && (
+        <Checkbox
+          label="Core (part of a lift or stair core)"
+          checked={common(elements, "is_core") === true}
+          onChange={(event) => void set("is_core", event.target.checked)}
+        />
+      )}
       {fields.includes("b_mm") && (
         <PropertyNumber
           label="b"
@@ -111,7 +158,7 @@ export function PropertiesPanel() {
         </div>
       )}
       {fields.includes("storey_from") && (
-        <PropertyStorey
+        <PropertyChoice
           label="From storey"
           value={common(elements, "storey_from")}
           options={storeyOptions}
@@ -119,7 +166,7 @@ export function PropertiesPanel() {
         />
       )}
       {fields.includes("storey_to") && (
-        <PropertyStorey
+        <PropertyChoice
           label="To storey"
           value={common(elements, "storey_to")}
           options={storeyOptions}
@@ -186,7 +233,8 @@ function PropertyNumber({
   );
 }
 
-function PropertyStorey({
+/** A choice committed on change; "—" while the selection differs. */
+function PropertyChoice({
   label,
   value,
   options,

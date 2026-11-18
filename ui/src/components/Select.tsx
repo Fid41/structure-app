@@ -10,13 +10,15 @@ export interface SelectOption {
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> {
   label: string;
   options: SelectOption[];
+  /** Label for screen readers only (compact toolbars), as `Input`. */
+  hideLabel?: boolean;
 }
 
-export function Select({ label, options, className = "", ...rest }: SelectProps) {
+export function Select({ label, options, hideLabel, className = "", ...rest }: SelectProps) {
   const id = useId();
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
-      <label htmlFor={id} className="text-xs text-text-muted">
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "text-xs text-text-muted"}>
         {label}
       </label>
       <div className={`${fieldBox} relative`}>

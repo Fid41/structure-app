@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { elementLabel, freeEnd, insideOutline, placementAt, typedLength } from "./placement";
+import { PLACEMENT_STEPS, stateAfter } from "../../test/fakeGridsEngine";
+import {
+  elementAt,
+  elementLabel,
+  freeEnd,
+  insideOutline,
+  panelAt,
+  placementAt,
+  samePlace,
+  storeyPlans,
+  typedLength,
+  wallSegments,
+} from "./placement";
 import type { SnapResult } from "./snapping";
 
 function snapped(kind: SnapResult["kind"], node_id?: string): SnapResult {
@@ -96,5 +108,62 @@ describe("free (cantilever) ends", () => {
       length: 1,
     });
     expect(freeEnd(start, null, null, 1)).toBeNull();
+  });
+});
+
+/** The engine view after a recorded step (placement-session.json). */
+const viewAfter = (name: string) => stateAfter(name, PLACEMENT_STEPS).view;
+
+describe("slabs and walls (spec 10 step 3b)", () => {
+  it("wall tool and slab tool: walls take any snap, the slab tool places by panel", () => {
+    expect(placementAt("wall", snapped("midpoint"))).toEqual({ x_mm: 3000, y_mm: 4500 });
+    expect(placementAt("wall", snapped("endpoint", "N3"))).toEqual({ node: "N3" });
+    expect(placementAt("slab", snapped("intersection"))).toBeNull();
+    expect(samePlace({ node: "N1" }, { node: "N1" })).toBe(true);
+    expect(samePlace({ x_mm: 0, y_mm: 0 }, { x_mm: 0, y_mm: 1 })).toBe(false);
+  });
+
+  it("wall segments snap at each segment with the engine's nodes", () => {
+    const view = viewAfter("wall-core");
+    expect(wallSegments(view.walls)).toEqual([
+      {
+        id: "W1",
+        start: { x_mm: 12000, y_mm: 4500 },
+        end: { x_mm: 6000, y_mm: 4500 },
+        start_node: view.walls[0]?.nodes[0],
+        end_node: view.walls[0]?.nodes[1],
+      },
+      {
+        id: "W1",
+        start: { x_mm: 6000, y_mm: 4500 },
+        end: { x_mm: 6000, y_mm: 0 },
+        start_node: view.walls[0]?.nodes[1],
+        end_node: view.walls[0]?.nodes[2],
+      },
+    ]);
+  });
+
+  it("the panel under a point; the slab is picked under walls and beams", () => {
+    const plans = storeyPlans(viewAfter("slab-bc"), "S1");
+    expect(panelAt({ x_mm: 9000, y_mm: 2000 }, plans.panels)?.slab_id).toBe("S1");
+    expect(panelAt({ x_mm: 3000, y_mm: 2000 }, plans.panels)).toBeNull();
+    expect(elementAt({ x_mm: 9000, y_mm: 2000 }, plans)).toBe("S1");
+    expect(elementAt({ x_mm: 6000, y_mm: 2000 }, plans)).toBe("W1"); // wall over the slab
+    expect(elementAt({ x_mm: 9000, y_mm: 0 }, plans)).toBe("B2"); // beam over the slab
+    expect(storeyPlans(viewAfter("slab-bc"), "S2").slabs).toEqual([]);
+    expect(storeyPlans(viewAfter("slab-bc"), "S2").walls.map((w) => w.id)).toEqual(["W1"]);
+  });
+
+  it("the innermost of nested panels is picked", () => {
+    const square = (a: number, b: number) => [
+      { x_mm: a, y_mm: a },
+      { x_mm: b, y_mm: a },
+      { x_mm: b, y_mm: b },
+      { x_mm: a, y_mm: b },
+    ];
+    const outer = { ...viewAfter("slab-bc").panels[0], key: "S1:1", polygon: square(0, 9000) };
+    const inner = { ...outer, key: "S1:2", polygon: square(3000, 6000) };
+    expect(panelAt({ x_mm: 4000, y_mm: 4000 }, [outer, inner] as never)?.key).toBe("S1:2");
+    expect(panelAt({ x_mm: 1000, y_mm: 1000 }, [outer, inner] as never)?.key).toBe("S1:1");
   });
 });

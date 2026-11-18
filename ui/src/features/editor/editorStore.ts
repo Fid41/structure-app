@@ -1,10 +1,11 @@
 // Editor UI state that is not part of the model (not saved): the storey shown on the plan,
-// the active tool (spec 10 step 2b) and a beam waiting for its end point.
+// the active tool (spec 10 step 2b), a beam waiting for its end point and a wall being drawn
+// (step 3b).
 import { create } from "zustand";
 import type { LineRef } from "../canvas/snapping";
 import type { WorldPoint } from "../canvas/transform";
 
-export type Tool = "select" | "column" | "beam";
+export type Tool = "select" | "column" | "beam" | "slab" | "wall";
 
 /** Where a placement goes: a snapped plan point in world mm, or an existing node. */
 export type PlacementLocation = { x_mm: number; y_mm: number } | { node: string };
@@ -15,6 +16,18 @@ export interface BeamStart {
   point: WorldPoint;
   /** Grid lines through the start (from its snap): a free end can run along one. */
   lines: LineRef[];
+}
+
+/** A clicked wall point: what is sent and where it is drawn. */
+export interface WallPoint {
+  location: PlacementLocation;
+  point: WorldPoint;
+}
+
+/** Wall tool options (toolbar): the top storey (null = the shown storey) and the core flag. */
+export interface WallOptions {
+  storeyTo: string | null;
+  isCore: boolean;
 }
 
 /** A delete waiting for the user's confirmation, with the engine's preview. */
@@ -34,6 +47,11 @@ interface EditorState {
   /** Chain mode: the end of a beam starts the next one (spec 10 §2). */
   chain: boolean;
   pendingDelete: PendingDelete | null;
+  /** The wall polyline clicked so far (Enter or double-click sends it). */
+  wallPoints: WallPoint[];
+  wallOptions: WallOptions;
+  setWallPoints: (points: WallPoint[]) => void;
+  setWallOptions: (options: WallOptions) => void;
   /** The Tab length box for a free (cantilever) end is open (spec 10 step 2d). */
   lengthEntry: boolean;
   setLengthEntry: (open: boolean) => void;
@@ -51,11 +69,16 @@ export const useEditorStore = create<EditorState>()((set) => ({
   beamStart: null,
   chain: true,
   pendingDelete: null,
+  wallPoints: [],
+  wallOptions: { storeyTo: null, isCore: false },
   lengthEntry: false,
+  setWallPoints: (wallPoints) => set({ wallPoints }),
+  setWallOptions: (wallOptions) => set({ wallOptions }),
   setLengthEntry: (lengthEntry) => set({ lengthEntry }),
   setPendingDelete: (pendingDelete) => set({ pendingDelete }),
-  setCurrentStorey: (id) => set({ currentStoreyId: id, beamStart: null, lengthEntry: false }),
-  setTool: (tool) => set({ tool, beamStart: null, lengthEntry: false }),
+  setCurrentStorey: (id) =>
+    set({ currentStoreyId: id, beamStart: null, wallPoints: [], lengthEntry: false }),
+  setTool: (tool) => set({ tool, beamStart: null, wallPoints: [], lengthEntry: false }),
   setBeamStart: (beamStart) => set({ beamStart, lengthEntry: false }),
   setChain: (chain) => set({ chain }),
   reset: () =>
@@ -64,6 +87,8 @@ export const useEditorStore = create<EditorState>()((set) => ({
       tool: "select",
       beamStart: null,
       pendingDelete: null,
+      wallPoints: [],
+      wallOptions: { storeyTo: null, isCore: false },
       lengthEntry: false,
     }),
 }));

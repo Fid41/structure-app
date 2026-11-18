@@ -59,8 +59,15 @@ def _delete(ids: list[str], dry_run: bool = False) -> dict[str, Any]:
     return {"type": "delete_elements", "ids": ids, "dry_run": dry_run}  # as the UI sends it
 
 
-def _wall(start: dict[str, Any], end: dict[str, Any]) -> dict[str, Any]:
-    return {"type": "add_wall", "storey_from": "S1", "points": [start, end]}
+def _wall(*points: dict[str, Any], storey_to: str = "S1", core: bool = False) -> dict[str, Any]:
+    """A wall as the canvas sends it (spec 10 step 3b): storey range and core flag always."""
+    return {
+        "type": "add_wall",
+        "storey_from": "S1",
+        "storey_to": storey_to,
+        "points": list(points),
+        "is_core": core,
+    }
 
 
 def _set(ids: list[str], field: str, value: Any) -> dict[str, Any]:
@@ -176,6 +183,33 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("cant-lone", "POST", "commands", _beam("S1", _B2, _free(6000, 5200, 1000, "B")), 422),
     ("cant-delete-preview", "POST", "commands", _delete(["B3"], dry_run=True), 200),
     ("cant-undo", "POST", "undo", None, 200),
+    # Slabs and walls (spec 10 step 3b): a core wall C/2 → B/2 → B/1 over both storeys closes
+    # bay B-C with B2 and B3; a slab by a point inside; property edits; undo.
+    (
+        "wall-core",
+        "POST",
+        "commands",
+        _wall(
+            {"x_mm": 12000, "y_mm": 4500},
+            {"x_mm": 6000, "y_mm": 4500},
+            {"x_mm": 6000, "y_mm": 0},
+            storey_to="S2",
+            core=True,
+        ),
+        200,
+    ),
+    (
+        "slab-bc",
+        "POST",
+        "commands",
+        {"type": "add_slab", "storey_id": "S1", "at": {"x_mm": 9000, "y_mm": 2000}},
+        200,
+    ),
+    ("slab-type", "POST", "commands", _set(["S1"], "slab_type", "one_way"), 200),
+    ("slab-type-bad", "POST", "commands", _set(["S1"], "slab_type", "irregular"), 422),
+    ("slab-wall-thickness", "POST", "commands", _set(["S1", "W1"], "thickness_mm", 250), 200),
+    ("wall-core-off", "POST", "commands", _set(["W1"], "is_core", False), 200),
+    ("slab-wall-undo", "POST", "undo", None, 200),
 ]
 
 
@@ -253,6 +287,22 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
         "B7 will become an unsupported cantilever"
     ]
     assert by_name["cant-undo"]["history"]["redo_label"] == "Add beam B7"
+    (wall,) = by_name["wall-core"]["view"]["walls"]
+    assert (wall["id"], wall["storey_ids"], wall["note_text"]) == ("W1", ["S1", "S2"], "(core)")
+    (slab,) = by_name["slab-bc"]["view"]["slabs"]
+    assert (slab["id"], slab["boundary"], slab["type_text"]) == (
+        "S1",
+        ["B2", "B3", "W1"],
+        "two-way",
+    )
+    assert by_name["slab-type"]["view"]["slabs"][0]["type_text"] == "one-way"
+    assert by_name["slab-type-bad"]["detail"] == (
+        "S1: the panel is rectangular; choose one-way or two-way"
+    )
+    assert by_name["slab-wall-thickness"]["history"]["undo_label"] == (
+        "Edit 2 elements: thickness_mm"
+    )
+    assert by_name["slab-wall-undo"]["view"]["walls"][0]["note_text"] == "(core)"
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

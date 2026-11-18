@@ -1,21 +1,44 @@
-// Editor keys (spec 10 step 2b; ui-context §5): C column, B beam, Esc cancel, Tab cantilever
-// length after a beam start (step 2d), R rotate the
-// selected columns 90°, Delete (asks first, step 2c-2), Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z
-// redo. Ignored while typing in a
-// field (its own undo applies there). Shift+F (foundation) arrives in step 4.
+// Editor keys (spec 10 steps 2b, 3b; ui-context §5): C column, B beam, S slab, W wall, Esc
+// cancel, Tab cantilever length after a beam start (step 2d), Enter finishes a wall and
+// Backspace drops its last point, R rotate the selected columns 90°, Delete (asks first,
+// step 2c-2), Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z redo. Ignored while typing in a field (its
+// own undo applies there). Shift+F (foundation) arrives in step 4.
 import { useEffect } from "react";
 import { isTyping } from "../canvas/usePanZoom";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
-import { useEditorStore } from "./editorStore";
+import { shownStoreyId, useEditorStore } from "./editorStore";
 
-/** Esc: drop a pending beam start, else go back to Select, else clear the selection. */
+/** Esc: drop a pending beam start or wall, else go back to Select, else clear the
+ * selection. */
 export function cancel(): void {
   const editor = useEditorStore.getState();
   if (editor.beamStart !== null) editor.setBeamStart(null);
+  else if (editor.wallPoints.length > 0) editor.setWallPoints([]);
   else if (editor.tool !== "select") editor.setTool("select");
   else useSelectionStore.getState().clear();
+}
+
+/** Send the wall drawn so far (Enter or double-click): from the shown storey to the chosen
+ * top storey, with the core flag. Nothing is sent with fewer than 2 points. */
+export function finishWall(): void {
+  const editor = useEditorStore.getState();
+  const view = useGridsStoreysStore.getState().view;
+  if (view === null || editor.wallPoints.length < 2) return;
+  const storeyFrom = shownStoreyId(editor.currentStoreyId, view.storeys);
+  if (storeyFrom === null) return;
+  const chosen = editor.wallOptions.storeyTo;
+  const storeyTo =
+    view.storeys.some((s) => s.id === chosen) && chosen !== null ? chosen : storeyFrom;
+  void useGridsStoreysStore.getState().command({
+    type: "add_wall",
+    storey_from: storeyFrom,
+    storey_to: storeyTo,
+    points: editor.wallPoints.map((p) => p.location),
+    is_core: editor.wallOptions.isCore,
+  });
+  editor.setWallPoints([]);
 }
 
 /** The selected columns, turned 90° (one undoable command). */
@@ -46,6 +69,11 @@ export function useToolShortcuts(): void {
       const editor = useEditorStore.getState();
       if (key === "c") editor.setTool("column");
       else if (key === "b") editor.setTool("beam");
+      else if (key === "s") editor.setTool("slab");
+      else if (key === "w") editor.setTool("wall");
+      else if (event.key === "Enter" && editor.tool === "wall") finishWall();
+      else if (event.key === "Backspace" && editor.wallPoints.length > 0)
+        editor.setWallPoints(editor.wallPoints.slice(0, -1));
       else if (key === "r") rotateSelectedColumns();
       else if (event.key === "Delete") void requestDelete();
       else if (event.key === "Escape") cancel();

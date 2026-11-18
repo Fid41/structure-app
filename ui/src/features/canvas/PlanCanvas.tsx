@@ -1,10 +1,10 @@
-// 2D plan view (spec 09 step 3; spec 10 step 2b): Konva stage with the layers of spec 09
-// §2, grids and elements drawn from the engine's view, pan / zoom / zoom to fit, and the
-// Select, Column and Beam tools. Every placement is an engine command.
+// 2D plan view (spec 09 step 3; spec 10 steps 2b, 3b): Konva stage with the layers of spec
+// 09 §2, grids and elements drawn from the engine's view, pan / zoom / zoom to fit, and the
+// Select, Column, Beam, Slab and Wall tools. Every placement is an engine command.
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Layer, Line, Stage } from "react-konva";
 import { shownStoreyId, useEditorStore } from "../editor/editorStore";
-import { useToolShortcuts } from "../editor/useEditorShortcuts";
+import { finishWall, useToolShortcuts } from "../editor/useEditorShortcuts";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
@@ -15,10 +15,29 @@ import { GridLayer } from "./GridLayer";
 import { LengthEntry } from "./LengthEntry";
 import { FIT_MARGIN_px, allGridShapes } from "./gridShapes";
 import { SnapMarker } from "./SnapMarker";
-import { NO_SNAP_HINT, beamSegments, elementAt, placementAt, storeyPlans } from "./placement";
+import {
+  NO_PANEL_HINT,
+  NO_SNAP_HINT,
+  beamSegments,
+  elementAt,
+  isPointTool,
+  panelAt,
+  panelTakenHint,
+  placementAt,
+  samePlace,
+  storeyPlans,
+  wallSegments,
+  type PanelPlan,
+} from "./placement";
 import { snap, snapTargets, type ElementSegment } from "./snapping";
-import { fitTo, screenToWorld, worldToScreen, type ScreenPoint } from "./transform";
-import { useCanvasColours } from "./useCanvasColours";
+import {
+  fitTo,
+  screenToWorld,
+  worldToScreen,
+  type ScreenPoint,
+  type ViewTransform,
+} from "./transform";
+import { useCanvasColours, type CanvasColours } from "./useCanvasColours";
 import { useElementSize } from "./useElementSize";
 import { usePanZoom } from "./usePanZoom";
 
@@ -65,6 +84,9 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   useToolShortcuts();
   const beamStart = useEditorStore((state) => state.beamStart);
   const lengthEntry = useEditorStore((state) => state.lengthEntry);
+  const tool = useEditorStore((state) => state.tool);
+  const wallPoints = useEditorStore((state) => state.wallPoints);
+  const hoverPanel = useCanvasStore((state) => state.hoverPanel);
   const showSizes = useLayoutStore((state) => state.showSizes);
   const currentStoreyId = useEditorStore((state) => state.currentStoreyId);
   const storeyId = view === null ? null : shownStoreyId(currentStoreyId, view.storeys);
@@ -73,20 +95,30 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   const currentSnap = useCanvasStore((state) => state.snap);
   const cursorAt = useCanvasStore((state) => state.cursor);
   const snapSegments = useMemo(
-    () => [...segments, ...beamSegments(plans.beams)],
-    [segments, plans.beams],
+    () => [...segments, ...beamSegments(plans.beams), ...wallSegments(plans.walls)],
+    [segments, plans.beams, plans.walls],
   );
   const targets = useMemo(() => snapTargets(view, snapSegments), [view, snapSegments]);
   const onHover = useCallback(
     (at: ScreenPoint | null) => {
-      const { transform: t, setSnap, setHint } = useCanvasStore.getState();
+      const { transform: t, setSnap, setHint, setHoverPanel } = useCanvasStore.getState();
+      const active = useEditorStore.getState().tool;
+      if (active === "slab") {
+        // The slab tool picks a panel, not a snap.
+        const world = at === null || t === null ? null : screenToWorld(t, at);
+        const panel = world === null ? null : panelAt(world, plans.panels);
+        setSnap(null);
+        setHoverPanel(panel?.key ?? null);
+        setHint(at === null ? null : panelHint(panel));
+        return;
+      }
+      setHoverPanel(null);
       const snapped = at === null || t === null ? null : snap(at, t, targets);
       setSnap(snapped);
-      const active = useEditorStore.getState().tool;
-      const refused = at !== null && active !== "select" && placementAt(active, snapped) === null;
-      setHint(refused ? NO_SNAP_HINT[active] : null);
+      const refused = at !== null && isPointTool(active) && placementAt(active, snapped) === null;
+      setHint(refused && isPointTool(active) ? NO_SNAP_HINT[active] : null);
     },
-    [targets],
+    [targets, plans.panels],
   );
   const onClick = useCallback(
     (at: ScreenPoint, { shift }: { shift: boolean }) => {
@@ -97,10 +129,29 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         selectAt(elementAt(screenToWorld(t, at), plans), shift);
         return;
       }
+      const { command } = useGridsStoreysStore.getState();
+      if (editor.tool === "slab") {
+        // A point inside a free panel; the engine picks the panel again from it.
+        const world = screenToWorld(t, at);
+        const panel = panelAt(world, plans.panels);
+        if (panel === null || panel.slab_id !== null) return;
+        void command({
+          type: "add_slab",
+          storey_id: storeyId,
+          at: { x_mm: world.x_mm, y_mm: world.y_mm },
+        });
+        return;
+      }
       const snapped = snap(at, t, targets);
       const location = placementAt(editor.tool, snapped);
       if (location === null || snapped === null) return;
-      const { command } = useGridsStoreysStore.getState();
+      if (editor.tool === "wall") {
+        const last = editor.wallPoints.at(-1);
+        // The second click of a double-click lands on the last point: not a new point.
+        if (last !== undefined && samePlace(last.location, location)) return;
+        editor.setWallPoints([...editor.wallPoints, { location, point: snapped.point }]);
+        return;
+      }
       if (editor.tool === "column") {
         void command({ type: "add_column", at: location, storey_from: storeyId });
         return;
@@ -139,6 +190,7 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
       aria-label="Canvas"
       aria-describedby="canvas-help"
       className={`relative min-h-0 min-w-0 flex-1 overflow-hidden bg-bg ${cursor}`}
+      onDoubleClick={tool === "wall" ? finishWall : undefined}
     >
       {hasSize && (
         <Stage width={size.width} height={size.height}>
@@ -157,13 +209,30 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
                   showSizes={showSizes}
                 />
               )}
+              {name === "selection" && transform !== null && tool === "slab" && (
+                <PanelHighlight
+                  panel={plans.panels.find((p) => p.key === hoverPanel) ?? null}
+                  transform={transform}
+                  colours={colours}
+                />
+              )}
+              {name === "annotations" && transform !== null && wallPoints.length > 0 && (
+                <RubberBand
+                  name="wall-preview"
+                  points={[
+                    ...wallPoints.map((p) => worldToScreen(transform, p.point)),
+                    ...(currentSnap === null ? [] : [currentSnap.screen]),
+                  ]}
+                  colour={colours.accent}
+                />
+              )}
               {name === "annotations" && transform !== null && beamStart !== null && (
                 <RubberBand
-                  from={worldToScreen(transform, beamStart.point)}
-                  to={
+                  points={beamBand(
+                    worldToScreen(transform, beamStart.point),
                     currentSnap?.screen ??
-                    (cursorAt === null ? null : worldToScreen(transform, cursorAt))
-                  }
+                      (cursorAt === null ? null : worldToScreen(transform, cursorAt)),
+                  )}
                   colour={colours.accent}
                 />
               )}
@@ -183,8 +252,9 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
       )}
       <p id="canvas-help" className="sr-only">
         Pan with the middle mouse button or Space and drag; zoom with the wheel; F zooms to fit.
-        Tools: C column, B beam, Esc cancels or returns to Select; R turns the selected columns 90°.
-        After a beam start, Tab types a cantilever length.
+        Tools: C column, B beam, S slab (click inside a closed panel), W wall (click points; Enter
+        or double-click finishes, Backspace removes the last point), Esc cancels or returns to
+        Select; R turns the selected columns 90°. After a beam start, Tab types a cantilever length.
       </p>
     </section>
   );
@@ -205,24 +275,68 @@ function selectAt(hit: string | null, shift: boolean): void {
   else selection.select([...selection.selectedIds, key]);
 }
 
-/** The beam being drawn: from its start to the snap (or the cursor). */
+/** Status-bar hint over `panel` with the slab tool. */
+function panelHint(panel: PanelPlan | null): string | null {
+  if (panel === null) return NO_PANEL_HINT;
+  return panel.slab_id === null ? null : panelTakenHint(panel.slab_id);
+}
+
+/** The beam being drawn: from its start to the snap (or the cursor); nothing without one. */
+function beamBand(from: ScreenPoint, to: ScreenPoint | null): ScreenPoint[] {
+  return to === null ? [] : [from, to];
+}
+
+/** A dashed line through `points` (screen): the beam or wall being drawn. */
 function RubberBand({
-  from,
-  to,
+  points,
   colour,
+  name = "rubber-band",
 }: {
-  from: ScreenPoint;
-  to: ScreenPoint | null;
+  points: ScreenPoint[];
   colour: string;
+  name?: string;
 }) {
-  if (to === null) return null;
+  if (points.length < 2) return null;
   return (
     <Line
-      name="rubber-band"
-      points={[from.x, from.y, to.x, to.y]}
+      name={name}
+      points={points.flatMap((p) => [p.x, p.y])}
       stroke={colour}
       strokeWidth={1}
       dash={[6, 4]}
+      listening={false}
+    />
+  );
+}
+
+/** Fill strength of the hovered panel (display value). */
+const PANEL_HIGHLIGHT_OPACITY = 0.25;
+
+/** The engine panel under the cursor with the slab tool: accent outline and a light fill. */
+function PanelHighlight({
+  panel,
+  transform,
+  colours,
+}: {
+  panel: PanelPlan | null;
+  transform: ViewTransform;
+  colours: CanvasColours;
+}) {
+  if (panel === null) return null;
+  const points = panel.polygon.flatMap((p) => {
+    const at = worldToScreen(transform, p);
+    return [at.x, at.y];
+  });
+  return (
+    <Line
+      name="panel-highlight"
+      id={panel.key}
+      points={points}
+      closed
+      fill={colours.accent}
+      opacity={PANEL_HIGHLIGHT_OPACITY}
+      stroke={colours.accent}
+      strokeWidth={2}
       listening={false}
     />
   );
