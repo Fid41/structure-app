@@ -1,4 +1,4 @@
-"""Plan outlines of columns and beams for the canvas (spec 10 step 2a).
+"""Plan outlines of columns, beams and walls for the canvas (spec 10 steps 2a, 3).
 
 World mm, plan y up, angles anticlockwise. Display geometry only: never used for
 engineering. The UI only maps these points to pixels.
@@ -8,12 +8,15 @@ engineering. The UI only maps these points to pixels.
 - Beam: a band b wide along the line from start node to end node; corners start-right,
   end-right, end-left, start-left (right = clockwise side of start → end); label at the
   middle, text turned with the beam and kept readable in (-90, 90].
+- Wall: one band `thickness` wide per polyline segment (as a beam); label at the middle of
+  the longest segment.
 """
 
+import itertools
 import math
 from dataclasses import dataclass
 
-from engine.model.elements import Beam, Column
+from engine.model.elements import Beam, Column, Wall
 from engine.model.grid_geometry import Point, readable_angle_deg
 from engine.model.project import Project
 
@@ -32,6 +35,16 @@ class BeamPlan:
     start: Point
     end: Point
     outline: tuple[Point, ...]
+    label_point: Point
+    text_angle_deg: float
+
+
+@dataclass(frozen=True)
+class WallPlan:
+    wall: Wall
+    storey_ids: tuple[str, ...]  # every storey it spans, lowest first
+    points: tuple[Point, ...]  # the polyline
+    outlines: tuple[tuple[Point, ...], ...]  # one band per segment
     label_point: Point
     text_angle_deg: float
 
@@ -63,10 +76,38 @@ def beam_outline(start: Point, end: Point, b_mm: float) -> tuple[Point, ...]:
     )
 
 
-def _spanned(project: Project, column: Column) -> tuple[str, ...]:
+def _spanned(project: Project, element: Column | Wall) -> tuple[str, ...]:
     ids = [s.id for s in project.storeys]
-    low, high = sorted((ids.index(column.storey_from), ids.index(column.storey_to)))
+    low, high = sorted((ids.index(element.storey_from), ids.index(element.storey_to)))
     return tuple(ids[low : high + 1])
+
+
+def wall_plans(project: Project) -> tuple[WallPlan, ...]:
+    nodes = {n.id: Point(n.x_mm, n.y_mm) for n in project.nodes}
+    plans: list[WallPlan] = []
+    for e in project.elements:
+        if not isinstance(e, Wall):
+            continue
+        points = tuple(nodes[n] for n in e.polyline)
+        pairs = list(itertools.pairwise(points))
+        start, end = max(pairs, key=lambda ab: math.dist(_xy(ab[0]), _xy(ab[1])))
+        middle = Point((start.x_mm + end.x_mm) / 2, (start.y_mm + end.y_mm) / 2)
+        angle = math.degrees(math.atan2(end.y_mm - start.y_mm, end.x_mm - start.x_mm))
+        plans.append(
+            WallPlan(
+                e,
+                _spanned(project, e),
+                points,
+                tuple(beam_outline(a, b, e.thickness_mm) for a, b in pairs),
+                middle,
+                readable_angle_deg(angle),
+            )
+        )
+    return tuple(plans)
+
+
+def _xy(p: Point) -> tuple[float, float]:
+    return p.x_mm, p.y_mm
 
 
 def element_plans(project: Project) -> tuple[tuple[ColumnPlan, ...], tuple[BeamPlan, ...]]:

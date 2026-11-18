@@ -12,9 +12,11 @@ from typing import Annotated, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from engine.model.base import Label, Text
+from engine.model.elements import SlabType
 from engine.model.geometry import GridAxis, GridType
 from engine.model.grid_entry import MAX_BAYS
 from engine.model.grid_geometry import DimensionKind
+from engine.model.panels import PanelShape
 from engine.model.project import ElementStatus
 from engine.model.settings import LengthUnit
 from engine.model.tree import NodeIcon, NodeKind
@@ -285,6 +287,59 @@ class BeamPlanOut(BaseModel):
     note_text: str | None  # "(cant.)": printed after the label and size
 
 
+class WallPlanOut(BaseModel):
+    """A wall or core on the plan (world mm): drawn on every storey in `storey_ids`."""
+
+    id: str
+    label_text: str  # "W1"
+    size_text: str  # "200" (thickness, whole mm)
+    note_text: str | None  # "(core)"
+    storey_ids: list[str]  # every storey it spans, lowest first
+    nodes: list[str]  # the polyline
+    points: list[PointOut]
+    outlines: list[list[PointOut]]  # one band per segment, as a beam outline
+    thickness_mm: float
+    is_core: bool
+    label_point: PointOut
+    text_angle_deg: float
+    status: ElementStatus
+
+
+class SlabPlanOut(BaseModel):
+    """A slab on the plan, drawn as its panel (unit 3.7)."""
+
+    id: str
+    label_text: str  # "S1"
+    size_text: str  # "150" (thickness, whole mm)
+    type_text: str  # "two-way" / "one-way" / "irregular"
+    storey_id: str
+    boundary: list[str]
+    slab_type: SlabType
+    thickness_mm: float
+    # None when its beams and walls no longer close exactly one panel (kept; spec 12 issue)
+    polygon: list[PointOut] | None
+    label_point: PointOut | None
+    issue: str | None  # broken panel, or a type that no longer fits the panel's shape
+    status: ElementStatus
+
+
+class PanelOut(BaseModel):
+    """A closed region of beams and walls on a storey, with or without a slab (unit 3.7)."""
+
+    key: str  # "S1:2": storey id and the panel's place on the storey
+    storey_id: str
+    polygon: list[PointOut]  # anticlockwise, world mm
+    members: list[str]  # beam / wall ids along the boundary
+    shape: PanelShape
+    suggested_type: SlabType
+    type_text: str
+    lx_text: str | None  # shorter side, project length unit (rectangular only)
+    ly_text: str | None
+    note: str | None  # irregular: "irregular panel: add a beam to split it ..."
+    slab_id: str | None  # the slab placed in it, if any
+    label_point: PointOut
+
+
 class ModelView(BaseModel):
     """The model as the editor shows it: grids and storeys in the length unit (levels in m),
     lowest storey first, the explorer tree and snap points. Element data joins it in
@@ -304,6 +359,9 @@ class ModelView(BaseModel):
     tree_expanded: list[str]  # expanded node keys that exist (saved, or the default)
     columns: list[ColumnPlanOut]  # spec 10 step 2a
     beams: list[BeamPlanOut]
+    walls: list[WallPlanOut]  # spec 10 step 3
+    slabs: list[SlabPlanOut]
+    panels: list[PanelOut]  # every storey
     cursor: CursorFormat
 
 

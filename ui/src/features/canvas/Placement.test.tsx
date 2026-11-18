@@ -291,7 +291,7 @@ describe("cantilevers (step 2d)", () => {
   }
 
   it("Tab types a length; the engine places the tip; marker and (cant.) label drawn", async () => {
-    const { container } = await openPlan("delete-undo");
+    const { container } = await openPlan("walls-delete");
     await placeCantilever(container);
     const marker = container.querySelector('[data-konva="Circle"][data-name="free-end"]');
     // Tip (12000, 6000) mm → screen (700, 200)
@@ -306,7 +306,7 @@ describe("cantilevers (step 2d)", () => {
   });
 
   it("nothing is sent for text that is not a length; Esc closes the box and keeps the start", async () => {
-    await openPlan("delete-undo");
+    await openPlan("walls-delete");
     fireEvent.keyDown(window, { key: "b" });
     click(701, 276);
     fireEvent.mouseMove(canvas(), { clientX: 700, clientY: 240 });
@@ -323,14 +323,14 @@ describe("cantilevers (step 2d)", () => {
   });
 
   it("Tab does nothing before a beam start", async () => {
-    await openPlan("delete-undo");
+    await openPlan("walls-delete");
     fireEvent.keyDown(window, { key: "b" });
     fireEvent.keyDown(window, { key: "Tab" });
     expect(screen.queryByRole("textbox", { name: /Cantilever length/ })).toBeNull();
   });
 
   it("a lone cantilever is refused: the engine message goes to the Errors panel", async () => {
-    const { container } = await openPlan("delete-undo");
+    const { container } = await openPlan("walls-delete");
     await placeCantilever(container);
     fireEvent.keyDown(window, { key: "Escape" }); // drop the chained start
     click(401, 276); // B/2: B5 ends here along line 2; up line B is perpendicular
@@ -348,7 +348,7 @@ describe("cantilevers (step 2d)", () => {
   });
 
   it("Properties says Beam (cantilever); deleting its back span warns; Ctrl+Z undoes it", async () => {
-    const { container } = await openPlan("delete-undo");
+    const { container } = await openPlan("walls-delete");
     await placeCantilever(container);
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.keyDown(window, { key: "Escape" }); // Select tool

@@ -608,16 +608,19 @@ export interface components {
             /** Text */
             text?: string | null;
         };
-        /** AddSlab */
+        /**
+         * AddSlab
+         * @description A slab in a panel (unit 3.7): `at`, a point inside it (world mm from the canvas, or
+         *     the project unit), or `boundary`, its beam / wall ids. Exactly one of the two. The type
+         *     defaults to the panel's suggestion; a boundary must close exactly one panel.
+         */
         AddSlab: {
+            /** At */
+            at?: components["schemas"]["PointIn"] | components["schemas"]["PlanPointMmIn"] | null;
             /** Boundary */
-            boundary: string[];
-            /**
-             * Slab Type
-             * @default two_way
-             * @enum {string}
-             */
-            slab_type: "one_way" | "two_way";
+            boundary?: string[] | null;
+            /** Slab Type */
+            slab_type?: ("one_way" | "two_way" | "irregular") | null;
             /** Storey Id */
             storey_id: string;
             /** Thickness Mm */
@@ -1733,12 +1736,18 @@ export interface components {
             length_unit: "mm" | "m";
             /** Length Unit Label */
             length_unit_label: string;
+            /** Panels */
+            panels: components["schemas"]["PanelOut"][];
             plan_extent: components["schemas"]["ExtentOut"] | null;
+            /** Slabs */
+            slabs: components["schemas"]["SlabPlanOut"][];
             /** Storeys */
             storeys: components["schemas"]["StoreyOut"][];
             tree: components["schemas"]["TreeNodeOut"];
             /** Tree Expanded */
             tree_expanded: string[];
+            /** Walls */
+            walls: components["schemas"]["WallPlanOut"][];
         };
         /**
          * MomentPointOut
@@ -1825,6 +1834,41 @@ export interface components {
             user: string;
             /** Value */
             value: number | string;
+        };
+        /**
+         * PanelOut
+         * @description A closed region of beams and walls on a storey, with or without a slab (unit 3.7).
+         */
+        PanelOut: {
+            /** Key */
+            key: string;
+            label_point: components["schemas"]["PointOut"];
+            /** Lx Text */
+            lx_text: string | null;
+            /** Ly Text */
+            ly_text: string | null;
+            /** Members */
+            members: string[];
+            /** Note */
+            note: string | null;
+            /** Polygon */
+            polygon: components["schemas"]["PointOut"][];
+            /**
+             * Shape
+             * @enum {string}
+             */
+            shape: "rectangular" | "irregular";
+            /** Slab Id */
+            slab_id: string | null;
+            /** Storey Id */
+            storey_id: string;
+            /**
+             * Suggested Type
+             * @enum {string}
+             */
+            suggested_type: "one_way" | "two_way" | "irregular";
+            /** Type Text */
+            type_text: string;
         };
         /**
          * PeakOut
@@ -2442,11 +2486,46 @@ export interface components {
              * @default two_way
              * @enum {string}
              */
-            slab_type: "one_way" | "two_way";
+            slab_type: "one_way" | "two_way" | "irregular";
             /** Storey Id */
             storey_id: string;
             /** Thickness Mm */
             thickness_mm: number;
+        };
+        /**
+         * SlabPlanOut
+         * @description A slab on the plan, drawn as its panel (unit 3.7).
+         */
+        SlabPlanOut: {
+            /** Boundary */
+            boundary: string[];
+            /** Id */
+            id: string;
+            /** Issue */
+            issue: string | null;
+            label_point: components["schemas"]["PointOut"] | null;
+            /** Label Text */
+            label_text: string;
+            /** Polygon */
+            polygon: components["schemas"]["PointOut"][] | null;
+            /** Size Text */
+            size_text: string;
+            /**
+             * Slab Type
+             * @enum {string}
+             */
+            slab_type: "one_way" | "two_way" | "irregular";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
+            /** Storey Id */
+            storey_id: string;
+            /** Thickness Mm */
+            thickness_mm: number;
+            /** Type Text */
+            type_text: string;
         };
         /** SoilProfile */
         SoilProfile: {
@@ -2660,6 +2739,40 @@ export interface components {
             storey_from: string;
             /** Storey To */
             storey_to: string;
+            /** Thickness Mm */
+            thickness_mm: number;
+        };
+        /**
+         * WallPlanOut
+         * @description A wall or core on the plan (world mm): drawn on every storey in `storey_ids`.
+         */
+        WallPlanOut: {
+            /** Id */
+            id: string;
+            /** Is Core */
+            is_core: boolean;
+            label_point: components["schemas"]["PointOut"];
+            /** Label Text */
+            label_text: string;
+            /** Nodes */
+            nodes: string[];
+            /** Note Text */
+            note_text: string | null;
+            /** Outlines */
+            outlines: components["schemas"]["PointOut"][][];
+            /** Points */
+            points: components["schemas"]["PointOut"][];
+            /** Size Text */
+            size_text: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
+            /** Storey Ids */
+            storey_ids: string[];
+            /** Text Angle Deg */
+            text_angle_deg: number;
             /** Thickness Mm */
             thickness_mm: number;
         };

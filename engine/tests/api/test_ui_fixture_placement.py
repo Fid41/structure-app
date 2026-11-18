@@ -59,6 +59,10 @@ def _delete(ids: list[str], dry_run: bool = False) -> dict[str, Any]:
     return {"type": "delete_elements", "ids": ids, "dry_run": dry_run}  # as the UI sends it
 
 
+def _wall(start: dict[str, Any], end: dict[str, Any]) -> dict[str, Any]:
+    return {"type": "add_wall", "storey_from": "S1", "points": [start, end]}
+
+
 def _set(ids: list[str], field: str, value: Any) -> dict[str, Any]:
     return {"type": "set_property", "ids": ids, "field": field, "value": value}
 
@@ -144,17 +148,28 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("props-b1-flange", "POST", "commands", _set(["B1"], "flange", _FLANGE), 200),
     ("props-bad-b", "POST", "commands", _set(["C3"], "b_mm", 230.5), 422),
     ("props-undo", "POST", "undo", None, 200),
-    # Delete (step 2c-2): a slab on B1, then B1 with a dry run first; one undo restores both.
+    # Delete (step 2c-2): walls on lines A and B close bay A-B with B1, B4, B5 (a slab needs a
+    # closed panel, unit 3.7); a slab placed inside it, then B1 deleted with a dry run first;
+    # one undo restores both. The walls go again before the cantilever steps.
+    ("wall-a", "POST", "commands", _wall({"x_mm": 0, "y_mm": 0}, {"x_mm": 0, "y_mm": 4500}), 200),
+    (
+        "wall-b",
+        "POST",
+        "commands",
+        _wall({"x_mm": 6000, "y_mm": 0}, {"x_mm": 6000, "y_mm": 4500}),
+        200,
+    ),
     (
         "slab-on-b1",
         "POST",
         "commands",
-        {"type": "add_slab", "storey_id": "S1", "boundary": ["B1"]},
+        {"type": "add_slab", "storey_id": "S1", "at": {"x_mm": 3000, "y_mm": 2000}},
         200,
     ),
     ("delete-preview", "POST", "commands", _delete(["B1"], dry_run=True), 200),
     ("delete-b1", "POST", "commands", _delete(["B1"]), 200),
     ("delete-undo", "POST", "undo", None, 200),
+    ("walls-delete", "POST", "commands", _delete(["W1", "W2"]), 200),
     # Cantilevers (step 2d): from C/2 along line C (in line with B3), Tab + 1500; one from
     # B/2 up line B (perpendicular to B5, no column) refused; delete preview warns; undo.
     ("cant-c2", "POST", "commands", _beam("S1", _C2, _free(12000, 5200, 1500, "C")), 200),
@@ -223,6 +238,8 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     assert by_name["delete-b1"]["history"]["undo_label"] == "Delete B1 (+1 dependent)"
     restored = [e["id"] for e in by_name["delete-undo"]["project"]["elements"]]
     assert "B1" in restored and "S1" in restored
+    assert by_name["slab-on-b1"]["view"]["slabs"][0]["boundary"] == ["B1", "W2", "B5", "B4", "W1"]
+    assert by_name["walls-delete"]["history"]["undo_label"] == "Delete W1, W2 (+1 dependent)"
     cant = next(b for b in by_name["cant-c2"]["view"]["beams"] if b["id"] == "B7")
     assert (cant["is_cantilever"], cant["free_end"], cant["note_text"]) == (
         True,

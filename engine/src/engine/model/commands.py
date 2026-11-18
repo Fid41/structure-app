@@ -13,6 +13,8 @@ for the undo history and the ids it created. Rules:
   (loads, results, overrides, drawing edits), in one command (founder). `preview_delete`
   lists them first, for the UI's confirmation.
 - Nodes no element uses are removed after every command.
+- A slab goes in a panel (closed loop of beams/walls, `panels.py`), picked by a point inside
+  it; its type must fit the panel's shape (unit 3.7).
 - A beam end may be free (spec 10 step 2d): a length from the start point toward a point
   or along a grid line through the start. Its tip node records no grid lines, so it follows
   its start node (`node_follow`). A cantilever that would not be held is refused.
@@ -40,7 +42,9 @@ from engine.model.elements import (
     Wall,
 )
 from engine.model.geometry import Grid, GridLineRef, Node
+from engine.model.grid_geometry import Point
 from engine.model.node_follow import grid_local
+from engine.model.panels import detect_panels, matching, panel_at, slab_panel, type_problem
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
 from engine.validation.cantilevers import is_cantilever, is_held, unsupported_message
 
@@ -317,21 +321,63 @@ def _line_direction(project: Project, ref: GridLineRef, through: Node) -> tuple[
 def add_slab(
     project: Project,
     storey_id: str,
-    boundary: Sequence[str],
-    slab_type: SlabType = "two_way",
+    boundary: Sequence[str] | None = None,
+    slab_type: SlabType | None = None,
     thickness_mm: float | None = None,
+    at: PlanPoint | None = None,
 ) -> Applied:
+    """A slab in a panel: picked by a point inside it (`at`, the innermost panel), or by its
+    boundary beams and walls, which must close exactly one panel (founder). The type defaults
+    to the panel's suggestion and must fit the panel's shape (unit 3.7)."""
+    if (boundary is None) == (at is None):
+        raise CommandError("give either a point inside the panel or its boundary, not both")
+    if storey_id not in {s.id for s in project.storeys}:
+        raise CommandError(f"unknown storey {storey_id}")
+    panels = detect_panels(project, storey_id)
+    if at is not None:
+        panel = panel_at(panels, Point(at.x_mm, at.y_mm))
+        if panel is None:
+            raise CommandError(
+                f"no closed panel here: click inside beams or walls that close a loop"
+                f" on storey {storey_id}"
+            )
+        boundary = panel.members
+    assert boundary is not None
+    found = matching(panels, boundary)
+    if len(found) > 1:
+        raise CommandError(
+            "the beams and walls around this panel also bound another panel;"
+            " add a beam or wall to tell them apart"
+        )
+    if not found:
+        raise CommandError(
+            f"no closed panel has the boundary {', '.join(boundary)} on storey {storey_id};"
+            " a slab needs beams or walls that close a loop"
+        )
+    panel = found[0]
+    taken = [
+        e.id
+        for e in project.elements
+        if isinstance(e, Slab) and e.storey_id == storey_id and set(e.boundary) == set(boundary)
+    ]
+    if taken:
+        raise CommandError(f"this panel already has slab {taken[0]}")
+    chosen = slab_type or panel.suggested_type
     thickness = project.settings.default_sizes.slab_thickness_mm
-    return _added(
+    applied = _added(
         project,
         SLAB_PREFIX,
         "slab",
         Slab,
         storey_id=storey_id,
         boundary=tuple(boundary),
-        slab_type=slab_type,
+        slab_type=chosen,
         thickness_mm=thickness if thickness_mm is None else thickness_mm,
     )
+    problem = type_problem(applied.created[0], chosen, panel)
+    if problem:
+        raise CommandError(problem)
+    return applied
 
 
 def add_wall(
@@ -422,9 +468,14 @@ def set_property(
             raise CommandError(f"{element_id}: {field} cannot be edited here (allowed: {allowed})")
         data = {**element.model_dump(), field: value}
         try:
-            changed[element_id] = type(element).model_validate(data)
+            edited = type(element).model_validate(data)
         except ValidationError as error:
             raise CommandError(f"{element_id}: {_message(error)}") from error
+        if isinstance(edited, Slab) and field == "slab_type":
+            problem = type_problem(element_id, edited.slab_type, slab_panel(project, edited))
+            if problem:
+                raise CommandError(problem)
+        changed[element_id] = edited
     who = element_ids[0] if len(element_ids) == 1 else f"{len(element_ids)} elements"
     return Applied(_replaced(project, changed), f"Edit {who}: {field}")
 

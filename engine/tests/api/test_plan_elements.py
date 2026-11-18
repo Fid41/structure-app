@@ -200,10 +200,6 @@ def test_label_and_size_text_follow_property_edits(client: TestClient) -> None:
             },
             "B1: flange.hf_mm: 150.2 mm: use whole millimetres",
         ),
-        (
-            {"type": "add_slab", "storey_id": "S1", "boundary": ["B1"], "thickness_mm": 175.5},
-            "thickness_mm: 175.5 mm: use whole millimetres",
-        ),
     ],
 )
 def test_section_sizes_must_be_whole_millimetres(

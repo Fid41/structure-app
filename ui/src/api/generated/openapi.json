@@ -278,23 +278,52 @@
       },
       "AddSlab": {
         "additionalProperties": false,
+        "description": "A slab in a panel (unit 3.7): `at`, a point inside it (world mm from the canvas, or\nthe project unit), or `boundary`, its beam / wall ids. Exactly one of the two. The type\ndefaults to the panel's suggestion; a boundary must close exactly one panel.",
         "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/PlanPointMmIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
           "boundary": {
-            "items": {
-              "type": "string"
-            },
-            "minItems": 1,
-            "title": "Boundary",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary"
           },
           "slab_type": {
-            "default": "two_way",
-            "enum": [
-              "one_way",
-              "two_way"
+            "anyOf": [
+              {
+                "enum": [
+                  "one_way",
+                  "two_way",
+                  "irregular"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Slab Type",
-            "type": "string"
+            "title": "Slab Type"
           },
           "storey_id": {
             "title": "Storey Id",
@@ -320,8 +349,7 @@
         },
         "required": [
           "type",
-          "storey_id",
-          "boundary"
+          "storey_id"
         ],
         "title": "AddSlab",
         "type": "object"
@@ -2824,6 +2852,13 @@
             "title": "Length Unit Label",
             "type": "string"
           },
+          "panels": {
+            "items": {
+              "$ref": "#/components/schemas/PanelOut"
+            },
+            "title": "Panels",
+            "type": "array"
+          },
           "plan_extent": {
             "anyOf": [
               {
@@ -2833,6 +2868,13 @@
                 "type": "null"
               }
             ]
+          },
+          "slabs": {
+            "items": {
+              "$ref": "#/components/schemas/SlabPlanOut"
+            },
+            "title": "Slabs",
+            "type": "array"
           },
           "storeys": {
             "items": {
@@ -2849,6 +2891,13 @@
               "type": "string"
             },
             "title": "Tree Expanded",
+            "type": "array"
+          },
+          "walls": {
+            "items": {
+              "$ref": "#/components/schemas/WallPlanOut"
+            },
+            "title": "Walls",
             "type": "array"
           }
         },
@@ -2867,6 +2916,9 @@
           "tree_expanded",
           "columns",
           "beams",
+          "walls",
+          "slabs",
+          "panels",
           "cursor"
         ],
         "title": "ModelView",
@@ -3092,6 +3144,117 @@
           "timestamp"
         ],
         "title": "Override",
+        "type": "object"
+      },
+      "PanelOut": {
+        "description": "A closed region of beams and walls on a storey, with or without a slab (unit 3.7).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label_point": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "lx_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lx Text"
+          },
+          "ly_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ly Text"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "polygon": {
+            "items": {
+              "$ref": "#/components/schemas/PointOut"
+            },
+            "title": "Polygon",
+            "type": "array"
+          },
+          "shape": {
+            "enum": [
+              "rectangular",
+              "irregular"
+            ],
+            "title": "Shape",
+            "type": "string"
+          },
+          "slab_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slab Id"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "suggested_type": {
+            "enum": [
+              "one_way",
+              "two_way",
+              "irregular"
+            ],
+            "title": "Suggested Type",
+            "type": "string"
+          },
+          "type_text": {
+            "title": "Type Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "storey_id",
+          "polygon",
+          "members",
+          "shape",
+          "suggested_type",
+          "type_text",
+          "lx_text",
+          "ly_text",
+          "note",
+          "slab_id",
+          "label_point"
+        ],
+        "title": "PanelOut",
         "type": "object"
       },
       "PeakOut": {
@@ -4384,7 +4547,8 @@
             "default": "two_way",
             "enum": [
               "one_way",
-              "two_way"
+              "two_way",
+              "irregular"
             ],
             "title": "Slab Type",
             "type": "string"
@@ -4409,6 +4573,113 @@
           "thickness_mm"
         ],
         "title": "Slab",
+        "type": "object"
+      },
+      "SlabPlanOut": {
+        "description": "A slab on the plan, drawn as its panel (unit 3.7).",
+        "properties": {
+          "boundary": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Boundary",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue"
+          },
+          "label_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label_text": {
+            "title": "Label Text",
+            "type": "string"
+          },
+          "polygon": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PointOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polygon"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
+          },
+          "slab_type": {
+            "enum": [
+              "one_way",
+              "two_way",
+              "irregular"
+            ],
+            "title": "Slab Type",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_designed",
+              "pass",
+              "fail",
+              "out_of_date",
+              "override_fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "thickness_mm": {
+            "title": "Thickness Mm",
+            "type": "number"
+          },
+          "type_text": {
+            "title": "Type Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label_text",
+          "size_text",
+          "type_text",
+          "storey_id",
+          "boundary",
+          "slab_type",
+          "thickness_mm",
+          "polygon",
+          "label_point",
+          "issue",
+          "status"
+        ],
+        "title": "SlabPlanOut",
         "type": "object"
       },
       "SoilProfile": {
@@ -5024,6 +5295,108 @@
           "thickness_mm"
         ],
         "title": "Wall",
+        "type": "object"
+      },
+      "WallPlanOut": {
+        "description": "A wall or core on the plan (world mm): drawn on every storey in `storey_ids`.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_core": {
+            "title": "Is Core",
+            "type": "boolean"
+          },
+          "label_point": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "label_text": {
+            "title": "Label Text",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "note_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Text"
+          },
+          "outlines": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/PointOut"
+              },
+              "type": "array"
+            },
+            "title": "Outlines",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_designed",
+              "pass",
+              "fail",
+              "out_of_date",
+              "override_fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Storey Ids",
+            "type": "array"
+          },
+          "text_angle_deg": {
+            "title": "Text Angle Deg",
+            "type": "number"
+          },
+          "thickness_mm": {
+            "title": "Thickness Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label_text",
+          "size_text",
+          "note_text",
+          "storey_ids",
+          "nodes",
+          "points",
+          "outlines",
+          "thickness_mm",
+          "is_core",
+          "label_point",
+          "text_angle_deg",
+          "status"
+        ],
+        "title": "WallPlanOut",
         "type": "object"
       }
     }

@@ -159,12 +159,53 @@ def test_add_slab_and_wall(client: TestClient) -> None:
         thickness_mm=200,
         is_core=True,
     )
+    close_bay(client)
     slab = command(
         client,
-        {"type": "add_slab", "storey_id": "S2", "boundary": ["B1", "W1"], "slab_type": "one_way"},
+        {
+            "type": "add_slab",
+            "storey_id": "S2",
+            "boundary": ["B1", "B2", "W1", "B3"],
+            "slab_type": "one_way",
+        },
     )
     assert slab["created"] == ["S1"]
     assert element(project_of(slab), "S1").thickness_mm == 150
+
+
+def close_bay(client: TestClient) -> None:
+    """B2 and B3 on S2 close the bay B1 (y 0) / W1 (y 4500) (unit 3.7: slabs need a panel)."""
+    for x in (0, 6000):
+        command(
+            client,
+            {
+                "type": "add_beam",
+                "storey_id": "S2",
+                "start": {"x": x, "y": 0},
+                "end": {"x": x, "y": 4500},
+            },
+        )
+
+
+def test_add_slab_undoes_and_redoes_exactly(client: TestClient) -> None:
+    frame(client)
+    command(
+        client,
+        {
+            "type": "add_wall",
+            "storey_from": "S2",
+            "points": [{"x": 0, "y": 4500}, {"x": 6000, "y": 4500}],
+        },
+    )
+    close_bay(client)
+    before = project_of(call(client, "GET", "project/current"))
+    done = command(
+        client, {"type": "add_slab", "storey_id": "S2", "boundary": ["B1", "B2", "W1", "B3"]}
+    )
+    after = project_of(done)
+    assert done["history"]["undo_label"] == "Add slab S1"
+    assert model_state(project_of(call(client, "POST", "undo"))) == model_state(before)
+    assert model_state(project_of(call(client, "POST", "redo"))) == model_state(after)
 
 
 def test_move_column_and_multi_select_edit(client: TestClient) -> None:
@@ -239,7 +280,6 @@ COMMANDS: list[tuple[str, dict[str, Any], str]] = [
         },
         "Add beam B2",
     ),
-    ("add slab", {"type": "add_slab", "storey_id": "S2", "boundary": ["B1"]}, "Add slab S1"),
     (
         "add wall",
         {

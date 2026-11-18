@@ -152,6 +152,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -399,6 +402,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -727,6 +733,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -1136,6 +1145,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -1545,6 +1557,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -1954,6 +1969,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -2379,6 +2397,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -2787,6 +2808,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -3112,6 +3136,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -3510,6 +3537,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -4215,6 +4245,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -5542,6 +5575,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -6993,6 +7029,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -8592,6 +8631,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -10254,6 +10296,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -11916,6 +11961,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -13446,6 +13494,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -14984,6 +15035,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -16522,6 +16576,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -18060,6 +18117,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -19708,6 +19768,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -21473,6 +21536,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -23119,6 +23185,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -24882,6 +24951,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -26656,6 +26728,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -28421,6 +28496,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -29889,6 +29967,9 @@
           ],
           "columns": [],
           "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,

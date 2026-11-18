@@ -10,7 +10,8 @@ from pydantic import Field, model_validator
 
 from engine.model.base import Frozen, Id, Positive, Text, WholeMm
 
-SlabType = Literal["one_way", "two_way"]
+# "irregular": a non-rectangular panel (unit 3.7); design refuses it (spec 19).
+SlabType = Literal["one_way", "two_way", "irregular"]
 FlangeKind = Literal["T", "L"]
 FoundationType = Literal["pad", "strip", "combined"]
 

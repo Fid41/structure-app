@@ -66,6 +66,9 @@
     ],
     "columns": [],
     "beams": [],
+    "walls": [],
+    "slabs": [],
+    "panels": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -973,6 +976,9 @@
     ],
     "columns": [],
     "beams": [],
+    "walls": [],
+    "slabs": [],
+    "panels": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -1880,6 +1886,9 @@
     ],
     "columns": [],
     "beams": [],
+    "walls": [],
+    "slabs": [],
+    "panels": [],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -2685,6 +2694,9 @@
     ],
     "columns": [],
     "beams": [],
+    "walls": [],
+    "slabs": [],
+    "panels": [],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -3644,6 +3656,179 @@
         "is_cantilever": false,
         "free_end": null,
         "note_text": null
+      }
+    ],
+    "walls": [
+      {
+        "id": "W1",
+        "label_text": "W1",
+        "size_text": "200",
+        "note_text": "(core)",
+        "storey_ids": [
+          "GF",
+          "L1"
+        ],
+        "nodes": [
+          "N3",
+          "N4",
+          "N1"
+        ],
+        "points": [
+          {
+            "x_mm": 6000.0,
+            "y_mm": 4500.25
+          },
+          {
+            "x_mm": 0.3,
+            "y_mm": 4500.25
+          },
+          {
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          }
+        ],
+        "outlines": [
+          [
+            {
+              "x_mm": 6000.0,
+              "y_mm": 4600.25
+            },
+            {
+              "x_mm": 0.3,
+              "y_mm": 4600.25
+            },
+            {
+              "x_mm": 0.3,
+              "y_mm": 4400.25
+            },
+            {
+              "x_mm": 6000.0,
+              "y_mm": 4400.25
+            }
+          ],
+          [
+            {
+              "x_mm": -99.7,
+              "y_mm": 4500.257
+            },
+            {
+              "x_mm": -100.0,
+              "y_mm": 0.007
+            },
+            {
+              "x_mm": 100.0,
+              "y_mm": -0.007
+            },
+            {
+              "x_mm": 100.3,
+              "y_mm": 4500.243
+            }
+          ]
+        ],
+        "thickness_mm": 200.0,
+        "is_core": true,
+        "label_point": {
+          "x_mm": 3000.15,
+          "y_mm": 4500.25
+        },
+        "text_angle_deg": 0.0,
+        "status": "not_designed"
+      }
+    ],
+    "slabs": [
+      {
+        "id": "S1",
+        "label_text": "S1",
+        "size_text": "175",
+        "type_text": "two-way",
+        "storey_id": "L1",
+        "boundary": [
+          "B1",
+          "B2",
+          "W1"
+        ],
+        "slab_type": "two_way",
+        "thickness_mm": 175.0,
+        "polygon": [
+          {
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          {
+            "x_mm": 6000.0,
+            "y_mm": 0.0
+          },
+          {
+            "x_mm": 6000.0,
+            "y_mm": 4500.25
+          },
+          {
+            "x_mm": 0.3,
+            "y_mm": 4500.25
+          }
+        ],
+        "label_point": {
+          "x_mm": 3000.075,
+          "y_mm": 2250.106
+        },
+        "issue": null,
+        "status": "not_designed"
+      },
+      {
+        "id": "S2",
+        "label_text": "S2",
+        "size_text": "150",
+        "type_text": "one-way",
+        "storey_id": "L1",
+        "boundary": [
+          "B1"
+        ],
+        "slab_type": "one_way",
+        "thickness_mm": 150.0,
+        "polygon": null,
+        "label_point": null,
+        "issue": "S2: its beams and walls no longer close exactly one panel",
+        "status": "not_designed"
+      }
+    ],
+    "panels": [
+      {
+        "key": "L1:1",
+        "storey_id": "L1",
+        "polygon": [
+          {
+            "x_mm": 0.0,
+            "y_mm": 0.0
+          },
+          {
+            "x_mm": 6000.0,
+            "y_mm": 0.0
+          },
+          {
+            "x_mm": 6000.0,
+            "y_mm": 4500.25
+          },
+          {
+            "x_mm": 0.3,
+            "y_mm": 4500.25
+          }
+        ],
+        "members": [
+          "B1",
+          "B2",
+          "W1"
+        ],
+        "shape": "rectangular",
+        "suggested_type": "two_way",
+        "type_text": "two-way",
+        "lx_text": "4500",
+        "ly_text": "6000",
+        "note": null,
+        "slab_id": "S1",
+        "label_point": {
+          "x_mm": 3000.075,
+          "y_mm": 2250.106
+        }
       }
     ],
     "cursor": {

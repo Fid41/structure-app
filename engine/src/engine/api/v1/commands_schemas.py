@@ -5,9 +5,9 @@ Plan points (`x`, `y`) are in the project's length unit and converted to mm by t
 section sizes and the founding depth are always mm (their field names say so).
 """
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 from engine.model.elements import BeamFlange, FoundationType, SlabType
 
@@ -78,11 +78,22 @@ class AddBeam(_Request):
 
 
 class AddSlab(_Request):
+    """A slab in a panel (unit 3.7): `at`, a point inside it (world mm from the canvas, or
+    the project unit), or `boundary`, its beam / wall ids. Exactly one of the two. The type
+    defaults to the panel's suggestion; a boundary must close exactly one panel."""
+
     type: Literal["add_slab"]
     storey_id: str
-    boundary: Ids  # supporting beam / wall ids (panel detection arrives in step 3)
-    slab_type: SlabType = "two_way"
+    at: PointIn | PlanPointMmIn | None = None
+    boundary: Ids | None = None
+    slab_type: SlabType | None = None
     thickness_mm: Size | None = None
+
+    @model_validator(mode="after")
+    def _one_way_to_pick(self) -> Self:
+        if (self.at is None) == (self.boundary is None):
+            raise ValueError("give at (a point inside the panel) or boundary, not both")
+        return self
 
 
 class AddWall(_Request):

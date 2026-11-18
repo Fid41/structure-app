@@ -84,8 +84,10 @@ def _run(project: Project, body: Command) -> cmd.Applied:
                 project, body.storey_id, start, end, body.b_mm, body.h_mm, body.flange
             )
         case AddSlab():
+            inside = None if body.at is None else _location(body.at, project)
+            assert not isinstance(inside, str)
             return cmd.add_slab(
-                project, body.storey_id, body.boundary, body.slab_type, body.thickness_mm
+                project, body.storey_id, body.boundary, body.slab_type, body.thickness_mm, inside
             )
         case AddWall():
             points = [_location(p, project) for p in body.points]

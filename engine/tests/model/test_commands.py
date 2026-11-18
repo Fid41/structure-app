@@ -173,11 +173,13 @@ def test_add_beam_needs_two_different_points() -> None:
 
 
 def test_add_slab_wall_and_foundation() -> None:
-    project = ok(cmd.add_slab(full_project(), "L1", ["B1", "B2"]))
-    assert element(project, "S3") == Slab(
-        id="S3", storey_id="L1", boundary=("B1", "B2"), slab_type="two_way", thickness_mm=150
+    # S1 is deleted first: B1, B2 and W1 close the only panel on L1 (unit 3.7 rule).
+    without_s1 = ok(cmd.delete_elements(full_project(), ["S1"]))
+    project = ok(cmd.add_slab(without_s1, "L1", ["B1", "B2", "W1"]))
+    assert element(project, "S1") == Slab(
+        id="S1", storey_id="L1", boundary=("B1", "B2", "W1"), slab_type="two_way", thickness_mm=150
     )
-    project = ok(cmd.add_wall(project, "GF", None, [PlanPoint(0, 3000), "N1"], is_core=True))
+    project = ok(cmd.add_wall(project, "GF", None, [PlanPoint(0, -3000), "N1"], is_core=True))
     wall = element(project, "W2")
     assert wall == Wall(
         id="W2",
@@ -195,8 +197,8 @@ def test_add_slab_wall_and_foundation() -> None:
 
 
 def test_add_slab_on_a_column_is_refused() -> None:
-    with pytest.raises(ValidationError, match="S3: unknown beam or wall C1"):
-        ok(cmd.add_slab(full_project(), "L1", ["C1"]))
+    with pytest.raises(cmd.CommandError, match="no closed panel has the boundary C1 on storey L1"):
+        cmd.add_slab(full_project(), "L1", ["C1"])
 
 
 def test_add_wall_with_repeated_point_is_refused() -> None:

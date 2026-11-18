@@ -129,7 +129,10 @@ class Project(Frozen):
 
         # References are known now (checked above).
         _no_duplicate_columns(self.elements, [s.id for s in self.storeys])
-        _no_overlapping_beams(self.elements, {n.id: n for n in self.nodes})
+        node_map = {n.id: n for n in self.nodes}
+        _no_overlapping_beams(self.elements, node_map)
+        _no_overlapping_walls(self.elements, node_map, [s.id for s in self.storeys])
+        _no_duplicate_slabs(self.elements)
 
         cases = {c.id for c in self.loads.cases}
         for load in self.loads.applied:
@@ -224,25 +227,71 @@ def _no_overlapping_beams(elements: Sequence[Element], nodes: dict[str, Node]) -
                         f"{later.id} duplicates {earlier.id}: same nodes"
                         f" {earlier.start_node}-{earlier.end_node} on storey {storey_id}"
                     )
-                if _collinear_overlap_mm(earlier, later, nodes) > NODE_MERGE_TOLERANCE_mm:
+                first = (earlier.start_node, earlier.end_node)
+                second = (later.start_node, later.end_node)
+                if _collinear_overlap_mm(first, second, nodes) > NODE_MERGE_TOLERANCE_mm:
                     raise ValueError(
                         f"{later.id} overlaps {earlier.id} on storey {storey_id}"
                         " (collinear beams sharing a length)"
                     )
 
 
-def _collinear_overlap_mm(first: Beam, second: Beam, nodes: dict[str, Node]) -> float:
-    """Shared length of two beams on one line (0 when not on one line)."""
-    a, b = nodes[first.start_node], nodes[first.end_node]
+def _collinear_overlap_mm(
+    first: tuple[str, str], second: tuple[str, str], nodes: dict[str, Node]
+) -> float:
+    """Shared length of two node-to-node segments on one line (0 when not on one line)."""
+    a, b = nodes[first[0]], nodes[first[1]]
     length = math.hypot(b.x_mm - a.x_mm, b.y_mm - a.y_mm)
     ux, uy = (b.x_mm - a.x_mm) / length, (b.y_mm - a.y_mm) / length
     along: list[float] = []
-    for n in (nodes[second.start_node], nodes[second.end_node]):
+    for n in (nodes[second[0]], nodes[second[1]]):
         dx, dy = n.x_mm - a.x_mm, n.y_mm - a.y_mm
         if abs(dx * uy - dy * ux) > NODE_MERGE_TOLERANCE_mm:
-            return 0.0  # off the first beam's line
+            return 0.0  # off the first segment's line
         along.append(dx * ux + dy * uy)
     return min(length, max(along)) - max(0.0, min(along))
+
+
+def _no_overlapping_walls(
+    elements: Sequence[Element], nodes: dict[str, Node], storey_order: list[str]
+) -> None:
+    """Wall segments on overlapping storeys may not lie on one line and share a length
+    (unit 3.7, as beams); meeting end to end is allowed. Covers one wall doubling back."""
+    segments: list[tuple[Wall, int, int, tuple[str, str]]] = []
+    for e in elements:
+        if not isinstance(e, Wall):
+            continue
+        low, high = sorted((storey_order.index(e.storey_from), storey_order.index(e.storey_to)))
+        for i, pair in enumerate(zip(e.polyline, e.polyline[1:], strict=False)):
+            for other, other_low, other_high, other_pair in segments:
+                if low > other_high or other_low > high:
+                    continue
+                if set(pair) == set(other_pair) or (
+                    _collinear_overlap_mm(other_pair, pair, nodes) > NODE_MERGE_TOLERANCE_mm
+                ):
+                    if other is e:
+                        raise ValueError(
+                            f"{e.id} doubles back on itself (segment {i + 1},"
+                            f" nodes {pair[0]}-{pair[1]})"
+                        )
+                    raise ValueError(
+                        f"{e.id} overlaps {other.id} (collinear walls sharing a length"
+                        " on overlapping storeys)"
+                    )
+            segments.append((e, low, high, pair))
+
+
+def _no_duplicate_slabs(elements: Sequence[Element]) -> None:
+    """One slab per boundary on a storey (unit 3.7)."""
+    seen: dict[tuple[str, frozenset[str]], str] = {}
+    for e in elements:
+        if isinstance(e, Slab):
+            key = (e.storey_id, frozenset(e.boundary))
+            if key in seen:
+                raise ValueError(
+                    f"{e.id} duplicates {seen[key]}: same boundary on storey {e.storey_id}"
+                )
+            seen[key] = e.id
 
 
 def _storey_refs(e: Element) -> tuple[str, ...]:

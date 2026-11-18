@@ -20,7 +20,14 @@ from engine.calc_trace.display import (
     level_text_m,
 )
 from engine.model.commands import next_id, without_missing_grid_refs
-from engine.model.element_geometry import BeamPlan, ColumnPlan, element_plans
+from engine.model.element_geometry import (
+    BeamPlan,
+    ColumnPlan,
+    WallPlan,
+    element_plans,
+    wall_plans,
+)
+from engine.model.elements import Slab, SlabType
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
 from engine.model.grid_entry import (
     BAY_ENTRY_EXAMPLE,
@@ -41,12 +48,14 @@ from engine.model.grid_geometry import (
 from engine.model.grid_intersections import grid_intersections
 from engine.model.grid_labels import next_label
 from engine.model.node_follow import nodes_following_grids
+from engine.model.panels import IRREGULAR_NOTE, Panel, detect_panels, label_point, matching
 from engine.model.project import ElementStatus, Project, revalidated
 from engine.model.settings import LengthUnit, ProjectSettings
 from engine.model.tree import TreeNode, expanded_keys, grid_tree_text, model_tree, tree_keys
 from engine.model.tree_counts import StoreyCounts, foundation_count, storey_element_counts
 from engine.units import MM_PER_LENGTH_UNIT, length_to_mm, m_to_mm, mm_to_m
 from engine.validation.cantilevers import is_cantilever
+from engine.validation.slabs import slab_issues
 
 from .grids_storeys_schemas import (
     AddLinesRequest,
@@ -66,13 +75,16 @@ from .grids_storeys_schemas import (
     ModelResponse,
     ModelView,
     NextLabels,
+    PanelOut,
     PointOut,
+    SlabPlanOut,
     StoreyIn,
     StoreyOrderRequest,
     StoreyOut,
     TreeExpandedRequest,
     TreeNodeOut,
     VectorOut,
+    WallPlanOut,
 )
 from .project import project_response, run_session_action, session_of
 
@@ -200,6 +212,7 @@ def model_view(project: Project) -> ModelView:
     tree = model_tree(project)
     columns, beams = element_plans(project)
     status = {r.element_id: r.status for r in project.results}
+    panels = {s.id: detect_panels(project, s.id) for s in project.storeys}
     return ModelView(
         length_unit=unit,
         length_unit_label=unit,
@@ -224,6 +237,9 @@ def model_view(project: Project) -> ModelView:
         tree_expanded=list(expanded_keys(project, tree)),
         columns=[_column_out(c, status) for c in columns],
         beams=[_beam_out(b, status, is_cantilever(project, b.beam)) for b in beams],
+        walls=[_wall_out(w, status) for w in wall_plans(project)],
+        slabs=_slabs_out(project, panels, status),
+        panels=_panels_out(project, panels),
         cursor=CursorFormat(
             mm_per_unit=MM_PER_LENGTH_UNIT[unit], decimals=LENGTH_DECIMALS[unit], unit_label=unit
         ),
@@ -278,6 +294,100 @@ def _beam_out(plan: BeamPlan, status: dict[str, ElementStatus], cantilever: bool
         free_end=_point(plan.end) if cantilever else None,
         note_text=CANTILEVER_NOTE if cantilever else None,
     )
+
+
+CORE_NOTE = "(core)"
+TYPE_TEXT: dict[SlabType, str] = {
+    "one_way": "one-way",
+    "two_way": "two-way",
+    "irregular": "irregular",
+}
+
+
+def _wall_out(plan: WallPlan, status: dict[str, ElementStatus]) -> WallPlanOut:
+    w = plan.wall
+    return WallPlanOut(
+        id=w.id,
+        label_text=w.id,
+        size_text=format_fixed(w.thickness_mm, 0),
+        note_text=CORE_NOTE if w.is_core else None,
+        storey_ids=list(plan.storey_ids),
+        nodes=list(w.polyline),
+        points=[_point(p) for p in plan.points],
+        outlines=[[_point(p) for p in outline] for outline in plan.outlines],
+        thickness_mm=w.thickness_mm,
+        is_core=w.is_core,
+        label_point=_point(plan.label_point),
+        text_angle_deg=round(plan.text_angle_deg, DIRECTION_DECIMALS) + 0.0,
+        status=status.get(w.id, "not_designed"),
+    )
+
+
+def _slabs_out(
+    project: Project, panels: dict[str, tuple[Panel, ...]], status: dict[str, ElementStatus]
+) -> list[SlabPlanOut]:
+    issues = dict(slab_issues(project))
+    slabs: list[SlabPlanOut] = []
+    for e in project.elements:
+        if not isinstance(e, Slab):
+            continue
+        found = matching(panels[e.storey_id], e.boundary)
+        panel = found[0] if len(found) == 1 else None
+        slabs.append(
+            SlabPlanOut(
+                id=e.id,
+                label_text=e.id,
+                size_text=format_fixed(e.thickness_mm, 0),
+                type_text=TYPE_TEXT[e.slab_type],
+                storey_id=e.storey_id,
+                boundary=list(e.boundary),
+                slab_type=e.slab_type,
+                thickness_mm=e.thickness_mm,
+                polygon=None if panel is None else [_point(p) for p in panel.polygon],
+                label_point=None if panel is None else _point(label_point(panel.polygon)),
+                issue=issues.get(e.id),
+                status=status.get(e.id, "not_designed"),
+            )
+        )
+    return slabs
+
+
+def _panels_out(project: Project, panels: dict[str, tuple[Panel, ...]]) -> list[PanelOut]:
+    unit = project.settings.length_unit
+    slabs = [e for e in project.elements if isinstance(e, Slab)]
+    out: list[PanelOut] = []
+    for storey_id, on_storey in panels.items():
+        for i, panel in enumerate(on_storey, start=1):
+            unique = len(matching(on_storey, panel.members)) == 1
+            slab = next(
+                (
+                    s.id
+                    for s in slabs
+                    if unique and s.storey_id == storey_id and set(s.boundary) == panel.member_set
+                ),
+                None,
+            )
+            out.append(
+                PanelOut(
+                    key=f"{storey_id}:{i}",
+                    storey_id=storey_id,
+                    polygon=[_point(p) for p in panel.polygon],
+                    members=list(panel.members),
+                    shape=panel.shape,
+                    suggested_type=panel.suggested_type,
+                    type_text=TYPE_TEXT[panel.suggested_type],
+                    lx_text=_length_text(panel.lx_mm, unit),
+                    ly_text=_length_text(panel.ly_mm, unit),
+                    note=IRREGULAR_NOTE if panel.shape == "irregular" else None,
+                    slab_id=slab,
+                    label_point=_point(label_point(panel.polygon)),
+                )
+            )
+    return out
+
+
+def _length_text(value_mm: float | None, unit: LengthUnit) -> str | None:
+    return None if value_mm is None else length_text(_view(value_mm, unit), unit)
 
 
 def _storey_out(storey: Storey, unit: LengthUnit, counts: StoreyCounts) -> StoreyOut:
