@@ -40,6 +40,7 @@ class AddColumn(_Request):
     storey_to: str | None = None  # None: the column spans `storey_from` only
     b_mm: Size | None = None  # None: the project's default size
     h_mm: Size | None = None
+    angle_deg: Finite | None = None  # None: the angle of the grid the column sits on
 
 
 class AddBeam(_Request):
@@ -80,6 +81,13 @@ class MoveColumn(_Request):
     type: Literal["move_column"]
     id: str
     to: Location
+
+
+class RotateColumns(_Request):
+    """Turn columns by 90° anticlockwise."""
+
+    type: Literal["rotate_columns"]
+    ids: Ids
 
 
 class SetProperty(_Request):
@@ -127,6 +135,7 @@ Command = Annotated[
     | AddWall
     | AddFoundation
     | MoveColumn
+    | RotateColumns
     | SetProperty
     | DeleteElements
     | AddSoil

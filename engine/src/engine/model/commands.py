@@ -17,6 +17,7 @@ for the undo history and the ids it created. Rules:
 
 import itertools
 import math
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
@@ -26,6 +27,7 @@ from engine.model.elements import (
     Beam,
     BeamFlange,
     Column,
+    COLUMN_ANGLE_MAX_deg,
     Element,
     Foundation,
     FoundationType,
@@ -35,6 +37,7 @@ from engine.model.elements import (
     Wall,
 )
 from engine.model.geometry import Grid, GridLineRef, Node
+from engine.model.node_follow import grid_local
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
 
 COLUMN_PREFIX = "C"
@@ -47,7 +50,7 @@ NODE_PREFIX = "N"
 
 # Fields `set_property` may change, per element kind (multi-select edit, spec 10).
 EDITABLE_FIELDS: dict[str, frozenset[str]] = {
-    "column": frozenset({"b_mm", "h_mm", "storey_from", "storey_to"}),
+    "column": frozenset({"b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"}),
     "beam": frozenset({"b_mm", "h_mm", "flange"}),
     "slab": frozenset({"slab_type", "thickness_mm"}),
     "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
@@ -102,10 +105,7 @@ def grid_lines_through(grids: Sequence[Grid], x_mm: float, y_mm: float) -> tuple
     """Every grid line (extended without end) that passes within the merge tolerance."""
     refs: list[GridLineRef] = []
     for grid in grids:
-        angle = math.radians(grid.angle_deg)
-        dx, dy = x_mm - grid.origin_x_mm, y_mm - grid.origin_y_mm
-        u_mm = dx * math.cos(angle) + dy * math.sin(angle)
-        v_mm = -dx * math.sin(angle) + dy * math.cos(angle)
+        u_mm, v_mm = grid_local(grid, x_mm, y_mm)
         for line in grid.lines:
             along = u_mm if line.axis == "x" else v_mm
             if abs(along - line.offset_mm) <= NODE_MERGE_TOLERANCE_mm:
@@ -181,7 +181,9 @@ def add_column(
     storey_to: str | None = None,
     b_mm: float | None = None,
     h_mm: float | None = None,
+    angle_deg: float | None = None,
 ) -> Applied:
+    """A column at `at`; with no angle given it takes the angle of the grid it sits on."""
     sizes = project.settings.default_sizes
     project, node = node_at(project, at)
     return _added(
@@ -194,7 +196,28 @@ def add_column(
         storey_to=storey_to or storey_from,
         b_mm=sizes.column_b_mm if b_mm is None else b_mm,
         h_mm=sizes.column_h_mm if h_mm is None else h_mm,
+        angle_deg=_grid_angle_deg(project, node) if angle_deg is None else angle_deg,
     )
+
+
+def _grid_angle_deg(project: Project, node_id: str) -> float:
+    """The angle of the grid the node lies on, in (-90, 90]: the grid with the most lines
+    through the node (an intersection beats a single line), the first on a tie; 0 off
+    every grid."""
+    node = next(n for n in project.nodes if n.id == node_id)
+    grids = {g.id: g for g in project.grids}
+    counts = Counter(ref.grid_id for ref in node.grid_lines if ref.grid_id in grids)
+    if not counts:
+        return 0.0
+    grid_id = max(counts, key=lambda g: counts[g])  # first-seen wins a tie
+    return quarter_turned(grids[grid_id].angle_deg, 0)
+
+
+def quarter_turned(angle_deg: float, quarter_turns: int) -> float:
+    """`angle_deg` turned by 90° steps, brought into (-90, 90] (a rectangle repeats every
+    half turn)."""
+    turned = (angle_deg + 90.0 * quarter_turns) % 180.0  # [0, 180)
+    return turned - 180.0 if turned > COLUMN_ANGLE_MAX_deg else turned
 
 
 def add_beam(
@@ -299,6 +322,22 @@ def move_column(project: Project, column_id: str, to: Location) -> Applied:
     return Applied(
         without_unused_nodes(_replaced(project, {column_id: moved})), f"Move column {column_id}"
     )
+
+
+def rotate_columns(project: Project, column_ids: Sequence[str]) -> Applied:
+    """Turn every listed column by 90° anticlockwise (R key, Properties button)."""
+    if not column_ids:
+        raise CommandError("select at least one column")
+    turned: dict[str, Element] = {}
+    for column_id in dict.fromkeys(column_ids):
+        column = _element(project, column_id)
+        if not isinstance(column, Column):
+            raise CommandError(f"{column_id} is not a column")
+        turned[column_id] = column.model_copy(
+            update={"angle_deg": quarter_turned(column.angle_deg, 1)}
+        )
+    who = next(iter(turned)) if len(turned) == 1 else f"{len(turned)} columns"
+    return Applied(_replaced(project, turned), f"Rotate {who} 90°")
 
 
 def set_property(

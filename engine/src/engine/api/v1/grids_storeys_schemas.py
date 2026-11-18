@@ -15,6 +15,7 @@ from engine.model.base import Label, Text
 from engine.model.geometry import GridAxis, GridType
 from engine.model.grid_entry import MAX_BAYS
 from engine.model.grid_geometry import DimensionKind
+from engine.model.project import ElementStatus
 from engine.model.settings import LengthUnit
 from engine.model.tree import NodeIcon, NodeKind
 
@@ -244,6 +245,39 @@ class TreeNodeOut(BaseModel):
     children: list["TreeNodeOut"]
 
 
+class ColumnPlanOut(BaseModel):
+    """A column on the plan (world mm): drawn on every storey in `storey_ids`."""
+
+    id: str
+    label: str
+    node: str
+    storey_ids: list[str]  # every storey it spans, lowest first
+    centre: PointOut
+    b_mm: float
+    h_mm: float
+    angle_deg: float  # b along the column's x axis, anticlockwise from plan x
+    outline: list[PointOut]  # 4 corners, anticlockwise
+    status: ElementStatus
+
+
+class BeamPlanOut(BaseModel):
+    """A beam on the plan (world mm), drawn on its own storey."""
+
+    id: str
+    label: str
+    storey_id: str
+    start_node: str
+    end_node: str
+    start: PointOut
+    end: PointOut
+    b_mm: float
+    h_mm: float
+    outline: list[PointOut]  # 4 corners: start-right, end-right, end-left, start-left
+    label_point: PointOut
+    text_angle_deg: float  # kept readable, (-90, 90]
+    status: ElementStatus
+
+
 class ModelView(BaseModel):
     """The model as the editor shows it: grids and storeys in the length unit (levels in m),
     lowest storey first, the explorer tree and snap points. Element data joins it in
@@ -261,6 +295,8 @@ class ModelView(BaseModel):
     intersections: list[IntersectionOut]  # visible grids only (snapping)
     tree: TreeNodeOut  # the model explorer (unit 3.5d)
     tree_expanded: list[str]  # expanded node keys that exist (saved, or the default)
+    columns: list[ColumnPlanOut]  # spec 10 step 2a
+    beams: list[BeamPlanOut]
     cursor: CursorFormat
 
 

@@ -20,6 +20,7 @@ from engine.calc_trace.display import (
     level_text_m,
 )
 from engine.model.commands import next_id, without_missing_grid_refs
+from engine.model.element_geometry import BeamPlan, ColumnPlan, element_plans
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
 from engine.model.grid_entry import (
     BAY_ENTRY_EXAMPLE,
@@ -39,7 +40,8 @@ from engine.model.grid_geometry import (
 )
 from engine.model.grid_intersections import grid_intersections
 from engine.model.grid_labels import next_label
-from engine.model.project import Project, revalidated
+from engine.model.node_follow import nodes_following_grids
+from engine.model.project import ElementStatus, Project, revalidated
 from engine.model.settings import LengthUnit, ProjectSettings
 from engine.model.tree import TreeNode, expanded_keys, grid_tree_text, model_tree, tree_keys
 from engine.model.tree_counts import StoreyCounts, foundation_count, storey_element_counts
@@ -48,6 +50,8 @@ from engine.units import MM_PER_LENGTH_UNIT, length_to_mm, m_to_mm, mm_to_m
 from .grids_storeys_schemas import (
     AddLinesRequest,
     BaseLevelRequest,
+    BeamPlanOut,
+    ColumnPlanOut,
     CursorFormat,
     DimensionRowOut,
     ElementCounts,
@@ -193,6 +197,8 @@ def model_view(project: Project) -> ModelView:
         )
     base_level_m = _view_m(project.settings.base_level_mm)
     tree = model_tree(project)
+    columns, beams = element_plans(project)
+    status = {r.element_id: r.status for r in project.results}
     return ModelView(
         length_unit=unit,
         length_unit_label=unit,
@@ -215,9 +221,46 @@ def model_view(project: Project) -> ModelView:
         ],
         tree=_tree_out(tree),
         tree_expanded=list(expanded_keys(project, tree)),
+        columns=[_column_out(c, status) for c in columns],
+        beams=[_beam_out(b, status) for b in beams],
         cursor=CursorFormat(
             mm_per_unit=MM_PER_LENGTH_UNIT[unit], decimals=LENGTH_DECIMALS[unit], unit_label=unit
         ),
+    )
+
+
+def _column_out(plan: ColumnPlan, status: dict[str, ElementStatus]) -> ColumnPlanOut:
+    c = plan.column
+    return ColumnPlanOut(
+        id=c.id,
+        label=c.id,
+        node=c.node,
+        storey_ids=list(plan.storey_ids),
+        centre=_point(plan.centre),
+        b_mm=c.b_mm,
+        h_mm=c.h_mm,
+        angle_deg=c.angle_deg,
+        outline=[_point(p) for p in plan.outline],
+        status=status.get(c.id, "not_designed"),
+    )
+
+
+def _beam_out(plan: BeamPlan, status: dict[str, ElementStatus]) -> BeamPlanOut:
+    b = plan.beam
+    return BeamPlanOut(
+        id=b.id,
+        label=b.id,
+        storey_id=b.storey_id,
+        start_node=b.start_node,
+        end_node=b.end_node,
+        start=_point(plan.start),
+        end=_point(plan.end),
+        b_mm=b.b_mm,
+        h_mm=b.h_mm,
+        outline=[_point(p) for p in plan.outline],
+        label_point=_point(plan.label_point),
+        text_angle_deg=round(plan.text_angle_deg, DIRECTION_DECIMALS) + 0.0,
+        status=status.get(b.id, "not_designed"),
     )
 
 
@@ -360,7 +403,8 @@ def _apply(request: Request, change: Callable[[Project], Project], label: Label)
         with session.lock:
             current = session.current().project
             try:
-                changed = revalidated(without_missing_grid_refs(change(current)))
+                followed = nodes_following_grids(current, change(current))
+                changed = revalidated(without_missing_grid_refs(followed))
             except ValidationError as error:
                 raise HTTPException(status_code=422, detail=_message(error)) from error
             if changed != current:

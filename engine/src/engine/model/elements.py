@@ -47,7 +47,15 @@ class Beam(Frozen):
         return self
 
 
+# A rectangle looks the same after a half turn, so column angles are kept in (-90°, 90°].
+COLUMN_ANGLE_MIN_deg = -90.0
+COLUMN_ANGLE_MAX_deg = 90.0
+
+
 class Column(Frozen):
+    """`b_mm` runs along the column's own x axis, turned `angle_deg` anticlockwise from plan
+    x; `h_mm` across it (spec 10 step 2a, founder)."""
+
     kind: Literal["column"] = "column"
     id: Id
     node: Id
@@ -55,6 +63,9 @@ class Column(Frozen):
     storey_to: Id
     b_mm: Positive
     h_mm: Positive
+    angle_deg: Annotated[
+        float, Field(gt=COLUMN_ANGLE_MIN_deg, le=COLUMN_ANGLE_MAX_deg, allow_inf_nan=False)
+    ] = 0.0
 
 
 class Wall(Frozen):

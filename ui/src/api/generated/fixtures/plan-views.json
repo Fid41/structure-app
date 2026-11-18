@@ -64,6 +64,8 @@
       "grids",
       "storeys"
     ],
+    "columns": [],
+    "beams": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -969,6 +971,8 @@
       "grids",
       "storeys"
     ],
+    "columns": [],
+    "beams": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -1874,6 +1878,8 @@
       "grids",
       "storeys"
     ],
+    "columns": [],
+    "beams": [],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -2677,6 +2683,8 @@
       "grids",
       "storeys"
     ],
+    "columns": [],
+    "beams": [],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -3468,6 +3476,161 @@
       "project",
       "grids",
       "storeys"
+    ],
+    "columns": [
+      {
+        "id": "C1",
+        "label": "C1",
+        "node": "N1",
+        "storey_ids": [
+          "GF",
+          "L1"
+        ],
+        "centre": {
+          "x_mm": 0.0,
+          "y_mm": 0.0
+        },
+        "b_mm": 300.0,
+        "h_mm": 300.0,
+        "angle_deg": 0.0,
+        "outline": [
+          {
+            "x_mm": -150.0,
+            "y_mm": -150.0
+          },
+          {
+            "x_mm": 150.0,
+            "y_mm": -150.0
+          },
+          {
+            "x_mm": 150.0,
+            "y_mm": 150.0
+          },
+          {
+            "x_mm": -150.0,
+            "y_mm": 150.0
+          }
+        ],
+        "status": "out_of_date"
+      },
+      {
+        "id": "C2",
+        "label": "C2",
+        "node": "N2",
+        "storey_ids": [
+          "GF"
+        ],
+        "centre": {
+          "x_mm": 6000.0,
+          "y_mm": 0.0
+        },
+        "b_mm": 300.0,
+        "h_mm": 450.0,
+        "angle_deg": 0.0,
+        "outline": [
+          {
+            "x_mm": 5850.0,
+            "y_mm": -225.0
+          },
+          {
+            "x_mm": 6150.0,
+            "y_mm": -225.0
+          },
+          {
+            "x_mm": 6150.0,
+            "y_mm": 225.0
+          },
+          {
+            "x_mm": 5850.0,
+            "y_mm": 225.0
+          }
+        ],
+        "status": "not_designed"
+      }
+    ],
+    "beams": [
+      {
+        "id": "B1",
+        "label": "B1",
+        "storey_id": "L1",
+        "start_node": "N1",
+        "end_node": "N2",
+        "start": {
+          "x_mm": 0.0,
+          "y_mm": 0.0
+        },
+        "end": {
+          "x_mm": 6000.0,
+          "y_mm": 0.0
+        },
+        "b_mm": 300.0,
+        "h_mm": 600.0,
+        "outline": [
+          {
+            "x_mm": 0.0,
+            "y_mm": -150.0
+          },
+          {
+            "x_mm": 6000.0,
+            "y_mm": -150.0
+          },
+          {
+            "x_mm": 6000.0,
+            "y_mm": 150.0
+          },
+          {
+            "x_mm": 0.0,
+            "y_mm": 150.0
+          }
+        ],
+        "label_point": {
+          "x_mm": 3000.0,
+          "y_mm": 0.0
+        },
+        "text_angle_deg": 0.0,
+        "status": "fail"
+      },
+      {
+        "id": "B2",
+        "label": "B2",
+        "storey_id": "L1",
+        "start_node": "N2",
+        "end_node": "N3",
+        "start": {
+          "x_mm": 6000.0,
+          "y_mm": 0.0
+        },
+        "end": {
+          "x_mm": 6000.0,
+          "y_mm": 4500.25
+        },
+        "b_mm": 250.0,
+        "h_mm": 500.0,
+        "outline": [
+          {
+            "x_mm": 6125.0,
+            "y_mm": 0.0
+          },
+          {
+            "x_mm": 6125.0,
+            "y_mm": 4500.25
+          },
+          {
+            "x_mm": 5875.0,
+            "y_mm": 4500.25
+          },
+          {
+            "x_mm": 5875.0,
+            "y_mm": 0.0
+          }
+        ],
+        "label_point": {
+          "x_mm": 6000.0,
+          "y_mm": 2250.125
+        },
+        "text_angle_deg": 90.0,
+        "status": "not_designed"
+      }
     ],
     "cursor": {
       "mm_per_unit": 1.0,

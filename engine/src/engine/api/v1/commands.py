@@ -30,6 +30,7 @@ from .commands_schemas import (
     Location,
     MoveColumn,
     NodeIn,
+    RotateColumns,
     SetProperty,
 )
 from .grids_storeys import model_view
@@ -54,7 +55,13 @@ def _run(project: Project, body: Command) -> cmd.Applied:
         case AddColumn():
             at = _location(body.at, project)
             return cmd.add_column(
-                project, at, body.storey_from, body.storey_to, body.b_mm, body.h_mm
+                project,
+                at,
+                body.storey_from,
+                body.storey_to,
+                body.b_mm,
+                body.h_mm,
+                body.angle_deg,
             )
         case AddBeam():
             start, end = _location(body.start, project), _location(body.end, project)
@@ -74,6 +81,8 @@ def _run(project: Project, body: Command) -> cmd.Applied:
             return cmd.add_foundation(project, body.foundation_type, body.supports, body.soil_ref)
         case MoveColumn():
             return cmd.move_column(project, body.id, _location(body.to, project))
+        case RotateColumns():
+            return cmd.rotate_columns(project, body.ids)
         case SetProperty():
             return cmd.set_property(project, body.ids, body.field, body.value)
         case DeleteElements():

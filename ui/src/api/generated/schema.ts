@@ -545,6 +545,8 @@ export interface components {
         };
         /** AddColumn */
         AddColumn: {
+            /** Angle Deg */
+            angle_deg?: number | null;
             /** At */
             at: components["schemas"]["PointIn"] | components["schemas"]["NodeIn"];
             /** B Mm */
@@ -779,6 +781,38 @@ export interface components {
             hf_mm: number;
         };
         /**
+         * BeamPlanOut
+         * @description A beam on the plan (world mm), drawn on its own storey.
+         */
+        BeamPlanOut: {
+            /** B Mm */
+            b_mm: number;
+            end: components["schemas"]["PointOut"];
+            /** End Node */
+            end_node: string;
+            /** H Mm */
+            h_mm: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            label_point: components["schemas"]["PointOut"];
+            /** Outline */
+            outline: components["schemas"]["PointOut"][];
+            start: components["schemas"]["PointOut"];
+            /** Start Node */
+            start_node: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
+            /** Storey Id */
+            storey_id: string;
+            /** Text Angle Deg */
+            text_angle_deg: number;
+        };
+        /**
          * CalcSheetRequest
          * @description The quick beam inputs (the design is re-run, never taken from the caller), the sheet
          *     header and the detail level.
@@ -870,8 +904,17 @@ export interface components {
             /** Closed */
             closed: boolean;
         };
-        /** Column */
+        /**
+         * Column
+         * @description `b_mm` runs along the column's own x axis, turned `angle_deg` anticlockwise from plan
+         *     x; `h_mm` across it (spec 10 step 2a, founder).
+         */
         Column: {
+            /**
+             * Angle Deg
+             * @default 0
+             */
+            angle_deg: number;
             /** B Mm */
             b_mm: number;
             /** H Mm */
@@ -889,6 +932,34 @@ export interface components {
             storey_from: string;
             /** Storey To */
             storey_to: string;
+        };
+        /**
+         * ColumnPlanOut
+         * @description A column on the plan (world mm): drawn on every storey in `storey_ids`.
+         */
+        ColumnPlanOut: {
+            /** Angle Deg */
+            angle_deg: number;
+            /** B Mm */
+            b_mm: number;
+            centre: components["schemas"]["PointOut"];
+            /** H Mm */
+            h_mm: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Node */
+            node: string;
+            /** Outline */
+            outline: components["schemas"]["PointOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
+            /** Storey Ids */
+            storey_ids: string[];
         };
         /**
          * CombinationRule
@@ -1598,6 +1669,10 @@ export interface components {
             base_level_text: string;
             /** Bay Entry Example */
             bay_entry_example: string;
+            /** Beams */
+            beams: components["schemas"]["BeamPlanOut"][];
+            /** Columns */
+            columns: components["schemas"]["ColumnPlanOut"][];
             cursor: components["schemas"]["CursorFormat"];
             /** Foundation Count */
             foundation_count: number;
@@ -2149,6 +2224,19 @@ export interface components {
             lock: components["schemas"]["LockState"];
         };
         /**
+         * RotateColumns
+         * @description Turn columns by 90° anticlockwise.
+         */
+        RotateColumns: {
+            /** Ids */
+            ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "rotate_columns";
+        };
+        /**
          * SaveState
          * @enum {string}
          */
@@ -2537,7 +2625,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"];
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"];
             };
         };
         responses: {

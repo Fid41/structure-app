@@ -114,7 +114,7 @@ def _span_mm(own: list[float], other: list[float]) -> tuple[float, float]:
     return low - GRID_OVERHANG_mm, high + GRID_OVERHANG_mm
 
 
-def _readable(angle_deg: float) -> float:
+def readable_angle_deg(angle_deg: float) -> float:
     """The angle turned by 180° where needed so text never reads upside down."""
     while angle_deg > 90:
         angle_deg -= 180
@@ -145,7 +145,7 @@ def _dimension_rows(grid: Grid, axis: GridAxis, lines: list[LineGeometry]) -> li
         direction, outward, angle = eu, Vector(-ev.x, -ev.y), grid.angle_deg
     else:  # chain along v at the left ends, outward = -u
         direction, outward, angle = ev, Vector(-eu.x, -eu.y), grid.angle_deg + 90
-    text_angle_deg = _readable(angle)
+    text_angle_deg = readable_angle_deg(angle)
     bays = tuple(after - before for before, after in itertools.pairwise(offsets))
     rows = [
         DimensionRow(

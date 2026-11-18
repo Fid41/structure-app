@@ -150,6 +150,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -395,6 +397,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -721,6 +725,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -1128,6 +1134,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -1535,6 +1543,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -1942,6 +1952,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -2365,6 +2377,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -2771,6 +2785,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -3094,6 +3110,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -3490,6 +3508,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -4193,6 +4213,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -5518,6 +5540,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -6967,6 +6991,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -8564,6 +8590,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -10224,6 +10252,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -11884,6 +11914,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -13412,6 +13444,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -14948,6 +14982,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -16484,6 +16520,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -18020,6 +18058,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -19666,6 +19706,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -21429,6 +21471,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -23073,6 +23117,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -24834,6 +24880,8 @@
             "grids",
             "storeys"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -26606,6 +26654,8 @@
             "storeys",
             "grid:G1"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -28369,6 +28419,8 @@
           "tree_expanded": [
             "project"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -29835,6 +29887,8 @@
           "tree_expanded": [
             "project"
           ],
+          "columns": [],
+          "beams": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,

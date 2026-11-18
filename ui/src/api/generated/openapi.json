@@ -82,6 +82,17 @@
       "AddColumn": {
         "additionalProperties": false,
         "properties": {
+          "angle_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Angle Deg"
+          },
           "at": {
             "anyOf": [
               {
@@ -686,6 +697,87 @@
         "title": "BeamFlange",
         "type": "object"
       },
+      "BeamPlanOut": {
+        "description": "A beam on the plan (world mm), drawn on its own storey.",
+        "properties": {
+          "b_mm": {
+            "title": "B Mm",
+            "type": "number"
+          },
+          "end": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "end_node": {
+            "title": "End Node",
+            "type": "string"
+          },
+          "h_mm": {
+            "title": "H Mm",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "label_point": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "outline": {
+            "items": {
+              "$ref": "#/components/schemas/PointOut"
+            },
+            "title": "Outline",
+            "type": "array"
+          },
+          "start": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "start_node": {
+            "title": "Start Node",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_designed",
+              "pass",
+              "fail",
+              "out_of_date",
+              "override_fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "text_angle_deg": {
+            "title": "Text Angle Deg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "storey_id",
+          "start_node",
+          "end_node",
+          "start",
+          "end",
+          "b_mm",
+          "h_mm",
+          "outline",
+          "label_point",
+          "text_angle_deg",
+          "status"
+        ],
+        "title": "BeamPlanOut",
+        "type": "object"
+      },
       "CalcSheetRequest": {
         "additionalProperties": false,
         "description": "The quick beam inputs (the design is re-run, never taken from the caller), the sheet\nheader and the detail level.",
@@ -890,7 +982,15 @@
       },
       "Column": {
         "additionalProperties": false,
+        "description": "`b_mm` runs along the column's own x axis, turned `angle_deg` anticlockwise from plan\nx; `h_mm` across it (spec 10 step 2a, founder).",
         "properties": {
+          "angle_deg": {
+            "default": 0.0,
+            "exclusiveMinimum": -90.0,
+            "maximum": 90.0,
+            "title": "Angle Deg",
+            "type": "number"
+          },
           "b_mm": {
             "exclusiveMinimum": 0.0,
             "title": "B Mm",
@@ -945,6 +1045,77 @@
           "h_mm"
         ],
         "title": "Column",
+        "type": "object"
+      },
+      "ColumnPlanOut": {
+        "description": "A column on the plan (world mm): drawn on every storey in `storey_ids`.",
+        "properties": {
+          "angle_deg": {
+            "title": "Angle Deg",
+            "type": "number"
+          },
+          "b_mm": {
+            "title": "B Mm",
+            "type": "number"
+          },
+          "centre": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "h_mm": {
+            "title": "H Mm",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "node": {
+            "title": "Node",
+            "type": "string"
+          },
+          "outline": {
+            "items": {
+              "$ref": "#/components/schemas/PointOut"
+            },
+            "title": "Outline",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "not_designed",
+              "pass",
+              "fail",
+              "out_of_date",
+              "override_fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Storey Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "node",
+          "storey_ids",
+          "centre",
+          "b_mm",
+          "h_mm",
+          "angle_deg",
+          "outline",
+          "status"
+        ],
+        "title": "ColumnPlanOut",
         "type": "object"
       },
       "CombinationRule": {
@@ -2469,6 +2640,20 @@
             "title": "Bay Entry Example",
             "type": "string"
           },
+          "beams": {
+            "items": {
+              "$ref": "#/components/schemas/BeamPlanOut"
+            },
+            "title": "Beams",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnPlanOut"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
           "cursor": {
             "$ref": "#/components/schemas/CursorFormat"
           },
@@ -2543,6 +2728,8 @@
           "intersections",
           "tree",
           "tree_expanded",
+          "columns",
+          "beams",
           "cursor"
         ],
         "title": "ModelView",
@@ -3720,6 +3907,31 @@
         "title": "RecoveryResponse",
         "type": "object"
       },
+      "RotateColumns": {
+        "additionalProperties": false,
+        "description": "Turn columns by 90° anticlockwise.",
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "rotate_columns",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "ids"
+        ],
+        "title": "RotateColumns",
+        "type": "object"
+      },
       "SaveState": {
         "enum": [
           "closed",
@@ -4682,6 +4894,7 @@
                     "delete_soil": "#/components/schemas/DeleteSoil",
                     "edit_soil": "#/components/schemas/EditSoil",
                     "move_column": "#/components/schemas/MoveColumn",
+                    "rotate_columns": "#/components/schemas/RotateColumns",
                     "set_property": "#/components/schemas/SetProperty"
                   },
                   "propertyName": "type"
@@ -4704,6 +4917,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/MoveColumn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RotateColumns"
                   },
                   {
                     "$ref": "#/components/schemas/SetProperty"
