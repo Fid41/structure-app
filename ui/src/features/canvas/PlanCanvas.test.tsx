@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import plan from "../../api/generated/fixtures/plan-views.json";
 import { AppProviders } from "../../test/AppProviders";
+import { renderCounts } from "../../test/konvaMock";
+import { dummyBeams } from "../dev/canvasPerf";
 import { useGridsStoreysStore, type GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
 import { useCanvasStore } from "./canvasStore";
 import { CursorReadout, coordinateText } from "./CursorReadout";
@@ -292,5 +294,63 @@ describe("snapping on the canvas", () => {
     expect(marker(container)?.getAttribute("data-y")).toBe("283");
     fireEvent.mouseLeave(canvas());
     expect(marker(container)).toBeNull();
+  });
+});
+
+describe("500 elements", () => {
+  const beams = dummyBeams(500);
+
+  it("draws the elements in one world group under the screen transform", () => {
+    const { container } = render(
+      <AppProviders>
+        <PlanCanvas segments={beams} />
+      </AppProviders>,
+    );
+    const world = container.querySelector('[data-konva="Group"][data-name="world"]');
+    expect(world?.closest('[data-konva="Layer"]')?.getAttribute("data-name")).toBe("elements");
+    const t = transform();
+    expect(world?.getAttribute("data-x")).toBe(String(t.tx));
+    expect(world?.getAttribute("data-y")).toBe(String(t.ty));
+    expect(world?.getAttribute("data-scalex")).toBe(String(t.scale));
+    expect(world?.getAttribute("data-scaley")).toBe(String(-t.scale));
+    const lines = world?.querySelectorAll('[data-name="element-segment"]') ?? [];
+    expect(lines).toHaveLength(500);
+    // World mm, unchanged by the transform.
+    expect(JSON.parse(lines[0]?.getAttribute("data-points") ?? "[]")).toEqual([0, 0, 3000, 0]);
+  });
+
+  it("panning and zooming move only the group: no element re-renders", () => {
+    const { container } = render(
+      <AppProviders>
+        <PlanCanvas segments={beams} />
+      </AppProviders>,
+    );
+    const before = transform();
+    renderCounts.clear();
+    fireEvent.mouseDown(canvas(), { button: 1, clientX: 100, clientY: 100 });
+    for (let i = 1; i <= 30; i++) fireEvent.mouseMove(window, { clientX: 100 + i, clientY: 100 });
+    fireEvent.mouseUp(window);
+    fireEvent.wheel(canvas(), { deltaY: -100, clientX: 300, clientY: 200 });
+    expect(transform()).not.toEqual(before);
+    expect(renderCounts.get("world")).toBeGreaterThanOrEqual(31); // the group follows
+    expect(renderCounts.get("element-segment") ?? 0).toBe(0); // the 500 beams do not
+    const world = container.querySelector('[data-konva="Group"][data-name="world"]');
+    expect(world?.getAttribute("data-x")).toBe(String(transform().tx));
+  });
+
+  it("element ends and middles snap", () => {
+    render(
+      <AppProviders>
+        <PlanCanvas segments={beams} />
+        <CursorReadout />
+      </AppProviders>,
+    );
+    // Beam DB2 runs (3000, 0)-(6000, 0); its middle (4500, 0) at 0.05 px/mm, origin (100, 500)
+    // is at (325, 500). No grid intersection or end is within 10 px of it (B/1 is 75 px away).
+    act(() => useCanvasStore.getState().setTransform({ scale: 0.05, tx: 100, ty: 500 }));
+    fireEvent.mouseMove(canvas(), { clientX: 326, clientY: 498 });
+    expect(screen.getByLabelText("Cursor position")).toHaveTextContent(
+      "x 4500 · y 0 mm · Midpoint DB2",
+    );
   });
 });

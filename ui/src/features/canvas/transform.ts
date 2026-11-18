@@ -63,6 +63,17 @@ export function screenToWorld(t: ViewTransform, p: ScreenPoint): WorldPoint {
   return { x_mm: (p.x - t.tx) / t.scale, y_mm: (t.ty - p.y) / t.scale };
 }
 
+/** Konva group attributes that draw world mm (plan y up) under `t`: the same mapping as
+ * `worldToScreen`, applied by the canvas, so a pan only changes these numbers. */
+export function groupTransform(t: ViewTransform): {
+  x: number;
+  y: number;
+  scaleX: number;
+  scaleY: number;
+} {
+  return { x: t.tx, y: t.ty, scaleX: t.scale, scaleY: -t.scale };
+}
+
 /** A plan direction as a screen direction (y flipped). */
 export function screenDirection(v: PlanVector): ScreenPoint {
   return { x: v.x, y: -v.y };

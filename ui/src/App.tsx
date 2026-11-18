@@ -7,7 +7,12 @@ const ComponentsPage = import.meta.env.DEV
   ? lazy(() => import("./features/dev/ComponentsPage").then((m) => ({ default: m.ComponentsPage })))
   : null;
 
+const CanvasPerfPage = import.meta.env.DEV
+  ? lazy(() => import("./features/dev/CanvasPerfPage").then((m) => ({ default: m.CanvasPerfPage })))
+  : null;
+
 const DEV_COMPONENTS_HASH = "#/dev/components";
+const DEV_CANVAS_PERF_HASH = "#/dev/canvas-perf";
 
 function subscribeHash(onChange: () => void): () => void {
   window.addEventListener("hashchange", onChange);
@@ -25,6 +30,14 @@ export function App() {
     return (
       <Suspense fallback={null}>
         <ComponentsPage />
+      </Suspense>
+    );
+  }
+
+  if (CanvasPerfPage && hash === DEV_CANVAS_PERF_HASH) {
+    return (
+      <Suspense fallback={null}>
+        <CanvasPerfPage />
       </Suspense>
     );
   }

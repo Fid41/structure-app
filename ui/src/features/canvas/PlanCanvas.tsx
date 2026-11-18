@@ -5,6 +5,7 @@ import { Layer, Stage } from "react-konva";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { useCanvasStore } from "./canvasStore";
+import { ElementLayer } from "./ElementLayer";
 import { GridLayer } from "./GridLayer";
 import { FIT_MARGIN_px, allGridShapes } from "./gridShapes";
 import { SnapMarker } from "./SnapMarker";
@@ -93,6 +94,9 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
             <Layer key={name} name={name} listening={name !== "underlay" && name !== "grids"}>
               {name === "grids" && shapes !== null && (
                 <GridLayer shapes={shapes} colours={colours} />
+              )}
+              {name === "elements" && transform !== null && segments.length > 0 && (
+                <ElementLayer segments={segments} transform={transform} stroke={colours.text} />
               )}
               {name === "annotations" && currentSnap !== null && (
                 <SnapMarker snap={currentSnap} colours={colours} />

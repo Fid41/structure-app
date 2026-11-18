@@ -21,10 +21,18 @@ const SHOWN = [
   "strokeWidth",
   "fontSize",
   "listening",
+  "scaleX",
+  "scaleY",
 ] as const;
+
+/** How many times each named node has rendered (React renders), for re-render checks. */
+export const renderCounts = new Map<string, number>();
 
 function node(type: string) {
   function KonvaNode({ children, ...props }: Props) {
+    if (typeof props.name === "string") {
+      renderCounts.set(props.name, (renderCounts.get(props.name) ?? 0) + 1);
+    }
     const data: Record<string, string> = { "data-konva": type };
     for (const key of SHOWN) {
       const value = props[key];
