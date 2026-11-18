@@ -42,6 +42,7 @@ describe("layoutStore", () => {
       sidebarCollapsed: true,
       calcPanelOpen: false,
       calcPanelWidth_px: 500,
+      sidebarWidth_px: 256,
       modelTreeOpen: true,
     });
   });
@@ -78,6 +79,22 @@ describe("layoutStore", () => {
     save(JSON.stringify({ state: { modelTreeOpen: "open" }, version: 1 }));
     await useLayoutStore.persist.rehydrate();
     expect(useLayoutStore.getState().modelTreeOpen).toBe(false);
+  });
+
+  it("restores a saved sidebar width, clamped to 200-480 px, and ignores a wrong type", async () => {
+    save(JSON.stringify({ state: { sidebarWidth_px: 333 }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().sidebarWidth_px).toBe(333);
+    save(JSON.stringify({ state: { sidebarWidth_px: 9999 }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().sidebarWidth_px).toBe(480);
+    save(JSON.stringify({ state: { sidebarWidth_px: 10 }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().sidebarWidth_px).toBe(200);
+    useLayoutStore.setState({ sidebarWidth_px: 256 });
+    save(JSON.stringify({ state: { sidebarWidth_px: "wide" }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().sidebarWidth_px).toBe(256);
   });
 
   it("clamps an out-of-range saved width", async () => {

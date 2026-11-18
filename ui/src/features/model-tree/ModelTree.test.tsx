@@ -120,7 +120,7 @@ describe("model tree in the sidebar", () => {
   it("with the tree closed: the full section list, Quick Design and collapse below", () => {
     render(<Harness />);
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
-    expect(nav.className).toContain("w-52");
+    expect(nav).toHaveStyle({ width: "256px" }); // the remembered sidebar width
     expect(screen.queryByRole("tree")).toBeNull();
     expect(screen.queryByRole("list", { name: "Sections" })).toBeNull();
     // Labels are visible text.
@@ -138,7 +138,7 @@ describe("model tree in the sidebar", () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Elements" }));
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
-    expect(nav.className).toContain("w-64");
+    expect(nav).toHaveStyle({ width: "256px" }); // same width: the user sizes the sidebar
     const icons = within(nav).getByRole("list", { name: "Sections" });
     const names = within(icons)
       .getAllByRole("button")

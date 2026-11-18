@@ -7,6 +7,10 @@ export const LAYOUT_STORAGE_KEY = "ui.layout";
 export const CALC_PANEL_MIN_WIDTH_PX = 280;
 export const CALC_PANEL_MAX_WIDTH_PX = 640;
 export const CALC_PANEL_DEFAULT_WIDTH_PX = 360;
+/** Expanded sidebar width limits (UI layout only); the collapsed sidebar is icons only. */
+export const SIDEBAR_MIN_WIDTH_PX = 200;
+export const SIDEBAR_MAX_WIDTH_PX = 480;
+export const SIDEBAR_DEFAULT_WIDTH_PX = 256;
 
 /** What fills the main area: the canvas (the Start screen while no project is open), the
  * Quick Design beam form (spec 05 step 4), or the project setup form for the open project
@@ -17,6 +21,7 @@ export interface LayoutState {
   sidebarCollapsed: boolean;
   calcPanelOpen: boolean;
   calcPanelWidth_px: number;
+  sidebarWidth_px: number;
   bottomDrawerOpen: boolean;
   mainView: MainView;
   /** Sidebar → Elements model tree shown (unit 3.5c). */
@@ -26,6 +31,7 @@ export interface LayoutState {
   openCalcPanel: () => void;
   setMainView: (view: MainView) => void;
   setCalcPanelWidth: (width_px: number) => void;
+  setSidebarWidth: (width_px: number) => void;
   setBottomDrawerOpen: (open: boolean) => void;
   setModelTreeOpen: (open: boolean) => void;
 }
@@ -35,6 +41,7 @@ type LayoutValues = Pick<
   | "sidebarCollapsed"
   | "calcPanelOpen"
   | "calcPanelWidth_px"
+  | "sidebarWidth_px"
   | "bottomDrawerOpen"
   | "mainView"
   | "modelTreeOpen"
@@ -43,13 +50,14 @@ type LayoutValues = Pick<
 /** The part of the layout that survives a restart. */
 type PersistedLayout = Pick<
   LayoutState,
-  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px" | "modelTreeOpen"
+  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px" | "sidebarWidth_px" | "modelTreeOpen"
 >;
 
 export const LAYOUT_DEFAULTS: LayoutValues = {
   sidebarCollapsed: false,
   calcPanelOpen: true,
   calcPanelWidth_px: CALC_PANEL_DEFAULT_WIDTH_PX,
+  sidebarWidth_px: SIDEBAR_DEFAULT_WIDTH_PX,
   bottomDrawerOpen: false,
   mainView: "canvas",
   modelTreeOpen: false,
@@ -57,6 +65,10 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
 
 export function clampCalcPanelWidth(width_px: number): number {
   return Math.min(CALC_PANEL_MAX_WIDTH_PX, Math.max(CALC_PANEL_MIN_WIDTH_PX, Math.round(width_px)));
+}
+
+export function clampSidebarWidth(width_px: number): number {
+  return Math.min(SIDEBAR_MAX_WIDTH_PX, Math.max(SIDEBAR_MIN_WIDTH_PX, Math.round(width_px)));
 }
 
 /** localStorage that never throws: blocked storage only loses the preference. */
@@ -87,16 +99,17 @@ const safeLocalStorage: StateStorage = {
 /** Keep only well-formed saved values; anything else falls back to the default. */
 function readPersisted(saved: unknown): Partial<PersistedLayout> {
   if (typeof saved !== "object" || saved === null) return {};
-  const { sidebarCollapsed, calcPanelOpen, calcPanelWidth_px, modelTreeOpen } = saved as Record<
-    string,
-    unknown
-  >;
+  const { sidebarCollapsed, calcPanelOpen, calcPanelWidth_px, sidebarWidth_px, modelTreeOpen } =
+    saved as Record<string, unknown>;
   const result: Partial<PersistedLayout> = {};
   if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
   if (typeof calcPanelOpen === "boolean") result.calcPanelOpen = calcPanelOpen;
   if (typeof modelTreeOpen === "boolean") result.modelTreeOpen = modelTreeOpen;
   if (typeof calcPanelWidth_px === "number" && Number.isFinite(calcPanelWidth_px)) {
     result.calcPanelWidth_px = clampCalcPanelWidth(calcPanelWidth_px);
+  }
+  if (typeof sidebarWidth_px === "number" && Number.isFinite(sidebarWidth_px)) {
+    result.sidebarWidth_px = clampSidebarWidth(sidebarWidth_px);
   }
   return result;
 }
@@ -110,6 +123,7 @@ export const useLayoutStore = create<LayoutState>()(
       openCalcPanel: () => set({ calcPanelOpen: true }),
       setMainView: (view) => set({ mainView: view }),
       setCalcPanelWidth: (width_px) => set({ calcPanelWidth_px: clampCalcPanelWidth(width_px) }),
+      setSidebarWidth: (width_px) => set({ sidebarWidth_px: clampSidebarWidth(width_px) }),
       setBottomDrawerOpen: (open) => set({ bottomDrawerOpen: open }),
       setModelTreeOpen: (open) => set({ modelTreeOpen: open }),
     }),
@@ -121,6 +135,7 @@ export const useLayoutStore = create<LayoutState>()(
         sidebarCollapsed: state.sidebarCollapsed,
         calcPanelOpen: state.calcPanelOpen,
         calcPanelWidth_px: state.calcPanelWidth_px,
+        sidebarWidth_px: state.sidebarWidth_px,
         modelTreeOpen: state.modelTreeOpen,
       }),
       merge: (saved, current) => ({ ...current, ...readPersisted(saved) }),

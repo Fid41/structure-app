@@ -12,13 +12,20 @@ import {
   PencilRuler,
   Weight,
 } from "lucide-react";
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 import { IconButton } from "../../components/IconButton";
+import { ResizeHandle, useResizableWidth } from "../../components/ResizeHandle";
 import { focusRing } from "../../components/styles";
 import { Tooltip } from "../../components/Tooltip";
 import { ModelTree } from "../model-tree/ModelTree";
 import { useProjectStore } from "../project/projectStore";
-import { useLayoutStore, type MainView } from "./layoutStore";
+import {
+  SIDEBAR_MAX_WIDTH_PX,
+  SIDEBAR_MIN_WIDTH_PX,
+  clampSidebarWidth,
+  useLayoutStore,
+  type MainView,
+} from "./layoutStore";
 
 interface Section {
   id: string;
@@ -56,6 +63,28 @@ export function Sidebar() {
   const modelTreeOpen = useLayoutStore((state) => state.modelTreeOpen);
   const setModelTreeOpen = useLayoutStore((state) => state.setModelTreeOpen);
   const projectOpen = useProjectStore((state) => state.opened !== null);
+  const storedWidth_px = useLayoutStore((state) => state.sidebarWidth_px);
+  const setSidebarWidth = useLayoutStore((state) => state.setSidebarWidth);
+  const navId = useId();
+  // The handle is on the right edge: moving right widens the sidebar (expanded only).
+  const resize = useResizableWidth({
+    stored_px: storedWidth_px,
+    min_px: SIDEBAR_MIN_WIDTH_PX,
+    max_px: SIDEBAR_MAX_WIDTH_PX,
+    edge: "right",
+    clamp: clampSidebarWidth,
+    onCommit: setSidebarWidth,
+  });
+  const handle = (
+    <ResizeHandle
+      label="Resize sidebar"
+      controls={navId}
+      min_px={SIDEBAR_MIN_WIDTH_PX}
+      max_px={SIDEBAR_MAX_WIDTH_PX}
+      edge="right"
+      resize={resize}
+    />
+  );
   // With the model tree open the sections fold into a row of icons at the top and the
   // tree takes the rest of the height (founder, unit 3.5c); closing it restores the list.
   const treeShown = !collapsed && modelTreeOpen && projectOpen;
@@ -118,11 +147,14 @@ export function Sidebar() {
   if (treeShown) {
     return (
       <nav
+        id={navId}
         aria-label="Sidebar"
         data-collapsed={collapsed}
         data-tree-open="true"
-        className="flex w-64 shrink-0 flex-col border-r border-border bg-surface text-text"
+        style={{ width: resize.width_px }}
+        className="relative flex shrink-0 flex-col border-r border-border bg-surface text-text"
       >
+        {handle}
         <ul aria-label="Sections" className="flex flex-wrap gap-0.5 p-1.5">
           {SIDEBAR_SECTIONS.map((section) => (
             <li key={section.id}>{sectionButton(section)}</li>
@@ -142,10 +174,13 @@ export function Sidebar() {
 
   return (
     <nav
+      id={navId}
       aria-label="Sidebar"
       data-collapsed={collapsed}
-      className={`flex shrink-0 flex-col border-r border-border bg-surface text-text ${collapsed ? "w-12" : "w-52"}`}
+      style={collapsed ? undefined : { width: resize.width_px }}
+      className={`relative flex shrink-0 flex-col border-r border-border bg-surface text-text ${collapsed ? "w-12" : ""}`}
     >
+      {!collapsed && handle}
       <ul className="flex flex-1 flex-col gap-0.5 p-1.5">
         {SIDEBAR_SECTIONS.map((section) => (
           <li key={section.id}>{sectionButton(section)}</li>
