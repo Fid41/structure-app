@@ -26,8 +26,9 @@ describe("layoutStore", () => {
     expect(useLayoutStore.getState().calcPanelWidth_px).toBe(640);
   });
 
-  it("saves sidebar and calc panel state but not the drawer or the main view", () => {
+  it("saves sidebar, calc panel and model tree state but not the drawer or the main view", () => {
     useLayoutStore.getState().toggleSidebar();
+    useLayoutStore.getState().setModelTreeOpen(true);
     useLayoutStore.getState().toggleCalcPanel();
     useLayoutStore.getState().setCalcPanelWidth(500);
     useLayoutStore.getState().setBottomDrawerOpen(true);
@@ -41,6 +42,7 @@ describe("layoutStore", () => {
       sidebarCollapsed: true,
       calcPanelOpen: false,
       calcPanelWidth_px: 500,
+      modelTreeOpen: true,
     });
   });
 
@@ -66,6 +68,16 @@ describe("layoutStore", () => {
     expect(state.sidebarCollapsed).toBe(true);
     expect(state.calcPanelOpen).toBe(false);
     expect(state.calcPanelWidth_px).toBe(420);
+  });
+
+  it("restores the model tree open state and ignores a wrong type", async () => {
+    save(JSON.stringify({ state: { modelTreeOpen: true }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().modelTreeOpen).toBe(true);
+    useLayoutStore.setState({ modelTreeOpen: false });
+    save(JSON.stringify({ state: { modelTreeOpen: "open" }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().modelTreeOpen).toBe(false);
   });
 
   it("clamps an out-of-range saved width", async () => {

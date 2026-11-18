@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Layer, Stage } from "react-konva";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { useCanvasStore } from "./canvasStore";
 import { GridLayer } from "./GridLayer";
 import { FIT_MARGIN_px, allGridShapes } from "./gridShapes";
@@ -20,6 +21,8 @@ export function PlanCanvas() {
   const view = useGridsStoreysStore((state) => state.view);
   const transform = useCanvasStore((state) => state.transform);
   const fitted = useCanvasStore((state) => state.fitted);
+  const zoomTarget = useCanvasStore((state) => state.zoomTarget);
+  const selectedIds = useSelectionStore((state) => state.selectedIds);
   const setFitted = useCanvasStore((state) => state.setFitted);
   const colours = useCanvasColours();
   const extent = view?.plan_extent ?? null;
@@ -37,12 +40,28 @@ export function PlanCanvas() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitted, fit]);
 
+  // Zoom to an extent asked for elsewhere (model tree: a grid); a user view, so the
+  // plan no longer refits by itself.
+  useEffect(() => {
+    if (zoomTarget === null || !hasSize) return;
+    const { setTransform, clearZoomTarget } = useCanvasStore.getState();
+    setTransform(fitTo(zoomTarget, size, FIT_MARGIN_px));
+    clearZoomTarget();
+  }, [zoomTarget, hasSize, size]);
+
   const { spaceHeld, panning } = usePanZoom(ref, fit);
+  const selectedGrids = useMemo(() => selectedOfKind(selectedIds, "grid"), [selectedIds]);
   const shapes = useMemo(
-    () => (transform === null ? null : allGridShapes(view, transform)),
-    [view, transform],
+    () => (transform === null ? null : allGridShapes(view, transform, selectedGrids)),
+    [view, transform, selectedGrids],
   );
-  const noGrids = view !== null && view.grids.every((grid) => grid.lines.length === 0);
+  const withLines = view?.grids.filter((grid) => grid.lines.length > 0) ?? [];
+  let hint: string | null = null;
+  if (view !== null && withLines.length === 0)
+    hint = "No grid lines yet. Add them in Grids & Storeys.";
+  else if (withLines.length > 0 && withLines.every((grid) => !grid.visible)) {
+    hint = "All grids are hidden. Show them in the model tree (Elements).";
+  }
   const cursor = panning ? "cursor-grabbing" : spaceHeld ? "cursor-grab" : "cursor-crosshair";
 
   return (
@@ -63,10 +82,8 @@ export function PlanCanvas() {
           ))}
         </Stage>
       )}
-      {noGrids && (
-        <p className="pointer-events-none absolute left-3 top-3 text-sm text-text-muted">
-          No grid lines yet. Add them in Grids &amp; Storeys.
-        </p>
+      {hint !== null && (
+        <p className="pointer-events-none absolute left-3 top-3 text-sm text-text-muted">{hint}</p>
       )}
       <p id="canvas-help" className="sr-only">
         Pan with the middle mouse button or Space and drag; zoom with the wheel; F zooms to fit.

@@ -8,12 +8,16 @@ import { CommitMetres } from "../project/CommitFields";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { GridEditor } from "./GridEditor";
 import { StoreyTable } from "./StoreyTable";
+import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { useGridsStoreysStore } from "./gridsStoreysStore";
 
 export function GridsStoreysScreen() {
   const view = useGridsStoreysStore((s) => s.view);
   const { setBaseLevel, addGrid, deleteGrid } = useGridsStoreysStore();
-  const [chosen, setChosen] = useState<string | null>(null);
+  // Opens on the grid selected in the model tree, if any (unit 3.5c).
+  const [chosen, setChosen] = useState<string | null>(
+    () => selectedOfKind(useSelectionStore.getState().selectedIds, "grid")[0] ?? null,
+  );
   const [deleting, setDeleting] = useState<string | null>(null);
   if (!view) {
     return <p className="p-4 text-sm text-text-muted">Loading grids and storeys…</p>;

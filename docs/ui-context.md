@@ -52,6 +52,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 ```
 
 - **Sidebar** (collapsible): Project, Grids and Storeys, Elements, Loads, Soils, Results, Drawings, Reports.
+  - **Model tree** (Elements opens or closes it below the sections; the sidebar widens while it is open; hidden when the sidebar is collapsed): **Grids** (id, type, angle when skewed, eye toggle to show or hide the grid on the canvas, saved with the project as a view setting that marks nothing out of date) · **Storeys** (top-down with level text, current storey marked ●) · **Elements** of the current storey (Columns, Beams, Slabs, Walls with counts) · **Foundations (n)** for the whole project. Click a grid: select it, draw it in the accent colour and zoom to it. Double-click or Enter: open it in Grids & Storeys. Click a storey: make it current (same as the top-bar picker). Keyboard: ↑ ↓ Home End move, → expands or enters a section, ← collapses or goes to the parent, Space selects, Enter opens, V shows or hides the focused grid. Every label and count comes from the engine.
 - **Canvas:** fills the screen. A view switch in the top-left corner toggles **2D Plan | 3D | Split**.
   - **2D Plan:** pan, zoom, snap to grid, intersections and underlay. All editing happens here.
   - **3D:** rotate (left-drag), pan (right-drag), zoom (wheel), view cube with Top/Front/Side/Iso presets, a storey visibility filter, and click to select. View-only in v1.
@@ -71,7 +72,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 8. **Report builder:** choose elements, generate calc sheets, BBS and drawings as PDF
 
 ## 5. Interaction rules
-- Selecting an element anywhere (canvas, table, error list) selects it everywhere.
+- Selecting an element anywhere (canvas, model tree, table, error list) selects it everywhere. There is one selection store; its keys name the kind and the id (`grid:G1`, `storey:S1`, `element:B3`) because ids are unique only within a kind.
 - Destructive actions (delete storey, change design code) need confirmation and are undoable.
 - Changing the design code marks **all** results out of date.
 - Overrides need a reason in a modal before they're saved, and show the hatch pattern afterwards.

@@ -1,9 +1,10 @@
 """Recorded plan views for the canvas UI tests (spec 09 step 3b).
 
 The canvas tests draw these engine views, so line ends, dimension anchors, text angles,
-dimension text, the extent and the cursor format are the engine's. Four views: an
+dimension text, the extent and the cursor format are the engine's. Five views: an
 orthogonal and a skewed grid in mm (default), the same project in m, the m project with
-G2 hidden (model tree eye toggle), and no grids.
+G2 hidden (model tree eye toggle), no grids, and the sample project with every record type
+(element counts, foundations, a hidden grid).
 
 Regenerate after an intended engine change:
     UPDATE_UI_FIXTURES=1 pytest tests/api/test_ui_fixture_plan_view.py
@@ -19,6 +20,7 @@ from fastapi.testclient import TestClient
 from engine.api import create_app
 from engine.api.auth import TOKEN_HEADER
 
+from .test_project import full_file
 from .test_ui_fixtures import FIXTURES
 
 FIXTURE = FIXTURES / "plan-views.json"
@@ -75,7 +77,22 @@ def _record(tmp_path: Path) -> dict[str, Any]:
     grids_m = _view(client, "GET", "grids-storeys")
     g2_hidden = _view(client, "POST", "grids/G2/visibility", {"visible": False})
     client.post("/api/v1/project/close", headers=HEADERS)
-    return {"empty": empty, "grids_mm": grids_mm, "grids_m": grids_m, "g2_hidden_m": g2_hidden}
+    # The sample project (every record type): storeys GF, L1 with elements, 3 foundations,
+    # grid G2 hidden. For the model tree tests (unit 3.5c).
+    sample_dir = tmp_path / "sample"
+    sample_dir.mkdir()
+    sample_path, _ = full_file(sample_dir)
+    opened = client.post("/api/v1/project/open", json={"path": str(sample_path)}, headers=HEADERS)
+    assert opened.status_code == 200, opened.text
+    sample = _view(client, "GET", "grids-storeys")
+    client.post("/api/v1/project/close", headers=HEADERS)
+    return {
+        "empty": empty,
+        "grids_mm": grids_mm,
+        "grids_m": grids_m,
+        "g2_hidden_m": g2_hidden,
+        "sample": sample,
+    }
 
 
 def test_recorded_views_hold_both_grids(tmp_path: Path) -> None:
@@ -93,6 +110,10 @@ def test_recorded_views_hold_both_grids(tmp_path: Path) -> None:
     hidden = views["g2_hidden_m"]
     assert [g["visible"] for g in hidden["grids"]] == [True, False]
     assert hidden["plan_extent"] == hidden["grids"][0]["extent"]
+    sample = views["sample"]
+    assert [s["id"] for s in sample["storeys"]] == ["GF", "L1"]
+    assert sample["foundation_count"] == 3
+    assert [g["visible"] for g in sample["grids"]] == [True, False]
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

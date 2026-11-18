@@ -19,23 +19,31 @@ export interface LayoutState {
   calcPanelWidth_px: number;
   bottomDrawerOpen: boolean;
   mainView: MainView;
+  /** Sidebar → Elements model tree shown (unit 3.5c). */
+  modelTreeOpen: boolean;
   toggleSidebar: () => void;
   toggleCalcPanel: () => void;
   openCalcPanel: () => void;
   setMainView: (view: MainView) => void;
   setCalcPanelWidth: (width_px: number) => void;
   setBottomDrawerOpen: (open: boolean) => void;
+  setModelTreeOpen: (open: boolean) => void;
 }
 
 type LayoutValues = Pick<
   LayoutState,
-  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px" | "bottomDrawerOpen" | "mainView"
+  | "sidebarCollapsed"
+  | "calcPanelOpen"
+  | "calcPanelWidth_px"
+  | "bottomDrawerOpen"
+  | "mainView"
+  | "modelTreeOpen"
 >;
 
 /** The part of the layout that survives a restart. */
 type PersistedLayout = Pick<
   LayoutState,
-  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px"
+  "sidebarCollapsed" | "calcPanelOpen" | "calcPanelWidth_px" | "modelTreeOpen"
 >;
 
 export const LAYOUT_DEFAULTS: LayoutValues = {
@@ -44,6 +52,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   calcPanelWidth_px: CALC_PANEL_DEFAULT_WIDTH_PX,
   bottomDrawerOpen: false,
   mainView: "canvas",
+  modelTreeOpen: false,
 };
 
 export function clampCalcPanelWidth(width_px: number): number {
@@ -78,10 +87,14 @@ const safeLocalStorage: StateStorage = {
 /** Keep only well-formed saved values; anything else falls back to the default. */
 function readPersisted(saved: unknown): Partial<PersistedLayout> {
   if (typeof saved !== "object" || saved === null) return {};
-  const { sidebarCollapsed, calcPanelOpen, calcPanelWidth_px } = saved as Record<string, unknown>;
+  const { sidebarCollapsed, calcPanelOpen, calcPanelWidth_px, modelTreeOpen } = saved as Record<
+    string,
+    unknown
+  >;
   const result: Partial<PersistedLayout> = {};
   if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
   if (typeof calcPanelOpen === "boolean") result.calcPanelOpen = calcPanelOpen;
+  if (typeof modelTreeOpen === "boolean") result.modelTreeOpen = modelTreeOpen;
   if (typeof calcPanelWidth_px === "number" && Number.isFinite(calcPanelWidth_px)) {
     result.calcPanelWidth_px = clampCalcPanelWidth(calcPanelWidth_px);
   }
@@ -98,6 +111,7 @@ export const useLayoutStore = create<LayoutState>()(
       setMainView: (view) => set({ mainView: view }),
       setCalcPanelWidth: (width_px) => set({ calcPanelWidth_px: clampCalcPanelWidth(width_px) }),
       setBottomDrawerOpen: (open) => set({ bottomDrawerOpen: open }),
+      setModelTreeOpen: (open) => set({ modelTreeOpen: open }),
     }),
     {
       name: LAYOUT_STORAGE_KEY,
@@ -107,6 +121,7 @@ export const useLayoutStore = create<LayoutState>()(
         sidebarCollapsed: state.sidebarCollapsed,
         calcPanelOpen: state.calcPanelOpen,
         calcPanelWidth_px: state.calcPanelWidth_px,
+        modelTreeOpen: state.modelTreeOpen,
       }),
       merge: (saved, current) => ({ ...current, ...readPersisted(saved) }),
     },

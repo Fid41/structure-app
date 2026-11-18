@@ -1,7 +1,8 @@
 // Screen-space shapes of the grids (spec 09 step 3b): lines, bubbles at both ends and
 // dimension rows outside the bubbles. World points, directions, text angles and every text
 // come from the engine; this only places them on screen with fixed pixel distances, so
-// bubbles and text keep their size at any zoom (founder, unit 3.5).
+// bubbles and text keep their size at any zoom (founder, unit 3.5). Hidden grids (model tree
+// eye toggle) are skipped; the selected grid is flagged for the accent colour (unit 3.5c).
 import type { GridsStoreysView } from "../grids-storeys/gridsStoreysStore";
 import {
   offsetAlong,
@@ -26,6 +27,8 @@ export const DIMENSION_FONT_px = 10;
 /** Grid lines: thin dash-dot chain line (dash, gap, dot, gap) in px. */
 export const GRID_LINE_DASH_px = [12, 4, 2, 4];
 export const GRID_LINE_WIDTH_px = 1;
+/** The selected grid (model tree): accent colour, this width. */
+export const SELECTED_GRID_LINE_WIDTH_px = 2;
 /** Room for bubbles and two dimension rows around the extent when fitting. */
 export const FIT_MARGIN_px =
   BUBBLE_GAP_px +
@@ -38,11 +41,13 @@ export const FIT_MARGIN_px =
 
 export interface LineShape {
   key: string;
+  selected: boolean;
   points: [number, number, number, number];
 }
 
 export interface BubbleShape {
   key: string;
+  selected: boolean;
   centre: ScreenPoint;
   label: string;
 }
@@ -69,20 +74,26 @@ function distance(a: ScreenPoint, b: ScreenPoint): number {
   return Math.hypot(b.x - a.x, b.y - a.y);
 }
 
-function gridShapes(grid: GridView, t: ViewTransform, out: GridShapes): void {
+function gridShapes(grid: GridView, t: ViewTransform, selected: boolean, out: GridShapes): void {
   for (const line of grid.lines) {
     const start = worldToScreen(t, line.start);
     const end = worldToScreen(t, line.end);
     const key = `${grid.id}.${line.label}`;
-    out.lines.push({ key, points: [start.x, start.y, end.x, end.y] });
+    out.lines.push({ key, selected, points: [start.x, start.y, end.x, end.y] });
     const centre_px = BUBBLE_GAP_px + BUBBLE_RADIUS_px;
     out.bubbles.push(
       {
         key: `${key}.start`,
         centre: offsetAlong(start, negate(line.direction), centre_px),
         label: line.label,
+        selected,
       },
-      { key: `${key}.end`, centre: offsetAlong(end, line.direction, centre_px), label: line.label },
+      {
+        key: `${key}.end`,
+        centre: offsetAlong(end, line.direction, centre_px),
+        label: line.label,
+        selected,
+      },
     );
   }
   for (const row of grid.dimensions) {
@@ -118,9 +129,15 @@ function gridShapes(grid: GridView, t: ViewTransform, out: GridShapes): void {
   }
 }
 
-/** Every grid of the view as screen shapes under the transform `t`. */
-export function allGridShapes(view: GridsStoreysView | null, t: ViewTransform): GridShapes {
+/** Every visible grid of the view as screen shapes under the transform `t`. */
+export function allGridShapes(
+  view: GridsStoreysView | null,
+  t: ViewTransform,
+  selectedGridIds: readonly string[] = [],
+): GridShapes {
   const out: GridShapes = { lines: [], bubbles: [], dimensions: [] };
-  for (const grid of view?.grids ?? []) gridShapes(grid, t, out);
+  for (const grid of view?.grids ?? []) {
+    if (grid.visible) gridShapes(grid, t, selectedGridIds.includes(grid.id), out);
+  }
   return out;
 }

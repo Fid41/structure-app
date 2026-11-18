@@ -11,6 +11,7 @@ import { StartScreen } from "../start/StartScreen";
 import { useEffect } from "react";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { PlanCanvas } from "../canvas/PlanCanvas";
+import { useSelectionStore } from "../selection/selectionStore";
 import { useEditorStore } from "../editor/editorStore";
 import { GridsStoreysScreen } from "../grids-storeys/GridsStoreysScreen";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
@@ -43,6 +44,7 @@ export function AppShell() {
     const grids = useGridsStoreysStore.getState();
     useEditorStore.getState().reset();
     useCanvasStore.getState().reset();
+    useSelectionStore.getState().clear();
     if (projectPath === null) grids.clear();
     else void grids.load();
   }, [projectPath]);

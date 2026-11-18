@@ -1352,5 +1352,261 @@
       "decimals": 3,
       "unit_label": "m"
     }
+  },
+  "sample": {
+    "length_unit": "mm",
+    "length_unit_label": "mm",
+    "bay_entry_example": "5 × 6000",
+    "base_level_m": 0.0,
+    "base_level_text": "±0.000",
+    "grids": [
+      {
+        "id": "G1",
+        "grid_type": "orthogonal",
+        "origin_x": 0.0,
+        "origin_y": 0.0,
+        "angle_deg": 0.0,
+        "origin_x_text": "0",
+        "origin_y_text": "0",
+        "angle_text": "0.000",
+        "lines": [
+          {
+            "label": "A",
+            "axis": "x",
+            "offset": 0.0,
+            "spacing": null,
+            "offset_text": "0",
+            "spacing_text": null,
+            "start": {
+              "x_mm": 0.0,
+              "y_mm": -1500.0
+            },
+            "end": {
+              "x_mm": 0.0,
+              "y_mm": 6000.25
+            },
+            "direction": {
+              "x": 0.0,
+              "y": 1.0
+            }
+          },
+          {
+            "label": "B",
+            "axis": "x",
+            "offset": 6000.0,
+            "spacing": 6000.0,
+            "offset_text": "6000",
+            "spacing_text": "6000",
+            "start": {
+              "x_mm": 6000.0,
+              "y_mm": -1500.0
+            },
+            "end": {
+              "x_mm": 6000.0,
+              "y_mm": 6000.25
+            },
+            "direction": {
+              "x": 0.0,
+              "y": 1.0
+            }
+          },
+          {
+            "label": "1",
+            "axis": "y",
+            "offset": 0.0,
+            "spacing": null,
+            "offset_text": "0",
+            "spacing_text": null,
+            "start": {
+              "x_mm": -1500.0,
+              "y_mm": 0.0
+            },
+            "end": {
+              "x_mm": 7500.0,
+              "y_mm": 0.0
+            },
+            "direction": {
+              "x": 1.0,
+              "y": 0.0
+            }
+          },
+          {
+            "label": "2",
+            "axis": "y",
+            "offset": 4500.25,
+            "spacing": 4500.25,
+            "offset_text": "4500",
+            "spacing_text": "4500",
+            "start": {
+              "x_mm": -1500.0,
+              "y_mm": 4500.25
+            },
+            "end": {
+              "x_mm": 7500.0,
+              "y_mm": 4500.25
+            },
+            "direction": {
+              "x": 1.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "next_labels": {
+          "x": "C",
+          "y": "3"
+        },
+        "dimensions": [
+          {
+            "axis": "x",
+            "kind": "bays",
+            "row": 0,
+            "points": [
+              {
+                "x_mm": 0.0,
+                "y_mm": -1500.0
+              },
+              {
+                "x_mm": 6000.0,
+                "y_mm": -1500.0
+              }
+            ],
+            "texts": [
+              "6000"
+            ],
+            "direction": {
+              "x": 1.0,
+              "y": 0.0
+            },
+            "outward": {
+              "x": 0.0,
+              "y": -1.0
+            },
+            "text_angle_deg": 0.0
+          },
+          {
+            "axis": "y",
+            "kind": "bays",
+            "row": 0,
+            "points": [
+              {
+                "x_mm": -1500.0,
+                "y_mm": 0.0
+              },
+              {
+                "x_mm": -1500.0,
+                "y_mm": 4500.25
+              }
+            ],
+            "texts": [
+              "4500"
+            ],
+            "direction": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "outward": {
+              "x": -1.0,
+              "y": 0.0
+            },
+            "text_angle_deg": 90.0
+          }
+        ],
+        "visible": true,
+        "extent": {
+          "min_x_mm": -1500.0,
+          "min_y_mm": -1500.0,
+          "max_x_mm": 7500.0,
+          "max_y_mm": 6000.25
+        },
+        "tree_text": "G1 · orthogonal"
+      },
+      {
+        "id": "G2",
+        "grid_type": "skewed",
+        "origin_x": 12000.0,
+        "origin_y": -300.5,
+        "angle_deg": 17.5,
+        "origin_x_text": "12000",
+        "origin_y_text": "-301",
+        "angle_text": "17.500",
+        "lines": [
+          {
+            "label": "X1",
+            "axis": "x",
+            "offset": 0.1,
+            "spacing": null,
+            "offset_text": "0",
+            "spacing_text": null,
+            "start": {
+              "x_mm": 12451.154,
+              "y_mm": -1731.045
+            },
+            "end": {
+              "x_mm": 8541.979,
+              "y_mm": 10667.275
+            },
+            "direction": {
+              "x": -0.300705799504,
+              "y": 0.953716950748
+            }
+          }
+        ],
+        "next_labels": {
+          "x": "X2",
+          "y": "1"
+        },
+        "dimensions": [],
+        "visible": false,
+        "extent": {
+          "min_x_mm": 8541.979,
+          "min_y_mm": -1731.045,
+          "max_x_mm": 12451.154,
+          "max_y_mm": 10667.275
+        },
+        "tree_text": "G2 · skewed 17.500°"
+      }
+    ],
+    "storeys": [
+      {
+        "id": "GF",
+        "name": "Ground floor",
+        "level_m": 0.0,
+        "height": 3500.0,
+        "level_text": "±0.000",
+        "height_text": "3500",
+        "element_counts": {
+          "columns": 2,
+          "beams": 0,
+          "slabs": 0,
+          "walls": 1
+        }
+      },
+      {
+        "id": "L1",
+        "name": "Level 1",
+        "level_m": 3.5,
+        "height": 3000.0,
+        "level_text": "+3.500",
+        "height_text": "3000",
+        "element_counts": {
+          "columns": 1,
+          "beams": 2,
+          "slabs": 2,
+          "walls": 1
+        }
+      }
+    ],
+    "plan_extent": {
+      "min_x_mm": -1500.0,
+      "min_y_mm": -1500.0,
+      "max_x_mm": 7500.0,
+      "max_y_mm": 6000.25
+    },
+    "foundation_count": 3,
+    "cursor": {
+      "mm_per_unit": 1.0,
+      "decimals": 0,
+      "unit_label": "mm"
+    }
   }
 }

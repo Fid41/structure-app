@@ -101,6 +101,23 @@ describe("grid shapes", () => {
     ]);
   });
 
+  it("skips hidden grids and flags the selected grid (model tree, unit 3.5c)", () => {
+    const hidden = allGridShapes(plan.g2_hidden_m as GridsStoreysView, T, ["G1"]);
+    expect(new Set(hidden.lines.map((l) => l.key.split(".")[0]))).toEqual(new Set(["G1"]));
+    expect(hidden.dimensions.every((d) => d.key.startsWith("G1"))).toBe(true);
+    expect(hidden.lines.every((l) => l.selected)).toBe(true);
+    expect(hidden.bubbles.every((b) => b.selected)).toBe(true);
+    const none = allGridShapes(GRIDS, T, ["G2"]);
+    expect(none.lines.filter((l) => l.selected).map((l) => l.key)).toEqual([
+      "G2.P",
+      "G2.Q",
+      "G2.R",
+      "G2.10",
+      "G2.11",
+    ]);
+    expect(allGridShapes(GRIDS, T).lines.some((l) => l.selected)).toBe(false);
+  });
+
   it("draws nothing without grids", () => {
     expect(allGridShapes(plan.empty as GridsStoreysView, T)).toEqual({
       lines: [],

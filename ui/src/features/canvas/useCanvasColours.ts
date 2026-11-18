@@ -9,6 +9,8 @@ export interface CanvasColours {
   text: string;
   /** Bubble fill, so labels read over the lines. */
   background: string;
+  /** The selected grid. */
+  accent: string;
 }
 
 function readColours(theme: string): CanvasColours {
@@ -19,6 +21,7 @@ function readColours(theme: string): CanvasColours {
     grid: token("--token-text-muted"),
     text: token("--token-text"),
     background: token("--token-bg"),
+    accent: token("--token-accent"),
   };
 }
 

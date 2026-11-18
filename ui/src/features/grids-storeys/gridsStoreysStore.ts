@@ -26,6 +26,8 @@ interface GridsStoreysState {
   addGrid: (gridType: "orthogonal" | "skewed") => Promise<boolean>;
   updateGrid: (gridId: string, body: GridBody) => Promise<boolean>;
   deleteGrid: (gridId: string) => Promise<boolean>;
+  /** Model tree eye toggle: a view setting saved with the project (unit 3.5c). */
+  setGridVisible: (gridId: string, visible: boolean) => Promise<boolean>;
   addLines: (gridId: string, lines: AddLines) => Promise<boolean>;
   addStorey: (name: string, height: number) => Promise<boolean>;
   updateStorey: (storeyId: string, name: string, height: number) => Promise<boolean>;
@@ -91,6 +93,14 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set) => {
       edit(() => enginePut("/api/v1/project/grids/{grid_id}", { grid_id: gridId }, body)),
     deleteGrid: (gridId) =>
       edit(() => engineDelete("/api/v1/project/grids/{grid_id}", { grid_id: gridId })),
+    setGridVisible: (gridId, visible) =>
+      edit(() =>
+        enginePostAt(
+          "/api/v1/project/grids/{grid_id}/visibility",
+          { grid_id: gridId },
+          { visible },
+        ),
+      ),
     addLines: (gridId, lines) =>
       edit(() => enginePostAt("/api/v1/project/grids/{grid_id}/lines", { grid_id: gridId }, lines)),
     addStorey: (name, height) =>

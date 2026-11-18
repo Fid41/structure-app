@@ -16,6 +16,7 @@ import { resetProjectStore, useProjectStore } from "../project/projectStore";
 import { resetQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
+import { useSelectionStore } from "../selection/selectionStore";
 import { useGridsStoreysStore } from "./gridsStoreysStore";
 
 const MINUS = "−";
@@ -434,4 +435,28 @@ it("the project setup sends the length unit", async () => {
   expect(select).toHaveValue("mm");
   fireEvent.change(select, { target: { value: "m" } });
   await waitFor(() => expect(project.settingsBodies().at(-1)?.length_unit).toBe("m"));
+});
+
+it("the model tree eye toggle hides and shows a grid through the engine (unit 3.5c)", async () => {
+  await openScreen("skewed-second-line");
+  const sidebar = screen.getByRole("navigation", { name: "Sidebar" });
+  fireEvent.click(within(sidebar).getByRole("button", { name: "Elements" }));
+  const tree = screen.getByRole("tree", { name: "Model tree" });
+  const g2 = () => within(tree).getByRole("treeitem", { name: /^G2/ });
+  fireEvent.click(within(g2()).getByRole("button", { name: "Hide grid G2" }));
+  await waitFor(() => expect(g2()).toHaveTextContent("(hidden)"));
+  fireEvent.click(within(g2()).getByRole("button", { name: "Show grid G2" }));
+  await waitFor(() => expect(g2()).not.toHaveTextContent("(hidden)"));
+  expectSent("hide-skewed", "show-skewed");
+  expect(useErrorStore.getState().errors).toEqual([]);
+});
+
+it("closing the project clears the selection", async () => {
+  await openScreen("skewed-second-line");
+  const sidebar = screen.getByRole("navigation", { name: "Sidebar" });
+  fireEvent.click(within(sidebar).getByRole("button", { name: "Elements" }));
+  fireEvent.click(screen.getByRole("treeitem", { name: /^G1/ }));
+  expect(useSelectionStore.getState().selectedIds).toEqual(["grid:G1"]);
+  await act(() => useProjectStore.getState().closeProject());
+  expect(useSelectionStore.getState().selectedIds).toEqual([]);
 });

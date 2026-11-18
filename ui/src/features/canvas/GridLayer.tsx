@@ -6,13 +6,19 @@ import {
   GRID_LINE_DASH_px,
   GRID_LINE_WIDTH_px,
   LABEL_FONT_px,
+  SELECTED_GRID_LINE_WIDTH_px,
   type GridShapes,
 } from "./gridShapes";
 
 const FONT_FAMILY = "Inter Variable, ui-sans-serif, sans-serif";
 const MONO_FAMILY = "JetBrains Mono Variable, ui-monospace, monospace";
 
-/** Grid lines (dash-dot), bubbles at both ends and dimension rows, all in screen pixels. */
+const stroke = (selected: boolean, colours: CanvasColours) =>
+  selected ? colours.accent : colours.grid;
+const width = (selected: boolean) => (selected ? SELECTED_GRID_LINE_WIDTH_px : GRID_LINE_WIDTH_px);
+
+/** Grid lines (dash-dot), bubbles at both ends and dimension rows, all in screen pixels.
+ * The selected grid's lines and bubbles are drawn in the accent colour. */
 export function GridLayer({ shapes, colours }: { shapes: GridShapes; colours: CanvasColours }) {
   return (
     <>
@@ -21,8 +27,8 @@ export function GridLayer({ shapes, colours }: { shapes: GridShapes; colours: Ca
           key={line.key}
           name="grid-line"
           points={line.points}
-          stroke={colours.grid}
-          strokeWidth={GRID_LINE_WIDTH_px}
+          stroke={stroke(line.selected, colours)}
+          strokeWidth={width(line.selected)}
           dash={GRID_LINE_DASH_px}
           listening={false}
           perfectDrawEnabled={false}
@@ -33,8 +39,8 @@ export function GridLayer({ shapes, colours }: { shapes: GridShapes; colours: Ca
           <Circle
             radius={BUBBLE_RADIUS_px}
             fill={colours.background}
-            stroke={colours.grid}
-            strokeWidth={GRID_LINE_WIDTH_px}
+            stroke={stroke(bubble.selected, colours)}
+            strokeWidth={width(bubble.selected)}
             listening={false}
           />
           <Text
