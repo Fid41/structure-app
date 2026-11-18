@@ -94,18 +94,105 @@ const gridLines = (container: HTMLElement) => [
 ];
 
 describe("model tree in the sidebar", () => {
-  it("Elements opens and closes the tree; the sidebar widens while it is open", () => {
+  it("with the tree closed: the full section list, Quick Design and collapse below", () => {
     render(<Harness />);
-    const elements = screen.getByRole("button", { name: "Elements" });
-    expect(elements).toHaveAttribute("aria-expanded", "false");
+    const nav = screen.getByRole("navigation", { name: "Sidebar" });
+    expect(nav.className).toContain("w-52");
     expect(screen.queryByRole("tree")).toBeNull();
-    fireEvent.click(elements);
+    expect(screen.queryByRole("list", { name: "Sections" })).toBeNull();
+    // Labels are visible text.
+    expect(within(nav).getByRole("button", { name: "Elements" })).toHaveTextContent("Elements");
+    expect(within(nav).getByRole("button", { name: "Loads" })).toHaveTextContent("Loads");
+    expect(within(nav).getByRole("heading", { name: "Quick Design" })).toBeInTheDocument();
+    expect(within(nav).getByRole("button", { name: "Elements" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("with the tree open: sections fold into an icon row and the tree fills the rest", () => {
+    useLayoutStore.setState({ mainView: "canvas" });
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Elements" }));
+    const nav = screen.getByRole("navigation", { name: "Sidebar" });
+    expect(nav.className).toContain("w-64");
+    const icons = within(nav).getByRole("list", { name: "Sections" });
+    const names = within(icons)
+      .getAllByRole("button")
+      .map((b) => b.getAttribute("aria-label"));
+    expect(names).toEqual([
+      "Project",
+      "Grids & Storeys",
+      "Elements",
+      "Loads",
+      "Soils",
+      "Results",
+      "Drawings",
+      "Reports",
+      "Quick Design: Beam",
+      "Collapse sidebar (Ctrl+B)",
+    ]);
+    // Icons only: no visible label text, the Quick Design heading is gone.
+    for (const button of within(icons).getAllByRole("button")) {
+      expect(button).toHaveTextContent("");
+      expect(button.tabIndex).toBe(0);
+    }
+    expect(within(nav).queryByRole("heading", { name: "Quick Design" })).toBeNull();
+    // Elements shows as active; the tree sits in the remaining height and scrolls.
+    const elements = within(icons).getByRole("button", { name: "Elements" });
     expect(elements).toHaveAttribute("aria-expanded", "true");
-    expect(tree()).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Sidebar" }).className).toContain("w-64");
-    expect(useLayoutStore.getState().modelTreeOpen).toBe(true);
+    expect(elements.className).toContain("text-accent");
+    const treeBox = tree().parentElement as HTMLElement;
+    expect(treeBox.className).toContain("flex-1");
+    expect(treeBox.className).toContain("min-h-0");
+    expect(treeBox.className).toContain("overflow-auto");
+    // Positioned, so the visually hidden row labels (absolute) stay clipped inside it and
+    // cannot make the page scroll.
+    expect(treeBox.className).toContain("relative");
+    // Elements in the icon row closes the tree and restores the list.
     fireEvent.click(elements);
     expect(screen.queryByRole("tree")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Sections" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Elements" })).toHaveTextContent("Elements");
+    expect(useLayoutStore.getState().modelTreeOpen).toBe(false);
+  });
+
+  it("the icon row shows the active section and names each icon in a tooltip", async () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Elements" }));
+    const icons = screen.getByRole("list", { name: "Sections" });
+    const grids = within(icons).getByRole("button", { name: "Grids & Storeys" });
+    expect(grids.className).not.toContain("text-accent");
+    act(() => grids.focus());
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Grids & Storeys");
+    fireEvent.click(grids);
+    // The tree stays open beside the Grids & Storeys screen; Grids & Storeys is current.
+    const again = within(screen.getByRole("list", { name: "Sections" })).getByRole("button", {
+      name: "Grids & Storeys",
+    });
+    expect(again).toHaveAttribute("aria-current", "page");
+    expect(again.className).toContain("text-accent");
+    act(() =>
+      within(screen.getByRole("list", { name: "Sections" }))
+        .getByRole("button", { name: "Elements" })
+        .focus(),
+    );
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Elements: close the model tree");
+  });
+
+  it("Quick Design: Beam in the icon row opens the beam form and shows as active", () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Elements" }));
+    const beam = within(screen.getByRole("list", { name: "Sections" })).getByRole("button", {
+      name: "Quick Design: Beam",
+    });
+    fireEvent.click(beam);
+    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
+    expect(
+      within(screen.getByRole("list", { name: "Sections" })).getByRole("button", {
+        name: "Quick Design: Beam",
+      }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it("is not shown in a collapsed sidebar or without a project", () => {
