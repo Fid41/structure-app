@@ -1,11 +1,19 @@
 // Editor UI state that is not part of the model (not saved): the storey shown on the plan,
 // the active tool (spec 10 step 2b), a beam waiting for its end point and a wall being drawn
-// (step 3b).
+// (step 3b), and the supports picked with the Foundation tool (step 4b).
 import { create } from "zustand";
 import type { LineRef } from "../canvas/snapping";
 import type { WorldPoint } from "../canvas/transform";
 
-export type Tool = "select" | "column" | "beam" | "slab" | "wall";
+export type Tool = "select" | "column" | "beam" | "slab" | "wall" | "foundation";
+
+export type FoundationType = "pad" | "strip" | "combined";
+
+/** Foundation tool choices (toolbar): the type and the soil (null = none chosen yet). */
+export interface FoundationOptions {
+  type: FoundationType;
+  soilId: string | null;
+}
 
 /** Where a placement goes: a snapped plan point in world mm, or an existing node. */
 export type PlacementLocation = { x_mm: number; y_mm: number } | { node: string };
@@ -57,6 +65,13 @@ interface EditorState {
   /** The wall polyline clicked so far (Enter or double-click sends it). */
   wallPoints: WallPoint[];
   wallOptions: WallOptions;
+  /** Columns and walls picked with the Foundation tool, in click order (spec 10 step 4b). */
+  foundationSupports: string[];
+  foundationOptions: FoundationOptions;
+  /** What the last tool action did ("9 columns selected …"), for the status bar. */
+  toolNotice: string | null;
+  setFoundationSupports: (ids: string[], notice?: string | null) => void;
+  setFoundationOptions: (options: FoundationOptions) => void;
   /** The cantilever slab box is open for this beam (null = closed). */
   slabCantilever: SlabCantileverTarget | null;
   setSlabCantilever: (target: SlabCantileverTarget | null) => void;
@@ -83,6 +98,12 @@ export const useEditorStore = create<EditorState>()((set) => ({
   wallOptions: { storeyTo: null, isCore: false },
   slabCantilever: null,
   lengthEntry: false,
+  foundationSupports: [],
+  foundationOptions: { type: "pad", soilId: null },
+  toolNotice: null,
+  setFoundationSupports: (foundationSupports, toolNotice = null) =>
+    set({ foundationSupports, toolNotice }),
+  setFoundationOptions: (foundationOptions) => set({ foundationOptions }),
   setSlabCantilever: (slabCantilever) => set({ slabCantilever }),
   setWallPoints: (wallPoints) => set({ wallPoints }),
   setWallOptions: (wallOptions) => set({ wallOptions }),
@@ -95,9 +116,19 @@ export const useEditorStore = create<EditorState>()((set) => ({
       wallPoints: [],
       slabCantilever: null,
       lengthEntry: false,
+      foundationSupports: [],
+      toolNotice: null,
     }),
   setTool: (tool) =>
-    set({ tool, beamStart: null, wallPoints: [], slabCantilever: null, lengthEntry: false }),
+    set({
+      tool,
+      beamStart: null,
+      wallPoints: [],
+      slabCantilever: null,
+      lengthEntry: false,
+      foundationSupports: [],
+      toolNotice: null,
+    }),
   setBeamStart: (beamStart) => set({ beamStart, lengthEntry: false }),
   setChain: (chain) => set({ chain }),
   reset: () =>
@@ -110,6 +141,9 @@ export const useEditorStore = create<EditorState>()((set) => ({
       wallOptions: { storeyTo: null, isCore: false },
       slabCantilever: null,
       lengthEntry: false,
+      foundationSupports: [],
+      foundationOptions: { type: "pad", soilId: null },
+      toolNotice: null,
     }),
 }));
 

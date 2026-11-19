@@ -73,14 +73,23 @@ def _depth_mm(value: float | None, project: Project) -> float | None:
     return round(length_to_mm(value, project.settings.length_unit), DEPTH_ROUND_OFF_DECIMALS)
 
 
+_DEPTH_FIELDS = {"founding_depth": "founding_depth_mm", "groundwater_depth": "groundwater_depth_mm"}
+
+
 def _soil_fields(body: AddSoil | EditSoil, project: Project) -> dict[str, JsonValue]:
-    return {
-        "name": body.name,
-        "bearing_capacity_kPa": body.bearing_capacity_kPa,
-        "unit_weight_kN_per_m3": body.unit_weight_kN_per_m3,
-        "founding_depth_mm": _depth_mm(body.founding_depth, project),
-        "groundwater_depth_mm": _depth_mm(body.groundwater_depth, project),
-    }
+    """The soil fields sent, depths converted to stored mm. For an edit only the fields
+    in the request (an unsent field keeps its value); for an add every field."""
+    sent = body.model_fields_set - {"type", "id"} if isinstance(body, EditSoil) else None
+    fields: dict[str, JsonValue] = {}
+    for name in ("name", "bearing_capacity_kPa", "unit_weight_kN_per_m3", *_DEPTH_FIELDS):
+        if sent is not None and name not in sent:
+            continue
+        value = getattr(body, name)
+        if name in _DEPTH_FIELDS:
+            fields[_DEPTH_FIELDS[name]] = _depth_mm(value, project)
+        else:
+            fields[name] = value
+    return fields
 
 
 def _run(project: Project, body: Command) -> cmd.Applied:

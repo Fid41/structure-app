@@ -647,9 +647,10 @@ def add_soil(project: Project, fields: dict[str, JsonValue]) -> Applied:
 
 
 def edit_soil(project: Project, soil_id: str, fields: dict[str, JsonValue]) -> Applied:
+    """Change the given fields only; the rest keep their values (spec 10 step 4b)."""
     soils = list(project.soils)
     i = _soil_index(project, soil_id)
-    soils[i] = _soil({"id": soil_id, **fields})
+    soils[i] = _soil({**soils[i].model_dump(), **fields, "id": soil_id})
     return Applied(project.model_copy(update={"soils": tuple(soils)}), f"Edit soil {soil_id}")
 
 

@@ -51,6 +51,7 @@ export const SIDEBAR_SECTIONS: readonly Section[] = [
 const SECTION_VIEW: Partial<Record<string, MainView>> = {
   project: "projectSetup",
   grids: "gridsStoreys",
+  soils: "soils",
 };
 
 const ACTIVE = "bg-bg text-accent";

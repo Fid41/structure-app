@@ -2,7 +2,8 @@
 
 The Soils page and the Foundation tool tests replay these engine responses: every request
 is what the UI sends (soil forms send every field, null when empty; the Foundation tool
-sends the selected supports, the type and the soil), every response is the engine's, with
+sends the selected supports, the type and the soil; a soil cell edit sends only the
+changed field), every response is the engine's, with
 the file path and times made fixed.
 
 Regenerate after an intended engine change:
@@ -64,6 +65,11 @@ def _foundation(kind: str, supports: list[str], soil: str = "SP1") -> dict[str, 
     }
 
 
+def _edit(soil_id: str, **fields: Any) -> dict[str, Any]:
+    """A Soils page cell edit: only the changed field (null when a depth is cleared)."""
+    return {"type": "edit_soil", "id": soil_id, **fields}
+
+
 def _set(ids: list[str], field: str, value: Any) -> dict[str, Any]:
     return {"type": "set_property", "ids": ids, "field": field, "value": value}
 
@@ -91,21 +97,22 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("column-a2-upper", "POST", "commands", _column(0, 4500, "S2", "S2"), 200),
     ("wall-b2-c2", "POST", "commands", _WALL, 200),
     ("load", "GET", "project/grids-storeys", None, 200),
-    # Soils page
+    # one soil: the Foundation tool preselects it
     ("soil-add", "POST", "commands", _soil("Laterite", 150, 19, founding_depth=1200), 200),
+    ("pad-c1", "POST", "commands", _foundation("pad", ["C1"]), 200),
+    # Ctrl+A picks only the columns without a foundation
+    ("pads-rest", "POST", "commands", _foundation("pad", ["C2", "C3"]), 200),
+    ("pads-rest-undo", "POST", "undo", None, 200),
+    ("pad-c1-undo", "POST", "undo", None, 200),
+    # Soils page: add sends every field; edit sends only the changed field
     ("soil-add-sand", "POST", "commands", _soil("Dense sand", 200, 18), 200),
-    (
-        "soil-edit",
-        "POST",
-        "commands",
-        _soil("Laterite", 150, 19, founding_depth=1200, groundwater_depth=800)
-        | {"type": "edit_soil", "id": "SP1"},
-        200,
-    ),
+    ("soil-edit", "POST", "commands", _edit("SP1", groundwater_depth=800), 200),
+    ("soil-edit-name", "POST", "commands", _edit("SP1", name="Red laterite"), 200),
+    ("soil-clear-groundwater", "POST", "commands", _edit("SP1", groundwater_depth=None), 200),
     ("soil-bad", "POST", "commands", _soil("Clay", 100, 18, founding_depth=1200.5), 422),
+    ("soil-add-clay", "POST", "commands", _soil("Clay", 100, 18), 200),
+    ("soil-delete-clay", "POST", "commands", {"type": "delete_soil", "id": "SP3"}, 200),
     # Foundation tool
-    ("pads", "POST", "commands", _foundation("pad", ["C1", "C2", "C3"]), 200),
-    ("pads-undo", "POST", "undo", None, 200),
     ("combined-c1-c2", "POST", "commands", _foundation("combined", ["C1", "C2"]), 200),
     ("pad-c3", "POST", "commands", _foundation("pad", ["C3"]), 200),
     ("strip-w1", "POST", "commands", _foundation("strip", ["W1"], "SP2"), 200),
@@ -147,21 +154,39 @@ def _record(tmp_path: Path) -> list[dict[str, Any]]:
 
 def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     by_name = {step["name"]: step["response"] for step in _record(tmp_path)}
-    soils = by_name["soil-edit"]["view"]["soils"]
-    assert [(s["id"], s["founding_level_text"], s["groundwater_depth_text"]) for s in soils] == [
-        ("SP1", "\N{MINUS SIGN}1.200", "800"),
-        ("SP2", None, None),
+    assert by_name["pad-c1"]["history"]["undo_label"] == "Add foundation F1"
+    assert by_name["pads-rest"]["created"] == ["F2", "F3"]
+    assert by_name["pads-rest"]["history"]["undo_label"] == "Add 2 pads (F2, F3)"
+    assert [f["supports"] for f in by_name["pads-rest"]["view"]["foundations"]] == [
+        ["C1"],
+        ["C2"],
+        ["C3"],
     ]
+    assert by_name["pad-c1-undo"]["view"]["foundations"] == []
+
+    def sp1(name: str) -> dict[str, Any]:
+        soil: dict[str, Any] = by_name[name]["view"]["soils"][0]
+        return soil
+
+    assert (sp1("soil-edit")["groundwater_depth_text"], sp1("soil-edit")["name"]) == (
+        "800",
+        "Laterite",
+    )
+    named = sp1("soil-edit-name")
+    assert (named["name"], named["groundwater_depth_text"], named["founding_level_text"]) == (
+        "Red laterite",
+        "800",
+        "\N{MINUS SIGN}1.200",
+    )
+    assert sp1("soil-clear-groundwater")["groundwater_depth_text"] is None
     assert "1200.5 mm: use whole millimetres" in by_name["soil-bad"]["detail"]
-    assert by_name["pads"]["created"] == ["F1", "F2", "F3"]
-    assert by_name["pads"]["history"]["undo_label"] == "Add 3 pads (F1, F2, F3)"
-    assert by_name["pads-undo"]["view"]["foundations"] == []
+    assert [s["id"] for s in by_name["soil-delete-clay"]["view"]["soils"]] == ["SP1", "SP2"]
     view = by_name["strip-w1"]["view"]
     assert [
         (f["id"], f["type_text"], f["supports"], f["soil_text"]) for f in view["foundations"]
     ] == [
-        ("F1", "combined", ["C1", "C2"], "Laterite"),
-        ("F2", "pad", ["C3"], "Laterite"),
+        ("F1", "combined", ["C1", "C2"], "Red laterite"),
+        ("F2", "pad", ["C3"], "Red laterite"),
         ("F3", "strip", ["W1"], "Dense sand"),
     ]
     assert {f["storey_id"] for f in view["foundations"]} == {"S1"}

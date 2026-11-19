@@ -1333,10 +1333,14 @@ export interface components {
             /** @default UK NA */
             national_annex: components["schemas"]["EC2NationalAnnex"];
         };
-        /** EditSoil */
+        /**
+         * EditSoil
+         * @description Change only the fields sent (spec 10 step 4b, founder): a field left out keeps its
+         *     value; null clears a depth. Name, bearing pressure and unit weight cannot be cleared.
+         */
         EditSoil: {
             /** Bearing Capacity Kpa */
-            bearing_capacity_kPa: number;
+            bearing_capacity_kPa?: number | null;
             /** Founding Depth */
             founding_depth?: number | null;
             /** Groundwater Depth */
@@ -1344,14 +1348,14 @@ export interface components {
             /** Id */
             id: string;
             /** Name */
-            name: string;
+            name?: string | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             type: "edit_soil";
             /** Unit Weight Kn Per M3 */
-            unit_weight_kN_per_m3: number;
+            unit_weight_kN_per_m3?: number | null;
         };
         /**
          * ElementCounts

@@ -1,5 +1,6 @@
-// Plan tools (spec 10 steps 2b, 3b): Select (Esc), Column (C), Beam (B), Slab (S), Wall (W),
-// chain mode for beams and, with the wall tool, the wall's top storey and core flag.
+// Plan tools (spec 10 steps 2b, 3b, 4b): Select (Esc), Column (C), Beam (B), Slab (S), Wall
+// (W), Foundation (Shift+F), chain mode for beams; with the wall tool, the wall's top storey
+// and core flag; with the foundation tool, the type, the soil and Place.
 import {
   BrickWall,
   Grid2x2,
@@ -8,8 +9,10 @@ import {
   Ruler,
   Slash,
   Square,
+  SquareDashedBottom,
   type LucideIcon,
 } from "lucide-react";
+import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
 import { Select } from "../../components/Select";
 import { shownStoreyId } from "../editor/editorStore";
@@ -17,7 +20,9 @@ import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { focusRing } from "../../components/styles";
 import { Tooltip } from "../../components/Tooltip";
 import { useEditorStore, type Tool } from "../editor/editorStore";
+import { onLowestStorey, placeFoundation } from "../editor/useEditorShortcuts";
 import { useLayoutStore } from "../shell/layoutStore";
+import { soilChoice } from "./foundations";
 
 const TOOLS: { tool: Tool; label: string; key: string; icon: LucideIcon }[] = [
   { tool: "select", label: "Select", key: "Esc", icon: MousePointer2 },
@@ -25,6 +30,13 @@ const TOOLS: { tool: Tool; label: string; key: string; icon: LucideIcon }[] = [
   { tool: "beam", label: "Beam", key: "B", icon: Slash },
   { tool: "slab", label: "Slab", key: "S", icon: Grid2x2 },
   { tool: "wall", label: "Wall", key: "W", icon: BrickWall },
+  { tool: "foundation", label: "Foundation", key: "Shift+F", icon: SquareDashedBottom },
+];
+
+const FOUNDATION_TYPES = [
+  { value: "pad", label: "Pad (one per column)" },
+  { value: "strip", label: "Strip (under walls)" },
+  { value: "combined", label: "Combined (two columns)" },
 ];
 
 function ToolButton({
@@ -91,6 +103,7 @@ export function CanvasToolbar() {
         onClick={() => setShowSizes(!showSizes)}
       />
       {tool === "wall" && <WallOptionsBar />}
+      {tool === "foundation" && <FoundationOptionsBar />}
     </div>
   );
 }
@@ -123,6 +136,57 @@ function WallOptionsBar() {
         checked={options.isCore}
         onChange={(event) => setOptions({ ...options, isCore: event.target.checked })}
       />
+    </>
+  );
+}
+
+/** Foundation tool options: type, soil (preselected when only one exists) and Place. The
+ * status bar says why Place is unavailable. */
+function FoundationOptionsBar() {
+  const soils = useGridsStoreysStore((s) => s.view?.soils);
+  const options = useEditorStore((s) => s.foundationOptions);
+  const setOptions = useEditorStore((s) => s.setFoundationOptions);
+  const supports = useEditorStore((s) => s.foundationSupports);
+  useEditorStore((s) => s.currentStoreyId); // re-render when the shown storey changes
+  if (soils === undefined) return null;
+  const soil = soilChoice(soils, options.soilId);
+  const ready = soil !== null && supports.length > 0 && onLowestStorey();
+  return (
+    <>
+      <span className="mx-1 h-5 border-l border-border" aria-hidden="true" />
+      <div className="w-48">
+        <Select
+          label="Foundation type"
+          hideLabel
+          value={options.type}
+          options={FOUNDATION_TYPES}
+          onChange={(event) => {
+            const type = FOUNDATION_TYPES.find((t) => t.value === event.target.value)?.value;
+            if (type === "pad" || type === "strip" || type === "combined")
+              setOptions({ ...options, type });
+          }}
+        />
+      </div>
+      <div className="w-40">
+        <Select
+          label="Soil profile"
+          hideLabel
+          value={soil ?? ""}
+          disabled={soils.length === 0}
+          options={[
+            ...(soil === null
+              ? [{ value: "", label: soils.length === 0 ? "No soils" : "Soil…" }]
+              : []),
+            ...soils.map((s) => ({ value: s.id, label: s.name })),
+          ]}
+          onChange={(event) =>
+            event.target.value !== "" && setOptions({ ...options, soilId: event.target.value })
+          }
+        />
+      </div>
+      <Button disabled={!ready} onClick={() => void placeFoundation()}>
+        Place foundation
+      </Button>
     </>
   );
 }

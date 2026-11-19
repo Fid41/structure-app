@@ -1,5 +1,6 @@
-// Elements on the plan (spec 09 step 4b; spec 10 steps 2b, 3b). Slabs are drawn first (a
-// light fill of their panel, under everything), then beams, walls and columns. Outlines are
+// Elements on the plan (spec 09 step 4b; spec 10 steps 2b, 3b, 4b). Foundation footprints
+// (lowest storey, dashed, nominal until design) and slabs (a light fill of their panel) are
+// drawn first, under everything, then beams, walls and columns. Outlines are
 // drawn in world mm
 // inside one group that carries the screen transform, so panning and zooming change only
 // the group's position and scale: the shapes are not rebuilt or re-rendered (memoised on
@@ -7,10 +8,12 @@
 // on screen, so they are placed in screen pixels from the engine's label points.
 import { memo } from "react";
 import { Circle, Group, Line, Text } from "react-konva";
+import { foundationLabel } from "./foundations";
 import {
   NO_PLANS,
   elementLabel,
   type ColumnPlan,
+  type FoundationPlan,
   type ElementStatus,
   type SlabPlan,
   type StoreyPlans,
@@ -208,6 +211,20 @@ function slabLabel(s: SlabPlan, t: ViewTransform, showSizes: boolean) {
   return [{ key: s.id, name: "element-label", text, x: at.x, y: at.y, rotation: 0, plan: s }];
 }
 
+/** "F1 pad (not sized)" at the engine's label point, turned with the footprint. */
+function footprintLabel(f: FoundationPlan, t: ViewTransform) {
+  const at = worldToScreen(t, f.label_point);
+  return {
+    key: f.id,
+    name: "element-label",
+    text: foundationLabel(elementLabel(f), f),
+    x: at.x,
+    y: at.y,
+    rotation: screenRotation(f.text_angle_deg),
+    plan: f,
+  };
+}
+
 function wallLabel(w: WallPlan, t: ViewTransform, showSizes: boolean) {
   return linearLabel(w, w.thickness_mm, t, showSizes);
 }
@@ -236,6 +253,7 @@ function Labels({
   showSizes: boolean;
 }) {
   const items = [
+    ...plans.foundations.map((f) => footprintLabel(f, transform)),
     ...plans.columns.flatMap((c) => columnLabels(c, transform, showSizes)),
     ...plans.slabs.flatMap((s) => slabLabel(s, transform, showSizes)),
     ...plans.beams.map((b) => linearLabel(b, b.b_mm, transform, showSizes)),
@@ -265,6 +283,46 @@ function Labels({
           listening={false}
         />
       ))}
+    </Group>
+  );
+}
+
+/** Dash of a nominal footprint, in screen pixels (display value). */
+export const FOOTPRINT_DASH_px = [8, 4];
+
+/** Foundation footprints, dashed: drawn in screen pixels so the dash keeps its size at any
+ * zoom (few shapes). Status colour, accent when selected. */
+function Footprints({
+  plans,
+  transform,
+  colours,
+  selected,
+}: {
+  plans: StoreyPlans;
+  transform: ViewTransform;
+  colours: CanvasColours;
+  selected: ReadonlySet<string>;
+}) {
+  return (
+    <Group name="footprints" listening={false}>
+      {plans.foundations.flatMap((f) =>
+        f.outlines.map((outline, i) => (
+          <Line
+            key={`${f.id}-${String(i)}`}
+            name="footprint"
+            id={f.id}
+            points={outline.flatMap((p) => {
+              const at = worldToScreen(transform, p);
+              return [at.x, at.y];
+            })}
+            closed
+            stroke={selected.has(f.id) ? colours.accent : statusColour(f.status, colours)}
+            strokeWidth={selected.has(f.id) ? ELEMENT_STROKE_px : 1}
+            dash={FOOTPRINT_DASH_px}
+            listening={false}
+          />
+        )),
+      )}
     </Group>
   );
 }
@@ -328,6 +386,7 @@ export function ElementLayer({
 }) {
   return (
     <>
+      <Footprints plans={plans} transform={transform} colours={colours} selected={selected} />
       <Group name="world" {...groupTransform(transform)} listening={false}>
         <SegmentShapes segments={segments} stroke={colours.text} />
         <ModelShapes plans={plans} selected={selected} colours={colours} />

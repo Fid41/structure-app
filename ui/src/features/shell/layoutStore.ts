@@ -15,7 +15,8 @@ export const SIDEBAR_DEFAULT_WIDTH_PX = 256;
 /** What fills the main area: the canvas (the Start screen while no project is open), the
  * Quick Design beam form (spec 05 step 4), or the project setup form for the open project
  * or a new one (spec 08 step 3). */
-export type MainView = "canvas" | "quickBeam" | "projectSetup" | "newProject" | "gridsStoreys";
+export type MainView =
+  "canvas" | "quickBeam" | "projectSetup" | "newProject" | "gridsStoreys" | "soils";
 
 /** The right dock's tab (spec 10 step 2c). */
 export type DockTab = "properties" | "calc";

@@ -1,10 +1,12 @@
 // 2D plan view (spec 09 step 3; spec 10 steps 2b, 3b): Konva stage with the layers of spec
 // 09 §2, grids and elements drawn from the engine's view, pan / zoom / zoom to fit, and the
-// Select, Column, Beam, Slab and Wall tools. Every placement is an engine command.
+// Select, Column, Beam, Slab, Wall and Foundation tools. Every placement is an engine
+// command.
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Layer, Line, Stage } from "react-konva";
 import { shownStoreyId, useEditorStore } from "../editor/editorStore";
-import { finishWall, useToolShortcuts } from "../editor/useEditorShortcuts";
+import { finishWall, onLowestStorey, useToolShortcuts } from "../editor/useEditorShortcuts";
+import { supportAt, toggled } from "./foundations";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
@@ -97,7 +99,14 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   const currentStoreyId = useEditorStore((state) => state.currentStoreyId);
   const storeyId = view === null ? null : shownStoreyId(currentStoreyId, view.storeys);
   const plans = useMemo(() => storeyPlans(view, storeyId), [view, storeyId]);
-  const selected = useMemo(() => new Set(selectedOfKind(selectedIds, "element")), [selectedIds]);
+  const foundationSupports = useEditorStore((state) => state.foundationSupports);
+  // The Foundation tool shows its picked supports in the accent colour instead of the
+  // selection.
+  const selected = useMemo(
+    () =>
+      new Set(tool === "foundation" ? foundationSupports : selectedOfKind(selectedIds, "element")),
+    [selectedIds, tool, foundationSupports],
+  );
   const currentSnap = useCanvasStore((state) => state.snap);
   const cursorAt = useCanvasStore((state) => state.cursor);
   const snapSegments = useMemo(
@@ -115,6 +124,14 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         setHoverBeam,
       } = useCanvasStore.getState();
       const active = useEditorStore.getState().tool;
+      if (active === "foundation") {
+        // The Foundation tool picks columns and walls by their outline, not a snap.
+        setSnap(null);
+        setHoverPanel(null);
+        setHoverBeam(null);
+        setHint(null);
+        return;
+      }
       if (active === "slab") {
         // The slab tool picks a panel, not a snap.
         const world = at === null || t === null ? null : screenToWorld(t, at);
@@ -146,6 +163,12 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
       const editor = useEditorStore.getState();
       if (editor.tool === "select") {
         selectAt(elementAt(screenToWorld(t, at), plans), shift);
+        return;
+      }
+      if (editor.tool === "foundation") {
+        // Toggle the column or wall under the cursor (lowest storey only).
+        const hit = onLowestStorey() ? supportAt(screenToWorld(t, at), plans) : null;
+        if (hit !== null) editor.setFoundationSupports(toggled(editor.foundationSupports, hit));
         return;
       }
       const { command } = useGridsStoreysStore.getState();
@@ -285,7 +308,8 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         or double-click finishes, Backspace removes the last point), Esc cancels or returns to
         Select; R turns the selected columns 90°. After a beam start, Tab types a cantilever length;
         with the slab tool next to a beam outside every panel, Tab types a cantilever slab
-        projection.
+        projection. Shift+F foundation tool (lowest storey): click columns or walls, Ctrl+A picks
+        the columns without a foundation, Enter places the foundation.
       </p>
     </section>
   );

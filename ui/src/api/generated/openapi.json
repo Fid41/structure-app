@@ -1897,11 +1897,19 @@
       },
       "EditSoil": {
         "additionalProperties": false,
+        "description": "Change only the fields sent (spec 10 step 4b, founder): a field left out keeps its\nvalue; null clears a depth. Name, bearing pressure and unit weight cannot be cleared.",
         "properties": {
           "bearing_capacity_kPa": {
-            "exclusiveMinimum": 0.0,
-            "title": "Bearing Capacity Kpa",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bearing Capacity Kpa"
           },
           "founding_depth": {
             "anyOf": [
@@ -1932,8 +1940,15 @@
             "type": "string"
           },
           "name": {
-            "title": "Name",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
           },
           "type": {
             "const": "edit_soil",
@@ -1941,15 +1956,19 @@
             "type": "string"
           },
           "unit_weight_kN_per_m3": {
-            "exclusiveMinimum": 0.0,
-            "title": "Unit Weight Kn Per M3",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Weight Kn Per M3"
           }
         },
         "required": [
-          "name",
-          "bearing_capacity_kPa",
-          "unit_weight_kN_per_m3",
           "type",
           "id"
         ],

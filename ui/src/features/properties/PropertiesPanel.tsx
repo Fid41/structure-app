@@ -27,13 +27,21 @@ const FIELDS: Record<string, readonly string[]> = {
   beam: ["b_mm", "h_mm", "flange"],
   slab: ["slab_type", "thickness_mm"],
   wall: ["thickness_mm", "is_core", "storey_from", "storey_to"],
+  foundation: ["foundation_type", "soil_ref"],
 };
 const KIND_NAME: Record<string, string> = {
   column: "Column",
   beam: "Beam",
   slab: "Slab",
   wall: "Wall",
+  foundation: "Foundation",
 };
+/** Foundation types; the engine checks they fit the supports (spec 10 step 4). */
+const FOUNDATION_TYPES = [
+  { value: "pad", label: "Pad (one column)" },
+  { value: "strip", label: "Strip (under walls)" },
+  { value: "combined", label: "Combined (two columns)" },
+];
 /** Slab types; the engine refuses one that does not fit the panel's shape (unit 3.7). */
 const SLAB_TYPES = [
   { value: "two_way", label: "Two-way" },
@@ -71,6 +79,7 @@ export function PropertiesPanel() {
   const storeys = useGridsStoreysStore((s) => s.view?.storeys ?? NO_STOREYS);
   const beamPlans = useGridsStoreysStore((s) => s.view?.beams);
   const slabPlans = useGridsStoreysStore((s) => s.view?.slabs);
+  const soils = useGridsStoreysStore((s) => s.view?.soils);
   const command = useGridsStoreysStore((s) => s.command);
   const ids = selectedOfKind(selectedIds, "element");
   const elements = ids
@@ -117,6 +126,27 @@ export function PropertiesPanel() {
           ✗ {issue}
         </p>
       ))}
+      {fields.includes("foundation_type") && (
+        <PropertyChoice
+          label="Foundation type"
+          value={common(elements, "foundation_type")}
+          options={FOUNDATION_TYPES}
+          onCommit={(v) => set("foundation_type", v)}
+        />
+      )}
+      {fields.includes("soil_ref") && (
+        <PropertyChoice
+          label="Soil profile"
+          value={common(elements, "soil_ref")}
+          options={(soils ?? []).map((soil) => ({ value: soil.id, label: soil.name }))}
+          onCommit={(v) => set("soil_ref", v)}
+        />
+      )}
+      {elements.length === 1 && elements[0]?.kind === "foundation" && (
+        <p className="text-xs text-text-muted">
+          Supports: {elements[0].supports.join(", ")} · footprint not sized until design
+        </p>
+      )}
       {fields.includes("slab_type") && (
         <PropertyChoice
           label="Slab type"

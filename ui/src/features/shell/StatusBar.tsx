@@ -1,5 +1,6 @@
 import { focusRing } from "../../components/styles";
 import { CursorReadout } from "../canvas/CursorReadout";
+import { ToolStatus } from "../canvas/ToolStatus";
 import { EngineStatus } from "../engine/EngineStatus";
 import { useErrorStore } from "../errors/errorStore";
 import { SaveStatusText } from "../project/SaveStatusText";
@@ -33,6 +34,7 @@ export function StatusBar() {
       </span>
       <SaveStatusText />
       <div className="ml-auto flex items-center gap-4">
+        <ToolStatus />
         <CursorReadout />
         <EngineStatus />
       </div>

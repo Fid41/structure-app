@@ -338,8 +338,10 @@ def test_add_edit_delete_soil() -> None:
     assert (applied.label, applied.created) == ("Add soil SP1", ("SP1",))
     soil = project.soils[-1]
     assert (soil.id, soil.founding_depth_mm) == ("SP1", 1500)
-    project = ok(cmd.edit_soil(project, "SP1", {**SOIL, "name": "Firm laterite"}))
+    project = ok(cmd.edit_soil(project, "SP1", {"name": "Firm laterite"}))
     assert project.soils[-1].name == "Firm laterite"
+    assert project.soils[-1].founding_depth_mm == 1500  # unsent fields keep their values
+    project = ok(cmd.edit_soil(project, "SP1", {"founding_depth_mm": None}))
     assert project.soils[-1].founding_depth_mm is None
     project = ok(cmd.delete_soil(project, "SP1"))
     assert [s.id for s in project.soils] == ["SOIL1", "SOIL2"]

@@ -12,6 +12,7 @@ export type BeamPlan = ModelView["beams"][number];
 export type WallPlan = ModelView["walls"][number];
 export type SlabPlan = ModelView["slabs"][number];
 export type PanelPlan = ModelView["panels"][number];
+export type FoundationPlan = ModelView["foundations"][number];
 export type ElementStatus = ColumnPlan["status"];
 type PointTool = "column" | "beam" | "wall";
 
@@ -58,12 +59,21 @@ export interface StoreyPlans {
   walls: WallPlan[];
   slabs: SlabPlan[];
   panels: PanelPlan[];
+  /** On the lowest storey only (the engine gives each foundation that storey). */
+  foundations: FoundationPlan[];
 }
 
-export const NO_PLANS: StoreyPlans = { columns: [], beams: [], walls: [], slabs: [], panels: [] };
+export const NO_PLANS: StoreyPlans = {
+  columns: [],
+  beams: [],
+  walls: [],
+  slabs: [],
+  panels: [],
+  foundations: [],
+};
 
-/** Elements drawn on `storeyId`: columns and walls spanning it, beams, slabs and panels on
- * it. */
+/** Elements drawn on `storeyId`: columns and walls spanning it, beams, slabs, panels and
+ * foundations on it. */
 export function storeyPlans(view: ModelView | null, storeyId: string | null): StoreyPlans {
   if (view === null || storeyId === null) return NO_PLANS;
   return {
@@ -72,6 +82,7 @@ export function storeyPlans(view: ModelView | null, storeyId: string | null): St
     walls: view.walls.filter((w) => w.storey_ids.includes(storeyId)),
     slabs: view.slabs.filter((s) => s.storey_id === storeyId),
     panels: view.panels.filter((p) => p.storey_id === storeyId),
+    foundations: view.foundations.filter((f) => f.storey_id === storeyId),
   };
 }
 
@@ -135,13 +146,15 @@ export function insideOutline(p: WorldPoint, outline: readonly WorldPoint[]): bo
   return inside;
 }
 
-/** The element under `p`, top to bottom: columns, walls, beams, then slabs (drawn under
- * everything); the last drawn wins within a kind. */
+/** The element under `p`, top to bottom: columns, walls, beams, foundation footprints,
+ * then slabs (drawn under everything); the last drawn wins within a kind. */
 export function elementAt(p: WorldPoint, plans: StoreyPlans): string | null {
   for (const c of [...plans.columns].reverse()) if (insideOutline(p, c.outline)) return c.id;
   for (const w of [...plans.walls].reverse())
     if (w.outlines.some((outline) => insideOutline(p, outline))) return w.id;
   for (const b of [...plans.beams].reverse()) if (insideOutline(p, b.outline)) return b.id;
+  for (const f of [...plans.foundations].reverse())
+    if (f.outlines.some((outline) => insideOutline(p, outline))) return f.id;
   for (const s of [...plans.slabs].reverse())
     if (s.polygon !== null && insideOutline(p, s.polygon)) return s.id;
   return null;

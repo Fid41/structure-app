@@ -125,7 +125,8 @@ export function usePanZoom(
         event.preventDefault(); // no page scroll
         spaceRef.current = true;
         setSpaceHeld(true);
-      } else if (event.key === "f" || event.key === "F") {
+      } else if ((event.key === "f" || event.key === "F") && !event.shiftKey) {
+        // Shift+F is the foundation tool (spec 10 step 4b); F alone fits.
         event.preventDefault();
         fitRef.current();
       }

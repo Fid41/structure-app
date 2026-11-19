@@ -15,6 +15,7 @@ import { useSelectionStore } from "../selection/selectionStore";
 import { useEditorStore } from "../editor/editorStore";
 import { GridsStoreysScreen } from "../grids-storeys/GridsStoreysScreen";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { SoilsScreen } from "../soils/SoilsScreen";
 import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
@@ -60,6 +61,7 @@ export function AppShell() {
   else if (!projectOpen) main = <StartScreen />;
   else if (mainView === "projectSetup") main = <ProjectSetup mode="edit" />;
   else if (mainView === "gridsStoreys") main = <GridsStoreysScreen />;
+  else if (mainView === "soils") main = <SoilsScreen />;
   else main = <PlanCanvas />;
 
   return (

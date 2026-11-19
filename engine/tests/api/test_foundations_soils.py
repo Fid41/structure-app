@@ -249,3 +249,58 @@ def test_foundations_and_soils_save_and_reopen(client: TestClient, tmp_path: Pat
     assert model_state(project_of(after)) == model_state(project_of(before))
     assert after["view"]["foundations"] == before["view"]["foundations"]
     assert after["view"]["soils"] == before["view"]["soils"]
+
+
+# --- partial soil edits (spec 10 step 4b, founder) ------------------------------------------
+
+
+def edit(client: TestClient, status: int = 200, **fields: Any) -> Any:
+    return command(client, {"type": "edit_soil", "id": "SP1", **fields}, status)
+
+
+def test_editing_the_name_keeps_the_depths(client: TestClient) -> None:
+    command(
+        client,
+        {"type": "add_soil", **SOIL, "founding_depth": 1200, "groundwater_depth": 800},
+    )
+    response = edit(client, name="Red laterite")
+    stored = project_of(response).soils[0]
+    assert stored.name == "Red laterite"
+    assert (stored.founding_depth_mm, stored.groundwater_depth_mm) == (1200, 800)
+    assert stored.bearing_capacity_kPa == 150
+    assert response["history"]["undo_label"] == "Edit soil SP1"
+
+
+def test_null_clears_a_depth_and_undo_restores_it(client: TestClient) -> None:
+    command(client, {"type": "add_soil", **SOIL, "groundwater_depth": 800})
+    cleared = project_of(edit(client, groundwater_depth=None)).soils[0]
+    assert (cleared.groundwater_depth_mm, cleared.name) == (None, "Laterite")
+    undone = project_of(call(client, "POST", "undo")).soils[0]
+    assert undone.groundwater_depth_mm == 800
+
+
+def test_partial_depth_in_metres_is_stored_as_whole_mm(tmp_path: Path) -> None:
+    client = TestClient(create_app(TOKEN))
+    open_with_grid(client, tmp_path / "m.mtsd", unit="m")
+    command(client, {"type": "add_soil", **SOIL, "founding_depth": 1.2})
+    stored = project_of(edit(client, groundwater_depth=1.1)).soils[0]
+    assert (stored.founding_depth_mm, stored.groundwater_depth_mm) == (1200, 1100)
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ({}, "give at least one field to change"),
+        ({"name": None}, "name cannot be cleared"),
+        ({"bearing_capacity_kPa": None}, "bearing_capacity_kPa cannot be cleared"),
+        ({"unit_weight_kN_per_m3": None}, "unit_weight_kN_per_m3 cannot be cleared"),
+        ({"founding_depth": 0}, "greater than 0"),
+    ],
+)
+def test_bad_partial_edits_are_refused(
+    client: TestClient, fields: dict[str, Any], message: str
+) -> None:
+    command(client, {"type": "add_soil", **SOIL, "founding_depth": 1200})
+    before = call(client, "GET", "project/grids-storeys")["project"]["soils"]
+    assert message in str(edit(client, 422, **fields)["detail"])
+    assert call(client, "GET", "project/grids-storeys")["project"]["soils"] == before

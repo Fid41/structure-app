@@ -2,20 +2,23 @@
 // cancel, Tab cantilever length after a beam start (step 2d), Enter finishes a wall and
 // Backspace drops its last point, R rotate the selected columns 90°, Delete (asks first,
 // step 2c-2), Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z redo. Ignored while typing in a field (its
-// own undo applies there). Shift+F (foundation) arrives in step 4.
+// own undo applies there). Shift+F foundation tool; with it, Ctrl+A picks the free columns
+// on the lowest storey and Enter places the foundation (step 4b).
 import { useEffect } from "react";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { isTyping } from "../canvas/usePanZoom";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
+import { freeColumns, lowestStorey, selectAllNotice, soilChoice } from "../canvas/foundations";
 import { shownStoreyId, useEditorStore, type SlabCantileverTarget } from "./editorStore";
 
 /** Esc: drop a pending beam start or wall, else go back to Select, else clear the
  * selection. */
 export function cancel(): void {
   const editor = useEditorStore.getState();
-  if (editor.slabCantilever !== null) editor.setSlabCantilever(null);
+  if (editor.foundationSupports.length > 0) editor.setFoundationSupports([]);
+  else if (editor.slabCantilever !== null) editor.setSlabCantilever(null);
   else if (editor.beamStart !== null) editor.setBeamStart(null);
   else if (editor.wallPoints.length > 0) editor.setWallPoints([]);
   else if (editor.tool !== "select") editor.setTool("select");
@@ -41,6 +44,40 @@ export function finishWall(): void {
     is_core: editor.wallOptions.isCore,
   });
   editor.setWallPoints([]);
+}
+
+/** True when the plan shows the lowest storey (where foundations are placed). */
+export function onLowestStorey(): boolean {
+  const view = useGridsStoreysStore.getState().view;
+  const lowest = lowestStorey(view);
+  const shown =
+    view === null ? null : shownStoreyId(useEditorStore.getState().currentStoreyId, view.storeys);
+  return lowest !== null && shown === lowest.id;
+}
+
+/** Ctrl+A in the Foundation tool: every column on the lowest storey without a foundation
+ * (founder), with the count in the status bar. */
+export function selectFreeColumns(): void {
+  if (!onLowestStorey()) return;
+  const { free, taken } = freeColumns(useGridsStoreysStore.getState().view);
+  useEditorStore.getState().setFoundationSupports(free, selectAllNotice(free.length, taken));
+}
+
+/** Send a foundation under the picked supports with the chosen type and soil (Enter or
+ * the toolbar button). The engine checks the supports; a pad under several columns
+ * becomes one pad each. Nothing is sent without supports or a soil. */
+export async function placeFoundation(): Promise<void> {
+  const editor = useEditorStore.getState();
+  const view = useGridsStoreysStore.getState().view;
+  const soil = soilChoice(view?.soils ?? [], editor.foundationOptions.soilId);
+  if (!onLowestStorey() || editor.foundationSupports.length === 0 || soil === null) return;
+  const ok = await useGridsStoreysStore.getState().command({
+    type: "add_foundation",
+    foundation_type: editor.foundationOptions.type,
+    supports: editor.foundationSupports,
+    soil_ref: soil,
+  });
+  if (ok) useEditorStore.getState().setFoundationSupports([]);
 }
 
 /** The beam near the cursor (slab tool, outside every panel) and the cursor point, for the
@@ -72,15 +109,27 @@ export async function requestDelete(): Promise<void> {
 export function useToolShortcuts(): void {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
-      if (isTyping(event.target) || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (event.shiftKey) return; // Shift+F is the foundation tool (step 4)
+      if (isTyping(event.target) || event.altKey || event.metaKey) return;
       const key = event.key.toLowerCase();
       const editor = useEditorStore.getState();
+      if (event.ctrlKey) {
+        if (key !== "a" || event.shiftKey || editor.tool !== "foundation") return;
+        selectFreeColumns();
+        event.preventDefault();
+        return;
+      }
+      if (event.shiftKey) {
+        if (key !== "f") return;
+        editor.setTool("foundation");
+        event.preventDefault();
+        return;
+      }
       if (key === "c") editor.setTool("column");
       else if (key === "b") editor.setTool("beam");
       else if (key === "s") editor.setTool("slab");
       else if (key === "w") editor.setTool("wall");
       else if (event.key === "Enter" && editor.tool === "wall") finishWall();
+      else if (event.key === "Enter" && editor.tool === "foundation") void placeFoundation();
       else if (event.key === "Backspace" && editor.wallPoints.length > 0)
         editor.setWallPoints(editor.wallPoints.slice(0, -1));
       else if (key === "r") rotateSelectedColumns();

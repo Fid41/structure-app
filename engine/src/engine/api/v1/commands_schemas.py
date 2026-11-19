@@ -171,13 +171,34 @@ class SoilFields(_Request):
     groundwater_depth: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
 
 
+Depth = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+
 class AddSoil(SoilFields):
     type: Literal["add_soil"]
 
 
-class EditSoil(SoilFields):
+class EditSoil(_Request):
+    """Change only the fields sent (spec 10 step 4b, founder): a field left out keeps its
+    value; null clears a depth. Name, bearing pressure and unit weight cannot be cleared."""
+
     type: Literal["edit_soil"]
     id: str
+    name: str | None = None
+    bearing_capacity_kPa: Size | None = None
+    unit_weight_kN_per_m3: Size | None = None
+    founding_depth: Size | None = None
+    groundwater_depth: Depth | None = None
+
+    @model_validator(mode="after")
+    def _something_to_change(self) -> Self:
+        sent = self.model_fields_set - {"type", "id"}
+        if not sent:
+            raise ValueError("give at least one field to change")
+        for required in ("name", "bearing_capacity_kPa", "unit_weight_kN_per_m3"):
+            if required in sent and getattr(self, required) is None:
+                raise ValueError(f"{required} cannot be cleared")
+        return self
 
 
 class DeleteSoil(_Request):
