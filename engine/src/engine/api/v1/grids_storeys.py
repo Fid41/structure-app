@@ -55,6 +55,7 @@ from engine.model.project import ElementStatus, Project, revalidated
 from engine.model.settings import LengthUnit, ProjectSettings
 from engine.model.tree import TreeNode, expanded_keys, grid_tree_text, model_tree, tree_keys
 from engine.model.tree_counts import StoreyCounts, foundation_count, storey_element_counts
+from engine.model.underlay_commands import without_underlays_on
 from engine.units import MM_PER_LENGTH_UNIT, length_to_mm, m_to_mm, mm_to_m
 from engine.validation.cantilevers import is_cantilever
 from engine.validation.slabs import slab_issues
@@ -67,7 +68,6 @@ from .grids_storeys_schemas import (
     CursorFormat,
     DimensionRowOut,
     ElementCounts,
-    ExtentOut,
     FoundationPlanOut,
     GridIn,
     GridLineOut,
@@ -79,7 +79,6 @@ from .grids_storeys_schemas import (
     ModelView,
     NextLabels,
     PanelOut,
-    PointOut,
     SlabPlanOut,
     SoilOut,
     StoreyIn,
@@ -90,7 +89,9 @@ from .grids_storeys_schemas import (
     VectorOut,
     WallPlanOut,
 )
+from .plan_schemas import ExtentOut, PointOut
 from .project import project_response, run_session_action, session_of
+from .underlay_view import underlays_out
 
 router = APIRouter(prefix="/project")
 
@@ -246,6 +247,7 @@ def model_view(project: Project) -> ModelView:
         panels=_panels_out(project, panels),
         foundations=[_foundation_out(project, f, status) for f in foundation_plans(project)],
         soils=[_soil_out(project, s) for s in project.soils],
+        underlays=underlays_out(project),
         cursor=CursorFormat(
             mm_per_unit=MM_PER_LENGTH_UNIT[unit], decimals=LENGTH_DECIMALS[unit], unit_label=unit
         ),
@@ -597,7 +599,9 @@ def _message(error: ValidationError) -> str:
 Label = str | Callable[[Project], str] | None
 
 
-def _apply(request: Request, change: Callable[[Project], Project], label: Label) -> ModelResponse:
+def apply_edit(
+    request: Request, change: Callable[[Project], Project], label: Label
+) -> ModelResponse:
     """Build the changed project, check it fully, then hand it to the session.
 
     A model edit is recorded in the undo history under `label` (text, or made from the
@@ -632,7 +636,7 @@ def _with_storeys(project: Project, storeys: Iterable[Storey]) -> Project:
 @router.get("/grids-storeys")
 def get_grids_storeys(request: Request) -> ModelResponse:
     """The open project with its grids and storeys in the length unit (levels in m)."""
-    return _apply(request, lambda project: project, None)
+    return apply_edit(request, lambda project: project, None)
 
 
 @router.post("/grids")
@@ -644,7 +648,7 @@ def post_grid(body: GridIn, request: Request) -> ModelResponse:
         grid = _grid(grid_id, body, project.settings.length_unit)
         return project.model_copy(update={"grids": (*project.grids, grid)})
 
-    return _apply(request, change, lambda p: f"Add grid {p.grids[-1].id}")
+    return apply_edit(request, change, lambda p: f"Add grid {p.grids[-1].id}")
 
 
 @router.put("/grids/{grid_id}")
@@ -657,7 +661,7 @@ def put_grid(grid_id: str, body: GridIn, request: Request) -> ModelResponse:
         grids[i] = _grid(grid_id, body, project.settings.length_unit)
         return project.model_copy(update={"grids": tuple(grids)})
 
-    return _apply(request, change, f"Edit grid {grid_id}")
+    return apply_edit(request, change, f"Edit grid {grid_id}")
 
 
 @router.post("/grids/{grid_id}/lines")
@@ -671,7 +675,7 @@ def post_grid_lines(grid_id: str, body: AddLinesRequest, request: Request) -> Mo
         grids[i] = _appended(grids[i], body, project.settings)
         return project.model_copy(update={"grids": tuple(grids)})
 
-    return _apply(request, change, f"Add lines to grid {grid_id}")
+    return apply_edit(request, change, f"Add lines to grid {grid_id}")
 
 
 @router.delete("/grids/{grid_id}")
@@ -683,7 +687,7 @@ def delete_grid(grid_id: str, request: Request) -> ModelResponse:
         view = project.view.model_copy(update={"hidden_grid_ids": hidden})
         return project.model_copy(update={"grids": grids, "view": view})
 
-    return _apply(request, change, f"Delete grid {grid_id}")
+    return apply_edit(request, change, f"Delete grid {grid_id}")
 
 
 @router.post("/grids/{grid_id}/visibility")
@@ -701,7 +705,7 @@ def post_grid_visibility(
             update={"view": project.view.model_copy(update={"hidden_grid_ids": hidden})}
         )
 
-    return _apply(request, change, None)
+    return apply_edit(request, change, None)
 
 
 @router.post("/view/tree")
@@ -717,7 +721,7 @@ def post_tree_expanded(body: TreeExpandedRequest, request: Request) -> ModelResp
         view = project.view.model_copy(update={"tree_expanded": expanded})
         return project.model_copy(update={"view": view})
 
-    return _apply(request, change, None)
+    return apply_edit(request, change, None)
 
 
 @router.post("/storeys")
@@ -730,7 +734,7 @@ def post_storey(body: StoreyIn, request: Request) -> ModelResponse:
         storey = Storey(id=storey_id, name=body.name, level_mm=0.0, height_mm=height_mm)
         return _with_storeys(project, (*project.storeys, storey))
 
-    return _apply(request, change, lambda p: f"Add storey {p.storeys[-1].id}")
+    return apply_edit(request, change, lambda p: f"Add storey {p.storeys[-1].id}")
 
 
 @router.put("/storeys/{storey_id}")
@@ -745,18 +749,20 @@ def put_storey(storey_id: str, body: StoreyIn, request: Request) -> ModelRespons
         storeys[i] = storeys[i].model_copy(update=update)
         return _with_storeys(project, storeys)
 
-    return _apply(request, change, f"Edit storey {storey_id}")
+    return apply_edit(request, change, f"Edit storey {storey_id}")
 
 
 @router.delete("/storeys/{storey_id}")
 def delete_storey(storey_id: str, request: Request) -> ModelResponse:
-    """Remove a storey (refused while an element uses it); the storeys above restack."""
+    """Remove a storey (refused while an element uses it); the storeys above restack. Its
+    underlay goes with it, in the same undo step (founder, spec 11 step 2)."""
 
     def change(project: Project) -> Project:
         _index([s.id for s in project.storeys], storey_id, "storey")
+        project = without_underlays_on(project, storey_id)
         return _with_storeys(project, (s for s in project.storeys if s.id != storey_id))
 
-    return _apply(request, change, f"Delete storey {storey_id}")
+    return apply_edit(request, change, f"Delete storey {storey_id}")
 
 
 @router.post("/storeys/order")
@@ -769,7 +775,7 @@ def post_storey_order(body: StoreyOrderRequest, request: Request) -> ModelRespon
             raise HTTPException(status_code=422, detail="ids must list every storey exactly once")
         return _with_storeys(project, (by_id[i] for i in body.ids))
 
-    return _apply(request, change, "Reorder storeys")
+    return apply_edit(request, change, "Reorder storeys")
 
 
 @router.post("/storeys/base-level")
@@ -781,4 +787,4 @@ def post_base_level(body: BaseLevelRequest, request: Request) -> ModelResponse:
         settings = project.settings.model_copy(update=update)
         return _with_storeys(project.model_copy(update={"settings": settings}), project.storeys)
 
-    return _apply(request, change, "Set base level")
+    return apply_edit(request, change, "Set base level")

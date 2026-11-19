@@ -1,0 +1,286 @@
+"""Underlay import and placement (spec 11 step 2).
+
+Inspect a DXF (parse once, show units, layers, warnings and a preview), then import that
+inspection onto one or more storeys. Placement edits are undoable; hidden layers and
+opacity are view settings (founder). The display geometry is served on its own, never in
+every edit response.
+"""
+
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Request, Response
+
+from engine.io.errors import DxfImportError, DxfUnitsUnknownError
+from engine.io.underlay_blob import geometry_json
+from engine.io.underlay_inspect import Inspection, UnknownInspectionError
+from engine.model.commands import (
+    Applied,
+    CommandError,
+    Location,
+    PlanPoint,
+    UnknownIdError,
+)
+from engine.model.project import Project
+from engine.model.underlay_commands import (
+    add_underlays,
+    edit_underlay,
+    remove_underlay,
+    set_underlay_view,
+)
+from engine.model.underlays import UnderlayDrawing, UnderlayExtent, UnderlayLayer
+
+from .grids_storeys import apply_edit
+from .grids_storeys_schemas import ModelResponse
+from .plan_schemas import ExtentOut
+from .project import run_session_action, session_of
+from .underlays_schemas import (
+    EditUnderlayRequest,
+    ImportUnderlayRequest,
+    InspectionOut,
+    InspectRequest,
+    LayerOut,
+    NodeIn,
+    PointIn,
+    SkippedOut,
+    UnderlayGeometryOut,
+    UnderlayViewRequest,
+)
+
+router = APIRouter(prefix="/project/underlays", tags=["underlays"])
+
+_GEOMETRY_RESPONSE: dict[int | str, dict[str, Any]] = {
+    200: {"model": UnderlayGeometryOut, "description": "Display geometry (stored units)"}
+}
+
+
+@router.post("/inspect")
+def post_inspect(body: InspectRequest, request: Request) -> InspectionOut:
+    """Parse a DXF for import. `needs_units` when the file does not say its units."""
+    path = Path(body.path)
+    if not path.is_absolute():
+        raise HTTPException(status_code=422, detail="path must be absolute")
+    session = session_of(request)
+
+    def inspect() -> InspectionOut:
+        with session.lock:
+            session.current()
+            try:
+                inspection = session.inspections.inspect(path, body.units)
+            except DxfUnitsUnknownError:
+                return InspectionOut(needs_units=True, file_name=path.name, source_path=str(path))
+            except DxfImportError as error:
+                raise HTTPException(status_code=422, detail=str(error)) from error
+        return _inspection_out(inspection)
+
+    return run_session_action(inspect)
+
+
+@router.get(
+    "/inspections/{inspection_id}/geometry", response_class=Response, responses=_GEOMETRY_RESPONSE
+)
+def get_inspection_geometry(inspection_id: str, request: Request) -> Response:
+    """Preview geometry of an inspected file (drawing frame, stored units)."""
+    session = session_of(request)
+
+    def geometry() -> Response:
+        with session.lock:
+            session.current()
+            try:
+                inspection = session.inspections.get(inspection_id)
+            except UnknownInspectionError as error:
+                raise HTTPException(status_code=404, detail=str(error)) from error
+        return _json(geometry_json(inspection.geometry, inspection_id))
+
+    return run_session_action(geometry)
+
+
+@router.get(
+    "/drawings/{drawing_id}/geometry", response_class=Response, responses=_GEOMETRY_RESPONSE
+)
+def get_drawing_geometry(drawing_id: str, request: Request) -> Response:
+    """Display geometry of an imported underlay drawing (the view's transform places it)."""
+    session = session_of(request)
+
+    def geometry() -> Response:
+        with session.lock:
+            try:
+                blob = session.geometry(drawing_id)
+            except KeyError:
+                raise HTTPException(
+                    status_code=404, detail=f"no underlay drawing {drawing_id}"
+                ) from None
+        return _json(geometry_json(blob, drawing_id))
+
+    return run_session_action(geometry)
+
+
+@router.post("")
+def post_underlay(body: ImportUnderlayRequest, request: Request) -> ModelResponse:
+    """Import an inspected DXF onto the chosen storeys (one drawing, one undo step)."""
+    session = session_of(request)
+    labels: list[str] = []
+
+    def change(project: Project) -> Project:
+        try:
+            inspection = session.inspections.get(body.inspection_id)
+        except UnknownInspectionError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        drawing = _drawing(session.new_drawing_id(), inspection)
+        layer_names = {layer.name for layer in drawing.layers}
+        hidden = (
+            [layer.name for layer in drawing.layers if not layer.visible_in_file]
+            if body.hidden_layers is None
+            else body.hidden_layers
+        )
+        unknown = sorted(set(hidden) - layer_names)
+        if unknown:
+            raise HTTPException(status_code=422, detail=f"unknown layer {', '.join(unknown)}")
+        applied = _run(
+            lambda: add_underlays(
+                project,
+                drawing,
+                body.storey_ids,
+                PlanPoint(body.base_point.x_mm, body.base_point.y_mm),
+                _location(body.target),
+                body.rotation_deg,
+                hidden,
+                replace=body.replace,
+            )
+        )
+        session.add_geometry(drawing.id, inspection.geometry)
+        labels.append(applied.label)
+        return applied.project
+
+    return apply_edit(request, change, lambda _: labels[-1])
+
+
+@router.put("/{underlay_id}")
+def put_underlay(underlay_id: str, body: EditUnderlayRequest, request: Request) -> ModelResponse:
+    """Move the base point or the target, or turn the underlay (undoable)."""
+    labels: list[str] = []
+
+    def change(project: Project) -> Project:
+        applied = _run(
+            lambda: edit_underlay(
+                project,
+                underlay_id,
+                None
+                if body.base_point is None
+                else PlanPoint(body.base_point.x_mm, body.base_point.y_mm),
+                None if body.target is None else _location(body.target),
+                body.rotation_deg,
+            )
+        )
+        labels.append(applied.label)
+        return applied.project
+
+    return apply_edit(request, change, lambda _: labels[-1])
+
+
+@router.post("/{underlay_id}/view")
+def post_underlay_view(
+    underlay_id: str, body: UnderlayViewRequest, request: Request
+) -> ModelResponse:
+    """Hidden layers and opacity: a view setting, not recorded in undo (founder)."""
+
+    def change(project: Project) -> Project:
+        try:
+            return set_underlay_view(project, underlay_id, body.hidden_layers, body.opacity_percent)
+        except UnknownIdError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+
+    return apply_edit(request, change, None)
+
+
+@router.delete("/{underlay_id}")
+def delete_underlay(underlay_id: str, request: Request) -> ModelResponse:
+    labels: list[str] = []
+
+    def change(project: Project) -> Project:
+        applied = _run(lambda: remove_underlay(project, underlay_id))
+        labels.append(applied.label)
+        return applied.project
+
+    return apply_edit(request, change, lambda _: labels[-1])
+
+
+def _run(command: Callable[[], Applied]) -> Applied:
+    try:
+        return command()
+    except UnknownIdError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except CommandError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+def _location(target: PointIn | NodeIn) -> Location:
+    if isinstance(target, NodeIn):
+        return target.node
+    return PlanPoint(target.x_mm, target.y_mm)
+
+
+def _drawing(drawing_id: str, inspection: Inspection) -> UnderlayDrawing:
+    d = inspection.drawing
+    extent = None
+    if d.extent is not None:
+        extent = UnderlayExtent(
+            min_x_mm=d.extent.min[0],
+            min_y_mm=d.extent.min[1],
+            max_x_mm=d.extent.max[0],
+            max_y_mm=d.extent.max[1],
+        )
+    return UnderlayDrawing(
+        id=drawing_id,
+        file_name=d.file_name,
+        source_path=str(inspection.path),
+        sha256=inspection.sha256,
+        units=d.units,
+        layers=tuple(
+            UnderlayLayer(
+                name=layer.name,
+                entity_count=layer.entity_count,
+                visible_in_file=layer.visible_in_file,
+            )
+            for layer in d.layers
+        ),
+        entity_count=d.entity_count,
+        extent=extent,
+    )
+
+
+def _inspection_out(inspection: Inspection) -> InspectionOut:
+    d = inspection.drawing
+    extent = None
+    if d.extent is not None:
+        extent = ExtentOut(
+            min_x_mm=d.extent.min[0],
+            min_y_mm=d.extent.min[1],
+            max_x_mm=d.extent.max[0],
+            max_y_mm=d.extent.max[1],
+        )
+    size = len(inspection.geometry)
+    return InspectionOut(
+        needs_units=False,
+        inspection_id=inspection.id,
+        file_name=d.file_name,
+        source_path=str(inspection.path),
+        sha256=inspection.sha256,
+        units=d.units,
+        units_from_file=d.units_from_file,
+        layers=[
+            LayerOut(name=x.name, entity_count=x.entity_count, visible_in_file=x.visible_in_file)
+            for x in d.layers
+        ],
+        extent=extent,
+        entity_count=d.entity_count,
+        skipped=[SkippedOut(entity_type=t, count=n) for t, n in d.skipped],
+        warnings=list(inspection.warnings),
+        geometry_bytes=size,
+        geometry_text=f"{size / 1e6:.1f} MB",
+    )
+
+
+def _json(content: bytes) -> Response:
+    return Response(content=content, media_type="application/json")

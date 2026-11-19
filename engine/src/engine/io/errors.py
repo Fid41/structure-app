@@ -7,3 +7,7 @@ class ProjectFileError(Exception):
 
 class DxfImportError(Exception):
     """A DXF drawing cannot be read as an underlay; the message says why."""
+
+
+class DxfUnitsUnknownError(DxfImportError):
+    """The DXF does not say its units (no or unknown $INSUNITS); the user must choose them."""

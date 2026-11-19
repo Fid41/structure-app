@@ -167,6 +167,7 @@ def without_unused_nodes(project: Project) -> Project:
             used.update((e.start_node, e.end_node))
         elif isinstance(e, Wall):
             used.update(e.polyline)
+    used.update(u.target_node for u in project.underlays)  # underlay alignment (spec 11)
     nodes = tuple(n for n in project.nodes if n.id in used)
     return project if nodes == project.nodes else project.model_copy(update={"nodes": nodes})
 

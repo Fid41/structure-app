@@ -25,7 +25,7 @@ from ezdxf.entities.insert import Insert
 from ezdxf.lldxf.const import DXFError
 from ezdxf.math import OCS, Vec3, bulge_center
 
-from engine.io.errors import DxfImportError
+from engine.io.errors import DxfImportError, DxfUnitsUnknownError
 
 type DxfUnits = Literal["mm", "cm", "m"]
 type Point = tuple[float, float]
@@ -236,7 +236,7 @@ def _units(doc: Drawing, units: DxfUnits | None, file_name: str) -> tuple[DxfUni
     code = doc.header.get("$INSUNITS", 0)
     found = INSUNITS_CODES.get(int(code))
     if found is None:
-        raise DxfImportError(f"{file_name}: drawing units unknown: choose mm, cm or m")
+        raise DxfUnitsUnknownError(f"{file_name}: drawing units unknown: choose mm, cm or m")
     return found, True
 
 

@@ -21,7 +21,9 @@ from engine.model.project import ElementStatus
 from engine.model.settings import LengthUnit
 from engine.model.tree import NodeIcon, NodeKind
 
+from .plan_schemas import ExtentOut, PointOut
 from .project_schemas import ProjectResponse
+from .underlays_schemas import UnderlayOut
 
 # A length in the project's length unit ("mm" or "m").
 Length = Annotated[float, Field(allow_inf_nan=False)]
@@ -114,13 +116,6 @@ class BaseLevelRequest(_Request):
     base_level_m: Metres  # levels are always in m
 
 
-class PointOut(BaseModel):
-    """A plan point in world mm, plan y up (canvas world units)."""
-
-    x_mm: float
-    y_mm: float
-
-
 class VectorOut(BaseModel):
     """A unit direction in plan, y up."""
 
@@ -162,15 +157,6 @@ class NextLabels(BaseModel):
 
     x: str | None
     y: str | None
-
-
-class ExtentOut(BaseModel):
-    """Bounding box of every grid line in world mm (zoom to fit)."""
-
-    min_x_mm: float
-    min_y_mm: float
-    max_x_mm: float
-    max_y_mm: float
 
 
 class GridOut(BaseModel):
@@ -404,6 +390,7 @@ class ModelView(BaseModel):
     panels: list[PanelOut]  # every storey
     foundations: list[FoundationPlanOut]  # spec 10 step 4
     soils: list[SoilOut]
+    underlays: list[UnderlayOut]  # spec 11 step 2
     cursor: CursorFormat
 
 
