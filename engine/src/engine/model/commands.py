@@ -8,6 +8,7 @@ for the undo history and the ids it created. Rules:
   otherwise a new node `N<n>` records the grid lines it lies on (`Node.grid_lines`).
 - Ids: the first free number per prefix (C, B, S, W, F; soils SP), unique across elements.
 - New elements take their size from `ProjectSettings.default_sizes` unless one is given.
+- A pad placed under several columns becomes one pad per column, in one command.
 - Deleting elements also deletes their dependents (slabs bounded by a deleted beam or wall,
   foundations under a deleted column or wall) and everything attached to the deleted ones
   (loads, results, overrides, drawing edits), in one command (founder). `preview_delete`
@@ -460,15 +461,29 @@ def add_wall(
 def add_foundation(
     project: Project, foundation_type: FoundationType, supports: Sequence[str], soil_ref: str
 ) -> Applied:
-    return _added(
-        project,
-        FOUNDATION_PREFIX,
-        "foundation",
-        Foundation,
-        foundation_type=foundation_type,
-        supports=tuple(supports),
-        soil_ref=soil_ref,
+    """One foundation under `supports`; for a pad with several columns, one pad under each
+    column, in one command (founder, spec 10 step 4)."""
+    groups = (
+        [(s,) for s in supports]
+        if foundation_type == "pad" and len(supports) > 1
+        else [tuple(supports)]
     )
+    created: list[str] = []
+    for group in groups:
+        applied = _added(
+            project,
+            FOUNDATION_PREFIX,
+            "foundation",
+            Foundation,
+            foundation_type=foundation_type,
+            supports=group,
+            soil_ref=soil_ref,
+        )
+        project = applied.project
+        created.extend(applied.created)
+    if len(created) == 1:
+        return Applied(project, f"Add foundation {created[0]}", tuple(created))
+    return Applied(project, f"Add {len(created)} pads ({', '.join(created)})", tuple(created))
 
 
 # --- editing elements --------------------------------------------------------------------

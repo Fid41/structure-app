@@ -643,6 +643,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -1349,6 +1351,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -2136,6 +2140,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -2920,6 +2926,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -3788,6 +3796,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -4748,6 +4758,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -5776,6 +5788,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -6894,6 +6908,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -8081,6 +8097,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -9352,6 +9370,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -10718,6 +10738,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -12167,6 +12189,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -13708,6 +13732,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -15222,6 +15248,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -16729,6 +16757,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -18234,6 +18264,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -19746,6 +19778,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -21261,6 +21295,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -22775,6 +22811,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -24275,6 +24313,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -25783,6 +25823,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -27293,6 +27335,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -28876,6 +28920,8 @@
           ],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -30579,6 +30625,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -32345,6 +32393,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -34110,6 +34160,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -35701,6 +35753,8 @@
           ],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -37458,6 +37512,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -38956,6 +39012,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -40543,6 +40601,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -42148,6 +42208,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -43650,6 +43712,8 @@
           "walls": [],
           "slabs": [],
           "panels": [],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -45314,6 +45378,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -47037,6 +47103,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -48760,6 +48828,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -50499,6 +50569,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -52220,6 +52292,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -53934,6 +54008,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -55734,6 +55810,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -57524,6 +57602,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -59310,6 +59390,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -61094,6 +61176,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -62887,6 +62971,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,
@@ -64675,6 +64761,8 @@
               }
             }
           ],
+          "foundations": [],
+          "soils": [],
           "cursor": {
             "mm_per_unit": 1.0,
             "decimals": 0,

@@ -284,9 +284,9 @@ def test_preview_delete_beam_lists_slabs_and_loads() -> None:
     assert preview == cmd.DeletePreview(("B1",), ("S1", "S2"), ("L1", "L2"))
 
 
-def test_preview_delete_wall_lists_slab_and_foundations() -> None:
+def test_preview_delete_wall_lists_slab_and_foundation() -> None:
     preview = cmd.preview_delete(full_project(), ["W1"])
-    assert preview == cmd.DeletePreview(("W1",), ("S1", "F2", "F3"), ("L1",))
+    assert preview == cmd.DeletePreview(("W1",), ("S1", "F3"), ("L1",))
 
 
 def test_delete_removes_dependents_and_everything_attached() -> None:

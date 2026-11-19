@@ -69,6 +69,8 @@
     "walls": [],
     "slabs": [],
     "panels": [],
+    "foundations": [],
+    "soils": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -979,6 +981,8 @@
     "walls": [],
     "slabs": [],
     "panels": [],
+    "foundations": [],
+    "soils": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -1889,6 +1893,8 @@
     "walls": [],
     "slabs": [],
     "panels": [],
+    "foundations": [],
+    "soils": [],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -2697,6 +2703,8 @@
     "walls": [],
     "slabs": [],
     "panels": [],
+    "foundations": [],
+    "soils": [],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -3461,7 +3469,7 @@
               "kind": "element",
               "icon": "foundation",
               "label": "F2",
-              "detail": "combined",
+              "detail": "pad",
               "count": null,
               "select_key": "element:F2",
               "storey_id": null,
@@ -3833,6 +3841,180 @@
           "x_mm": 3000.075,
           "y_mm": 2250.106
         }
+      }
+    ],
+    "foundations": [
+      {
+        "id": "F1",
+        "label_text": "F1",
+        "type_text": "pad",
+        "note_text": "not sized",
+        "foundation_type": "pad",
+        "supports": [
+          "C1"
+        ],
+        "soil_ref": "SOIL1",
+        "soil_text": "Stiff clay",
+        "storey_id": "GF",
+        "outlines": [
+          [
+            {
+              "x_mm": -650.0,
+              "y_mm": -650.0
+            },
+            {
+              "x_mm": 650.0,
+              "y_mm": -650.0
+            },
+            {
+              "x_mm": 650.0,
+              "y_mm": 650.0
+            },
+            {
+              "x_mm": -650.0,
+              "y_mm": 650.0
+            }
+          ]
+        ],
+        "label_point": {
+          "x_mm": 0.0,
+          "y_mm": -400.0
+        },
+        "text_angle_deg": 0.0,
+        "status": "not_designed"
+      },
+      {
+        "id": "F2",
+        "label_text": "F2",
+        "type_text": "pad",
+        "note_text": "not sized",
+        "foundation_type": "pad",
+        "supports": [
+          "C2"
+        ],
+        "soil_ref": "SOIL1",
+        "soil_text": "Stiff clay",
+        "storey_id": "GF",
+        "outlines": [
+          [
+            {
+              "x_mm": 5350.0,
+              "y_mm": -725.0
+            },
+            {
+              "x_mm": 6650.0,
+              "y_mm": -725.0
+            },
+            {
+              "x_mm": 6650.0,
+              "y_mm": 725.0
+            },
+            {
+              "x_mm": 5350.0,
+              "y_mm": 725.0
+            }
+          ]
+        ],
+        "label_point": {
+          "x_mm": 6000.0,
+          "y_mm": -475.0
+        },
+        "text_angle_deg": 0.0,
+        "status": "not_designed"
+      },
+      {
+        "id": "F3",
+        "label_text": "F3",
+        "type_text": "strip",
+        "note_text": "not sized",
+        "foundation_type": "strip",
+        "supports": [
+          "W1"
+        ],
+        "soil_ref": "SOIL2",
+        "soil_text": "Dense sand",
+        "storey_id": "GF",
+        "outlines": [
+          [
+            {
+              "x_mm": 6200.0,
+              "y_mm": 4800.25
+            },
+            {
+              "x_mm": -199.7,
+              "y_mm": 4800.25
+            },
+            {
+              "x_mm": -199.7,
+              "y_mm": 4200.25
+            },
+            {
+              "x_mm": 6200.0,
+              "y_mm": 4200.25
+            }
+          ],
+          [
+            {
+              "x_mm": -299.687,
+              "y_mm": 4700.27
+            },
+            {
+              "x_mm": -300.013,
+              "y_mm": -199.98
+            },
+            {
+              "x_mm": 299.987,
+              "y_mm": -200.02
+            },
+            {
+              "x_mm": 300.313,
+              "y_mm": 4700.23
+            }
+          ]
+        ],
+        "label_point": {
+          "x_mm": 3000.15,
+          "y_mm": 4700.25
+        },
+        "text_angle_deg": 0.0,
+        "status": "not_designed"
+      }
+    ],
+    "soils": [
+      {
+        "id": "SOIL1",
+        "name": "Stiff clay",
+        "bearing_capacity_kPa": 150.0,
+        "unit_weight_kN_per_m3": 19.0,
+        "founding_depth": null,
+        "groundwater_depth": null,
+        "bearing_text": "150.0 kPa",
+        "unit_weight_text": "19.0 kN/m³",
+        "founding_depth_text": null,
+        "founding_level_text": null,
+        "groundwater_depth_text": null,
+        "groundwater_level_text": null,
+        "used_by": [
+          "F1",
+          "F2"
+        ]
+      },
+      {
+        "id": "SOIL2",
+        "name": "Dense sand",
+        "bearing_capacity_kPa": 200.0,
+        "unit_weight_kN_per_m3": 18.5,
+        "founding_depth": null,
+        "groundwater_depth": null,
+        "bearing_text": "200.0 kPa",
+        "unit_weight_text": "18.5 kN/m³",
+        "founding_depth_text": null,
+        "founding_level_text": null,
+        "groundwater_depth_text": null,
+        "groundwater_level_text": null,
+        "used_by": [
+          "F3"
+        ]
       }
     ],
     "cursor": {

@@ -139,6 +139,7 @@ class Project(Frozen):
         _no_overlapping_beams(self.elements, node_map)
         _no_overlapping_walls(self.elements, node_map, [s.id for s in self.storeys])
         _no_duplicate_slabs(self.elements)
+        _foundation_supports(self.elements, [s.id for s in self.storeys])
 
         cases = {c.id for c in self.loads.cases}
         for load in self.loads.applied:
@@ -300,6 +301,49 @@ def _no_duplicate_slabs(elements: Sequence[Element]) -> None:
                     f"{e.id} duplicates {seen[key]}: same {where} on storey {e.storey_id}"
                 )
             seen[key] = e.id
+
+
+# Supports each foundation type takes (spec 10 step 4, founder): (kind, how many; None = any).
+FOUNDATION_SUPPORTS: dict[str, tuple[type[Column] | type[Wall], int | None, str]] = {
+    "pad": (Column, 1, "a pad sits under one column"),
+    "combined": (Column, 2, "a combined footing sits under two columns"),
+    "strip": (Wall, None, "a strip footing sits under walls"),
+}
+
+
+def _foundation_supports(elements: Sequence[Element], storey_order: list[str]) -> None:
+    """Each foundation has the supports its type takes; every support reaches the lowest
+    storey (one end of its storey range is the lowest, as storeys stack upwards) and sits
+    on one foundation only (spec 10 step 4, founder)."""
+    by_id = {e.id: e for e in elements}
+    taken: dict[str, str] = {}
+    lowest = storey_order[0] if storey_order else None
+    for e in elements:
+        if not isinstance(e, Foundation):
+            continue
+        repeated = sorted(k for k, n in Counter(e.supports).items() if n > 1)
+        if repeated:
+            raise ValueError(f"{e.id}: {', '.join(repeated)} listed more than once")
+        kind, count, rule = FOUNDATION_SUPPORTS[e.foundation_type]
+        wrong = [s for s in e.supports if not isinstance(by_id[s], kind)]
+        if wrong:
+            raise ValueError(f"{e.id}: {rule}, not {', '.join(wrong)}")
+        if count is not None and len(e.supports) != count:
+            raise ValueError(f"{e.id}: {rule} (got {len(e.supports)}: {', '.join(e.supports)})")
+        for support_id in e.supports:
+            support = by_id[support_id]
+            assert isinstance(support, Column | Wall)
+            if lowest not in (support.storey_from, support.storey_to):
+                raise ValueError(
+                    f"{e.id}: {support_id} does not reach the lowest storey ({lowest});"
+                    " foundations go under supports at the lowest storey"
+                )
+            if support_id in taken:
+                raise ValueError(
+                    f"{e.id}: {support_id} already sits on {taken[support_id]}"
+                    " (one foundation per column or wall)"
+                )
+            taken[support_id] = e.id
 
 
 def _storey_refs(e: Element) -> tuple[str, ...]:

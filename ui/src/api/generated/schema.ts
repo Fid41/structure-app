@@ -588,7 +588,11 @@ export interface components {
              */
             type: "add_column";
         };
-        /** AddFoundation */
+        /**
+         * AddFoundation
+         * @description Pad: one column (several columns give one pad each, in one command); combined: two
+         *     columns; strip: walls.
+         */
         AddFoundation: {
             /**
              * Foundation Type
@@ -660,8 +664,10 @@ export interface components {
         AddSoil: {
             /** Bearing Capacity Kpa */
             bearing_capacity_kPa: number;
-            /** Founding Depth Mm */
-            founding_depth_mm?: number | null;
+            /** Founding Depth */
+            founding_depth?: number | null;
+            /** Groundwater Depth */
+            groundwater_depth?: number | null;
             /** Name */
             name: string;
             /**
@@ -1331,8 +1337,10 @@ export interface components {
         EditSoil: {
             /** Bearing Capacity Kpa */
             bearing_capacity_kPa: number;
-            /** Founding Depth Mm */
-            founding_depth_mm?: number | null;
+            /** Founding Depth */
+            founding_depth?: number | null;
+            /** Groundwater Depth */
+            groundwater_depth?: number | null;
             /** Id */
             id: string;
             /** Name */
@@ -1409,7 +1417,12 @@ export interface components {
              */
             kind: "T" | "L";
         };
-        /** Foundation */
+        /**
+         * Foundation
+         * @description Pad: one column; combined: two columns; strip: one or more walls. Every support
+         *     reaches the lowest storey and sits on one foundation only (`Project` checks, spec 10
+         *     step 4). Plan size comes from design (spec 22).
+         */
         Foundation: {
             /**
              * Foundation Type
@@ -1427,6 +1440,44 @@ export interface components {
             soil_ref: string;
             /** Supports */
             supports: string[];
+        };
+        /**
+         * FoundationPlanOut
+         * @description A foundation on the plan (spec 10 step 4): a nominal footprint, its supports grown
+         *     by a practice margin, until design sizes it (spec 22). Drawn on the lowest storey.
+         */
+        FoundationPlanOut: {
+            /**
+             * Foundation Type
+             * @enum {string}
+             */
+            foundation_type: "pad" | "strip" | "combined";
+            /** Id */
+            id: string;
+            label_point: components["schemas"]["PointOut"];
+            /** Label Text */
+            label_text: string;
+            /** Note Text */
+            note_text: string;
+            /** Outlines */
+            outlines: components["schemas"]["PointOut"][][];
+            /** Soil Ref */
+            soil_ref: string;
+            /** Soil Text */
+            soil_text: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
+            /** Storey Id */
+            storey_id: string;
+            /** Supports */
+            supports: string[];
+            /** Text Angle Deg */
+            text_angle_deg: number;
+            /** Type Text */
+            type_text: string;
         };
         /**
          * FreeEndIn
@@ -1750,6 +1801,8 @@ export interface components {
             cursor: components["schemas"]["CursorFormat"];
             /** Foundation Count */
             foundation_count: number;
+            /** Foundations */
+            foundations: components["schemas"]["FoundationPlanOut"][];
             /** Grids */
             grids: components["schemas"]["GridOut"][];
             /** Intersections */
@@ -1766,6 +1819,8 @@ export interface components {
             plan_extent: components["schemas"]["ExtentOut"] | null;
             /** Slabs */
             slabs: components["schemas"]["SlabPlanOut"][];
+            /** Soils */
+            soils: components["schemas"]["SoilOut"][];
             /** Storeys */
             storeys: components["schemas"]["StoreyOut"][];
             tree: components["schemas"]["TreeNodeOut"];
@@ -2572,12 +2627,47 @@ export interface components {
             /** Type Text */
             type_text: string;
         };
+        /**
+         * SoilOut
+         * @description A soil profile for the Soils page (spec 10 step 4). Depths are below the base level
+         *     of the lowest storey, in the project length unit; levels in m.
+         */
+        SoilOut: {
+            /** Bearing Capacity Kpa */
+            bearing_capacity_kPa: number;
+            /** Bearing Text */
+            bearing_text: string;
+            /** Founding Depth */
+            founding_depth: number | null;
+            /** Founding Depth Text */
+            founding_depth_text: string | null;
+            /** Founding Level Text */
+            founding_level_text: string | null;
+            /** Groundwater Depth */
+            groundwater_depth: number | null;
+            /** Groundwater Depth Text */
+            groundwater_depth_text: string | null;
+            /** Groundwater Level Text */
+            groundwater_level_text: string | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Unit Weight Kn Per M3 */
+            unit_weight_kN_per_m3: number;
+            /** Unit Weight Text */
+            unit_weight_text: string;
+            /** Used By */
+            used_by: string[];
+        };
         /** SoilProfile */
         SoilProfile: {
             /** Bearing Capacity Kpa */
             bearing_capacity_kPa: number;
             /** Founding Depth Mm */
             founding_depth_mm?: number | null;
+            /** Groundwater Depth Mm */
+            groundwater_depth_mm?: number | null;
             /** Id */
             id: string;
             /** Name */

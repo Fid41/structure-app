@@ -226,6 +226,7 @@
       },
       "AddFoundation": {
         "additionalProperties": false,
+        "description": "Pad: one column (several columns give one pad each, in one command); combined: two\ncolumns; strip: walls.",
         "properties": {
           "foundation_type": {
             "enum": [
@@ -417,7 +418,7 @@
             "title": "Bearing Capacity Kpa",
             "type": "number"
           },
-          "founding_depth_mm": {
+          "founding_depth": {
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
@@ -427,7 +428,19 @@
                 "type": "null"
               }
             ],
-            "title": "Founding Depth Mm"
+            "title": "Founding Depth"
+          },
+          "groundwater_depth": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groundwater Depth"
           },
           "name": {
             "title": "Name",
@@ -1890,7 +1903,7 @@
             "title": "Bearing Capacity Kpa",
             "type": "number"
           },
-          "founding_depth_mm": {
+          "founding_depth": {
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
@@ -1900,7 +1913,19 @@
                 "type": "null"
               }
             ],
-            "title": "Founding Depth Mm"
+            "title": "Founding Depth"
+          },
+          "groundwater_depth": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groundwater Depth"
           },
           "id": {
             "title": "Id",
@@ -2064,6 +2089,7 @@
       },
       "Foundation": {
         "additionalProperties": false,
+        "description": "Pad: one column; combined: two columns; strip: one or more walls. Every support\nreaches the lowest storey and sits on one foundation only (`Project` checks, spec 10\nstep 4). Plan size comes from design (spec 22).",
         "properties": {
           "foundation_type": {
             "enum": [
@@ -2113,6 +2139,100 @@
           "soil_ref"
         ],
         "title": "Foundation",
+        "type": "object"
+      },
+      "FoundationPlanOut": {
+        "description": "A foundation on the plan (spec 10 step 4): a nominal footprint, its supports grown\nby a practice margin, until design sizes it (spec 22). Drawn on the lowest storey.",
+        "properties": {
+          "foundation_type": {
+            "enum": [
+              "pad",
+              "strip",
+              "combined"
+            ],
+            "title": "Foundation Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label_point": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "label_text": {
+            "title": "Label Text",
+            "type": "string"
+          },
+          "note_text": {
+            "title": "Note Text",
+            "type": "string"
+          },
+          "outlines": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/PointOut"
+              },
+              "type": "array"
+            },
+            "title": "Outlines",
+            "type": "array"
+          },
+          "soil_ref": {
+            "title": "Soil Ref",
+            "type": "string"
+          },
+          "soil_text": {
+            "title": "Soil Text",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_designed",
+              "pass",
+              "fail",
+              "out_of_date",
+              "override_fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "supports": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supports",
+            "type": "array"
+          },
+          "text_angle_deg": {
+            "title": "Text Angle Deg",
+            "type": "number"
+          },
+          "type_text": {
+            "title": "Type Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label_text",
+          "type_text",
+          "note_text",
+          "foundation_type",
+          "supports",
+          "soil_ref",
+          "soil_text",
+          "storey_id",
+          "outlines",
+          "label_point",
+          "text_angle_deg",
+          "status"
+        ],
+        "title": "FoundationPlanOut",
         "type": "object"
       },
       "FreeEndIn": {
@@ -2881,6 +3001,13 @@
             "title": "Foundation Count",
             "type": "integer"
           },
+          "foundations": {
+            "items": {
+              "$ref": "#/components/schemas/FoundationPlanOut"
+            },
+            "title": "Foundations",
+            "type": "array"
+          },
           "grids": {
             "items": {
               "$ref": "#/components/schemas/GridOut"
@@ -2931,6 +3058,13 @@
             "title": "Slabs",
             "type": "array"
           },
+          "soils": {
+            "items": {
+              "$ref": "#/components/schemas/SoilOut"
+            },
+            "title": "Soils",
+            "type": "array"
+          },
           "storeys": {
             "items": {
               "$ref": "#/components/schemas/StoreyOut"
@@ -2974,6 +3108,8 @@
           "walls",
           "slabs",
           "panels",
+          "foundations",
+          "soils",
           "cursor"
         ],
         "title": "ModelView",
@@ -4789,6 +4925,125 @@
         "title": "SlabPlanOut",
         "type": "object"
       },
+      "SoilOut": {
+        "description": "A soil profile for the Soils page (spec 10 step 4). Depths are below the base level\nof the lowest storey, in the project length unit; levels in m.",
+        "properties": {
+          "bearing_capacity_kPa": {
+            "title": "Bearing Capacity Kpa",
+            "type": "number"
+          },
+          "bearing_text": {
+            "title": "Bearing Text",
+            "type": "string"
+          },
+          "founding_depth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Founding Depth"
+          },
+          "founding_depth_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Founding Depth Text"
+          },
+          "founding_level_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Founding Level Text"
+          },
+          "groundwater_depth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groundwater Depth"
+          },
+          "groundwater_depth_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groundwater Depth Text"
+          },
+          "groundwater_level_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groundwater Level Text"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "unit_weight_kN_per_m3": {
+            "title": "Unit Weight Kn Per M3",
+            "type": "number"
+          },
+          "unit_weight_text": {
+            "title": "Unit Weight Text",
+            "type": "string"
+          },
+          "used_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Used By",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "bearing_capacity_kPa",
+          "unit_weight_kN_per_m3",
+          "founding_depth",
+          "groundwater_depth",
+          "bearing_text",
+          "unit_weight_text",
+          "founding_depth_text",
+          "founding_level_text",
+          "groundwater_depth_text",
+          "groundwater_level_text",
+          "used_by"
+        ],
+        "title": "SoilOut",
+        "type": "object"
+      },
       "SoilProfile": {
         "additionalProperties": false,
         "properties": {
@@ -4808,6 +5063,18 @@
               }
             ],
             "title": "Founding Depth Mm"
+          },
+          "groundwater_depth_mm": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groundwater Depth Mm"
           },
           "id": {
             "maxLength": 64,

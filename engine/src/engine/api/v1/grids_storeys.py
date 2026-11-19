@@ -28,7 +28,8 @@ from engine.model.element_geometry import (
     element_plans,
     wall_plans,
 )
-from engine.model.elements import Beam, Slab, SlabType
+from engine.model.elements import Beam, Foundation, Slab, SlabType, SoilProfile
+from engine.model.foundation_geometry import FoundationPlan, foundation_plans
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
 from engine.model.grid_entry import (
     BAY_ENTRY_EXAMPLE,
@@ -67,6 +68,7 @@ from .grids_storeys_schemas import (
     DimensionRowOut,
     ElementCounts,
     ExtentOut,
+    FoundationPlanOut,
     GridIn,
     GridLineOut,
     GridOut,
@@ -79,6 +81,7 @@ from .grids_storeys_schemas import (
     PanelOut,
     PointOut,
     SlabPlanOut,
+    SoilOut,
     StoreyIn,
     StoreyOrderRequest,
     StoreyOut,
@@ -241,6 +244,8 @@ def model_view(project: Project) -> ModelView:
         walls=[_wall_out(w, status) for w in wall_plans(project)],
         slabs=_slabs_out(project, panels, status),
         panels=_panels_out(project, panels),
+        foundations=[_foundation_out(project, f, status) for f in foundation_plans(project)],
+        soils=[_soil_out(project, s) for s in project.soils],
         cursor=CursorFormat(
             mm_per_unit=MM_PER_LENGTH_UNIT[unit], decimals=LENGTH_DECIMALS[unit], unit_label=unit
         ),
@@ -406,6 +411,59 @@ def _panels_out(project: Project, panels: dict[str, tuple[Panel, ...]]) -> list[
                 )
             )
     return out
+
+
+NOT_SIZED_NOTE = "not sized"  # nominal footprint until design (spec 22)
+SOIL_DECIMALS = 1  # bearing pressure (kPa) and unit weight (kN/m³) on the Soils page
+
+
+def _foundation_out(
+    project: Project, plan: FoundationPlan, status: dict[str, ElementStatus]
+) -> FoundationPlanOut:
+    f = plan.foundation
+    soil = next(s for s in project.soils if s.id == f.soil_ref)
+    return FoundationPlanOut(
+        id=f.id,
+        label_text=f.id,
+        type_text=f.foundation_type,
+        note_text=NOT_SIZED_NOTE,
+        foundation_type=f.foundation_type,
+        supports=list(f.supports),
+        soil_ref=f.soil_ref,
+        soil_text=soil.name,
+        storey_id=plan.storey_id,
+        outlines=[[_point(p) for p in outline] for outline in plan.outlines],
+        label_point=_point(plan.label_point),
+        text_angle_deg=round(plan.text_angle_deg, DIRECTION_DECIMALS) + 0.0,
+        status=status.get(f.id, "not_designed"),
+    )
+
+
+def _soil_out(project: Project, soil: SoilProfile) -> SoilOut:
+    unit = project.settings.length_unit
+    base_mm = project.settings.base_level_mm
+
+    def level(depth_mm: float | None) -> str | None:
+        return None if depth_mm is None else level_text_m(_view_m(base_mm - depth_mm))
+
+    founding, groundwater = soil.founding_depth_mm, soil.groundwater_depth_mm
+    return SoilOut(
+        id=soil.id,
+        name=soil.name,
+        bearing_capacity_kPa=soil.bearing_capacity_kPa,
+        unit_weight_kN_per_m3=soil.unit_weight_kN_per_m3,
+        founding_depth=None if founding is None else _view(founding, unit),
+        groundwater_depth=None if groundwater is None else _view(groundwater, unit),
+        bearing_text=f"{format_fixed(soil.bearing_capacity_kPa, SOIL_DECIMALS)} kPa",
+        unit_weight_text=f"{format_fixed(soil.unit_weight_kN_per_m3, SOIL_DECIMALS)} kN/m³",
+        founding_depth_text=_length_text(founding, unit),
+        founding_level_text=level(founding),
+        groundwater_depth_text=_length_text(groundwater, unit),
+        groundwater_level_text=level(groundwater),
+        used_by=[
+            e.id for e in project.elements if isinstance(e, Foundation) and e.soil_ref == soil.id
+        ],
+    )
 
 
 def _length_text(value_mm: float | None, unit: LengthUnit) -> str | None:

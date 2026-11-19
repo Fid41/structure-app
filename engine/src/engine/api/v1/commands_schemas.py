@@ -2,7 +2,8 @@
 
 Plan points (`x`, `y`) are in the project's length unit and converted to mm by the engine
 (typed entry); `x_mm`, `y_mm` are world mm as the engine sent them (canvas snaps);
-section sizes and the founding depth are always mm (their field names say so).
+section sizes are always mm (their field names say so); soil depths are in the project
+length unit.
 """
 
 from typing import Annotated, Literal, Self
@@ -120,6 +121,9 @@ class AddWall(_Request):
 
 
 class AddFoundation(_Request):
+    """Pad: one column (several columns give one pad each, in one command); combined: two
+    columns; strip: walls."""
+
     type: Literal["add_foundation"]
     foundation_type: FoundationType
     supports: Ids  # column / wall ids
@@ -157,10 +161,14 @@ class DeleteElements(_Request):
 
 
 class SoilFields(_Request):
+    """Depths below the base level of the lowest storey, in the project length unit; the
+    engine stores whole mm (spec 10 step 4, founder)."""
+
     name: str
     bearing_capacity_kPa: Size
     unit_weight_kN_per_m3: Size
-    founding_depth_mm: Size | None = None
+    founding_depth: Size | None = None
+    groundwater_depth: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
 
 
 class AddSoil(SoilFields):

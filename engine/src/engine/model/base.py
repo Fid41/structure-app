@@ -30,3 +30,5 @@ def _whole_mm(value: float) -> float:
 
 # Section sizes (b, h, flange, thicknesses) are whole millimetres (founder, spec 10 step 2c).
 WholeMm = Annotated[float, Field(gt=0, allow_inf_nan=False), AfterValidator(_whole_mm)]
+# A whole-millimetre depth that may be 0 (groundwater at the base level, spec 10 step 4).
+WholeMmOrZero = Annotated[float, Field(ge=0, allow_inf_nan=False), AfterValidator(_whole_mm)]

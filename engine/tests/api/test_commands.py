@@ -223,7 +223,7 @@ def test_move_column_and_multi_select_edit(client: TestClient) -> None:
 
 def test_soil_edit_and_delete(client: TestClient) -> None:
     command(client, {"type": "add_soil", **SOIL})
-    edited = command(client, {"type": "edit_soil", "id": "SP1", **SOIL, "founding_depth_mm": 1200})
+    edited = command(client, {"type": "edit_soil", "id": "SP1", **SOIL, "founding_depth": 1200})
     assert project_of(edited).soils[0].founding_depth_mm == 1200
     deleted = command(client, {"type": "delete_soil", "id": "SP1"})
     assert project_of(deleted).soils == ()

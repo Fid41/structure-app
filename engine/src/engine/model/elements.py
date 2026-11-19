@@ -8,7 +8,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
-from engine.model.base import Frozen, Id, Positive, Text, WholeMm
+from engine.model.base import Frozen, Id, Positive, Text, WholeMm, WholeMmOrZero
 
 # "irregular": a non-rectangular panel (unit 3.7); design refuses it (spec 19).
 SlabType = Literal["one_way", "two_way", "irregular"]
@@ -106,6 +106,10 @@ class Wall(Frozen):
 
 
 class Foundation(Frozen):
+    """Pad: one column; combined: two columns; strip: one or more walls. Every support
+    reaches the lowest storey and sits on one foundation only (`Project` checks, spec 10
+    step 4). Plan size comes from design (spec 22)."""
+
     kind: Literal["foundation"] = "foundation"
     id: Id
     foundation_type: FoundationType
@@ -121,5 +125,7 @@ class SoilProfile(Frozen):
     name: Text
     bearing_capacity_kPa: Positive
     unit_weight_kN_per_m3: Positive
-    # Depth below ground of the founding level; None until entered (spec 10 step 1b).
+    # Depths below the base level of the lowest storey; None until entered (spec 10
+    # step 4). One layer for now (layered profiles later).
     founding_depth_mm: WholeMm | None = None
+    groundwater_depth_mm: WholeMmOrZero | None = None

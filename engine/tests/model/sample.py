@@ -98,7 +98,7 @@ def full_project() -> Project:
         Slab(id="S1", storey_id="L1", boundary=("B1", "B2", "W1"), thickness_mm=175),
         Slab(id="S2", storey_id="L1", boundary=("B1",), slab_type="one_way", thickness_mm=150),
         Foundation(id="F1", foundation_type="pad", supports=("C1",), soil_ref="SOIL1"),
-        Foundation(id="F2", foundation_type="combined", supports=("C2", "W1"), soil_ref="SOIL1"),
+        Foundation(id="F2", foundation_type="pad", supports=("C2",), soil_ref="SOIL1"),
         Foundation(id="F3", foundation_type="strip", supports=("W1",), soil_ref="SOIL2"),
     )
     loads = Loads(

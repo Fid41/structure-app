@@ -38,7 +38,7 @@ def all_nodes(node: TreeNode) -> list[TreeNode]:
 def test_sample_project_tree() -> None:
     # Sample (tests/model/sample.py): G1 A 0, B 6000 / 1 0, 2 4500.25; G2 skewed 17.5° X1 0.1;
     # GF: C1 (GF→L1 300×300), C2 (300×450), W1 (GF→L1 200, core); L1: C1, B1 300×600,
-    # B2 250×500, W1, S1 175, S2 150; foundations F1 pad, F2 combined, F3 strip.
+    # B2 250×500, W1, S1 175, S2 150; foundations F1 pad, F2 pad, F3 strip.
     tree = model_tree(full_project())
     assert outline(tree) == (
         "Four-storey office, Lekki — Block A",
@@ -101,7 +101,7 @@ def test_sample_project_tree() -> None:
                     ),
                 ],
             ),
-            ("Foundations", None, 3, [("F1", "pad"), ("F2", "combined"), ("F3", "strip")]),
+            ("Foundations", None, 3, [("F1", "pad"), ("F2", "pad"), ("F3", "strip")]),
         ],
     )
 

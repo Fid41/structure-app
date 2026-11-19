@@ -1,0 +1,121 @@
+"""Nominal plan footprints of foundations for the canvas (spec 10 step 4).
+
+World mm, plan y up, angles anticlockwise. Display only: a foundation's plan size comes
+from its design (spec 22), which replaces these outlines. Until then each footprint is
+its supports grown by a practice margin (founder, not a code value):
+
+- Pad: the column's b × h rectangle grown by `PAD_MARGIN_mm` on every side, turned with
+  the column. Label inside the footprint, between the column face and the edge on the
+  column's -y side, turned with the column.
+- Combined: a rectangle along the line from the first column to the second that takes in
+  both column outlines, grown by `COMBINED_MARGIN_mm`; label between the columns, inside
+  the footprint on its -v side.
+- Strip: one band per wall segment, the wall thickness grown by `STRIP_MARGIN_mm` on each
+  side and at each end; label beside the longest segment, on its right-hand side.
+
+All on the lowest storey (foundations sit under supports that reach it).
+"""
+
+import math
+from dataclasses import dataclass
+
+from engine.model.element_geometry import beam_outline, column_outline
+from engine.model.elements import Column, Foundation, Wall
+from engine.model.grid_geometry import Point, readable_angle_deg
+from engine.model.project import Project
+
+PAD_MARGIN_mm = 500.0
+STRIP_MARGIN_mm = 200.0
+COMBINED_MARGIN_mm = 500.0
+
+
+@dataclass(frozen=True)
+class FoundationPlan:
+    foundation: Foundation
+    storey_id: str  # the lowest storey
+    outlines: tuple[tuple[Point, ...], ...]  # anticlockwise; one per wall segment for a strip
+    label_point: Point
+    text_angle_deg: float
+
+
+def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
+    if not project.storeys:
+        return ()
+    lowest = project.storeys[0].id
+    nodes = {n.id: Point(n.x_mm, n.y_mm) for n in project.nodes}
+    elements = {e.id: e for e in project.elements}
+    plans: list[FoundationPlan] = []
+    for e in project.elements:
+        if not isinstance(e, Foundation):
+            continue
+        supports = [elements[s] for s in e.supports]
+        if e.foundation_type == "pad":
+            column = supports[0]
+            assert isinstance(column, Column)
+            outlines, label, angle = _pad(column, nodes[column.node])
+        elif e.foundation_type == "combined":
+            first, second = supports
+            assert isinstance(first, Column) and isinstance(second, Column)
+            outlines, label, angle = _combined(first, second, nodes)
+        else:
+            walls = [w for w in supports if isinstance(w, Wall)]
+            outlines, label, angle = _strip(walls, nodes)
+        plans.append(FoundationPlan(e, lowest, outlines, label, readable_angle_deg(angle)))
+    return tuple(plans)
+
+
+Shape = tuple[tuple[tuple[Point, ...], ...], Point, float]
+
+
+def _pad(column: Column, centre: Point) -> Shape:
+    m = PAD_MARGIN_mm
+    outline = column_outline(centre, column.b_mm + 2 * m, column.h_mm + 2 * m, column.angle_deg)
+    angle = math.radians(column.angle_deg)
+    off = column.h_mm / 2 + m / 2  # down the column's own y axis
+    label = Point(centre.x_mm + off * math.sin(angle), centre.y_mm - off * math.cos(angle))
+    return (outline,), label, column.angle_deg
+
+
+def _combined(first: Column, second: Column, nodes: dict[str, Point]) -> Shape:
+    a, b = nodes[first.node], nodes[second.node]
+    length = math.hypot(b.x_mm - a.x_mm, b.y_mm - a.y_mm)
+    ux, uy = (b.x_mm - a.x_mm) / length, (b.y_mm - a.y_mm) / length
+    corners = [
+        *column_outline(a, first.b_mm, first.h_mm, first.angle_deg),
+        *column_outline(b, second.b_mm, second.h_mm, second.angle_deg),
+    ]
+    us = [(p.x_mm - a.x_mm) * ux + (p.y_mm - a.y_mm) * uy for p in corners]
+    vs = [-(p.x_mm - a.x_mm) * uy + (p.y_mm - a.y_mm) * ux for p in corners]
+    m = COMBINED_MARGIN_mm
+    u0, u1, v0, v1 = min(us) - m, max(us) + m, min(vs) - m, max(vs) + m
+
+    def world(u: float, v: float) -> Point:
+        return Point(a.x_mm + u * ux - v * uy, a.y_mm + u * uy + v * ux)
+
+    outline = (world(u0, v0), world(u1, v0), world(u1, v1), world(u0, v1))
+    label = world((u0 + u1) / 2, v0 + m / 2)
+    return (outline,), label, math.degrees(math.atan2(uy, ux))
+
+
+def _strip(walls: list[Wall], nodes: dict[str, Point]) -> Shape:
+    m = STRIP_MARGIN_mm
+    outlines: list[tuple[Point, ...]] = []
+    longest: tuple[float, Point, Point, float] | None = None
+    for wall in walls:
+        for start_id, end_id in zip(wall.polyline, wall.polyline[1:], strict=False):
+            start, end = nodes[start_id], nodes[end_id]
+            length = math.hypot(end.x_mm - start.x_mm, end.y_mm - start.y_mm)
+            ux, uy = (end.x_mm - start.x_mm) / length, (end.y_mm - start.y_mm) / length
+            grown_start = Point(start.x_mm - m * ux, start.y_mm - m * uy)
+            grown_end = Point(end.x_mm + m * ux, end.y_mm + m * uy)
+            outlines.append(beam_outline(grown_start, grown_end, wall.thickness_mm + 2 * m))
+            if longest is None or length > longest[0]:
+                longest = (length, start, end, wall.thickness_mm)
+    assert longest is not None
+    _, start, end, thickness = longest
+    length = math.hypot(end.x_mm - start.x_mm, end.y_mm - start.y_mm)
+    ux, uy = (end.x_mm - start.x_mm) / length, (end.y_mm - start.y_mm) / length
+    off = thickness / 2 + m / 2  # to the right of start → end
+    middle = Point((start.x_mm + end.x_mm) / 2, (start.y_mm + end.y_mm) / 2)
+    label = Point(middle.x_mm + off * uy, middle.y_mm - off * ux)
+    return tuple(outlines), label, math.degrees(math.atan2(uy, ux))

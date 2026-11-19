@@ -12,7 +12,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from engine.model.base import Label, Text
-from engine.model.elements import SlabType
+from engine.model.elements import FoundationType, SlabType
 from engine.model.geometry import GridAxis, GridType
 from engine.model.grid_entry import MAX_BAYS
 from engine.model.grid_geometry import DimensionKind
@@ -342,6 +342,44 @@ class PanelOut(BaseModel):
     label_point: PointOut
 
 
+class FoundationPlanOut(BaseModel):
+    """A foundation on the plan (spec 10 step 4): a nominal footprint, its supports grown
+    by a practice margin, until design sizes it (spec 22). Drawn on the lowest storey."""
+
+    id: str
+    label_text: str  # "F1"
+    type_text: str  # "pad" / "strip" / "combined"
+    note_text: str  # "not sized": printed after the label
+    foundation_type: FoundationType
+    supports: list[str]
+    soil_ref: str
+    soil_text: str  # the soil profile's name
+    storey_id: str  # the lowest storey
+    outlines: list[list[PointOut]]  # anticlockwise; one band per wall segment for a strip
+    label_point: PointOut
+    text_angle_deg: float  # kept readable, (-90, 90]
+    status: ElementStatus
+
+
+class SoilOut(BaseModel):
+    """A soil profile for the Soils page (spec 10 step 4). Depths are below the base level
+    of the lowest storey, in the project length unit; levels in m."""
+
+    id: str
+    name: str
+    bearing_capacity_kPa: float
+    unit_weight_kN_per_m3: float
+    founding_depth: float | None
+    groundwater_depth: float | None
+    bearing_text: str  # "150.0 kPa"
+    unit_weight_text: str  # "19.0 kN/m³"
+    founding_depth_text: str | None  # "1200" (mm) / "1.200" (m)
+    founding_level_text: str | None  # "-1.200" printed with a true minus (U+2212)
+    groundwater_depth_text: str | None
+    groundwater_level_text: str | None
+    used_by: list[str]  # foundation ids linked to it
+
+
 class ModelView(BaseModel):
     """The model as the editor shows it: grids and storeys in the length unit (levels in m),
     lowest storey first, the explorer tree and snap points. Element data joins it in
@@ -364,6 +402,8 @@ class ModelView(BaseModel):
     walls: list[WallPlanOut]  # spec 10 step 3
     slabs: list[SlabPlanOut]
     panels: list[PanelOut]  # every storey
+    foundations: list[FoundationPlanOut]  # spec 10 step 4
+    soils: list[SoilOut]
     cursor: CursorFormat
 
 

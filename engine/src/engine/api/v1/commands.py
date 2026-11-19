@@ -62,8 +62,25 @@ def _end(end: Location | FreeEndIn, project: Project) -> cmd.Location | cmd.Free
     return cmd.FreeEnd(toward, length_to_mm(end.length, project.settings.length_unit), along)
 
 
-def _soil_fields(body: AddSoil | EditSoil) -> dict[str, JsonValue]:
-    return body.model_dump(exclude={"type", "id"})
+# Depths entered in m carry float noise (1.1 m -> 1100.0000000000002 mm); the stored value
+# is whole mm, so the converted depth is rounded to 1 um before that check.
+DEPTH_ROUND_OFF_DECIMALS = 3
+
+
+def _depth_mm(value: float | None, project: Project) -> float | None:
+    if value is None:
+        return None
+    return round(length_to_mm(value, project.settings.length_unit), DEPTH_ROUND_OFF_DECIMALS)
+
+
+def _soil_fields(body: AddSoil | EditSoil, project: Project) -> dict[str, JsonValue]:
+    return {
+        "name": body.name,
+        "bearing_capacity_kPa": body.bearing_capacity_kPa,
+        "unit_weight_kN_per_m3": body.unit_weight_kN_per_m3,
+        "founding_depth_mm": _depth_mm(body.founding_depth, project),
+        "groundwater_depth_mm": _depth_mm(body.groundwater_depth, project),
+    }
 
 
 def _run(project: Project, body: Command) -> cmd.Applied:
@@ -115,9 +132,9 @@ def _run(project: Project, body: Command) -> cmd.Applied:
         case DeleteElements():
             return cmd.delete_elements(project, body.ids)
         case AddSoil():
-            return cmd.add_soil(project, _soil_fields(body))
+            return cmd.add_soil(project, _soil_fields(body, project))
         case EditSoil():
-            return cmd.edit_soil(project, body.id, _soil_fields(body))
+            return cmd.edit_soil(project, body.id, _soil_fields(body, project))
         case DeleteSoil():
             return cmd.delete_soil(project, body.id)
 
