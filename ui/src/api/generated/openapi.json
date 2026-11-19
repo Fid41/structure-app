@@ -2961,6 +2961,84 @@
         "title": "ImportUnderlayRequest",
         "type": "object"
       },
+      "InspectJobOut": {
+        "description": "A background DXF inspection (spec 11 step 2a-2); poll until it is no longer running.",
+        "properties": {
+          "entities_processed": {
+            "title": "Entities Processed",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "inspection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InspectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "enum": [
+                  "starting",
+                  "reading",
+                  "processing"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "source_path": {
+            "title": "Source Path",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "done",
+              "failed",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "file_name",
+          "source_path",
+          "state",
+          "phase",
+          "entities_processed"
+        ],
+        "title": "InspectJobOut",
+        "type": "object"
+      },
       "InspectRequest": {
         "additionalProperties": false,
         "properties": {
@@ -7736,7 +7814,7 @@
     },
     "/api/v1/project/underlays/inspect": {
       "post": {
-        "description": "Parse a DXF for import. `needs_units` when the file does not say its units.",
+        "description": "Start parsing a DXF for import on a worker thread (any running inspect is\ncancelled). Bad paths are refused at once; parse errors end the job as failed.",
         "operationId": "post_inspect_api_v1_project_underlays_inspect_post",
         "requestBody": {
           "content": {
@@ -7749,11 +7827,11 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "202": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InspectionOut"
+                  "$ref": "#/components/schemas/InspectJobOut"
                 }
               }
             },
@@ -7771,6 +7849,92 @@
           }
         },
         "summary": "Post Inspect",
+        "tags": [
+          "underlays"
+        ]
+      }
+    },
+    "/api/v1/project/underlays/inspect/{job_id}": {
+      "get": {
+        "description": "State of an inspect job: running (phase, entities processed), done, failed, cancelled.",
+        "operationId": "get_inspect_job_api_v1_project_underlays_inspect__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Inspect Job",
+        "tags": [
+          "underlays"
+        ]
+      }
+    },
+    "/api/v1/project/underlays/inspect/{job_id}/cancel": {
+      "post": {
+        "description": "Cancel an inspect job; a finished job is returned as it is.",
+        "operationId": "post_cancel_inspect_api_v1_project_underlays_inspect__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Cancel Inspect",
         "tags": [
           "underlays"
         ]

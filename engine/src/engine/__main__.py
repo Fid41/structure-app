@@ -1,6 +1,7 @@
 """CLI entry: python -m engine --port <int> --token <str> [--exit-on-stdin-close] [--dev]."""
 
 import argparse
+import multiprocessing
 import os
 import sys
 import threading
@@ -104,4 +105,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
+    # A frozen (PyInstaller) engine starts its DXF inspect children through this entry
+    # point; freeze_support lets such a child run its task instead of the engine (spec 11).
+    multiprocessing.freeze_support()
     main()

@@ -12,9 +12,11 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, Response
 
-from engine.io.errors import DxfImportError, DxfUnitsUnknownError
+from engine.io.dxf_import import check_dxf_path
+from engine.io.errors import DxfImportError
 from engine.io.underlay_blob import geometry_json
 from engine.io.underlay_inspect import Inspection, UnknownInspectionError
+from engine.io.underlay_jobs import JobStatus, UnknownJobError
 from engine.model.commands import (
     Applied,
     CommandError,
@@ -39,6 +41,7 @@ from .underlays_schemas import (
     EditUnderlayRequest,
     ImportUnderlayRequest,
     InspectionOut,
+    InspectJobOut,
     InspectRequest,
     LayerOut,
     NodeIn,
@@ -55,26 +58,49 @@ _GEOMETRY_RESPONSE: dict[int | str, dict[str, Any]] = {
 }
 
 
-@router.post("/inspect")
-def post_inspect(body: InspectRequest, request: Request) -> InspectionOut:
-    """Parse a DXF for import. `needs_units` when the file does not say its units."""
+@router.post("/inspect", status_code=202)
+def post_inspect(body: InspectRequest, request: Request) -> InspectJobOut:
+    """Start parsing a DXF for import on a worker thread (any running inspect is
+    cancelled). Bad paths are refused at once; parse errors end the job as failed."""
     path = Path(body.path)
     if not path.is_absolute():
         raise HTTPException(status_code=422, detail="path must be absolute")
+    try:
+        check_dxf_path(path)
+    except DxfImportError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
     session = session_of(request)
 
-    def inspect() -> InspectionOut:
-        with session.lock:
+    def start() -> InspectJobOut:
+        with session.lock:  # only to check a project is open; the parse runs without it
             session.current()
-            try:
-                inspection = session.inspections.inspect(path, body.units)
-            except DxfUnitsUnknownError:
-                return InspectionOut(needs_units=True, file_name=path.name, source_path=str(path))
-            except DxfImportError as error:
-                raise HTTPException(status_code=422, detail=str(error)) from error
-        return _inspection_out(inspection)
+            return _job_out(session.inspect_jobs.start(path, body.units))
 
-    return run_session_action(inspect)
+    return run_session_action(start)
+
+
+@router.get("/inspect/{job_id}")
+def get_inspect_job(job_id: str, request: Request) -> InspectJobOut:
+    """State of an inspect job: running (phase, entities processed), done, failed, cancelled."""
+    session = session_of(request)
+
+    def status() -> InspectJobOut:
+        session.current()
+        return _job_out(_job(lambda: session.inspect_jobs.get(job_id)))
+
+    return run_session_action(status)
+
+
+@router.post("/inspect/{job_id}/cancel")
+def post_cancel_inspect(job_id: str, request: Request) -> InspectJobOut:
+    """Cancel an inspect job; a finished job is returned as it is."""
+    session = session_of(request)
+
+    def cancel() -> InspectJobOut:
+        session.current()
+        return _job_out(_job(lambda: session.inspect_jobs.cancel(job_id)))
+
+    return run_session_action(cancel)
 
 
 @router.get(
@@ -213,6 +239,32 @@ def _run(command: Callable[[], Applied]) -> Applied:
         raise HTTPException(status_code=404, detail=str(error)) from error
     except CommandError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+def _job(lookup: Callable[[], JobStatus]) -> JobStatus:
+    try:
+        return lookup()
+    except UnknownJobError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+def _job_out(status: JobStatus) -> InspectJobOut:
+    path = status.path
+    inspection = None
+    if status.inspection is not None:
+        inspection = _inspection_out(status.inspection)
+    elif status.needs_units:
+        inspection = InspectionOut(needs_units=True, file_name=path.name, source_path=str(path))
+    return InspectJobOut(
+        job_id=status.id,
+        file_name=path.name,
+        source_path=str(path),
+        state=status.state,
+        phase=status.phase,
+        entities_processed=status.entities,
+        inspection=inspection,
+        error=status.error,
+    )
 
 
 def _location(target: PointIn | NodeIn) -> Location:

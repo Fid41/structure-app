@@ -85,6 +85,38 @@ def effective_view(project: Project, placement: UnderlayPlacement) -> UnderlayVi
     return default_view(placement.id, drawing_of(project, placement))
 
 
+# Hidden layers and opacity by (storey id, drawing id), remembered for the session.
+ViewMemory = dict[tuple[str, str], tuple[tuple[str, ...], int]]
+
+
+def remembered_views(project: Project) -> ViewMemory:
+    """The saved views of the project's underlays, keyed by storey + drawing."""
+    placements = {u.id: u for u in project.underlays}
+    return {
+        (placements[v.placement_id].storey_id, placements[v.placement_id].drawing_id): (
+            v.hidden_layers,
+            v.opacity_percent,
+        )
+        for v in project.view.underlays
+    }
+
+
+def with_remembered_views(project: Project, memory: ViewMemory) -> Project:
+    """Underlays without a view (back after undo or redo) get their remembered view."""
+    have = {v.placement_id for v in project.view.underlays}
+    added: list[UnderlayView] = []
+    for u in project.underlays:
+        remembered = memory.get((u.storey_id, u.drawing_id))
+        if u.id in have or remembered is None:
+            continue
+        hidden, opacity = remembered
+        added.append(UnderlayView(placement_id=u.id, hidden_layers=hidden, opacity_percent=opacity))
+    if not added:
+        return project
+    views = (*project.view.underlays, *added)
+    return project.model_copy(update={"view": project.view.model_copy(update={"underlays": views})})
+
+
 def add_underlays(
     project: Project,
     drawing: UnderlayDrawing,

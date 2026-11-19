@@ -58,9 +58,15 @@ def restored(current: Project, snapshot: Project) -> Project:
     grid_ids = {g.id for g in snapshot.grids}
     update["results"] = tuple(r for r in current.results if r.element_id in element_ids)
     hidden = tuple(h for h in current.view.hidden_grid_ids if h in grid_ids)
-    # Underlay views of placements that no longer exist are forgotten (spec 11 step 2).
-    placements = {u.id for u in snapshot.underlays}
-    views = tuple(v for v in current.view.underlays if v.placement_id in placements)
+    # Underlay views are kept only for placements that are the same underlay (same storey
+    # and drawing) before and after; ids can be reused (spec 11 step 2a-2).
+    now = {u.id: (u.storey_id, u.drawing_id) for u in current.underlays}
+    then = {u.id: (u.storey_id, u.drawing_id) for u in snapshot.underlays}
+    views = tuple(
+        v
+        for v in current.view.underlays
+        if v.placement_id in then and now.get(v.placement_id) == then[v.placement_id]
+    )
     update["view"] = current.view.model_copy(update={"hidden_grid_ids": hidden, "underlays": views})
     return revalidated(current.model_copy(update=update))
 

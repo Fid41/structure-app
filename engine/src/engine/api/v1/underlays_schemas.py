@@ -52,6 +52,19 @@ class InspectionOut(BaseModel):
     geometry_text: str = ""  # "5.2 MB"
 
 
+class InspectJobOut(BaseModel):
+    """A background DXF inspection (spec 11 step 2a-2); poll until it is no longer running."""
+
+    job_id: str
+    file_name: str
+    source_path: str
+    state: Literal["running", "done", "failed", "cancelled"]
+    phase: Literal["starting", "reading", "processing"] | None  # while running
+    entities_processed: int
+    inspection: InspectionOut | None = None  # done (needs_units when the file has no units)
+    error: str | None = None  # failed: the reason
+
+
 class PointIn(_Strict):
     x_mm: float = Field(allow_inf_nan=False)
     y_mm: float = Field(allow_inf_nan=False)

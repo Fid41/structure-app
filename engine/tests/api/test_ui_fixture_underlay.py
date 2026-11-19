@@ -1,9 +1,10 @@
 """Recorded underlay session for the UI tests (spec 11 step 2b).
 
-The import dialog test replays these engine responses: inspecting the sample DXF (and one
-without units), its preview geometry, the import, a refused second import, the drawing
-geometry, a rotation edit, layer and opacity view changes, undo, remove and undo. The DXF
-path is recorded as `FIXED_DXF_PATH` (the UI test's file bridge returns it).
+The import dialog test replays these engine responses: inspect jobs for the sample DXF
+(and one without units) with their finished state, its preview geometry, the import, a
+refused second import, the drawing geometry, a rotation edit, layer and opacity view
+changes, undo, remove and undo. The DXF path is recorded as `FIXED_DXF_PATH` (the UI
+test's file bridge returns it).
 
 Regenerate after an intended engine change:
     UPDATE_UI_FIXTURES=1 pytest tests/api/test_ui_fixture_underlay.py
@@ -11,6 +12,7 @@ Regenerate after an intended engine change:
 
 import json
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -59,16 +61,19 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("add-grid", "POST", "project/grids", _GRID, 200),
     ("add-ground", "POST", "project/storeys", {"name": "Ground", "height": 3500}, 200),
     ("add-first", "POST", "project/storeys", {"name": "First", "height": 3000}, 200),
-    ("inspect", "POST", "project/underlays/inspect", {"path": FIXED_DXF_PATH}, 200),
+    ("inspect", "POST", "project/underlays/inspect", {"path": FIXED_DXF_PATH}, 202),
+    ("inspect-done", "GET", "project/underlays/inspect/J1", None, 200),
     ("inspect-geometry", "GET", "project/underlays/inspections/I1/geometry", None, 200),
-    ("inspect-no-units", "POST", "project/underlays/inspect", {"path": FIXED_NO_UNITS_PATH}, 200),
+    ("inspect-no-units", "POST", "project/underlays/inspect", {"path": FIXED_NO_UNITS_PATH}, 202),
+    ("inspect-no-units-done", "GET", "project/underlays/inspect/J2", None, 200),
     (
         "inspect-no-units-mm",
         "POST",
         "project/underlays/inspect",
         {"path": FIXED_NO_UNITS_PATH, "units": "mm"},
-        200,
+        202,
     ),
+    ("inspect-no-units-mm-done", "GET", "project/underlays/inspect/J3", None, 200),
     ("import", "POST", "project/underlays", _import("I1", ["S1", "S2"]), 200),
     ("import-again", "POST", "project/underlays", _import("I2", ["S1"]), 422),
     ("drawing-geometry", "GET", "project/underlays/drawings/D1/geometry", None, 200),
@@ -113,6 +118,9 @@ def _record(tmp_path: Path) -> list[dict[str, Any]]:
         response = client.request(
             method, f"/api/v1/{route}", json=_swap(body, to_real), headers=headers
         )
+        while name.endswith("-done") and response.json()["state"] == "running":
+            time.sleep(0.01)  # recorded once the job has finished, as the dialog polls
+            response = client.request(method, f"/api/v1/{route}", headers=headers)
         assert response.status_code == status, (name, response.text)
         session.append(
             {
@@ -130,11 +138,13 @@ def _record(tmp_path: Path) -> list[dict[str, Any]]:
 
 def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     by_name = {step["name"]: step["response"] for step in _record(tmp_path)}
-    assert by_name["inspect"]["units"] == "mm" and by_name["inspect"]["source_path"] == (
-        FIXED_DXF_PATH
-    )
-    assert by_name["inspect-no-units"]["needs_units"] is True
-    assert by_name["inspect-no-units-mm"]["inspection_id"] == "I2"
+    assert (by_name["inspect"]["job_id"], by_name["inspect"]["state"]) == ("J1", "running")
+    assert by_name["inspect"]["phase"] == "starting"
+    done = by_name["inspect-done"]
+    assert (done["state"], done["inspection"]["units"]) == ("done", "mm")
+    assert done["inspection"]["source_path"] == FIXED_DXF_PATH
+    assert by_name["inspect-no-units-done"]["inspection"]["needs_units"] is True
+    assert by_name["inspect-no-units-mm-done"]["inspection"]["inspection_id"] == "I2"
     assert by_name["import"]["history"]["undo_label"] == "Import underlay plan.dxf to Ground, First"
     u1 = by_name["import"]["view"]["underlays"][0]
     assert (u1["target_label"], u1["rotation_text"], u1["opacity_percent"]) == (

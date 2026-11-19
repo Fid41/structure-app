@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -28,6 +28,9 @@ from ezdxf.math import OCS, Vec3, bulge_center
 from engine.io.errors import DxfImportError, DxfUnitsUnknownError
 
 type DxfUnits = Literal["mm", "cm", "m"]
+type ReadPhase = Literal["reading", "processing"]
+# Called with the phase and the entities processed so far; it may raise to cancel the read.
+type Progress = Callable[[ReadPhase, int], None]
 type Point = tuple[float, float]
 
 MM_PER_DXF_UNIT: dict[DxfUnits, float] = {"mm": 1.0, "cm": 10.0, "m": 1000.0}
@@ -49,6 +52,8 @@ PLAUSIBLE_WIDTH_MIN_mm = 2_000.0
 PLAUSIBLE_WIDTH_MAX_mm = 1_000_000.0
 """A building drawing outside 2 m - 1 km wide probably has the wrong units (founder)."""
 TYPICAL_WIDTH_mm = 30_000.0
+PROGRESS_EVERY_ENTITIES = 500
+"""How often the progress callback hears from the entity walk (and can cancel it)."""
 """Width used to pick the most likely unit for the sanity warning."""
 
 _DWG_MAGIC = b"AC10"
@@ -111,12 +116,23 @@ class DxfDrawing:
     warnings: tuple[str, ...]
 
 
-def read_dxf(path: Path, units: DxfUnits | None = None) -> DxfDrawing:
-    """Read `path` (model space only); `units` overrides the file's $INSUNITS."""
+def read_dxf(
+    path: Path, units: DxfUnits | None = None, progress: Progress | None = None
+) -> DxfDrawing:
+    """Read `path` (model space only); `units` overrides the file's $INSUNITS.
+
+    `progress` is told the phase and the entity count every `PROGRESS_EVERY_ENTITIES`
+    entities; an exception it raises stops the read (cancel). ezdxf's own file read cannot
+    be interrupted, so a cancel during "reading" takes effect when that read returns.
+    """
+    report = progress or _no_progress
+    report("reading", 0)
     doc, auditor_errors = _open(path)
     chosen, from_file = _units(doc, units, path.name)
-    reader = _Reader(doc, MM_PER_DXF_UNIT[chosen])
+    report("processing", 0)
+    reader = _Reader(doc, MM_PER_DXF_UNIT[chosen], report)
     reader.walk(doc.modelspace(), inherited_layer=None, nesting=0)
+    report("processing", reader.entity_count)
 
     polylines = tuple(reader.polylines)
     texts = tuple(reader.texts)
@@ -204,7 +220,12 @@ def simplify(points: list[Point], tolerance_mm: float = SIMPLIFY_TOLERANCE_mm) -
     return [p for p, kept in zip(points, keep, strict=True) if kept]
 
 
-def _open(path: Path) -> tuple[Drawing, int]:
+def _no_progress(phase: ReadPhase, entities: int) -> None:
+    return None
+
+
+def check_dxf_path(path: Path) -> None:
+    """The quick checks done before any parsing: extension, DWG, missing, empty."""
     if path.suffix.lower() == ".dwg":
         raise DxfImportError(_dwg_message(path))
     if path.suffix.lower() != ".dxf":
@@ -217,6 +238,10 @@ def _open(path: Path) -> tuple[Drawing, int]:
         raise DxfImportError(f"{path.name} is empty")
     if head.startswith(_DWG_MAGIC):
         raise DxfImportError(_dwg_message(path))
+
+
+def _open(path: Path) -> tuple[Drawing, int]:
+    check_dxf_path(path)
     try:
         doc, auditor = recover.readfile(path)
     except (DXFError, UnicodeDecodeError, ValueError, OSError) as error:
@@ -243,9 +268,10 @@ def _units(doc: Drawing, units: DxfUnits | None, file_name: str) -> tuple[DxfUni
 class _Reader:
     """Walks entities, exploding blocks, and collects display geometry in mm."""
 
-    def __init__(self, doc: Drawing, scale: float) -> None:
+    def __init__(self, doc: Drawing, scale: float, report: Progress) -> None:
         self._doc = doc
         self._scale = scale
+        self._report = report
         self.polylines: list[DxfPolyline] = []
         self.texts: list[DxfText] = []
         self.skipped: Counter[str] = Counter()
@@ -295,6 +321,8 @@ class _Reader:
             self.skipped["POLYLINE (mesh)"] += 1
             return
         self.entity_count += 1
+        if self.entity_count % PROGRESS_EVERY_ENTITIES == 0:
+            self._report("processing", self.entity_count)
         if kind in _CURVE_TYPES:
             tolerance = ARC_CHORD_TOLERANCE_mm / self._scale
             self._add(layer, [(v.x, v.y) for v in entity.flattening(tolerance)], closed=False)

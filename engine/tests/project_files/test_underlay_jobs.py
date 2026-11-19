@@ -1,0 +1,289 @@
+"""DXF inspections as jobs in a spawned child process (spec 11 step 2a-2).
+
+The parse never runs in the engine process: autosave stays under 1 s while a real parse
+runs (founder), the child is killed on cancel, a new inspect, project close (and engine
+shutdown, in tests/api) with no process left behind, a crashing child ends the job as
+failed, and the child imports nothing that can reach the session or the project.
+"""
+
+import os
+import subprocess
+import sys
+import time
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+from ezdxf.filemanagement import new as new_drawing
+
+from engine.io import underlay_child
+from engine.io.lock import pid_running
+from engine.io.session import ProjectSession, SaveState
+from engine.io.underlay_inspect import Inspections, UnknownInspectionError
+from engine.io.underlay_jobs import ChildTarget, InspectJobs, JobStatus, UnknownJobError
+from engine.model.settings import ProjectSettings
+
+from .test_underlay_files import big_drawing, open_with_underlay
+from .underlay_children import crashing_child, held_child, release_file, silent_child
+
+NOW = datetime(2026, 11, 19, 9, 0, tzinfo=UTC)
+AUTOSAVE_BUDGET_s = 1.0  # founder (spec 11 step 2)
+WAIT_s = 30.0  # spawning a child takes about half a second
+ENGINE_SRC = Path(__file__).resolve().parents[2] / "src"
+
+
+def dxf_file(folder: Path, name: str = "plan.dxf", lines: int = 1) -> Path:
+    doc = new_drawing("R2010")
+    doc.header["$INSUNITS"] = 4
+    msp = doc.modelspace()
+    for i in range(lines):
+        msp.add_line((i % 600 * 100, i // 600 * 100), (i % 600 * 100 + 80, i // 600 * 100))
+    path = folder / name
+    doc.saveas(path)
+    return path
+
+
+def wait_for(condition: Callable[[], bool], timeout_s: float = WAIT_s) -> None:
+    end = time.monotonic() + timeout_s
+    while not condition():
+        assert time.monotonic() < end, "timed out"
+        time.sleep(0.005)
+
+
+def finished(jobs: InspectJobs, job_id: str) -> JobStatus:
+    status = jobs.join(job_id, WAIT_s)
+    assert status.state != "running", status
+    return status
+
+
+def reading(jobs: InspectJobs, job_id: str) -> int:
+    """Wait until the child runs and reports "reading"; its process id."""
+    wait_for(lambda: jobs.get(job_id).phase == "reading")
+    pid = jobs.child_pid(job_id)
+    assert pid is not None and pid_running(pid)
+    return pid
+
+
+def open_session(
+    path: Path, delay_s: float = 3600, target: ChildTarget | None = None
+) -> ProjectSession:
+    session = ProjectSession(
+        clock=lambda: NOW, autosave_delay_s=delay_s, autosave_max_wait_s=delay_s
+    )
+    if target is not None:
+        session.inspect_jobs = InspectJobs(session.inspections, target=target)
+    session.create(path, ProjectSettings())
+    return session
+
+
+# --- the engine keeps working while a parse runs ----------------------------------------
+
+
+def test_autosave_completes_while_an_inspect_is_held(tmp_path: Path) -> None:
+    session = open_session(tmp_path / "job.mtsd", delay_s=0.05, target=held_child)
+    dxf = dxf_file(tmp_path)
+    job = session.inspect_jobs.start(dxf, None)
+    reading(session.inspect_jobs, job.id)
+    project = session.current().project
+    renamed = project.settings.model_copy(update={"name": "Edited"})
+    session.edit(project.model_copy(update={"settings": renamed}))
+    wait_for(lambda: session.status().state is SaveState.SAVED)
+    assert session.inspect_jobs.get(job.id).state == "running"  # saved while the parse runs
+    release_file(dxf).touch()
+    assert finished(session.inspect_jobs, job.id).state == "done"
+    session.close()
+
+
+def test_autosave_stays_under_1_s_while_a_real_parse_runs(tmp_path: Path) -> None:
+    """A real 40 000-line DXF parses for ~4 s in the child while the session autosaves a
+    200 000-entity underlay: a save must stay under 1 s (founder). In a thread it took
+    2.6 s (GIL); in the child process it is not slowed."""
+    session, _ = open_with_underlay(tmp_path / "job.mtsd", big_drawing())
+    jobs = session.inspect_jobs
+    job = jobs.start(dxf_file(tmp_path, lines=40_000), None)
+    reading(jobs, job.id)
+    times_s = []
+    for _ in range(3):
+        assert jobs.get(job.id).state == "running", "the parse must still run during the save"
+        project = session.current().project
+        session.edit(project.model_copy(update={"settings": project.settings}))
+        start = time.perf_counter()
+        session.save()
+        times_s.append(time.perf_counter() - start)
+    still_running = jobs.get(job.id).state == "running"
+    print(f"\nsaves during the parse: {[round(t, 3) for t in times_s]} s")
+    session.close()
+    assert still_running, "the parse ended before the saves did: use a larger file"
+    assert max(times_s) < AUTOSAVE_BUDGET_s, times_s
+
+
+# --- the child is killed, never left behind -----------------------------------------------
+
+
+def test_cancel_kills_the_child(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections(), target=held_child)
+    job = jobs.start(dxf_file(tmp_path), None)
+    pid = reading(jobs, job.id)
+    cancelled = jobs.cancel(job.id)
+    assert (cancelled.state, cancelled.phase) == ("cancelled", None)
+    assert not pid_running(pid)
+    assert finished(jobs, job.id).state == "cancelled"
+
+
+def test_cancel_stops_a_real_parse_inside_ezdxfs_file_read(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections())
+    job = jobs.start(dxf_file(tmp_path, lines=40_000), None)
+    pid = reading(jobs, job.id)
+    start = time.perf_counter()
+    jobs.cancel(job.id)
+    assert time.perf_counter() - start < 2.0  # the read takes ~4 s: it was interrupted
+    assert not pid_running(pid)
+    status = finished(jobs, job.id)
+    assert status.state == "cancelled" and status.inspection is None
+
+
+def test_a_new_inspect_kills_the_running_child(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections(), target=held_child)
+    first = jobs.start(dxf_file(tmp_path, "a.dxf"), None)
+    pid = reading(jobs, first.id)
+    second = jobs.start(dxf_file(tmp_path, "b.dxf"), None)
+    assert jobs.get(first.id).state == "cancelled"
+    assert not pid_running(pid)
+    reading(jobs, second.id)
+    release_file(tmp_path / "b.dxf").touch()
+    assert finished(jobs, second.id).state == "done"
+
+
+def test_closing_the_project_kills_the_child(tmp_path: Path) -> None:
+    session = open_session(tmp_path / "job.mtsd", target=held_child)
+    job = session.inspect_jobs.start(dxf_file(tmp_path), None)
+    pid = reading(session.inspect_jobs, job.id)
+    session.close()
+    assert not pid_running(pid)
+    with pytest.raises(UnknownJobError):
+        session.inspect_jobs.get(job.id)
+
+
+def test_a_finished_child_has_exited(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections())
+    job = jobs.start(dxf_file(tmp_path), None)
+    assert finished(jobs, job.id).state == "done"
+    pid = jobs.child_pid(job.id)
+    assert pid is not None and not pid_running(pid)
+
+
+# --- failures never hang ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("target", "code"), [(crashing_child, 3), (silent_child, 0)])
+def test_a_child_that_dies_without_a_result_fails_the_job(
+    tmp_path: Path, target: ChildTarget, code: int
+) -> None:
+    jobs = InspectJobs(Inspections(), target=target)
+    status = finished(jobs, jobs.start(dxf_file(tmp_path), None).id)
+    assert status.state == "failed"
+    assert status.error == (
+        "plan.dxf could not be read: the drawing reader stopped unexpectedly"
+        f" (exit code {code}); the file may be damaged or too large for the available memory"
+    )
+
+
+class _Sent:
+    def __init__(self) -> None:
+        self.messages: list[object] = []
+
+    def send(self, message: object) -> None:
+        self.messages.append(message)
+
+    def close(self) -> None:
+        return None
+
+
+def test_the_child_reports_running_out_of_memory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_memory(*args: object) -> object:
+        raise MemoryError
+
+    monkeypatch.setattr(underlay_child, "parse_for_import", no_memory)
+    sent = _Sent()
+    underlay_child.child_main(str(tmp_path / "big.dxf"), None, sent)  # type: ignore[arg-type]
+    assert sent.messages == [
+        (
+            "failed",
+            "big.dxf could not be read: the drawing reader ran out of memory; purge unneeded"
+            " layers or blocks in the DXF and try again",
+        )
+    ]
+
+
+def test_parse_errors_and_missing_units_come_back_from_the_child(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections())
+    text = tmp_path / "notes.dxf"
+    text.write_text("Shopping list\nmilk\n", encoding="utf-8")
+    failed = finished(jobs, jobs.start(text, None).id)
+    assert failed.state == "failed" and failed.error is not None
+    assert failed.error.startswith("notes.dxf is not a readable DXF file")
+    doc = new_drawing("R2010")
+    doc.header["$INSUNITS"] = 0
+    doc.modelspace().add_line((0, 0), (12000, 0))
+    doc.saveas(tmp_path / "nounits.dxf")
+    asked = finished(jobs, jobs.start(tmp_path / "nounits.dxf", None).id)
+    assert (asked.state, asked.needs_units, asked.inspection) == ("done", True, None)
+
+
+# --- results ----------------------------------------------------------------------------
+
+
+def test_result_summary_and_cache(tmp_path: Path) -> None:
+    inspections = Inspections()
+    jobs = InspectJobs(inspections)
+    dxf = dxf_file(tmp_path, lines=3)
+    done = finished(jobs, jobs.start(dxf, None).id)
+    assert done.state == "done" and done.inspection is not None
+    assert done.inspection.drawing.entity_count == 3
+    assert done.inspection.drawing.polylines == ()  # the geometry travels compressed
+    assert inspections.get(done.inspection.id) == done.inspection
+    again = finished(jobs, jobs.start(dxf, None).id)
+    assert again.inspection == done.inspection and jobs.child_pid(again.id) is None  # cached
+
+
+def test_a_result_after_the_project_changed_is_not_held(tmp_path: Path) -> None:
+    inspections = Inspections()
+    jobs = InspectJobs(inspections, target=held_child)
+    dxf = dxf_file(tmp_path)
+    job = jobs.start(dxf, None)
+    reading(jobs, job.id)
+    inspections.clear()  # another project opened
+    release_file(dxf).touch()
+    status = finished(jobs, job.id)
+    assert status.state == "done" and status.inspection is not None
+    with pytest.raises(UnknownInspectionError):
+        inspections.get(status.inspection.id)
+
+
+def test_unknown_jobs_and_cancelling_a_finished_job(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections())
+    with pytest.raises(UnknownJobError, match="no inspect job J9"):
+        jobs.get("J9")
+    with pytest.raises(UnknownJobError):
+        jobs.cancel("J9")
+    done = finished(jobs, jobs.start(dxf_file(tmp_path), None).id)
+    assert jobs.cancel(done.id) == done
+
+
+def test_the_child_only_parses() -> None:
+    """The child's module imports nothing that reaches the session, project or API."""
+    code = (
+        "import sys; import engine.io.underlay_child; "
+        "print(','.join(sorted(m for m in sys.modules if m.startswith('engine'))))"
+    )
+    env = {**os.environ, "PYTHONPATH": str(ENGINE_SRC)}
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, env=env, check=True
+    ).stdout.strip()
+    modules = set(out.split(","))
+    assert "engine.io.underlay_child" in modules
+    for forbidden in ("engine.io.session", "engine.io.project_store", "engine.model", "engine.api"):
+        assert not any(m == forbidden or m.startswith(forbidden + ".") for m in modules), out

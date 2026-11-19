@@ -19,6 +19,9 @@ Rules (founder, unit 3.2):
   not. The history lives for the open session only (spec 10 step 1a).
 - Underlay display geometry (spec 11 step 2) is held beside the model by drawing id and
   saved with it; drawing ids are never reused in a session, so undo finds its geometry.
+- DXF inspections run as background jobs (`inspect_jobs`), never under the session lock.
+- Underlay views (hidden layers, opacity) are remembered by storey + drawing for the
+  session, so undo and redo give a returning underlay its view back (founder, 2a-2).
 """
 
 import os
@@ -51,10 +54,12 @@ from engine.io.project_store import (
     save_project,
 )
 from engine.io.underlay_inspect import Inspections
+from engine.io.underlay_jobs import InspectJobs
 from engine.model.commands import next_id
 from engine.model.geometry import stack_storeys
 from engine.model.project import Project, mark_results_out_of_date
 from engine.model.settings import ProjectSettings, affects_design
+from engine.model.underlay_commands import ViewMemory, remembered_views, with_remembered_views
 from engine.model.underlays import DRAWING_PREFIX
 
 
@@ -122,6 +127,8 @@ class ProjectSession:
         self._history = History()
         self._geometry: dict[str, bytes] = {}  # underlay geometry by drawing id
         self.inspections = Inspections()
+        self.inspect_jobs = InspectJobs(self.inspections)
+        self._view_memory: ViewMemory = {}
 
     def current(self) -> Opened:
         if self.path is None or self.project is None:
@@ -210,6 +217,7 @@ class ProjectSession:
         with self.lock:
             self.current()
             self.project = project
+            self._view_memory |= remembered_views(project)
             self._dirty = True
             self._status = SaveStatus(SaveState.PENDING, self._status.saved_at)
             self._autosave.edited()
@@ -226,13 +234,13 @@ class ProjectSession:
         """Put back the model before the last edit; returns that edit's label."""
         with self.lock:
             project, label = self._history.undo(self.current().project)
-            self.edit(project)
+            self.edit(with_remembered_views(project, self._view_memory))
             return label
 
     def redo(self) -> str:
         with self.lock:
             project, label = self._history.redo(self.current().project)
-            self.edit(project)
+            self.edit(with_remembered_views(project, self._view_memory))
             return label
 
     def new_drawing_id(self) -> str:
@@ -356,7 +364,9 @@ class ProjectSession:
             self.path, self.project, self.notice = None, None, None
             self._history.clear()
             self._geometry = {}
+            self.inspect_jobs.cancel_all()
             self.inspections.clear()
+            self._view_memory = {}
             self._main_damaged = False
             self._throttle.last_at = None
             self._status = SaveStatus(SaveState.CLOSED)
@@ -376,7 +386,9 @@ class ProjectSession:
     ) -> Opened:
         self.path, self.project, self.notice = path, project, notice
         self._geometry = dict(geometry)
+        self.inspect_jobs.cancel_all()
         self.inspections.clear()
+        self._view_memory = remembered_views(project)
         self._history.clear()
         self._dirty = False
         self._status = SaveStatus(SaveState.SAVED, project.meta.modified)

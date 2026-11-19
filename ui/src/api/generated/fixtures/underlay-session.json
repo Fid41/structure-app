@@ -1855,53 +1855,79 @@
       "body": {
         "path": "C:/drawings/plan.dxf"
       },
-      "status": 200,
+      "status": 202,
       "response": {
-        "needs_units": false,
-        "inspection_id": "I1",
+        "job_id": "J1",
         "file_name": "plan.dxf",
         "source_path": "C:/drawings/plan.dxf",
-        "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-        "units": "mm",
-        "units_from_file": true,
-        "layers": [
-          {
-            "name": "0",
-            "entity_count": 0,
-            "visible_in_file": true
+        "state": "running",
+        "phase": "starting",
+        "entities_processed": 0,
+        "inspection": null,
+        "error": null
+      }
+    },
+    {
+      "name": "inspect-done",
+      "method": "GET",
+      "route": "/api/v1/project/underlays/inspect/J1",
+      "body": null,
+      "status": 200,
+      "response": {
+        "job_id": "J1",
+        "file_name": "plan.dxf",
+        "source_path": "C:/drawings/plan.dxf",
+        "state": "done",
+        "phase": null,
+        "entities_processed": 4,
+        "inspection": {
+          "needs_units": false,
+          "inspection_id": "I1",
+          "file_name": "plan.dxf",
+          "source_path": "C:/drawings/plan.dxf",
+          "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+          "units": "mm",
+          "units_from_file": true,
+          "layers": [
+            {
+              "name": "0",
+              "entity_count": 0,
+              "visible_in_file": true
+            },
+            {
+              "name": "A-DOOR",
+              "entity_count": 1,
+              "visible_in_file": true
+            },
+            {
+              "name": "A-WALL",
+              "entity_count": 2,
+              "visible_in_file": true
+            },
+            {
+              "name": "Defpoints",
+              "entity_count": 0,
+              "visible_in_file": true
+            },
+            {
+              "name": "Hidden",
+              "entity_count": 1,
+              "visible_in_file": false
+            }
+          ],
+          "extent": {
+            "min_x_mm": 0.0,
+            "min_y_mm": 0.0,
+            "max_x_mm": 12000.0,
+            "max_y_mm": 9000.0
           },
-          {
-            "name": "A-DOOR",
-            "entity_count": 1,
-            "visible_in_file": true
-          },
-          {
-            "name": "A-WALL",
-            "entity_count": 2,
-            "visible_in_file": true
-          },
-          {
-            "name": "Defpoints",
-            "entity_count": 0,
-            "visible_in_file": true
-          },
-          {
-            "name": "Hidden",
-            "entity_count": 1,
-            "visible_in_file": false
-          }
-        ],
-        "extent": {
-          "min_x_mm": 0.0,
-          "min_y_mm": 0.0,
-          "max_x_mm": 12000.0,
-          "max_y_mm": 9000.0
+          "entity_count": 4,
+          "skipped": [],
+          "warnings": [],
+          "geometry_bytes": 164,
+          "geometry_text": "0.0 MB"
         },
-        "entity_count": 4,
-        "skipped": [],
-        "warnings": [],
-        "geometry_bytes": 164,
-        "geometry_text": "0.0 MB"
+        "error": null
       }
     },
     {
@@ -1969,22 +1995,48 @@
       "body": {
         "path": "C:/drawings/nounits.dxf"
       },
-      "status": 200,
+      "status": 202,
       "response": {
-        "needs_units": true,
-        "inspection_id": null,
+        "job_id": "J2",
         "file_name": "nounits.dxf",
         "source_path": "C:/drawings/nounits.dxf",
-        "sha256": null,
-        "units": null,
-        "units_from_file": false,
-        "layers": [],
-        "extent": null,
-        "entity_count": 0,
-        "skipped": [],
-        "warnings": [],
-        "geometry_bytes": 0,
-        "geometry_text": ""
+        "state": "running",
+        "phase": "starting",
+        "entities_processed": 0,
+        "inspection": null,
+        "error": null
+      }
+    },
+    {
+      "name": "inspect-no-units-done",
+      "method": "GET",
+      "route": "/api/v1/project/underlays/inspect/J2",
+      "body": null,
+      "status": 200,
+      "response": {
+        "job_id": "J2",
+        "file_name": "nounits.dxf",
+        "source_path": "C:/drawings/nounits.dxf",
+        "state": "done",
+        "phase": null,
+        "entities_processed": 0,
+        "inspection": {
+          "needs_units": true,
+          "inspection_id": null,
+          "file_name": "nounits.dxf",
+          "source_path": "C:/drawings/nounits.dxf",
+          "sha256": null,
+          "units": null,
+          "units_from_file": false,
+          "layers": [],
+          "extent": null,
+          "entity_count": 0,
+          "skipped": [],
+          "warnings": [],
+          "geometry_bytes": 0,
+          "geometry_text": ""
+        },
+        "error": null
       }
     },
     {
@@ -1995,53 +2047,79 @@
         "path": "C:/drawings/nounits.dxf",
         "units": "mm"
       },
-      "status": 200,
+      "status": 202,
       "response": {
-        "needs_units": false,
-        "inspection_id": "I2",
+        "job_id": "J3",
         "file_name": "nounits.dxf",
         "source_path": "C:/drawings/nounits.dxf",
-        "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
-        "units": "mm",
-        "units_from_file": false,
-        "layers": [
-          {
-            "name": "0",
-            "entity_count": 0,
-            "visible_in_file": true
+        "state": "running",
+        "phase": "starting",
+        "entities_processed": 0,
+        "inspection": null,
+        "error": null
+      }
+    },
+    {
+      "name": "inspect-no-units-mm-done",
+      "method": "GET",
+      "route": "/api/v1/project/underlays/inspect/J3",
+      "body": null,
+      "status": 200,
+      "response": {
+        "job_id": "J3",
+        "file_name": "nounits.dxf",
+        "source_path": "C:/drawings/nounits.dxf",
+        "state": "done",
+        "phase": null,
+        "entities_processed": 4,
+        "inspection": {
+          "needs_units": false,
+          "inspection_id": "I2",
+          "file_name": "nounits.dxf",
+          "source_path": "C:/drawings/nounits.dxf",
+          "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
+          "units": "mm",
+          "units_from_file": false,
+          "layers": [
+            {
+              "name": "0",
+              "entity_count": 0,
+              "visible_in_file": true
+            },
+            {
+              "name": "A-DOOR",
+              "entity_count": 1,
+              "visible_in_file": true
+            },
+            {
+              "name": "A-WALL",
+              "entity_count": 2,
+              "visible_in_file": true
+            },
+            {
+              "name": "Defpoints",
+              "entity_count": 0,
+              "visible_in_file": true
+            },
+            {
+              "name": "Hidden",
+              "entity_count": 1,
+              "visible_in_file": false
+            }
+          ],
+          "extent": {
+            "min_x_mm": 0.0,
+            "min_y_mm": 0.0,
+            "max_x_mm": 12000.0,
+            "max_y_mm": 9000.0
           },
-          {
-            "name": "A-DOOR",
-            "entity_count": 1,
-            "visible_in_file": true
-          },
-          {
-            "name": "A-WALL",
-            "entity_count": 2,
-            "visible_in_file": true
-          },
-          {
-            "name": "Defpoints",
-            "entity_count": 0,
-            "visible_in_file": true
-          },
-          {
-            "name": "Hidden",
-            "entity_count": 1,
-            "visible_in_file": false
-          }
-        ],
-        "extent": {
-          "min_x_mm": 0.0,
-          "min_y_mm": 0.0,
-          "max_x_mm": 12000.0,
-          "max_y_mm": 9000.0
+          "entity_count": 4,
+          "skipped": [],
+          "warnings": [],
+          "geometry_bytes": 164,
+          "geometry_text": "0.0 MB"
         },
-        "entity_count": 4,
-        "skipped": [],
-        "warnings": [],
-        "geometry_bytes": 164,
-        "geometry_text": "0.0 MB"
+        "error": null
       }
     },
     {
@@ -7801,6 +7879,13 @@
                   "Hidden"
                 ],
                 "opacity_percent": 60
+              },
+              {
+                "placement_id": "U2",
+                "hidden_layers": [
+                  "Hidden"
+                ],
+                "opacity_percent": 40
               }
             ]
           }

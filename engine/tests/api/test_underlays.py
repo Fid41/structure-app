@@ -7,6 +7,7 @@ import json
 import math
 import shutil
 import sqlite3
+import time
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,7 @@ from engine.model.settings import ProjectSettings
 
 from .test_commands import call, open_with_grid, project_of
 from .test_project import HEADERS, TOKEN, full_file, post
-from .underlay_samples import write_plan_dxf
+from .underlay_samples import plan_dxf_text, write_plan_dxf
 
 COS30 = math.cos(math.radians(30))
 # Layer order in the stored geometry (sorted names): 0, A-DOOR, A-WALL, Defpoints, Hidden.
@@ -43,10 +44,26 @@ def dxf(tmp_path: Path) -> Path:
 
 
 def inspect(client: TestClient, path: Path, units: str | None = None, status: int = 200) -> Any:
+    """Inspect through the job API and wait for it: the inspection (status 200), or the
+    refusal of the start request (any other status)."""
     body: dict[str, Any] = {"path": str(path)}
     if units is not None:
         body["units"] = units
-    return call(client, "POST", "project/underlays/inspect", body, status)
+    if status != 200:
+        return call(client, "POST", "project/underlays/inspect", body, status)
+    job = finished_job(client, call(client, "POST", "project/underlays/inspect", body, 202))
+    assert job["state"] == "done", job
+    return job["inspection"]
+
+
+def finished_job(client: TestClient, job: Any, timeout_s: float = 30) -> Any:
+    """Poll an inspect job until it is no longer running."""
+    end = time.monotonic() + timeout_s
+    while job["state"] == "running":
+        assert time.monotonic() < end, job
+        time.sleep(0.01)
+        job = call(client, "GET", f"project/underlays/inspect/{job['job_id']}")
+    return job
 
 
 def import_body(inspection_id: str, **changes: Any) -> dict[str, Any]:
@@ -142,13 +159,13 @@ def test_inspect_errors(client: TestClient, tmp_path: Path) -> None:
     assert "units" in json.dumps(bad)
 
 
-def test_large_geometry_warns(
-    client: TestClient, dxf: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_large_geometry_warns(dxf: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The warning is worked out where the parse runs (the child process), so the threshold
+    is patched for `parse_for_import` itself; the job passes its warnings through."""
     monkeypatch.setattr(underlay_inspect, "LARGE_GEOMETRY_bytes", 10)
-    result = inspect(client, dxf)
-    size_mb = result["geometry_bytes"] / 1e6
-    assert result["warnings"] == [
+    parsed = underlay_inspect.parse_for_import(dxf, None)
+    size_mb = len(parsed.geometry) / 1e6
+    assert list(parsed.warnings) == [
         f"The underlay geometry is {size_mb:.1f} MB compressed (more than 0 MB): the project"
         " file and every autosave get bigger; hide or purge unneeded layers in the DXF if you can"
     ]
@@ -297,8 +314,60 @@ def test_undo_and_redo_import(client: TestClient, dxf: Path) -> None:
     redone = call(client, "POST", "redo")
     assert project_of(redone).underlays == project_of(done).underlays
     assert geometry(client, "drawings/D1") == stored
-    # the view is not part of undo: after redo the default view applies
-    assert redone["view"]["underlays"][0]["opacity_percent"] == 40
+    assert redone["view"]["underlays"][0]["opacity_percent"] == 40  # the import's default
+
+
+def test_undo_then_redo_gives_back_hidden_layers_and_opacity(client: TestClient, dxf: Path) -> None:
+    """Views are not in undo, but the session remembers them by storey + drawing (2a-2)."""
+    imported(client, dxf)
+    call(client, "POST", "project/underlays/U1/view", {"hidden_layers": ["A-DOOR"]})
+    viewed = call(client, "POST", "project/underlays/U1/view", {"opacity_percent": 70})
+    views = project_of(viewed).view.underlays
+    assert project_of(call(client, "POST", "undo")).view.underlays == ()
+    redone = project_of(call(client, "POST", "redo"))
+    assert sorted(redone.view.underlays, key=lambda v: v.placement_id) == sorted(
+        views, key=lambda v: v.placement_id
+    )
+    u1 = next(v for v in redone.view.underlays if v.placement_id == "U1")
+    assert (u1.hidden_layers, u1.opacity_percent) == (("A-DOOR",), 70)
+
+
+def test_undoing_a_storey_deletion_gives_back_its_underlay_view(
+    client: TestClient, dxf: Path
+) -> None:
+    imported(client, dxf)
+    call(client, "POST", "project/underlays/U2/view", {"hidden_layers": [], "opacity_percent": 15})
+    call(client, "DELETE", "project/storeys/S2")
+    back = project_of(call(client, "POST", "undo"))
+    u2 = next(v for v in back.view.underlays if v.placement_id == "U2")
+    assert (u2.hidden_layers, u2.opacity_percent) == ((), 15)
+
+
+def test_undoing_a_replace_gives_back_the_old_view(client: TestClient, dxf: Path) -> None:
+    imported(client, dxf, storey_ids=["S1"])
+    call(client, "POST", "project/underlays/U1/view", {"opacity_percent": 25})
+    inspection_id = inspect(client, dxf)["inspection_id"]
+    body = import_body(inspection_id, storey_ids=["S1"], replace=True)
+    replaced = project_of(call(client, "POST", "project/underlays", body))
+    assert [
+        (u.drawing_id, v.opacity_percent)
+        for u, v in zip(replaced.underlays, replaced.view.underlays, strict=True)
+    ] == [("D2", 40)]
+    back = project_of(call(client, "POST", "undo"))
+    assert [
+        (u.drawing_id, v.opacity_percent)
+        for u, v in zip(back.underlays, back.view.underlays, strict=True)
+    ] == [("D1", 25)]
+
+
+def test_view_memory_ends_with_the_session(client: TestClient, dxf: Path, tmp_path: Path) -> None:
+    """After reopening, the views saved in the file apply; undo history is empty anyway."""
+    imported(client, dxf)
+    call(client, "POST", "project/underlays/U1/view", {"opacity_percent": 55})
+    assert post(client, "close").status_code == 200
+    reopened = project_of(post(client, "open", {"path": str(tmp_path / "job.mtsd")}).json())
+    by_id = {v.placement_id: v.opacity_percent for v in reopened.view.underlays}
+    assert by_id == {"U1": 55, "U2": 40}
 
 
 # --- edits -----------------------------------------------------------------------------
@@ -512,3 +581,30 @@ def test_routes_are_in_the_openapi_schema() -> None:
     geometry_schema = paths["/api/v1/project/underlays/drawings/{drawing_id}/geometry"]["get"]
     content = geometry_schema["responses"]["200"]["content"]["application/json"]["schema"]
     assert content == {"$ref": "#/components/schemas/UnderlayGeometryOut"}
+
+
+def test_undoing_a_replace_by_a_drawing_with_other_layers(
+    client: TestClient, dxf: Path, tmp_path: Path
+) -> None:
+    """Regression (2a-2): the replacement reuses the id U1; undo must not keep its view,
+    whose hidden layer does not exist in the old drawing."""
+    imported(client, dxf, storey_ids=["S1"])
+    call(client, "POST", "project/underlays/U1/view", {"hidden_layers": ["A-DOOR"]})
+    other = tmp_path / "drawings" / "other.dxf"
+    other.write_text(
+        plan_dxf_text().replace("A-DOOR", "OTHER-LAYER"), encoding="ascii", newline="\n"
+    )
+    inspection_id = inspect(client, other)["inspection_id"]
+    body = import_body(inspection_id, storey_ids=["S1"], replace=True)
+    call(client, "POST", "project/underlays", body)
+    call(client, "POST", "project/underlays/U1/view", {"hidden_layers": ["OTHER-LAYER"]})
+    back = project_of(call(client, "POST", "undo"))
+    assert [
+        (u.drawing_id, v.hidden_layers)
+        for u, v in zip(back.underlays, back.view.underlays, strict=True)
+    ] == [("D1", ("A-DOOR",))]
+    again = project_of(call(client, "POST", "redo"))
+    assert [
+        (u.drawing_id, v.hidden_layers)
+        for u, v in zip(again.underlays, again.view.underlays, strict=True)
+    ] == [("D2", ("OTHER-LAYER",))]

@@ -469,9 +469,50 @@ export interface paths {
         put?: never;
         /**
          * Post Inspect
-         * @description Parse a DXF for import. `needs_units` when the file does not say its units.
+         * @description Start parsing a DXF for import on a worker thread (any running inspect is
+         *     cancelled). Bad paths are refused at once; parse errors end the job as failed.
          */
         post: operations["post_inspect_api_v1_project_underlays_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/underlays/inspect/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inspect Job
+         * @description State of an inspect job: running (phase, entities processed), done, failed, cancelled.
+         */
+        get: operations["get_inspect_job_api_v1_project_underlays_inspect__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project/underlays/inspect/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Cancel Inspect
+         * @description Cancel an inspect job; a finished job is returned as it is.
+         */
+        post: operations["post_cancel_inspect_api_v1_project_underlays_inspect__job_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1890,6 +1931,30 @@ export interface components {
             storey_ids: string[];
             /** Target */
             target: components["schemas"]["engine__api__v1__underlays_schemas__PointIn"] | components["schemas"]["engine__api__v1__underlays_schemas__NodeIn"];
+        };
+        /**
+         * InspectJobOut
+         * @description A background DXF inspection (spec 11 step 2a-2); poll until it is no longer running.
+         */
+        InspectJobOut: {
+            /** Entities Processed */
+            entities_processed: number;
+            /** Error */
+            error?: string | null;
+            /** File Name */
+            file_name: string;
+            inspection?: components["schemas"]["InspectionOut"] | null;
+            /** Job Id */
+            job_id: string;
+            /** Phase */
+            phase: ("starting" | "reading" | "processing") | null;
+            /** Source Path */
+            source_path: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "running" | "done" | "failed" | "cancelled";
         };
         /** InspectRequest */
         InspectRequest: {
@@ -4138,12 +4203,74 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inspect_job_api_v1_project_underlays_inspect__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InspectionOut"];
+                    "application/json": components["schemas"]["InspectJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_cancel_inspect_api_v1_project_underlays_inspect__job_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectJobOut"];
                 };
             };
             /** @description Validation Error */
