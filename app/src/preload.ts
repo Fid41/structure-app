@@ -1,6 +1,6 @@
 // Runs sandboxed with contextIsolation on. Exposes only the engine connection, saving a PDF,
-// the project Open/Save dialogs and the recent-projects list (all handled in the main
-// process) to the renderer.
+// the project Open/Save dialogs, the recent-projects list and the DXF underlay Open dialog
+// (all handled in the main process) to the renderer.
 import { contextBridge, ipcRenderer } from "electron";
 
 interface EngineConnection {
@@ -38,4 +38,8 @@ contextBridge.exposeInMainWorld("projectFiles", {
       ipcRenderer.invoke("recent:add", path, name),
     remove: (path: string): Promise<RecentItem[]> => ipcRenderer.invoke("recent:remove", path),
   },
+});
+
+contextBridge.exposeInMainWorld("underlayFiles", {
+  chooseDrawing: (): Promise<OpenChoice> => ipcRenderer.invoke("underlay:open-dialog"),
 });

@@ -9,6 +9,7 @@ import {
   type ProjectDialogDeps,
 } from "./files/projectDialogs.js";
 import { savePdf } from "./files/savePdf.js";
+import { chooseUnderlayDrawing } from "./files/underlayDialog.js";
 import { createRecentStore } from "./settings/recent.js";
 
 // Set by the dev workflow to load the Vite dev server instead of the built UI.
@@ -121,6 +122,9 @@ void app.whenReady().then(() => {
   });
   ipcMain.handle("project:open-dialog", (event, purpose: unknown) =>
     chooseProjectToOpen(dialogDeps(BrowserWindow.fromWebContents(event.sender)), purpose),
+  );
+  ipcMain.handle("underlay:open-dialog", (event) =>
+    chooseUnderlayDrawing(dialogDeps(BrowserWindow.fromWebContents(event.sender))),
   );
   ipcMain.handle("project:new-dialog", (event, name: unknown) =>
     chooseNewProjectPath(dialogDeps(BrowserWindow.fromWebContents(event.sender)), name),

@@ -146,6 +146,16 @@ export async function enginePostAt<P extends PostPath>(
   return (await response.json()) as PostResponse<P>;
 }
 
+/** GET an engine path with path parameters ("/underlays/drawings/{drawing_id}/geometry");
+ * the engine's error message on failure, as the other calls. */
+export async function engineGetAt<P extends GetPath>(
+  path: P,
+  params: Record<string, string>,
+): Promise<GetResponse<P>> {
+  const response = await send("GET", withParams(path, params), undefined);
+  return (await response.json()) as GetResponse<P>;
+}
+
 /** DELETE an engine path with path parameters; typed like enginePost. */
 export async function engineDelete<P extends DeletePath>(
   path: P,

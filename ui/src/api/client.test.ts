@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EngineRequestError, engineGet, enginePost, enginePostPdf, errorDetail } from "./client";
+import {
+  EngineRequestError,
+  engineGet,
+  engineGetAt,
+  enginePost,
+  enginePostPdf,
+  errorDetail,
+} from "./client";
 
 const connection = { port: 50123, token: "abc" };
 
@@ -47,6 +54,45 @@ describe("engineGet", () => {
 
     await expect(engineGet("/api/v1/health")).rejects.toBeInstanceOf(EngineRequestError);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("engineGetAt", () => {
+  it("fills the path parameters and returns the typed JSON body", async () => {
+    installBridge(connection);
+    const body = { format: 1, scale_mm: 0.1, layers: [], polylines: [], texts: [] };
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      engineGetAt("/api/v1/project/underlays/drawings/{drawing_id}/geometry", {
+        drawing_id: "D1",
+      }),
+    ).resolves.toEqual(body);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://127.0.0.1:50123/api/v1/project/underlays/drawings/D1/geometry",
+      { method: "GET", headers: { "X-Engine-Token": "abc" } },
+    );
+  });
+
+  it("throws the engine's message on failure", async () => {
+    installBridge(connection);
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ detail: "no underlay drawing D9" }), { status: 404 }),
+        ),
+    );
+    const error = await engineGetAt("/api/v1/project/underlays/drawings/{drawing_id}/geometry", {
+      drawing_id: "D9",
+    }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(EngineRequestError);
+    expect((error as EngineRequestError).message).toBe("no underlay drawing D9");
+    expect((error as EngineRequestError).status).toBe(404);
   });
 });
 

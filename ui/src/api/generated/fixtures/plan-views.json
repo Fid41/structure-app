@@ -71,6 +71,7 @@
     "panels": [],
     "foundations": [],
     "soils": [],
+    "underlays": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -983,6 +984,7 @@
     "panels": [],
     "foundations": [],
     "soils": [],
+    "underlays": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,
@@ -1895,6 +1897,7 @@
     "panels": [],
     "foundations": [],
     "soils": [],
+    "underlays": [],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -2705,6 +2708,7 @@
     "panels": [],
     "foundations": [],
     "soils": [],
+    "underlays": [],
     "cursor": {
       "mm_per_unit": 1000.0,
       "decimals": 3,
@@ -4017,6 +4021,7 @@
         ]
       }
     ],
+    "underlays": [],
     "cursor": {
       "mm_per_unit": 1.0,
       "decimals": 0,

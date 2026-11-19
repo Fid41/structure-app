@@ -19,13 +19,13 @@
           "end": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PointIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__PointIn"
               },
               {
                 "$ref": "#/components/schemas/PlanPointMmIn"
               },
               {
-                "$ref": "#/components/schemas/NodeIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__NodeIn"
               },
               {
                 "$ref": "#/components/schemas/FreeEndIn"
@@ -58,13 +58,13 @@
           "start": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PointIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__PointIn"
               },
               {
                 "$ref": "#/components/schemas/PlanPointMmIn"
               },
               {
-                "$ref": "#/components/schemas/NodeIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__NodeIn"
               }
             ],
             "title": "Start"
@@ -160,13 +160,13 @@
           "at": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PointIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__PointIn"
               },
               {
                 "$ref": "#/components/schemas/PlanPointMmIn"
               },
               {
-                "$ref": "#/components/schemas/NodeIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__NodeIn"
               }
             ],
             "title": "At"
@@ -339,7 +339,7 @@
           "at": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PointIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__PointIn"
               },
               {
                 "$ref": "#/components/schemas/PlanPointMmIn"
@@ -478,13 +478,13 @@
             "items": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/PointIn"
+                  "$ref": "#/components/schemas/engine__api__v1__commands_schemas__PointIn"
                 },
                 {
                   "$ref": "#/components/schemas/PlanPointMmIn"
                 },
                 {
-                  "$ref": "#/components/schemas/NodeIn"
+                  "$ref": "#/components/schemas/engine__api__v1__commands_schemas__NodeIn"
                 }
               ]
             },
@@ -1397,7 +1397,7 @@
           },
           "skipped": {
             "items": {
-              "$ref": "#/components/schemas/SkippedOut"
+              "$ref": "#/components/schemas/engine__api__v1__commands_schemas__SkippedOut"
             },
             "title": "Skipped",
             "type": "array"
@@ -2070,6 +2070,48 @@
           "id"
         ],
         "title": "EditSoil",
+        "type": "object"
+      },
+      "EditUnderlayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "base_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__PointIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rotation_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotation Deg"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__NodeIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "title": "EditUnderlayRequest",
         "type": "object"
       },
       "ElementCounts": {
@@ -2852,6 +2894,221 @@
         "title": "HistoryOut",
         "type": "object"
       },
+      "ImportUnderlayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "base_point": {
+            "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__PointIn"
+          },
+          "hidden_layers": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden Layers"
+          },
+          "inspection_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Inspection Id",
+            "type": "string"
+          },
+          "replace": {
+            "default": false,
+            "title": "Replace",
+            "type": "boolean"
+          },
+          "rotation_deg": {
+            "default": 0.0,
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "storey_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Storey Ids",
+            "type": "array"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__NodeIn"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "inspection_id",
+          "storey_ids",
+          "base_point",
+          "target"
+        ],
+        "title": "ImportUnderlayRequest",
+        "type": "object"
+      },
+      "InspectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mm",
+                  "cm",
+                  "m"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "InspectRequest",
+        "type": "object"
+      },
+      "InspectionOut": {
+        "description": "A parsed DXF ready to import; `needs_units` when the file does not say its units.",
+        "properties": {
+          "entity_count": {
+            "default": 0,
+            "title": "Entity Count",
+            "type": "integer"
+          },
+          "extent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "geometry_bytes": {
+            "default": 0,
+            "title": "Geometry Bytes",
+            "type": "integer"
+          },
+          "geometry_text": {
+            "default": "",
+            "title": "Geometry Text",
+            "type": "string"
+          },
+          "inspection_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspection Id"
+          },
+          "layers": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LayerOut"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "needs_units": {
+            "title": "Needs Units",
+            "type": "boolean"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "skipped": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__SkippedOut"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "source_path": {
+            "title": "Source Path",
+            "type": "string"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mm",
+                  "cm",
+                  "m"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units"
+          },
+          "units_from_file": {
+            "default": false,
+            "title": "Units From File",
+            "type": "boolean"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "needs_units",
+          "file_name",
+          "source_path"
+        ],
+        "title": "InspectionOut",
+        "type": "object"
+      },
       "IntersectionOut": {
         "description": "A grid intersection to snap to (spec 09 step 4): within a grid, or between two\nvisible grids where both drawn lines meet; `sources` are every line through it.",
         "properties": {
@@ -2879,6 +3136,29 @@
         "type": "object"
       },
       "JsonValue": {},
+      "LayerOut": {
+        "properties": {
+          "entity_count": {
+            "title": "Entity Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "visible_in_file": {
+            "title": "Visible In File",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "entity_count",
+          "visible_in_file"
+        ],
+        "title": "LayerOut",
+        "type": "object"
+      },
       "LineLoad": {
         "additionalProperties": false,
         "properties": {
@@ -3198,6 +3478,13 @@
             "title": "Tree Expanded",
             "type": "array"
           },
+          "underlays": {
+            "items": {
+              "$ref": "#/components/schemas/UnderlayOut"
+            },
+            "title": "Underlays",
+            "type": "array"
+          },
           "walls": {
             "items": {
               "$ref": "#/components/schemas/WallPlanOut"
@@ -3226,6 +3513,7 @@
           "panels",
           "foundations",
           "soils",
+          "underlays",
           "cursor"
         ],
         "title": "ModelView",
@@ -3266,13 +3554,13 @@
           "to": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PointIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__PointIn"
               },
               {
                 "$ref": "#/components/schemas/PlanPointMmIn"
               },
               {
-                "$ref": "#/components/schemas/NodeIn"
+                "$ref": "#/components/schemas/engine__api__v1__commands_schemas__NodeIn"
               }
             ],
             "title": "To"
@@ -3358,21 +3646,6 @@
           "y_mm"
         ],
         "title": "Node",
-        "type": "object"
-      },
-      "NodeIn": {
-        "additionalProperties": false,
-        "properties": {
-          "node": {
-            "minLength": 1,
-            "title": "Node",
-            "type": "string"
-          }
-        },
-        "required": [
-          "node"
-        ],
-        "title": "NodeIn",
         "type": "object"
       },
       "OpenProjectRequest": {
@@ -3630,25 +3903,6 @@
           "y_mm"
         ],
         "title": "PlanPointMmIn",
-        "type": "object"
-      },
-      "PointIn": {
-        "additionalProperties": false,
-        "properties": {
-          "x": {
-            "title": "X",
-            "type": "number"
-          },
-          "y": {
-            "title": "Y",
-            "type": "number"
-          }
-        },
-        "required": [
-          "x",
-          "y"
-        ],
-        "title": "PointIn",
         "type": "object"
       },
       "PointLoad": {
@@ -3910,10 +4164,27 @@
             "title": "Storeys",
             "type": "array"
           },
+          "underlay_drawings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/UnderlayDrawing"
+            },
+            "title": "Underlay Drawings",
+            "type": "array"
+          },
+          "underlays": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/UnderlayPlacement"
+            },
+            "title": "Underlays",
+            "type": "array"
+          },
           "view": {
             "$ref": "#/components/schemas/ViewSettings",
             "default": {
-              "hidden_grid_ids": []
+              "hidden_grid_ids": [],
+              "underlays": []
             }
           }
         },
@@ -4823,34 +5094,6 @@
         "title": "SheetHeaderIn",
         "type": "object"
       },
-      "SkippedOut": {
-        "properties": {
-          "detail": {
-            "title": "Detail",
-            "type": "string"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          },
-          "source_id": {
-            "title": "Source Id",
-            "type": "string"
-          },
-          "storey_id": {
-            "title": "Storey Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source_id",
-          "storey_id",
-          "reason",
-          "detail"
-        ],
-        "title": "SkippedOut",
-        "type": "object"
-      },
       "Slab": {
         "additionalProperties": false,
         "properties": {
@@ -5504,6 +5747,45 @@
         "title": "SupportType",
         "type": "string"
       },
+      "TransformOut": {
+        "description": "Stored geometry coordinates → world mm: x' = a x + c y + e, y' = b x + d y + f.",
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "number"
+          },
+          "b": {
+            "title": "B",
+            "type": "number"
+          },
+          "c": {
+            "title": "C",
+            "type": "number"
+          },
+          "d": {
+            "title": "D",
+            "type": "number"
+          },
+          "e": {
+            "title": "E",
+            "type": "number"
+          },
+          "f": {
+            "title": "F",
+            "type": "number"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "title": "TransformOut",
+        "type": "object"
+      },
       "TreeExpandedRequest": {
         "additionalProperties": false,
         "description": "The model tree nodes shown expanded (keys from the view's tree; unknown keys are\ndropped). A view setting saved with the project (unit 3.5d).",
@@ -5647,6 +5929,472 @@
         "title": "TreeNodeOut",
         "type": "object"
       },
+      "UnderlayDrawing": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_count": {
+            "minimum": 0.0,
+            "title": "Entity Count",
+            "type": "integer"
+          },
+          "extent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnderlayExtent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "File Name",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/UnderlayLayer"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "source_path": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Source Path",
+            "type": "string"
+          },
+          "units": {
+            "enum": [
+              "mm",
+              "cm",
+              "m"
+            ],
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "file_name",
+          "source_path",
+          "sha256",
+          "units",
+          "layers",
+          "entity_count",
+          "extent"
+        ],
+        "title": "UnderlayDrawing",
+        "type": "object"
+      },
+      "UnderlayExtent": {
+        "additionalProperties": false,
+        "description": "Bounding box of the drawing in its own frame (mm).",
+        "properties": {
+          "max_x_mm": {
+            "title": "Max X Mm",
+            "type": "number"
+          },
+          "max_y_mm": {
+            "title": "Max Y Mm",
+            "type": "number"
+          },
+          "min_x_mm": {
+            "title": "Min X Mm",
+            "type": "number"
+          },
+          "min_y_mm": {
+            "title": "Min Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min_x_mm",
+          "min_y_mm",
+          "max_x_mm",
+          "max_y_mm"
+        ],
+        "title": "UnderlayExtent",
+        "type": "object"
+      },
+      "UnderlayGeometryOut": {
+        "description": "Display geometry in stored units (multiples of `scale_mm`, drawing frame); the\nunderlay's `transform` maps it to world mm. Polylines: [layer index, closed 0|1, x0, y0,\nx1, y1, ...]; texts: [layer index, x, y, height, rotation in degrees, text].",
+        "properties": {
+          "format": {
+            "const": 1,
+            "title": "Format",
+            "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "polylines": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Polylines",
+            "type": "array"
+          },
+          "scale_mm": {
+            "title": "Scale Mm",
+            "type": "number"
+          },
+          "texts": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "title": "Texts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "format",
+          "scale_mm",
+          "layers",
+          "polylines",
+          "texts"
+        ],
+        "title": "UnderlayGeometryOut",
+        "type": "object"
+      },
+      "UnderlayLayer": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_count": {
+            "minimum": 0.0,
+            "title": "Entity Count",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "visible_in_file": {
+            "title": "Visible In File",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "entity_count",
+          "visible_in_file"
+        ],
+        "title": "UnderlayLayer",
+        "type": "object"
+      },
+      "UnderlayLayerOut": {
+        "properties": {
+          "entity_count": {
+            "title": "Entity Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "shown": {
+            "title": "Shown",
+            "type": "boolean"
+          },
+          "visible_in_file": {
+            "title": "Visible In File",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "entity_count",
+          "visible_in_file",
+          "shown"
+        ],
+        "title": "UnderlayLayerOut",
+        "type": "object"
+      },
+      "UnderlayOut": {
+        "properties": {
+          "base_point": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "entity_count": {
+            "title": "Entity Count",
+            "type": "integer"
+          },
+          "extent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/UnderlayLayerOut"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "opacity_percent": {
+            "title": "Opacity Percent",
+            "type": "integer"
+          },
+          "rotation_deg": {
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "rotation_text": {
+            "title": "Rotation Text",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "source_path": {
+            "title": "Source Path",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "storey_name": {
+            "title": "Storey Name",
+            "type": "string"
+          },
+          "target_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Label"
+          },
+          "target_node": {
+            "title": "Target Node",
+            "type": "string"
+          },
+          "target_point": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "transform": {
+            "$ref": "#/components/schemas/TransformOut"
+          },
+          "units": {
+            "enum": [
+              "mm",
+              "cm",
+              "m"
+            ],
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "storey_id",
+          "storey_name",
+          "drawing_id",
+          "file_name",
+          "source_path",
+          "sha256",
+          "units",
+          "entity_count",
+          "base_point",
+          "target_node",
+          "target_point",
+          "target_label",
+          "rotation_deg",
+          "rotation_text",
+          "layers",
+          "opacity_percent",
+          "transform",
+          "extent"
+        ],
+        "title": "UnderlayOut",
+        "type": "object"
+      },
+      "UnderlayPlacement": {
+        "additionalProperties": false,
+        "properties": {
+          "base_x_mm": {
+            "title": "Base X Mm",
+            "type": "number"
+          },
+          "base_y_mm": {
+            "title": "Base Y Mm",
+            "type": "number"
+          },
+          "drawing_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "rotation_deg": {
+            "default": 0.0,
+            "exclusiveMinimum": -180.0,
+            "maximum": 180.0,
+            "title": "Rotation Deg",
+            "type": "number"
+          },
+          "storey_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "target_node": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Target Node",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "storey_id",
+          "drawing_id",
+          "base_x_mm",
+          "base_y_mm",
+          "target_node"
+        ],
+        "title": "UnderlayPlacement",
+        "type": "object"
+      },
+      "UnderlayView": {
+        "additionalProperties": false,
+        "properties": {
+          "hidden_layers": {
+            "default": [],
+            "items": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Hidden Layers",
+            "type": "array"
+          },
+          "opacity_percent": {
+            "default": 40,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Opacity Percent",
+            "type": "integer"
+          },
+          "placement_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Placement Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "placement_id"
+        ],
+        "title": "UnderlayView",
+        "type": "object"
+      },
+      "UnderlayViewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "hidden_layers": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden Layers"
+          },
+          "opacity_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opacity Percent"
+          }
+        },
+        "title": "UnderlayViewRequest",
+        "type": "object"
+      },
       "UpdateSettingsRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5748,6 +6496,14 @@
               }
             ],
             "title": "Tree Expanded"
+          },
+          "underlays": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/UnderlayView"
+            },
+            "title": "Underlays",
+            "type": "array"
           }
         },
         "title": "ViewSettings",
@@ -5915,6 +6671,121 @@
           "status"
         ],
         "title": "WallPlanOut",
+        "type": "object"
+      },
+      "engine__api__v1__commands_schemas__NodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "minLength": 1,
+            "title": "Node",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node"
+        ],
+        "title": "NodeIn",
+        "type": "object"
+      },
+      "engine__api__v1__commands_schemas__PointIn": {
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "PointIn",
+        "type": "object"
+      },
+      "engine__api__v1__commands_schemas__SkippedOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "storey_id",
+          "reason",
+          "detail"
+        ],
+        "title": "SkippedOut",
+        "type": "object"
+      },
+      "engine__api__v1__underlays_schemas__NodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Node",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node"
+        ],
+        "title": "NodeIn",
+        "type": "object"
+      },
+      "engine__api__v1__underlays_schemas__PointIn": {
+        "additionalProperties": false,
+        "properties": {
+          "x_mm": {
+            "title": "X Mm",
+            "type": "number"
+          },
+          "y_mm": {
+            "title": "Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x_mm",
+          "y_mm"
+        ],
+        "title": "PointIn",
+        "type": "object"
+      },
+      "engine__api__v1__underlays_schemas__SkippedOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_type",
+          "count"
+        ],
+        "title": "SkippedOut",
         "type": "object"
       }
     }
@@ -6692,7 +7563,7 @@
     },
     "/api/v1/project/storeys/{storey_id}": {
       "delete": {
-        "description": "Remove a storey (refused while an element uses it); the storeys above restack.",
+        "description": "Remove a storey (refused while an element uses it); the storeys above restack. Its\nunderlay goes with it, in the same undo step (founder, spec 11 step 2).",
         "operationId": "delete_storey_api_v1_project_storeys__storey_id__delete",
         "parameters": [
           {
@@ -6776,6 +7647,322 @@
           }
         },
         "summary": "Put Storey"
+      }
+    },
+    "/api/v1/project/underlays": {
+      "post": {
+        "description": "Import an inspected DXF onto the chosen storeys (one drawing, one undo step).",
+        "operationId": "post_underlay_api_v1_project_underlays_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportUnderlayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Underlay",
+        "tags": [
+          "underlays"
+        ]
+      }
+    },
+    "/api/v1/project/underlays/drawings/{drawing_id}/geometry": {
+      "get": {
+        "description": "Display geometry of an imported underlay drawing (the view's transform places it).",
+        "operationId": "get_drawing_geometry_api_v1_project_underlays_drawings__drawing_id__geometry_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnderlayGeometryOut"
+                }
+              }
+            },
+            "description": "Display geometry (stored units)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Drawing Geometry",
+        "tags": [
+          "underlays"
+        ]
+      }
+    },
+    "/api/v1/project/underlays/inspect": {
+      "post": {
+        "description": "Parse a DXF for import. `needs_units` when the file does not say its units.",
+        "operationId": "post_inspect_api_v1_project_underlays_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Inspect",
+        "tags": [
+          "underlays"
+        ]
+      }
+    },
+    "/api/v1/project/underlays/inspections/{inspection_id}/geometry": {
+      "get": {
+        "description": "Preview geometry of an inspected file (drawing frame, stored units).",
+        "operationId": "get_inspection_geometry_api_v1_project_underlays_inspections__inspection_id__geometry_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inspection_id",
+            "required": true,
+            "schema": {
+              "title": "Inspection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnderlayGeometryOut"
+                }
+              }
+            },
+            "description": "Display geometry (stored units)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Inspection Geometry",
+        "tags": [
+          "underlays"
+        ]
+      }
+    },
+    "/api/v1/project/underlays/{underlay_id}": {
+      "delete": {
+        "operationId": "delete_underlay_api_v1_project_underlays__underlay_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "underlay_id",
+            "required": true,
+            "schema": {
+              "title": "Underlay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Underlay",
+        "tags": [
+          "underlays"
+        ]
+      },
+      "put": {
+        "description": "Move the base point or the target, or turn the underlay (undoable).",
+        "operationId": "put_underlay_api_v1_project_underlays__underlay_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "underlay_id",
+            "required": true,
+            "schema": {
+              "title": "Underlay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditUnderlayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Underlay",
+        "tags": [
+          "underlays"
+        ]
+      }
+    },
+    "/api/v1/project/underlays/{underlay_id}/view": {
+      "post": {
+        "description": "Hidden layers and opacity: a view setting, not recorded in undo (founder).",
+        "operationId": "post_underlay_view_api_v1_project_underlays__underlay_id__view_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "underlay_id",
+            "required": true,
+            "schema": {
+              "title": "Underlay Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnderlayViewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Underlay View",
+        "tags": [
+          "underlays"
+        ]
       }
     },
     "/api/v1/project/view/tree": {
