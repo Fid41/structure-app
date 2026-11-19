@@ -2081,9 +2081,13 @@
                 "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__PointIn"
               },
               {
+                "$ref": "#/components/schemas/GeometryPointIn"
+              },
+              {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Base Point"
           },
           "rotation_deg": {
             "anyOf": [
@@ -2427,6 +2431,26 @@
           "length"
         ],
         "title": "FreeEndIn",
+        "type": "object"
+      },
+      "GeometryPointIn": {
+        "additionalProperties": false,
+        "description": "A point in stored geometry units (a snapped vertex as the geometry gives it); the\nengine converts it to drawing-frame mm (spec 11 step 2b).",
+        "properties": {
+          "geometry_x": {
+            "title": "Geometry X",
+            "type": "number"
+          },
+          "geometry_y": {
+            "title": "Geometry Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "geometry_x",
+          "geometry_y"
+        ],
+        "title": "GeometryPointIn",
         "type": "object"
       },
       "Grid": {
@@ -2898,7 +2922,15 @@
         "additionalProperties": false,
         "properties": {
           "base_point": {
-            "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__PointIn"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__PointIn"
+              },
+              {
+                "$ref": "#/components/schemas/GeometryPointIn"
+              }
+            ],
+            "title": "Base Point"
           },
           "hidden_layers": {
             "anyOf": [
@@ -2964,6 +2996,10 @@
       "InspectJobOut": {
         "description": "A background DXF inspection (spec 11 step 2a-2); poll until it is no longer running.",
         "properties": {
+          "can_change_units": {
+            "title": "Can Change Units",
+            "type": "boolean"
+          },
           "entities_processed": {
             "title": "Entities Processed",
             "type": "integer"
@@ -3020,9 +3056,11 @@
           "state": {
             "enum": [
               "running",
+              "needs_units",
               "done",
               "failed",
-              "cancelled"
+              "cancelled",
+              "expired"
             ],
             "title": "State",
             "type": "string"
@@ -3034,7 +3072,8 @@
           "source_path",
           "state",
           "phase",
-          "entities_processed"
+          "entities_processed",
+          "can_change_units"
         ],
         "title": "InspectJobOut",
         "type": "object"
@@ -3071,11 +3110,29 @@
         "title": "InspectRequest",
         "type": "object"
       },
+      "InspectUnitsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "units": {
+            "enum": [
+              "mm",
+              "cm",
+              "m"
+            ],
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "required": [
+          "units"
+        ],
+        "title": "InspectUnitsRequest",
+        "type": "object"
+      },
       "InspectionOut": {
-        "description": "A parsed DXF ready to import; `needs_units` when the file does not say its units.",
+        "description": "A parsed DXF ready to import.",
         "properties": {
           "entity_count": {
-            "default": 0,
             "title": "Entity Count",
             "type": "integer"
           },
@@ -3094,39 +3151,25 @@
             "type": "string"
           },
           "geometry_bytes": {
-            "default": 0,
             "title": "Geometry Bytes",
             "type": "integer"
           },
           "geometry_text": {
-            "default": "",
             "title": "Geometry Text",
             "type": "string"
           },
           "inspection_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Inspection Id"
+            "title": "Inspection Id",
+            "type": "string"
           },
           "layers": {
-            "default": [],
             "items": {
               "$ref": "#/components/schemas/LayerOut"
             },
             "title": "Layers",
             "type": "array"
           },
-          "needs_units": {
-            "title": "Needs Units",
-            "type": "boolean"
-          },
-          "sha256": {
+          "memory_text": {
             "anyOf": [
               {
                 "type": "string"
@@ -3135,10 +3178,16 @@
                 "type": "null"
               }
             ],
-            "title": "Sha256"
+            "title": "Memory Text"
+          },
+          "preview_transform": {
+            "$ref": "#/components/schemas/TransformOut"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
           },
           "skipped": {
-            "default": [],
             "items": {
               "$ref": "#/components/schemas/engine__api__v1__underlays_schemas__SkippedOut"
             },
@@ -3150,28 +3199,30 @@
             "type": "string"
           },
           "units": {
+            "enum": [
+              "mm",
+              "cm",
+              "m"
+            ],
+            "title": "Units",
+            "type": "string"
+          },
+          "units_from_file": {
+            "title": "Units From File",
+            "type": "boolean"
+          },
+          "units_warning": {
             "anyOf": [
               {
-                "enum": [
-                  "mm",
-                  "cm",
-                  "m"
-                ],
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Units"
-          },
-          "units_from_file": {
-            "default": false,
-            "title": "Units From File",
-            "type": "boolean"
+            "title": "Units Warning"
           },
           "warnings": {
-            "default": [],
             "items": {
               "type": "string"
             },
@@ -3180,9 +3231,22 @@
           }
         },
         "required": [
-          "needs_units",
+          "inspection_id",
           "file_name",
-          "source_path"
+          "source_path",
+          "sha256",
+          "units",
+          "units_from_file",
+          "units_warning",
+          "layers",
+          "extent",
+          "entity_count",
+          "skipped",
+          "warnings",
+          "geometry_bytes",
+          "geometry_text",
+          "memory_text",
+          "preview_transform"
         ],
         "title": "InspectionOut",
         "type": "object"
@@ -7935,6 +7999,59 @@
           }
         },
         "summary": "Post Cancel Inspect",
+        "tags": [
+          "underlays"
+        ]
+      }
+    },
+    "/api/v1/project/underlays/inspect/{job_id}/units": {
+      "post": {
+        "description": "Process the held drawing in these units (a file without units, or a units change\nafter a warning): the file is not read again.",
+        "operationId": "post_inspect_units_api_v1_project_underlays_inspect__job_id__units_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectUnitsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Inspect Units",
         "tags": [
           "underlays"
         ]

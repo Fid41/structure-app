@@ -114,6 +114,22 @@ class DxfDrawing:
     entity_count: int
     skipped: tuple[tuple[str, int], ...]
     warnings: tuple[str, ...]
+    units_warning: str | None = None  # shown beside the units choice (spec 11 step 2b)
+
+
+@dataclass(frozen=True)
+class OpenedDxf:
+    """A DXF read by ezdxf (the slow, units-independent part), ready to process in any
+    units without reading the file again (spec 11 step 2b)."""
+
+    path: Path
+    doc: Drawing
+    auditor_errors: int
+
+    @property
+    def file_units(self) -> DxfUnits | None:
+        """The units the file says ($INSUNITS 4/5/6), None when it does not say."""
+        return INSUNITS_CODES.get(int(self.doc.header.get("$INSUNITS", 0)))
 
 
 def read_dxf(
@@ -125,9 +141,23 @@ def read_dxf(
     entities; an exception it raises stops the read (cancel). ezdxf's own file read cannot
     be interrupted, so a cancel during "reading" takes effect when that read returns.
     """
-    report = progress or _no_progress
-    report("reading", 0)
+    return process_dxf(open_dxf(path, progress), units, progress)
+
+
+def open_dxf(path: Path, progress: Progress | None = None) -> OpenedDxf:
+    """ezdxf's read of the file: ~94 % of the time of a parse."""
+    (progress or _no_progress)("reading", 0)
     doc, auditor_errors = _open(path)
+    return OpenedDxf(path, doc, auditor_errors)
+
+
+def process_dxf(
+    opened: OpenedDxf, units: DxfUnits | None = None, progress: Progress | None = None
+) -> DxfDrawing:
+    """The units-dependent part: explode, convert to mm, simplify. Can run again with
+    other units on the same `opened` drawing."""
+    report = progress or _no_progress
+    path, doc, auditor_errors = opened.path, opened.doc, opened.auditor_errors
     chosen, from_file = _units(doc, units, path.name)
     report("processing", 0)
     reader = _Reader(doc, MM_PER_DXF_UNIT[chosen], report)
@@ -152,10 +182,7 @@ def read_dxf(
         warnings.append(
             f"{reader.too_deep} blocks nested deeper than {MAX_BLOCK_DEPTH} levels were skipped"
         )
-    if extent is not None:
-        warning = units_warning(extent.width_mm, chosen)
-        if warning is not None:
-            warnings.append(warning)
+    sanity = None if extent is None else units_warning(extent.width_mm, chosen)
 
     return DxfDrawing(
         file_name=path.name,
@@ -169,6 +196,7 @@ def read_dxf(
         entity_count=reader.entity_count,
         skipped=tuple(sorted(reader.skipped.items())),
         warnings=tuple(warnings),
+        units_warning=sanity,
     )
 
 

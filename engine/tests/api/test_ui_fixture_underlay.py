@@ -66,14 +66,9 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("inspect-geometry", "GET", "project/underlays/inspections/I1/geometry", None, 200),
     ("inspect-no-units", "POST", "project/underlays/inspect", {"path": FIXED_NO_UNITS_PATH}, 202),
     ("inspect-no-units-done", "GET", "project/underlays/inspect/J2", None, 200),
-    (
-        "inspect-no-units-mm",
-        "POST",
-        "project/underlays/inspect",
-        {"path": FIXED_NO_UNITS_PATH, "units": "mm"},
-        202,
-    ),
-    ("inspect-no-units-mm-done", "GET", "project/underlays/inspect/J3", None, 200),
+    # the units are chosen on the held drawing: no second read, same job
+    ("inspect-no-units-mm", "POST", "project/underlays/inspect/J2/units", {"units": "mm"}, 200),
+    ("inspect-no-units-mm-done", "GET", "project/underlays/inspect/J2", None, 200),
     ("import", "POST", "project/underlays", _import("I1", ["S1", "S2"]), 200),
     ("import-again", "POST", "project/underlays", _import("I2", ["S1"]), 422),
     ("drawing-geometry", "GET", "project/underlays/drawings/D1/geometry", None, 200),
@@ -92,13 +87,19 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
 ]
 
 
+FIXED_MEMORY_TEXT = "0.1 GB"  # the reader's measured memory depends on the machine
+
+
 def _swap(value: Any, swaps: dict[str, str]) -> Any:
     if isinstance(value, str):
         return swaps.get(value, value)
     if isinstance(value, list):
         return [_swap(v, swaps) for v in value]
     if isinstance(value, dict):
-        return {k: _swap(v, swaps) for k, v in value.items()}
+        return {
+            k: FIXED_MEMORY_TEXT if k == "memory_text" and v is not None else _swap(v, swaps)
+            for k, v in value.items()
+        }
     return value
 
 
@@ -143,7 +144,7 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     done = by_name["inspect-done"]
     assert (done["state"], done["inspection"]["units"]) == ("done", "mm")
     assert done["inspection"]["source_path"] == FIXED_DXF_PATH
-    assert by_name["inspect-no-units-done"]["inspection"]["needs_units"] is True
+    assert by_name["inspect-no-units-done"]["state"] == "needs_units"
     assert by_name["inspect-no-units-mm-done"]["inspection"]["inspection_id"] == "I2"
     assert by_name["import"]["history"]["undo_label"] == "Import underlay plan.dxf to Ground, First"
     u1 = by_name["import"]["view"]["underlays"][0]

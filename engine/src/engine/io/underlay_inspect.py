@@ -12,16 +12,19 @@ generation: a parse that finishes afterwards is not added to the new project's c
 import hashlib
 import threading
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from engine.io.dxf_import import DxfDrawing, DxfUnits, Progress, read_dxf
+from engine.io.dxf_import import DxfDrawing, DxfUnits, OpenedDxf, Progress, open_dxf, process_dxf
 from engine.io.errors import DxfImportError
 from engine.io.underlay_blob import encode_geometry
 
 KEPT_INSPECTIONS = 3
 # Above this the project file and every autosave get noticeably bigger (founder).
 LARGE_GEOMETRY_bytes = 20_000_000
+# Above this the drawing reader's memory is worth a warning (founder, spec 11 step 2b).
+LARGE_MEMORY_bytes = 1_500_000_000
 
 _Key = tuple[str, int, int, DxfUnits | None]
 
@@ -34,7 +37,8 @@ class ParsedDrawing:
     sha256: str
     drawing: DxfDrawing
     geometry: bytes  # compressed, as stored in the project file
-    warnings: tuple[str, ...]  # the drawing's warnings plus the size warning
+    warnings: tuple[str, ...]  # the drawing's warnings plus the size and memory warnings
+    memory_bytes: int | None = None  # peak memory of the reader, when measured
 
 
 @dataclass(frozen=True)
@@ -45,6 +49,7 @@ class Inspection:
     drawing: DxfDrawing  # summary: polylines and texts are in `geometry`
     geometry: bytes
     warnings: tuple[str, ...]
+    memory_bytes: int | None = None
 
 
 class UnknownInspectionError(LookupError):
@@ -54,18 +59,36 @@ class UnknownInspectionError(LookupError):
 def parse_for_import(
     path: Path, units: DxfUnits | None, progress: Progress | None = None
 ) -> ParsedDrawing:
-    """Read, hash and encode a DXF. Touches only the file (run in the child process)."""
-    drawing = read_dxf(path, units, progress)
+    """Read, hash and encode a DXF in one go (tests and simple callers)."""
+    return parse_opened(open_dxf(path, progress), units, hash_file(path), progress)
+
+
+def hash_file(path: Path) -> str:
     try:
-        sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+        return hashlib.sha256(path.read_bytes()).hexdigest()
     except OSError as error:
         raise DxfImportError(f"{path.name} could not be read ({error})") from None
+
+
+def parse_opened(
+    opened: OpenedDxf,
+    units: DxfUnits | None,
+    sha256: str,
+    progress: Progress | None = None,
+    measure_memory: Callable[[], int | None] | None = None,
+) -> ParsedDrawing:
+    """Process an already read DXF in `units` and encode it. Touches only the drawing.
+    `measure_memory` (the child's peak memory) is read once the work is done."""
+    drawing = process_dxf(opened, units, progress)
     geometry = encode_geometry(drawing)
+    memory_bytes = None if measure_memory is None else measure_memory()
     warnings = drawing.warnings
     if len(geometry) > LARGE_GEOMETRY_bytes:
         warnings = (*warnings, large_geometry_warning(len(geometry)))
+    if memory_bytes is not None and memory_bytes > LARGE_MEMORY_bytes:
+        warnings = (*warnings, large_memory_warning(memory_bytes))
     summary = replace(drawing, polylines=(), texts=())
-    return ParsedDrawing(sha256, summary, geometry, warnings)
+    return ParsedDrawing(sha256, summary, geometry, warnings, memory_bytes)
 
 
 class Inspections:
@@ -101,6 +124,7 @@ class Inspections:
                 parsed.drawing,
                 parsed.geometry,
                 parsed.warnings,
+                parsed.memory_bytes,
             )
             if generation != self._generation:
                 return inspection
@@ -141,4 +165,11 @@ def large_geometry_warning(size_bytes: int) -> str:
         f"The underlay geometry is {size_bytes / 1e6:.1f} MB compressed (more than"
         f" {LARGE_GEOMETRY_bytes / 1e6:.0f} MB): the project file and every autosave get"
         " bigger; hide or purge unneeded layers in the DXF if you can"
+    )
+
+
+def large_memory_warning(size_bytes: int) -> str:
+    return (
+        f"This drawing is large ({size_bytes / 1e9:.1f} GB in memory): purge unneeded"
+        " layers/blocks in AutoCAD for a faster import."
     )

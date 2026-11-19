@@ -1864,7 +1864,8 @@
         "phase": "starting",
         "entities_processed": 0,
         "inspection": null,
-        "error": null
+        "error": null,
+        "can_change_units": false
       }
     },
     {
@@ -1881,13 +1882,13 @@
         "phase": null,
         "entities_processed": 4,
         "inspection": {
-          "needs_units": false,
           "inspection_id": "I1",
           "file_name": "plan.dxf",
           "source_path": "C:/drawings/plan.dxf",
           "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
           "units": "mm",
           "units_from_file": true,
+          "units_warning": null,
           "layers": [
             {
               "name": "0",
@@ -1925,9 +1926,19 @@
           "skipped": [],
           "warnings": [],
           "geometry_bytes": 164,
-          "geometry_text": "0.0 MB"
+          "geometry_text": "0.0 MB",
+          "memory_text": "0.1 GB",
+          "preview_transform": {
+            "a": 0.1,
+            "b": 0.0,
+            "c": 0.0,
+            "d": 0.1,
+            "e": 0.0,
+            "f": 0.0
+          }
         },
-        "error": null
+        "error": null,
+        "can_change_units": true
       }
     },
     {
@@ -2004,7 +2015,8 @@
         "phase": "starting",
         "entities_processed": 0,
         "inspection": null,
-        "error": null
+        "error": null,
+        "can_change_units": false
       }
     },
     {
@@ -2017,69 +2029,55 @@
         "job_id": "J2",
         "file_name": "nounits.dxf",
         "source_path": "C:/drawings/nounits.dxf",
-        "state": "done",
+        "state": "needs_units",
         "phase": null,
         "entities_processed": 0,
-        "inspection": {
-          "needs_units": true,
-          "inspection_id": null,
-          "file_name": "nounits.dxf",
-          "source_path": "C:/drawings/nounits.dxf",
-          "sha256": null,
-          "units": null,
-          "units_from_file": false,
-          "layers": [],
-          "extent": null,
-          "entity_count": 0,
-          "skipped": [],
-          "warnings": [],
-          "geometry_bytes": 0,
-          "geometry_text": ""
-        },
-        "error": null
+        "inspection": null,
+        "error": null,
+        "can_change_units": true
       }
     },
     {
       "name": "inspect-no-units-mm",
       "method": "POST",
-      "route": "/api/v1/project/underlays/inspect",
+      "route": "/api/v1/project/underlays/inspect/J2/units",
       "body": {
-        "path": "C:/drawings/nounits.dxf",
         "units": "mm"
       },
-      "status": 202,
+      "status": 200,
       "response": {
-        "job_id": "J3",
+        "job_id": "J2",
         "file_name": "nounits.dxf",
         "source_path": "C:/drawings/nounits.dxf",
         "state": "running",
-        "phase": "starting",
+        "phase": "processing",
         "entities_processed": 0,
         "inspection": null,
-        "error": null
+        "error": null,
+        "can_change_units": true
       }
     },
     {
       "name": "inspect-no-units-mm-done",
       "method": "GET",
-      "route": "/api/v1/project/underlays/inspect/J3",
+      "route": "/api/v1/project/underlays/inspect/J2",
       "body": null,
       "status": 200,
       "response": {
-        "job_id": "J3",
+        "job_id": "J2",
         "file_name": "nounits.dxf",
         "source_path": "C:/drawings/nounits.dxf",
         "state": "done",
         "phase": null,
         "entities_processed": 4,
         "inspection": {
-          "needs_units": false,
           "inspection_id": "I2",
           "file_name": "nounits.dxf",
           "source_path": "C:/drawings/nounits.dxf",
           "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
           "units": "mm",
           "units_from_file": false,
+          "units_warning": null,
           "layers": [
             {
               "name": "0",
@@ -2117,9 +2115,19 @@
           "skipped": [],
           "warnings": [],
           "geometry_bytes": 164,
-          "geometry_text": "0.0 MB"
+          "geometry_text": "0.0 MB",
+          "memory_text": "0.1 GB",
+          "preview_transform": {
+            "a": 0.1,
+            "b": 0.0,
+            "c": 0.0,
+            "d": 0.1,
+            "e": 0.0,
+            "f": 0.0
+          }
         },
-        "error": null
+        "error": null,
+        "can_change_units": true
       }
     },
     {

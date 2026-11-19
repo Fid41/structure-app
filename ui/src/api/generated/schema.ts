@@ -519,6 +519,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/underlays/inspect/{job_id}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Inspect Units
+         * @description Process the held drawing in these units (a file without units, or a units change
+         *     after a warning): the file is not read again.
+         */
+        post: operations["post_inspect_units_api_v1_project_underlays_inspect__job_id__units_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/project/underlays/inspections/{inspection_id}/geometry": {
         parameters: {
             query?: never;
@@ -1562,7 +1583,8 @@ export interface components {
         };
         /** EditUnderlayRequest */
         EditUnderlayRequest: {
-            base_point?: components["schemas"]["engine__api__v1__underlays_schemas__PointIn"] | null;
+            /** Base Point */
+            base_point?: components["schemas"]["engine__api__v1__underlays_schemas__PointIn"] | components["schemas"]["GeometryPointIn"] | null;
             /** Rotation Deg */
             rotation_deg?: number | null;
             /** Target */
@@ -1708,6 +1730,17 @@ export interface components {
             toward_x_mm: number;
             /** Toward Y Mm */
             toward_y_mm: number;
+        };
+        /**
+         * GeometryPointIn
+         * @description A point in stored geometry units (a snapped vertex as the geometry gives it); the
+         *     engine converts it to drawing-frame mm (spec 11 step 2b).
+         */
+        GeometryPointIn: {
+            /** Geometry X */
+            geometry_x: number;
+            /** Geometry Y */
+            geometry_y: number;
         };
         /**
          * Grid
@@ -1912,7 +1945,8 @@ export interface components {
         };
         /** ImportUnderlayRequest */
         ImportUnderlayRequest: {
-            base_point: components["schemas"]["engine__api__v1__underlays_schemas__PointIn"];
+            /** Base Point */
+            base_point: components["schemas"]["engine__api__v1__underlays_schemas__PointIn"] | components["schemas"]["GeometryPointIn"];
             /** Hidden Layers */
             hidden_layers?: string[] | null;
             /** Inspection Id */
@@ -1937,6 +1971,8 @@ export interface components {
          * @description A background DXF inspection (spec 11 step 2a-2); poll until it is no longer running.
          */
         InspectJobOut: {
+            /** Can Change Units */
+            can_change_units: boolean;
             /** Entities Processed */
             entities_processed: number;
             /** Error */
@@ -1954,7 +1990,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "running" | "done" | "failed" | "cancelled";
+            state: "running" | "needs_units" | "done" | "failed" | "cancelled" | "expired";
         };
         /** InspectRequest */
         InspectRequest: {
@@ -1963,58 +1999,51 @@ export interface components {
             /** Units */
             units?: ("mm" | "cm" | "m") | null;
         };
+        /** InspectUnitsRequest */
+        InspectUnitsRequest: {
+            /**
+             * Units
+             * @enum {string}
+             */
+            units: "mm" | "cm" | "m";
+        };
         /**
          * InspectionOut
-         * @description A parsed DXF ready to import; `needs_units` when the file does not say its units.
+         * @description A parsed DXF ready to import.
          */
         InspectionOut: {
-            /**
-             * Entity Count
-             * @default 0
-             */
+            /** Entity Count */
             entity_count: number;
-            extent?: components["schemas"]["ExtentOut"] | null;
+            extent: components["schemas"]["ExtentOut"] | null;
             /** File Name */
             file_name: string;
-            /**
-             * Geometry Bytes
-             * @default 0
-             */
+            /** Geometry Bytes */
             geometry_bytes: number;
-            /**
-             * Geometry Text
-             * @default
-             */
+            /** Geometry Text */
             geometry_text: string;
             /** Inspection Id */
-            inspection_id?: string | null;
-            /**
-             * Layers
-             * @default []
-             */
+            inspection_id: string;
+            /** Layers */
             layers: components["schemas"]["LayerOut"][];
-            /** Needs Units */
-            needs_units: boolean;
+            /** Memory Text */
+            memory_text: string | null;
+            preview_transform: components["schemas"]["TransformOut"];
             /** Sha256 */
-            sha256?: string | null;
-            /**
-             * Skipped
-             * @default []
-             */
+            sha256: string;
+            /** Skipped */
             skipped: components["schemas"]["engine__api__v1__underlays_schemas__SkippedOut"][];
             /** Source Path */
             source_path: string;
-            /** Units */
-            units?: ("mm" | "cm" | "m") | null;
             /**
-             * Units From File
-             * @default false
+             * Units
+             * @enum {string}
              */
+            units: "mm" | "cm" | "m";
+            /** Units From File */
             units_from_file: boolean;
-            /**
-             * Warnings
-             * @default []
-             */
+            /** Units Warning */
+            units_warning: string | null;
+            /** Warnings */
             warnings: string[];
         };
         /**
@@ -4263,6 +4292,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_inspect_units_api_v1_project_underlays_inspect__job_id__units_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectUnitsRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -96,7 +96,6 @@ def geometry(client: TestClient, route: str) -> bytes:
 
 def test_inspect_reports_units_layers_and_hash(client: TestClient, dxf: Path) -> None:
     result = inspect(client, dxf)
-    assert result["needs_units"] is False
     assert result["inspection_id"] == "I1"
     assert result["file_name"] == "plan.dxf" and result["source_path"] == str(dxf)
     assert result["sha256"] == hashlib.sha256(dxf.read_bytes()).hexdigest()
@@ -121,30 +120,86 @@ def test_inspecting_the_same_file_again_reuses_the_parse(client: TestClient, dxf
 
 def test_file_without_units_asks_for_them(client: TestClient, tmp_path: Path) -> None:
     path = write_plan_dxf(tmp_path / "nounits.dxf", insunits=None)
-    asked = inspect(client, path)
-    assert asked == {
-        "needs_units": True,
-        "inspection_id": None,
-        "file_name": "nounits.dxf",
-        "source_path": str(path),
-        "sha256": None,
-        "units": None,
-        "units_from_file": False,
-        "layers": [],
-        "extent": None,
-        "entity_count": 0,
-        "skipped": [],
-        "warnings": [],
-        "geometry_bytes": 0,
-        "geometry_text": "",
-    }
-    in_m = inspect(client, path, "m")
+    asked = finished_job(
+        client, call(client, "POST", "project/underlays/inspect", {"path": str(path)}, 202)
+    )
+    assert (asked["state"], asked["inspection"], asked["can_change_units"]) == (
+        "needs_units",
+        None,
+        True,
+    )
+    started = call(
+        client, "POST", f"project/underlays/inspect/{asked['job_id']}/units", {"units": "m"}
+    )
+    assert (started["state"], started["phase"]) == ("running", "processing")
+    in_m = finished_job(client, started)["inspection"]
     assert in_m["units"] == "m" and not in_m["units_from_file"]
     assert in_m["extent"]["max_x_mm"] == 12_000_000
-    assert in_m["warnings"] == [
+    assert in_m["units_warning"] == (
         "Drawing is 12000 m wide — are the units right? It looks like mm: choose mm as the"
         " drawing units."
-    ]
+    )
+    assert in_m["warnings"] == []  # the units warning has its own field
+    changed = call(
+        client, "POST", f"project/underlays/inspect/{asked['job_id']}/units", {"units": "mm"}
+    )
+    in_mm = finished_job(client, changed)["inspection"]
+    assert in_mm["units_warning"] is None and in_mm["extent"]["max_x_mm"] == 12000
+    assert in_mm["inspection_id"] != in_m["inspection_id"]
+    call(client, "POST", f"project/underlays/inspect/{asked['job_id']}/cancel")
+    refused = call(
+        client, "POST", f"project/underlays/inspect/{asked['job_id']}/units", {"units": "m"}, 422
+    )
+    assert refused["detail"] == "nounits.dxf is no longer held in memory; inspect the file again"
+    call(client, "POST", "project/underlays/inspect/J9/units", {"units": "m"}, 404)
+
+
+def test_geometry_vertex_as_base_point_equals_mm(client: TestClient, dxf: Path) -> None:
+    """The dialog sends the snapped vertex in stored units; the engine converts it."""
+    inspection_id = inspect(client, dxf)["inspection_id"]
+    vertex = {"geometry_x": 10000, "geometry_y": 5000}  # (1000, 500) mm at 0.1 mm per unit
+    by_vertex = project_of(
+        call(
+            client,
+            "POST",
+            "project/underlays",
+            import_body(inspection_id, storey_ids=["S1"], base_point=vertex),
+        )
+    )
+    (u1,) = by_vertex.underlays
+    assert (u1.base_x_mm, u1.base_y_mm) == (1000, 500)
+    edited = project_of(
+        call(
+            client,
+            "PUT",
+            "project/underlays/U1",
+            {"base_point": {"geometry_x": 25, "geometry_y": -5}},
+        )
+    )
+    assert (edited.underlays[0].base_x_mm, edited.underlays[0].base_y_mm) == (2.5, -0.5)
+
+
+def test_import_lets_the_held_drawing_go(client: TestClient, dxf: Path) -> None:
+    job = finished_job(
+        client, call(client, "POST", "project/underlays/inspect", {"path": str(dxf)}, 202)
+    )
+    assert job["can_change_units"]
+    call(client, "POST", "project/underlays", import_body(job["inspection"]["inspection_id"]))
+    after = call(client, "GET", f"project/underlays/inspect/{job['job_id']}")
+    assert (after["state"], after["can_change_units"]) == ("done", False)
+
+
+def test_preview_transform_is_the_geometry_scale(client: TestClient, dxf: Path) -> None:
+    result = inspect(client, dxf)
+    assert result["preview_transform"] == {
+        "a": 0.1,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 0.1,
+        "e": 0.0,
+        "f": 0.0,
+    }
+    assert result["memory_text"] is not None and result["memory_text"].endswith(" GB")
 
 
 def test_inspect_errors(client: TestClient, tmp_path: Path) -> None:

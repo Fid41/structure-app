@@ -19,6 +19,8 @@ from engine.io import dxf_import
 from engine.io.dxf_import import (
     ARC_CHORD_TOLERANCE_mm,
     DxfDrawing,
+    open_dxf,
+    process_dxf,
     read_dxf,
     segments_for_arc,
     simplify,
@@ -243,10 +245,11 @@ def test_too_small_drawing_warns_and_suggests_m(tmp_path: Path) -> None:
     doc = new_doc("mm")
     frame(doc, 12, 9)
     drawing = read_dxf(save(doc, tmp_path))
-    assert drawing.warnings == (
+    assert drawing.units_warning == (
         "Drawing is 12 mm wide — are the units right? It looks like m: choose m as the "
-        "drawing units.",
+        "drawing units."
     )
+    assert drawing.warnings == ()  # shown beside the units choice, not in the list
 
 
 def test_too_large_drawing_warns_and_suggests_mm(tmp_path: Path) -> None:
@@ -254,10 +257,26 @@ def test_too_large_drawing_warns_and_suggests_mm(tmp_path: Path) -> None:
     doc = new_doc("m")
     frame(doc, 30000, 20000)
     drawing = read_dxf(save(doc, tmp_path))
-    assert drawing.warnings == (
+    assert drawing.units_warning == (
         "Drawing is 30000 m wide — are the units right? It looks like mm: choose mm as "
-        "the drawing units.",
+        "the drawing units."
     )
+    assert drawing.warnings == ()
+
+
+def test_one_read_processes_in_any_units(tmp_path: Path) -> None:
+    """ezdxf reads the file once; processing in other units needs no second read."""
+    doc = new_doc(None)
+    frame(doc, 12, 9)
+    opened = open_dxf(save(doc, tmp_path))
+    assert opened.file_units is None
+    in_m = process_dxf(opened, "m")
+    in_cm = process_dxf(opened, "cm")
+    assert in_m.extent is not None and in_m.extent.max == (12000, 9000)
+    assert in_cm.extent is not None and in_cm.extent.max == (120, 90)
+    assert in_m.units_warning is None and in_cm.units_warning is not None
+    with pytest.raises(DxfImportError, match="drawing units unknown"):
+        process_dxf(opened, None)
 
 
 def test_units_warning_picks_the_most_likely_unit() -> None:

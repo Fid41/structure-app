@@ -14,9 +14,9 @@ from fastapi import APIRouter, HTTPException, Request, Response
 
 from engine.io.dxf_import import check_dxf_path
 from engine.io.errors import DxfImportError
-from engine.io.underlay_blob import geometry_json
+from engine.io.underlay_blob import GEOMETRY_SCALE_mm, geometry_json
 from engine.io.underlay_inspect import Inspection, UnknownInspectionError
-from engine.io.underlay_jobs import JobStatus, UnknownJobError
+from engine.io.underlay_jobs import JobStateError, JobStatus, UnknownJobError
 from engine.model.commands import (
     Applied,
     CommandError,
@@ -39,14 +39,17 @@ from .plan_schemas import ExtentOut
 from .project import run_session_action, session_of
 from .underlays_schemas import (
     EditUnderlayRequest,
+    GeometryPointIn,
     ImportUnderlayRequest,
     InspectionOut,
     InspectJobOut,
     InspectRequest,
+    InspectUnitsRequest,
     LayerOut,
     NodeIn,
     PointIn,
     SkippedOut,
+    TransformOut,
     UnderlayGeometryOut,
     UnderlayViewRequest,
 )
@@ -101,6 +104,22 @@ def post_cancel_inspect(job_id: str, request: Request) -> InspectJobOut:
         return _job_out(_job(lambda: session.inspect_jobs.cancel(job_id)))
 
     return run_session_action(cancel)
+
+
+@router.post("/inspect/{job_id}/units")
+def post_inspect_units(job_id: str, body: InspectUnitsRequest, request: Request) -> InspectJobOut:
+    """Process the held drawing in these units (a file without units, or a units change
+    after a warning): the file is not read again."""
+    session = session_of(request)
+
+    def units() -> InspectJobOut:
+        session.current()
+        try:
+            return _job_out(_job(lambda: session.inspect_jobs.set_units(job_id, body.units)))
+        except JobStateError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    return run_session_action(units)
 
 
 @router.get(
@@ -168,7 +187,7 @@ def post_underlay(body: ImportUnderlayRequest, request: Request) -> ModelRespons
                 project,
                 drawing,
                 body.storey_ids,
-                PlanPoint(body.base_point.x_mm, body.base_point.y_mm),
+                _base(body.base_point),
                 _location(body.target),
                 body.rotation_deg,
                 hidden,
@@ -179,7 +198,9 @@ def post_underlay(body: ImportUnderlayRequest, request: Request) -> ModelRespons
         labels.append(applied.label)
         return applied.project
 
-    return apply_edit(request, change, lambda _: labels[-1])
+    response = apply_edit(request, change, lambda _: labels[-1])
+    session.inspect_jobs.release_all()  # imported: the held drawing is no longer needed
+    return response
 
 
 @router.put("/{underlay_id}")
@@ -192,9 +213,7 @@ def put_underlay(underlay_id: str, body: EditUnderlayRequest, request: Request) 
             lambda: edit_underlay(
                 project,
                 underlay_id,
-                None
-                if body.base_point is None
-                else PlanPoint(body.base_point.x_mm, body.base_point.y_mm),
+                None if body.base_point is None else _base(body.base_point),
                 None if body.target is None else _location(body.target),
                 body.rotation_deg,
             )
@@ -250,11 +269,6 @@ def _job(lookup: Callable[[], JobStatus]) -> JobStatus:
 
 def _job_out(status: JobStatus) -> InspectJobOut:
     path = status.path
-    inspection = None
-    if status.inspection is not None:
-        inspection = _inspection_out(status.inspection)
-    elif status.needs_units:
-        inspection = InspectionOut(needs_units=True, file_name=path.name, source_path=str(path))
     return InspectJobOut(
         job_id=status.id,
         file_name=path.name,
@@ -262,9 +276,17 @@ def _job_out(status: JobStatus) -> InspectJobOut:
         state=status.state,
         phase=status.phase,
         entities_processed=status.entities,
-        inspection=inspection,
+        inspection=None if status.inspection is None else _inspection_out(status.inspection),
         error=status.error,
+        can_change_units=status.can_change_units,
     )
+
+
+def _base(point: PointIn | GeometryPointIn) -> PlanPoint:
+    """The base point in drawing-frame mm; a geometry vertex is converted here."""
+    if isinstance(point, GeometryPointIn):
+        return PlanPoint(point.geometry_x * GEOMETRY_SCALE_mm, point.geometry_y * GEOMETRY_SCALE_mm)
+    return PlanPoint(point.x_mm, point.y_mm)
 
 
 def _location(target: PointIn | NodeIn) -> Location:
@@ -313,14 +335,15 @@ def _inspection_out(inspection: Inspection) -> InspectionOut:
             max_y_mm=d.extent.max[1],
         )
     size = len(inspection.geometry)
+    memory = inspection.memory_bytes
     return InspectionOut(
-        needs_units=False,
         inspection_id=inspection.id,
         file_name=d.file_name,
         source_path=str(inspection.path),
         sha256=inspection.sha256,
         units=d.units,
         units_from_file=d.units_from_file,
+        units_warning=d.units_warning,
         layers=[
             LayerOut(name=x.name, entity_count=x.entity_count, visible_in_file=x.visible_in_file)
             for x in d.layers
@@ -331,6 +354,10 @@ def _inspection_out(inspection: Inspection) -> InspectionOut:
         warnings=list(inspection.warnings),
         geometry_bytes=size,
         geometry_text=f"{size / 1e6:.1f} MB",
+        memory_text=None if memory is None else f"{memory / 1e9:.1f} GB",
+        preview_transform=TransformOut(
+            a=GEOMETRY_SCALE_mm, b=0.0, c=0.0, d=GEOMETRY_SCALE_mm, e=0.0, f=0.0
+        ),
     )
 
 

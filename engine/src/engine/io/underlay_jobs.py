@@ -1,19 +1,29 @@
-"""DXF inspections as background jobs in a child process (spec 11 step 2a-2).
+"""DXF inspections as background jobs in a child process (spec 11 steps 2a-2 and 2b).
 
 Parsing a large architectural DXF takes tens of seconds (22 s for 200 000 entities). In a
 thread it starved autosave of the GIL (a 0.05 s save took 2.6 s), so the parse runs in a
 spawned child process (founder): the engine stays responsive and a cancel kills the child,
 even inside ezdxf's own file read (~94 % of the parse).
 
-- One job at a time (founder): starting a new one cancels the running one.
-- The child is killed on cancel, on a new inspect, when the project closes and when the
-  engine shuts down (`cancel_all`); each kill waits until the process has gone.
+The child reads the file once and then stays alive holding the drawing (founder, 2b), so
+choosing the units of a file that does not say them, or changing them after a units
+warning, only processes again (about a second) and never reads the file twice.
+
+States: running (reading / processing) → needs_units (waiting for units) or done; failed;
+cancelled; expired (waited for units too long). `can_change_units` is true while the child
+holds the drawing.
+
+- One job at a time (founder): starting a new one cancels or releases the others.
+- The child is killed on cancel, release (after import, dialog closed), a new inspect,
+  project close, engine shutdown (`cancel_all`) and after `IDLE_KILL_s` idle (founder:
+  10 minutes); each kill waits until the process has gone.
 - A child that dies without a result (crash, out of memory) ends the job as failed with
   the exit code; the monitor never waits on a dead child.
 """
 
 import multiprocessing
 import threading
+import time
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -27,12 +37,34 @@ from engine.io.underlay_child import child_main
 from engine.io.underlay_inspect import Inspection, Inspections, ParsedDrawing
 
 KEPT_JOBS = 10  # finished jobs remembered for status requests
-POLL_s = 0.05  # how often the monitor looks at the pipe and the cancel flag
+POLL_s = 0.05  # how often the monitor looks at the pipe, the cancel flag and the idle time
 KILL_WAIT_s = 5.0  # terminate, then kill, each waited for this long
+IDLE_KILL_s = 600.0  # founder: a held drawing is released after 10 minutes unused
 
-JobState = Literal["running", "done", "failed", "cancelled"]
+JobState = Literal["running", "needs_units", "done", "failed", "cancelled", "expired"]
 JobPhase = Literal["starting", "reading", "processing"]
-ChildTarget = Callable[[str, DxfUnits | None, Connection], None]
+ChildTarget = Callable[[str, DxfUnits | None, Connection, Connection], None]
+_WAITING: frozenset[JobState] = frozenset({"needs_units", "done"})
+
+
+@dataclass(frozen=True)
+class JobStatus:
+    id: str
+    path: Path
+    state: JobState
+    phase: JobPhase | None  # while running
+    entities: int  # processed so far
+    inspection: Inspection | None = None  # done
+    error: str | None = None  # failed / expired
+    can_change_units: bool = False  # the child still holds the read drawing
+
+
+class UnknownJobError(LookupError):
+    """No inspect job with this id in the open project."""
+
+
+class JobStateError(Exception):
+    """The job cannot do that now (e.g. new units after its drawing was released)."""
 
 
 class _Receiver(Protocol):
@@ -43,51 +75,49 @@ class _Receiver(Protocol):
     def close(self) -> None: ...
 
 
-@dataclass(frozen=True)
-class JobStatus:
-    id: str
-    path: Path
-    state: JobState
-    phase: JobPhase | None  # None once finished
-    entities: int  # processed so far
-    inspection: Inspection | None = None  # done with a result
-    needs_units: bool = False  # done, but the file does not say its units
-    error: str | None = None  # failed
-
-
-class UnknownJobError(LookupError):
-    """No inspect job with this id in the open project."""
+class _Sender(Protocol):
+    def send(self, obj: object) -> None: ...
+    def close(self) -> None: ...
 
 
 class _Job:
     def __init__(self, job_id: str, path: Path, units: DxfUnits | None) -> None:
         self.status = JobStatus(job_id, path, "running", "starting", 0)
         self.units = units
-        self.cancel = threading.Event()
+        self.stop = threading.Event()  # kill the child (cancel, release, idle, close)
+        self.cancelled = False  # a cancel (not a release): the outcome is "cancelled"
         self.process: SpawnProcess | None = None
+        self.commands: _Sender | None = None
         self.monitor: threading.Thread | None = None
+        self.idle_since: float | None = None
 
 
 class InspectJobs:
-    def __init__(self, inspections: Inspections, target: ChildTarget = child_main) -> None:
+    def __init__(
+        self,
+        inspections: Inspections,
+        target: ChildTarget = child_main,
+        idle_kill_s: float = IDLE_KILL_s,
+    ) -> None:
         self._inspections = inspections
         self._target = target
+        self._idle_kill_s = idle_kill_s
         self._context: SpawnContext = multiprocessing.get_context("spawn")
         self._lock = threading.Lock()
         self._jobs: OrderedDict[str, _Job] = OrderedDict()
         self._count = 0
 
     def start(self, path: Path, units: DxfUnits | None) -> JobStatus:
-        """Start inspecting `path` in a child process; any running job is cancelled."""
+        """Start inspecting `path` in a child process; other jobs are cancelled or released."""
         with self._lock:
-            running = [job for job in self._jobs.values() if job.status.state == "running"]
+            others = list(self._jobs.values())
             self._count += 1
             job = _Job(f"J{self._count}", path, units)
             self._jobs[job.status.id] = job
             while len(self._jobs) > KEPT_JOBS:
                 self._jobs.popitem(last=False)
-        for old in running:
-            self._stop(old)
+        for old in others:
+            self._end(old, cancel=old.status.state in ("running", "needs_units"))
         monitor = threading.Thread(
             target=self._run, args=(job,), name=f"inspect-{job.status.id}", daemon=True
         )
@@ -100,12 +130,41 @@ class InspectJobs:
         with self._lock:
             return self._job(job_id).status
 
-    def cancel(self, job_id: str) -> JobStatus:
-        """Kill the job's child (waiting until it has gone); a finished job is unchanged."""
+    def set_units(self, job_id: str, units: DxfUnits) -> JobStatus:
+        """Process the held drawing again in `units` (no second read of the file)."""
         with self._lock:
             job = self._job(job_id)
-        self._stop(job)
+            if not job.status.can_change_units or job.commands is None:
+                raise JobStateError(
+                    f"{job.status.path.name} is no longer held in memory; inspect the file again"
+                )
+            try:
+                job.commands.send(("units", units))
+            except (OSError, EOFError):
+                raise JobStateError(
+                    f"{job.status.path.name} is no longer held in memory; inspect the file again"
+                ) from None
+            job.units = units
+            job.idle_since = None
+            job.status = replace(
+                job.status, state="running", phase="processing", entities=0, error=None
+            )
+            return job.status
+
+    def cancel(self, job_id: str) -> JobStatus:
+        """Stop the job: a running or waiting job is cancelled; a finished one keeps its
+        result and only lets its drawing go. Waits until the child has gone."""
+        with self._lock:
+            job = self._job(job_id)
+        self._end(job, cancel=job.status.state in ("running", "needs_units"))
         return job.status
+
+    def release_all(self) -> None:
+        """Let every held drawing go (after an import): the results stay."""
+        with self._lock:
+            jobs = list(self._jobs.values())
+        for job in jobs:
+            self._end(job, cancel=job.status.state in ("running", "needs_units"))
 
     def cancel_all(self) -> None:
         """Project closed or engine shutting down: kill every child and forget the jobs."""
@@ -113,7 +172,7 @@ class InspectJobs:
             jobs = list(self._jobs.values())
             self._jobs.clear()
         for job in jobs:
-            self._stop(job)
+            self._end(job, cancel=True)
 
     def join(self, job_id: str, timeout_s: float) -> JobStatus:
         """Wait for the job's monitor to end (tests)."""
@@ -135,11 +194,16 @@ class InspectJobs:
         except KeyError:
             raise UnknownJobError(f"no inspect job {job_id}") from None
 
-    def _stop(self, job: _Job) -> None:
+    def _end(self, job: _Job, *, cancel: bool) -> None:
         with self._lock:
-            job.cancel.set()
-            if job.status.state == "running":
-                job.status = replace(job.status, state="cancelled", phase=None)
+            job.stop.set()
+            if cancel and job.status.state in ("running", "needs_units"):
+                job.cancelled = True
+                job.status = replace(
+                    job.status, state="cancelled", phase=None, can_change_units=False
+                )
+            else:
+                job.status = replace(job.status, can_change_units=False)
             process = job.process
         if process is not None:
             _kill(process)
@@ -148,86 +212,136 @@ class InspectJobs:
         path, units = job.status.path, job.units
         cached, generation = self._inspections.cached(path, units)
         if cached is not None:
-            self._finish(job, replace(job.status, state="done", phase=None, inspection=cached))
+            self._set(job, replace(job.status, state="done", phase=None, inspection=cached))
             return
-        receiver, sender = self._context.Pipe(duplex=False)
+        receiver, child_results = self._context.Pipe(duplex=False)
+        child_commands, sender = self._context.Pipe(duplex=False)
         process = self._context.Process(
             target=self._target,
-            args=(str(path), units, sender),
+            args=(str(path), units, child_results, child_commands),
             name=f"engine-inspect-{job.status.id}",
             daemon=True,  # also killed if the engine exits without closing
         )
         with self._lock:
-            if job.cancel.is_set():
-                receiver.close()
-                sender.close()
+            if job.stop.is_set():
+                for end in (receiver, child_results, child_commands, sender):
+                    end.close()
                 return
             process.start()
             job.process = process
-        sender.close()  # the child holds the only writing end now
+            job.commands = sender
+        child_results.close()  # the child holds the only writing end now
+        child_commands.close()
         try:
-            message = self._watch(job, process, receiver)
+            self._watch(job, process, receiver, generation)
         finally:
             receiver.close()
-            if not job.cancel.is_set():
-                process.join(KILL_WAIT_s)  # done or died: let it exit on its own first
+            sender.close()
+            if not job.stop.is_set():
+                process.join(KILL_WAIT_s)  # it ended by itself: let it exit first
             _kill(process)
-        self._finish(job, self._outcome(job, process, message, generation))
+            with self._lock:
+                job.status = replace(job.status, can_change_units=False)
 
     def _watch(
-        self, job: _Job, process: SpawnProcess, receiver: _Receiver
-    ) -> tuple[object, ...] | None:
-        """Forward progress until the result comes, the child dies or the job is cancelled."""
-        while not job.cancel.is_set():
+        self, job: _Job, process: SpawnProcess, receiver: _Receiver, generation: int
+    ) -> None:
+        """Forward the child's messages until it dies or the job is stopped."""
+        while not job.stop.is_set():
+            if self._idle_too_long(job):
+                self._expire(job)
+                return
             try:
-                if receiver.poll(POLL_s):
-                    received = receiver.recv()
-                    if not isinstance(received, tuple) or not received:
-                        return None
-                    message: tuple[object, ...] = received
-                    if message[0] != "progress":
-                        return message
-                    phase = message[1]
-                    if phase in ("reading", "processing"):
-                        with self._lock:
-                            job.status = replace(
-                                job.status, phase=phase, entities=int(str(message[2]))
-                            )
-                elif not process.is_alive() and not receiver.poll(0):
-                    return None
+                if not receiver.poll(POLL_s):
+                    if not process.is_alive() and not receiver.poll(0):
+                        self._died(job, process)
+                        return
+                    continue
+                received = receiver.recv()
             except (EOFError, OSError):
-                return None  # the child closed the pipe without a result: it died
-        return None
+                self._died(job, process)  # the child closed the pipe without a result
+                return
+            if not isinstance(received, tuple) or not received:
+                continue
+            if not self._handle(job, received, generation):
+                return
 
-    def _outcome(
-        self,
-        job: _Job,
-        process: SpawnProcess,
-        message: tuple[object, ...] | None,
-        generation: int,
-    ) -> JobStatus:
-        done = replace(job.status, phase=None)
-        if message is None:
-            return replace(
-                done,
+    def _handle(self, job: _Job, message: tuple[object, ...], generation: int) -> bool:
+        """Apply one message; False when the child has finished for good."""
+        kind = message[0]
+        if kind == "progress":
+            phase = message[1]
+            if phase in ("reading", "processing"):
+                self._set(job, replace(job.status, phase=phase, entities=int(str(message[2]))))
+            return True
+        if kind == "done" and isinstance(message[1], ParsedDrawing):
+            stored = self._inspections.store(job.status.path, job.units, message[1], generation)
+            self._waiting(job, replace(job.status, state="done", inspection=stored))
+            return True
+        if kind == "needs_units":
+            self._waiting(job, replace(job.status, state="needs_units", inspection=None))
+            return True
+        self._set(
+            job,
+            replace(
+                job.status,
                 state="failed",
+                phase=None,
+                error=str(message[1]),
+                can_change_units=False,
+            ),
+        )
+        return False
+
+    def _waiting(self, job: _Job, status: JobStatus) -> None:
+        with self._lock:
+            job.idle_since = time.monotonic()
+        self._set(job, replace(status, phase=None, error=None, can_change_units=True))
+
+    def _idle_too_long(self, job: _Job) -> bool:
+        with self._lock:
+            since = job.idle_since
+            waiting = job.status.state in _WAITING
+        return waiting and since is not None and time.monotonic() - since > self._idle_kill_s
+
+    def _expire(self, job: _Job) -> None:
+        name = job.status.path.name
+        if job.status.state == "needs_units":
+            self._set(
+                job,
+                replace(
+                    job.status,
+                    state="expired",
+                    error=f"{name} waited too long for its units; inspect the file again",
+                    can_change_units=False,
+                ),
+            )
+        else:
+            self._set(job, replace(job.status, can_change_units=False))
+
+    def _died(self, job: _Job, process: SpawnProcess) -> None:
+        if job.status.state in _WAITING:
+            self._set(job, replace(job.status, can_change_units=False))
+            return
+        process.join(KILL_WAIT_s)
+        self._set(
+            job,
+            replace(
+                job.status,
+                state="failed",
+                phase=None,
+                can_change_units=False,
                 error=(
                     f"{job.status.path.name} could not be read: the drawing reader stopped"
                     f" unexpectedly (exit code {process.exitcode}); the file may be damaged"
                     " or too large for the available memory"
                 ),
-            )
-        kind = message[0]
-        if kind == "done" and isinstance(message[1], ParsedDrawing):
-            stored = self._inspections.store(job.status.path, job.units, message[1], generation)
-            return replace(done, state="done", inspection=stored)
-        if kind == "needs_units":
-            return replace(done, state="done", needs_units=True)
-        return replace(done, state="failed", error=str(message[1]))
+            ),
+        )
 
-    def _finish(self, job: _Job, status: JobStatus) -> None:
+    def _set(self, job: _Job, status: JobStatus) -> None:
         with self._lock:
-            if not job.cancel.is_set():
+            if not job.cancelled:
                 job.status = status
 
 

@@ -34,22 +34,25 @@ class SkippedOut(BaseModel):
 
 
 class InspectionOut(BaseModel):
-    """A parsed DXF ready to import; `needs_units` when the file does not say its units."""
+    """A parsed DXF ready to import."""
 
-    needs_units: bool
-    inspection_id: str | None = None
+    inspection_id: str
     file_name: str
     source_path: str
-    sha256: str | None = None
-    units: DrawingUnits | None = None
-    units_from_file: bool = False
-    layers: list[LayerOut] = []
-    extent: ExtentOut | None = None  # drawing frame, mm
-    entity_count: int = 0
-    skipped: list[SkippedOut] = []
-    warnings: list[str] = []
-    geometry_bytes: int = 0  # compressed size stored in the project file
-    geometry_text: str = ""  # "5.2 MB"
+    sha256: str
+    units: DrawingUnits
+    units_from_file: bool
+    units_warning: str | None  # shown beside the units choice ("Drawing is 12 mm wide ...")
+    layers: list[LayerOut]
+    extent: ExtentOut | None  # drawing frame, mm
+    entity_count: int
+    skipped: list[SkippedOut]
+    warnings: list[str]  # damaged file, large drawing, size and memory warnings
+    geometry_bytes: int  # compressed size stored in the project file
+    geometry_text: str  # "5.2 MB"
+    memory_text: str | None  # peak memory of the drawing reader, "0.4 GB"
+    # Stored geometry units -> drawing-frame mm, for the preview (spec 11 step 2b).
+    preview_transform: "TransformOut"
 
 
 class InspectJobOut(BaseModel):
@@ -58,16 +61,31 @@ class InspectJobOut(BaseModel):
     job_id: str
     file_name: str
     source_path: str
-    state: Literal["running", "done", "failed", "cancelled"]
+    # needs_units: the file does not say its units; send them (no second read).
+    # expired: waited for units too long; inspect again.
+    state: Literal["running", "needs_units", "done", "failed", "cancelled", "expired"]
     phase: Literal["starting", "reading", "processing"] | None  # while running
     entities_processed: int
-    inspection: InspectionOut | None = None  # done (needs_units when the file has no units)
-    error: str | None = None  # failed: the reason
+    inspection: InspectionOut | None = None  # done
+    error: str | None = None  # failed / expired: the reason
+    can_change_units: bool  # the drawing is still held: units can be chosen or changed
+
+
+class InspectUnitsRequest(_Strict):
+    units: DrawingUnits
 
 
 class PointIn(_Strict):
     x_mm: float = Field(allow_inf_nan=False)
     y_mm: float = Field(allow_inf_nan=False)
+
+
+class GeometryPointIn(_Strict):
+    """A point in stored geometry units (a snapped vertex as the geometry gives it); the
+    engine converts it to drawing-frame mm (spec 11 step 2b)."""
+
+    geometry_x: float = Field(allow_inf_nan=False)
+    geometry_y: float = Field(allow_inf_nan=False)
 
 
 class NodeIn(_Strict):
@@ -77,7 +95,7 @@ class NodeIn(_Strict):
 class ImportUnderlayRequest(_Strict):
     inspection_id: Annotated[str, Field(min_length=1, max_length=64)]
     storey_ids: Annotated[list[str], Field(min_length=1)]
-    base_point: PointIn  # drawing frame, mm
+    base_point: PointIn | GeometryPointIn  # drawing frame mm, or a geometry vertex
     target: PointIn | NodeIn  # world mm (a grid intersection from the view) or a node
     rotation_deg: float = Field(default=0.0, allow_inf_nan=False)
     hidden_layers: list[LayerName] | None = None  # None: layers off or frozen in the file
@@ -85,7 +103,7 @@ class ImportUnderlayRequest(_Strict):
 
 
 class EditUnderlayRequest(_Strict):
-    base_point: PointIn | None = None
+    base_point: PointIn | GeometryPointIn | None = None
     target: PointIn | NodeIn | None = None
     rotation_deg: float | None = Field(default=None, allow_inf_nan=False)
 
@@ -154,3 +172,6 @@ class UnderlayGeometryOut(BaseModel):
     layers: list[str]
     polylines: list[list[int]]
     texts: list[list[int | float | str]]
+
+
+InspectionOut.model_rebuild()

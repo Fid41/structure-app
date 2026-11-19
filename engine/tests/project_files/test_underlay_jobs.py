@@ -11,21 +11,36 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 from ezdxf.filemanagement import new as new_drawing
 
-from engine.io import underlay_child
+from engine.io import underlay_child, underlay_inspect
+from engine.io.dxf_import import open_dxf
 from engine.io.lock import pid_running
 from engine.io.session import ProjectSession, SaveState
 from engine.io.underlay_inspect import Inspections, UnknownInspectionError
-from engine.io.underlay_jobs import ChildTarget, InspectJobs, JobStatus, UnknownJobError
+from engine.io.underlay_jobs import (
+    ChildTarget,
+    InspectJobs,
+    JobStateError,
+    JobStatus,
+    UnknownJobError,
+)
 from engine.model.settings import ProjectSettings
 
 from .test_underlay_files import big_drawing, open_with_underlay
-from .underlay_children import crashing_child, held_child, release_file, silent_child
+from .underlay_children import (
+    counting_child,
+    crashing_child,
+    held_child,
+    reads_of,
+    release_file,
+    silent_child,
+)
 
 NOW = datetime(2026, 11, 19, 9, 0, tzinfo=UTC)
 AUTOSAVE_BUDGET_s = 1.0  # founder (spec 11 step 2)
@@ -52,9 +67,10 @@ def wait_for(condition: Callable[[], bool], timeout_s: float = WAIT_s) -> None:
 
 
 def finished(jobs: InspectJobs, job_id: str) -> JobStatus:
-    status = jobs.join(job_id, WAIT_s)
-    assert status.state != "running", status
-    return status
+    """Wait until the job is no longer running (its child may stay alive, holding the
+    drawing for a units change)."""
+    wait_for(lambda: jobs.get(job_id).state != "running")
+    return jobs.get(job_id)
 
 
 def reading(jobs: InspectJobs, job_id: str) -> int:
@@ -165,12 +181,102 @@ def test_closing_the_project_kills_the_child(tmp_path: Path) -> None:
         session.inspect_jobs.get(job.id)
 
 
-def test_a_finished_child_has_exited(tmp_path: Path) -> None:
+def test_a_finished_child_holds_the_drawing_until_released(tmp_path: Path) -> None:
+    """Founder (2b): the child stays alive after "done" so the units can change; letting
+    it go (after an import, or the dialog closed) ends it and keeps the result."""
     jobs = InspectJobs(Inspections())
     job = jobs.start(dxf_file(tmp_path), None)
-    assert finished(jobs, job.id).state == "done"
+    done = finished(jobs, job.id)
+    assert done.state == "done" and done.can_change_units
     pid = jobs.child_pid(job.id)
+    assert pid is not None and pid_running(pid)
+    released = jobs.cancel(job.id)
+    assert (released.state, released.can_change_units) == ("done", False)
+    assert released.inspection == done.inspection
+    assert not pid_running(pid)
+    jobs.start(dxf_file(tmp_path, "b.dxf"), None)  # a new job releases the old one too
+    assert jobs.get(job.id).state == "done"
+
+
+def test_release_all_after_an_import(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections())
+    job = jobs.start(dxf_file(tmp_path), None)
+    finished(jobs, job.id)
+    pid = jobs.child_pid(job.id)
+    jobs.release_all()
     assert pid is not None and not pid_running(pid)
+    assert not jobs.get(job.id).can_change_units
+
+
+def test_choosing_units_does_not_read_the_file_again(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections(), target=counting_child)
+    doc = new_drawing("R2010")
+    doc.header["$INSUNITS"] = 0
+    doc.modelspace().add_line((0, 0), (12, 9))
+    path = tmp_path / "nounits.dxf"
+    doc.saveas(path)
+    job = jobs.start(path, None)
+    asked = finished(jobs, job.id)
+    assert (asked.state, asked.inspection, asked.can_change_units) == ("needs_units", None, True)
+    running = jobs.set_units(job.id, "m")
+    assert (running.state, running.phase) == ("running", "processing")
+    in_m = finished(jobs, job.id)
+    assert in_m.state == "done" and in_m.inspection is not None
+    assert in_m.inspection.drawing.units == "m"
+    assert in_m.inspection.drawing.extent is not None
+    assert in_m.inspection.drawing.extent.max == (12000, 9000)
+    assert in_m.inspection.drawing.units_warning is None
+    jobs.set_units(job.id, "mm")  # a change after a units warning: processed again
+    in_mm = finished(jobs, job.id)
+    assert in_mm.inspection is not None and in_mm.inspection.id != in_m.inspection.id
+    assert in_mm.inspection.drawing.units_warning is not None  # 12 mm wide
+    assert reads_of(path) == 1  # one ezdxf read for all three
+    jobs.cancel(job.id)
+
+
+def test_units_after_the_drawing_was_released_are_refused(tmp_path: Path) -> None:
+    jobs = InspectJobs(Inspections())
+    job = jobs.start(dxf_file(tmp_path), None)
+    finished(jobs, job.id)
+    jobs.cancel(job.id)
+    with pytest.raises(JobStateError, match=r"plan\.dxf is no longer held in memory"):
+        jobs.set_units(job.id, "m")
+
+
+def test_an_idle_held_drawing_is_let_go(tmp_path: Path) -> None:
+    """Founder: 10 minutes unused (shortened here); done keeps its result, a file still
+    waiting for units expires."""
+    jobs = InspectJobs(Inspections(), idle_kill_s=0.3)
+    done_job = jobs.start(dxf_file(tmp_path), None)
+    finished(jobs, done_job.id)
+    pid = jobs.child_pid(done_job.id)
+    wait_for(lambda: not jobs.get(done_job.id).can_change_units)
+    assert jobs.get(done_job.id).state == "done" and jobs.get(done_job.id).inspection
+    wait_for(lambda: pid is not None and not pid_running(pid))
+    doc = new_drawing("R2010")
+    doc.header["$INSUNITS"] = 0
+    doc.modelspace().add_line((0, 0), (12, 9))
+    doc.saveas(tmp_path / "nounits.dxf")
+    waiting = jobs.start(tmp_path / "nounits.dxf", None)
+    wait_for(lambda: jobs.get(waiting.id).state == "expired")
+    assert jobs.get(waiting.id).error == (
+        "nounits.dxf waited too long for its units; inspect the file again"
+    )
+    with pytest.raises(JobStateError):
+        jobs.set_units(waiting.id, "m")
+
+
+def test_large_memory_warning(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Founder: above 1.5 GB in memory the drawing still imports, with a warning."""
+    monkeypatch.setattr(underlay_inspect, "LARGE_MEMORY_bytes", 1)
+    parsed = underlay_inspect.parse_opened(
+        open_dxf(dxf_file(tmp_path)), "mm", "a" * 64, None, lambda: 2_345_000_000
+    )
+    assert parsed.memory_bytes == 2_345_000_000
+    assert parsed.warnings[-1] == (
+        "This drawing is large (2.3 GB in memory): purge unneeded layers/blocks in AutoCAD"
+        " for a faster import."
+    )
 
 
 # --- failures never hang ------------------------------------------------------------------
@@ -206,9 +312,9 @@ def test_the_child_reports_running_out_of_memory(
     def no_memory(*args: object) -> object:
         raise MemoryError
 
-    monkeypatch.setattr(underlay_child, "parse_for_import", no_memory)
+    monkeypatch.setattr(underlay_child, "open_dxf", no_memory)
     sent = _Sent()
-    underlay_child.child_main(str(tmp_path / "big.dxf"), None, sent)  # type: ignore[arg-type]
+    underlay_child.child_main(str(tmp_path / "big.dxf"), None, sent, _Sent())  # type: ignore[arg-type]
     assert sent.messages == [
         (
             "failed",
@@ -230,7 +336,8 @@ def test_parse_errors_and_missing_units_come_back_from_the_child(tmp_path: Path)
     doc.modelspace().add_line((0, 0), (12000, 0))
     doc.saveas(tmp_path / "nounits.dxf")
     asked = finished(jobs, jobs.start(tmp_path / "nounits.dxf", None).id)
-    assert (asked.state, asked.needs_units, asked.inspection) == ("done", True, None)
+    assert (asked.state, asked.inspection, asked.can_change_units) == ("needs_units", None, True)
+    jobs.cancel(asked.id)
 
 
 # --- results ----------------------------------------------------------------------------
@@ -270,7 +377,8 @@ def test_unknown_jobs_and_cancelling_a_finished_job(tmp_path: Path) -> None:
     with pytest.raises(UnknownJobError):
         jobs.cancel("J9")
     done = finished(jobs, jobs.start(dxf_file(tmp_path), None).id)
-    assert jobs.cancel(done.id) == done
+    released = jobs.cancel(done.id)
+    assert released == replace(done, can_change_units=False)  # result kept
 
 
 def test_the_child_only_parses() -> None:
