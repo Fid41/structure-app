@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { openTab } from "../../test/tabs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import structuralguide from "../../api/generated/fixtures/quick-beam-structuralguide.json";
 import wideFailing from "../../api/generated/fixtures/quick-beam-wide-failing.json";
@@ -48,7 +49,7 @@ afterEach(() => {
 
 function openForm(): void {
   render(<AppShell />, { wrapper: AppProviders });
-  fireEvent.click(screen.getByRole("button", { name: "Beam" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quick Design: Beam" }));
 }
 
 function type(label: string, value: string): void {
@@ -70,14 +71,17 @@ function calcPanel(): HTMLElement {
 }
 
 describe("Quick beam form", () => {
-  it("opens from Sidebar → Quick Design → Beam in place of the main view (no project needed)", () => {
+  it("opens from the tab bar's Quick Design: Beam in place of the main view (no project needed)", () => {
     render(<AppShell />, { wrapper: AppProviders });
     expect(screen.getByRole("region", { name: "Start" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Beam" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quick Design: Beam" }));
     expect(screen.getByRole("region", { name: "Quick beam" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Start" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Beam" })).toHaveAttribute("aria-current", "page");
-    fireEvent.click(screen.getByRole("button", { name: "Project" }));
+    expect(screen.getByRole("button", { name: "Quick Design: Beam" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    openTab("Project");
     expect(screen.getByRole("region", { name: "Start" })).toBeInTheDocument();
   });
 

@@ -5998,7 +5998,14 @@
               "walls",
               "wall",
               "foundations",
-              "foundation"
+              "soils",
+              "soil",
+              "pads",
+              "pad",
+              "strips",
+              "strip",
+              "combined_footings",
+              "combined_footing"
             ],
             "title": "Icon",
             "type": "string"
@@ -6013,7 +6020,8 @@
               "grid",
               "grid_line",
               "storey",
-              "element"
+              "element",
+              "soil"
             ],
             "title": "Kind",
             "type": "string"

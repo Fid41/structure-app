@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { openTab } from "../../test/tabs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
@@ -55,11 +56,7 @@ async function openFromRecent(name: string): Promise<void> {
 }
 
 async function openSetup(): Promise<HTMLElement> {
-  fireEvent.click(
-    within(screen.getByRole("navigation", { name: "Sidebar" })).getByRole("button", {
-      name: "Project",
-    }),
-  );
+  openTab("Project");
   return screen.findByRole("region", { name: "Project setup" });
 }
 

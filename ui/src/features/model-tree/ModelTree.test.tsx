@@ -8,13 +8,15 @@ import { FIT_MARGIN_px } from "../canvas/gridShapes";
 import { PlanCanvas } from "../canvas/PlanCanvas";
 import { fitTo } from "../canvas/transform";
 import { useEditorStore } from "../editor/editorStore";
-import { GridsStoreysScreen } from "../grids-storeys/GridsStoreysScreen";
+import { GridsScreen } from "../grids-storeys/GridsStoreysScreen";
 import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
 import { Sidebar } from "../shell/Sidebar";
-import { TopBar } from "../shell/TopBar";
+import { TabBar } from "../shell/TabBar";
+import { SoilsScreen } from "../soils/SoilsScreen";
+import { useShowSelection } from "../properties/useShowSelection";
 
 // Recorded engine views (engine/tests/api/test_ui_fixture_plan_view.py). Sample project:
 // grids G1 (orthogonal) and G2 (skewed, hidden); storeys GF ±0.000 and L1 +3.500;
@@ -74,29 +76,35 @@ beforeEach(() => {
     setGridVisible,
     setTreeExpanded,
   });
-  useLayoutStore.setState({ sidebarCollapsed: false, modelTreeOpen: false, mainView: "canvas" });
+  useLayoutStore.setState({ sidebarCollapsed: false, mainView: "canvas", calcPanelOpen: false });
   useEditorStore.getState().reset();
   useSelectionStore.getState().clear();
   useCanvasStore.getState().reset();
 });
 
-function Harness() {
+function Main() {
+  useShowSelection();
   const mainView = useLayoutStore((s) => s.mainView);
+  if (mainView === "grids") return <GridsScreen />;
+  if (mainView === "soils") return <SoilsScreen />;
+  return <PlanCanvas />;
+}
+
+function Harness() {
   return (
     <AppProviders>
-      <TopBar />
+      <TabBar />
       <div className="flex">
         <Sidebar />
-        {mainView === "gridsStoreys" ? <GridsStoreysScreen /> : <PlanCanvas />}
+        <Main />
       </div>
     </AppProviders>
   );
 }
 
+/** The explorer is always in the sidebar while a project is open (unit 3.5f). */
 function openTree() {
-  const view = render(<Harness />);
-  fireEvent.click(screen.getByRole("button", { name: "Elements" }));
-  return view;
+  return render(<Harness />);
 }
 
 const tree = () => screen.getByRole("tree", { name: "Model tree" });
@@ -117,55 +125,11 @@ const gridLines = (container: HTMLElement) => [
 ];
 
 describe("model tree in the sidebar", () => {
-  it("with the tree closed: the full section list, Quick Design and collapse below", () => {
+  it("is the whole sidebar at the remembered width; the pages are tabs, not sidebar items", () => {
     render(<Harness />);
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
-    expect(nav).toHaveStyle({ width: "256px" }); // the remembered sidebar width
-    expect(screen.queryByRole("tree")).toBeNull();
-    expect(screen.queryByRole("list", { name: "Sections" })).toBeNull();
-    // Labels are visible text.
-    expect(within(nav).getByRole("button", { name: "Elements" })).toHaveTextContent("Elements");
-    expect(within(nav).getByRole("button", { name: "Loads" })).toHaveTextContent("Loads");
-    expect(within(nav).getByRole("heading", { name: "Quick Design" })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: "Elements" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-  });
-
-  it("with the tree open: sections fold into an icon row and the tree fills the rest", () => {
-    useLayoutStore.setState({ mainView: "canvas" });
-    render(<Harness />);
-    fireEvent.click(screen.getByRole("button", { name: "Elements" }));
-    const nav = screen.getByRole("navigation", { name: "Sidebar" });
-    expect(nav).toHaveStyle({ width: "256px" }); // same width: the user sizes the sidebar
-    const icons = within(nav).getByRole("list", { name: "Sections" });
-    const names = within(icons)
-      .getAllByRole("button")
-      .map((b) => b.getAttribute("aria-label"));
-    expect(names).toEqual([
-      "Project",
-      "Grids & Storeys",
-      "Elements",
-      "Loads",
-      "Soils",
-      "Results",
-      "Drawings",
-      "Reports",
-      "Quick Design: Beam",
-      "Collapse sidebar (Ctrl+B)",
-    ]);
-    // Icons only: no visible label text, the Quick Design heading is gone.
-    for (const button of within(icons).getAllByRole("button")) {
-      expect(button).toHaveTextContent("");
-      expect(button.tabIndex).toBe(0);
-    }
-    expect(within(nav).queryByRole("heading", { name: "Quick Design" })).toBeNull();
-    // Elements shows as active; the tree sits in the remaining height and scrolls.
-    const elements = within(icons).getByRole("button", { name: "Elements" });
-    expect(elements).toHaveAttribute("aria-expanded", "true");
-    expect(elements.className).toContain("text-accent");
-    const treeBox = screen.getByTestId("model-tree-box");
+    expect(nav).toHaveStyle({ width: "256px" });
+    const treeBox = within(nav).getByTestId("model-tree-box");
     expect(treeBox).toContainElement(tree());
     expect(treeBox.className).toContain("flex-1");
     expect(treeBox.className).toContain("min-h-0");
@@ -173,54 +137,20 @@ describe("model tree in the sidebar", () => {
     // Positioned, so the visually hidden row labels (absolute) stay clipped inside it and
     // cannot make the page scroll.
     expect(treeBox.className).toContain("relative");
-    // Elements in the icon row closes the tree and restores the list.
-    fireEvent.click(elements);
-    expect(screen.queryByRole("tree")).toBeNull();
-    expect(screen.queryByRole("list", { name: "Sections" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Elements" })).toHaveTextContent("Elements");
-    expect(useLayoutStore.getState().modelTreeOpen).toBe(false);
-  });
-
-  it("the icon row shows the active section and names each icon in a tooltip", async () => {
-    render(<Harness />);
-    fireEvent.click(screen.getByRole("button", { name: "Elements" }));
-    const icons = screen.getByRole("list", { name: "Sections" });
-    const grids = within(icons).getByRole("button", { name: "Grids & Storeys" });
-    expect(grids.className).not.toContain("text-accent");
-    act(() => grids.focus());
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Grids & Storeys");
-    fireEvent.click(grids);
-    // The tree stays open beside the Grids & Storeys screen; Grids & Storeys is current.
-    const again = within(screen.getByRole("list", { name: "Sections" })).getByRole("button", {
-      name: "Grids & Storeys",
-    });
-    expect(again).toHaveAttribute("aria-current", "page");
-    expect(again.className).toContain("text-accent");
-    act(() =>
-      within(screen.getByRole("list", { name: "Sections" }))
-        .getByRole("button", { name: "Elements" })
-        .focus(),
-    );
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Elements: close the model tree");
-  });
-
-  it("Quick Design: Beam in the icon row opens the beam form and shows as active", () => {
-    render(<Harness />);
-    fireEvent.click(screen.getByRole("button", { name: "Elements" }));
-    const beam = within(screen.getByRole("list", { name: "Sections" })).getByRole("button", {
-      name: "Quick Design: Beam",
-    });
-    fireEvent.click(beam);
-    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
+    for (const label of ["Elements", "Loads", "Quick Design: Beam"]) {
+      expect(within(nav).queryByRole("button", { name: label })).toBeNull();
+    }
+    // The header: MODEL, Collapse all, then the sidebar's collapse button.
+    const header = within(nav).getByRole("heading", { name: "Model" }).parentElement as HTMLElement;
     expect(
-      within(screen.getByRole("list", { name: "Sections" })).getByRole("button", {
-        name: "Quick Design: Beam",
-      }),
-    ).toHaveAttribute("aria-current", "page");
+      within(header)
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label")),
+    ).toEqual(["Collapse all", "Collapse sidebar (Ctrl+B)"]);
   });
 
   it("is not shown in a collapsed sidebar or without a project", () => {
-    useLayoutStore.setState({ modelTreeOpen: true, sidebarCollapsed: true });
+    useLayoutStore.setState({ sidebarCollapsed: true });
     const { unmount } = render(<Harness />);
     expect(screen.queryByRole("tree")).toBeNull();
     unmount();
@@ -228,6 +158,77 @@ describe("model tree in the sidebar", () => {
     useProjectStore.setState({ opened: null });
     render(<Harness />);
     expect(screen.queryByRole("tree")).toBeNull();
+    expect(screen.getByRole("navigation", { name: "Sidebar" })).toHaveTextContent(
+      "No project open",
+    );
+  });
+});
+
+describe("explorer Foundations section (unit 3.5f)", () => {
+  const FOUNDATIONS = [
+    "project",
+    "foundations",
+    "foundations/soils",
+    "foundations/pads",
+    "foundations/strips",
+  ];
+
+  it("groups soil profiles and foundations by type with the engine's counts and details", () => {
+    useGridsStoreysStore.setState({ view: withExpanded(FOUNDATIONS) });
+    openTree();
+    expect(rowKeys()).toEqual([
+      "project",
+      "grids",
+      "storeys",
+      "foundations",
+      "foundations/soils",
+      "foundations/soils/SOIL1",
+      "foundations/soils/SOIL2",
+      "foundations/pads",
+      "foundations/pads/F1",
+      "foundations/pads/F2",
+      "foundations/strips",
+      "foundations/strips/F3",
+      "foundations/combined",
+    ]);
+    expect(row("foundations")).toHaveTextContent("Foundations3");
+    expect(row("foundations/soils")).toHaveTextContent("Soil profiles2");
+    expect(row("foundations/soils/SOIL1")).toHaveTextContent("SOIL1Stiff clay · 150.0 kPa");
+    expect(row("foundations/pads")).toHaveTextContent("Pads2");
+    expect(row("foundations/pads/F1")).toHaveTextContent("F1C1 · SOIL1");
+    expect(row("foundations/strips")).toHaveTextContent("Strips1");
+    expect(row("foundations/combined")).toHaveTextContent("Combined0");
+    expect(row("foundations/pads/F1")).toHaveAttribute("aria-level", "4");
+  });
+
+  it("a foundation click selects it and opens Properties", () => {
+    useGridsStoreysStore.setState({ view: withExpanded(FOUNDATIONS) });
+    openTree();
+    fireEvent.click(row("foundations/strips/F3"));
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:F3"]);
+    expect(row("foundations/strips/F3")).toHaveAttribute("aria-selected", "true");
+    expect(useLayoutStore.getState()).toMatchObject({ calcPanelOpen: true, dockTab: "properties" });
+  });
+
+  it("a soil click selects soil:… and opens the Soils tab with its row highlighted", () => {
+    useGridsStoreysStore.setState({ view: withExpanded(FOUNDATIONS) });
+    openTree();
+    fireEvent.click(row("foundations/soils/SOIL2"));
+    expect(useSelectionStore.getState().selectedIds).toEqual(["soil:SOIL2"]);
+    expect(useLayoutStore.getState().mainView).toBe("soils");
+    expect(row("foundations/soils/SOIL2")).toHaveAttribute("aria-selected", "true");
+    const table = screen.getByRole("table", { name: "Soil profiles" });
+    const soilRow = (id: string) =>
+      within(table)
+        .getAllByRole("row")
+        .find((r) => r.firstElementChild?.textContent === id);
+    expect(soilRow("SOIL2")).toHaveAttribute("aria-selected", "true");
+    expect(soilRow("SOIL2")?.className).toContain("bg-selection");
+    expect(soilRow("SOIL1")).toHaveAttribute("aria-selected", "false");
+    const tab = within(screen.getByRole("tablist", { name: "Pages" })).getByRole("tab", {
+      name: "Soils",
+    });
+    expect(tab).toHaveAttribute("aria-selected", "true");
   });
 });
 
@@ -401,10 +402,10 @@ describe("selecting in the explorer", () => {
     expect(useSelectionStore.getState().selectedIds).toEqual(["element:C1"]);
   });
 
-  it("double-click on a grid opens Grids & Storeys on that grid", () => {
+  it("double-click on a grid opens the Grids tab on that grid", () => {
     openTree();
     fireEvent.doubleClick(row("grid:G2"));
-    expect(useLayoutStore.getState().mainView).toBe("gridsStoreys");
+    expect(useLayoutStore.getState().mainView).toBe("grids");
     expect(useSelectionStore.getState().selectedIds).toEqual(["grid:G2"]);
     const grids = screen.getByRole("group", { name: "Grids" });
     expect(within(grids).getByRole("button", { name: "G2 · skewed" })).toHaveAttribute(
@@ -488,7 +489,7 @@ describe("keyboard", () => {
     key("v");
     expect(setGridVisible).toHaveBeenCalledWith("G1", false);
     key("Enter");
-    expect(useLayoutStore.getState().mainView).toBe("gridsStoreys");
+    expect(useLayoutStore.getState().mainView).toBe("grids");
   });
 
   it("Enter on a storey or an element makes its storey current", () => {

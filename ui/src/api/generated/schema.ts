@@ -3175,14 +3175,14 @@ export interface components {
              * Icon
              * @enum {string}
              */
-            icon: "project" | "grids" | "grid" | "grid_lines_x" | "grid_lines_y" | "grid_line" | "storeys" | "storey" | "columns" | "column" | "beams" | "beam" | "slabs" | "slab" | "walls" | "wall" | "foundations" | "foundation";
+            icon: "project" | "grids" | "grid" | "grid_lines_x" | "grid_lines_y" | "grid_line" | "storeys" | "storey" | "columns" | "column" | "beams" | "beam" | "slabs" | "slab" | "walls" | "wall" | "foundations" | "soils" | "soil" | "pads" | "pad" | "strips" | "strip" | "combined_footings" | "combined_footing";
             /** Key */
             key: string;
             /**
              * Kind
              * @enum {string}
              */
-            kind: "folder" | "grid" | "grid_line" | "storey" | "element";
+            kind: "folder" | "grid" | "grid_line" | "storey" | "element" | "soil";
             /** Label */
             label: string;
             /** Select Key */

@@ -12,6 +12,7 @@ import { Input } from "../../components/Input";
 import { ConfirmDelete } from "../grids-storeys/ConfirmDelete";
 import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import { CommitText } from "../project/CommitFields";
+import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 
 type Soil = ModelView["soils"][number];
 type SoilField =
@@ -31,6 +32,11 @@ export function SoilsScreen() {
   const unit = useGridsStoreysStore((s) => s.view?.length_unit_label ?? "mm");
   const command = useGridsStoreysStore((s) => s.command);
   const [deleting, setDeleting] = useState<Soil | null>(null);
+  // A soil chosen in the model explorer ("soil:SP1") is highlighted here.
+  const selected = selectedOfKind(
+    useSelectionStore((s) => s.selectedIds),
+    "soil",
+  );
   const edit = (id: string, fields: Record<string, string | number | null>) =>
     command({ type: "edit_soil", id, ...fields });
 
@@ -60,7 +66,13 @@ export function SoilsScreen() {
         </thead>
         <tbody>
           {soils.map((soil) => (
-            <tr key={soil.id} className="border-t border-border align-top">
+            <tr
+              key={soil.id}
+              aria-selected={selected.includes(soil.id)}
+              className={`border-t border-border align-top ${
+                selected.includes(soil.id) ? "bg-selection" : ""
+              }`}
+            >
               <td className="py-1 pr-2 font-mono">{soil.id}</td>
               <td className="py-1 pr-2">
                 <CommitText

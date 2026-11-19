@@ -1,9 +1,10 @@
 // Model explorer (unit 3.5d), VS Code style. The engine builds the tree (root project →
 // Grids → grids → X/Y lines → lines; Storeys → storeys → Columns/Beams/Slabs/Walls → ids;
-// Foundations → ids) and saves which nodes are expanded; this only renders and reacts.
-// Chevron: expand only. Label: folders expand (VS Code); grids select + zoom; lines select;
-// storeys become current; elements switch to their storey, then select. Double-click or
-// Enter on a grid opens it in Grids & Storeys. Keyboard: ↑ ↓ Home End, → expand / first
+// Foundations → Soil profiles / Pads / Strips / Combined → ids) and saves which nodes are
+// expanded; this only renders and reacts. Chevron: expand only. Label: folders expand (VS
+// Code); grids select + zoom; lines select; storeys become current; elements switch to their
+// storey, then select; soils select and open the Soils tab. Double-click or Enter on a grid
+// opens it in the Grids tab. Keyboard: ↑ ↓ Home End, → expand / first
 // child, ← collapse / parent, Space select, Enter open, V show or hide the focused grid.
 import type { LucideIcon } from "lucide-react";
 import {
@@ -21,12 +22,14 @@ import {
   Layers,
   Layers2,
   Minus,
+  Mountain,
+  RectangleEllipsis,
   RectangleHorizontal,
   Rows3,
   Square,
   SquareDashed,
 } from "lucide-react";
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { IconButton } from "../../components/IconButton";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { shownStoreyId, useEditorStore } from "../editor/editorStore";
@@ -53,12 +56,20 @@ const ICONS: Record<TreeNode["icon"], LucideIcon> = {
   walls: BrickWall,
   wall: BrickWall,
   foundations: Boxes,
-  foundation: Boxes,
+  soils: Mountain,
+  soil: Mountain,
+  pads: Square,
+  pad: Square,
+  strips: RectangleHorizontal,
+  strip: RectangleHorizontal,
+  combined_footings: RectangleEllipsis,
+  combined_footing: RectangleEllipsis,
 };
 
 const gridIdOf = (node: TreeNode) => selectedOfKind([node.select_key ?? ""], "grid")[0] ?? null;
 
-export function ModelTree() {
+/** `headerActions` sit after Collapse all in the "Model" header (the sidebar's collapse). */
+export function ModelTree({ headerActions }: { headerActions?: ReactNode } = {}) {
   const view = useGridsStoreysStore((s) => s.view);
   const pendingExpanded = useGridsStoreysStore((s) => s.pendingExpanded);
   const setTreeExpanded = useGridsStoreysStore((s) => s.setTreeExpanded);
@@ -109,6 +120,10 @@ export function ModelTree() {
         if (node.select_key !== null) select([node.select_key]);
         setMainView("canvas");
         break;
+      case "soil":
+        if (node.select_key !== null) select([node.select_key]);
+        setMainView("soils");
+        break;
       case "storey":
       case "element":
         if (node.storey_id !== null) setCurrentStorey(node.storey_id);
@@ -117,12 +132,12 @@ export function ModelTree() {
     }
   };
 
-  /** Double-click or Enter: a grid opens in Grids & Storeys; the rest act as a click. */
+  /** Double-click or Enter: a grid opens in the Grids tab; the rest act as a click. */
   const open = (row: FlatRow) => {
     if (row.node.kind !== "grid") return activate(row);
     setFocusedKey(row.node.key);
     if (row.node.select_key !== null) select([row.node.select_key]);
-    setMainView("gridsStoreys");
+    setMainView("grids");
   };
 
   const toggleVisible = (node: TreeNode) => {
@@ -175,11 +190,14 @@ export function ModelTree() {
     <div className="flex flex-col">
       <div className="flex items-center justify-between pb-1 pl-1">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-text-muted">Model</h3>
-        <IconButton
-          icon={ChevronsDownUp}
-          label="Collapse all"
-          onClick={() => root && void setTreeExpanded([root.key])}
-        />
+        <div className="flex items-center">
+          <IconButton
+            icon={ChevronsDownUp}
+            label="Collapse all"
+            onClick={() => root && void setTreeExpanded([root.key])}
+          />
+          {headerActions}
+        </div>
       </div>
       <div ref={treeRef} role="tree" aria-label="Model tree" className="flex flex-col text-sm">
         {rows.map((row, index) => (
@@ -279,7 +297,8 @@ function Row({ row, selected, current, tabbable, ...on }: RowProps) {
           ●
         </span>
       )}
-      <span className="truncate">{node.label}</span>
+      {/* With a detail the label stays whole and the detail truncates first. */}
+      <span className={node.detail !== null ? "shrink-0" : "truncate"}>{node.label}</span>
       {current && <span className="sr-only">(current storey)</span>}
       {hidden && <span className="sr-only">(hidden)</span>}
       {node.detail !== null && (

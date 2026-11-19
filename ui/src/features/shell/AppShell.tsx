@@ -13,12 +13,13 @@ import { useCanvasStore } from "../canvas/canvasStore";
 import { PlanCanvas } from "../canvas/PlanCanvas";
 import { useSelectionStore } from "../selection/selectionStore";
 import { useEditorStore } from "../editor/editorStore";
-import { GridsStoreysScreen } from "../grids-storeys/GridsStoreysScreen";
+import { GridsScreen, StoreysScreen } from "../grids-storeys/GridsStoreysScreen";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { SoilsScreen } from "../soils/SoilsScreen";
 import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
+import { TabBar } from "./TabBar";
 import { TopBar } from "./TopBar";
 import { useShellShortcuts } from "./useShellShortcuts";
 import { useUndoShortcuts } from "../editor/useEditorShortcuts";
@@ -26,7 +27,8 @@ import { useShowSelection } from "../properties/useShowSelection";
 import { DeleteElementsDialog } from "../properties/DeleteElementsDialog";
 import { CopyStoreyDialog } from "../editor/CopyStoreyDialog";
 
-/** Main window layout (ui-context.md §3). */
+/** Main window layout (ui-context.md §3): top bar, page tabs, explorer sidebar, main area,
+ * right dock, status bar. */
 export function AppShell() {
   useShellShortcuts();
   useUndoShortcuts();
@@ -61,13 +63,15 @@ export function AppShell() {
   else if (mainView === "newProject" && !projectOpen) main = <ProjectSetup mode="new" />;
   else if (!projectOpen) main = <StartScreen />;
   else if (mainView === "projectSetup") main = <ProjectSetup mode="edit" />;
-  else if (mainView === "gridsStoreys") main = <GridsStoreysScreen />;
+  else if (mainView === "grids") main = <GridsScreen />;
+  else if (mainView === "storeys") main = <StoreysScreen />;
   else if (mainView === "soils") main = <SoilsScreen />;
   else main = <PlanCanvas />;
 
   return (
     <div className="flex h-screen flex-col bg-bg font-sans text-text">
       <TopBar />
+      <TabBar />
       <NoticeBanner />
       <div className="flex min-h-0 flex-1">
         <Sidebar />

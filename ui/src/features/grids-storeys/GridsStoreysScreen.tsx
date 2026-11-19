@@ -1,4 +1,5 @@
-// Sidebar → Grids & Storeys (spec 09 step 2): base level and storeys, then the grids.
+// The Storeys tab (base level and the storey table) and the Grids tab (spec 09 step 2; split
+// into two tabs by the UI restructure, unit 3.5f).
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../components/Button";
@@ -11,22 +12,15 @@ import { StoreyTable } from "./StoreyTable";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { useGridsStoreysStore } from "./gridsStoreysStore";
 
-export function GridsStoreysScreen() {
-  const view = useGridsStoreysStore((s) => s.view);
-  const { setBaseLevel, addGrid, deleteGrid } = useGridsStoreysStore();
-  // Opens on the grid selected in the model tree, if any (unit 3.5c).
-  const [chosen, setChosen] = useState<string | null>(
-    () => selectedOfKind(useSelectionStore.getState().selectedIds, "grid")[0] ?? null,
-  );
-  const [deleting, setDeleting] = useState<string | null>(null);
-  if (!view) {
-    return <p className="p-4 text-sm text-text-muted">Loading grids and storeys…</p>;
-  }
-  const grid = view.grids.find((g) => g.id === chosen) ?? view.grids[0] ?? null;
+const LOADING = <p className="p-4 text-sm text-text-muted">Loading grids and storeys…</p>;
 
+export function StoreysScreen() {
+  const view = useGridsStoreysStore((s) => s.view);
+  const setBaseLevel = useGridsStoreysStore((s) => s.setBaseLevel);
+  if (!view) return LOADING;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
-      <h2 className="text-base font-semibold">Grids &amp; Storeys</h2>
+      <h2 className="text-base font-semibold">Storeys</h2>
       <Panel title="Storeys">
         <div className="flex flex-col gap-3">
           <div className="w-44">
@@ -39,6 +33,24 @@ export function GridsStoreysScreen() {
           <StoreyTable storeys={view.storeys} unit={view.length_unit_label} />
         </div>
       </Panel>
+    </div>
+  );
+}
+
+export function GridsScreen() {
+  const view = useGridsStoreysStore((s) => s.view);
+  const { addGrid, deleteGrid } = useGridsStoreysStore();
+  // Opens on the grid selected in the model tree, if any (unit 3.5c).
+  const [chosen, setChosen] = useState<string | null>(
+    () => selectedOfKind(useSelectionStore.getState().selectedIds, "grid")[0] ?? null,
+  );
+  const [deleting, setDeleting] = useState<string | null>(null);
+  if (!view) return LOADING;
+  const grid = view.grids.find((g) => g.id === chosen) ?? view.grids[0] ?? null;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
+      <h2 className="text-base font-semibold">Grids</h2>
       <Panel title="Grids">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">

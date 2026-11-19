@@ -38,23 +38,27 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 ## 3. Layout
 
 ```
-┌────────────────────────────────────────────────────────────────────┐
-│ Top bar: project name · code badge (BS 8110 / EC2) · storey picker │
-│          · Validate · Analyse · Design · Re-run out-of-date · PDF  │
-├──────┬──────────────────────────────────────────────┬──────────────┤
-│ Side │                                              │ Calc panel   │
-│ bar  │          Full-screen canvas                  │ (opens when  │
-│(coll-│   plan view · grid · underlay · elements     │ an element   │
-│apsi- │   coloured by status                         │ is clicked)  │
-│ble)  │                                              │              │
-│      │                                              │              │
-├──────┴──────────────────────────────────────────────┴──────────────┤
-│ Status bar: errors (n) · out of date (n) · fails (n) · autosaved ✓ │
-└────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Top bar: project name · code badge (BS 8110 / EC2) · Close · undo/redo · ◐ │
+├────────────────────────────────────────────────────────────────────────────┤
+│ Tabs: Project│Grids│Storeys│Elements│Loads│Soils│Results│Drawings│Reports  │
+│       │ Quick Design: Beam ……… storey picker · Validate · Analyse · Design │
+│       · Re-run out-of-date · PDF                                           │
+├──────────┬───────────────────────────────────────────────┬─────────────────┤
+│ MODEL  ⇊ │                                               │ Properties |    │
+│ building │        Main area: the active tab's page       │ Calculations    │
+│ ▸ Grids  │   (Elements = full-screen canvas: plan view · │ (opens when an  │
+│ ▸ Storeys│    grid · underlay · elements by status)      │ element is      │
+│ ▸ Found- │                                               │ clicked)        │
+│   ations │                                               │                 │
+├──────────┴───────────────────────────────────────────────┴─────────────────┤
+│ Status bar: errors (n) · out of date (n) · fails (n) · autosaved ✓         │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Sidebar** (collapsible, resizable like the calc panel: drag its right edge or focus the handle and use ← → (16 px), Home / End; 200-480 px, default 256 px, remembered in `ui.layout`; no handle when collapsed): Project, Grids and Storeys, Elements, Loads, Soils, Results, Drawings, Reports.
-  - **Model explorer** (VS Code style; Elements opens or closes it; while it is open the section list and Quick Design fold into a compact row of icons at the top (tooltips, keyboard focusable, active section in the accent colour) and the explorer fills the remaining height; closing it restores the full list; hidden when the sidebar is collapsed). The engine builds the tree: root = project name → **Grids** → each grid (eye toggle: show or hide on the canvas) → X lines / Y lines → line labels; **Storeys** (top-down, current storey ●) → each storey → Columns / Beams / Slabs / Walls with counts → element ids; **Foundations** → ids. Rows: chevron (click = expand only), indent guides, type icon, label, grey detail and count; hover row; selected row = `selection` tint with normal text and a 2 px accent bar on the left; keyboard focus = 2 px accent outline inside the row; "Collapse all" in the header. Folder label click toggles it (VS Code). Click a grid: select, highlight on the canvas, zoom to it; double-click or Enter: open it in Grids & Storeys. Click a grid line: select and highlight only that line. Click a storey: make it current (same as the top-bar picker). Click an element: switch to its storey, then select it. Keyboard: ↑ ↓ Home End move, → expands or goes to the first child, ← collapses or goes to the parent, Space selects, Enter opens, V shows or hides the focused grid. The expanded nodes are saved with the project as a view setting that marks nothing out of date.
+- **Tab bar** (under the top bar; unit 3.5f, founder 2026-11-19): page tabs Project, Grids, Storeys, Elements, Loads, Soils, Results, Drawings, Reports in that order, then **Quick Design: Beam** after a separator (works without a project). Clicking a tab shows its page in the main area; the active tab is underlined in the accent colour; Ctrl+1…Ctrl+9 switch tabs in order. Project is the project setup (the Start screen while no project is open); Elements is the plan canvas; Loads, Results, Drawings and Reports show the canvas until their specs. Without an open project only Project and Quick Design work (the others say "Open a project first"). The storey picker and Validate / Analyse / Design / Re-run out-of-date / PDF sit at the right end. The row never overflows: when it is too narrow (e.g. 1366 px wide) the actions first collapse to icons (tooltip names the action and its reason), then tabs from the end move into a "More ▾" menu.
+- **Sidebar** = the model explorer only (collapsible to a thin rail with Ctrl+B, resizable like the calc panel: drag its right edge or focus the handle and use ← → (16 px), Home / End; 200-480 px, default 256 px, remembered in `ui.layout`; no handle when collapsed). "No project open" while none is open.
+  - **Model explorer** (VS Code style; header "MODEL" with Collapse all and the sidebar collapse button). The engine builds the tree: root = project name → **Grids** → each grid (eye toggle: show or hide on the canvas) → X lines / Y lines → line labels; **Storeys** (top-down, current storey ●) → each storey with its level → Columns / Beams / Slabs / Walls with counts → element ids; **Foundations** (count of foundations) → **Soil profiles** → soil ids ("Laterite · 150.0 kPa"), **Pads** / **Strips** / **Combined** with counts → foundation ids (supports · soil). Rows: chevron (click = expand only), indent guides, type icon, label, grey detail and count; hover row; selected row = `selection` tint with normal text and a 2 px accent bar on the left; keyboard focus = 2 px accent outline inside the row; "Collapse all" in the header. Folder label click toggles it (VS Code). Click a grid: select, highlight on the canvas, zoom to it; double-click or Enter: open it in the Grids tab. Click a grid line: select and highlight only that line. Click a storey: make it current (same as the storey picker). Click an element: switch to its storey (foundations have none), then select it (Properties opens). Click a soil: select it (`soil:SP1`) and open the Soils tab with its row highlighted. Keyboard: ↑ ↓ Home End move, → expands or goes to the first child, ← collapses or goes to the parent, Space selects, Enter opens, V shows or hides the focused grid. The expanded nodes are saved with the project as a view setting that marks nothing out of date.
 - **Canvas:** fills the screen. A view switch in the top-left corner toggles **2D Plan | 3D | Split**.
   - **2D Plan:** pan, zoom, snap to grid, intersections and underlay. All editing happens here.
   - **Snapping** (always on in v1; a toggle comes with the placement tools, spec 10): grid intersections (within a grid and between visible grids where both drawn lines meet; from the engine) > element endpoints > midpoints > grid lines, within 10 px on screen. A marker in the accent colour shows the snap, its shape names the kind (square intersection, circle endpoint, triangle midpoint, × on a line) and a label says it in words ("Intersection B/2"); the status bar shows the snapped coordinates and the label. No snapping while panning; hidden grids give no snaps.
@@ -75,7 +79,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 8. **Report builder:** choose elements, generate calc sheets, BBS and drawings as PDF
 
 ## 5. Interaction rules
-- Selecting an element anywhere (canvas, model tree, table, error list) selects it everywhere. There is one selection store; its keys name the kind and the id (`grid:G1`, `gridline:G1:B`, `storey:S1`, `element:B3`) because ids are unique only within a kind.
+- Selecting an element anywhere (canvas, model tree, table, error list) selects it everywhere. There is one selection store; its keys name the kind and the id (`grid:G1`, `gridline:G1:B`, `storey:S1`, `element:B3`, `soil:SP1`) because ids are unique only within a kind.
 - Destructive actions (delete storey, change design code) need confirmation and are undoable.
 - Changing the design code marks **all** results out of date.
 - Overrides need a reason in a modal before they're saved, and show the hatch pattern afterwards.

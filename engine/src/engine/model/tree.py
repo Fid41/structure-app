@@ -4,26 +4,37 @@ the UI only renders it.
     <project name>
       Grids (n)      → each grid (eye) → X lines (n) / Y lines (n) → line labels
       Storeys (n)    → each storey, top-down → Columns / Beams / Slabs / Walls (n) → ids
-      Foundations (n) → foundation ids
+      Foundations (n) → Soil profiles (n) → soil ids
+                        Pads / Strips / Combined (n) → foundation ids
 
 Every node has a unique `key` (its path); nodes that can be selected also carry their
-`select_key` ("grid:G1", "gridline:G1:B", "storey:GF", "element:C1"), shared by every place
-the same thing appears (a column spanning two storeys appears under both). Columns and walls
-are listed under every storey from `storey_from` to `storey_to`, as `tree_counts` counts them.
+`select_key` ("grid:G1", "gridline:G1:B", "storey:GF", "element:C1", "soil:SP1"), shared by
+every place the same thing appears (a column spanning two storeys appears under both). Columns
+and walls are listed under every storey from `storey_from` to `storey_to`, as `tree_counts`
+counts them.
 """
 
 from dataclasses import dataclass, field
 from typing import Literal
 
 from engine.calc_trace.display import format_fixed, length_text, level_text_m
-from engine.model.elements import Beam, Column, Element, Foundation, Slab, Wall
+from engine.model.elements import (
+    Beam,
+    Column,
+    Element,
+    Foundation,
+    FoundationType,
+    Slab,
+    SoilProfile,
+    Wall,
+)
 from engine.model.geometry import Grid, Storey
 from engine.model.project import Project
 from engine.units import mm_to_length, mm_to_m
 from engine.validation.cantilevers import is_cantilever
 
 # How a node behaves: folders expand on a label click (VS Code); the rest select.
-NodeKind = Literal["folder", "grid", "grid_line", "storey", "element"]
+NodeKind = Literal["folder", "grid", "grid_line", "storey", "element", "soil"]
 # What a node is, for its icon only.
 NodeIcon = Literal[
     "project",
@@ -43,7 +54,14 @@ NodeIcon = Literal[
     "walls",
     "wall",
     "foundations",
-    "foundation",
+    "soils",
+    "soil",
+    "pads",
+    "pad",
+    "strips",
+    "strip",
+    "combined_footings",
+    "combined_footing",
 ]
 
 ROOT_KEY = "project"
@@ -54,6 +72,7 @@ FOUNDATIONS_KEY = "foundations"
 DEFAULT_EXPANDED: tuple[str, ...] = (ROOT_KEY, GRIDS_KEY, STOREYS_KEY)
 ANGLE_DECIMALS_deg = 3
 SECTION_DECIMALS_mm = 0
+BEARING_DECIMALS_kPa = 1  # as on the Soils page
 
 ElementFolder = Literal["columns", "beams", "slabs", "walls"]
 _FOLDERS: tuple[tuple[ElementFolder, str, type[Element]], ...] = (
@@ -61,6 +80,12 @@ _FOLDERS: tuple[tuple[ElementFolder, str, type[Element]], ...] = (
     ("beams", "Beams", Beam),
     ("slabs", "Slabs", Slab),
     ("walls", "Walls", Wall),
+)
+# Foundation folders: (type, key, folder icon, label, row icon).
+_FOUNDATION_FOLDERS: tuple[tuple[FoundationType, str, NodeIcon, str, NodeIcon], ...] = (
+    ("pad", "pads", "pads", "Pads", "pad"),
+    ("strip", "strips", "strips", "Strips", "strip"),
+    ("combined", "combined", "combined_footings", "Combined", "combined_footing"),
 )
 _ELEMENT_ICON: dict[ElementFolder, NodeIcon] = {
     "columns": "column",
@@ -110,7 +135,8 @@ def _element_detail(element: Element, project: Project) -> str:
         return size + (" · cantilever" if element.cantilever is not None else "")
     if isinstance(element, Wall):
         return f"{_mm(element.thickness_mm)} mm" + (" · core" if element.is_core else "")
-    return element.foundation_type
+    supports = ", ".join(element.supports)
+    return f"{supports} · {element.soil_ref}"
 
 
 def _grid_node(grid: Grid, project: Project) -> TreeNode:
@@ -184,23 +210,55 @@ def _storey_node(storey: Storey, project: Project, order: dict[str, int]) -> Tre
     )
 
 
+def _soil_node(soil: SoilProfile, folder_key: str) -> TreeNode:
+    bearing = format_fixed(soil.bearing_capacity_kPa, BEARING_DECIMALS_kPa)
+    return TreeNode(
+        key=f"{folder_key}/{soil.id}",
+        kind="soil",
+        icon="soil",
+        label=soil.id,
+        detail=f"{soil.name} · {bearing} kPa",
+        select_key=f"soil:{soil.id}",
+    )
+
+
+def _foundations_node(project: Project) -> TreeNode:
+    """Soil profiles, then foundations grouped by type; the count is the foundations."""
+    soils_key = f"{FOUNDATIONS_KEY}/soils"
+    soils = tuple(_soil_node(s, soils_key) for s in project.soils)
+    folders = [_folder(soils_key, "soils", "Soil profiles", soils)]
+    found = [e for e in project.elements if isinstance(e, Foundation)]
+    for ftype, key, icon, label, row_icon in _FOUNDATION_FOLDERS:
+        folder_key = f"{FOUNDATIONS_KEY}/{key}"
+        rows = tuple(
+            TreeNode(
+                key=f"{folder_key}/{e.id}",
+                kind="element",
+                icon=row_icon,
+                label=e.id,
+                detail=_element_detail(e, project),
+                select_key=f"element:{e.id}",
+            )
+            for e in found
+            if e.foundation_type == ftype
+        )
+        folders.append(_folder(folder_key, icon, label, rows))
+    return TreeNode(
+        FOUNDATIONS_KEY,
+        "folder",
+        "foundations",
+        "Foundations",
+        count=len(found),
+        children=tuple(folders),
+    )
+
+
 def model_tree(project: Project) -> TreeNode:
     """The whole explorer tree; storeys top-down (stored lowest first)."""
     order = {s.id: i for i, s in enumerate(project.storeys)}
     grids = tuple(_grid_node(g, project) for g in project.grids)
     storeys = tuple(_storey_node(s, project, order) for s in reversed(project.storeys))
-    foundations = tuple(
-        TreeNode(
-            key=f"{FOUNDATIONS_KEY}/{e.id}",
-            kind="element",
-            icon="foundation",
-            label=e.id,
-            detail=_element_detail(e, project),
-            select_key=f"element:{e.id}",
-        )
-        for e in project.elements
-        if isinstance(e, Foundation)
-    )
+    foundations = _foundations_node(project)
     return TreeNode(
         key=ROOT_KEY,
         kind="folder",
@@ -209,7 +267,7 @@ def model_tree(project: Project) -> TreeNode:
         children=(
             _folder(GRIDS_KEY, "grids", "Grids", grids),
             _folder(STOREYS_KEY, "storeys", "Storeys", storeys),
-            _folder(FOUNDATIONS_KEY, "foundations", "Foundations", foundations),
+            foundations,
         ),
     )
 

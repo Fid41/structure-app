@@ -1,7 +1,8 @@
-// Grids & Storeys screen and storey picker (spec 09 step 2b), against recorded engine
+// Grids and Storeys tabs and the storey picker (spec 09 step 2b), against recorded engine
 // responses (test/fakeGridsEngine.ts). Every number checked is the engine's text.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { openTab } from "../../test/tabs";
 import { AppProviders } from "../../test/AppProviders";
 import {
   RECORDED_PATH,
@@ -39,16 +40,17 @@ afterEach(() => {
 });
 
 /** Open the recorded project with its grids and storeys as after step `from`. */
-async function openScreen(from = "load"): Promise<void> {
+/** Open the recorded project as after step `from`, on the Storeys or Grids tab. */
+async function openScreen(from = "load", tab: "Storeys" | "Grids" = "Storeys"): Promise<void> {
   grids = installGridsReplay(from);
   await act(() => useProjectStore.getState().openProject(RECORDED_PATH));
   render(<AppShell />, { wrapper: AppProviders });
-  fireEvent.click(
-    within(screen.getByRole("navigation", { name: "Sidebar" })).getByRole("button", {
-      name: "Grids & Storeys",
-    }),
-  );
-  await screen.findByRole("heading", { name: "Grids & Storeys" });
+  await showTab(tab);
+}
+
+async function showTab(tab: "Storeys" | "Grids"): Promise<void> {
+  openTab(tab);
+  await screen.findByRole("heading", { name: tab, level: 2 });
 }
 
 function edits(): unknown[] {
@@ -243,7 +245,7 @@ describe("storey picker", () => {
 
 describe("grids", () => {
   it("adds a grid, quick bays and single lines with the engine's labels", async () => {
-    await openScreen("delete-level-1");
+    await openScreen("delete-level-1", "Grids");
     expect(screen.getByText("No grids yet.")).toBeInTheDocument();
     click("Add orthogonal grid");
     await settled(1);
@@ -296,7 +298,7 @@ describe("grids", () => {
   });
 
   it("a spacing edit moves the lines after it; move keeps bays; delete keeps lines put", async () => {
-    await openScreen("y-line-label");
+    await openScreen("y-line-label", "Grids");
     commitField("Spacing to line C", "7500");
     await settled(1);
     expect(lineRows("X").map((r) => r[2])).toEqual([
@@ -325,7 +327,7 @@ describe("grids", () => {
   });
 
   it("a skewed grid shows its angle; origin edits are sent; delete needs confirmation", async () => {
-    await openScreen("delete-b");
+    await openScreen("delete-b", "Grids");
     click("Add skewed grid");
     await settled(1);
     click("G2 · skewed");
@@ -377,23 +379,23 @@ describe("grids", () => {
 
 it("grids and storeys show again after close and reopen", async () => {
   await openScreen("delete-b");
-  const before = [storeyRows(), lineRows("X"), lineRows("Y")];
+  const storeysBefore = storeyRows();
+  await showTab("Grids");
+  const linesBefore = [lineRows("X"), lineRows("Y")];
   await act(() => useProjectStore.getState().closeProject());
   expect(useGridsStoreysStore.getState().view).toBeNull();
   await act(() => useProjectStore.getState().openProject(RECORDED_PATH));
-  useLayoutStore.getState().setMainView("gridsStoreys");
-  await screen.findByRole("heading", { name: "Grids & Storeys" });
-  await waitFor(() => expect([storeyRows(), lineRows("X"), lineRows("Y")]).toEqual(before));
+  act(() => useLayoutStore.getState().setMainView("storeys"));
+  await screen.findByRole("heading", { name: "Storeys", level: 2 });
+  await waitFor(() => expect(storeyRows()).toEqual(storeysBefore));
+  await showTab("Grids");
+  await waitFor(() => expect([lineRows("X"), lineRows("Y")]).toEqual(linesBefore));
   expect(stateAfter("delete-b").view.storeys).toHaveLength(2);
 });
 
 it("the project setup sends the skip I and O setting", async () => {
   await openScreen();
-  fireEvent.click(
-    within(screen.getByRole("navigation", { name: "Sidebar" })).getByRole("button", {
-      name: "Project",
-    }),
-  );
+  openTab("Project");
   const box = await screen.findByLabelText("Skip I and O in suggested grid labels");
   expect(box).toBeChecked();
   fireEvent.click(box);
@@ -402,19 +404,20 @@ it("the project setup sends the skip I and O setting", async () => {
 
 it("field suffixes and table headers show the engine's length unit", async () => {
   await openScreen("add-grid");
-  const xLines = screen.getByRole("region", { name: "X lines of grid G1" });
-  expect(within(xLines).getByRole("columnheader", { name: "Spacing (mm)" })).toBeInTheDocument();
-  expect(within(xLines).getByRole("columnheader", { name: "Offset (mm)" })).toBeInTheDocument();
+  const suffix = (label: string) =>
+    within(screen.getByLabelText(label).parentElement as HTMLElement).getByTestId("unit-suffix")
+      .textContent;
   expect(screen.getByRole("columnheader", { name: "Height (mm)" }).className).toContain(
     "whitespace-nowrap",
   );
   expect(screen.getByRole("columnheader", { name: "Level (m)" })).toBeInTheDocument();
-  const suffix = (label: string) =>
-    within(screen.getByLabelText(label).parentElement as HTMLElement).getByTestId("unit-suffix")
-      .textContent;
-  expect(suffix("Origin x")).toBe("mm");
   expect(suffix("Height")).toBe("mm");
   expect(suffix("Height of Ground")).toBe("mm");
+  await showTab("Grids");
+  const xLines = screen.getByRole("region", { name: "X lines of grid G1" });
+  expect(within(xLines).getByRole("columnheader", { name: "Spacing (mm)" })).toBeInTheDocument();
+  expect(within(xLines).getByRole("columnheader", { name: "Offset (mm)" })).toBeInTheDocument();
+  expect(suffix("Origin x")).toBe("mm");
   // Empty axes say how to start.
   expect(
     within(xLines).getByText(
@@ -426,11 +429,7 @@ it("field suffixes and table headers show the engine's length unit", async () =>
 
 it("the project setup sends the length unit", async () => {
   await openScreen();
-  fireEvent.click(
-    within(screen.getByRole("navigation", { name: "Sidebar" })).getByRole("button", {
-      name: "Project",
-    }),
-  );
+  openTab("Project");
   const select = await screen.findByLabelText("Length unit (grids, storey heights)");
   expect(select).toHaveValue("mm");
   fireEvent.change(select, { target: { value: "m" } });
@@ -439,8 +438,6 @@ it("the project setup sends the length unit", async () => {
 
 it("the model tree eye toggle hides and shows a grid through the engine (unit 3.5c)", async () => {
   await openScreen("skewed-second-line");
-  const sidebar = screen.getByRole("navigation", { name: "Sidebar" });
-  fireEvent.click(within(sidebar).getByRole("button", { name: "Elements" }));
   const tree = screen.getByRole("tree", { name: "Model tree" });
   const g2 = () => within(tree).getByRole("treeitem", { name: /^G2/ });
   fireEvent.click(within(g2()).getByRole("button", { name: "Hide grid G2" }));
@@ -453,8 +450,6 @@ it("the model tree eye toggle hides and shows a grid through the engine (unit 3.
 
 it("closing the project clears the selection", async () => {
   await openScreen("skewed-second-line");
-  const sidebar = screen.getByRole("navigation", { name: "Sidebar" });
-  fireEvent.click(within(sidebar).getByRole("button", { name: "Elements" }));
   fireEvent.click(screen.getByRole("treeitem", { name: /^G1/ }));
   expect(useSelectionStore.getState().selectedIds).toEqual(["grid:G1"]);
   await act(() => useProjectStore.getState().closeProject());
@@ -463,8 +458,6 @@ it("closing the project clears the selection", async () => {
 
 it("the explorer saves its expanded nodes through the engine (unit 3.5d)", async () => {
   await openScreen("skewed-second-line");
-  const sidebar = screen.getByRole("navigation", { name: "Sidebar" });
-  fireEvent.click(within(sidebar).getByRole("button", { name: "Elements" }));
   const tree = screen.getByRole("tree", { name: "Model tree" });
   const rowKeys = () =>
     within(tree)
@@ -491,8 +484,6 @@ it("the explorer saves its expanded nodes through the engine (unit 3.5d)", async
 
 it("a refused expand state goes back to the engine's and is reported (unit 3.5d)", async () => {
   await openScreen("skewed-second-line");
-  const sidebar = screen.getByRole("navigation", { name: "Sidebar" });
-  fireEvent.click(within(sidebar).getByRole("button", { name: "Elements" }));
   const g2 = () =>
     within(screen.getByRole("tree", { name: "Model tree" }))
       .getAllByRole("treeitem")

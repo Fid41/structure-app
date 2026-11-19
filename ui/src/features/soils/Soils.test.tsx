@@ -1,6 +1,7 @@
 // Soils page (spec 10 step 4b), against recorded engine responses (foundations-session.json).
 // Adding sends every field (null for an empty depth); a cell edit sends ONLY its field
 // (founder); the texts shown are the engine's.
+import { openTab } from "../../test/tabs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
@@ -48,7 +49,7 @@ async function openSoils(from: string) {
   act(() =>
     useProjectStore.setState({ opened: { path, project, code_label, history, notice: null } }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Soils" }));
+  openTab("Soils");
   return screen.getByRole("region", { name: "Soils" });
 }
 

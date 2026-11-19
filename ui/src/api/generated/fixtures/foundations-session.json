@@ -632,7 +632,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -1344,7 +1393,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -2137,7 +2235,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -2988,7 +3135,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -3931,7 +4127,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -4960,7 +5205,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -6063,7 +6357,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -7277,7 +7620,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -8529,7 +8921,56 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -9792,7 +10233,69 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -11087,13 +11590,75 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/pads/F1",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F1",
+                        "detail": "C1 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
                     "children": []
@@ -12454,37 +13019,99 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 3,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/pads/F1",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F1",
+                        "detail": "C1 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/pads/F2",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F2",
+                        "detail": "C2 · SP1",
+                        "count": null,
+                        "select_key": "element:F2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/pads/F3",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F3",
+                        "detail": "C3 · SP1",
+                        "count": null,
+                        "select_key": "element:F3",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
                     "children": []
                   },
                   {
-                    "key": "foundations/F2",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F2",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F2",
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/F3",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F3",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F3",
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
                     "children": []
@@ -13900,13 +14527,75 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/pads/F1",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F1",
+                        "detail": "C1 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
                     "children": []
@@ -15225,7 +15914,69 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -16512,7 +17263,81 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -17816,7 +18641,81 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -19118,7 +20017,81 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -20420,7 +21393,81 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -21750,7 +22797,93 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 3,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP3",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP3",
+                        "detail": "Clay · 100.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP3",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -23068,7 +24201,81 @@
                 "select_key": null,
                 "storey_id": null,
                 "visible": null,
-                "children": []
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -24386,16 +25593,90 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "combined",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
                     "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/combined/F1",
+                        "kind": "element",
+                        "icon": "combined_footing",
+                        "label": "F1",
+                        "detail": "C1, C2 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -25768,28 +27049,103 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "combined",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/pads/F2",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F2",
+                        "detail": "C3 · SP1",
+                        "count": null,
+                        "select_key": "element:F2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
                     "children": []
                   },
                   {
-                    "key": "foundations/F2",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F2",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F2",
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/combined/F1",
+                        "kind": "element",
+                        "icon": "combined_footing",
+                        "label": "F1",
+                        "detail": "C1, C2 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -27211,40 +28567,116 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "combined",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F2",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F2",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F2",
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/pads/F2",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F2",
+                        "detail": "C3 · SP1",
+                        "count": null,
+                        "select_key": "element:F2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F3",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F3",
-                    "detail": "strip",
-                    "count": null,
-                    "select_key": "element:F3",
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/strips/F3",
+                        "kind": "element",
+                        "icon": "strip",
+                        "label": "F3",
+                        "detail": "W1 · SP2",
+                        "count": null,
+                        "select_key": "element:F3",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/combined/F1",
+                        "kind": "element",
+                        "icon": "combined_footing",
+                        "label": "F1",
+                        "detail": "C1, C2 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -28725,40 +30157,116 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "combined",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F2",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F2",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F2",
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/pads/F2",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F2",
+                        "detail": "C3 · SP2",
+                        "count": null,
+                        "select_key": "element:F2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F3",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F3",
-                    "detail": "strip",
-                    "count": null,
-                    "select_key": "element:F3",
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/strips/F3",
+                        "kind": "element",
+                        "icon": "strip",
+                        "label": "F3",
+                        "detail": "W1 · SP2",
+                        "count": null,
+                        "select_key": "element:F3",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/combined/F1",
+                        "kind": "element",
+                        "icon": "combined_footing",
+                        "label": "F1",
+                        "detail": "C1, C2 · SP2",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -30228,40 +31736,116 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "combined",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F2",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F2",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F2",
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/pads/F2",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F2",
+                        "detail": "C3 · SP1",
+                        "count": null,
+                        "select_key": "element:F2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F3",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F3",
-                    "detail": "strip",
-                    "count": null,
-                    "select_key": "element:F3",
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/strips/F3",
+                        "kind": "element",
+                        "icon": "strip",
+                        "label": "F3",
+                        "detail": "W1 · SP2",
+                        "count": null,
+                        "select_key": "element:F3",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/combined/F1",
+                        "kind": "element",
+                        "icon": "combined_footing",
+                        "label": "F1",
+                        "detail": "C1, C2 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -31731,40 +33315,116 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "combined",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F2",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F2",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F2",
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/pads/F2",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F2",
+                        "detail": "C3 · SP1",
+                        "count": null,
+                        "select_key": "element:F2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F3",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F3",
-                    "detail": "strip",
-                    "count": null,
-                    "select_key": "element:F3",
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/strips/F3",
+                        "kind": "element",
+                        "icon": "strip",
+                        "label": "F3",
+                        "detail": "W1 · SP2",
+                        "count": null,
+                        "select_key": "element:F3",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/combined/F1",
+                        "kind": "element",
+                        "icon": "combined_footing",
+                        "label": "F1",
+                        "detail": "C1, C2 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -33222,28 +34882,103 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "combined",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/pads/F2",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F2",
+                        "detail": "C3 · SP1",
+                        "count": null,
+                        "select_key": "element:F2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
                     "children": []
                   },
                   {
-                    "key": "foundations/F2",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F2",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F2",
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/combined/F1",
+                        "kind": "element",
+                        "icon": "combined_footing",
+                        "label": "F1",
+                        "detail": "C1, C2 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -34656,40 +36391,116 @@
                 "visible": null,
                 "children": [
                   {
-                    "key": "foundations/F1",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F1",
-                    "detail": "combined",
-                    "count": null,
-                    "select_key": "element:F1",
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 2,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/soils/SP1",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP1",
+                        "detail": "Red laterite · 150.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "foundations/soils/SP2",
+                        "kind": "soil",
+                        "icon": "soil",
+                        "label": "SP2",
+                        "detail": "Dense sand · 200.0 kPa",
+                        "count": null,
+                        "select_key": "soil:SP2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F2",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F2",
-                    "detail": "pad",
-                    "count": null,
-                    "select_key": "element:F2",
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/pads/F2",
+                        "kind": "element",
+                        "icon": "pad",
+                        "label": "F2",
+                        "detail": "C3 · SP1",
+                        "count": null,
+                        "select_key": "element:F2",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   },
                   {
-                    "key": "foundations/F3",
-                    "kind": "element",
-                    "icon": "foundation",
-                    "label": "F3",
-                    "detail": "strip",
-                    "count": null,
-                    "select_key": "element:F3",
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
                     "storey_id": null,
                     "visible": null,
-                    "children": []
+                    "children": [
+                      {
+                        "key": "foundations/strips/F3",
+                        "kind": "element",
+                        "icon": "strip",
+                        "label": "F3",
+                        "detail": "W1 · SP2",
+                        "count": null,
+                        "select_key": "element:F3",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 1,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "foundations/combined/F1",
+                        "kind": "element",
+                        "icon": "combined_footing",
+                        "label": "F1",
+                        "detail": "C1, C2 · SP1",
+                        "count": null,
+                        "select_key": "element:F1",
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }

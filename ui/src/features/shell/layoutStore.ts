@@ -7,16 +7,27 @@ export const LAYOUT_STORAGE_KEY = "ui.layout";
 export const CALC_PANEL_MIN_WIDTH_PX = 280;
 export const CALC_PANEL_MAX_WIDTH_PX = 640;
 export const CALC_PANEL_DEFAULT_WIDTH_PX = 360;
-/** Expanded sidebar width limits (UI layout only); the collapsed sidebar is icons only. */
+/** Expanded sidebar width limits (UI layout only); the collapsed sidebar is a thin rail. */
 export const SIDEBAR_MIN_WIDTH_PX = 200;
 export const SIDEBAR_MAX_WIDTH_PX = 480;
 export const SIDEBAR_DEFAULT_WIDTH_PX = 256;
 
 /** What fills the main area: the canvas (the Start screen while no project is open), the
- * Quick Design beam form (spec 05 step 4), or the project setup form for the open project
- * or a new one (spec 08 step 3). */
+ * Quick Design beam form (spec 05 step 4), the project setup form for the open project or a
+ * new one (spec 08 step 3), or a tab's page. Loads, Results, Drawings and Reports show the
+ * canvas until their specs give them a page. */
 export type MainView =
-  "canvas" | "quickBeam" | "projectSetup" | "newProject" | "gridsStoreys" | "soils";
+  | "canvas"
+  | "quickBeam"
+  | "projectSetup"
+  | "newProject"
+  | "grids"
+  | "storeys"
+  | "soils"
+  | "loads"
+  | "results"
+  | "drawings"
+  | "reports";
 
 /** The right dock's tab (spec 10 step 2c). */
 export type DockTab = "properties" | "calc";
@@ -28,8 +39,6 @@ export interface LayoutState {
   sidebarWidth_px: number;
   bottomDrawerOpen: boolean;
   mainView: MainView;
-  /** Sidebar → Elements model tree shown (unit 3.5c). */
-  modelTreeOpen: boolean;
   dockTab: DockTab;
   /** The user picked Calculations: a new selection keeps it (founder, spec 10 step 2c). */
   calcChosen: boolean;
@@ -42,7 +51,6 @@ export interface LayoutState {
   setCalcPanelWidth: (width_px: number) => void;
   setSidebarWidth: (width_px: number) => void;
   setBottomDrawerOpen: (open: boolean) => void;
-  setModelTreeOpen: (open: boolean) => void;
   /** A tab clicked by the user. */
   chooseDockTab: (tab: DockTab) => void;
   /** Elements were selected: open the dock and show Properties unless Calculations was chosen. */
@@ -58,7 +66,6 @@ type LayoutValues = Pick<
   | "sidebarWidth_px"
   | "bottomDrawerOpen"
   | "mainView"
-  | "modelTreeOpen"
   | "dockTab"
   | "calcChosen"
   | "showSizes"
@@ -71,7 +78,6 @@ type PersistedLayout = Pick<
   | "calcPanelOpen"
   | "calcPanelWidth_px"
   | "sidebarWidth_px"
-  | "modelTreeOpen"
   | "dockTab"
   | "calcChosen"
   | "showSizes"
@@ -84,7 +90,6 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   sidebarWidth_px: SIDEBAR_DEFAULT_WIDTH_PX,
   bottomDrawerOpen: false,
   mainView: "canvas",
-  modelTreeOpen: false,
   dockTab: "properties",
   calcChosen: false,
   showSizes: true,
@@ -131,7 +136,6 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
     calcPanelOpen,
     calcPanelWidth_px,
     sidebarWidth_px,
-    modelTreeOpen,
     dockTab,
     calcChosen,
     showSizes,
@@ -142,7 +146,6 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
   if (typeof showSizes === "boolean") result.showSizes = showSizes;
   if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
   if (typeof calcPanelOpen === "boolean") result.calcPanelOpen = calcPanelOpen;
-  if (typeof modelTreeOpen === "boolean") result.modelTreeOpen = modelTreeOpen;
   if (typeof calcPanelWidth_px === "number" && Number.isFinite(calcPanelWidth_px)) {
     result.calcPanelWidth_px = clampCalcPanelWidth(calcPanelWidth_px);
   }
@@ -163,7 +166,6 @@ export const useLayoutStore = create<LayoutState>()(
       setCalcPanelWidth: (width_px) => set({ calcPanelWidth_px: clampCalcPanelWidth(width_px) }),
       setSidebarWidth: (width_px) => set({ sidebarWidth_px: clampSidebarWidth(width_px) }),
       setBottomDrawerOpen: (open) => set({ bottomDrawerOpen: open }),
-      setModelTreeOpen: (open) => set({ modelTreeOpen: open }),
       chooseDockTab: (tab) => set({ dockTab: tab, calcChosen: tab === "calc" }),
       showSelection: () =>
         set((state) => ({
@@ -181,7 +183,6 @@ export const useLayoutStore = create<LayoutState>()(
         calcPanelOpen: state.calcPanelOpen,
         calcPanelWidth_px: state.calcPanelWidth_px,
         sidebarWidth_px: state.sidebarWidth_px,
-        modelTreeOpen: state.modelTreeOpen,
         dockTab: state.dockTab,
         calcChosen: state.calcChosen,
         showSizes: state.showSizes,

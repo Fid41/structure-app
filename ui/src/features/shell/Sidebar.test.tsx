@@ -1,34 +1,34 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
+import { resetProjectStore } from "../project/projectStore";
 import { LAYOUT_DEFAULTS, LAYOUT_STORAGE_KEY, useLayoutStore } from "./layoutStore";
-import { SIDEBAR_SECTIONS, Sidebar } from "./Sidebar";
+import { Sidebar } from "./Sidebar";
 
 beforeEach(() => {
   useLayoutStore.setState(LAYOUT_DEFAULTS);
   window.localStorage.clear();
+  resetProjectStore();
 });
 
 function sidebar(): HTMLElement {
   return screen.getByRole("navigation", { name: "Sidebar" });
 }
 
-describe("Sidebar", () => {
-  it("lists the eight sections with visible labels when expanded", () => {
+describe("Sidebar (model explorer only, unit 3.5f)", () => {
+  it("holds no page navigation; without a project it says so", () => {
     render(<Sidebar />, { wrapper: AppProviders });
-    expect(SIDEBAR_SECTIONS).toHaveLength(8);
-    for (const { label } of SIDEBAR_SECTIONS) {
-      expect(within(sidebar()).getByText(label)).toBeInTheDocument();
+    expect(sidebar()).toHaveTextContent("No project open");
+    for (const label of ["Project", "Grids & Storeys", "Loads", "Soils", "Quick Design: Beam"]) {
+      expect(screen.queryByRole("button", { name: label })).not.toBeInTheDocument();
     }
   });
 
-  it("collapses to icons only, keeping each section's accessible name", () => {
+  it("collapses to a thin rail with an expand button", () => {
     render(<Sidebar />, { wrapper: AppProviders });
     fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar (Ctrl+B)" }));
-
     expect(sidebar()).toHaveAttribute("data-collapsed", "true");
-    expect(within(sidebar()).queryByText("Loads")).not.toBeInTheDocument();
-    expect(within(sidebar()).getByRole("button", { name: "Loads" })).toBeInTheDocument();
+    expect(screen.queryByTestId("model-tree-box")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Expand sidebar (Ctrl+B)" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -48,18 +48,5 @@ describe("Sidebar", () => {
     render(<Sidebar />, { wrapper: AppProviders });
 
     expect(sidebar()).toHaveAttribute("data-collapsed", "true");
-  });
-
-  it("has Quick Design → Beam, named by a tooltip label when collapsed", () => {
-    render(<Sidebar />, { wrapper: AppProviders });
-    expect(within(sidebar()).getByText("Quick Design")).toBeInTheDocument();
-    fireEvent.click(within(sidebar()).getByRole("button", { name: "Beam" }));
-    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
-
-    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar (Ctrl+B)" }));
-    expect(within(sidebar()).getByRole("button", { name: "Quick Design: Beam" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
   });
 });

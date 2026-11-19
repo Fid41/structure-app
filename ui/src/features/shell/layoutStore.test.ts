@@ -26,9 +26,8 @@ describe("layoutStore", () => {
     expect(useLayoutStore.getState().calcPanelWidth_px).toBe(640);
   });
 
-  it("saves sidebar, calc panel and model tree state but not the drawer or the main view", () => {
+  it("saves sidebar and calc panel state but not the drawer or the main view", () => {
     useLayoutStore.getState().toggleSidebar();
-    useLayoutStore.getState().setModelTreeOpen(true);
     useLayoutStore.getState().toggleCalcPanel();
     useLayoutStore.getState().setCalcPanelWidth(500);
     useLayoutStore.getState().setBottomDrawerOpen(true);
@@ -43,7 +42,6 @@ describe("layoutStore", () => {
       calcPanelOpen: false,
       calcPanelWidth_px: 500,
       sidebarWidth_px: 256,
-      modelTreeOpen: true,
       // spec 10 step 2c: the dock tab, a chosen Calculations tab and the sizes toggle
       dockTab: "properties",
       calcChosen: false,
@@ -75,14 +73,11 @@ describe("layoutStore", () => {
     expect(state.calcPanelWidth_px).toBe(420);
   });
 
-  it("restores the model tree open state and ignores a wrong type", async () => {
-    save(JSON.stringify({ state: { modelTreeOpen: true }, version: 1 }));
+  it("ignores the old model tree open state (the explorer is always shown, unit 3.5f)", async () => {
+    save(JSON.stringify({ state: { modelTreeOpen: true, sidebarCollapsed: true }, version: 1 }));
     await useLayoutStore.persist.rehydrate();
-    expect(useLayoutStore.getState().modelTreeOpen).toBe(true);
-    useLayoutStore.setState({ modelTreeOpen: false });
-    save(JSON.stringify({ state: { modelTreeOpen: "open" }, version: 1 }));
-    await useLayoutStore.persist.rehydrate();
-    expect(useLayoutStore.getState().modelTreeOpen).toBe(false);
+    expect(useLayoutStore.getState()).not.toHaveProperty("modelTreeOpen");
+    expect(useLayoutStore.getState().sidebarCollapsed).toBe(true);
   });
 
   it("restores a saved sidebar width, clamped to 200-480 px, and ignores a wrong type", async () => {

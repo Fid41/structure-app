@@ -101,7 +101,22 @@ def test_sample_project_tree() -> None:
                     ),
                 ],
             ),
-            ("Foundations", None, 3, [("F1", "pad"), ("F2", "pad"), ("F3", "strip")]),
+            (
+                "Foundations",
+                None,
+                3,
+                [
+                    (
+                        "Soil profiles",
+                        None,
+                        2,
+                        [("SOIL1", "Stiff clay · 150.0 kPa"), ("SOIL2", "Dense sand · 200.0 kPa")],
+                    ),
+                    ("Pads", None, 2, [("F1", "C1 · SOIL1"), ("F2", "C2 · SOIL1")]),
+                    ("Strips", None, 1, [("F3", "W1 · SOIL2")]),
+                    ("Combined", None, 0),
+                ],
+            ),
         ],
     )
 
@@ -126,13 +141,16 @@ def test_kinds_icons_and_selection_keys() -> None:
         ("storey:L1/columns/C1", "L1", "column"),
         ("storey:GF/columns/C1", "GF", "column"),
     ]
-    f1 = rows["foundations/F1"]
-    assert (f1.kind, f1.icon, f1.select_key, f1.storey_id) == (
-        "element",
-        "foundation",
-        "element:F1",
-        None,
+    f1 = rows["foundations/pads/F1"]
+    assert (f1.kind, f1.icon, f1.select_key, f1.storey_id) == ("element", "pad", "element:F1", None)
+    assert rows["foundations/strips/F3"].icon == "strip"
+    assert [rows[k].icon for k in ("foundations/soils", "foundations/pads")] == ["soils", "pads"]
+    assert (rows["foundations/strips"].icon, rows["foundations/combined"].icon) == (
+        "strips",
+        "combined_footings",
     )
+    soil = rows["foundations/soils/SOIL1"]
+    assert (soil.kind, soil.icon, soil.select_key) == ("soil", "soil", "soil:SOIL1")
 
 
 def test_keys_are_unique() -> None:
@@ -157,7 +175,21 @@ def test_empty_project() -> None:
         "New job",
         None,
         None,
-        [("Grids", None, 0), ("Storeys", None, 0), ("Foundations", None, 0)],
+        [
+            ("Grids", None, 0),
+            ("Storeys", None, 0),
+            (
+                "Foundations",
+                None,
+                0,
+                [
+                    ("Soil profiles", None, 0),
+                    ("Pads", None, 0),
+                    ("Strips", None, 0),
+                    ("Combined", None, 0),
+                ],
+            ),
+        ],
     )
 
 

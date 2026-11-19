@@ -64,11 +64,11 @@ describe("Sidebar resize", () => {
     expect(saved.state.sidebarWidth_px).toBe(272);
   });
 
-  it("has no handle when collapsed (icons only)", () => {
+  it("has no handle when collapsed (a thin rail)", () => {
     useLayoutStore.setState({ sidebarCollapsed: true, sidebarWidth_px: 400 });
     render(<Sidebar />, { wrapper: AppProviders });
     expect(screen.queryByRole("separator", { name: "Resize sidebar" })).toBeNull();
-    expect(sidebar().className).toContain("w-12");
+    expect(sidebar().className).toContain("w-10");
     expect(sidebar().style.width).toBe("");
   });
 });
