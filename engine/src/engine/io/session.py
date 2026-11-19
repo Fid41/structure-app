@@ -17,6 +17,8 @@ Rules (founder, unit 3.2):
   open.
 - Every model edit is recorded in the undo history (`apply`); view-only edits (`edit`) are
   not. The history lives for the open session only (spec 10 step 1a).
+- Underlay display geometry (spec 11 step 2) is held beside the model by drawing id and
+  saved with it; drawing ids are never reused in a session, so undo finds its geometry.
 """
 
 import os
@@ -44,12 +46,16 @@ from engine.io.project_store import (
     create_project,
     is_project_file,
     open_project,
+    read_underlay_geometry,
     require_project_path,
     save_project,
 )
+from engine.io.underlay_inspect import Inspections
+from engine.model.commands import next_id
 from engine.model.geometry import stack_storeys
 from engine.model.project import Project, mark_results_out_of_date
 from engine.model.settings import ProjectSettings, affects_design
+from engine.model.underlays import DRAWING_PREFIX
 
 
 class SessionStateError(Exception):
@@ -114,6 +120,8 @@ class ProjectSession:
         self._main_damaged = False  # opened from a backup; the next save replaces the file
         self._saved_since_backup = False
         self._history = History()
+        self._geometry: dict[str, bytes] = {}  # underlay geometry by drawing id
+        self.inspections = Inspections()
 
     def current(self) -> Opened:
         if self.path is None or self.project is None:
@@ -139,7 +147,7 @@ class ProjectSession:
                 take_backup(path, now)  # the replaced project stays recoverable
             project = create_project(path, settings, now=now, overwrite=overwrite)
             acquire_lock(path, now)
-            return self._set(path, project, None)
+            return self._set(path, project, None, {})
 
     def open(self, path: Path) -> Opened:
         with self.lock:
@@ -150,7 +158,7 @@ class ProjectSession:
             now = self._clock()
             found = acquire_lock(path, now)
             try:
-                project, notice, damaged = self._read_or_fall_back(path, now)
+                project, geometry, notice, damaged = self._read_or_fall_back(path, now)
             except BaseException:
                 release_lock(path)
                 raise
@@ -162,7 +170,7 @@ class ProjectSession:
             if not damaged:
                 self._snapshot(path, now)
             self._main_damaged = damaged
-            return self._set(path, project, notice)
+            return self._set(path, project, notice, geometry)
 
     def recover(self, path: Path, backup_name: str | None = None) -> Opened:
         """Replace the main file with a snapshot (the newest valid one, or `backup_name`)."""
@@ -176,17 +184,18 @@ class ProjectSession:
             acquire_lock(path, now)
             try:
                 project = open_project(backup.path)
+                geometry = read_underlay_geometry(backup.path)
                 if is_project_file(path):
                     take_backup(path, now)  # the file as it was stays recoverable
                 else:
                     keep_damaged(path, now)
-                saved = save_project(path, project, now=now, allow_damaged=True)
+                saved = save_project(path, project, now=now, allow_damaged=True, geometry=geometry)
             except BaseException:
                 release_lock(path)
                 raise
             self._throttle.taken(now)
             notice = f"Recovered the snapshot from {local_time_text(backup.saved_at)}."
-            return self._set(path, saved, notice)
+            return self._set(path, saved, notice, geometry)
 
     def status(self) -> SaveStatus:
         """Read without the lock, so "saving" shows while a save holds it."""
@@ -225,6 +234,26 @@ class ProjectSession:
             project, label = self._history.redo(self.current().project)
             self.edit(project)
             return label
+
+    def new_drawing_id(self) -> str:
+        """An underlay drawing id not used in the project or anywhere in this session."""
+        project = self.current().project
+        return next_id(
+            DRAWING_PREFIX, [*self._geometry, *(d.id for d in project.underlay_drawings)]
+        )
+
+    def add_geometry(self, drawing_id: str, geometry: bytes) -> None:
+        with self.lock:
+            if drawing_id in self._geometry:
+                raise SessionStateError(f"underlay drawing {drawing_id} already has geometry")
+            self._geometry[drawing_id] = geometry
+
+    def geometry(self, drawing_id: str) -> bytes:
+        """Compressed geometry of an underlay drawing of the open project."""
+        project = self.current().project
+        if drawing_id not in {d.id for d in project.underlay_drawings}:
+            raise KeyError(drawing_id)
+        return self._geometry[drawing_id]
 
     def update_settings(self, settings: ProjectSettings) -> int:
         """Replace the project settings; returns how many results became out of date."""
@@ -275,8 +304,13 @@ class ProjectSession:
         self._status = SaveStatus(SaveState.SAVING, self._status.saved_at)
         try:
             now = self._clock()
+            geometry = {d.id: self._geometry[d.id] for d in current.project.underlay_drawings}
             saved = save_project(
-                current.path, current.project, now=now, allow_damaged=self._main_damaged
+                current.path,
+                current.project,
+                now=now,
+                allow_damaged=self._main_damaged,
+                geometry=geometry,
             )
         except (ProjectFileError, OSError) as error:
             self._status = SaveStatus(
@@ -321,6 +355,8 @@ class ProjectSession:
             release_lock(self.path)
             self.path, self.project, self.notice = None, None, None
             self._history.clear()
+            self._geometry = {}
+            self.inspections.clear()
             self._main_damaged = False
             self._throttle.last_at = None
             self._status = SaveStatus(SaveState.CLOSED)
@@ -335,8 +371,12 @@ class ProjectSession:
         if self.path is not None:
             raise SessionStateError(f"a project is already open ({self.path.name}); close it first")
 
-    def _set(self, path: Path, project: Project, notice: str | None) -> Opened:
+    def _set(
+        self, path: Path, project: Project, notice: str | None, geometry: dict[str, bytes]
+    ) -> Opened:
         self.path, self.project, self.notice = path, project, notice
+        self._geometry = dict(geometry)
+        self.inspections.clear()
         self._history.clear()
         self._dirty = False
         self._status = SaveStatus(SaveState.SAVED, project.meta.modified)
@@ -347,9 +387,11 @@ class ProjectSession:
         self._throttle.taken(now)
         self._saved_since_backup = False
 
-    def _read_or_fall_back(self, path: Path, now: datetime) -> tuple[Project, str | None, bool]:
+    def _read_or_fall_back(
+        self, path: Path, now: datetime
+    ) -> tuple[Project, dict[str, bytes], str | None, bool]:
         try:
-            return open_project(path), None, False
+            return open_project(path), read_underlay_geometry(path), None, False
         except ProjectInUseError:
             raise
         except ProjectFileError as error:
@@ -357,13 +399,14 @@ class ProjectSession:
             if backup is None:
                 raise ProjectFileError(f"{error}; no valid backup was found") from None
             project = open_project(backup.path)
+            geometry = read_underlay_geometry(backup.path)
             kept = keep_damaged(path, now)
             notice = (
                 f"{path.name} could not be read ({error}). Opened the backup from"
                 f" {local_time_text(backup.saved_at)}; it replaces the damaged file on the"
                 f" next save. The damaged file is kept as {backups_folder(path).name}/{kept.name}."
             )
-            return project, notice, True
+            return project, geometry, notice, True
 
     @staticmethod
     def _pick_backup(path: Path, backup_name: str | None) -> Backup:

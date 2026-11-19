@@ -255,26 +255,28 @@ def _broken(conn: sqlite3.Connection) -> None:
 def test_older_file_is_migrated_on_open(tmp_path: Path) -> None:
     path = tmp_path / "job.mtsd"
     saved = saved_full_project(path)
-    newer = (*MIGRATIONS, Migration(2, "rename", _rename_project))
+    next_version = len(MIGRATIONS) + 1
+    newer = (*MIGRATIONS, Migration(next_version, "rename", _rename_project))
     opened = open_project(path, migrations=newer)
     assert opened.settings.name == "Migrated"
     assert opened.model_copy(update={"settings": saved.settings}) == saved
-    with pytest.raises(ProjectFileError, match="version 2 is newer"):
-        open_project(path)  # the file is now version 2
+    with pytest.raises(ProjectFileError, match=f"version {next_version} is newer"):
+        open_project(path)  # the file is now one version newer than this app
 
 
 def test_failed_migration_rolls_back(tmp_path: Path) -> None:
     path = tmp_path / "job.mtsd"
     saved = saved_full_project(path)
     with pytest.raises(RuntimeError, match="half way"):
-        open_project(path, migrations=(*MIGRATIONS, Migration(2, "broken", _broken)))
+        broken = Migration(len(MIGRATIONS) + 1, "broken", _broken)
+        open_project(path, migrations=(*MIGRATIONS, broken))
     assert open_project(path) == saved
 
 
 def test_migrations_must_be_numbered_in_order(tmp_path: Path) -> None:
     conn = sqlite3.connect(tmp_path / "x.mtsd", isolation_level=None)
     try:
-        gap = (*MIGRATIONS, Migration(3, "gap", _rename_project))
+        gap = (*MIGRATIONS, Migration(len(MIGRATIONS) + 2, "gap", _rename_project))
         with pytest.raises(ValueError, match="numbered 1, 2, 3"):
             migrate(conn, gap)
         assert schema_version(conn) == 0

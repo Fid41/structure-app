@@ -10,7 +10,7 @@ import os
 import sqlite3
 import sys
 import time
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -42,7 +42,13 @@ _DATA_TABLES = (
     "results",
     "overrides",
     "drawing_edits",
+    "underlay_drawings",
+    "underlays",
 )
+
+# Compressed underlay display geometry by drawing id (spec 11 step 2); kept outside the
+# model so undo snapshots and model checks never copy it.
+Geometry = Mapping[str, bytes]
 
 
 def create_project(
@@ -63,7 +69,7 @@ def create_project(
     if path.exists() and not overwrite:
         raise ProjectFileError(f"{path.name} already exists")
     project = new_project(settings, now or datetime.now(UTC))
-    _write_file(path, project, migrations)
+    _write_file(path, project, migrations, {})
     return project
 
 
@@ -85,11 +91,13 @@ def save_project(
     migrations: Sequence[Migration] = MIGRATIONS,
     *,
     allow_damaged: bool = False,
+    geometry: Geometry | None = None,
 ) -> Project:
     """Atomically replace the existing project file `path` with `project`.
 
     The file must be a readable project file, unless `allow_damaged` (the project was
-    recovered from a backup and the damaged file has been kept aside).
+    recovered from a backup and the damaged file has been kept aside). `geometry` holds
+    the display geometry of every underlay drawing in `project`.
     Returns the project as saved: `meta.modified` = now and this engine's version.
     """
     require_project_path(path)
@@ -104,8 +112,22 @@ def save_project(
         app_version=engine.__version__,
     )
     saved = project.model_copy(update={"meta": meta})
-    _write_file(path, saved, migrations)
+    _write_file(path, saved, migrations, geometry or {})
     return saved
+
+
+def read_underlay_geometry(path: Path) -> dict[str, bytes]:
+    """The compressed underlay geometry stored in `path`, by drawing id."""
+    require_project_path(path)
+    if not path.is_file():
+        raise ProjectFileError(f"{path.name} was not found")
+    with _connect(path, "ro") as conn:
+        _require_project_file(conn, path)
+        try:
+            rows = conn.execute("SELECT id, geometry FROM underlay_drawings").fetchall()
+        except sqlite3.DatabaseError as error:
+            raise ProjectFileError(f"{path.name} is damaged or incomplete: {error}") from None
+    return {str(id_): bytes(blob) for id_, blob in rows}
 
 
 def is_project_file(path: Path) -> bool:
@@ -117,14 +139,16 @@ def is_project_file(path: Path) -> bool:
     return True
 
 
-def _write_file(path: Path, project: Project, migrations: Sequence[Migration]) -> None:
+def _write_file(
+    path: Path, project: Project, migrations: Sequence[Migration], geometry: Geometry
+) -> None:
     """Write a complete new file beside `path`, flush it, then rename it over `path`."""
     temp = path.with_name(path.name + ".tmp")
     temp.unlink(missing_ok=True)
     try:
         with _connect(temp, "rwc", name=path.name) as conn:
             migrate(conn, migrations)
-            _write(conn, project)
+            _write(conn, project, geometry)
         _fsync_file(temp)
         _replace(temp, path)
         _fsync_folder(path.parent)
@@ -230,7 +254,10 @@ def _storey_column(element: Element) -> str | None:
     return getattr(element, "storey_id", None)
 
 
-def _write(conn: sqlite3.Connection, project: Project) -> None:
+def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry) -> None:
+    missing = [d.id for d in project.underlay_drawings if d.id not in geometry]
+    if missing:
+        raise ProjectFileError(f"underlay drawing {', '.join(missing)} has no geometry to save")
     rows = conn.executemany
     conn.execute("BEGIN IMMEDIATE")
     try:
@@ -295,6 +322,17 @@ def _write(conn: sqlite3.Connection, project: Project) -> None:
             "INSERT INTO drawing_edits (element_id, position, data) VALUES (?, ?, ?)",
             [(d.element_id, i, _json(d)) for i, d in enumerate(project.drawing_edits)],
         )
+        rows(
+            "INSERT INTO underlay_drawings (id, position, data, geometry) VALUES (?, ?, ?, ?)",
+            [
+                (d.id, i, _json(d), sqlite3.Binary(geometry[d.id]))
+                for i, d in enumerate(project.underlay_drawings)
+            ],
+        )
+        rows(
+            "INSERT INTO underlays (id, storey_id, position, data) VALUES (?, ?, ?, ?)",
+            [(u.id, u.storey_id, i, _json(u)) for i, u in enumerate(project.underlays)],
+        )
     except BaseException:
         conn.execute("ROLLBACK")
         raise
@@ -325,6 +363,8 @@ def _read(conn: sqlite3.Connection, path: Path) -> Project:
             "results": data("results"),
             "overrides": data("overrides"),
             "drawing_edits": data("drawing_edits"),
+            "underlay_drawings": data("underlay_drawings"),
+            "underlays": data("underlays"),
             # Files saved before unit 3.5c have no view row: nothing hidden.
             "view": json.loads(settings["view"]) if "view" in settings else {},
         }

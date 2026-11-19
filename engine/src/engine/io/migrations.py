@@ -47,7 +47,25 @@ def _initial_schema(conn: sqlite3.Connection) -> None:
         conn.execute(statement)
 
 
-MIGRATIONS: tuple[Migration, ...] = (Migration(1, "initial schema", _initial_schema),)
+_SCHEMA_V2 = (
+    # Underlays (spec 11 step 2): drawing metadata as JSON plus its compressed display
+    # geometry, and one placement per storey.
+    "CREATE TABLE underlay_drawings (id TEXT PRIMARY KEY, position INTEGER NOT NULL,"
+    " data TEXT NOT NULL, geometry BLOB NOT NULL)",
+    "CREATE TABLE underlays (id TEXT PRIMARY KEY, storey_id TEXT NOT NULL,"
+    " position INTEGER NOT NULL, data TEXT NOT NULL)",
+)
+
+
+def _underlays(conn: sqlite3.Connection) -> None:
+    for statement in _SCHEMA_V2:
+        conn.execute(statement)
+
+
+MIGRATIONS: tuple[Migration, ...] = (
+    Migration(1, "initial schema", _initial_schema),
+    Migration(2, "underlays", _underlays),
+)
 LATEST_SCHEMA_VERSION = MIGRATIONS[-1].version
 
 

@@ -18,6 +18,7 @@ from engine.model.elements import Beam, Column, Element, Foundation, Slab, SoilP
 from engine.model.geometry import Grid, Node, Storey, stacked_levels_mm
 from engine.model.loads import Loads
 from engine.model.settings import ProjectSettings
+from engine.model.underlays import UnderlayDrawing, UnderlayPlacement, UnderlayView
 from engine.units import mm_to_m
 
 # Two nodes this close are one point entered twice (founder rule, unit 3.1; not a code value).
@@ -67,6 +68,8 @@ class ViewSettings(Frozen):
     hidden_grid_ids: tuple[Id, ...] = ()
     # Model tree nodes shown expanded (unit 3.5d); None = never set, the default applies.
     tree_expanded: tuple[Text, ...] | None = None
+    # Hidden layers and opacity per underlay (spec 11 step 2); missing = the default view.
+    underlays: tuple[UnderlayView, ...] = ()
 
 
 class Project(Frozen):
@@ -81,6 +84,9 @@ class Project(Frozen):
     results: tuple[ElementResult, ...] = ()
     overrides: tuple[Override, ...] = ()
     drawing_edits: tuple[DrawingEdit, ...] = ()
+    # Trace-over drawings (spec 11): reference only, never read by analysis or design.
+    underlay_drawings: tuple[UnderlayDrawing, ...] = ()
+    underlays: tuple[UnderlayPlacement, ...] = ()
     view: ViewSettings = ViewSettings()
 
     @model_validator(mode="after")
@@ -140,6 +146,7 @@ class Project(Frozen):
         _no_overlapping_walls(self.elements, node_map, [s.id for s in self.storeys])
         _no_duplicate_slabs(self.elements)
         _foundation_supports(self.elements, [s.id for s in self.storeys])
+        _underlays_known(self, storeys, nodes)
 
         cases = {c.id for c in self.loads.cases}
         for load in self.loads.applied:
@@ -152,6 +159,34 @@ class Project(Frozen):
         ):
             _known(what, "element", owners, elements.keys())
         return self
+
+
+def _underlays_known(project: "Project", storeys: set[str], nodes: set[str]) -> None:
+    """One underlay per storey; every drawing used; views name known layers (spec 11)."""
+    _unique("underlay drawing", (d.id for d in project.underlay_drawings))
+    _unique("underlay", (u.id for u in project.underlays))
+    _unique("underlay view", (v.placement_id for v in project.view.underlays))
+    drawings = {d.id: d for d in project.underlay_drawings}
+    on_storey: dict[str, str] = {}
+    for u in project.underlays:
+        _known(u.id, "storey", (u.storey_id,), storeys)
+        _known(u.id, "underlay drawing", (u.drawing_id,), drawings)
+        _known(u.id, "node", (u.target_node,), nodes)
+        if u.storey_id in on_storey:
+            raise ValueError(
+                f"{u.id}: storey {u.storey_id} already has underlay {on_storey[u.storey_id]}"
+                " (one underlay per storey)"
+            )
+        on_storey[u.storey_id] = u.id
+    unused = sorted(set(drawings) - {u.drawing_id for u in project.underlays})
+    if unused:
+        raise ValueError(f"underlay drawing {', '.join(unused)} is not used by any underlay")
+    placements = {u.id: u for u in project.underlays}
+    for v in project.view.underlays:
+        _known("view settings", "underlay", (v.placement_id,), placements)
+        layers = (layer.name for layer in drawings[placements[v.placement_id].drawing_id].layers)
+        _known(v.placement_id, "layer", v.hidden_layers, layers)
+        _unique(f"{v.placement_id} hidden layer", v.hidden_layers)
 
 
 def new_project(settings: ProjectSettings, now: datetime) -> Project:

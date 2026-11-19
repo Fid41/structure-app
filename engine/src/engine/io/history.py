@@ -7,7 +7,7 @@ commands of step 1b), so restoring a snapshot can never drop a later edit.
 
 Undo and redo restore the MODEL only: `view` (display choices), `meta` and `results` stay as
 they are now. Results of elements that no longer exist are dropped; hidden grids that no
-longer exist are forgotten.
+longer exist are forgotten, and so are the views of underlays that no longer exist.
 """
 
 from collections import deque
@@ -58,7 +58,10 @@ def restored(current: Project, snapshot: Project) -> Project:
     grid_ids = {g.id for g in snapshot.grids}
     update["results"] = tuple(r for r in current.results if r.element_id in element_ids)
     hidden = tuple(h for h in current.view.hidden_grid_ids if h in grid_ids)
-    update["view"] = current.view.model_copy(update={"hidden_grid_ids": hidden})
+    # Underlay views of placements that no longer exist are forgotten (spec 11 step 2).
+    placements = {u.id for u in snapshot.underlays}
+    views = tuple(v for v in current.view.underlays if v.placement_id in placements)
+    update["view"] = current.view.model_copy(update={"hidden_grid_ids": hidden, "underlays": views})
     return revalidated(current.model_copy(update=update))
 
 
