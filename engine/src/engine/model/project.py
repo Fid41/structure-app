@@ -236,14 +236,14 @@ def _no_overlapping_beams(elements: Sequence[Element], nodes: dict[str, Node]) -
                     )
                 first = (earlier.start_node, earlier.end_node)
                 second = (later.start_node, later.end_node)
-                if _collinear_overlap_mm(first, second, nodes) > NODE_MERGE_TOLERANCE_mm:
+                if collinear_overlap_mm(first, second, nodes) > NODE_MERGE_TOLERANCE_mm:
                     raise ValueError(
                         f"{later.id} overlaps {earlier.id} on storey {storey_id}"
                         " (collinear beams sharing a length)"
                     )
 
 
-def _collinear_overlap_mm(
+def collinear_overlap_mm(
     first: tuple[str, str], second: tuple[str, str], nodes: dict[str, Node]
 ) -> float:
     """Shared length of two node-to-node segments on one line (0 when not on one line)."""
@@ -274,7 +274,7 @@ def _no_overlapping_walls(
                 if low > other_high or other_low > high:
                     continue
                 if set(pair) == set(other_pair) or (
-                    _collinear_overlap_mm(other_pair, pair, nodes) > NODE_MERGE_TOLERANCE_mm
+                    collinear_overlap_mm(other_pair, pair, nodes) > NODE_MERGE_TOLERANCE_mm
                 ):
                     if other is e:
                         raise ValueError(

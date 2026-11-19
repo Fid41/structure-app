@@ -201,6 +201,16 @@ class EditSoil(_Request):
         return self
 
 
+class CopyStorey(_Request):
+    """Copy the source storey's columns, walls, beams and slabs to the targets in one
+    undoable command (spec 10 step 5); `dry_run` only reports what would be copied."""
+
+    type: Literal["copy_storey"]
+    source: str
+    targets: Ids
+    dry_run: bool = False
+
+
 class DeleteSoil(_Request):
     type: Literal["delete_soil"]
     id: str
@@ -219,7 +229,8 @@ Command = Annotated[
     | DeleteElements
     | AddSoil
     | EditSoil
-    | DeleteSoil,
+    | DeleteSoil
+    | CopyStorey,
     Field(discriminator="type"),
 ]
 
@@ -231,6 +242,26 @@ class DeletePreviewOut(BaseModel):
     warnings: list[str] = []  # "B7 will become an unsupported cantilever" (not deleted)
 
 
+class CopiedOut(BaseModel):
+    id: str
+    source_id: str
+    storey_id: str
+
+
+class SkippedOut(BaseModel):
+    source_id: str
+    storey_id: str
+    reason: str  # "already there", "overlaps", "no closed panel", "no back slab", ...
+    detail: str  # "overlaps B9": printed as given
+
+
+class CopyReportOut(BaseModel):
+    copied: list[CopiedOut]
+    skipped: list[SkippedOut]
+    summary_text: str  # "12 copied, 3 skipped: already there"
+
+
 class CommandResponse(ModelResponse):
     created: list[str]  # ids the command made (empty for edits and deletes)
     preview: DeletePreviewOut | None = None  # set for a dry-run delete; nothing changed
+    copy_report: CopyReportOut | None = None  # set for copy_storey (dry run or not)

@@ -1300,6 +1300,16 @@
             "title": "Code Label",
             "type": "string"
           },
+          "copy_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CopyReportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created": {
             "items": {
               "type": "string"
@@ -1351,6 +1361,93 @@
           "created"
         ],
         "title": "CommandResponse",
+        "type": "object"
+      },
+      "CopiedOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_id",
+          "storey_id"
+        ],
+        "title": "CopiedOut",
+        "type": "object"
+      },
+      "CopyReportOut": {
+        "properties": {
+          "copied": {
+            "items": {
+              "$ref": "#/components/schemas/CopiedOut"
+            },
+            "title": "Copied",
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/SkippedOut"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "summary_text": {
+            "title": "Summary Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "copied",
+          "skipped",
+          "summary_text"
+        ],
+        "title": "CopyReportOut",
+        "type": "object"
+      },
+      "CopyStorey": {
+        "additionalProperties": false,
+        "description": "Copy the source storey's columns, walls, beams and slabs to the targets in one\nundoable command (spec 10 step 5); `dry_run` only reports what would be copied.",
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "targets": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Targets",
+            "type": "array"
+          },
+          "type": {
+            "const": "copy_storey",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "source",
+          "targets"
+        ],
+        "title": "CopyStorey",
         "type": "object"
       },
       "Covers": {
@@ -4726,6 +4823,34 @@
         "title": "SheetHeaderIn",
         "type": "object"
       },
+      "SkippedOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "storey_id",
+          "reason",
+          "detail"
+        ],
+        "title": "SkippedOut",
+        "type": "object"
+      },
       "Slab": {
         "additionalProperties": false,
         "properties": {
@@ -5817,6 +5942,7 @@
                     "add_slab": "#/components/schemas/AddSlab",
                     "add_soil": "#/components/schemas/AddSoil",
                     "add_wall": "#/components/schemas/AddWall",
+                    "copy_storey": "#/components/schemas/CopyStorey",
                     "delete_elements": "#/components/schemas/DeleteElements",
                     "delete_soil": "#/components/schemas/DeleteSoil",
                     "edit_soil": "#/components/schemas/EditSoil",
@@ -5865,6 +5991,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/DeleteSoil"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CopyStorey"
                   }
                 ],
                 "title": "Body"

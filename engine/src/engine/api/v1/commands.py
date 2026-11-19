@@ -11,6 +11,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import JsonValue, ValidationError
 
 from engine.model import commands as cmd
+from engine.model.copy_storey import CopyReport, copy_storey
 from engine.model.geometry import GridLineRef
 from engine.model.project import Project, revalidated
 from engine.units import length_to_mm
@@ -25,6 +26,9 @@ from .commands_schemas import (
     AddWall,
     Command,
     CommandResponse,
+    CopiedOut,
+    CopyReportOut,
+    CopyStorey,
     DeleteElements,
     DeletePreviewOut,
     DeleteSoil,
@@ -36,6 +40,7 @@ from .commands_schemas import (
     PlanPointMmIn,
     RotateColumns,
     SetProperty,
+    SkippedOut,
 )
 from .grids_storeys import model_view
 from .project import project_response, run_session_action, session_of
@@ -146,6 +151,23 @@ def _run(project: Project, body: Command) -> cmd.Applied:
             return cmd.edit_soil(project, body.id, _soil_fields(body, project))
         case DeleteSoil():
             return cmd.delete_soil(project, body.id)
+        case CopyStorey():  # handled with its report in post_command
+            raise AssertionError("copy_storey is not a plain command")
+
+
+def _report_out(report: CopyReport) -> CopyReportOut:
+    return CopyReportOut(
+        copied=[
+            CopiedOut(id=c.id, source_id=c.source_id, storey_id=c.storey_id) for c in report.copied
+        ],
+        skipped=[
+            SkippedOut(
+                source_id=s.source_id, storey_id=s.storey_id, reason=s.reason, detail=s.detail
+            )
+            for s in report.skipped
+        ],
+        summary_text=report.summary_text,
+    )
 
 
 def _message(error: ValidationError) -> str:
@@ -162,8 +184,18 @@ def post_command(body: Command, request: Request) -> CommandResponse:
             current = session.current().project
             created: list[str] = []
             preview: DeletePreviewOut | None = None
+            copy_report: CopyReportOut | None = None
             try:
-                if isinstance(body, DeleteElements) and body.dry_run:
+                if isinstance(body, CopyStorey):
+                    # One full model check on the result: a failure refuses the whole copy
+                    # (422 with the reason) and nothing changes (founder).
+                    result = copy_storey(current, body.source, body.targets)
+                    copy_report = _report_out(result.report)
+                    changed = revalidated(result.project)
+                    created = [c.id for c in result.report.copied]
+                    if not body.dry_run and changed != current:
+                        session.apply(result.label, changed)
+                elif isinstance(body, DeleteElements) and body.dry_run:
                     found = cmd.preview_delete(current, body.ids)
                     preview = DeletePreviewOut(
                         elements=list(found.elements),
@@ -189,6 +221,7 @@ def post_command(body: Command, request: Request) -> CommandResponse:
             view=model_view(response.project),
             created=created,
             preview=preview,
+            copy_report=copy_report,
         )
 
     return run_session_action(run)

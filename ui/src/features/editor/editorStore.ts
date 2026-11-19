@@ -62,6 +62,9 @@ interface EditorState {
   /** Chain mode: the end of a beam starts the next one (spec 10 §2). */
   chain: boolean;
   pendingDelete: PendingDelete | null;
+  /** The Copy storey dialog is open (spec 10 step 5). */
+  copyStoreyOpen: boolean;
+  setCopyStoreyOpen: (open: boolean) => void;
   /** The wall polyline clicked so far (Enter or double-click sends it). */
   wallPoints: WallPoint[];
   wallOptions: WallOptions;
@@ -94,6 +97,8 @@ export const useEditorStore = create<EditorState>()((set) => ({
   beamStart: null,
   chain: true,
   pendingDelete: null,
+  copyStoreyOpen: false,
+  setCopyStoreyOpen: (copyStoreyOpen) => set({ copyStoreyOpen }),
   wallPoints: [],
   wallOptions: { storeyTo: null, isCore: false },
   slabCantilever: null,
@@ -137,6 +142,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
       tool: "select",
       beamStart: null,
       pendingDelete: null,
+      copyStoreyOpen: false,
       wallPoints: [],
       wallOptions: { storeyTo: null, isCore: false },
       slabCantilever: null,

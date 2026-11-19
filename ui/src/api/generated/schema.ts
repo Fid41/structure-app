@@ -1023,6 +1023,7 @@ export interface components {
         CommandResponse: {
             /** Code Label */
             code_label: string;
+            copy_report?: components["schemas"]["CopyReportOut"] | null;
             /** Created */
             created: string[];
             history: components["schemas"]["HistoryOut"];
@@ -1033,6 +1034,45 @@ export interface components {
             preview?: components["schemas"]["DeletePreviewOut"] | null;
             project: components["schemas"]["Project"];
             view: components["schemas"]["ModelView"];
+        };
+        /** CopiedOut */
+        CopiedOut: {
+            /** Id */
+            id: string;
+            /** Source Id */
+            source_id: string;
+            /** Storey Id */
+            storey_id: string;
+        };
+        /** CopyReportOut */
+        CopyReportOut: {
+            /** Copied */
+            copied: components["schemas"]["CopiedOut"][];
+            /** Skipped */
+            skipped: components["schemas"]["SkippedOut"][];
+            /** Summary Text */
+            summary_text: string;
+        };
+        /**
+         * CopyStorey
+         * @description Copy the source storey's columns, walls, beams and slabs to the targets in one
+         *     undoable command (spec 10 step 5); `dry_run` only reports what would be copied.
+         */
+        CopyStorey: {
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /** Source */
+            source: string;
+            /** Targets */
+            targets: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "copy_storey";
         };
         /**
          * Covers
@@ -2554,6 +2594,17 @@ export interface components {
              */
             revision: string;
         };
+        /** SkippedOut */
+        SkippedOut: {
+            /** Detail */
+            detail: string;
+            /** Reason */
+            reason: string;
+            /** Source Id */
+            source_id: string;
+            /** Storey Id */
+            storey_id: string;
+        };
         /** Slab */
         Slab: {
             /** Boundary */
@@ -2933,7 +2984,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"];
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"];
             };
         };
         responses: {

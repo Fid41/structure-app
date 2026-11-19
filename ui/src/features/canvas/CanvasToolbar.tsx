@@ -3,6 +3,7 @@
 // and core flag; with the foundation tool, the type, the soil and Place.
 import {
   BrickWall,
+  Copy,
   Grid2x2,
   Link2,
   MousePointer2,
@@ -101,6 +102,12 @@ export function CanvasToolbar() {
         pressed={showSizes}
         icon={Ruler}
         onClick={() => setShowSizes(!showSizes)}
+      />
+      <ToolButton
+        label="Copy storey to…"
+        pressed={false}
+        icon={Copy}
+        onClick={() => useEditorStore.getState().setCopyStoreyOpen(true)}
       />
       {tool === "wall" && <WallOptionsBar />}
       {tool === "foundation" && <FoundationOptionsBar />}

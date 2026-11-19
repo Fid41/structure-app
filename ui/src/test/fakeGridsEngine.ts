@@ -2,7 +2,8 @@
 // (`grids-storeys-session.json`, engine/tests/api/test_ui_fixture_grids_storeys.py) and
 // placement (`placement-session.json`, engine/tests/api/test_ui_fixture_placement.py; spec
 // 10 step 2b) and foundations and soils (`foundations-session.json`,
-// engine/tests/api/test_ui_fixture_foundations.py; step 4b). No engine rule is copied here: a
+// engine/tests/api/test_ui_fixture_foundations.py; step 4b) and copy storey
+// (`copy-storey-session.json`; step 5). No engine rule is copied here: a
 // request gets the engine's recorded response when it matches a recorded request exactly
 // (method, route, body); GET returns the last successful response. Other routes go to the
 // fetch installed before (the project fake).
@@ -10,6 +11,7 @@ import { vi } from "vitest";
 import session from "../api/generated/fixtures/grids-storeys-session.json";
 import placement from "../api/generated/fixtures/placement-session.json";
 import foundations from "../api/generated/fixtures/foundations-session.json";
+import copyStorey from "../api/generated/fixtures/copy-storey-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -27,6 +29,7 @@ export interface RecordedStep {
 export const STEPS = session.steps as RecordedStep[];
 export const PLACEMENT_STEPS = placement.steps as RecordedStep[];
 export const FOUNDATION_STEPS = foundations.steps as RecordedStep[];
+export const COPY_STOREY_STEPS = copyStorey.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -74,6 +77,11 @@ export function installPlacementReplay(from = "load") {
  * columns and a wall, no soils). */
 export function installFoundationsReplay(from = "load") {
   return installReplay(FOUNDATION_STEPS, PLACEMENT_ROUTES, from);
+}
+
+/** Replay the copy storey session (spec 10 step 5) from the state after step `from`. */
+export function installCopyStoreyReplay(from = "load") {
+  return installReplay(COPY_STOREY_STEPS, PLACEMENT_ROUTES, from);
 }
 
 function installReplay(steps: RecordedStep[], routes: RegExp, from: string) {

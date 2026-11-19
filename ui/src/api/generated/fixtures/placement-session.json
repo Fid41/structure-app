@@ -3807,7 +3807,8 @@
         "created": [
           "C1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -4769,7 +4770,8 @@
         "created": [
           "C2"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -5799,7 +5801,8 @@
         "created": [
           "C3"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -6919,7 +6922,8 @@
         "created": [
           "B1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -8108,7 +8112,8 @@
         "created": [
           "B2"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -9381,7 +9386,8 @@
         "created": [
           "B3"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -10749,7 +10755,8 @@
         "created": [
           "B4"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -12200,7 +12207,8 @@
         "created": [
           "B5"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -13743,7 +13751,8 @@
         "created": [
           "B6"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -15257,7 +15266,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -19787,7 +19797,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -21304,7 +21315,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -22820,7 +22832,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -24322,7 +24335,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -25832,7 +25846,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -28931,7 +28946,8 @@
         "created": [
           "W1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -30636,7 +30652,8 @@
         "created": [
           "W2"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -32404,7 +32421,8 @@
         "created": [
           "S1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -34178,7 +34196,8 @@
           ],
           "loads": [],
           "warnings": []
-        }
+        },
+        "copy_report": null
       }
     },
     {
@@ -35762,7 +35781,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -39021,7 +39041,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -40612,7 +40633,8 @@
         "created": [
           "B7"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -42226,7 +42248,8 @@
           "warnings": [
             "B7 will become an unsupported cantilever"
           ]
-        }
+        },
+        "copy_report": null
       }
     },
     {
@@ -45389,7 +45412,8 @@
         "created": [
           "W1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -47114,7 +47138,8 @@
         "created": [
           "S1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -48837,7 +48862,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -50578,7 +50604,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -52301,7 +52328,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -55821,7 +55849,8 @@
         "created": [
           "S2"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -57611,7 +57640,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -59399,7 +59429,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -61194,7 +61225,8 @@
           "warnings": [
             "S2 will become an unsupported cantilever slab"
           ]
-        }
+        },
+        "copy_report": null
       }
     },
     {
@@ -62990,7 +63022,8 @@
           ],
           "loads": [],
           "warnings": []
-        }
+        },
+        "copy_report": null
       }
     },
     {

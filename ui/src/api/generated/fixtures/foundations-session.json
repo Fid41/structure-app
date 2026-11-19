@@ -3036,7 +3036,8 @@
         "created": [
           "C1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -4011,7 +4012,8 @@
         "created": [
           "C2"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -5072,7 +5074,8 @@
         "created": [
           "C3"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -6206,7 +6209,8 @@
         "created": [
           "C4"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -7468,7 +7472,8 @@
         "created": [
           "W1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -9990,7 +9995,8 @@
         "created": [
           "SP1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -11333,7 +11339,8 @@
         "created": [
           "F1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -12800,7 +12807,8 @@
           "F2",
           "F3"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -16702,7 +16710,8 @@
         "created": [
           "SP2"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -17999,7 +18008,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -19296,7 +19306,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -20593,7 +20604,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -21935,7 +21947,8 @@
         "created": [
           "SP3"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -23231,7 +23244,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -24600,7 +24614,8 @@
         "created": [
           "F1"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -26029,7 +26044,8 @@
         "created": [
           "F2"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -27520,7 +27536,8 @@
         "created": [
           "F3"
         ],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -29026,7 +29043,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {
@@ -32031,7 +32049,8 @@
           "dependents": [],
           "loads": [],
           "warnings": []
-        }
+        },
+        "copy_report": null
       }
     },
     {
@@ -33457,7 +33476,8 @@
           }
         },
         "created": [],
-        "preview": null
+        "preview": null,
+        "copy_report": null
       }
     },
     {

@@ -21,6 +21,7 @@ export type StoreyView = ModelView["storeys"][number];
 type ModelResponse = Schemas["ModelResponse"];
 type CommandResponse = Schemas["CommandResponse"];
 export type DeletePreview = NonNullable<CommandResponse["preview"]>;
+export type CopyReport = NonNullable<CommandResponse["copy_report"]>;
 /** An editing command (spec 10): the body of POST /api/v1/commands. */
 export type Command = PostBody<"/api/v1/commands">;
 export type AddLines =
@@ -56,6 +57,8 @@ interface GridsStoreysState {
   redo: () => Promise<boolean>;
   /** What deleting `ids` would remove (a dry run: nothing changes); null on a refusal. */
   previewDelete: (ids: string[]) => Promise<DeletePreview | null>;
+  /** Copy storey (spec 10 step 5): the engine's report; with `dryRun` nothing changes. */
+  copyStorey: (source: string, targets: string[], dryRun: boolean) => Promise<CopyReport | null>;
 }
 
 // A new skewed grid needs a non-zero angle (engine rule 0° < |angle| < 90°); the engineer
@@ -163,6 +166,20 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
         return response;
       }, EDITOR_SOURCE);
       return ok ? preview : null;
+    },
+    copyStorey: async (source, targets, dryRun) => {
+      let report: CopyReport | null = null;
+      const ok = await edit(async () => {
+        const response = await enginePost("/api/v1/commands", {
+          type: "copy_storey",
+          source,
+          targets,
+          dry_run: dryRun,
+        });
+        report = response.copy_report ?? null;
+        return response;
+      }, EDITOR_SOURCE);
+      return ok ? report : null;
     },
     undo: () => edit(() => enginePost("/api/v1/undo"), EDITOR_SOURCE),
     redo: () => edit(() => enginePost("/api/v1/redo"), EDITOR_SOURCE),
