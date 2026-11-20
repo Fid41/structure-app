@@ -9,7 +9,8 @@ export type ErrorSource =
   | "Autosave"
   | "Project"
   | "Grids & storeys"
-  | "Editor";
+  | "Editor"
+  | "Underlay";
 
 export interface AppError {
   id: number;

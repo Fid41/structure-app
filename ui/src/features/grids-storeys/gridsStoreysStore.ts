@@ -31,6 +31,8 @@ export type AddLines =
 
 const SOURCE = "Grids & storeys";
 const EDITOR_SOURCE = "Editor";
+const UNDERLAY_SOURCE = "Underlay";
+type Source = typeof SOURCE | typeof EDITOR_SOURCE | typeof UNDERLAY_SOURCE;
 
 interface GridsStoreysState {
   view: ModelView | null;
@@ -59,6 +61,8 @@ interface GridsStoreysState {
   previewDelete: (ids: string[]) => Promise<DeletePreview | null>;
   /** Copy storey (spec 10 step 5): the engine's report; with `dryRun` nothing changes. */
   copyStorey: (source: string, targets: string[], dryRun: boolean) => Promise<CopyReport | null>;
+  /** An underlay import, edit, view change or removal (spec 11 step 2b), in the queue. */
+  underlay: (request: () => Promise<ModelResponse>) => Promise<boolean>;
 }
 
 // A new skewed grid needs a non-zero angle (engine rule 0° < |angle| < 90°); the engineer
@@ -69,10 +73,7 @@ export const NEW_SKEWED_ANGLE_deg = 30;
 let queue: Promise<unknown> = Promise.resolve();
 
 export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
-  function show(
-    response: ModelResponse | CommandResponse,
-    source: typeof SOURCE | typeof EDITOR_SOURCE,
-  ): void {
+  function show(response: ModelResponse | CommandResponse, source: Source): void {
     const { view, path, project, code_label, history } = response;
     set({ view });
     const notice = useProjectStore.getState().opened?.notice ?? null;
@@ -82,7 +83,7 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
 
   function edit(
     request: () => Promise<ModelResponse | CommandResponse>,
-    source: typeof SOURCE | typeof EDITOR_SOURCE = SOURCE,
+    source: Source = SOURCE,
   ): Promise<boolean> {
     const next = queue.then(async () => {
       try {
@@ -181,6 +182,7 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
       }, EDITOR_SOURCE);
       return ok ? report : null;
     },
+    underlay: (request) => edit(request, UNDERLAY_SOURCE),
     undo: () => edit(() => enginePost("/api/v1/undo"), EDITOR_SOURCE),
     redo: () => edit(() => enginePost("/api/v1/redo"), EDITOR_SOURCE),
   };

@@ -3,7 +3,8 @@
 // placement (`placement-session.json`, engine/tests/api/test_ui_fixture_placement.py; spec
 // 10 step 2b) and foundations and soils (`foundations-session.json`,
 // engine/tests/api/test_ui_fixture_foundations.py; step 4b) and copy storey
-// (`copy-storey-session.json`; step 5). No engine rule is copied here: a
+// (`copy-storey-session.json`; step 5) and the underlay import (`underlay-session.json`,
+// engine/tests/api/test_ui_fixture_underlay.py; spec 11 step 2b). No engine rule is copied here: a
 // request gets the engine's recorded response when it matches a recorded request exactly
 // (method, route, body); GET returns the last successful response. Other routes go to the
 // fetch installed before (the project fake).
@@ -12,6 +13,7 @@ import session from "../api/generated/fixtures/grids-storeys-session.json";
 import placement from "../api/generated/fixtures/placement-session.json";
 import foundations from "../api/generated/fixtures/foundations-session.json";
 import copyStorey from "../api/generated/fixtures/copy-storey-session.json";
+import underlay from "../api/generated/fixtures/underlay-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -30,6 +32,7 @@ export const STEPS = session.steps as RecordedStep[];
 export const PLACEMENT_STEPS = placement.steps as RecordedStep[];
 export const FOUNDATION_STEPS = foundations.steps as RecordedStep[];
 export const COPY_STOREY_STEPS = copyStorey.steps as RecordedStep[];
+export const UNDERLAY_STEPS = underlay.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -84,7 +87,16 @@ export function installCopyStoreyReplay(from = "load") {
   return installReplay(COPY_STOREY_STEPS, PLACEMENT_ROUTES, from);
 }
 
-function installReplay(steps: RecordedStep[], routes: RegExp, from: string) {
+const UNDERLAY_ROUTES = /^\/api\/v1\/(project\/(grids|storeys|view|underlays)|undo|redo)/;
+// Job status and geometry are not the model: their GETs answer like other requests.
+const UNDERLAY_GETS = /^\/api\/v1\/project\/underlays\//;
+
+/** Replay the underlay session (spec 11 step 2b) from the state after step `from`. */
+export function installUnderlayReplay(from = "load") {
+  return installReplay(UNDERLAY_STEPS, UNDERLAY_ROUTES, from, UNDERLAY_GETS);
+}
+
+function installReplay(steps: RecordedStep[], routes: RegExp, from: string, recordedGets?: RegExp) {
   let current: unknown = stateAfter(from, steps);
   let last = steps.findIndex((s) => s.name === from);
   const calls: EngineCall[] = [];
@@ -97,7 +109,7 @@ function installReplay(steps: RecordedStep[], routes: RegExp, from: string) {
     const method = init?.method ?? "GET";
     const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
     calls.push({ method, path, body });
-    if (method === "GET") return Promise.resolve(json(current));
+    if (method === "GET" && !recordedGets?.test(path)) return Promise.resolve(json(current));
     // The next matching step after the last one replayed (a request recorded twice, such
     // as undo, answers in order); else the first match.
     const matches = (s: RecordedStep) =>
@@ -109,7 +121,7 @@ function installReplay(steps: RecordedStep[], routes: RegExp, from: string) {
       const detail = `no recorded engine response for ${method} ${path} ${JSON.stringify(body)}`;
       return Promise.resolve(json({ detail }, 500));
     }
-    if (step.status === 200) current = step.response;
+    if (step.status === 200 && method !== "GET") current = step.response;
     return Promise.resolve(json(step.response, step.status));
   });
 

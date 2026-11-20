@@ -1996,7 +1996,743 @@
       }
     },
     {
-      "name": "inspect",
+      "name": "load",
+      "method": "GET",
+      "route": "/api/v1/project/grids-storeys",
+      "body": null,
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true,
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 3500.0
+            },
+            {
+              "id": "S2",
+              "name": "First",
+              "level_mm": 3500.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": [],
+          "underlay_drawings": [],
+          "underlays": [],
+          "view": {
+            "hidden_grid_ids": [],
+            "tree_expanded": null,
+            "underlays": []
+          }
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Add storey S2",
+          "redo_label": null
+        },
+        "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x": 0.0,
+              "origin_y": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0",
+              "origin_y_text": "0",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
+                  "spacing_text": null,
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": -1500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 6000.0
+                  },
+                  "direction": {
+                    "x": 0.0,
+                    "y": 1.0
+                  }
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset": 6000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "6000",
+                  "spacing_text": "6000",
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": -1500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 6000.0
+                  },
+                  "direction": {
+                    "x": 0.0,
+                    "y": 1.0
+                  }
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
+                  "spacing_text": null,
+                  "start": {
+                    "x_mm": -1500.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 7500.0,
+                    "y_mm": 0.0
+                  },
+                  "direction": {
+                    "x": 1.0,
+                    "y": 0.0
+                  }
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500",
+                  "start": {
+                    "x_mm": -1500.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 7500.0,
+                    "y_mm": 4500.0
+                  },
+                  "direction": {
+                    "x": 1.0,
+                    "y": 0.0
+                  }
+                }
+              ],
+              "next_labels": {
+                "x": "C",
+                "y": "3"
+              },
+              "dimensions": [
+                {
+                  "axis": "x",
+                  "kind": "bays",
+                  "row": 0,
+                  "points": [
+                    {
+                      "x_mm": 0.0,
+                      "y_mm": -1500.0
+                    },
+                    {
+                      "x_mm": 6000.0,
+                      "y_mm": -1500.0
+                    }
+                  ],
+                  "texts": [
+                    "6000"
+                  ],
+                  "direction": {
+                    "x": 1.0,
+                    "y": 0.0
+                  },
+                  "outward": {
+                    "x": 0.0,
+                    "y": -1.0
+                  },
+                  "text_angle_deg": 0.0
+                },
+                {
+                  "axis": "y",
+                  "kind": "bays",
+                  "row": 0,
+                  "points": [
+                    {
+                      "x_mm": -1500.0,
+                      "y_mm": 0.0
+                    },
+                    {
+                      "x_mm": -1500.0,
+                      "y_mm": 4500.0
+                    }
+                  ],
+                  "texts": [
+                    "4500"
+                  ],
+                  "direction": {
+                    "x": 0.0,
+                    "y": 1.0
+                  },
+                  "outward": {
+                    "x": -1.0,
+                    "y": 0.0
+                  },
+                  "text_angle_deg": 90.0
+                }
+              ],
+              "visible": true,
+              "extent": {
+                "min_x_mm": -1500.0,
+                "min_y_mm": -1500.0,
+                "max_x_mm": 7500.0,
+                "max_y_mm": 6000.0
+              },
+              "tree_text": "G1 · orthogonal"
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": 0.0,
+              "height": 3500.0,
+              "level_text": "±0.000",
+              "height_text": "3500",
+              "element_counts": {
+                "columns": 0,
+                "beams": 0,
+                "slabs": 0,
+                "walls": 0
+              }
+            },
+            {
+              "id": "S2",
+              "name": "First",
+              "level_m": 3.5,
+              "height": 3000.0,
+              "level_text": "+3.500",
+              "height_text": "3000",
+              "element_counts": {
+                "columns": 0,
+                "beams": 0,
+                "slabs": 0,
+                "walls": 0
+              }
+            }
+          ],
+          "plan_extent": {
+            "min_x_mm": -1500.0,
+            "min_y_mm": -1500.0,
+            "max_x_mm": 7500.0,
+            "max_y_mm": 6000.0
+          },
+          "foundation_count": 0,
+          "intersections": [
+            {
+              "point": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "label": "A/1",
+              "sources": [
+                {
+                  "grid_id": "G1",
+                  "line_label": "A"
+                },
+                {
+                  "grid_id": "G1",
+                  "line_label": "1"
+                }
+              ]
+            },
+            {
+              "point": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "label": "A/2",
+              "sources": [
+                {
+                  "grid_id": "G1",
+                  "line_label": "A"
+                },
+                {
+                  "grid_id": "G1",
+                  "line_label": "2"
+                }
+              ]
+            },
+            {
+              "point": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "label": "B/1",
+              "sources": [
+                {
+                  "grid_id": "G1",
+                  "line_label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "line_label": "1"
+                }
+              ]
+            },
+            {
+              "point": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "label": "B/2",
+              "sources": [
+                {
+                  "grid_id": "G1",
+                  "line_label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "line_label": "2"
+                }
+              ]
+            }
+          ],
+          "tree": {
+            "key": "project",
+            "kind": "folder",
+            "icon": "project",
+            "label": "Untitled project",
+            "detail": null,
+            "count": null,
+            "select_key": null,
+            "storey_id": null,
+            "visible": null,
+            "children": [
+              {
+                "key": "grids",
+                "kind": "folder",
+                "icon": "grids",
+                "label": "Grids",
+                "detail": null,
+                "count": 1,
+                "select_key": null,
+                "storey_id": null,
+                "visible": null,
+                "children": [
+                  {
+                    "key": "grid:G1",
+                    "kind": "grid",
+                    "icon": "grid",
+                    "label": "G1 · orthogonal",
+                    "detail": null,
+                    "count": null,
+                    "select_key": "grid:G1",
+                    "storey_id": null,
+                    "visible": true,
+                    "children": [
+                      {
+                        "key": "grid:G1/x",
+                        "kind": "folder",
+                        "icon": "grid_lines_x",
+                        "label": "X lines",
+                        "detail": null,
+                        "count": 2,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": [
+                          {
+                            "key": "grid:G1/x/A",
+                            "kind": "grid_line",
+                            "icon": "grid_line",
+                            "label": "A",
+                            "detail": "0",
+                            "count": null,
+                            "select_key": "gridline:G1:A",
+                            "storey_id": null,
+                            "visible": null,
+                            "children": []
+                          },
+                          {
+                            "key": "grid:G1/x/B",
+                            "kind": "grid_line",
+                            "icon": "grid_line",
+                            "label": "B",
+                            "detail": "6000",
+                            "count": null,
+                            "select_key": "gridline:G1:B",
+                            "storey_id": null,
+                            "visible": null,
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "key": "grid:G1/y",
+                        "kind": "folder",
+                        "icon": "grid_lines_y",
+                        "label": "Y lines",
+                        "detail": null,
+                        "count": 2,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": [
+                          {
+                            "key": "grid:G1/y/1",
+                            "kind": "grid_line",
+                            "icon": "grid_line",
+                            "label": "1",
+                            "detail": "0",
+                            "count": null,
+                            "select_key": "gridline:G1:1",
+                            "storey_id": null,
+                            "visible": null,
+                            "children": []
+                          },
+                          {
+                            "key": "grid:G1/y/2",
+                            "kind": "grid_line",
+                            "icon": "grid_line",
+                            "label": "2",
+                            "detail": "4500",
+                            "count": null,
+                            "select_key": "gridline:G1:2",
+                            "storey_id": null,
+                            "visible": null,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "storeys",
+                "kind": "folder",
+                "icon": "storeys",
+                "label": "Storeys",
+                "detail": null,
+                "count": 2,
+                "select_key": null,
+                "storey_id": null,
+                "visible": null,
+                "children": [
+                  {
+                    "key": "storey:S2",
+                    "kind": "storey",
+                    "icon": "storey",
+                    "label": "First",
+                    "detail": "+3.500",
+                    "count": null,
+                    "select_key": "storey:S2",
+                    "storey_id": "S2",
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "storey:S2/columns",
+                        "kind": "folder",
+                        "icon": "columns",
+                        "label": "Columns",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S2/beams",
+                        "kind": "folder",
+                        "icon": "beams",
+                        "label": "Beams",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S2/slabs",
+                        "kind": "folder",
+                        "icon": "slabs",
+                        "label": "Slabs",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S2/walls",
+                        "kind": "folder",
+                        "icon": "walls",
+                        "label": "Walls",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "storey:S1",
+                    "kind": "storey",
+                    "icon": "storey",
+                    "label": "Ground",
+                    "detail": "±0.000",
+                    "count": null,
+                    "select_key": "storey:S1",
+                    "storey_id": "S1",
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "storey:S1/columns",
+                        "kind": "folder",
+                        "icon": "columns",
+                        "label": "Columns",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S1/beams",
+                        "kind": "folder",
+                        "icon": "beams",
+                        "label": "Beams",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S1/slabs",
+                        "kind": "folder",
+                        "icon": "slabs",
+                        "label": "Slabs",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S1/walls",
+                        "kind": "folder",
+                        "icon": "walls",
+                        "label": "Walls",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "foundations",
+                "kind": "folder",
+                "icon": "foundations",
+                "label": "Foundations",
+                "detail": null,
+                "count": 0,
+                "select_key": null,
+                "storey_id": null,
+                "visible": null,
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "tree_expanded": [
+            "project",
+            "grids",
+            "storeys"
+          ],
+          "columns": [],
+          "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
+          "foundations": [],
+          "soils": [],
+          "underlays": [],
+          "cursor": {
+            "mm_per_unit": 1.0,
+            "decimals": 0,
+            "unit_label": "mm"
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel-start",
       "method": "POST",
       "route": "/api/v1/project/underlays/inspect",
       "body": {
@@ -2016,13 +2752,63 @@
       }
     },
     {
-      "name": "inspect-done",
-      "method": "GET",
-      "route": "/api/v1/project/underlays/inspect/J1",
+      "name": "cancel",
+      "method": "POST",
+      "route": "/api/v1/project/underlays/inspect/J1/cancel",
       "body": null,
       "status": 200,
       "response": {
         "job_id": "J1",
+        "file_name": "plan.dxf",
+        "source_path": "C:/drawings/plan.dxf",
+        "state": "cancelled",
+        "phase": null,
+        "entities_processed": 0,
+        "inspection": null,
+        "error": null,
+        "can_change_units": false
+      }
+    },
+    {
+      "name": "dwg",
+      "method": "POST",
+      "route": "/api/v1/project/underlays/inspect",
+      "body": {
+        "path": "C:/drawings/plan.dwg"
+      },
+      "status": 422,
+      "response": {
+        "detail": "plan.dwg is a DWG file: DWG is not supported yet; use Save As DXF in AutoCAD"
+      }
+    },
+    {
+      "name": "inspect",
+      "method": "POST",
+      "route": "/api/v1/project/underlays/inspect",
+      "body": {
+        "path": "C:/drawings/plan.dxf"
+      },
+      "status": 202,
+      "response": {
+        "job_id": "J2",
+        "file_name": "plan.dxf",
+        "source_path": "C:/drawings/plan.dxf",
+        "state": "running",
+        "phase": "starting",
+        "entities_processed": 0,
+        "inspection": null,
+        "error": null,
+        "can_change_units": false
+      }
+    },
+    {
+      "name": "inspect-done",
+      "method": "GET",
+      "route": "/api/v1/project/underlays/inspect/J2",
+      "body": null,
+      "status": 200,
+      "response": {
+        "job_id": "J2",
         "file_name": "plan.dxf",
         "source_path": "C:/drawings/plan.dxf",
         "state": "done",
@@ -2147,149 +2933,17 @@
       }
     },
     {
-      "name": "inspect-no-units",
-      "method": "POST",
-      "route": "/api/v1/project/underlays/inspect",
-      "body": {
-        "path": "C:/drawings/nounits.dxf"
-      },
-      "status": 202,
-      "response": {
-        "job_id": "J2",
-        "file_name": "nounits.dxf",
-        "source_path": "C:/drawings/nounits.dxf",
-        "state": "running",
-        "phase": "starting",
-        "entities_processed": 0,
-        "inspection": null,
-        "error": null,
-        "can_change_units": false
-      }
-    },
-    {
-      "name": "inspect-no-units-done",
-      "method": "GET",
-      "route": "/api/v1/project/underlays/inspect/J2",
-      "body": null,
-      "status": 200,
-      "response": {
-        "job_id": "J2",
-        "file_name": "nounits.dxf",
-        "source_path": "C:/drawings/nounits.dxf",
-        "state": "needs_units",
-        "phase": null,
-        "entities_processed": 0,
-        "inspection": null,
-        "error": null,
-        "can_change_units": true
-      }
-    },
-    {
-      "name": "inspect-no-units-mm",
-      "method": "POST",
-      "route": "/api/v1/project/underlays/inspect/J2/units",
-      "body": {
-        "units": "mm"
-      },
-      "status": 200,
-      "response": {
-        "job_id": "J2",
-        "file_name": "nounits.dxf",
-        "source_path": "C:/drawings/nounits.dxf",
-        "state": "running",
-        "phase": "processing",
-        "entities_processed": 0,
-        "inspection": null,
-        "error": null,
-        "can_change_units": true
-      }
-    },
-    {
-      "name": "inspect-no-units-mm-done",
-      "method": "GET",
-      "route": "/api/v1/project/underlays/inspect/J2",
-      "body": null,
-      "status": 200,
-      "response": {
-        "job_id": "J2",
-        "file_name": "nounits.dxf",
-        "source_path": "C:/drawings/nounits.dxf",
-        "state": "done",
-        "phase": null,
-        "entities_processed": 4,
-        "inspection": {
-          "inspection_id": "I2",
-          "file_name": "nounits.dxf",
-          "source_path": "C:/drawings/nounits.dxf",
-          "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
-          "units": "mm",
-          "units_from_file": false,
-          "units_warning": null,
-          "layers": [
-            {
-              "name": "0",
-              "entity_count": 0,
-              "visible_in_file": true
-            },
-            {
-              "name": "A-DOOR",
-              "entity_count": 1,
-              "visible_in_file": true
-            },
-            {
-              "name": "A-WALL",
-              "entity_count": 2,
-              "visible_in_file": true
-            },
-            {
-              "name": "Defpoints",
-              "entity_count": 0,
-              "visible_in_file": true
-            },
-            {
-              "name": "Hidden",
-              "entity_count": 1,
-              "visible_in_file": false
-            }
-          ],
-          "extent": {
-            "min_x_mm": 0.0,
-            "min_y_mm": 0.0,
-            "max_x_mm": 12000.0,
-            "max_y_mm": 9000.0
-          },
-          "entity_count": 4,
-          "skipped": [],
-          "warnings": [],
-          "geometry_bytes": 164,
-          "geometry_text": "0.0 MB",
-          "memory_text": "0.1 GB",
-          "preview_transform": {
-            "a": 0.1,
-            "b": 0.0,
-            "c": 0.0,
-            "d": 0.1,
-            "e": 0.0,
-            "f": 0.0
-          }
-        },
-        "error": null,
-        "can_change_units": true
-      }
-    },
-    {
       "name": "import",
       "method": "POST",
       "route": "/api/v1/project/underlays",
       "body": {
         "inspection_id": "I1",
         "storey_ids": [
-          "S1",
-          "S2"
+          "S1"
         ],
         "base_point": {
-          "x_mm": 1000,
-          "y_mm": 500
+          "geometry_x": 10000,
+          "geometry_y": 0
         },
         "target": {
           "x_mm": 0,
@@ -2476,16 +3130,7 @@
               "storey_id": "S1",
               "drawing_id": "D1",
               "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
-              "target_node": "N1",
-              "rotation_deg": 30.0
-            },
-            {
-              "id": "U2",
-              "storey_id": "S2",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
+              "base_y_mm": 0.0,
               "target_node": "N1",
               "rotation_deg": 30.0
             }
@@ -2500,13 +3145,6 @@
                   "Hidden"
                 ],
                 "opacity_percent": 40
-              },
-              {
-                "placement_id": "U2",
-                "hidden_layers": [
-                  "Hidden"
-                ],
-                "opacity_percent": 40
               }
             ]
           }
@@ -2516,7 +3154,7 @@
         "history": {
           "can_undo": true,
           "can_redo": false,
-          "undo_label": "Import underlay plan.dxf to Ground, First",
+          "undo_label": "Import underlay plan.dxf to Ground",
           "redo_label": null
         },
         "view": {
@@ -3128,7 +3766,7 @@
               "entity_count": 4,
               "base_point": {
                 "x_mm": 1000.0,
-                "y_mm": 500.0
+                "y_mm": 0.0
               },
               "target_node": "N1",
               "target_point": {
@@ -3176,84 +3814,14 @@
                 "b": 0.049999999999999996,
                 "c": -0.049999999999999996,
                 "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
+                "e": -866.0254037844387,
+                "f": -499.99999999999994
               },
               "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
-              }
-            },
-            {
-              "id": "U2",
-              "storey_id": "S2",
-              "storey_name": "First",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "entity_count": 4,
-              "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false,
-                  "shown": false
-                }
-              ],
-              "opacity_percent": 40,
-              "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
-              },
-              "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
+                "min_x_mm": -5366.025,
+                "min_y_mm": -500.0,
+                "max_x_mm": 9526.279,
+                "max_y_mm": 13294.229
               }
             }
           ],
@@ -3266,37 +3834,1186 @@
       }
     },
     {
-      "name": "import-again",
+      "name": "no-units",
+      "method": "POST",
+      "route": "/api/v1/project/underlays/inspect",
+      "body": {
+        "path": "C:/drawings/nounits.dxf"
+      },
+      "status": 202,
+      "response": {
+        "job_id": "J3",
+        "file_name": "nounits.dxf",
+        "source_path": "C:/drawings/nounits.dxf",
+        "state": "running",
+        "phase": "starting",
+        "entities_processed": 0,
+        "inspection": null,
+        "error": null,
+        "can_change_units": false
+      }
+    },
+    {
+      "name": "no-units-done",
+      "method": "GET",
+      "route": "/api/v1/project/underlays/inspect/J3",
+      "body": null,
+      "status": 200,
+      "response": {
+        "job_id": "J3",
+        "file_name": "nounits.dxf",
+        "source_path": "C:/drawings/nounits.dxf",
+        "state": "needs_units",
+        "phase": null,
+        "entities_processed": 0,
+        "inspection": null,
+        "error": null,
+        "can_change_units": true
+      }
+    },
+    {
+      "name": "no-units-mm",
+      "method": "POST",
+      "route": "/api/v1/project/underlays/inspect/J3/units",
+      "body": {
+        "units": "mm"
+      },
+      "status": 200,
+      "response": {
+        "job_id": "J3",
+        "file_name": "nounits.dxf",
+        "source_path": "C:/drawings/nounits.dxf",
+        "state": "running",
+        "phase": "processing",
+        "entities_processed": 0,
+        "inspection": null,
+        "error": null,
+        "can_change_units": true
+      }
+    },
+    {
+      "name": "no-units-mm-done",
+      "method": "GET",
+      "route": "/api/v1/project/underlays/inspect/J3",
+      "body": null,
+      "status": 200,
+      "response": {
+        "job_id": "J3",
+        "file_name": "nounits.dxf",
+        "source_path": "C:/drawings/nounits.dxf",
+        "state": "done",
+        "phase": null,
+        "entities_processed": 4,
+        "inspection": {
+          "inspection_id": "I2",
+          "file_name": "nounits.dxf",
+          "source_path": "C:/drawings/nounits.dxf",
+          "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
+          "units": "mm",
+          "units_from_file": false,
+          "units_warning": null,
+          "layers": [
+            {
+              "name": "0",
+              "entity_count": 0,
+              "visible_in_file": true
+            },
+            {
+              "name": "A-DOOR",
+              "entity_count": 1,
+              "visible_in_file": true
+            },
+            {
+              "name": "A-WALL",
+              "entity_count": 2,
+              "visible_in_file": true
+            },
+            {
+              "name": "Defpoints",
+              "entity_count": 0,
+              "visible_in_file": true
+            },
+            {
+              "name": "Hidden",
+              "entity_count": 1,
+              "visible_in_file": false
+            }
+          ],
+          "extent": {
+            "min_x_mm": 0.0,
+            "min_y_mm": 0.0,
+            "max_x_mm": 12000.0,
+            "max_y_mm": 9000.0
+          },
+          "entity_count": 4,
+          "skipped": [],
+          "warnings": [],
+          "geometry_bytes": 164,
+          "geometry_text": "0.0 MB",
+          "memory_text": "0.1 GB",
+          "preview_transform": {
+            "a": 0.1,
+            "b": 0.0,
+            "c": 0.0,
+            "d": 0.1,
+            "e": 0.0,
+            "f": 0.0
+          }
+        },
+        "error": null,
+        "can_change_units": true
+      }
+    },
+    {
+      "name": "no-units-geometry",
+      "method": "GET",
+      "route": "/api/v1/project/underlays/inspections/I2/geometry",
+      "body": null,
+      "status": 200,
+      "response": {
+        "format": 1,
+        "scale_mm": 0.1,
+        "layers": [
+          "0",
+          "A-DOOR",
+          "A-WALL",
+          "Defpoints",
+          "Hidden"
+        ],
+        "polylines": [
+          [
+            2,
+            1,
+            0,
+            0,
+            120000,
+            0,
+            120000,
+            90000,
+            0,
+            90000
+          ],
+          [
+            1,
+            0,
+            10000,
+            0,
+            10000,
+            9000
+          ],
+          [
+            4,
+            0,
+            0,
+            45000,
+            120000,
+            45000
+          ]
+        ],
+        "texts": [
+          [
+            2,
+            20000,
+            30000,
+            2500,
+            0.0,
+            "LIVING"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "replace",
       "method": "POST",
       "route": "/api/v1/project/underlays",
       "body": {
         "inspection_id": "I2",
         "storey_ids": [
-          "S1"
+          "S1",
+          "S2"
         ],
         "base_point": {
-          "x_mm": 1000,
-          "y_mm": 500
+          "geometry_x": 0,
+          "geometry_y": 0
         },
         "target": {
-          "x_mm": 0,
-          "y_mm": 0
+          "x_mm": 6000,
+          "y_mm": 4500
         },
-        "rotation_deg": 30,
+        "rotation_deg": 0,
         "hidden_layers": [
           "Hidden"
         ],
-        "replace": false
+        "replace": true
       },
-      "status": 422,
+      "status": 200,
       "response": {
-        "detail": "Ground already has an underlay (plan.dxf); replace it to import another"
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true,
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            }
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 3500.0
+            },
+            {
+              "id": "S2",
+              "name": "First",
+              "level_mm": 3500.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [
+            {
+              "id": "N1",
+              "x_mm": 6000.0,
+              "y_mm": 4500.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "2"
+                }
+              ]
+            }
+          ],
+          "elements": [],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "imposed"
+            ],
+            "cases": [],
+            "applied": []
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": [],
+          "underlay_drawings": [
+            {
+              "id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
+              "units": "mm",
+              "layers": [
+                {
+                  "name": "0",
+                  "entity_count": 0,
+                  "visible_in_file": true
+                },
+                {
+                  "name": "A-DOOR",
+                  "entity_count": 1,
+                  "visible_in_file": true
+                },
+                {
+                  "name": "A-WALL",
+                  "entity_count": 2,
+                  "visible_in_file": true
+                },
+                {
+                  "name": "Defpoints",
+                  "entity_count": 0,
+                  "visible_in_file": true
+                },
+                {
+                  "name": "Hidden",
+                  "entity_count": 1,
+                  "visible_in_file": false
+                }
+              ],
+              "entity_count": 4,
+              "extent": {
+                "min_x_mm": 0.0,
+                "min_y_mm": 0.0,
+                "max_x_mm": 12000.0,
+                "max_y_mm": 9000.0
+              }
+            }
+          ],
+          "underlays": [
+            {
+              "id": "U1",
+              "storey_id": "S1",
+              "drawing_id": "D2",
+              "base_x_mm": 0.0,
+              "base_y_mm": 0.0,
+              "target_node": "N1",
+              "rotation_deg": 0.0
+            },
+            {
+              "id": "U2",
+              "storey_id": "S2",
+              "drawing_id": "D2",
+              "base_x_mm": 0.0,
+              "base_y_mm": 0.0,
+              "target_node": "N1",
+              "rotation_deg": 0.0
+            }
+          ],
+          "view": {
+            "hidden_grid_ids": [],
+            "tree_expanded": null,
+            "underlays": [
+              {
+                "placement_id": "U1",
+                "hidden_layers": [
+                  "Hidden"
+                ],
+                "opacity_percent": 40
+              },
+              {
+                "placement_id": "U2",
+                "hidden_layers": [
+                  "Hidden"
+                ],
+                "opacity_percent": 40
+              }
+            ]
+          }
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Import underlay nounits.dxf to Ground, First",
+          "redo_label": null
+        },
+        "view": {
+          "length_unit": "mm",
+          "length_unit_label": "mm",
+          "bay_entry_example": "5 × 6000",
+          "base_level_m": 0.0,
+          "base_level_text": "±0.000",
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x": 0.0,
+              "origin_y": 0.0,
+              "angle_deg": 0.0,
+              "origin_x_text": "0",
+              "origin_y_text": "0",
+              "angle_text": "0.000",
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
+                  "spacing_text": null,
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": -1500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 6000.0
+                  },
+                  "direction": {
+                    "x": 0.0,
+                    "y": 1.0
+                  }
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset": 6000.0,
+                  "spacing": 6000.0,
+                  "offset_text": "6000",
+                  "spacing_text": "6000",
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": -1500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 6000.0
+                  },
+                  "direction": {
+                    "x": 0.0,
+                    "y": 1.0
+                  }
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset": 0.0,
+                  "spacing": null,
+                  "offset_text": "0",
+                  "spacing_text": null,
+                  "start": {
+                    "x_mm": -1500.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 7500.0,
+                    "y_mm": 0.0
+                  },
+                  "direction": {
+                    "x": 1.0,
+                    "y": 0.0
+                  }
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset": 4500.0,
+                  "spacing": 4500.0,
+                  "offset_text": "4500",
+                  "spacing_text": "4500",
+                  "start": {
+                    "x_mm": -1500.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 7500.0,
+                    "y_mm": 4500.0
+                  },
+                  "direction": {
+                    "x": 1.0,
+                    "y": 0.0
+                  }
+                }
+              ],
+              "next_labels": {
+                "x": "C",
+                "y": "3"
+              },
+              "dimensions": [
+                {
+                  "axis": "x",
+                  "kind": "bays",
+                  "row": 0,
+                  "points": [
+                    {
+                      "x_mm": 0.0,
+                      "y_mm": -1500.0
+                    },
+                    {
+                      "x_mm": 6000.0,
+                      "y_mm": -1500.0
+                    }
+                  ],
+                  "texts": [
+                    "6000"
+                  ],
+                  "direction": {
+                    "x": 1.0,
+                    "y": 0.0
+                  },
+                  "outward": {
+                    "x": 0.0,
+                    "y": -1.0
+                  },
+                  "text_angle_deg": 0.0
+                },
+                {
+                  "axis": "y",
+                  "kind": "bays",
+                  "row": 0,
+                  "points": [
+                    {
+                      "x_mm": -1500.0,
+                      "y_mm": 0.0
+                    },
+                    {
+                      "x_mm": -1500.0,
+                      "y_mm": 4500.0
+                    }
+                  ],
+                  "texts": [
+                    "4500"
+                  ],
+                  "direction": {
+                    "x": 0.0,
+                    "y": 1.0
+                  },
+                  "outward": {
+                    "x": -1.0,
+                    "y": 0.0
+                  },
+                  "text_angle_deg": 90.0
+                }
+              ],
+              "visible": true,
+              "extent": {
+                "min_x_mm": -1500.0,
+                "min_y_mm": -1500.0,
+                "max_x_mm": 7500.0,
+                "max_y_mm": 6000.0
+              },
+              "tree_text": "G1 · orthogonal"
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_m": 0.0,
+              "height": 3500.0,
+              "level_text": "±0.000",
+              "height_text": "3500",
+              "element_counts": {
+                "columns": 0,
+                "beams": 0,
+                "slabs": 0,
+                "walls": 0
+              }
+            },
+            {
+              "id": "S2",
+              "name": "First",
+              "level_m": 3.5,
+              "height": 3000.0,
+              "level_text": "+3.500",
+              "height_text": "3000",
+              "element_counts": {
+                "columns": 0,
+                "beams": 0,
+                "slabs": 0,
+                "walls": 0
+              }
+            }
+          ],
+          "plan_extent": {
+            "min_x_mm": -1500.0,
+            "min_y_mm": -1500.0,
+            "max_x_mm": 7500.0,
+            "max_y_mm": 6000.0
+          },
+          "foundation_count": 0,
+          "intersections": [
+            {
+              "point": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "label": "A/1",
+              "sources": [
+                {
+                  "grid_id": "G1",
+                  "line_label": "A"
+                },
+                {
+                  "grid_id": "G1",
+                  "line_label": "1"
+                }
+              ]
+            },
+            {
+              "point": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "label": "A/2",
+              "sources": [
+                {
+                  "grid_id": "G1",
+                  "line_label": "A"
+                },
+                {
+                  "grid_id": "G1",
+                  "line_label": "2"
+                }
+              ]
+            },
+            {
+              "point": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "label": "B/1",
+              "sources": [
+                {
+                  "grid_id": "G1",
+                  "line_label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "line_label": "1"
+                }
+              ]
+            },
+            {
+              "point": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "label": "B/2",
+              "sources": [
+                {
+                  "grid_id": "G1",
+                  "line_label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "line_label": "2"
+                }
+              ]
+            }
+          ],
+          "tree": {
+            "key": "project",
+            "kind": "folder",
+            "icon": "project",
+            "label": "Untitled project",
+            "detail": null,
+            "count": null,
+            "select_key": null,
+            "storey_id": null,
+            "visible": null,
+            "children": [
+              {
+                "key": "grids",
+                "kind": "folder",
+                "icon": "grids",
+                "label": "Grids",
+                "detail": null,
+                "count": 1,
+                "select_key": null,
+                "storey_id": null,
+                "visible": null,
+                "children": [
+                  {
+                    "key": "grid:G1",
+                    "kind": "grid",
+                    "icon": "grid",
+                    "label": "G1 · orthogonal",
+                    "detail": null,
+                    "count": null,
+                    "select_key": "grid:G1",
+                    "storey_id": null,
+                    "visible": true,
+                    "children": [
+                      {
+                        "key": "grid:G1/x",
+                        "kind": "folder",
+                        "icon": "grid_lines_x",
+                        "label": "X lines",
+                        "detail": null,
+                        "count": 2,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": [
+                          {
+                            "key": "grid:G1/x/A",
+                            "kind": "grid_line",
+                            "icon": "grid_line",
+                            "label": "A",
+                            "detail": "0",
+                            "count": null,
+                            "select_key": "gridline:G1:A",
+                            "storey_id": null,
+                            "visible": null,
+                            "children": []
+                          },
+                          {
+                            "key": "grid:G1/x/B",
+                            "kind": "grid_line",
+                            "icon": "grid_line",
+                            "label": "B",
+                            "detail": "6000",
+                            "count": null,
+                            "select_key": "gridline:G1:B",
+                            "storey_id": null,
+                            "visible": null,
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "key": "grid:G1/y",
+                        "kind": "folder",
+                        "icon": "grid_lines_y",
+                        "label": "Y lines",
+                        "detail": null,
+                        "count": 2,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": [
+                          {
+                            "key": "grid:G1/y/1",
+                            "kind": "grid_line",
+                            "icon": "grid_line",
+                            "label": "1",
+                            "detail": "0",
+                            "count": null,
+                            "select_key": "gridline:G1:1",
+                            "storey_id": null,
+                            "visible": null,
+                            "children": []
+                          },
+                          {
+                            "key": "grid:G1/y/2",
+                            "kind": "grid_line",
+                            "icon": "grid_line",
+                            "label": "2",
+                            "detail": "4500",
+                            "count": null,
+                            "select_key": "gridline:G1:2",
+                            "storey_id": null,
+                            "visible": null,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "storeys",
+                "kind": "folder",
+                "icon": "storeys",
+                "label": "Storeys",
+                "detail": null,
+                "count": 2,
+                "select_key": null,
+                "storey_id": null,
+                "visible": null,
+                "children": [
+                  {
+                    "key": "storey:S2",
+                    "kind": "storey",
+                    "icon": "storey",
+                    "label": "First",
+                    "detail": "+3.500",
+                    "count": null,
+                    "select_key": "storey:S2",
+                    "storey_id": "S2",
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "storey:S2/columns",
+                        "kind": "folder",
+                        "icon": "columns",
+                        "label": "Columns",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S2/beams",
+                        "kind": "folder",
+                        "icon": "beams",
+                        "label": "Beams",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S2/slabs",
+                        "kind": "folder",
+                        "icon": "slabs",
+                        "label": "Slabs",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S2/walls",
+                        "kind": "folder",
+                        "icon": "walls",
+                        "label": "Walls",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "key": "storey:S1",
+                    "kind": "storey",
+                    "icon": "storey",
+                    "label": "Ground",
+                    "detail": "±0.000",
+                    "count": null,
+                    "select_key": "storey:S1",
+                    "storey_id": "S1",
+                    "visible": null,
+                    "children": [
+                      {
+                        "key": "storey:S1/columns",
+                        "kind": "folder",
+                        "icon": "columns",
+                        "label": "Columns",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S1/beams",
+                        "kind": "folder",
+                        "icon": "beams",
+                        "label": "Beams",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S1/slabs",
+                        "kind": "folder",
+                        "icon": "slabs",
+                        "label": "Slabs",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      },
+                      {
+                        "key": "storey:S1/walls",
+                        "kind": "folder",
+                        "icon": "walls",
+                        "label": "Walls",
+                        "detail": null,
+                        "count": 0,
+                        "select_key": null,
+                        "storey_id": null,
+                        "visible": null,
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "key": "foundations",
+                "kind": "folder",
+                "icon": "foundations",
+                "label": "Foundations",
+                "detail": null,
+                "count": 0,
+                "select_key": null,
+                "storey_id": null,
+                "visible": null,
+                "children": [
+                  {
+                    "key": "foundations/soils",
+                    "kind": "folder",
+                    "icon": "soils",
+                    "label": "Soil profiles",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/pads",
+                    "kind": "folder",
+                    "icon": "pads",
+                    "label": "Pads",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/strips",
+                    "kind": "folder",
+                    "icon": "strips",
+                    "label": "Strips",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/combined",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "tree_expanded": [
+            "project",
+            "grids",
+            "storeys"
+          ],
+          "columns": [],
+          "beams": [],
+          "walls": [],
+          "slabs": [],
+          "panels": [],
+          "foundations": [],
+          "soils": [],
+          "underlays": [
+            {
+              "id": "U1",
+              "storey_id": "S1",
+              "storey_name": "Ground",
+              "drawing_id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
+              "units": "mm",
+              "entity_count": 4,
+              "base_point": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "target_node": "N1",
+              "target_point": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "target_label": "B/2",
+              "rotation_deg": 0.0,
+              "rotation_text": "0.000°",
+              "layers": [
+                {
+                  "name": "0",
+                  "entity_count": 0,
+                  "visible_in_file": true,
+                  "shown": true
+                },
+                {
+                  "name": "A-DOOR",
+                  "entity_count": 1,
+                  "visible_in_file": true,
+                  "shown": true
+                },
+                {
+                  "name": "A-WALL",
+                  "entity_count": 2,
+                  "visible_in_file": true,
+                  "shown": true
+                },
+                {
+                  "name": "Defpoints",
+                  "entity_count": 0,
+                  "visible_in_file": true,
+                  "shown": true
+                },
+                {
+                  "name": "Hidden",
+                  "entity_count": 1,
+                  "visible_in_file": false,
+                  "shown": false
+                }
+              ],
+              "opacity_percent": 40,
+              "transform": {
+                "a": 0.1,
+                "b": 0.0,
+                "c": -0.0,
+                "d": 0.1,
+                "e": 6000.0,
+                "f": 4500.0
+              },
+              "extent": {
+                "min_x_mm": 6000.0,
+                "min_y_mm": 4500.0,
+                "max_x_mm": 18000.0,
+                "max_y_mm": 13500.0
+              }
+            },
+            {
+              "id": "U2",
+              "storey_id": "S2",
+              "storey_name": "First",
+              "drawing_id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
+              "units": "mm",
+              "entity_count": 4,
+              "base_point": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "target_node": "N1",
+              "target_point": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "target_label": "B/2",
+              "rotation_deg": 0.0,
+              "rotation_text": "0.000°",
+              "layers": [
+                {
+                  "name": "0",
+                  "entity_count": 0,
+                  "visible_in_file": true,
+                  "shown": true
+                },
+                {
+                  "name": "A-DOOR",
+                  "entity_count": 1,
+                  "visible_in_file": true,
+                  "shown": true
+                },
+                {
+                  "name": "A-WALL",
+                  "entity_count": 2,
+                  "visible_in_file": true,
+                  "shown": true
+                },
+                {
+                  "name": "Defpoints",
+                  "entity_count": 0,
+                  "visible_in_file": true,
+                  "shown": true
+                },
+                {
+                  "name": "Hidden",
+                  "entity_count": 1,
+                  "visible_in_file": false,
+                  "shown": false
+                }
+              ],
+              "opacity_percent": 40,
+              "transform": {
+                "a": 0.1,
+                "b": 0.0,
+                "c": -0.0,
+                "d": 0.1,
+                "e": 6000.0,
+                "f": 4500.0
+              },
+              "extent": {
+                "min_x_mm": 6000.0,
+                "min_y_mm": 4500.0,
+                "max_x_mm": 18000.0,
+                "max_y_mm": 13500.0
+              }
+            }
+          ],
+          "cursor": {
+            "mm_per_unit": 1.0,
+            "decimals": 0,
+            "unit_label": "mm"
+          }
+        }
       }
     },
     {
       "name": "drawing-geometry",
       "method": "GET",
-      "route": "/api/v1/project/underlays/drawings/D1/geometry",
+      "route": "/api/v1/project/underlays/drawings/D2/geometry",
       "body": null,
       "status": 200,
       "response": {
@@ -3457,16 +5174,16 @@
           "nodes": [
             {
               "id": "N1",
-              "x_mm": 0.0,
-              "y_mm": 0.0,
+              "x_mm": 6000.0,
+              "y_mm": 4500.0,
               "grid_lines": [
                 {
                   "grid_id": "G1",
-                  "label": "A"
+                  "label": "B"
                 },
                 {
                   "grid_id": "G1",
-                  "label": "1"
+                  "label": "2"
                 }
               ]
             }
@@ -3486,10 +5203,10 @@
           "drawing_edits": [],
           "underlay_drawings": [
             {
-              "id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+              "id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
               "units": "mm",
               "layers": [
                 {
@@ -3531,20 +5248,20 @@
             {
               "id": "U1",
               "storey_id": "S1",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
+              "drawing_id": "D2",
+              "base_x_mm": 0.0,
+              "base_y_mm": 0.0,
               "target_node": "N1",
               "rotation_deg": 45.0
             },
             {
               "id": "U2",
               "storey_id": "S2",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
+              "drawing_id": "D2",
+              "base_x_mm": 0.0,
+              "base_y_mm": 0.0,
               "target_node": "N1",
-              "rotation_deg": 30.0
+              "rotation_deg": 0.0
             }
           ],
           "view": {
@@ -4177,22 +5894,22 @@
               "id": "U1",
               "storey_id": "S1",
               "storey_name": "Ground",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+              "drawing_id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
               "units": "mm",
               "entity_count": 4,
               "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
                 "x_mm": 0.0,
                 "y_mm": 0.0
               },
-              "target_label": "A/1",
+              "target_node": "N1",
+              "target_point": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "target_label": "B/2",
               "rotation_deg": 45.0,
               "rotation_text": "45.000°",
               "layers": [
@@ -4233,38 +5950,38 @@
                 "b": 0.07071067811865477,
                 "c": -0.07071067811865477,
                 "d": 0.07071067811865477,
-                "e": -353.5533905932738,
-                "f": -1060.6601717798212
+                "e": 6000.0,
+                "f": 4500.0
               },
               "extent": {
-                "min_x_mm": -6717.514,
-                "min_y_mm": -1060.66,
-                "max_x_mm": 8131.728,
-                "max_y_mm": 13788.582
+                "min_x_mm": -363.961,
+                "min_y_mm": 4500.0,
+                "max_x_mm": 14485.281,
+                "max_y_mm": 19349.242
               }
             },
             {
               "id": "U2",
               "storey_id": "S2",
               "storey_name": "First",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+              "drawing_id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
               "units": "mm",
               "entity_count": 4,
               "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
                 "x_mm": 0.0,
                 "y_mm": 0.0
               },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
+              "target_node": "N1",
+              "target_point": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "target_label": "B/2",
+              "rotation_deg": 0.0,
+              "rotation_text": "0.000°",
               "layers": [
                 {
                   "name": "0",
@@ -4299,18 +6016,18 @@
               ],
               "opacity_percent": 40,
               "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
+                "a": 0.1,
+                "b": 0.0,
+                "c": -0.0,
+                "d": 0.1,
+                "e": 6000.0,
+                "f": 4500.0
               },
               "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
+                "min_x_mm": 6000.0,
+                "min_y_mm": 4500.0,
+                "max_x_mm": 18000.0,
+                "max_y_mm": 13500.0
               }
             }
           ],
@@ -4323,7 +6040,7 @@
       }
     },
     {
-      "name": "hide-layers",
+      "name": "layers",
       "method": "POST",
       "route": "/api/v1/project/underlays/U1/view",
       "body": {
@@ -4431,16 +6148,16 @@
           "nodes": [
             {
               "id": "N1",
-              "x_mm": 0.0,
-              "y_mm": 0.0,
+              "x_mm": 6000.0,
+              "y_mm": 4500.0,
               "grid_lines": [
                 {
                   "grid_id": "G1",
-                  "label": "A"
+                  "label": "B"
                 },
                 {
                   "grid_id": "G1",
-                  "label": "1"
+                  "label": "2"
                 }
               ]
             }
@@ -4460,10 +6177,10 @@
           "drawing_edits": [],
           "underlay_drawings": [
             {
-              "id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+              "id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
               "units": "mm",
               "layers": [
                 {
@@ -4505,20 +6222,20 @@
             {
               "id": "U1",
               "storey_id": "S1",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
+              "drawing_id": "D2",
+              "base_x_mm": 0.0,
+              "base_y_mm": 0.0,
               "target_node": "N1",
               "rotation_deg": 45.0
             },
             {
               "id": "U2",
               "storey_id": "S2",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
+              "drawing_id": "D2",
+              "base_x_mm": 0.0,
+              "base_y_mm": 0.0,
               "target_node": "N1",
-              "rotation_deg": 30.0
+              "rotation_deg": 0.0
             }
           ],
           "view": {
@@ -5152,22 +6869,22 @@
               "id": "U1",
               "storey_id": "S1",
               "storey_name": "Ground",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+              "drawing_id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
               "units": "mm",
               "entity_count": 4,
               "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
                 "x_mm": 0.0,
                 "y_mm": 0.0
               },
-              "target_label": "A/1",
+              "target_node": "N1",
+              "target_point": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "target_label": "B/2",
               "rotation_deg": 45.0,
               "rotation_text": "45.000°",
               "layers": [
@@ -5208,38 +6925,38 @@
                 "b": 0.07071067811865477,
                 "c": -0.07071067811865477,
                 "d": 0.07071067811865477,
-                "e": -353.5533905932738,
-                "f": -1060.6601717798212
+                "e": 6000.0,
+                "f": 4500.0
               },
               "extent": {
-                "min_x_mm": -6717.514,
-                "min_y_mm": -1060.66,
-                "max_x_mm": 8131.728,
-                "max_y_mm": 13788.582
+                "min_x_mm": -363.961,
+                "min_y_mm": 4500.0,
+                "max_x_mm": 14485.281,
+                "max_y_mm": 19349.242
               }
             },
             {
               "id": "U2",
               "storey_id": "S2",
               "storey_name": "First",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+              "drawing_id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
               "units": "mm",
               "entity_count": 4,
               "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
                 "x_mm": 0.0,
                 "y_mm": 0.0
               },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
+              "target_node": "N1",
+              "target_point": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "target_label": "B/2",
+              "rotation_deg": 0.0,
+              "rotation_text": "0.000°",
               "layers": [
                 {
                   "name": "0",
@@ -5274,1960 +6991,18 @@
               ],
               "opacity_percent": 40,
               "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
+                "a": 0.1,
+                "b": 0.0,
+                "c": -0.0,
+                "d": 0.1,
+                "e": 6000.0,
+                "f": 4500.0
               },
               "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
-              }
-            }
-          ],
-          "cursor": {
-            "mm_per_unit": 1.0,
-            "decimals": 0,
-            "unit_label": "mm"
-          }
-        }
-      }
-    },
-    {
-      "name": "opacity",
-      "method": "POST",
-      "route": "/api/v1/project/underlays/U1/view",
-      "body": {
-        "opacity_percent": 60
-      },
-      "status": 200,
-      "response": {
-        "path": "C:\\Projects\\job.mtsd",
-        "project": {
-          "meta": {
-            "created": "2026-11-17T09:00:00Z",
-            "modified": "2026-11-17T09:00:00Z",
-            "app_version": "0.1.0"
-          },
-          "settings": {
-            "name": "Untitled project",
-            "client": "",
-            "engineer": "",
-            "code": "BS8110",
-            "bs8110": {
-              "edition": "1997 + Amd 3 (2007)",
-              "fcu_MPa": 30.0,
-              "fy_MPa": 460.0,
-              "fyv_MPa": 460.0,
-              "exposure": "mild"
-            },
-            "ec2": {
-              "national_annex": "UK NA",
-              "combination_rule": "6.10",
-              "fck_MPa": 30.0,
-              "fyk_MPa": 500.0,
-              "fywk_MPa": 500.0,
-              "delta_c_dev_mm": 10.0,
-              "exposure_class": "XC1"
-            },
-            "covers": {
-              "slab_mm": 25.0,
-              "beam_mm": 30.0,
-              "column_mm": 40.0,
-              "wall_mm": 30.0,
-              "foundation_mm": 50.0
-            },
-            "bar_mark": "Y",
-            "display_units": "kN_m_mm",
-            "base_level_mm": 0.0,
-            "skip_io_labels": true,
-            "length_unit": "mm",
-            "default_sizes": {
-              "column_b_mm": 230.0,
-              "column_h_mm": 230.0,
-              "beam_b_mm": 230.0,
-              "beam_h_mm": 450.0,
-              "slab_thickness_mm": 150.0,
-              "wall_thickness_mm": 200.0
-            }
-          },
-          "grids": [
-            {
-              "id": "G1",
-              "grid_type": "orthogonal",
-              "origin_x_mm": 0.0,
-              "origin_y_mm": 0.0,
-              "angle_deg": 0.0,
-              "lines": [
-                {
-                  "label": "A",
-                  "axis": "x",
-                  "offset_mm": 0.0
-                },
-                {
-                  "label": "B",
-                  "axis": "x",
-                  "offset_mm": 6000.0
-                },
-                {
-                  "label": "1",
-                  "axis": "y",
-                  "offset_mm": 0.0
-                },
-                {
-                  "label": "2",
-                  "axis": "y",
-                  "offset_mm": 4500.0
-                }
-              ]
-            }
-          ],
-          "storeys": [
-            {
-              "id": "S1",
-              "name": "Ground",
-              "level_mm": 0.0,
-              "height_mm": 3500.0
-            },
-            {
-              "id": "S2",
-              "name": "First",
-              "level_mm": 3500.0,
-              "height_mm": 3000.0
-            }
-          ],
-          "nodes": [
-            {
-              "id": "N1",
-              "x_mm": 0.0,
-              "y_mm": 0.0,
-              "grid_lines": [
-                {
-                  "grid_id": "G1",
-                  "label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "label": "1"
-                }
-              ]
-            }
-          ],
-          "elements": [],
-          "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
-            "cases": [],
-            "applied": []
-          },
-          "soils": [],
-          "results": [],
-          "overrides": [],
-          "drawing_edits": [],
-          "underlay_drawings": [
-            {
-              "id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false
-                }
-              ],
-              "entity_count": 4,
-              "extent": {
-                "min_x_mm": 0.0,
-                "min_y_mm": 0.0,
-                "max_x_mm": 12000.0,
-                "max_y_mm": 9000.0
-              }
-            }
-          ],
-          "underlays": [
-            {
-              "id": "U1",
-              "storey_id": "S1",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
-              "target_node": "N1",
-              "rotation_deg": 45.0
-            },
-            {
-              "id": "U2",
-              "storey_id": "S2",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
-              "target_node": "N1",
-              "rotation_deg": 30.0
-            }
-          ],
-          "view": {
-            "hidden_grid_ids": [],
-            "tree_expanded": null,
-            "underlays": [
-              {
-                "placement_id": "U2",
-                "hidden_layers": [
-                  "Hidden"
-                ],
-                "opacity_percent": 40
-              },
-              {
-                "placement_id": "U1",
-                "hidden_layers": [
-                  "A-DOOR",
-                  "Hidden"
-                ],
-                "opacity_percent": 60
-              }
-            ]
-          }
-        },
-        "code_label": "BS 8110 Amd 3",
-        "notice": null,
-        "history": {
-          "can_undo": true,
-          "can_redo": false,
-          "undo_label": "Edit underlay U1 (Ground)",
-          "redo_label": null
-        },
-        "view": {
-          "length_unit": "mm",
-          "length_unit_label": "mm",
-          "bay_entry_example": "5 × 6000",
-          "base_level_m": 0.0,
-          "base_level_text": "±0.000",
-          "grids": [
-            {
-              "id": "G1",
-              "grid_type": "orthogonal",
-              "origin_x": 0.0,
-              "origin_y": 0.0,
-              "angle_deg": 0.0,
-              "origin_x_text": "0",
-              "origin_y_text": "0",
-              "angle_text": "0.000",
-              "lines": [
-                {
-                  "label": "A",
-                  "axis": "x",
-                  "offset": 0.0,
-                  "spacing": null,
-                  "offset_text": "0",
-                  "spacing_text": null,
-                  "start": {
-                    "x_mm": 0.0,
-                    "y_mm": -1500.0
-                  },
-                  "end": {
-                    "x_mm": 0.0,
-                    "y_mm": 6000.0
-                  },
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  }
-                },
-                {
-                  "label": "B",
-                  "axis": "x",
-                  "offset": 6000.0,
-                  "spacing": 6000.0,
-                  "offset_text": "6000",
-                  "spacing_text": "6000",
-                  "start": {
-                    "x_mm": 6000.0,
-                    "y_mm": -1500.0
-                  },
-                  "end": {
-                    "x_mm": 6000.0,
-                    "y_mm": 6000.0
-                  },
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  }
-                },
-                {
-                  "label": "1",
-                  "axis": "y",
-                  "offset": 0.0,
-                  "spacing": null,
-                  "offset_text": "0",
-                  "spacing_text": null,
-                  "start": {
-                    "x_mm": -1500.0,
-                    "y_mm": 0.0
-                  },
-                  "end": {
-                    "x_mm": 7500.0,
-                    "y_mm": 0.0
-                  },
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  }
-                },
-                {
-                  "label": "2",
-                  "axis": "y",
-                  "offset": 4500.0,
-                  "spacing": 4500.0,
-                  "offset_text": "4500",
-                  "spacing_text": "4500",
-                  "start": {
-                    "x_mm": -1500.0,
-                    "y_mm": 4500.0
-                  },
-                  "end": {
-                    "x_mm": 7500.0,
-                    "y_mm": 4500.0
-                  },
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  }
-                }
-              ],
-              "next_labels": {
-                "x": "C",
-                "y": "3"
-              },
-              "dimensions": [
-                {
-                  "axis": "x",
-                  "kind": "bays",
-                  "row": 0,
-                  "points": [
-                    {
-                      "x_mm": 0.0,
-                      "y_mm": -1500.0
-                    },
-                    {
-                      "x_mm": 6000.0,
-                      "y_mm": -1500.0
-                    }
-                  ],
-                  "texts": [
-                    "6000"
-                  ],
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  },
-                  "outward": {
-                    "x": 0.0,
-                    "y": -1.0
-                  },
-                  "text_angle_deg": 0.0
-                },
-                {
-                  "axis": "y",
-                  "kind": "bays",
-                  "row": 0,
-                  "points": [
-                    {
-                      "x_mm": -1500.0,
-                      "y_mm": 0.0
-                    },
-                    {
-                      "x_mm": -1500.0,
-                      "y_mm": 4500.0
-                    }
-                  ],
-                  "texts": [
-                    "4500"
-                  ],
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  },
-                  "outward": {
-                    "x": -1.0,
-                    "y": 0.0
-                  },
-                  "text_angle_deg": 90.0
-                }
-              ],
-              "visible": true,
-              "extent": {
-                "min_x_mm": -1500.0,
-                "min_y_mm": -1500.0,
-                "max_x_mm": 7500.0,
-                "max_y_mm": 6000.0
-              },
-              "tree_text": "G1 · orthogonal"
-            }
-          ],
-          "storeys": [
-            {
-              "id": "S1",
-              "name": "Ground",
-              "level_m": 0.0,
-              "height": 3500.0,
-              "level_text": "±0.000",
-              "height_text": "3500",
-              "element_counts": {
-                "columns": 0,
-                "beams": 0,
-                "slabs": 0,
-                "walls": 0
-              }
-            },
-            {
-              "id": "S2",
-              "name": "First",
-              "level_m": 3.5,
-              "height": 3000.0,
-              "level_text": "+3.500",
-              "height_text": "3000",
-              "element_counts": {
-                "columns": 0,
-                "beams": 0,
-                "slabs": 0,
-                "walls": 0
-              }
-            }
-          ],
-          "plan_extent": {
-            "min_x_mm": -1500.0,
-            "min_y_mm": -1500.0,
-            "max_x_mm": 7500.0,
-            "max_y_mm": 6000.0
-          },
-          "foundation_count": 0,
-          "intersections": [
-            {
-              "point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "label": "A/1",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "1"
-                }
-              ]
-            },
-            {
-              "point": {
-                "x_mm": 0.0,
-                "y_mm": 4500.0
-              },
-              "label": "A/2",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "2"
-                }
-              ]
-            },
-            {
-              "point": {
-                "x_mm": 6000.0,
-                "y_mm": 0.0
-              },
-              "label": "B/1",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "B"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "1"
-                }
-              ]
-            },
-            {
-              "point": {
-                "x_mm": 6000.0,
-                "y_mm": 4500.0
-              },
-              "label": "B/2",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "B"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "2"
-                }
-              ]
-            }
-          ],
-          "tree": {
-            "key": "project",
-            "kind": "folder",
-            "icon": "project",
-            "label": "Untitled project",
-            "detail": null,
-            "count": null,
-            "select_key": null,
-            "storey_id": null,
-            "visible": null,
-            "children": [
-              {
-                "key": "grids",
-                "kind": "folder",
-                "icon": "grids",
-                "label": "Grids",
-                "detail": null,
-                "count": 1,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "grid:G1",
-                    "kind": "grid",
-                    "icon": "grid",
-                    "label": "G1 · orthogonal",
-                    "detail": null,
-                    "count": null,
-                    "select_key": "grid:G1",
-                    "storey_id": null,
-                    "visible": true,
-                    "children": [
-                      {
-                        "key": "grid:G1/x",
-                        "kind": "folder",
-                        "icon": "grid_lines_x",
-                        "label": "X lines",
-                        "detail": null,
-                        "count": 2,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": [
-                          {
-                            "key": "grid:G1/x/A",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "A",
-                            "detail": "0",
-                            "count": null,
-                            "select_key": "gridline:G1:A",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          },
-                          {
-                            "key": "grid:G1/x/B",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "B",
-                            "detail": "6000",
-                            "count": null,
-                            "select_key": "gridline:G1:B",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          }
-                        ]
-                      },
-                      {
-                        "key": "grid:G1/y",
-                        "kind": "folder",
-                        "icon": "grid_lines_y",
-                        "label": "Y lines",
-                        "detail": null,
-                        "count": 2,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": [
-                          {
-                            "key": "grid:G1/y/1",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "1",
-                            "detail": "0",
-                            "count": null,
-                            "select_key": "gridline:G1:1",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          },
-                          {
-                            "key": "grid:G1/y/2",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "2",
-                            "detail": "4500",
-                            "count": null,
-                            "select_key": "gridline:G1:2",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "key": "storeys",
-                "kind": "folder",
-                "icon": "storeys",
-                "label": "Storeys",
-                "detail": null,
-                "count": 2,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "storey:S2",
-                    "kind": "storey",
-                    "icon": "storey",
-                    "label": "First",
-                    "detail": "+3.500",
-                    "count": null,
-                    "select_key": "storey:S2",
-                    "storey_id": "S2",
-                    "visible": null,
-                    "children": [
-                      {
-                        "key": "storey:S2/columns",
-                        "kind": "folder",
-                        "icon": "columns",
-                        "label": "Columns",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/beams",
-                        "kind": "folder",
-                        "icon": "beams",
-                        "label": "Beams",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/slabs",
-                        "kind": "folder",
-                        "icon": "slabs",
-                        "label": "Slabs",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/walls",
-                        "kind": "folder",
-                        "icon": "walls",
-                        "label": "Walls",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      }
-                    ]
-                  },
-                  {
-                    "key": "storey:S1",
-                    "kind": "storey",
-                    "icon": "storey",
-                    "label": "Ground",
-                    "detail": "±0.000",
-                    "count": null,
-                    "select_key": "storey:S1",
-                    "storey_id": "S1",
-                    "visible": null,
-                    "children": [
-                      {
-                        "key": "storey:S1/columns",
-                        "kind": "folder",
-                        "icon": "columns",
-                        "label": "Columns",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/beams",
-                        "kind": "folder",
-                        "icon": "beams",
-                        "label": "Beams",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/slabs",
-                        "kind": "folder",
-                        "icon": "slabs",
-                        "label": "Slabs",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/walls",
-                        "kind": "folder",
-                        "icon": "walls",
-                        "label": "Walls",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "key": "foundations",
-                "kind": "folder",
-                "icon": "foundations",
-                "label": "Foundations",
-                "detail": null,
-                "count": 0,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "foundations/soils",
-                    "kind": "folder",
-                    "icon": "soils",
-                    "label": "Soil profiles",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/pads",
-                    "kind": "folder",
-                    "icon": "pads",
-                    "label": "Pads",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/strips",
-                    "kind": "folder",
-                    "icon": "strips",
-                    "label": "Strips",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/combined",
-                    "kind": "folder",
-                    "icon": "combined_footings",
-                    "label": "Combined",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  }
-                ]
-              }
-            ]
-          },
-          "tree_expanded": [
-            "project",
-            "grids",
-            "storeys"
-          ],
-          "columns": [],
-          "beams": [],
-          "walls": [],
-          "slabs": [],
-          "panels": [],
-          "foundations": [],
-          "soils": [],
-          "underlays": [
-            {
-              "id": "U1",
-              "storey_id": "S1",
-              "storey_name": "Ground",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "entity_count": 4,
-              "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "target_label": "A/1",
-              "rotation_deg": 45.0,
-              "rotation_text": "45.000°",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true,
-                  "shown": false
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false,
-                  "shown": false
-                }
-              ],
-              "opacity_percent": 60,
-              "transform": {
-                "a": 0.07071067811865477,
-                "b": 0.07071067811865477,
-                "c": -0.07071067811865477,
-                "d": 0.07071067811865477,
-                "e": -353.5533905932738,
-                "f": -1060.6601717798212
-              },
-              "extent": {
-                "min_x_mm": -6717.514,
-                "min_y_mm": -1060.66,
-                "max_x_mm": 8131.728,
-                "max_y_mm": 13788.582
-              }
-            },
-            {
-              "id": "U2",
-              "storey_id": "S2",
-              "storey_name": "First",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "entity_count": 4,
-              "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false,
-                  "shown": false
-                }
-              ],
-              "opacity_percent": 40,
-              "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
-              },
-              "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
-              }
-            }
-          ],
-          "cursor": {
-            "mm_per_unit": 1.0,
-            "decimals": 0,
-            "unit_label": "mm"
-          }
-        }
-      }
-    },
-    {
-      "name": "rotate-undo",
-      "method": "POST",
-      "route": "/api/v1/undo",
-      "body": null,
-      "status": 200,
-      "response": {
-        "path": "C:\\Projects\\job.mtsd",
-        "project": {
-          "meta": {
-            "created": "2026-11-17T09:00:00Z",
-            "modified": "2026-11-17T09:00:00Z",
-            "app_version": "0.1.0"
-          },
-          "settings": {
-            "name": "Untitled project",
-            "client": "",
-            "engineer": "",
-            "code": "BS8110",
-            "bs8110": {
-              "edition": "1997 + Amd 3 (2007)",
-              "fcu_MPa": 30.0,
-              "fy_MPa": 460.0,
-              "fyv_MPa": 460.0,
-              "exposure": "mild"
-            },
-            "ec2": {
-              "national_annex": "UK NA",
-              "combination_rule": "6.10",
-              "fck_MPa": 30.0,
-              "fyk_MPa": 500.0,
-              "fywk_MPa": 500.0,
-              "delta_c_dev_mm": 10.0,
-              "exposure_class": "XC1"
-            },
-            "covers": {
-              "slab_mm": 25.0,
-              "beam_mm": 30.0,
-              "column_mm": 40.0,
-              "wall_mm": 30.0,
-              "foundation_mm": 50.0
-            },
-            "bar_mark": "Y",
-            "display_units": "kN_m_mm",
-            "base_level_mm": 0.0,
-            "skip_io_labels": true,
-            "length_unit": "mm",
-            "default_sizes": {
-              "column_b_mm": 230.0,
-              "column_h_mm": 230.0,
-              "beam_b_mm": 230.0,
-              "beam_h_mm": 450.0,
-              "slab_thickness_mm": 150.0,
-              "wall_thickness_mm": 200.0
-            }
-          },
-          "grids": [
-            {
-              "id": "G1",
-              "grid_type": "orthogonal",
-              "origin_x_mm": 0.0,
-              "origin_y_mm": 0.0,
-              "angle_deg": 0.0,
-              "lines": [
-                {
-                  "label": "A",
-                  "axis": "x",
-                  "offset_mm": 0.0
-                },
-                {
-                  "label": "B",
-                  "axis": "x",
-                  "offset_mm": 6000.0
-                },
-                {
-                  "label": "1",
-                  "axis": "y",
-                  "offset_mm": 0.0
-                },
-                {
-                  "label": "2",
-                  "axis": "y",
-                  "offset_mm": 4500.0
-                }
-              ]
-            }
-          ],
-          "storeys": [
-            {
-              "id": "S1",
-              "name": "Ground",
-              "level_mm": 0.0,
-              "height_mm": 3500.0
-            },
-            {
-              "id": "S2",
-              "name": "First",
-              "level_mm": 3500.0,
-              "height_mm": 3000.0
-            }
-          ],
-          "nodes": [
-            {
-              "id": "N1",
-              "x_mm": 0.0,
-              "y_mm": 0.0,
-              "grid_lines": [
-                {
-                  "grid_id": "G1",
-                  "label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "label": "1"
-                }
-              ]
-            }
-          ],
-          "elements": [],
-          "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
-            "cases": [],
-            "applied": []
-          },
-          "soils": [],
-          "results": [],
-          "overrides": [],
-          "drawing_edits": [],
-          "underlay_drawings": [
-            {
-              "id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false
-                }
-              ],
-              "entity_count": 4,
-              "extent": {
-                "min_x_mm": 0.0,
-                "min_y_mm": 0.0,
-                "max_x_mm": 12000.0,
-                "max_y_mm": 9000.0
-              }
-            }
-          ],
-          "underlays": [
-            {
-              "id": "U1",
-              "storey_id": "S1",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
-              "target_node": "N1",
-              "rotation_deg": 30.0
-            },
-            {
-              "id": "U2",
-              "storey_id": "S2",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
-              "target_node": "N1",
-              "rotation_deg": 30.0
-            }
-          ],
-          "view": {
-            "hidden_grid_ids": [],
-            "tree_expanded": null,
-            "underlays": [
-              {
-                "placement_id": "U2",
-                "hidden_layers": [
-                  "Hidden"
-                ],
-                "opacity_percent": 40
-              },
-              {
-                "placement_id": "U1",
-                "hidden_layers": [
-                  "A-DOOR",
-                  "Hidden"
-                ],
-                "opacity_percent": 60
-              }
-            ]
-          }
-        },
-        "code_label": "BS 8110 Amd 3",
-        "notice": null,
-        "history": {
-          "can_undo": true,
-          "can_redo": true,
-          "undo_label": "Import underlay plan.dxf to Ground, First",
-          "redo_label": "Edit underlay U1 (Ground)"
-        },
-        "view": {
-          "length_unit": "mm",
-          "length_unit_label": "mm",
-          "bay_entry_example": "5 × 6000",
-          "base_level_m": 0.0,
-          "base_level_text": "±0.000",
-          "grids": [
-            {
-              "id": "G1",
-              "grid_type": "orthogonal",
-              "origin_x": 0.0,
-              "origin_y": 0.0,
-              "angle_deg": 0.0,
-              "origin_x_text": "0",
-              "origin_y_text": "0",
-              "angle_text": "0.000",
-              "lines": [
-                {
-                  "label": "A",
-                  "axis": "x",
-                  "offset": 0.0,
-                  "spacing": null,
-                  "offset_text": "0",
-                  "spacing_text": null,
-                  "start": {
-                    "x_mm": 0.0,
-                    "y_mm": -1500.0
-                  },
-                  "end": {
-                    "x_mm": 0.0,
-                    "y_mm": 6000.0
-                  },
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  }
-                },
-                {
-                  "label": "B",
-                  "axis": "x",
-                  "offset": 6000.0,
-                  "spacing": 6000.0,
-                  "offset_text": "6000",
-                  "spacing_text": "6000",
-                  "start": {
-                    "x_mm": 6000.0,
-                    "y_mm": -1500.0
-                  },
-                  "end": {
-                    "x_mm": 6000.0,
-                    "y_mm": 6000.0
-                  },
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  }
-                },
-                {
-                  "label": "1",
-                  "axis": "y",
-                  "offset": 0.0,
-                  "spacing": null,
-                  "offset_text": "0",
-                  "spacing_text": null,
-                  "start": {
-                    "x_mm": -1500.0,
-                    "y_mm": 0.0
-                  },
-                  "end": {
-                    "x_mm": 7500.0,
-                    "y_mm": 0.0
-                  },
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  }
-                },
-                {
-                  "label": "2",
-                  "axis": "y",
-                  "offset": 4500.0,
-                  "spacing": 4500.0,
-                  "offset_text": "4500",
-                  "spacing_text": "4500",
-                  "start": {
-                    "x_mm": -1500.0,
-                    "y_mm": 4500.0
-                  },
-                  "end": {
-                    "x_mm": 7500.0,
-                    "y_mm": 4500.0
-                  },
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  }
-                }
-              ],
-              "next_labels": {
-                "x": "C",
-                "y": "3"
-              },
-              "dimensions": [
-                {
-                  "axis": "x",
-                  "kind": "bays",
-                  "row": 0,
-                  "points": [
-                    {
-                      "x_mm": 0.0,
-                      "y_mm": -1500.0
-                    },
-                    {
-                      "x_mm": 6000.0,
-                      "y_mm": -1500.0
-                    }
-                  ],
-                  "texts": [
-                    "6000"
-                  ],
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  },
-                  "outward": {
-                    "x": 0.0,
-                    "y": -1.0
-                  },
-                  "text_angle_deg": 0.0
-                },
-                {
-                  "axis": "y",
-                  "kind": "bays",
-                  "row": 0,
-                  "points": [
-                    {
-                      "x_mm": -1500.0,
-                      "y_mm": 0.0
-                    },
-                    {
-                      "x_mm": -1500.0,
-                      "y_mm": 4500.0
-                    }
-                  ],
-                  "texts": [
-                    "4500"
-                  ],
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  },
-                  "outward": {
-                    "x": -1.0,
-                    "y": 0.0
-                  },
-                  "text_angle_deg": 90.0
-                }
-              ],
-              "visible": true,
-              "extent": {
-                "min_x_mm": -1500.0,
-                "min_y_mm": -1500.0,
-                "max_x_mm": 7500.0,
-                "max_y_mm": 6000.0
-              },
-              "tree_text": "G1 · orthogonal"
-            }
-          ],
-          "storeys": [
-            {
-              "id": "S1",
-              "name": "Ground",
-              "level_m": 0.0,
-              "height": 3500.0,
-              "level_text": "±0.000",
-              "height_text": "3500",
-              "element_counts": {
-                "columns": 0,
-                "beams": 0,
-                "slabs": 0,
-                "walls": 0
-              }
-            },
-            {
-              "id": "S2",
-              "name": "First",
-              "level_m": 3.5,
-              "height": 3000.0,
-              "level_text": "+3.500",
-              "height_text": "3000",
-              "element_counts": {
-                "columns": 0,
-                "beams": 0,
-                "slabs": 0,
-                "walls": 0
-              }
-            }
-          ],
-          "plan_extent": {
-            "min_x_mm": -1500.0,
-            "min_y_mm": -1500.0,
-            "max_x_mm": 7500.0,
-            "max_y_mm": 6000.0
-          },
-          "foundation_count": 0,
-          "intersections": [
-            {
-              "point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "label": "A/1",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "1"
-                }
-              ]
-            },
-            {
-              "point": {
-                "x_mm": 0.0,
-                "y_mm": 4500.0
-              },
-              "label": "A/2",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "2"
-                }
-              ]
-            },
-            {
-              "point": {
-                "x_mm": 6000.0,
-                "y_mm": 0.0
-              },
-              "label": "B/1",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "B"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "1"
-                }
-              ]
-            },
-            {
-              "point": {
-                "x_mm": 6000.0,
-                "y_mm": 4500.0
-              },
-              "label": "B/2",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "B"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "2"
-                }
-              ]
-            }
-          ],
-          "tree": {
-            "key": "project",
-            "kind": "folder",
-            "icon": "project",
-            "label": "Untitled project",
-            "detail": null,
-            "count": null,
-            "select_key": null,
-            "storey_id": null,
-            "visible": null,
-            "children": [
-              {
-                "key": "grids",
-                "kind": "folder",
-                "icon": "grids",
-                "label": "Grids",
-                "detail": null,
-                "count": 1,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "grid:G1",
-                    "kind": "grid",
-                    "icon": "grid",
-                    "label": "G1 · orthogonal",
-                    "detail": null,
-                    "count": null,
-                    "select_key": "grid:G1",
-                    "storey_id": null,
-                    "visible": true,
-                    "children": [
-                      {
-                        "key": "grid:G1/x",
-                        "kind": "folder",
-                        "icon": "grid_lines_x",
-                        "label": "X lines",
-                        "detail": null,
-                        "count": 2,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": [
-                          {
-                            "key": "grid:G1/x/A",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "A",
-                            "detail": "0",
-                            "count": null,
-                            "select_key": "gridline:G1:A",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          },
-                          {
-                            "key": "grid:G1/x/B",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "B",
-                            "detail": "6000",
-                            "count": null,
-                            "select_key": "gridline:G1:B",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          }
-                        ]
-                      },
-                      {
-                        "key": "grid:G1/y",
-                        "kind": "folder",
-                        "icon": "grid_lines_y",
-                        "label": "Y lines",
-                        "detail": null,
-                        "count": 2,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": [
-                          {
-                            "key": "grid:G1/y/1",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "1",
-                            "detail": "0",
-                            "count": null,
-                            "select_key": "gridline:G1:1",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          },
-                          {
-                            "key": "grid:G1/y/2",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "2",
-                            "detail": "4500",
-                            "count": null,
-                            "select_key": "gridline:G1:2",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "key": "storeys",
-                "kind": "folder",
-                "icon": "storeys",
-                "label": "Storeys",
-                "detail": null,
-                "count": 2,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "storey:S2",
-                    "kind": "storey",
-                    "icon": "storey",
-                    "label": "First",
-                    "detail": "+3.500",
-                    "count": null,
-                    "select_key": "storey:S2",
-                    "storey_id": "S2",
-                    "visible": null,
-                    "children": [
-                      {
-                        "key": "storey:S2/columns",
-                        "kind": "folder",
-                        "icon": "columns",
-                        "label": "Columns",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/beams",
-                        "kind": "folder",
-                        "icon": "beams",
-                        "label": "Beams",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/slabs",
-                        "kind": "folder",
-                        "icon": "slabs",
-                        "label": "Slabs",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/walls",
-                        "kind": "folder",
-                        "icon": "walls",
-                        "label": "Walls",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      }
-                    ]
-                  },
-                  {
-                    "key": "storey:S1",
-                    "kind": "storey",
-                    "icon": "storey",
-                    "label": "Ground",
-                    "detail": "±0.000",
-                    "count": null,
-                    "select_key": "storey:S1",
-                    "storey_id": "S1",
-                    "visible": null,
-                    "children": [
-                      {
-                        "key": "storey:S1/columns",
-                        "kind": "folder",
-                        "icon": "columns",
-                        "label": "Columns",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/beams",
-                        "kind": "folder",
-                        "icon": "beams",
-                        "label": "Beams",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/slabs",
-                        "kind": "folder",
-                        "icon": "slabs",
-                        "label": "Slabs",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/walls",
-                        "kind": "folder",
-                        "icon": "walls",
-                        "label": "Walls",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "key": "foundations",
-                "kind": "folder",
-                "icon": "foundations",
-                "label": "Foundations",
-                "detail": null,
-                "count": 0,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "foundations/soils",
-                    "kind": "folder",
-                    "icon": "soils",
-                    "label": "Soil profiles",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/pads",
-                    "kind": "folder",
-                    "icon": "pads",
-                    "label": "Pads",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/strips",
-                    "kind": "folder",
-                    "icon": "strips",
-                    "label": "Strips",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/combined",
-                    "kind": "folder",
-                    "icon": "combined_footings",
-                    "label": "Combined",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  }
-                ]
-              }
-            ]
-          },
-          "tree_expanded": [
-            "project",
-            "grids",
-            "storeys"
-          ],
-          "columns": [],
-          "beams": [],
-          "walls": [],
-          "slabs": [],
-          "panels": [],
-          "foundations": [],
-          "soils": [],
-          "underlays": [
-            {
-              "id": "U1",
-              "storey_id": "S1",
-              "storey_name": "Ground",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "entity_count": 4,
-              "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true,
-                  "shown": false
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false,
-                  "shown": false
-                }
-              ],
-              "opacity_percent": 60,
-              "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
-              },
-              "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
-              }
-            },
-            {
-              "id": "U2",
-              "storey_id": "S2",
-              "storey_name": "First",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "entity_count": 4,
-              "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false,
-                  "shown": false
-                }
-              ],
-              "opacity_percent": 40,
-              "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
-              },
-              "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
+                "min_x_mm": 6000.0,
+                "min_y_mm": 4500.0,
+                "max_x_mm": 18000.0,
+                "max_y_mm": 13500.0
               }
             }
           ],
@@ -7343,16 +7118,16 @@
           "nodes": [
             {
               "id": "N1",
-              "x_mm": 0.0,
-              "y_mm": 0.0,
+              "x_mm": 6000.0,
+              "y_mm": 4500.0,
               "grid_lines": [
                 {
                   "grid_id": "G1",
-                  "label": "A"
+                  "label": "B"
                 },
                 {
                   "grid_id": "G1",
-                  "label": "1"
+                  "label": "2"
                 }
               ]
             }
@@ -7372,10 +7147,10 @@
           "drawing_edits": [],
           "underlay_drawings": [
             {
-              "id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+              "id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
               "units": "mm",
               "layers": [
                 {
@@ -7417,11 +7192,11 @@
             {
               "id": "U1",
               "storey_id": "S1",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
+              "drawing_id": "D2",
+              "base_x_mm": 0.0,
+              "base_y_mm": 0.0,
               "target_node": "N1",
-              "rotation_deg": 30.0
+              "rotation_deg": 45.0
             }
           ],
           "view": {
@@ -7434,7 +7209,7 @@
                   "A-DOOR",
                   "Hidden"
                 ],
-                "opacity_percent": 60
+                "opacity_percent": 40
               }
             ]
           }
@@ -8048,924 +7823,24 @@
               "id": "U1",
               "storey_id": "S1",
               "storey_name": "Ground",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
+              "drawing_id": "D2",
+              "file_name": "nounits.dxf",
+              "source_path": "C:/drawings/nounits.dxf",
+              "sha256": "547948feb9f52caefa466085fd57745cd1c400fd348a98ac2f63481e20087c8f",
               "units": "mm",
               "entity_count": 4,
               "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
+                "x_mm": 0.0,
+                "y_mm": 0.0
               },
               "target_node": "N1",
               "target_point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true,
-                  "shown": false
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false,
-                  "shown": false
-                }
-              ],
-              "opacity_percent": 60,
-              "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
-              },
-              "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
-              }
-            }
-          ],
-          "cursor": {
-            "mm_per_unit": 1.0,
-            "decimals": 0,
-            "unit_label": "mm"
-          }
-        }
-      }
-    },
-    {
-      "name": "remove-undo",
-      "method": "POST",
-      "route": "/api/v1/undo",
-      "body": null,
-      "status": 200,
-      "response": {
-        "path": "C:\\Projects\\job.mtsd",
-        "project": {
-          "meta": {
-            "created": "2026-11-17T09:00:00Z",
-            "modified": "2026-11-17T09:00:00Z",
-            "app_version": "0.1.0"
-          },
-          "settings": {
-            "name": "Untitled project",
-            "client": "",
-            "engineer": "",
-            "code": "BS8110",
-            "bs8110": {
-              "edition": "1997 + Amd 3 (2007)",
-              "fcu_MPa": 30.0,
-              "fy_MPa": 460.0,
-              "fyv_MPa": 460.0,
-              "exposure": "mild"
-            },
-            "ec2": {
-              "national_annex": "UK NA",
-              "combination_rule": "6.10",
-              "fck_MPa": 30.0,
-              "fyk_MPa": 500.0,
-              "fywk_MPa": 500.0,
-              "delta_c_dev_mm": 10.0,
-              "exposure_class": "XC1"
-            },
-            "covers": {
-              "slab_mm": 25.0,
-              "beam_mm": 30.0,
-              "column_mm": 40.0,
-              "wall_mm": 30.0,
-              "foundation_mm": 50.0
-            },
-            "bar_mark": "Y",
-            "display_units": "kN_m_mm",
-            "base_level_mm": 0.0,
-            "skip_io_labels": true,
-            "length_unit": "mm",
-            "default_sizes": {
-              "column_b_mm": 230.0,
-              "column_h_mm": 230.0,
-              "beam_b_mm": 230.0,
-              "beam_h_mm": 450.0,
-              "slab_thickness_mm": 150.0,
-              "wall_thickness_mm": 200.0
-            }
-          },
-          "grids": [
-            {
-              "id": "G1",
-              "grid_type": "orthogonal",
-              "origin_x_mm": 0.0,
-              "origin_y_mm": 0.0,
-              "angle_deg": 0.0,
-              "lines": [
-                {
-                  "label": "A",
-                  "axis": "x",
-                  "offset_mm": 0.0
-                },
-                {
-                  "label": "B",
-                  "axis": "x",
-                  "offset_mm": 6000.0
-                },
-                {
-                  "label": "1",
-                  "axis": "y",
-                  "offset_mm": 0.0
-                },
-                {
-                  "label": "2",
-                  "axis": "y",
-                  "offset_mm": 4500.0
-                }
-              ]
-            }
-          ],
-          "storeys": [
-            {
-              "id": "S1",
-              "name": "Ground",
-              "level_mm": 0.0,
-              "height_mm": 3500.0
-            },
-            {
-              "id": "S2",
-              "name": "First",
-              "level_mm": 3500.0,
-              "height_mm": 3000.0
-            }
-          ],
-          "nodes": [
-            {
-              "id": "N1",
-              "x_mm": 0.0,
-              "y_mm": 0.0,
-              "grid_lines": [
-                {
-                  "grid_id": "G1",
-                  "label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "label": "1"
-                }
-              ]
-            }
-          ],
-          "elements": [],
-          "loads": {
-            "selected_types": [
-              "dead",
-              "imposed"
-            ],
-            "cases": [],
-            "applied": []
-          },
-          "soils": [],
-          "results": [],
-          "overrides": [],
-          "drawing_edits": [],
-          "underlay_drawings": [
-            {
-              "id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false
-                }
-              ],
-              "entity_count": 4,
-              "extent": {
-                "min_x_mm": 0.0,
-                "min_y_mm": 0.0,
-                "max_x_mm": 12000.0,
-                "max_y_mm": 9000.0
-              }
-            }
-          ],
-          "underlays": [
-            {
-              "id": "U1",
-              "storey_id": "S1",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
-              "target_node": "N1",
-              "rotation_deg": 30.0
-            },
-            {
-              "id": "U2",
-              "storey_id": "S2",
-              "drawing_id": "D1",
-              "base_x_mm": 1000.0,
-              "base_y_mm": 500.0,
-              "target_node": "N1",
-              "rotation_deg": 30.0
-            }
-          ],
-          "view": {
-            "hidden_grid_ids": [],
-            "tree_expanded": null,
-            "underlays": [
-              {
-                "placement_id": "U1",
-                "hidden_layers": [
-                  "A-DOOR",
-                  "Hidden"
-                ],
-                "opacity_percent": 60
-              },
-              {
-                "placement_id": "U2",
-                "hidden_layers": [
-                  "Hidden"
-                ],
-                "opacity_percent": 40
-              }
-            ]
-          }
-        },
-        "code_label": "BS 8110 Amd 3",
-        "notice": null,
-        "history": {
-          "can_undo": true,
-          "can_redo": true,
-          "undo_label": "Import underlay plan.dxf to Ground, First",
-          "redo_label": "Remove underlay U2 (First)"
-        },
-        "view": {
-          "length_unit": "mm",
-          "length_unit_label": "mm",
-          "bay_entry_example": "5 × 6000",
-          "base_level_m": 0.0,
-          "base_level_text": "±0.000",
-          "grids": [
-            {
-              "id": "G1",
-              "grid_type": "orthogonal",
-              "origin_x": 0.0,
-              "origin_y": 0.0,
-              "angle_deg": 0.0,
-              "origin_x_text": "0",
-              "origin_y_text": "0",
-              "angle_text": "0.000",
-              "lines": [
-                {
-                  "label": "A",
-                  "axis": "x",
-                  "offset": 0.0,
-                  "spacing": null,
-                  "offset_text": "0",
-                  "spacing_text": null,
-                  "start": {
-                    "x_mm": 0.0,
-                    "y_mm": -1500.0
-                  },
-                  "end": {
-                    "x_mm": 0.0,
-                    "y_mm": 6000.0
-                  },
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  }
-                },
-                {
-                  "label": "B",
-                  "axis": "x",
-                  "offset": 6000.0,
-                  "spacing": 6000.0,
-                  "offset_text": "6000",
-                  "spacing_text": "6000",
-                  "start": {
-                    "x_mm": 6000.0,
-                    "y_mm": -1500.0
-                  },
-                  "end": {
-                    "x_mm": 6000.0,
-                    "y_mm": 6000.0
-                  },
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  }
-                },
-                {
-                  "label": "1",
-                  "axis": "y",
-                  "offset": 0.0,
-                  "spacing": null,
-                  "offset_text": "0",
-                  "spacing_text": null,
-                  "start": {
-                    "x_mm": -1500.0,
-                    "y_mm": 0.0
-                  },
-                  "end": {
-                    "x_mm": 7500.0,
-                    "y_mm": 0.0
-                  },
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  }
-                },
-                {
-                  "label": "2",
-                  "axis": "y",
-                  "offset": 4500.0,
-                  "spacing": 4500.0,
-                  "offset_text": "4500",
-                  "spacing_text": "4500",
-                  "start": {
-                    "x_mm": -1500.0,
-                    "y_mm": 4500.0
-                  },
-                  "end": {
-                    "x_mm": 7500.0,
-                    "y_mm": 4500.0
-                  },
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  }
-                }
-              ],
-              "next_labels": {
-                "x": "C",
-                "y": "3"
-              },
-              "dimensions": [
-                {
-                  "axis": "x",
-                  "kind": "bays",
-                  "row": 0,
-                  "points": [
-                    {
-                      "x_mm": 0.0,
-                      "y_mm": -1500.0
-                    },
-                    {
-                      "x_mm": 6000.0,
-                      "y_mm": -1500.0
-                    }
-                  ],
-                  "texts": [
-                    "6000"
-                  ],
-                  "direction": {
-                    "x": 1.0,
-                    "y": 0.0
-                  },
-                  "outward": {
-                    "x": 0.0,
-                    "y": -1.0
-                  },
-                  "text_angle_deg": 0.0
-                },
-                {
-                  "axis": "y",
-                  "kind": "bays",
-                  "row": 0,
-                  "points": [
-                    {
-                      "x_mm": -1500.0,
-                      "y_mm": 0.0
-                    },
-                    {
-                      "x_mm": -1500.0,
-                      "y_mm": 4500.0
-                    }
-                  ],
-                  "texts": [
-                    "4500"
-                  ],
-                  "direction": {
-                    "x": 0.0,
-                    "y": 1.0
-                  },
-                  "outward": {
-                    "x": -1.0,
-                    "y": 0.0
-                  },
-                  "text_angle_deg": 90.0
-                }
-              ],
-              "visible": true,
-              "extent": {
-                "min_x_mm": -1500.0,
-                "min_y_mm": -1500.0,
-                "max_x_mm": 7500.0,
-                "max_y_mm": 6000.0
-              },
-              "tree_text": "G1 · orthogonal"
-            }
-          ],
-          "storeys": [
-            {
-              "id": "S1",
-              "name": "Ground",
-              "level_m": 0.0,
-              "height": 3500.0,
-              "level_text": "±0.000",
-              "height_text": "3500",
-              "element_counts": {
-                "columns": 0,
-                "beams": 0,
-                "slabs": 0,
-                "walls": 0
-              }
-            },
-            {
-              "id": "S2",
-              "name": "First",
-              "level_m": 3.5,
-              "height": 3000.0,
-              "level_text": "+3.500",
-              "height_text": "3000",
-              "element_counts": {
-                "columns": 0,
-                "beams": 0,
-                "slabs": 0,
-                "walls": 0
-              }
-            }
-          ],
-          "plan_extent": {
-            "min_x_mm": -1500.0,
-            "min_y_mm": -1500.0,
-            "max_x_mm": 7500.0,
-            "max_y_mm": 6000.0
-          },
-          "foundation_count": 0,
-          "intersections": [
-            {
-              "point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "label": "A/1",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "1"
-                }
-              ]
-            },
-            {
-              "point": {
-                "x_mm": 0.0,
-                "y_mm": 4500.0
-              },
-              "label": "A/2",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "A"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "2"
-                }
-              ]
-            },
-            {
-              "point": {
-                "x_mm": 6000.0,
-                "y_mm": 0.0
-              },
-              "label": "B/1",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "B"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "1"
-                }
-              ]
-            },
-            {
-              "point": {
                 "x_mm": 6000.0,
                 "y_mm": 4500.0
               },
-              "label": "B/2",
-              "sources": [
-                {
-                  "grid_id": "G1",
-                  "line_label": "B"
-                },
-                {
-                  "grid_id": "G1",
-                  "line_label": "2"
-                }
-              ]
-            }
-          ],
-          "tree": {
-            "key": "project",
-            "kind": "folder",
-            "icon": "project",
-            "label": "Untitled project",
-            "detail": null,
-            "count": null,
-            "select_key": null,
-            "storey_id": null,
-            "visible": null,
-            "children": [
-              {
-                "key": "grids",
-                "kind": "folder",
-                "icon": "grids",
-                "label": "Grids",
-                "detail": null,
-                "count": 1,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "grid:G1",
-                    "kind": "grid",
-                    "icon": "grid",
-                    "label": "G1 · orthogonal",
-                    "detail": null,
-                    "count": null,
-                    "select_key": "grid:G1",
-                    "storey_id": null,
-                    "visible": true,
-                    "children": [
-                      {
-                        "key": "grid:G1/x",
-                        "kind": "folder",
-                        "icon": "grid_lines_x",
-                        "label": "X lines",
-                        "detail": null,
-                        "count": 2,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": [
-                          {
-                            "key": "grid:G1/x/A",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "A",
-                            "detail": "0",
-                            "count": null,
-                            "select_key": "gridline:G1:A",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          },
-                          {
-                            "key": "grid:G1/x/B",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "B",
-                            "detail": "6000",
-                            "count": null,
-                            "select_key": "gridline:G1:B",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          }
-                        ]
-                      },
-                      {
-                        "key": "grid:G1/y",
-                        "kind": "folder",
-                        "icon": "grid_lines_y",
-                        "label": "Y lines",
-                        "detail": null,
-                        "count": 2,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": [
-                          {
-                            "key": "grid:G1/y/1",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "1",
-                            "detail": "0",
-                            "count": null,
-                            "select_key": "gridline:G1:1",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          },
-                          {
-                            "key": "grid:G1/y/2",
-                            "kind": "grid_line",
-                            "icon": "grid_line",
-                            "label": "2",
-                            "detail": "4500",
-                            "count": null,
-                            "select_key": "gridline:G1:2",
-                            "storey_id": null,
-                            "visible": null,
-                            "children": []
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "key": "storeys",
-                "kind": "folder",
-                "icon": "storeys",
-                "label": "Storeys",
-                "detail": null,
-                "count": 2,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "storey:S2",
-                    "kind": "storey",
-                    "icon": "storey",
-                    "label": "First",
-                    "detail": "+3.500",
-                    "count": null,
-                    "select_key": "storey:S2",
-                    "storey_id": "S2",
-                    "visible": null,
-                    "children": [
-                      {
-                        "key": "storey:S2/columns",
-                        "kind": "folder",
-                        "icon": "columns",
-                        "label": "Columns",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/beams",
-                        "kind": "folder",
-                        "icon": "beams",
-                        "label": "Beams",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/slabs",
-                        "kind": "folder",
-                        "icon": "slabs",
-                        "label": "Slabs",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S2/walls",
-                        "kind": "folder",
-                        "icon": "walls",
-                        "label": "Walls",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      }
-                    ]
-                  },
-                  {
-                    "key": "storey:S1",
-                    "kind": "storey",
-                    "icon": "storey",
-                    "label": "Ground",
-                    "detail": "±0.000",
-                    "count": null,
-                    "select_key": "storey:S1",
-                    "storey_id": "S1",
-                    "visible": null,
-                    "children": [
-                      {
-                        "key": "storey:S1/columns",
-                        "kind": "folder",
-                        "icon": "columns",
-                        "label": "Columns",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/beams",
-                        "kind": "folder",
-                        "icon": "beams",
-                        "label": "Beams",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/slabs",
-                        "kind": "folder",
-                        "icon": "slabs",
-                        "label": "Slabs",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      },
-                      {
-                        "key": "storey:S1/walls",
-                        "kind": "folder",
-                        "icon": "walls",
-                        "label": "Walls",
-                        "detail": null,
-                        "count": 0,
-                        "select_key": null,
-                        "storey_id": null,
-                        "visible": null,
-                        "children": []
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "key": "foundations",
-                "kind": "folder",
-                "icon": "foundations",
-                "label": "Foundations",
-                "detail": null,
-                "count": 0,
-                "select_key": null,
-                "storey_id": null,
-                "visible": null,
-                "children": [
-                  {
-                    "key": "foundations/soils",
-                    "kind": "folder",
-                    "icon": "soils",
-                    "label": "Soil profiles",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/pads",
-                    "kind": "folder",
-                    "icon": "pads",
-                    "label": "Pads",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/strips",
-                    "kind": "folder",
-                    "icon": "strips",
-                    "label": "Strips",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  },
-                  {
-                    "key": "foundations/combined",
-                    "kind": "folder",
-                    "icon": "combined_footings",
-                    "label": "Combined",
-                    "detail": null,
-                    "count": 0,
-                    "select_key": null,
-                    "storey_id": null,
-                    "visible": null,
-                    "children": []
-                  }
-                ]
-              }
-            ]
-          },
-          "tree_expanded": [
-            "project",
-            "grids",
-            "storeys"
-          ],
-          "columns": [],
-          "beams": [],
-          "walls": [],
-          "slabs": [],
-          "panels": [],
-          "foundations": [],
-          "soils": [],
-          "underlays": [
-            {
-              "id": "U1",
-              "storey_id": "S1",
-              "storey_name": "Ground",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "entity_count": 4,
-              "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
+              "target_label": "B/2",
+              "rotation_deg": 45.0,
+              "rotation_text": "45.000°",
               "layers": [
                 {
                   "name": "0",
@@ -8978,76 +7853,6 @@
                   "entity_count": 1,
                   "visible_in_file": true,
                   "shown": false
-                },
-                {
-                  "name": "A-WALL",
-                  "entity_count": 2,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Defpoints",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "Hidden",
-                  "entity_count": 1,
-                  "visible_in_file": false,
-                  "shown": false
-                }
-              ],
-              "opacity_percent": 60,
-              "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
-              },
-              "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
-              }
-            },
-            {
-              "id": "U2",
-              "storey_id": "S2",
-              "storey_name": "First",
-              "drawing_id": "D1",
-              "file_name": "plan.dxf",
-              "source_path": "C:/drawings/plan.dxf",
-              "sha256": "ff5e2484a2aae045e9e95d2c6d182a48b56c4e72296054d1f0a3fd13f58c70a0",
-              "units": "mm",
-              "entity_count": 4,
-              "base_point": {
-                "x_mm": 1000.0,
-                "y_mm": 500.0
-              },
-              "target_node": "N1",
-              "target_point": {
-                "x_mm": 0.0,
-                "y_mm": 0.0
-              },
-              "target_label": "A/1",
-              "rotation_deg": 30.0,
-              "rotation_text": "30.000°",
-              "layers": [
-                {
-                  "name": "0",
-                  "entity_count": 0,
-                  "visible_in_file": true,
-                  "shown": true
-                },
-                {
-                  "name": "A-DOOR",
-                  "entity_count": 1,
-                  "visible_in_file": true,
-                  "shown": true
                 },
                 {
                   "name": "A-WALL",
@@ -9070,18 +7875,18 @@
               ],
               "opacity_percent": 40,
               "transform": {
-                "a": 0.08660254037844388,
-                "b": 0.049999999999999996,
-                "c": -0.049999999999999996,
-                "d": 0.08660254037844388,
-                "e": -616.0254037844387,
-                "f": -933.0127018922193
+                "a": 0.07071067811865477,
+                "b": 0.07071067811865477,
+                "c": -0.07071067811865477,
+                "d": 0.07071067811865477,
+                "e": 6000.0,
+                "f": 4500.0
               },
               "extent": {
-                "min_x_mm": -5116.025,
-                "min_y_mm": -933.013,
-                "max_x_mm": 9776.279,
-                "max_y_mm": 12861.216
+                "min_x_mm": -363.961,
+                "min_y_mm": 4500.0,
+                "max_x_mm": 14485.281,
+                "max_y_mm": 19349.242
               }
             }
           ],

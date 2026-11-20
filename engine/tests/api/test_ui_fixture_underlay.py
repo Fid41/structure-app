@@ -1,10 +1,12 @@
-"""Recorded underlay session for the UI tests (spec 11 step 2b).
+"""Recorded underlay session for the import dialog tests (spec 11 step 2b-2).
 
-The import dialog test replays these engine responses: inspect jobs for the sample DXF
-(and one without units) with their finished state, its preview geometry, the import, a
-refused second import, the drawing geometry, a rotation edit, layer and opacity view
-changes, undo, remove and undo. The DXF path is recorded as `FIXED_DXF_PATH` (the UI
-test's file bridge returns it).
+The dialog test replays these engine responses, exactly as the dialog sends them: an
+inspect cancelled at once, a DWG refused, the plan inspected and polled until done, its
+preview geometry, the import onto Ground (base point a snapped vertex in geometry units,
+intersection A/1, 30°), a file without units inspected, its units chosen on the held job
+(no second read), a replace onto Ground and First, the drawing geometry for the edit
+view, an edit of the rotation, a layer change and a remove. The DXF paths are recorded as
+placeholders (the UI test's file bridge returns them).
 
 Regenerate after an intended engine change:
     UPDATE_UI_FIXTURES=1 pytest tests/api/test_ui_fixture_underlay.py
@@ -43,47 +45,68 @@ _GRID = {
 }
 
 
-def _import(inspection_id: str, storeys: list[str]) -> dict[str, Any]:
-    """As the dialog sends it: base point clicked on the drawing, intersection A/1."""
+FIXED_DWG_PATH = "C:/drawings/plan.dwg"
+
+
+def _import(
+    inspection_id: str,
+    storeys: list[str],
+    vertex: tuple[int, int],
+    target: tuple[float, float],
+    rotation_deg: float,
+    replace: bool,
+) -> dict[str, Any]:
+    """As the dialog sends it: the snapped vertex in geometry units, an intersection."""
     return {
         "inspection_id": inspection_id,
         "storey_ids": storeys,
-        "base_point": {"x_mm": 1000, "y_mm": 500},
-        "target": {"x_mm": 0, "y_mm": 0},
-        "rotation_deg": 30,
+        "base_point": {"geometry_x": vertex[0], "geometry_y": vertex[1]},
+        "target": {"x_mm": target[0], "y_mm": target[1]},
+        "rotation_deg": rotation_deg,
         "hidden_layers": ["Hidden"],
-        "replace": False,
+        "replace": replace,
     }
 
 
+INSPECT = "project/underlays/inspect"
 # (name, method, route under /api/v1, body, expected status); paths are placeholders here
 STEPS: list[tuple[str, str, str, Any, int]] = [
     ("add-grid", "POST", "project/grids", _GRID, 200),
     ("add-ground", "POST", "project/storeys", {"name": "Ground", "height": 3500}, 200),
     ("add-first", "POST", "project/storeys", {"name": "First", "height": 3000}, 200),
-    ("inspect", "POST", "project/underlays/inspect", {"path": FIXED_DXF_PATH}, 202),
-    ("inspect-done", "GET", "project/underlays/inspect/J1", None, 200),
+    ("load", "GET", "project/grids-storeys", None, 200),
+    ("cancel-start", "POST", INSPECT, {"path": FIXED_DXF_PATH}, 202),
+    ("cancel", "POST", f"{INSPECT}/J1/cancel", None, 200),
+    ("dwg", "POST", INSPECT, {"path": FIXED_DWG_PATH}, 422),
+    ("inspect", "POST", INSPECT, {"path": FIXED_DXF_PATH}, 202),
+    ("inspect-done", "GET", f"{INSPECT}/J2", None, 200),
     ("inspect-geometry", "GET", "project/underlays/inspections/I1/geometry", None, 200),
-    ("inspect-no-units", "POST", "project/underlays/inspect", {"path": FIXED_NO_UNITS_PATH}, 202),
-    ("inspect-no-units-done", "GET", "project/underlays/inspect/J2", None, 200),
-    # the units are chosen on the held drawing: no second read, same job
-    ("inspect-no-units-mm", "POST", "project/underlays/inspect/J2/units", {"units": "mm"}, 200),
-    ("inspect-no-units-mm-done", "GET", "project/underlays/inspect/J2", None, 200),
-    ("import", "POST", "project/underlays", _import("I1", ["S1", "S2"]), 200),
-    ("import-again", "POST", "project/underlays", _import("I2", ["S1"]), 422),
-    ("drawing-geometry", "GET", "project/underlays/drawings/D1/geometry", None, 200),
-    ("rotate", "PUT", "project/underlays/U1", {"rotation_deg": 45}, 200),
+    # door line end (1000, 0) mm = (10000, 0) geometry units, on A/1, 30°
     (
-        "hide-layers",
+        "import",
         "POST",
-        "project/underlays/U1/view",
-        {"hidden_layers": ["A-DOOR", "Hidden"]},
+        "project/underlays",
+        _import("I1", ["S1"], (10000, 0), (0, 0), 30, False),
         200,
     ),
-    ("opacity", "POST", "project/underlays/U1/view", {"opacity_percent": 60}, 200),
-    ("rotate-undo", "POST", "undo", None, 200),
+    ("no-units", "POST", INSPECT, {"path": FIXED_NO_UNITS_PATH}, 202),
+    ("no-units-done", "GET", f"{INSPECT}/J3", None, 200),
+    # the units are chosen on the held drawing: no second read, same job
+    ("no-units-mm", "POST", f"{INSPECT}/J3/units", {"units": "mm"}, 200),
+    ("no-units-mm-done", "GET", f"{INSPECT}/J3", None, 200),
+    ("no-units-geometry", "GET", "project/underlays/inspections/I2/geometry", None, 200),
+    # outline corner (0, 0) on B/2, onto Ground (replacing) and First
+    (
+        "replace",
+        "POST",
+        "project/underlays",
+        _import("I2", ["S1", "S2"], (0, 0), (6000, 4500), 0, True),
+        200,
+    ),
+    ("drawing-geometry", "GET", "project/underlays/drawings/D2/geometry", None, 200),
+    ("rotate", "PUT", "project/underlays/U1", {"rotation_deg": 45}, 200),
+    ("layers", "POST", "project/underlays/U1/view", {"hidden_layers": ["A-DOOR", "Hidden"]}, 200),
     ("remove", "DELETE", "project/underlays/U2", None, 200),
-    ("remove-undo", "POST", "undo", None, 200),
 ]
 
 
@@ -106,7 +129,13 @@ def _swap(value: Any, swaps: dict[str, str]) -> Any:
 def _record(tmp_path: Path) -> list[dict[str, Any]]:
     plan = write_plan_dxf(tmp_path / "plan.dxf")
     no_units = write_plan_dxf(tmp_path / "nounits.dxf", insunits=None)
-    to_real = {FIXED_DXF_PATH: str(plan), FIXED_NO_UNITS_PATH: str(no_units)}
+    dwg = tmp_path / "plan.dwg"
+    dwg.write_bytes(b"AC1032" + b"\0" * 64)
+    to_real = {
+        FIXED_DXF_PATH: str(plan),
+        FIXED_NO_UNITS_PATH: str(no_units),
+        FIXED_DWG_PATH: str(dwg),
+    }
     to_fixed = {real: fixed for fixed, real in to_real.items()}
     client = TestClient(create_app("fixture-token"))
     headers = {TOKEN_HEADER: "fixture-token"}
@@ -139,33 +168,33 @@ def _record(tmp_path: Path) -> list[dict[str, Any]]:
 
 def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     by_name = {step["name"]: step["response"] for step in _record(tmp_path)}
-    assert (by_name["inspect"]["job_id"], by_name["inspect"]["state"]) == ("J1", "running")
-    assert by_name["inspect"]["phase"] == "starting"
+    assert by_name["cancel-start"]["state"] == "running"
+    assert by_name["cancel"]["state"] == "cancelled"
+    assert by_name["dwg"]["detail"] == (
+        "plan.dwg is a DWG file: DWG is not supported yet; use Save As DXF in AutoCAD"
+    )
+    assert (by_name["inspect"]["job_id"], by_name["inspect"]["phase"]) == ("J2", "starting")
     done = by_name["inspect-done"]
-    assert (done["state"], done["inspection"]["units"]) == ("done", "mm")
-    assert done["inspection"]["source_path"] == FIXED_DXF_PATH
-    assert by_name["inspect-no-units-done"]["state"] == "needs_units"
-    assert by_name["inspect-no-units-mm-done"]["inspection"]["inspection_id"] == "I2"
-    assert by_name["import"]["history"]["undo_label"] == "Import underlay plan.dxf to Ground, First"
-    u1 = by_name["import"]["view"]["underlays"][0]
-    assert (u1["target_label"], u1["rotation_text"], u1["opacity_percent"]) == (
-        "A/1",
-        "30.000°",
-        40,
-    )
-    assert by_name["import-again"]["detail"] == (
-        "Ground already has an underlay (plan.dxf); replace it to import another"
-    )
-    assert by_name["drawing-geometry"] == by_name["inspect-geometry"]
-    assert by_name["rotate"]["view"]["underlays"][0]["rotation_text"] == "45.000°"
-    hidden = by_name["hide-layers"]["view"]["underlays"][0]["layers"]
+    assert (done["state"], done["can_change_units"]) == ("done", True)
+    assert (done["inspection"]["units"], done["inspection"]["units_warning"]) == ("mm", None)
+    imported = by_name["import"]
+    assert imported["history"]["undo_label"] == "Import underlay plan.dxf to Ground"
+    (u1,) = imported["view"]["underlays"]
+    assert u1["base_point"] == {"x_mm": 1000, "y_mm": 0}
+    assert (u1["target_label"], u1["rotation_text"]) == ("A/1", "30.000°")
+    assert by_name["no-units-done"]["state"] == "needs_units"
+    assert by_name["no-units-mm"]["phase"] == "processing"
+    assert by_name["no-units-mm-done"]["inspection"]["inspection_id"] == "I2"
+    replaced = by_name["replace"]["view"]["underlays"]
+    assert [(u["id"], u["storey_id"], u["drawing_id"], u["target_label"]) for u in replaced] == [
+        ("U1", "S1", "D2", "B/2"),
+        ("U2", "S2", "D2", "B/2"),
+    ]
+    assert by_name["drawing-geometry"] == by_name["no-units-geometry"]
+    assert by_name["rotate"]["history"]["undo_label"] == "Edit underlay U1 (Ground)"
+    hidden = by_name["layers"]["view"]["underlays"][0]["layers"]
     assert [x["name"] for x in hidden if not x["shown"]] == ["A-DOOR", "Hidden"]
-    assert by_name["hide-layers"]["history"]["undo_label"] == "Edit underlay U1 (Ground)"
-    assert by_name["opacity"]["view"]["underlays"][0]["opacity_percent"] == 60
-    undone = by_name["rotate-undo"]["view"]["underlays"][0]
-    assert undone["rotation_text"] == "30.000°" and undone["opacity_percent"] == 60
     assert by_name["remove"]["history"]["undo_label"] == "Remove underlay U2 (First)"
-    assert [u["id"] for u in by_name["remove-undo"]["view"]["underlays"]] == ["U1", "U2"]
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:
