@@ -194,6 +194,7 @@ Status values: `not started` · `in progress` · `done` · `blocked`
 | 3.9 | Later | Undoing then redoing an underlay import or storey deletion restores the placement with the default view (hidden layers, opacity are view settings, not in undo). | Yes (2a-2): session view memory by storey + drawing |
 | 3.5f | Spec 11 step 2b-2 | "Underlay…" entry goes in the Elements canvas toolbar beside "Copy storey to…" (per-storey, plan view), not in the tab bar. | Yes (founder confirmed 2026-11-19); built in 2b-2b |
 | 3.9 | Spec 11 step 3 | After an underlay import, zoom to fit the storey so the alignment can be checked (founder); skipped in 2b-2b because the underlay is not drawn on the plan yet. | No |
+| 3.5g | Founder | App icon: needs a logo from the founder. Used in the title bar (now lucide Building2 in the accent colour), the window/taskbar icon and the installer (spec 27). | No |
 | 3.9 | Spec 27 (packaging) | Verify in the PyInstaller build that DXF inspect children start (spawn + `multiprocessing.freeze_support()` in `engine/__main__.py`), are killed on cancel/close/quit and leave no process behind. | No |
 
 ## Decisions log
