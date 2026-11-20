@@ -14,7 +14,7 @@ export interface RecentItem {
 
 export interface ProjectFilesBridge {
   chooseToOpen(purpose: "open" | "recover"): Promise<OpenChoice>;
-  chooseNew(name: string): Promise<NewChoice>;
+  chooseNew(name: string, purpose?: "create" | "save-as"): Promise<NewChoice>;
   recent: {
     list(): Promise<RecentItem[]>;
     add(path: string, name: string): Promise<RecentItem[]>;
@@ -40,9 +40,14 @@ export function chooseProjectToOpen(purpose: "open" | "recover" = "open"): Promi
   return Promise.resolve().then(() => bridge().chooseToOpen(purpose));
 }
 
-/** Native Save dialog for a new project, suggesting the project name as the file name. */
-export function chooseNewProjectPath(name: string): Promise<NewChoice> {
-  return Promise.resolve().then(() => bridge().chooseNew(name));
+/** Native Save dialog for a new project (or Save As), suggesting the project name. */
+export function chooseNewProjectPath(
+  name: string,
+  purpose: "create" | "save-as" = "create",
+): Promise<NewChoice> {
+  return Promise.resolve().then(() =>
+    purpose === "create" ? bridge().chooseNew(name) : bridge().chooseNew(name, purpose),
+  );
 }
 
 /** Recent projects, newest first. Outside the desktop app the list is empty. */

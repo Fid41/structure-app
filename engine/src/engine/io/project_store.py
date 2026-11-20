@@ -116,6 +116,33 @@ def save_project(
     return saved
 
 
+def save_project_as(
+    path: Path,
+    project: Project,
+    now: datetime | None = None,
+    migrations: Sequence[Migration] = MIGRATIONS,
+    *,
+    overwrite: bool = False,
+    geometry: Geometry | None = None,
+) -> Project:
+    """Write `project` to a new file `path` (Save As), atomically as every save.
+
+    `path` must not exist unless `overwrite` (confirmed in the native Save dialog); the old
+    content of an overwritten file is not checked. Returns the project as saved.
+    """
+    require_project_path(path)
+    if path.exists() and not overwrite:
+        raise ProjectFileError(f"{path.name} already exists")
+    meta = ProjectMeta(
+        created=project.meta.created,
+        modified=now or datetime.now(UTC),
+        app_version=engine.__version__,
+    )
+    saved = project.model_copy(update={"meta": meta})
+    _write_file(path, saved, migrations, geometry or {})
+    return saved
+
+
 def read_underlay_geometry(path: Path) -> dict[str, bytes]:
     """The compressed underlay geometry stored in `path`, by drawing id."""
     require_project_path(path)

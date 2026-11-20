@@ -115,6 +115,22 @@ export function installFakeProjectEngine() {
           json({ ...projectResponse(opened.path, next), marked_out_of_date: marked }),
         );
       }
+      case "POST /api/v1/project/save": {
+        if (!opened) return Promise.resolve(json({ detail: "no project is open" }, 409));
+        files.set(opened.path, opened.settings);
+        return Promise.resolve(respond(opened));
+      }
+      case "POST /api/v1/project/save-as": {
+        // The engine's rules are tested in engine/tests/api/test_save_as.py.
+        if (!opened) return Promise.resolve(json({ detail: "no project is open" }, 409));
+        if (files.has(target) && b["overwrite"] !== true) {
+          const name = target.split(/[\\/]/).pop() ?? target;
+          return Promise.resolve(json({ detail: `${name} already exists` }, 422));
+        }
+        opened = { path: target, settings: opened.settings };
+        files.set(target, opened.settings);
+        return Promise.resolve(respond(opened));
+      }
       case "POST /api/v1/project/close": {
         if (opened) files.set(opened.path, opened.settings); // close saves pending changes
         const closed = opened !== null;

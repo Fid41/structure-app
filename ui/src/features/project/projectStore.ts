@@ -39,6 +39,10 @@ export interface ProjectState {
    * Resolves to the number of results marked out of date, or null when refused. */
   applySettings: (update: (current: ProjectSettings) => ProjectSettings) => Promise<number | null>;
   closeProject: () => Promise<boolean>;
+  /** Ctrl+S: write the open project now (autosave does it anyway). */
+  saveProject: () => Promise<boolean>;
+  /** Save As (unit 3.5g-1): native Save dialog, then continue in the new file. */
+  saveProjectAs: () => Promise<boolean>;
   removeRecent: (path: string) => Promise<void>;
   dismissNotice: () => void;
 }
@@ -73,6 +77,13 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     } catch (error) {
       report(error);
     }
+  }
+
+  /** The engine holds one project: an open one is closed (saving it) before another opens. */
+  async function closeIfOpen(): Promise<void> {
+    if (get().opened === null) return;
+    await enginePost("/api/v1/project/close");
+    set({ opened: null, notice: null });
   }
 
   async function run(action: () => Promise<boolean>): Promise<boolean> {
@@ -145,6 +156,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
           target = choice.path;
         }
         try {
+          await closeIfOpen();
           await opened(await enginePost("/api/v1/project/open", { path: target }));
         } finally {
           if (path !== undefined) void get().refreshRecent(); // e.g. the file has gone
@@ -156,6 +168,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     recoverProject: (path, backup) =>
       run(async () => {
         const body = backup === undefined ? { path } : { path, backup };
+        await closeIfOpen();
         await opened(await enginePost("/api/v1/project/recover", body));
         useLayoutStore.getState().setMainView("canvas");
         return true;
@@ -201,6 +214,29 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         set({ opened: null, notice: null });
         useLayoutStore.getState().setMainView("canvas");
         void get().refreshRecent();
+        return true;
+      }),
+
+    saveProject: () =>
+      run(async () => {
+        const current = get().opened;
+        if (current === null) return false;
+        const response = await enginePost("/api/v1/project/save");
+        set({ opened: { ...response, notice: null } });
+        return true;
+      }),
+
+    saveProjectAs: () =>
+      run(async () => {
+        const current = get().opened;
+        if (current === null) return false;
+        const choice = await chooseNewProjectPath(current.project.settings.name, "save-as");
+        if (!choice.chosen) return false;
+        const response = await enginePost("/api/v1/project/save-as", {
+          path: choice.path,
+          overwrite: choice.overwrite,
+        });
+        await opened(response); // the new path tops the recent list
         return true;
       }),
 

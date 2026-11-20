@@ -292,6 +292,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/save-as": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Save As
+         * @description Save the open project to a new file and continue there (spec 3.5g-1, founder).
+         *
+         *     The new path must not exist unless `overwrite`; a file open in another window is 409.
+         *     The old file stays as last saved and is unlocked; autosave and backups follow the new
+         *     file.
+         */
+        post: operations["post_save_as_api_v1_project_save_as_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/project/settings": {
         parameters: {
             query?: never;
@@ -2779,6 +2803,16 @@ export interface components {
              */
             type: "rotate_columns";
         };
+        /** SaveAsRequest */
+        SaveAsRequest: {
+            /**
+             * Overwrite
+             * @default false
+             */
+            overwrite: boolean;
+            /** Path */
+            path: string;
+        };
         /**
          * SaveState
          * @enum {string}
@@ -3934,6 +3968,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectResponse"];
+                };
+            };
+        };
+    };
+    post_save_as_api_v1_project_save_as_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

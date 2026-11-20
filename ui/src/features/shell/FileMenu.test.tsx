@@ -1,0 +1,243 @@
+// File menu, file shortcuts and title bar (unit 3.5g-1): the native menu and its
+// accelerators are gone on Windows and Linux, so the renderer handles them.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AppProviders } from "../../test/AppProviders";
+import { chooseFileMenu } from "../../test/fileMenu";
+import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
+import { resetErrorStore, useErrorStore } from "../errors/errorStore";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { resetProjectStore, useProjectStore } from "../project/projectStore";
+import { AppShell } from "./AppShell";
+import { LAYOUT_DEFAULTS, useLayoutStore } from "./layoutStore";
+
+const JOB = "C:\\Projects\\job.mtsd";
+const OTHER = "C:\\Projects\\other.mtsd";
+const COPY = "C:\\Projects\\copy.mtsd";
+let engine: ReturnType<typeof installFakeProjectEngine>;
+
+beforeEach(() => {
+  useLayoutStore.setState(LAYOUT_DEFAULTS);
+  resetErrorStore();
+  resetProjectStore();
+  useGridsStoreysStore.getState().clear();
+  engine = installFakeProjectEngine();
+  engine.addFile(JOB, { name: "Block A" });
+  engine.addFile(OTHER, { name: "Block B" });
+});
+
+afterEach(() => {
+  delete window.appWindow;
+  uninstallFakeProjectEngine();
+});
+
+async function renderWith(path: string | null) {
+  if (path !== null) await act(() => useProjectStore.getState().openProject(path));
+  render(<AppShell />, { wrapper: AppProviders });
+}
+
+async function openMenu() {
+  fireEvent.keyDown(screen.getByRole("button", { name: "File" }), { key: "Enter" });
+  return screen.findByRole("menu");
+}
+
+const titleBar = () => document.querySelector("[data-drag-region]") as HTMLElement;
+const posts = () => engine.calls.filter((c) => c.method === "POST").map((c) => c.path);
+const press = (
+  key: string,
+  extra: Partial<KeyboardEventInit> = {},
+  target: Element | Window = window,
+) => fireEvent.keyDown(target, { key, ctrlKey: true, ...extra });
+
+describe("File menu", () => {
+  it("lists the file actions with their shortcuts at the left of the tab row", async () => {
+    await renderWith(JOB);
+    const tabRow = screen.getByTestId("tab-bar");
+    expect(within(tabRow).getAllByRole("button")[0]).toHaveTextContent("File");
+    const menu = await openMenu();
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((m) => m.textContent),
+    ).toEqual([
+      "New project…Ctrl+N",
+      "Open…Ctrl+O",
+      "Recent projects",
+      "SaveCtrl+S",
+      "Save As…Ctrl+Shift+S",
+      "Recover…",
+      "Close project",
+      "Settings…Ctrl+,",
+      "Exit",
+    ]);
+    const settings = within(menu).getByRole("menuitem", { name: /Settings/ });
+    expect(settings).toHaveAttribute("data-disabled");
+    expect(settings).toHaveAttribute("title", "Settings… comes in unit 3.5g-3");
+  });
+
+  it("without a project Save, Save As and Close project are disabled", async () => {
+    await renderWith(null);
+    const menu = await openMenu();
+    for (const name of [/^Save\s*Ctrl\+S$/, /Save As/, "Close project"])
+      expect(within(menu).getByRole("menuitem", { name })).toHaveAttribute("data-disabled");
+    expect(within(menu).getByRole("menuitem", { name: /Open/ })).not.toHaveAttribute(
+      "data-disabled",
+    );
+  });
+
+  it("Save writes the project; Save As continues in the new file, which tops Recent", async () => {
+    await renderWith(JOB);
+    await chooseFileMenu(/^Save\s*Ctrl\+S$/);
+    await waitFor(() => expect(posts()).toContain("/api/v1/project/save"));
+    engine.bridge.chooseNew.mockResolvedValueOnce({ chosen: true, path: COPY, overwrite: false });
+    await chooseFileMenu(/Save As/);
+    await waitFor(() => expect(useProjectStore.getState().opened?.path).toBe(COPY));
+    expect(engine.bridge.chooseNew).toHaveBeenCalledWith("Block A", "save-as");
+    expect(engine.callsTo("/api/v1/project/save-as")[0]?.body).toEqual({
+      path: COPY,
+      overwrite: false,
+    });
+    expect(useProjectStore.getState().recent[0]?.path).toBe(COPY);
+  });
+
+  it("a cancelled Save As changes nothing; a refused one goes to the Errors panel", async () => {
+    await renderWith(JOB);
+    await chooseFileMenu(/Save As/);
+    await waitFor(() => expect(engine.bridge.chooseNew).toHaveBeenCalled());
+    expect(engine.callsTo("/api/v1/project/save-as")).toEqual([]);
+    engine.bridge.chooseNew.mockResolvedValueOnce({ chosen: true, path: OTHER, overwrite: false });
+    await chooseFileMenu(/Save As/);
+    await waitFor(() =>
+      expect(
+        useErrorStore
+          .getState()
+          .errors.filter((e) => e.source === "Project")
+          .map((e) => e.message),
+      ).toEqual(["other.mtsd already exists"]),
+    );
+    expect(useProjectStore.getState().opened?.path).toBe(JOB);
+  });
+
+  it("Open… closes the open project only once another file is chosen", async () => {
+    await renderWith(JOB);
+    await chooseFileMenu(/Open/); // cancelled in the fake dialog
+    await waitFor(() => expect(engine.bridge.chooseToOpen).toHaveBeenCalledWith("open"));
+    expect(posts()).not.toContain("/api/v1/project/close");
+    engine.bridge.chooseToOpen.mockResolvedValueOnce({ chosen: true, path: OTHER });
+    await chooseFileMenu(/Open/);
+    await waitFor(() => expect(useProjectStore.getState().opened?.path).toBe(OTHER));
+    expect(posts().slice(-2)).toEqual(["/api/v1/project/close", "/api/v1/project/open"]);
+  });
+
+  it("Recent projects opens one; New project… closes the open one and shows the setup", async () => {
+    await renderWith(JOB);
+    const menu = await openMenu();
+    fireEvent.keyDown(within(menu).getByRole("menuitem", { name: "Recent projects" }), {
+      key: "ArrowRight",
+    });
+    const recent = (await screen.findAllByRole("menu")).at(-1) as HTMLElement;
+    fireEvent.click(within(recent).getByRole("menuitem", { name: "Block A" }));
+    await waitFor(() => expect(posts().at(-1)).toBe("/api/v1/project/open"));
+    await chooseFileMenu(/New project/);
+    await waitFor(() => expect(useProjectStore.getState().opened).toBeNull());
+    expect(useLayoutStore.getState().mainView).toBe("newProject");
+    expect(await screen.findByRole("region", { name: "New project" })).toBeInTheDocument();
+  });
+
+  it("Recover… picks a snapshot and recovers it", async () => {
+    await renderWith(null);
+    engine.bridge.chooseToOpen.mockResolvedValueOnce({ chosen: true, path: JOB });
+    engine.recovery.set(JOB, {
+      lock: "crashed",
+      backups: [{ name: "job-20261120T090000000000Z.mtsd", saved_at: "2026-11-20T09:00:00Z" }],
+    });
+    await chooseFileMenu(/Recover/);
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /Recover/ }));
+    await waitFor(() => expect(useProjectStore.getState().opened?.path).toBe(JOB));
+    expect(engine.callsTo("/api/v1/project/recover")[0]?.body).toEqual({
+      path: JOB,
+      backup: "job-20261120T090000000000Z.mtsd",
+    });
+  });
+
+  it("Close project closes; Exit asks the main process to quit (desktop only)", async () => {
+    const quit = vi.fn(() => Promise.resolve());
+    window.appWindow = { platform: "win32", setOverlay: () => Promise.resolve(true), quit };
+    await renderWith(JOB);
+    await chooseFileMenu("Close project");
+    await waitFor(() => expect(useProjectStore.getState().opened).toBeNull());
+    await chooseFileMenu("Exit");
+    expect(quit).toHaveBeenCalledOnce();
+  });
+});
+
+describe("file shortcuts without the native menu", () => {
+  it("Ctrl+S saves, Ctrl+Shift+S saves as, even from a text field", async () => {
+    await renderWith(JOB);
+    const field = document.createElement("input");
+    document.body.append(field);
+    press("s", {}, field);
+    await waitFor(() => expect(posts()).toContain("/api/v1/project/save"));
+    engine.bridge.chooseNew.mockResolvedValueOnce({ chosen: true, path: COPY, overwrite: false });
+    press("S", { shiftKey: true }, field);
+    await waitFor(() => expect(useProjectStore.getState().opened?.path).toBe(COPY));
+    field.remove();
+  });
+
+  it("Ctrl+O and Ctrl+N act outside text fields only", async () => {
+    await renderWith(JOB);
+    const field = document.createElement("input");
+    document.body.append(field);
+    press("o", {}, field);
+    press("n", {}, field);
+    expect(engine.bridge.chooseToOpen).not.toHaveBeenCalled();
+    expect(useLayoutStore.getState().mainView).not.toBe("newProject");
+    field.remove();
+    press("o");
+    await waitFor(() => expect(engine.bridge.chooseToOpen).toHaveBeenCalledWith("open"));
+    press("n");
+    await waitFor(() => expect(useLayoutStore.getState().mainView).toBe("newProject"));
+  });
+
+  it("Ctrl+C, Ctrl+V and Ctrl+A are left to the text fields", async () => {
+    await renderWith(JOB);
+    for (const key of ["c", "v", "a", "x"]) {
+      const event = new KeyboardEvent("keydown", { key, ctrlKey: true, cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+  });
+});
+
+describe("title bar", () => {
+  it("is the drag region with the app mark, project name, code badge, undo/redo and theme", async () => {
+    await renderWith(JOB);
+    const bar = titleBar();
+    expect(bar).toHaveAttribute("data-drag-region");
+    expect(within(bar).getByRole("heading", { name: "Block A" })).toBeInTheDocument();
+    expect(within(bar).getByRole("group", { name: "Undo and redo" })).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: /theme/i })).toBeInTheDocument();
+    expect(within(bar).queryByRole("button", { name: "Close project" })).toBeNull();
+  });
+
+  it("sends the theme's surface and text colours to the window overlay on each change", async () => {
+    const setOverlay = vi.fn(() => Promise.resolve(true));
+    window.appWindow = { platform: "win32", setOverlay, quit: () => Promise.resolve() };
+    const root = document.documentElement.style;
+    root.setProperty("--token-surface", "#ffffff");
+    root.setProperty("--token-text", "#14181c");
+    await renderWith(null);
+    await waitFor(() =>
+      expect(setOverlay).toHaveBeenLastCalledWith({ color: "#ffffff", symbolColor: "#14181c" }),
+    );
+    root.setProperty("--token-surface", "#171c20");
+    root.setProperty("--token-text", "#e6e9ec");
+    fireEvent.click(within(titleBar()).getByRole("button", { name: /theme/i }));
+    await waitFor(() =>
+      expect(setOverlay).toHaveBeenLastCalledWith({ color: "#171c20", symbolColor: "#e6e9ec" }),
+    );
+    root.removeProperty("--token-surface");
+    root.removeProperty("--token-text");
+  });
+});

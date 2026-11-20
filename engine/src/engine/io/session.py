@@ -52,6 +52,7 @@ from engine.io.project_store import (
     read_underlay_geometry,
     require_project_path,
     save_project,
+    save_project_as,
 )
 from engine.io.underlay_inspect import Inspections
 from engine.io.underlay_jobs import InspectJobs
@@ -283,6 +284,54 @@ class ProjectSession:
         with self.lock:
             self._autosave.cancel()
             return self._save_now()
+
+    def save_as(self, path: Path, overwrite: bool = False) -> Opened:
+        """Write the open project, with its unsaved changes, to `path` and continue there.
+
+        Atomic like every save. The new file takes the lock (refused while open in another
+        window) and its own backups folder; the old file is left as last saved (pending
+        changes go to the new file only), gets its closing snapshot and is unlocked. The
+        undo history stays: Save As is not a model change. Saving onto the open file is
+        an ordinary save.
+        """
+        with self.lock:
+            current = self.current()
+            require_project_path(path)
+            if _same_file(current.path, path):
+                self.save()
+                return self.current()
+            if path.exists() and not overwrite:
+                raise ProjectFileError(f"{path.name} already exists")
+            if lock_state(path) is LockState.IN_USE:
+                raise ProjectInUseError(
+                    f"{path.name} is open in another window; close it there before replacing it"
+                )
+            self._autosave.cancel()
+            now = self._clock()
+            acquire_lock(path, now)
+            try:
+                if overwrite and is_project_file(path):
+                    take_backup(path, now)  # the replaced project stays recoverable
+                geometry = {d.id: self._geometry[d.id] for d in current.project.underlay_drawings}
+                saved = save_project_as(
+                    path, current.project, now=now, overwrite=overwrite, geometry=geometry
+                )
+            except BaseException:
+                release_lock(path)
+                if self._dirty:
+                    self._autosave.edited()  # still unsaved: keep the countdown
+                raise
+            old = current.path
+            if self._saved_since_backup and not self._main_damaged:
+                self._snapshot(old, now)
+            release_lock(old)
+            self.path, self.project, self.notice = path, saved, None
+            self._dirty = False
+            self._main_damaged = False
+            self._status = SaveStatus(SaveState.SAVED, saved.meta.modified)
+            self._throttle.last_at = None
+            self._snapshot(path, now)  # the new file's backups start here
+            return self.current()
 
     def flush(self) -> None:
         """Save pending changes now, if any."""

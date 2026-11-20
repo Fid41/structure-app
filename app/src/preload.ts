@@ -1,6 +1,6 @@
 // Runs sandboxed with contextIsolation on. Exposes only the engine connection, saving a PDF,
-// the project Open/Save dialogs, the recent-projects list and the DXF underlay Open dialog
-// (all handled in the main process) to the renderer.
+// the project Open/Save dialogs, the recent-projects list, the DXF underlay Open dialog and the
+// window chrome (overlay colours, quit) (all handled in the main process) to the renderer.
 import { contextBridge, ipcRenderer } from "electron";
 
 interface EngineConnection {
@@ -31,13 +31,22 @@ interface RecentItem {
 contextBridge.exposeInMainWorld("projectFiles", {
   chooseToOpen: (purpose: "open" | "recover"): Promise<OpenChoice> =>
     ipcRenderer.invoke("project:open-dialog", purpose),
-  chooseNew: (name: string): Promise<NewChoice> => ipcRenderer.invoke("project:new-dialog", name),
+  chooseNew: (name: string, purpose: "create" | "save-as" = "create"): Promise<NewChoice> =>
+    ipcRenderer.invoke("project:new-dialog", name, purpose),
   recent: {
     list: (): Promise<RecentItem[]> => ipcRenderer.invoke("recent:list"),
     add: (path: string, name: string): Promise<RecentItem[]> =>
       ipcRenderer.invoke("recent:add", path, name),
     remove: (path: string): Promise<RecentItem[]> => ipcRenderer.invoke("recent:remove", path),
   },
+});
+
+// The window chrome (Windows / Linux): overlay colours follow the theme; Exit from the File menu.
+contextBridge.exposeInMainWorld("appWindow", {
+  platform: process.platform,
+  setOverlay: (colours: { color: string; symbolColor: string }): Promise<boolean> =>
+    ipcRenderer.invoke("window:set-overlay", colours),
+  quit: (): Promise<void> => ipcRenderer.invoke("app:quit"),
 });
 
 contextBridge.exposeInMainWorld("underlayFiles", {

@@ -54,6 +54,11 @@ class OpenProjectRequest(ProjectPathRequest):
     pass
 
 
+class SaveAsRequest(ProjectPathRequest):
+    # True only after the native Save dialog confirmed replacing an existing file.
+    overwrite: bool = False
+
+
 class RecoverProjectRequest(ProjectPathRequest):
     backup: str | None = Field(default=None, max_length=255)  # file name; None = newest valid
 

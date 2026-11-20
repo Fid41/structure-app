@@ -22,6 +22,7 @@ import { StatusBar } from "./StatusBar";
 import { TabBar } from "./TabBar";
 import { TopBar } from "./TopBar";
 import { useShellShortcuts } from "./useShellShortcuts";
+import { useFileShortcuts } from "./fileActions";
 import { useUndoShortcuts } from "../editor/useEditorShortcuts";
 import { useShowSelection } from "../properties/useShowSelection";
 import { DeleteElementsDialog } from "../properties/DeleteElementsDialog";
@@ -33,6 +34,7 @@ import { resetUnderlayStore } from "../underlay/underlayStore";
  * right dock, status bar. */
 export function AppShell() {
   useShellShortcuts();
+  useFileShortcuts();
   useUndoShortcuts();
   useShowSelection();
   const drawerOpen = useLayoutStore((state) => state.bottomDrawerOpen);

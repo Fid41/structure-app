@@ -68,6 +68,18 @@ describe("chooseNewProjectPath", () => {
     });
   });
 
+  it("titles the dialog for Save As (unit 3.5g-1)", async () => {
+    const d = deps(undefined, { canceled: false, filePath: JOB }, [JOB]);
+    await expect(chooseNewProjectPath(d, "Block A", "save-as")).resolves.toEqual({
+      chosen: true,
+      path: JOB,
+      overwrite: true,
+    });
+    expect(d.showSaveDialog).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Save project as" }),
+    );
+  });
+
   it("returns the path without overwrite for a new file", async () => {
     const d = deps(undefined, { canceled: false, filePath: JOB });
     await expect(chooseNewProjectPath(d, "x")).resolves.toEqual({

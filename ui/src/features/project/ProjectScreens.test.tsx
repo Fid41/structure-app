@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { chooseFileMenu } from "../../test/fileMenu";
 import { openTab } from "../../test/tabs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
@@ -387,7 +388,7 @@ describe("Project setup (open project)", () => {
     fireEvent.change(field("Link steel fyv"), { target: { value: "250" } });
     await waitFor(() => expect(engine.settingsBodies()).toHaveLength(4));
 
-    fireEvent.click(screen.getByRole("button", { name: "Close project" }));
+    await chooseFileMenu("Close project");
     await screen.findByRole("region", { name: "Start" });
     expect(engine.callsTo("/api/v1/project/close")).toHaveLength(1);
     await openFromRecent("Block A");

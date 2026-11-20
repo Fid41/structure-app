@@ -24,6 +24,7 @@ from .project_schemas import (
     ProjectResponse,
     RecoverProjectRequest,
     RecoveryResponse,
+    SaveAsRequest,
     SaveStatusResponse,
     SettingsResponse,
     UpdateSettingsRequest,
@@ -95,6 +96,19 @@ def post_save(request: Request) -> ProjectResponse:
             return session.current()
 
     return project_response(run_session_action(save))
+
+
+@router.post("/save-as")
+def post_save_as(body: SaveAsRequest, request: Request) -> ProjectResponse:
+    """Save the open project to a new file and continue there (spec 3.5g-1, founder).
+
+    The new path must not exist unless `overwrite`; a file open in another window is 409.
+    The old file stays as last saved and is unlocked; autosave and backups follow the new
+    file.
+    """
+    session = session_of(request)
+    path = Path(body.path)
+    return project_response(run_session_action(lambda: session.save_as(path, body.overwrite)))
 
 
 @router.get("/current")

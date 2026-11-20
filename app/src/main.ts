@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
 import { access, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { startEngine, type RunningEngine } from "./engine/launcher.js";
@@ -11,6 +11,12 @@ import {
 import { savePdf } from "./files/savePdf.js";
 import { chooseUnderlayDrawing } from "./files/underlayDialog.js";
 import { createRecentStore } from "./settings/recent.js";
+import {
+  chromeOptions,
+  devShortcut,
+  keepsNativeMenu,
+  readOverlayColours,
+} from "./window/chrome.js";
 
 // Set by the dev workflow to load the Vite dev server instead of the built UI.
 const devServerUrl = process.env["VITE_DEV_SERVER_URL"];
@@ -61,12 +67,22 @@ function createWindow(): void {
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
+    ...chromeOptions(process.platform),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
     },
+  });
+
+  // The native menu's development keys (Ctrl+Shift+I, Ctrl+R), in development only.
+  window.webContents.on("before-input-event", (event, input) => {
+    const action = devShortcut(input, app.isPackaged);
+    if (action === null) return;
+    event.preventDefault();
+    if (action === "devtools") window.webContents.toggleDevTools();
+    else window.webContents.reload();
   });
 
   if (devServerUrl) {
@@ -104,6 +120,8 @@ app.on("window-all-closed", () => {
 });
 
 void app.whenReady().then(() => {
+  // No File/Edit/View/Window menu on Windows and Linux: the File button replaces it.
+  if (!keepsNativeMenu(process.platform)) Menu.setApplicationMenu(null);
   // Start the engine and open the window together; the renderer waits on this promise.
   const engineReady = launchEngine();
   ipcMain.handle("engine:connection", () => engineReady);
@@ -126,9 +144,18 @@ void app.whenReady().then(() => {
   ipcMain.handle("underlay:open-dialog", (event) =>
     chooseUnderlayDrawing(dialogDeps(BrowserWindow.fromWebContents(event.sender))),
   );
-  ipcMain.handle("project:new-dialog", (event, name: unknown) =>
-    chooseNewProjectPath(dialogDeps(BrowserWindow.fromWebContents(event.sender)), name),
+  ipcMain.handle("project:new-dialog", (event, name: unknown, purpose: unknown) =>
+    chooseNewProjectPath(dialogDeps(BrowserWindow.fromWebContents(event.sender)), name, purpose),
   );
+  // The overlay's colours follow the renderer's theme (Windows / Linux only).
+  ipcMain.handle("window:set-overlay", (event, colours: unknown) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    const checked = readOverlayColours(colours);
+    if (!window || !checked || keepsNativeMenu(process.platform)) return false;
+    window.setTitleBarOverlay(checked);
+    return true;
+  });
+  ipcMain.handle("app:quit", () => app.quit());
   const recent = createRecentStore({
     readFile: (filePath) => readFile(filePath, "utf-8"),
     writeFile: (filePath, data) => writeFile(filePath, data, "utf-8"),

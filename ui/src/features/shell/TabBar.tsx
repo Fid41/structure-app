@@ -24,6 +24,7 @@ import { shownStoreyId, useEditorStore } from "../editor/editorStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
+import { FileMenu } from "./FileMenu";
 import { useLayoutStore } from "./layoutStore";
 import { NO_PROJECT_REASON, TABS, tabEnabled, tabOf, type TabDef } from "./tabs";
 
@@ -78,6 +79,7 @@ export function TabBar() {
       data-fit-level={level}
       className="flex items-center gap-2 overflow-hidden border-b border-border bg-surface px-2 text-text"
     >
+      <FileMenu />
       <div role="tablist" aria-label="Pages" className="flex shrink-0 items-stretch">
         {shown.map((tab, index) => (
           <TabButton

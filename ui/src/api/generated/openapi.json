@@ -4988,6 +4988,27 @@
         "title": "RotateColumns",
         "type": "object"
       },
+      "SaveAsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "overwrite": {
+            "default": false,
+            "title": "Overwrite",
+            "type": "boolean"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "SaveAsRequest",
+        "type": "object"
+      },
       "SaveState": {
         "enum": [
           "closed",
@@ -7547,6 +7568,45 @@
           }
         },
         "summary": "Post Save"
+      }
+    },
+    "/api/v1/project/save-as": {
+      "post": {
+        "description": "Save the open project to a new file and continue there (spec 3.5g-1, founder).\n\nThe new path must not exist unless `overwrite`; a file open in another window is 409.\nThe old file stays as last saved and is unlocked; autosave and backups follow the new\nfile.",
+        "operationId": "post_save_as_api_v1_project_save_as_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Save As"
       }
     },
     "/api/v1/project/settings": {

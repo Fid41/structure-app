@@ -90,3 +90,19 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* Title bar (unit 3.5g-1). On Windows and Linux the native title bar is hidden: the top bar
+   drags the window, its controls stay clickable, and its right end is kept free for the
+   native minimise / maximise / close buttons (Window Controls Overlay env values; without
+   the overlay they fall back to the whole width, so only the normal gutter remains). */
+[data-drag-region] {
+  -webkit-app-region: drag;
+  app-region: drag;
+  padding-right: calc(
+    100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 0.75rem
+  );
+}
+[data-drag-region] :is(button, a, input, select, textarea, [role="button"], [tabindex]) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}

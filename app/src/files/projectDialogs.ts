@@ -75,9 +75,10 @@ export async function chooseProjectToOpen(
 export async function chooseNewProjectPath(
   deps: ProjectDialogDeps,
   name: unknown,
+  purpose: unknown = "create",
 ): Promise<NewChoice> {
   const choice = await deps.showSaveDialog({
-    title: "Create project",
+    title: purpose === "save-as" ? "Save project as" : "Create project",
     defaultPath: path.join(deps.defaultDir, projectFileName(name)),
     filters: FILTERS,
   });
