@@ -68,7 +68,9 @@ export function TabBar() {
   const { iconActions, overflowCount } = fitOf(level);
   const shown = TABS.slice(0, TABS.length - overflowCount);
   const overflow = TABS.slice(TABS.length - overflowCount);
-  const active = tabOf(mainView);
+  // Without a project the Start screen fills the main area (AppShell) whatever the view, so
+  // no tab is active there; New project's setup form still belongs to Project.
+  const active = projectOpen || mainView === "newProject" ? tabOf(mainView) : null;
   const quickActive = mainView === "quickBeam";
   const open = useCallback((tab: TabDef) => setMainView(tab.view), [setMainView]);
 

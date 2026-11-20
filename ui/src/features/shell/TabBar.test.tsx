@@ -123,6 +123,20 @@ describe("tab bar", () => {
     expect(within(tablist()).queryAllByRole("tab", { selected: true })).toHaveLength(0);
   });
 
+  it("no tab is active on the Start screen, whatever the last view (fix from 3.5f)", () => {
+    for (const view of ["canvas", "projectSetup", "grids", "soils"] as const) {
+      useLayoutStore.setState({ mainView: view });
+      const { unmount } = render(<Harness />, { wrapper: AppProviders });
+      expect(within(tablist()).queryAllByRole("tab", { selected: true })).toHaveLength(0);
+      unmount();
+    }
+    // With a project open the same view's tab is active again.
+    openProject();
+    useLayoutStore.setState({ mainView: "canvas" });
+    render(<Harness />, { wrapper: AppProviders });
+    expect(tab("Elements")).toHaveAttribute("aria-selected", "true");
+  });
+
   it("New project highlights the Project tab", () => {
     useLayoutStore.setState({ mainView: "newProject" });
     render(<Harness />, { wrapper: AppProviders });
