@@ -21,6 +21,7 @@ from engine.model.commands import (
 from engine.model.project import Project
 from engine.model.underlays import (
     UNDERLAY_PREFIX,
+    DEFAULT_OPACITY_percent,
     UnderlayDrawing,
     UnderlayPlacement,
     UnderlayView,
@@ -127,9 +128,11 @@ def add_underlays(
     hidden_layers: Sequence[str],
     *,
     replace: bool = False,
+    opacity_percent: int = DEFAULT_OPACITY_percent,
 ) -> Applied:
     """One drawing, one placement per storey. The caller picks the drawing id (the session
-    never reuses one, so undo always finds the right geometry)."""
+    never reuses one, so undo always finds the right geometry). Hidden layers and opacity
+    start each placement's view (a view setting)."""
     if not storey_ids:
         raise CommandError("choose at least one storey for the underlay")
     if len(set(storey_ids)) != len(storey_ids):
@@ -168,7 +171,13 @@ def add_underlays(
                 rotation_deg=_rotation(rotation_deg),
             )
         )
-        views.append(UnderlayView(placement_id=underlay_id, hidden_layers=tuple(hidden_layers)))
+        views.append(
+            UnderlayView(
+                placement_id=underlay_id,
+                hidden_layers=tuple(hidden_layers),
+                opacity_percent=opacity_percent,
+            )
+        )
     changed = project.model_copy(
         update={
             "underlay_drawings": (*project.underlay_drawings, drawing),

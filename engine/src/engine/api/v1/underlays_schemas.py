@@ -99,6 +99,7 @@ class ImportUnderlayRequest(_Strict):
     target: PointIn | NodeIn  # world mm (a grid intersection from the view) or a node
     rotation_deg: float = Field(default=0.0, allow_inf_nan=False)
     hidden_layers: list[LayerName] | None = None  # None: layers off or frozen in the file
+    opacity_percent: Opacity | None = None  # None: the default (40 %); a view setting
     replace: bool = False  # replace an underlay already on a chosen storey
 
 

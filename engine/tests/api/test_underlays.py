@@ -320,6 +320,24 @@ def test_hidden_layers_given_at_import(client: TestClient, dxf: Path) -> None:
     assert call(client, "POST", "project/underlays", body, 422)["detail"] == "unknown layer Nope"
 
 
+def test_opacity_given_at_import_is_a_view_setting(client: TestClient, dxf: Path) -> None:
+    # Two storeys at 65 %; not given → the default 40 % (spec 11 step 2b-2b, founder).
+    response = imported(client, dxf, storey_ids=["S1", "S2"], opacity_percent=65)
+    project = project_of(response)
+    assert [v.opacity_percent for v in project.view.underlays] == [65, 65]
+    assert [u["opacity_percent"] for u in response["view"]["underlays"]] == [65, 65]
+    # Not in undo: undo removes the import, redo brings back the placements with 65 %.
+    call(client, "POST", "undo")
+    redone = project_of(call(client, "POST", "redo"))
+    assert [v.opacity_percent for v in redone.view.underlays] == [65, 65]
+    replaced = imported(client, dxf, storey_ids=["S1"], replace=True)
+    assert project_of(replaced).view.underlays[-1].opacity_percent == 40
+    inspection_id = inspect(client, dxf)["inspection_id"]
+    for bad in (-1, 101, 40.5):
+        body = import_body(inspection_id, storey_ids=["S2"], replace=True, opacity_percent=bad)
+        call(client, "POST", "project/underlays", body, 422)
+
+
 def test_second_underlay_on_a_storey_needs_replace(client: TestClient, dxf: Path) -> None:
     imported(client, dxf)
     inspection_id = inspect(client, dxf)["inspection_id"]

@@ -3,9 +3,10 @@
 The dialog test replays these engine responses, exactly as the dialog sends them: an
 inspect cancelled at once, a DWG refused, the plan inspected and polled until done, its
 preview geometry, the import onto Ground (base point a snapped vertex in geometry units,
-intersection A/1, 30°), a file without units inspected, its units chosen on the held job
-(no second read), a replace onto Ground and First, the drawing geometry for the edit
-view, an edit of the rotation, a layer change and a remove. The DXF paths are recorded as
+intersection A/1, 30°, opacity 40 %), a file without units inspected, its units chosen on
+the held job (no second read), a replace onto Ground and First, the drawing geometry for the edit
+view, an edit of the rotation, a layer change, an opacity change and a remove. The replace
+is at 60 % opacity. The DXF paths are recorded as
 placeholders (the UI test's file bridge returns them).
 
 Regenerate after an intended engine change:
@@ -55,6 +56,7 @@ def _import(
     target: tuple[float, float],
     rotation_deg: float,
     replace: bool,
+    opacity_percent: int,
 ) -> dict[str, Any]:
     """As the dialog sends it: the snapped vertex in geometry units, an intersection."""
     return {
@@ -64,6 +66,7 @@ def _import(
         "target": {"x_mm": target[0], "y_mm": target[1]},
         "rotation_deg": rotation_deg,
         "hidden_layers": ["Hidden"],
+        "opacity_percent": opacity_percent,
         "replace": replace,
     }
 
@@ -86,7 +89,7 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
         "import",
         "POST",
         "project/underlays",
-        _import("I1", ["S1"], (10000, 0), (0, 0), 30, False),
+        _import("I1", ["S1"], (10000, 0), (0, 0), 30, False, 40),
         200,
     ),
     ("no-units", "POST", INSPECT, {"path": FIXED_NO_UNITS_PATH}, 202),
@@ -100,12 +103,13 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
         "replace",
         "POST",
         "project/underlays",
-        _import("I2", ["S1", "S2"], (0, 0), (6000, 4500), 0, True),
+        _import("I2", ["S1", "S2"], (0, 0), (6000, 4500), 0, True, 60),
         200,
     ),
     ("drawing-geometry", "GET", "project/underlays/drawings/D2/geometry", None, 200),
     ("rotate", "PUT", "project/underlays/U1", {"rotation_deg": 45}, 200),
     ("layers", "POST", "project/underlays/U1/view", {"hidden_layers": ["A-DOOR", "Hidden"]}, 200),
+    ("opacity", "POST", "project/underlays/U1/view", {"opacity_percent": 70}, 200),
     ("remove", "DELETE", "project/underlays/U2", None, 200),
 ]
 
@@ -182,6 +186,7 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     (u1,) = imported["view"]["underlays"]
     assert u1["base_point"] == {"x_mm": 1000, "y_mm": 0}
     assert (u1["target_label"], u1["rotation_text"]) == ("A/1", "30.000°")
+    assert u1["opacity_percent"] == 40
     assert by_name["no-units-done"]["state"] == "needs_units"
     assert by_name["no-units-mm"]["phase"] == "processing"
     assert by_name["no-units-mm-done"]["inspection"]["inspection_id"] == "I2"
@@ -190,10 +195,13 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
         ("U1", "S1", "D2", "B/2"),
         ("U2", "S2", "D2", "B/2"),
     ]
+    assert [u["opacity_percent"] for u in replaced] == [60, 60]
     assert by_name["drawing-geometry"] == by_name["no-units-geometry"]
     assert by_name["rotate"]["history"]["undo_label"] == "Edit underlay U1 (Ground)"
     hidden = by_name["layers"]["view"]["underlays"][0]["layers"]
     assert [x["name"] for x in hidden if not x["shown"]] == ["A-DOOR", "Hidden"]
+    assert by_name["opacity"]["view"]["underlays"][0]["opacity_percent"] == 70
+    assert by_name["opacity"]["history"] == by_name["layers"]["history"]  # not in undo
     assert by_name["remove"]["history"]["undo_label"] == "Remove underlay U2 (First)"
 
 

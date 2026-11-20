@@ -2954,6 +2954,19 @@
             "title": "Inspection Id",
             "type": "string"
           },
+          "opacity_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opacity Percent"
+          },
           "replace": {
             "default": false,
             "title": "Replace",

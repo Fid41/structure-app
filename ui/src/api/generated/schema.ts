@@ -1951,6 +1951,8 @@ export interface components {
             hidden_layers?: string[] | null;
             /** Inspection Id */
             inspection_id: string;
+            /** Opacity Percent */
+            opacity_percent?: number | null;
             /**
              * Replace
              * @default false

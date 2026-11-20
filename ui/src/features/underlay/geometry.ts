@@ -26,6 +26,7 @@ export interface VertexIndex {
 }
 
 export interface PreparedGeometry {
+  layers: string[]; // the engine's layer names; a polyline's layer is an index into it
   paths: Map<number, Path2D>; // by layer index
   index: VertexIndex;
 }
@@ -58,7 +59,7 @@ export function prepareGeometry(
     }
     if (closed === 1) path.closePath();
   }
-  return { paths, index: indexVertices(geometry, bounds) };
+  return { layers: geometry.layers, paths, index: indexVertices(geometry, bounds) };
 }
 
 function grow(b: Bounds | null, x: number, y: number): Bounds {

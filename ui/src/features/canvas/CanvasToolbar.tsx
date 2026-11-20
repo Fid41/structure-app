@@ -4,6 +4,7 @@
 import {
   BrickWall,
   Copy,
+  FileImage,
   Grid2x2,
   Link2,
   MousePointer2,
@@ -24,6 +25,7 @@ import { useEditorStore, type Tool } from "../editor/editorStore";
 import { onLowestStorey, placeFoundation } from "../editor/useEditorShortcuts";
 import { useLayoutStore } from "../shell/layoutStore";
 import { soilChoice } from "./foundations";
+import { useUnderlayStore } from "../underlay/underlayStore";
 
 const TOOLS: { tool: Tool; label: string; key: string; icon: LucideIcon }[] = [
   { tool: "select", label: "Select", key: "Esc", icon: MousePointer2 },
@@ -109,6 +111,7 @@ export function CanvasToolbar() {
         icon={Copy}
         onClick={() => useEditorStore.getState().setCopyStoreyOpen(true)}
       />
+      <ToolButton label="Underlay…" pressed={false} icon={FileImage} onClick={openUnderlay} />
       {tool === "wall" && <WallOptionsBar />}
       {tool === "foundation" && <FoundationOptionsBar />}
     </div>
@@ -196,4 +199,18 @@ function FoundationOptionsBar() {
       </Button>
     </>
   );
+}
+
+/** The shown storey's underlay opens for editing; without one, the import dialog. */
+function openUnderlay(): void {
+  const view = useGridsStoreysStore.getState().view;
+  const storeyId = shownStoreyId(useEditorStore.getState().currentStoreyId, view?.storeys ?? []);
+  const underlay = view?.underlays.find((u) => u.storey_id === storeyId);
+  useUnderlayStore
+    .getState()
+    .open(
+      underlay
+        ? { kind: "edit", underlayId: underlay.id, drawingId: underlay.drawing_id }
+        : { kind: "import" },
+    );
 }

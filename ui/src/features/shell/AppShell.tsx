@@ -26,6 +26,8 @@ import { useUndoShortcuts } from "../editor/useEditorShortcuts";
 import { useShowSelection } from "../properties/useShowSelection";
 import { DeleteElementsDialog } from "../properties/DeleteElementsDialog";
 import { CopyStoreyDialog } from "../editor/CopyStoreyDialog";
+import { UnderlayDialog } from "../underlay/UnderlayDialog";
+import { resetUnderlayStore } from "../underlay/underlayStore";
 
 /** Main window layout (ui-context.md §3): top bar, page tabs, explorer sidebar, main area,
  * right dock, status bar. */
@@ -54,6 +56,7 @@ export function AppShell() {
     useEditorStore.getState().reset();
     useCanvasStore.getState().reset();
     useSelectionStore.getState().clear();
+    resetUnderlayStore();
     if (projectPath === null) grids.clear();
     else void grids.load();
   }, [projectPath]);
@@ -90,6 +93,7 @@ export function AppShell() {
       <ExportPdfModal open={exportOpen} onOpenChange={setExportOpen} />
       <DeleteElementsDialog />
       <CopyStoreyDialog />
+      <UnderlayDialog />
     </div>
   );
 }

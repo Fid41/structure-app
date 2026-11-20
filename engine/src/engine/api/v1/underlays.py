@@ -31,7 +31,12 @@ from engine.model.underlay_commands import (
     remove_underlay,
     set_underlay_view,
 )
-from engine.model.underlays import UnderlayDrawing, UnderlayExtent, UnderlayLayer
+from engine.model.underlays import (
+    DEFAULT_OPACITY_percent,
+    UnderlayDrawing,
+    UnderlayExtent,
+    UnderlayLayer,
+)
 
 from .grids_storeys import apply_edit
 from .grids_storeys_schemas import ModelResponse
@@ -192,6 +197,11 @@ def post_underlay(body: ImportUnderlayRequest, request: Request) -> ModelRespons
                 body.rotation_deg,
                 hidden,
                 replace=body.replace,
+                opacity_percent=(
+                    DEFAULT_OPACITY_percent
+                    if body.opacity_percent is None
+                    else body.opacity_percent
+                ),
             )
         )
         session.add_geometry(drawing.id, inspection.geometry)

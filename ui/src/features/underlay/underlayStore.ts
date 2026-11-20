@@ -2,14 +2,18 @@
 // runs), the drawing's preview geometry and the dialog mode. Closing the dialog cancels a
 // running or waiting job and lets a held drawing go. Errors go to the Errors panel.
 import { create } from "zustand";
-import { engineGetAt, enginePost, enginePostAt } from "../../api/client";
+import { engineDelete, engineGetAt, enginePost, enginePostAt, enginePut } from "../../api/client";
 import type { components } from "../../api/generated/schema";
 import { useErrorStore } from "../errors/errorStore";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { chooseUnderlayDrawing } from "./bridge";
 import { prepareGeometry, type PreparedGeometry } from "./geometry";
 
 type Job = components["schemas"]["InspectJobOut"];
-type Units = "mm" | "cm" | "m";
+export type Units = "mm" | "cm" | "m";
+export type ImportBody = components["schemas"]["ImportUnderlayRequest"];
+export type EditBody = components["schemas"]["EditUnderlayRequest"];
+export type ViewBody = components["schemas"]["UnderlayViewRequest"];
 export type UnderlayDialogMode =
   { kind: "import" } | { kind: "edit"; underlayId: string; drawingId: string };
 
@@ -27,6 +31,13 @@ interface UnderlayState {
   chooseFile: () => Promise<void>;
   setUnits: (units: Units) => Promise<void>;
   cancelJob: () => Promise<void>;
+  /** Model edits, in the ordered edit queue; the engine's reason goes to the Errors panel.
+   * Import and remove close the dialog when they succeed (import lets the held drawing go). */
+  importUnderlay: (body: ImportBody) => Promise<boolean>;
+  editUnderlay: (underlayId: string, body: EditBody) => Promise<boolean>;
+  /** Hidden layers or opacity: a view setting, saved but not in undo. */
+  setView: (underlayId: string, body: ViewBody) => Promise<boolean>;
+  removeUnderlay: (underlayId: string) => Promise<boolean>;
 }
 
 let generation = 0; // a closed dialog or a new file stops older polls
@@ -35,7 +46,15 @@ function report(error: unknown): void {
   useErrorStore.getState().report(SOURCE, error instanceof Error ? error.message : String(error));
 }
 
+const edit = (request: () => Promise<components["schemas"]["ModelResponse"]>) =>
+  useGridsStoreysStore.getState().underlay(request);
+
 export const useUnderlayStore = create<UnderlayState>()((set, get) => {
+  function closed(): void {
+    generation += 1;
+    set({ mode: null, job: null, preview: null });
+  }
+
   async function loadPreview(
     key: string,
     fetch: () => Promise<components["schemas"]["UnderlayGeometryOut"]>,
@@ -137,6 +156,30 @@ export const useUnderlayStore = create<UnderlayState>()((set, get) => {
       } catch (error) {
         report(error);
       }
+    },
+    importUnderlay: async (body) => {
+      const ok = await edit(() => enginePost("/api/v1/project/underlays", body));
+      if (ok) closed();
+      return ok;
+    },
+    editUnderlay: (underlayId, body) =>
+      edit(() =>
+        enginePut("/api/v1/project/underlays/{underlay_id}", { underlay_id: underlayId }, body),
+      ),
+    setView: (underlayId, body) =>
+      edit(() =>
+        enginePostAt(
+          "/api/v1/project/underlays/{underlay_id}/view",
+          { underlay_id: underlayId },
+          body,
+        ),
+      ),
+    removeUnderlay: async (underlayId) => {
+      const ok = await edit(() =>
+        engineDelete("/api/v1/project/underlays/{underlay_id}", { underlay_id: underlayId }),
+      );
+      if (ok) closed();
+      return ok;
     },
     cancelJob: async () => {
       const job = get().job;
