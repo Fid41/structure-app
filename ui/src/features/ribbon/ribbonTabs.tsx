@@ -50,13 +50,13 @@ import { requestDelete, rotateSelectedColumns } from "../editor/useEditorShortcu
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
+import { openSettings } from "../shell/fileActions";
 import { useLayoutStore, type MainView } from "../shell/layoutStore";
 import type { TabId } from "../shell/tabs";
 import type { RibbonGroup } from "./Ribbon";
 import type { RibbonCommand } from "./RibbonButton";
 import { FoundationOptions, openUnderlay, WallOptions } from "./ToolOptions";
 
-const SETTINGS_REASON = "Settings… comes in unit 3.5g-3";
 const coming = (spec: string) => `Coming in spec ${spec}`;
 const noop = () => undefined;
 
@@ -123,8 +123,7 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
               label: "Settings…",
               icon: Settings,
               keys: "Ctrl+,",
-              disabledReason: SETTINGS_REASON,
-              run: noop,
+              run: openSettings,
             },
           ],
         },

@@ -1,8 +1,9 @@
-import { Building2, Redo2, Undo2 } from "lucide-react";
+import { Building2, Redo2, Settings, Undo2 } from "lucide-react";
 import { IconButton } from "../../components/IconButton";
 import { useProjectStore } from "../project/projectStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useTitleBarOverlay } from "./appWindow";
+import { openSettings } from "./fileActions";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** The title bar (unit 3.5g-1): on Windows and Linux the native one is hidden and this bar is
@@ -29,6 +30,7 @@ export function TopBar() {
       </span>
       {opened && <UndoRedo />}
       <div className="ml-auto" />
+      <IconButton icon={Settings} label="Settings (Ctrl+,)" onClick={openSettings} />
       <ThemeToggle />
     </header>
   );

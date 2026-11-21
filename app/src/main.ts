@@ -1,4 +1,5 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme } from "electron";
+import { readFileSync } from "node:fs";
 import { access, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { startEngine, type RunningEngine } from "./engine/launcher.js";
@@ -10,6 +11,7 @@ import {
 } from "./files/projectDialogs.js";
 import { savePdf } from "./files/savePdf.js";
 import { chooseUnderlayDrawing } from "./files/underlayDialog.js";
+import { appSettingsFrom, createAppSettingsStore, createSerial } from "./settings/appSettings.js";
 import { createRecentStore } from "./settings/recent.js";
 import {
   chromeOptions,
@@ -63,11 +65,12 @@ async function launchEngine(): Promise<EngineConnection | null> {
   }
 }
 
-function createWindow(): void {
+/** `dark`: the saved theme (app settings) is dark, or follows a dark Windows theme. */
+function createWindow(dark: boolean): void {
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
-    ...chromeOptions(process.platform),
+    ...chromeOptions(process.platform, dark),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -156,19 +159,44 @@ void app.whenReady().then(() => {
     return true;
   });
   ipcMain.handle("app:quit", () => app.quit());
+  const settingsPath = path.join(app.getPath("userData"), "app-settings.json");
+  const serial = createSerial(); // the recent list and the app settings share the file
   const recent = createRecentStore({
     readFile: (filePath) => readFile(filePath, "utf-8"),
     writeFile: (filePath, data) => writeFile(filePath, data, "utf-8"),
     rename,
     exists,
-    settingsPath: path.join(app.getPath("userData"), "app-settings.json"),
+    settingsPath,
     now: () => new Date(),
     caseInsensitive: process.platform === "win32",
+    serial,
   });
+  // Read once now, so the preload can hand them over synchronously (no theme flash).
+  let settingsText: string | null = null;
+  try {
+    settingsText = readFileSync(settingsPath, "utf-8");
+  } catch {
+    // first run: the defaults
+  }
+  const appSettings = createAppSettingsStore(
+    {
+      readFile: (filePath) => readFile(filePath, "utf-8"),
+      writeFile: (filePath, data) => writeFile(filePath, data, "utf-8"),
+      rename,
+      settingsPath,
+      serial,
+    },
+    appSettingsFrom(settingsText),
+  );
+  ipcMain.on("app-settings:get", (event) => {
+    event.returnValue = appSettings.current();
+  });
+  ipcMain.handle("app-settings:set", (_event, patch: unknown) => appSettings.update(patch));
   ipcMain.handle("recent:list", () => recent.list());
   ipcMain.handle("recent:add", (_event, filePath: unknown, name: unknown) =>
     recent.add(filePath, name),
   );
   ipcMain.handle("recent:remove", (_event, filePath: unknown) => recent.remove(filePath));
-  createWindow();
+  const theme = appSettings.current().theme;
+  createWindow(theme === "dark" || (theme === "system" && nativeTheme.shouldUseDarkColors));
 });

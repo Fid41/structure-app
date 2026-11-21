@@ -8,6 +8,7 @@ import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test
 import { resetErrorStore, useErrorStore } from "../errors/errorStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { resetProjectStore, useProjectStore } from "../project/projectStore";
+import { reloadAppSettings } from "../settings/appSettings";
 import { AppShell } from "./AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "./layoutStore";
 
@@ -21,6 +22,7 @@ beforeEach(() => {
   resetErrorStore();
   resetProjectStore();
   useGridsStoreysStore.getState().clear();
+  reloadAppSettings();
   engine = installFakeProjectEngine();
   engine.addFile(JOB, { name: "Block A" });
   engine.addFile(OTHER, { name: "Block B" });
@@ -70,9 +72,9 @@ describe("File menu", () => {
       "Settings…Ctrl+,",
       "Exit",
     ]);
-    const settings = within(menu).getByRole("menuitem", { name: /Settings/ });
-    expect(settings).toHaveAttribute("data-disabled");
-    expect(settings).toHaveAttribute("title", "Settings… comes in unit 3.5g-3");
+    // Settings… opens the Settings window (unit 3.5g-3).
+    fireEvent.click(within(menu).getByRole("menuitem", { name: /Settings/ }));
+    expect(await screen.findByRole("dialog", { name: "Settings" })).toBeInTheDocument();
   });
 
   it("without a project Save, Save As and Close project are disabled", async () => {

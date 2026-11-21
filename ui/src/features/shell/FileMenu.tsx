@@ -7,14 +7,12 @@ import { focusRing } from "../../components/styles";
 import { useProjectStore, type RecoveryInfo } from "../project/projectStore";
 import { RecoverModal } from "../start/RecoverModal";
 import { quitApp } from "./appWindow";
-import { newProject, openProject, saveProject, saveProjectAs } from "./fileActions";
+import { newProject, openProject, openSettings, saveProject, saveProjectAs } from "./fileActions";
 
 const ITEM =
   "flex cursor-default items-center gap-6 rounded px-2 py-1 outline-none data-[disabled]:text-text-muted data-[highlighted]:bg-bg";
 const CONTENT =
   "z-50 min-w-56 rounded border border-border bg-surface p-1 font-sans text-sm text-text shadow";
-// The Settings window is the next part of this unit.
-const SETTINGS_REASON = "Settings… comes in unit 3.5g-3";
 
 export function FileMenu() {
   const opened = useProjectStore((s) => s.opened);
@@ -96,7 +94,7 @@ export function FileMenu() {
               onSelect={() => void useProjectStore.getState().closeProject()}
             />
             <DropdownMenu.Separator className="my-1 h-px bg-border" />
-            <Item label="Settings…" keys="Ctrl+," disabled reason={SETTINGS_REASON} />
+            <Item label="Settings…" keys="Ctrl+," onSelect={openSettings} />
             <Item label="Exit" disabled={!window.appWindow} onSelect={quitApp} />
           </DropdownMenu.Content>
         </DropdownMenu.Portal>

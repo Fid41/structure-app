@@ -28,6 +28,8 @@ import { useUndoShortcuts } from "../editor/useEditorShortcuts";
 import { useShowSelection } from "../properties/useShowSelection";
 import { DeleteElementsDialog } from "../properties/DeleteElementsDialog";
 import { CopyStoreyDialog } from "../editor/CopyStoreyDialog";
+import { SettingsDialog } from "../settings/SettingsDialog";
+import { useAppSettingsStore } from "../settings/appSettings";
 import { UnderlayDialog } from "../underlay/UnderlayDialog";
 import { resetUnderlayStore } from "../underlay/underlayStore";
 
@@ -49,8 +51,12 @@ export function AppShell() {
   useEffect(() => {
     // After a reload the engine may still hold an open project.
     const { loadCurrent, refreshRecent } = useProjectStore.getState();
-    void loadCurrent();
-    void refreshRecent();
+    void (async () => {
+      await Promise.all([loadCurrent(), refreshRecent()]);
+      // "Show the Start screen on launch" off: reopen the last project (unit 3.5g-3).
+      if (!useAppSettingsStore.getState().settings.show_start_screen)
+        await useProjectStore.getState().reopenLastProject();
+    })();
   }, []);
 
   useEffect(() => {
@@ -97,6 +103,7 @@ export function AppShell() {
       <ExportPdfModal open={exportOpen} onOpenChange={setExportOpen} />
       <DeleteElementsDialog />
       <CopyStoreyDialog />
+      <SettingsDialog />
       <UnderlayDialog />
     </div>
   );

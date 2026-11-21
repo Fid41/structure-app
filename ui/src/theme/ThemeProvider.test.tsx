@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installMatchMedia } from "../test/matchMedia";
-import { ThemeProvider } from "./ThemeProvider";
+import { applySavedTheme, ThemeProvider } from "./ThemeProvider";
 import { THEME_STORAGE_KEY, type ThemeMode } from "./themeStorage";
 import { useTheme } from "./useTheme";
 
@@ -103,5 +103,26 @@ describe("ThemeProvider", () => {
   it("useTheme throws outside the provider", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     expect(() => render(<Probe />)).toThrow("useTheme must be used inside <ThemeProvider>");
+  });
+
+  it("the saved theme is on the page before anything renders (no flash, unit 3.5g-3)", () => {
+    // In the desktop app the preload hands the app settings over synchronously.
+    window.appSettings = { initial: { theme: "dark" }, set: () => Promise.resolve() };
+    document.documentElement.dataset.theme = "light";
+    applySavedTheme();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    // Follow Windows resolves at once from the system scheme.
+    installMatchMedia(true);
+    window.appSettings = { initial: { theme: "system" }, set: () => Promise.resolve() };
+    applySavedTheme();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    installMatchMedia(false);
+    applySavedTheme();
+    expect(document.documentElement.dataset.theme).toBe("light");
+    delete window.appSettings;
+    // Outside the desktop app: localStorage.
+    window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
+    applySavedTheme();
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });

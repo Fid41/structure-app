@@ -49,6 +49,13 @@ contextBridge.exposeInMainWorld("appWindow", {
   quit: (): Promise<void> => ipcRenderer.invoke("app:quit"),
 });
 
+// App settings (unit 3.5g-3): read synchronously here, before the page renders, so the
+// theme never flashes; changes go back to the main process, which writes the file.
+contextBridge.exposeInMainWorld("appSettings", {
+  initial: ipcRenderer.sendSync("app-settings:get") as unknown,
+  set: (patch: unknown): Promise<unknown> => ipcRenderer.invoke("app-settings:set", patch),
+});
+
 contextBridge.exposeInMainWorld("underlayFiles", {
   chooseDrawing: (): Promise<OpenChoice> => ipcRenderer.invoke("underlay:open-dialog"),
 });

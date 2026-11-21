@@ -12,21 +12,37 @@ export interface OverlayColours {
   symbolColor: string; // button glyphs
 }
 
-// The light theme's `surface` and `text` tokens (ui-context.md §2): the overlay before the
-// renderer has sent the theme's colours.
+// The theme tokens the window needs before the page has loaded (ui-context.md §2): `bg` for
+// the window background, `surface` / `text` for the overlay. The page sends its own after.
 export const INITIAL_OVERLAY: OverlayColours = { color: "#FFFFFF", symbolColor: "#14181C" };
+const DARK_OVERLAY: OverlayColours = { color: "#171C20", symbolColor: "#E6E9EC" };
+const BACKGROUND = { light: "#F7F8FA", dark: "#0F1316" } as const;
+
+/** The window's starting colours in the saved theme, so it never opens light then turns
+ * dark (unit 3.5g-3). */
+export function startColours(dark: boolean): { backgroundColor: string; overlay: OverlayColours } {
+  return dark
+    ? { backgroundColor: BACKGROUND.dark, overlay: DARK_OVERLAY }
+    : { backgroundColor: BACKGROUND.light, overlay: INITIAL_OVERLAY };
+}
 
 const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 
 /** BrowserWindow options for the window chrome on this platform. */
-export function chromeOptions(platform: NodeJS.Platform): {
+export function chromeOptions(
+  platform: NodeJS.Platform,
+  dark = false,
+): {
+  backgroundColor: string;
   titleBarStyle?: "hidden";
   titleBarOverlay?: OverlayColours & { height: number };
 } {
-  if (platform === "darwin") return {};
+  const { backgroundColor, overlay } = startColours(dark);
+  if (platform === "darwin") return { backgroundColor };
   return {
+    backgroundColor,
     titleBarStyle: "hidden",
-    titleBarOverlay: { ...INITIAL_OVERLAY, height: TITLE_BAR_HEIGHT_PX },
+    titleBarOverlay: { ...overlay, height: TITLE_BAR_HEIGHT_PX },
   };
 }
 

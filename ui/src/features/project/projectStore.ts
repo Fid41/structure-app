@@ -39,6 +39,10 @@ export interface ProjectState {
    * Resolves to the number of results marked out of date, or null when refused. */
   applySettings: (update: (current: ProjectSettings) => ProjectSettings) => Promise<number | null>;
   closeProject: () => Promise<boolean>;
+  /** Launch with the Start screen off (unit 3.5g-3): reopen the most recent project, or stay
+   * on the Start screen with a notice saying why not (missing, open in another window, the
+   * engine refused it). */
+  reopenLastProject: () => Promise<void>;
   /** Ctrl+S: write the open project now (autosave does it anyway). */
   saveProject: () => Promise<boolean>;
   /** Save As (unit 3.5g-1): native Save dialog, then continue in the new file. */
@@ -216,6 +220,20 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         void get().refreshRecent();
         return true;
       }),
+
+    reopenLastProject: async () => {
+      const last = get().recent[0];
+      if (get().opened !== null || last === undefined) return;
+      const name = last.path.split(/[\\/]/).pop() ?? last.path;
+      const stay = (why: string) =>
+        set({ notice: `Could not reopen the last project: ${why}. The Start screen is shown.` });
+      if (last.missing) return stay(`${name} was not found (moved or deleted)`);
+      if (get().recovery[last.path]?.lock === "in_use")
+        return stay(`${name} is open in another window`);
+      // A crash lock opens as usual, with the engine's recovery notice.
+      if (!(await get().openProject(last.path)))
+        stay(`${name} could not be opened (the reason is in the Errors panel)`);
+    },
 
     saveProject: () =>
       run(async () => {

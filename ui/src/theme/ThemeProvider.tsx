@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { ThemeContext, type ThemeContextValue } from "./themeContext";
 import { loadThemeMode, saveThemeMode, type ResolvedTheme, type ThemeMode } from "./themeStorage";
 
@@ -6,6 +6,13 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 function systemTheme(): ResolvedTheme {
   return window.matchMedia(DARK_QUERY).matches ? "dark" : "light";
+}
+
+/** Put the saved theme on the page before anything renders (main.tsx), so the first paint
+ * is already in it (unit 3.5g-3: no flash). */
+export function applySavedTheme(): void {
+  const mode = loadThemeMode();
+  document.documentElement.dataset.theme = mode === "system" ? systemTheme() : mode;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -25,7 +32,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const resolved: ResolvedTheme = mode === "system" ? system : mode;
 
-  useEffect(() => {
+  // Before the browser paints, so a change never shows a frame in the old theme.
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = resolved;
   }, [resolved]);
 

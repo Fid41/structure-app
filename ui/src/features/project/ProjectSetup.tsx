@@ -8,6 +8,7 @@ import { Button } from "../../components/Button";
 import { Modal } from "../../components/Modal";
 import { useToast } from "../../components/toastContext";
 import { useLayoutStore } from "../shell/layoutStore";
+import { useAppSettingsStore, withAppDefaults } from "../settings/appSettings";
 import { CommitNumber, CommitSelect, CommitText, type CommitResult } from "./CommitFields";
 import { useProjectStore } from "./projectStore";
 import {
@@ -53,7 +54,10 @@ export function ProjectSetup({ mode }: { mode: "new" | "edit" }) {
 }
 
 function NewProject() {
-  const [settings, setSettings] = useState(defaultSettings);
+  // The engine's defaults with this computer's choices for new projects (unit 3.5g-3).
+  const [settings, setSettings] = useState(() =>
+    withAppDefaults(defaultSettings(), useAppSettingsStore.getState().settings),
+  );
   const latest = useRef(settings); // Create reads the last committed values
   const [invalid, setInvalid] = useState<ReadonlySet<string>>(new Set());
   const createProject = useProjectStore((s) => s.createProject);
@@ -119,28 +123,14 @@ function EditProject() {
   return (
     <SetupLayout title="Project setup" subtitle={opened.path}>
       <SettingsFields settings={settings} commit={commit} onCodeChange={setPendingCode} />
-      <Modal
-        open={pendingCode !== null}
-        onOpenChange={(open) => !open && setPendingCode(null)}
-        title="Change design code?"
-        description={`Change the design code from ${CODE_LABELS[settings.code] ?? settings.code} to ${
-          pendingCode ? (CODE_LABELS[pendingCode] ?? pendingCode) : ""
-        }? All results will be marked out of date.`}
-        footer={
-          <>
-            <Button onClick={() => setPendingCode(null)}>Cancel</Button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                const code = pendingCode;
-                setPendingCode(null);
-                if (code) commit((s) => ({ ...s, code }));
-              }}
-            >
-              Change code
-            </Button>
-          </>
-        }
+      <ConfirmCodeChange
+        from={settings.code}
+        to={pendingCode}
+        onCancel={() => setPendingCode(null)}
+        onConfirm={(code) => {
+          setPendingCode(null);
+          void commit((s) => ({ ...s, code }));
+        }}
       />
     </SetupLayout>
   );
@@ -239,45 +229,7 @@ function SettingsFields({ settings, commit, onCodeChange, onValidity }: Settings
       </Group>
 
       <Group title="Design code">
-        <CommitSelect
-          label="Design code"
-          value={settings.code}
-          options={options(
-            stringChoices("ProjectSettings", "code") as DesignCode[],
-            (v) => CODE_LABELS[v] ?? v,
-          )}
-          onCommit={onCodeChange}
-        />
-        {settings.code === "BS8110" ? (
-          <CommitSelect
-            label="BS 8110 edition"
-            value={bs8110.edition}
-            options={options(
-              stringChoices("BS8110Settings", "edition") as (typeof bs8110.edition)[],
-            )}
-            onCommit={(edition) => setBs({ edition })}
-          />
-        ) : (
-          <>
-            <CommitSelect
-              label="National Annex"
-              value={ec2.national_annex}
-              options={options(
-                stringChoices("EC2Settings", "national_annex") as (typeof ec2.national_annex)[],
-              )}
-              onCommit={(national_annex) => setEc2({ national_annex })}
-            />
-            <CommitSelect
-              label="Load combination (EN 1990)"
-              value={ec2.combination_rule}
-              options={options(
-                stringChoices("EC2Settings", "combination_rule") as (typeof ec2.combination_rule)[],
-                (v) => RULE_LABELS[v] ?? v,
-              )}
-              onCommit={(combination_rule) => setEc2({ combination_rule })}
-            />
-          </>
-        )}
+        <DesignCodeFields settings={settings} commit={commit} onCodeChange={onCodeChange} />
       </Group>
 
       <Group title="Materials">
@@ -409,5 +361,97 @@ function SettingsFields({ settings, commit, onCodeChange, onValidity }: Settings
         />
       </Group>
     </>
+  );
+}
+
+/** Design code with its edition, or National Annex and load combination (shared with the
+ * Settings window, unit 3.5g-3). A code change goes through `onCodeChange` (a warning first
+ * for an open project). */
+export function DesignCodeFields({
+  settings,
+  commit,
+  onCodeChange,
+}: {
+  settings: ProjectSettings;
+  commit: (update: (s: ProjectSettings) => ProjectSettings) => CommitResult;
+  onCodeChange: (code: DesignCode) => void;
+}) {
+  const { bs8110, ec2 } = settings;
+  const setBs = (patch: Partial<typeof bs8110>) =>
+    commit((s) => ({ ...s, bs8110: { ...s.bs8110, ...patch } }));
+  const setEc2 = (patch: Partial<typeof ec2>) =>
+    commit((s) => ({ ...s, ec2: { ...s.ec2, ...patch } }));
+  return (
+    <>
+      <CommitSelect
+        label="Design code"
+        value={settings.code}
+        options={options(
+          stringChoices("ProjectSettings", "code") as DesignCode[],
+          (v) => CODE_LABELS[v] ?? v,
+        )}
+        onCommit={onCodeChange}
+      />
+      {settings.code === "BS8110" ? (
+        <CommitSelect
+          label="BS 8110 edition"
+          value={bs8110.edition}
+          options={options(stringChoices("BS8110Settings", "edition") as (typeof bs8110.edition)[])}
+          onCommit={(edition) => setBs({ edition })}
+        />
+      ) : (
+        <>
+          <CommitSelect
+            label="National Annex"
+            value={ec2.national_annex}
+            options={options(
+              stringChoices("EC2Settings", "national_annex") as (typeof ec2.national_annex)[],
+            )}
+            onCommit={(national_annex) => setEc2({ national_annex })}
+          />
+          <CommitSelect
+            label="Load combination (EN 1990)"
+            value={ec2.combination_rule}
+            options={options(
+              stringChoices("EC2Settings", "combination_rule") as (typeof ec2.combination_rule)[],
+              (v) => RULE_LABELS[v] ?? v,
+            )}
+            onCommit={(combination_rule) => setEc2({ combination_rule })}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
+/** "Change design code?": every result becomes out of date. */
+export function ConfirmCodeChange({
+  from,
+  to,
+  onCancel,
+  onConfirm,
+}: {
+  from: DesignCode;
+  to: DesignCode | null;
+  onCancel: () => void;
+  onConfirm: (code: DesignCode) => void;
+}) {
+  return (
+    <Modal
+      open={to !== null}
+      onOpenChange={(open) => !open && onCancel()}
+      title="Change design code?"
+      description={`Change the design code from ${CODE_LABELS[from] ?? from} to ${
+        to ? (CODE_LABELS[to] ?? to) : ""
+      }? All results will be marked out of date.`}
+      footer={
+        <>
+          <Button onClick={onCancel}>Cancel</Button>
+          <Button variant="primary" onClick={() => to && onConfirm(to)}>
+            Change code
+          </Button>
+        </>
+      }
+    />
   );
 }

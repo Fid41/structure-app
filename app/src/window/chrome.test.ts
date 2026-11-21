@@ -23,13 +23,24 @@ describe("window chrome", () => {
   it("hides the native title bar with an overlay on Windows and Linux, not on macOS", () => {
     for (const platform of ["win32", "linux"] as const) {
       expect(chromeOptions(platform)).toEqual({
+        backgroundColor: "#F7F8FA",
         titleBarStyle: "hidden",
         titleBarOverlay: { ...INITIAL_OVERLAY, height: TITLE_BAR_HEIGHT_PX },
       });
       expect(keepsNativeMenu(platform)).toBe(false);
     }
-    expect(chromeOptions("darwin")).toEqual({});
+    expect(chromeOptions("darwin")).toEqual({ backgroundColor: "#F7F8FA" });
     expect(keepsNativeMenu("darwin")).toBe(true);
+  });
+
+  it("opens in the saved theme's colours, so a dark theme never starts light (3.5g-3)", () => {
+    // The dark `bg`, `surface` and `text` tokens (ui-context.md §2).
+    expect(chromeOptions("win32", true)).toEqual({
+      backgroundColor: "#0F1316",
+      titleBarStyle: "hidden",
+      titleBarOverlay: { color: "#171C20", symbolColor: "#E6E9EC", height: TITLE_BAR_HEIGHT_PX },
+    });
+    expect(chromeOptions("darwin", true)).toEqual({ backgroundColor: "#0F1316" });
   });
 
   it("accepts only #RRGGBB overlay colours from the renderer", () => {

@@ -6,7 +6,9 @@ import { App } from "./App";
 import { ToastProvider } from "./components/Toast";
 import { TooltipProvider } from "./components/Tooltip";
 import "./index.css";
-import { ThemeProvider } from "./theme/ThemeProvider";
+import { applySavedTheme, ThemeProvider } from "./theme/ThemeProvider";
+
+applySavedTheme(); // the first paint is in the saved theme
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

@@ -3,6 +3,7 @@
 // The file system is passed in so the rules can be tested without Electron.
 import path from "node:path";
 import { isProjectPath } from "../files/projectDialogs.js";
+import { createSerial } from "./appSettings.js";
 
 export const RECENT_LIMIT = 10;
 export const NAME_MAX_LENGTH = 200; // engine project name limit (model/base.py Text)
@@ -16,6 +17,8 @@ export interface RecentDeps {
   now(): Date;
   /** Windows paths are case-insensitive. */
   caseInsensitive: boolean;
+  /** One operation at a time on the file, shared with the app settings (unit 3.5g-3). */
+  serial?: <T>(action: () => Promise<T>) => Promise<T>;
 }
 
 export interface RecentEntry {
@@ -42,12 +45,7 @@ function isEntry(value: unknown): value is RecentEntry {
 
 export function createRecentStore(deps: RecentDeps) {
   // One operation at a time, so two quick updates cannot overwrite each other.
-  let queue: Promise<unknown> = Promise.resolve();
-  function serial<T>(action: () => Promise<T>): Promise<T> {
-    const next = queue.then(action, action);
-    queue = next.catch(() => undefined);
-    return next;
-  }
+  const serial = deps.serial ?? createSerial();
 
   const key = (p: string) => {
     const normal = path.normalize(p);
