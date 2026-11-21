@@ -84,7 +84,7 @@ async function openPlan(from: string) {
 }
 
 const canvas = () => screen.getByRole("region", { name: "Canvas" });
-const tools = () => screen.getByRole("toolbar", { name: "Plan tools" });
+const tools = () => screen.getByRole("toolbar", { name: "Elements tools" });
 const properties = () => screen.getByRole("region", { name: "Properties" });
 const readout = () => screen.getByLabelText("Cursor position");
 
@@ -122,7 +122,7 @@ describe("tools", () => {
     await openPlan("load");
     fireEvent.keyDown(window, { key: "s" });
     expect(useEditorStore.getState().tool).toBe("slab");
-    expect(within(tools()).getByRole("button", { name: "Slab (S)" })).toHaveAttribute(
+    expect(within(tools()).getByRole("button", { name: "Slab" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );

@@ -93,7 +93,7 @@ async function openPlan(from: string) {
 }
 
 const showStorey = (id: string) => act(() => useEditorStore.getState().setCurrentStorey(id));
-const tools = () => screen.getByRole("toolbar", { name: "Plan tools" });
+const tools = () => screen.getByRole("toolbar", { name: "Elements tools" });
 const openUnderlay = () =>
   fireEvent.click(within(tools()).getByRole("button", { name: "Underlay…" }));
 const dialog = () => screen.getByRole("dialog");

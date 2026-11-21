@@ -20,6 +20,7 @@ import { useLayoutStore } from "./layoutStore";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { TabBar } from "./TabBar";
+import { Ribbon } from "../ribbon/Ribbon";
 import { TopBar } from "./TopBar";
 import { useShellShortcuts } from "./useShellShortcuts";
 import { useFileShortcuts } from "./fileActions";
@@ -77,6 +78,7 @@ export function AppShell() {
     <div className="flex h-screen flex-col bg-bg font-sans text-text">
       <TopBar />
       <TabBar />
+      <Ribbon />
       <NoticeBanner />
       <div className="flex min-h-0 flex-1">
         <Sidebar />

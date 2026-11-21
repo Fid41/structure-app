@@ -44,6 +44,8 @@ export interface LayoutState {
   calcChosen: boolean;
   /** Section sizes printed on the plan ("230×450"), toolbar toggle. */
   showSizes: boolean;
+  /** The ribbon is hidden (double-click a tab, unit 3.5g-2); remembered. */
+  ribbonMinimised: boolean;
   toggleSidebar: () => void;
   toggleCalcPanel: () => void;
   openCalcPanel: () => void;
@@ -56,6 +58,7 @@ export interface LayoutState {
   /** Elements were selected: open the dock and show Properties unless Calculations was chosen. */
   showSelection: () => void;
   setShowSizes: (show: boolean) => void;
+  toggleRibbon: () => void;
 }
 
 type LayoutValues = Pick<
@@ -69,6 +72,7 @@ type LayoutValues = Pick<
   | "dockTab"
   | "calcChosen"
   | "showSizes"
+  | "ribbonMinimised"
 >;
 
 /** The part of the layout that survives a restart. */
@@ -81,6 +85,7 @@ type PersistedLayout = Pick<
   | "dockTab"
   | "calcChosen"
   | "showSizes"
+  | "ribbonMinimised"
 >;
 
 export const LAYOUT_DEFAULTS: LayoutValues = {
@@ -93,6 +98,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   dockTab: "properties",
   calcChosen: false,
   showSizes: true,
+  ribbonMinimised: false,
 };
 
 export function clampCalcPanelWidth(width_px: number): number {
@@ -139,11 +145,13 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
     dockTab,
     calcChosen,
     showSizes,
+    ribbonMinimised,
   } = saved as Record<string, unknown>;
   const result: Partial<PersistedLayout> = {};
   if (dockTab === "properties" || dockTab === "calc") result.dockTab = dockTab;
   if (typeof calcChosen === "boolean") result.calcChosen = calcChosen;
   if (typeof showSizes === "boolean") result.showSizes = showSizes;
+  if (typeof ribbonMinimised === "boolean") result.ribbonMinimised = ribbonMinimised;
   if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
   if (typeof calcPanelOpen === "boolean") result.calcPanelOpen = calcPanelOpen;
   if (typeof calcPanelWidth_px === "number" && Number.isFinite(calcPanelWidth_px)) {
@@ -173,6 +181,7 @@ export const useLayoutStore = create<LayoutState>()(
           dockTab: state.calcChosen ? "calc" : "properties",
         })),
       setShowSizes: (show) => set({ showSizes: show }),
+      toggleRibbon: () => set((state) => ({ ribbonMinimised: !state.ribbonMinimised })),
     }),
     {
       name: LAYOUT_STORAGE_KEY,
@@ -186,6 +195,7 @@ export const useLayoutStore = create<LayoutState>()(
         dockTab: state.dockTab,
         calcChosen: state.calcChosen,
         showSizes: state.showSizes,
+        ribbonMinimised: state.ribbonMinimised,
       }),
       merge: (saved, current) => ({ ...current, ...readPersisted(saved) }),
     },

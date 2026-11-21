@@ -1,0 +1,400 @@
+// The ribbon's groups and commands per tab (unit 3.5g-2). Commands call the existing stores
+// and shortcuts' functions; nothing is calculated here. Commands for later specs are shown
+// greyed with the spec that brings them.
+import {
+  Activity,
+  ArrowUpToLine,
+  BrickWall,
+  Calculator,
+  Columns2,
+  Columns3,
+  Combine,
+  Copy,
+  Diamond,
+  DraftingCompass,
+  Eye,
+  FileDown,
+  FileImage,
+  FileText,
+  FolderCog,
+  Grid2x2,
+  Grid3x3,
+  Layers2,
+  Link2,
+  ListPlus,
+  Maximize2,
+  Minus,
+  Mountain,
+  MousePointer2,
+  PanelBottomOpen,
+  PencilRuler,
+  RefreshCw,
+  RotateCw,
+  Rows3,
+  Ruler,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  Slash,
+  Spline,
+  Square,
+  SquareDashedBottom,
+  Table2,
+  Trash2,
+  Box,
+  Weight,
+} from "lucide-react";
+import { useCanvasStore } from "../canvas/canvasStore";
+import { useEditorStore, type Tool } from "../editor/editorStore";
+import { requestDelete, rotateSelectedColumns } from "../editor/useEditorShortcuts";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
+import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
+import { useLayoutStore, type MainView } from "../shell/layoutStore";
+import type { TabId } from "../shell/tabs";
+import type { RibbonGroup } from "./Ribbon";
+import type { RibbonCommand } from "./RibbonButton";
+import { FoundationOptions, openUnderlay, WallOptions } from "./ToolOptions";
+
+const SETTINGS_REASON = "Settings… comes in unit 3.5g-3";
+const coming = (spec: string) => `Coming in spec ${spec}`;
+const noop = () => undefined;
+
+/** Open a page and put the cursor in the field whose label starts with `label`. */
+function openField(view: MainView, label: string): void {
+  useLayoutStore.getState().setMainView(view);
+  requestAnimationFrame(() => {
+    const found = [...document.querySelectorAll("label")].find((l) =>
+      (l.textContent ?? "").startsWith(label),
+    );
+    const id = found?.htmlFor;
+    if (id) document.getElementById(id)?.focus();
+  });
+}
+
+const show = (view: MainView) => () => useLayoutStore.getState().setMainView(view);
+const zoomToFit = () => useCanvasStore.setState({ fitted: true }); // the canvas refits
+
+function placeholder(id: string, label: string, icon: RibbonCommand["icon"], spec: string) {
+  return { id, label, icon, disabledReason: coming(spec), run: noop };
+}
+
+/** The groups of one tab, kept current with the stores they read. */
+export function useRibbonGroups(tab: TabId): RibbonGroup[] {
+  const tool = useEditorStore((s) => s.tool);
+  const chain = useEditorStore((s) => s.chain);
+  const setTool = useEditorStore((s) => s.setTool);
+  const setChain = useEditorStore((s) => s.setChain);
+  const showSizes = useLayoutStore((s) => s.showSizes);
+  const selectedIds = useSelectionStore((s) => s.selectedIds);
+  const view = useGridsStoreysStore((s) => s.view);
+  const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
+
+  const toolCommand = (
+    id: Tool,
+    label: string,
+    icon: RibbonCommand["icon"],
+    keys: string,
+  ): RibbonCommand => ({ id, label, icon, keys, pressed: tool === id, run: () => setTool(id) });
+  const pdf: RibbonCommand = {
+    id: "pdf",
+    label: "Calc sheet PDF",
+    icon: FileDown,
+    disabledReason: canExport ? null : "Run a design first",
+    run: () => useQuickBeamStore.getState().setExportOpen(true),
+  };
+  const copyStorey: RibbonCommand = {
+    id: "copy-storey",
+    label: "Copy storey…",
+    icon: Copy,
+    run: () => useEditorStore.getState().setCopyStoreyOpen(true),
+  };
+
+  switch (tab) {
+    case "project":
+      return [
+        {
+          id: "project",
+          label: "Project",
+          commands: [
+            { id: "setup", label: "Setup", icon: FolderCog, run: show("projectSetup") },
+            {
+              id: "settings",
+              label: "Settings…",
+              icon: Settings,
+              keys: "Ctrl+,",
+              disabledReason: SETTINGS_REASON,
+              run: noop,
+            },
+          ],
+        },
+        {
+          id: "quick-design",
+          label: "Quick Design",
+          commands: [{ id: "beam", label: "Beam", icon: Calculator, run: show("quickBeam") }],
+        },
+      ];
+    case "grids": {
+      const gridId = selectedOfKind(selectedIds, "grid")[0];
+      const grid = view?.grids.find((g) => g.id === gridId);
+      return [
+        {
+          id: "grid",
+          label: "Grid",
+          commands: [
+            {
+              id: "orthogonal",
+              label: "Orthogonal grid",
+              icon: Grid3x3,
+              run: () => void useGridsStoreysStore.getState().addGrid("orthogonal"),
+            },
+            {
+              id: "skewed",
+              label: "Skewed grid",
+              icon: Diamond,
+              run: () => void useGridsStoreysStore.getState().addGrid("skewed"),
+            },
+          ],
+        },
+        {
+          id: "lines",
+          label: "Lines",
+          commands: [
+            {
+              id: "add-line",
+              label: "Add line",
+              icon: Columns3,
+              run: () => openField("grids", "New X line label"),
+            },
+            { id: "bays", label: "Bays", icon: Rows3, run: () => openField("grids", "X bays") },
+          ],
+        },
+        {
+          id: "view",
+          label: "View",
+          commands: [
+            {
+              id: "visibility",
+              label: grid?.visible === false ? "Show grid" : "Hide grid",
+              icon: Eye,
+              keys: "V",
+              disabledReason: grid ? null : "Select a grid in the model explorer",
+              run: () =>
+                grid && void useGridsStoreysStore.getState().setGridVisible(grid.id, !grid.visible),
+            },
+            { id: "fit", label: "Zoom to fit", icon: Maximize2, keys: "F", run: zoomToFit },
+          ],
+        },
+      ];
+    }
+    case "storeys":
+      return [
+        {
+          id: "storeys",
+          label: "Storeys",
+          commands: [
+            {
+              id: "add",
+              label: "Add storey",
+              icon: ListPlus,
+              run: () => openField("storeys", "New storey name"),
+            },
+            {
+              id: "base",
+              label: "Base level",
+              icon: ArrowUpToLine,
+              run: () => openField("storeys", "Base level"),
+            },
+          ],
+        },
+        { id: "copy", label: "Copy", commands: [copyStorey] },
+      ];
+    case "elements": {
+      const columns = selectedOfKind(selectedIds, "element").filter((id) =>
+        view?.columns.some((c) => c.id === id),
+      );
+      const elements = selectedOfKind(selectedIds, "element");
+      const options =
+        tool === "wall"
+          ? { label: "Wall options", content: <WallOptions /> }
+          : tool === "foundation"
+            ? { label: "Foundation options", content: <FoundationOptions /> }
+            : null;
+      return [
+        {
+          id: "select",
+          label: "Select",
+          commands: [toolCommand("select", "Select", MousePointer2, "Esc")],
+        },
+        {
+          id: "structure",
+          label: "Structure",
+          commands: [
+            toolCommand("column", "Column", Square, "C"),
+            toolCommand("beam", "Beam", Slash, "B"),
+            toolCommand("wall", "Wall", BrickWall, "W"),
+            toolCommand("slab", "Slab", Grid2x2, "S"),
+            {
+              id: "cantilever-slab",
+              label: "Cantilever slab",
+              icon: PanelBottomOpen,
+              hint: "in the Slab tool, point at a beam outside every panel and press Tab",
+              run: () => setTool("slab"),
+            },
+          ],
+        },
+        ...(options
+          ? [
+              {
+                id: "options",
+                label: options.label,
+                commands: [],
+                content: options.content,
+                noMenu: true,
+              },
+            ]
+          : []),
+        {
+          id: "foundations",
+          label: "Foundations",
+          commands: [toolCommand("foundation", "Foundation", SquareDashedBottom, "Shift+F")],
+        },
+        {
+          id: "modify",
+          label: "Modify",
+          commands: [
+            {
+              id: "rotate",
+              label: "Rotate 90°",
+              icon: RotateCw,
+              keys: "R",
+              disabledReason: columns.length > 0 ? null : "Select columns to rotate",
+              run: rotateSelectedColumns,
+            },
+            {
+              id: "delete",
+              label: "Delete",
+              icon: Trash2,
+              keys: "Del",
+              disabledReason: elements.length > 0 ? null : "Select elements to delete",
+              run: () => void requestDelete(),
+            },
+          ],
+        },
+        {
+          id: "draw",
+          label: "Draw",
+          commands: [
+            {
+              id: "chain",
+              label: "Chain beams",
+              icon: Link2,
+              pressed: chain,
+              hint: "each beam starts at the last end",
+              run: () => setChain(!chain),
+            },
+            {
+              id: "sizes",
+              label: "Show sizes",
+              icon: Ruler,
+              pressed: showSizes,
+              run: () => useLayoutStore.getState().setShowSizes(!showSizes),
+            },
+          ],
+        },
+        {
+          id: "storey",
+          label: "Storey",
+          commands: [
+            copyStorey,
+            { id: "underlay", label: "Underlay…", icon: FileImage, run: openUnderlay },
+          ],
+        },
+        {
+          id: "view",
+          label: "View",
+          commands: [
+            { id: "2d", label: "2D", icon: Square, pressed: true, run: noop },
+            placeholder("3d", "3D", Box, "13"),
+            placeholder("split", "Split", Columns2, "13"),
+            { id: "fit", label: "Zoom to fit", icon: Maximize2, keys: "F", run: zoomToFit },
+          ],
+        },
+      ];
+    }
+    case "loads":
+      return [
+        {
+          id: "loads",
+          label: "Loads",
+          commands: [
+            placeholder("cases", "Load cases", Layers2, "14"),
+            placeholder("area", "Area load", Weight, "14"),
+            placeholder("line", "Line load", Minus, "14"),
+            placeholder("point", "Point load", Spline, "14"),
+          ],
+        },
+        {
+          id: "combinations",
+          label: "Combinations",
+          commands: [placeholder("combinations", "Combinations", Combine, "14")],
+        },
+      ];
+    case "soils":
+      return [
+        {
+          id: "soils",
+          label: "Soil profiles",
+          commands: [
+            {
+              id: "add-soil",
+              label: "Add soil profile",
+              icon: Mountain,
+              run: () => openField("soils", "Name"),
+            },
+          ],
+        },
+      ];
+    case "results":
+      return [
+        {
+          id: "run",
+          label: "Run",
+          commands: [
+            placeholder("validate", "Validate", ShieldCheck, "12"),
+            placeholder("analyse", "Analyse", Activity, "15"),
+            placeholder("design", "Design", DraftingCompass, "18"),
+            placeholder("rerun", "Re-run out-of-date", RefreshCw, "17"),
+            { ...pdf, label: "PDF" },
+          ],
+        },
+        {
+          id: "table",
+          label: "Table",
+          commands: [placeholder("results-table", "Results table", Table2, "23")],
+        },
+      ];
+    case "drawings":
+      return [
+        {
+          id: "drawings",
+          label: "Drawings",
+          commands: [placeholder("member", "Member drawings", PencilRuler, "26")],
+        },
+        {
+          id: "schedules",
+          label: "Schedules",
+          commands: [placeholder("bbs", "Bar bending schedule", ScrollText, "25")],
+        },
+      ];
+    case "reports":
+      return [
+        {
+          id: "reports",
+          label: "Reports",
+          commands: [placeholder("builder", "Report builder", FileText, "24"), pdf],
+        },
+      ];
+  }
+  return [];
+}

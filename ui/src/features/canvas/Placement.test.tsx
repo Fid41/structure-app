@@ -78,7 +78,7 @@ async function openPlan(from = "load") {
 }
 
 const canvas = () => screen.getByRole("region", { name: "Canvas" });
-const tools = () => screen.getByRole("toolbar", { name: "Plan tools" });
+const tools = () => screen.getByRole("toolbar", { name: "Elements tools" });
 
 function click(x: number, y: number, shift = false): void {
   fireEvent.mouseMove(canvas(), { clientX: x, clientY: y });
@@ -113,21 +113,18 @@ describe("plan tools", () => {
       within(tools())
         .getAllByRole("button")
         .filter((b) => b.getAttribute("aria-pressed") === "true")
-        .map((b) => b.getAttribute("aria-label"));
-    expect(pressed()).toEqual([
-      "Select (Esc)",
-      "Chain beams: each beam starts at the last end",
-      "Show sizes",
-    ]);
+        .map((b) => b.textContent);
+    // The ribbon (unit 3.5g-2): the active tool, the two toggles and the 2D view.
+    expect(pressed()).toEqual(["Select", "Chain beams", "Show sizes", "2D"]);
     fireEvent.keyDown(window, { key: "c" });
     expect(useEditorStore.getState().tool).toBe("column");
     fireEvent.keyDown(window, { key: "B" });
-    expect(pressed()[0]).toBe("Beam (B)");
+    expect(pressed()[0]).toBe("Beam");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(useEditorStore.getState().tool).toBe("select");
     fireEvent.keyDown(screen.getByRole("combobox", { name: "Storey" }), { key: "c" });
     expect(useEditorStore.getState().tool).toBe("select");
-    fireEvent.click(within(tools()).getByRole("button", { name: "Column (C)" }));
+    fireEvent.click(within(tools()).getByRole("button", { name: "Column" }));
     expect(useEditorStore.getState().tool).toBe("column");
   });
 

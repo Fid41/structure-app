@@ -52,8 +52,8 @@ async function openPlan(from: string) {
 }
 
 async function openDialog() {
-  const tools = screen.getByRole("toolbar", { name: "Plan tools" });
-  fireEvent.click(within(tools).getByRole("button", { name: "Copy storey to…" }));
+  const tools = screen.getByRole("toolbar", { name: "Elements tools" });
+  fireEvent.click(within(tools).getByRole("button", { name: "Copy storey…" }));
   return screen.findByRole("dialog", { name: "Copy storey" });
 }
 

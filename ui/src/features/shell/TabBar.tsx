@@ -29,14 +29,14 @@ import { useLayoutStore } from "./layoutStore";
 import { NO_PROJECT_REASON, TABS, tabEnabled, tabOf, type TabDef } from "./tabs";
 
 /** Model actions are wired by later specs; until then each says why it is unavailable. */
-const MODEL_REASON = "Available when you create a building model (spec 10+)";
-const MODEL_ACTIONS: readonly { label: string; icon: LucideIcon }[] = [
+export const MODEL_REASON = "Available when you create a building model (spec 10+)";
+export const MODEL_ACTIONS: readonly { label: string; icon: LucideIcon }[] = [
   { label: "Validate", icon: ShieldCheck },
   { label: "Analyse", icon: Activity },
   { label: "Design", icon: DraftingCompass },
   { label: "Re-run out-of-date", icon: RefreshCw },
 ];
-const PDF_REASON = "Run a design first";
+export const PDF_REASON = "Run a design first";
 const QUICK_BEAM = "Quick Design: Beam";
 
 /** Fitting level: 0 full, 1 action icons, 1 + n icons and the last n tabs under More. */
@@ -134,6 +134,7 @@ function TabButton({ tab, index, active, enabled, onOpen }: TabButtonProps) {
       aria-disabled={!enabled || undefined}
       aria-keyshortcuts={`Control+${index + 1}`}
       onClick={() => enabled && onOpen(tab)}
+      onDoubleClick={() => enabled && useLayoutStore.getState().toggleRibbon()}
       className={`flex h-9 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm ${
         active
           ? "border-accent font-medium text-text"

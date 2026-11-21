@@ -46,6 +46,7 @@ describe("layoutStore", () => {
       dockTab: "properties",
       calcChosen: false,
       showSizes: true,
+      ribbonMinimised: false, // unit 3.5g-2
     });
   });
 

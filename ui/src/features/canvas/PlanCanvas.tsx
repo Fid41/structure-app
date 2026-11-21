@@ -10,7 +10,6 @@ import { supportAt, toggled } from "./foundations";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
-import { CanvasToolbar } from "./CanvasToolbar";
 import { useCanvasStore } from "./canvasStore";
 import { ElementLayer } from "./ElementLayer";
 import { GridLayer } from "./GridLayer";
@@ -294,7 +293,6 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
           ))}
         </Stage>
       )}
-      {view !== null && <CanvasToolbar />}
       {lengthEntry && beamStart !== null && storeyId !== null && (
         <LengthEntry storeyId={storeyId} />
       )}
