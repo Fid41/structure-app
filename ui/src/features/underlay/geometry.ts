@@ -25,9 +25,21 @@ export interface VertexIndex {
   bounds: Bounds | null;
 }
 
+/** A drawing text in stored units: layer index, insertion point, height, rotation (degrees,
+ * anticlockwise), the text. Drawn only; never in the vertex index. */
+export interface GeometryText {
+  layer: number;
+  x: number;
+  y: number;
+  height: number;
+  rotation_deg: number;
+  text: string;
+}
+
 export interface PreparedGeometry {
   layers: string[]; // the engine's layer names; a polyline's layer is an index into it
   paths: Map<number, Path2D>; // by layer index
+  texts: GeometryText[];
   index: VertexIndex;
 }
 
@@ -59,7 +71,26 @@ export function prepareGeometry(
     }
     if (closed === 1) path.closePath();
   }
-  return { layers: geometry.layers, paths, index: indexVertices(geometry, bounds) };
+  return {
+    layers: geometry.layers,
+    paths,
+    texts: geometry.texts.flatMap(readText),
+    index: indexVertices(geometry, bounds),
+  };
+}
+
+function readText(raw: (number | string)[]): GeometryText[] {
+  const [layer, x, y, height, rotation_deg, text] = raw;
+  if (
+    typeof layer !== "number" ||
+    typeof x !== "number" ||
+    typeof y !== "number" ||
+    typeof height !== "number" ||
+    typeof rotation_deg !== "number" ||
+    typeof text !== "string"
+  )
+    return [];
+  return [{ layer, x, y, height, rotation_deg, text }];
 }
 
 function grow(b: Bounds | null, x: number, y: number): Bounds {

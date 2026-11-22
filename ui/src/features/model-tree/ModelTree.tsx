@@ -3,9 +3,11 @@
 // Foundations → Soil profiles / Pads / Strips / Combined → ids) and saves which nodes are
 // expanded; this only renders and reacts. Chevron: expand only. Label: folders expand (VS
 // Code); grids select + zoom; lines select; storeys become current; elements switch to their
-// storey, then select; soils select and open the Soils tab. Double-click or Enter on a grid
-// opens it in the Grids tab. Keyboard: ↑ ↓ Home End, → expand / first
-// child, ← collapse / parent, Space select, Enter open, V show or hide the focused grid.
+// storey, then select; soils select and open the Soils tab; an underlay makes its storey
+// current (eye: show or hide). Double-click or Enter on a grid opens it in the Grids tab, on
+// an underlay its Underlay dialog. Keyboard: ↑ ↓ Home End, → expand / first
+// child, ← collapse / parent, Space select, Enter open, V show or hide the focused grid or
+// underlay.
 import type { LucideIcon } from "lucide-react";
 import {
   Boxes,
@@ -17,6 +19,7 @@ import {
   Columns3,
   Eye,
   EyeOff,
+  FileImage,
   Grid2x2,
   Grid3x3,
   Layers,
@@ -36,6 +39,8 @@ import { shownStoreyId, useEditorStore } from "../editor/editorStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
+import { setUnderlayVisible } from "../underlay/shownUnderlay";
+import { useUnderlayStore } from "../underlay/underlayStore";
 import { flattenTree, toggled, type FlatRow, type TreeNode } from "./flatten";
 
 const ICONS: Record<TreeNode["icon"], LucideIcon> = {
@@ -64,9 +69,15 @@ const ICONS: Record<TreeNode["icon"], LucideIcon> = {
   strip: RectangleHorizontal,
   combined_footings: RectangleEllipsis,
   combined_footing: RectangleEllipsis,
+  underlay: FileImage,
 };
 
 const gridIdOf = (node: TreeNode) => selectedOfKind([node.select_key ?? ""], "grid")[0] ?? null;
+const underlayIdOf = (node: TreeNode) =>
+  selectedOfKind([node.select_key ?? ""], "underlay")[0] ?? null;
+/** Rows with an eye: grids and underlays. */
+const hasEye = (node: TreeNode) =>
+  (node.kind === "grid" || node.kind === "underlay") && node.visible !== null;
 
 /** `headerActions` sit after Collapse all in the "Model" header (the sidebar's collapse). */
 export function ModelTree({ headerActions }: { headerActions?: ReactNode } = {}) {
@@ -124,6 +135,11 @@ export function ModelTree({ headerActions }: { headerActions?: ReactNode } = {})
         if (node.select_key !== null) select([node.select_key]);
         setMainView("soils");
         break;
+      case "underlay":
+        if (node.storey_id !== null) setCurrentStorey(node.storey_id);
+        if (node.select_key !== null) select([node.select_key]);
+        setMainView("canvas");
+        break;
       case "storey":
       case "element":
         if (node.storey_id !== null) setCurrentStorey(node.storey_id);
@@ -132,8 +148,18 @@ export function ModelTree({ headerActions }: { headerActions?: ReactNode } = {})
     }
   };
 
-  /** Double-click or Enter: a grid opens in the Grids tab; the rest act as a click. */
+  /** Double-click or Enter: a grid opens in the Grids tab, an underlay its dialog; the rest
+   * act as a click. */
   const open = (row: FlatRow) => {
+    if (row.node.kind === "underlay") {
+      activate(row);
+      const underlay = view.underlays.find((u) => u.id === underlayIdOf(row.node));
+      if (underlay !== undefined)
+        useUnderlayStore
+          .getState()
+          .open({ kind: "edit", underlayId: underlay.id, drawingId: underlay.drawing_id });
+      return;
+    }
     if (row.node.kind !== "grid") return activate(row);
     setFocusedKey(row.node.key);
     if (row.node.select_key !== null) select([row.node.select_key]);
@@ -141,6 +167,9 @@ export function ModelTree({ headerActions }: { headerActions?: ReactNode } = {})
   };
 
   const toggleVisible = (node: TreeNode) => {
+    const underlayId = underlayIdOf(node);
+    if (underlayId !== null && node.visible !== null)
+      return void setUnderlayVisible(underlayId, !node.visible);
     const gridId = gridIdOf(node);
     if (gridId !== null && node.visible !== null) void setGridVisible(gridId, !node.visible);
   };
@@ -176,7 +205,7 @@ export function ModelTree({ headerActions }: { headerActions?: ReactNode } = {})
         break;
       case "v":
       case "V":
-        if (row.node.kind === "grid") toggleVisible(row.node);
+        if (hasEye(row.node)) toggleVisible(row.node);
         else handled = false;
         break;
       default:
@@ -237,7 +266,8 @@ function Row({ row, selected, current, tabbable, ...on }: RowProps) {
   const { node, level, expandable, expanded } = row;
   const Icon = ICONS[node.icon];
   const Chevron = expanded ? ChevronDown : ChevronRight;
-  const hidden = node.kind === "grid" && node.visible === false;
+  const hidden = hasEye(node) && node.visible === false;
+  const what = node.kind === "grid" ? `grid ${gridIdOf(node) ?? ""}` : `underlay ${node.label}`;
   return (
     <div
       role="treeitem"
@@ -246,7 +276,7 @@ function Row({ row, selected, current, tabbable, ...on }: RowProps) {
       aria-setsize={row.setsize}
       aria-expanded={expandable ? expanded : undefined}
       aria-selected={node.select_key !== null ? selected : undefined}
-      aria-keyshortcuts={node.kind === "grid" ? "V" : undefined}
+      aria-keyshortcuts={hasEye(node) ? "V" : undefined}
       data-key={node.key}
       tabIndex={tabbable ? 0 : -1}
       onClick={on.onActivate}
@@ -312,12 +342,12 @@ function Row({ row, selected, current, tabbable, ...on }: RowProps) {
           {node.count}
         </span>
       )}
-      {node.kind === "grid" && node.visible !== null && (
+      {hasEye(node) && (
         <button
           type="button"
           tabIndex={-1}
-          aria-label={`${node.visible ? "Hide" : "Show"} grid ${gridIdOf(node) ?? ""}`}
-          title={`${node.visible ? "Hide" : "Show"} grid (V)`}
+          aria-label={`${node.visible ? "Hide" : "Show"} ${what}`}
+          title={`${node.visible ? "Hide" : "Show"} ${node.kind === "grid" ? "grid" : "underlay"} (V)`}
           onClick={(event) => {
             event.stopPropagation();
             on.onToggleVisible();

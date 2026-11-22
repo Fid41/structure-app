@@ -34,6 +34,22 @@ export function cacheSize(size: Size, dpr: number): Size {
   };
 }
 
+/** Geometry units → CSS px as a full 2D affine map (rotation and scale; the plan underlay):
+ * x' = a x + c y + e, y' = b x + d y + f. */
+export interface Affine {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
+
+/** The preview view as an affine map. */
+export function viewMatrix(view: PreviewView): Affine {
+  return { a: view.scale, b: 0, c: 0, d: -view.scale, e: view.tx, f: view.ty };
+}
+
 /** Render the visible layers at `view` (into the cache canvas). */
 export function renderLayers(
   ctx: PreviewContext,
@@ -44,10 +60,24 @@ export function renderLayers(
   visible: ReadonlySet<number>,
   colour: string,
 ): number {
+  return strokeLayers(ctx, pixels, viewMatrix(view), dpr, paths, visible, colour);
+}
+
+/** Clear the cache and stroke the visible layers at `m` (CSS px), 1 CSS px wide. The map is
+ * a similarity (uniform scale), so its scale is |(a, b)|. */
+export function strokeLayers(
+  ctx: PreviewContext,
+  pixels: Size,
+  m: Affine,
+  dpr: number,
+  paths: Map<number, Path2D>,
+  visible: ReadonlySet<number>,
+  colour: string,
+): number {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pixels.width, pixels.height);
-  ctx.setTransform(dpr * view.scale, 0, 0, -dpr * view.scale, dpr * view.tx, dpr * view.ty);
-  ctx.lineWidth = 1 / view.scale; // 1 CSS px at any zoom
+  ctx.setTransform(dpr * m.a, dpr * m.b, dpr * m.c, dpr * m.d, dpr * m.e, dpr * m.f);
+  ctx.lineWidth = 1 / Math.hypot(m.a, m.b); // 1 CSS px at any zoom
   ctx.strokeStyle = colour;
   let drawn = 0;
   for (const [layer, path] of paths) {

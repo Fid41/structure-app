@@ -10,6 +10,8 @@ import { Checkbox } from "../../components/Checkbox";
 import { Modal } from "../../components/Modal";
 import { NumberInput } from "../../components/NumberInput";
 import { Select } from "../../components/Select";
+import { useCanvasStore } from "../canvas/canvasStore";
+import { unionExtent } from "../canvas/transform";
 import { shownStoreyId, useEditorStore } from "../editor/editorStore";
 import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import type { PreparedGeometry } from "./geometry";
@@ -85,9 +87,9 @@ function ImportForm() {
     storeyIds.length > 0 &&
     (taken.length === 0 || replaceOk);
 
-  const submit = () => {
+  const submit = async () => {
     if (!ready) return;
-    void importUnderlay({
+    const done = await importUnderlay({
       inspection_id: inspection.inspection_id,
       storey_ids: storeyIds,
       base_point: { geometry_x: base.point.x, geometry_y: base.point.y },
@@ -97,7 +99,7 @@ function ImportForm() {
       opacity_percent: opacity,
       replace: taken.length > 0,
     });
-    // The underlay is drawn on the plan in step 3; zoom to fit the storey comes with it.
+    if (done) showImported(storeyIds);
   };
 
   return (
@@ -186,7 +188,7 @@ function ImportForm() {
             />
           )}
           <div>
-            <Button variant="primary" disabled={!ready} onClick={submit}>
+            <Button variant="primary" disabled={!ready} onClick={() => void submit()}>
               Import
             </Button>
           </div>
@@ -330,11 +332,12 @@ function PlacementFields(props: {
   );
 }
 
-/** 0-100 %; `onCommit` (edit mode) fires when the user lets go, not on every step. */
-function OpacitySlider(props: {
+/** 0-100 %; `onCommit` (edit mode, ribbon) fires when the user lets go, not on every step. */
+export function OpacitySlider(props: {
   value: number;
   onChange: (value: number) => void;
   onCommit?: () => void;
+  width?: string;
 }) {
   return (
     <label className="flex items-center gap-2 text-xs text-text-muted">
@@ -349,7 +352,7 @@ function OpacitySlider(props: {
         onPointerUp={props.onCommit}
         onKeyUp={props.onCommit}
         onBlur={props.onCommit}
-        className="w-40 accent-accent"
+        className={`${props.width ?? "w-40"} accent-accent`}
       />
       <span className="font-mono tabular-nums text-text">{props.value} %</span>
     </label>
@@ -366,4 +369,19 @@ function Notes({ lines }: { lines: (string | null | undefined)[] }) {
       ))}
     </ul>
   );
+}
+
+/** After an import: show a storey it went onto (the shown one if it is among them) and zoom
+ * to the underlay and the grids, so the alignment can be checked (founder). */
+function showImported(storeyIds: readonly string[]): void {
+  const view = useGridsStoreysStore.getState().view;
+  if (view === null) return;
+  const editor = useEditorStore.getState();
+  const shown = shownStoreyId(editor.currentStoreyId, view.storeys);
+  const storeyId = shown !== null && storeyIds.includes(shown) ? shown : storeyIds[0];
+  if (storeyId === undefined) return;
+  if (storeyId !== shown) editor.setCurrentStorey(storeyId);
+  const extent = view.underlays.find((u) => u.storey_id === storeyId)?.extent ?? null;
+  const fit = unionExtent(extent, view.plan_extent);
+  if (fit !== null) useCanvasStore.getState().zoomTo(fit);
 }

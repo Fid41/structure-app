@@ -238,11 +238,13 @@ def put_underlay(underlay_id: str, body: EditUnderlayRequest, request: Request) 
 def post_underlay_view(
     underlay_id: str, body: UnderlayViewRequest, request: Request
 ) -> ModelResponse:
-    """Hidden layers and opacity: a view setting, not recorded in undo (founder)."""
+    """Hidden layers, opacity and shown: a view setting, not recorded in undo (founder)."""
 
     def change(project: Project) -> Project:
         try:
-            return set_underlay_view(project, underlay_id, body.hidden_layers, body.opacity_percent)
+            return set_underlay_view(
+                project, underlay_id, body.hidden_layers, body.opacity_percent, body.visible
+            )
         except UnknownIdError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
 

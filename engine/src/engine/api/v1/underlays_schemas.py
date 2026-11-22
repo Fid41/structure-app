@@ -6,7 +6,7 @@ converts units). The display geometry itself travels separately (`UnderlayGeomet
 
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from engine.model.underlays import DrawingUnits, LayerName, Opacity
 
@@ -118,11 +118,12 @@ class EditUnderlayRequest(_Strict):
 class UnderlayViewRequest(_Strict):
     hidden_layers: list[LayerName] | None = None
     opacity_percent: Opacity | None = None
+    visible: StrictBool | None = None  # shown on the plan (true or false only)
 
     @model_validator(mode="after")
     def _something(self) -> Self:
-        if self.hidden_layers is None and self.opacity_percent is None:
-            raise ValueError("give hidden_layers or opacity_percent")
+        if self.hidden_layers is None and self.opacity_percent is None and self.visible is None:
+            raise ValueError("give hidden_layers, opacity_percent or visible")
         return self
 
 
@@ -159,6 +160,8 @@ class UnderlayOut(BaseModel):
     rotation_text: str  # "30.000°"
     layers: list[UnderlayLayerOut]
     opacity_percent: int
+    opacity_text: str  # "40 %"
+    visible: bool  # shown on the plan (view setting)
     transform: TransformOut
     extent: ExtentOut | None  # world mm
 

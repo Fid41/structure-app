@@ -5,7 +5,8 @@ inspect cancelled at once, a DWG refused, the plan inspected and polled until do
 preview geometry, the import onto Ground (base point a snapped vertex in geometry units,
 intersection A/1, 30°, opacity 40 %), a file without units inspected, its units chosen on
 the held job (no second read), a replace onto Ground and First, the drawing geometry for the edit
-view, an edit of the rotation, a layer change, an opacity change and a remove. The replace
+view, an edit of the rotation, a layer change, an opacity change, hiding and showing it
+(U / explorer eye, step 3a) and a remove. The replace
 is at 60 % opacity. The DXF paths are recorded as
 placeholders (the UI test's file bridge returns them).
 
@@ -92,6 +93,8 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
         _import("I1", ["S1"], (10000, 0), (0, 0), 30, False, 40),
         200,
     ),
+    # the plan draws the imported underlay (step 3a)
+    ("plan-geometry", "GET", "project/underlays/drawings/D1/geometry", None, 200),
     ("no-units", "POST", INSPECT, {"path": FIXED_NO_UNITS_PATH}, 202),
     ("no-units-done", "GET", f"{INSPECT}/J3", None, 200),
     # the units are chosen on the held drawing: no second read, same job
@@ -110,6 +113,8 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("rotate", "PUT", "project/underlays/U1", {"rotation_deg": 45}, 200),
     ("layers", "POST", "project/underlays/U1/view", {"hidden_layers": ["A-DOOR", "Hidden"]}, 200),
     ("opacity", "POST", "project/underlays/U1/view", {"opacity_percent": 70}, 200),
+    ("hide", "POST", "project/underlays/U1/view", {"visible": False}, 200),
+    ("show", "POST", "project/underlays/U1/view", {"visible": True}, 200),
     ("remove", "DELETE", "project/underlays/U2", None, 200),
 ]
 
@@ -197,11 +202,15 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     ]
     assert [u["opacity_percent"] for u in replaced] == [60, 60]
     assert by_name["drawing-geometry"] == by_name["no-units-geometry"]
+    assert by_name["plan-geometry"] == by_name["inspect-geometry"]
     assert by_name["rotate"]["history"]["undo_label"] == "Edit underlay U1 (Ground)"
     hidden = by_name["layers"]["view"]["underlays"][0]["layers"]
     assert [x["name"] for x in hidden if not x["shown"]] == ["A-DOOR", "Hidden"]
     assert by_name["opacity"]["view"]["underlays"][0]["opacity_percent"] == 70
     assert by_name["opacity"]["history"] == by_name["layers"]["history"]  # not in undo
+    assert by_name["hide"]["view"]["underlays"][0]["visible"] is False
+    assert by_name["show"]["view"]["underlays"][0]["visible"] is True
+    assert by_name["show"]["history"] == by_name["layers"]["history"]  # not in undo
     assert by_name["remove"]["history"]["undo_label"] == "Remove underlay U2 (First)"
 
 

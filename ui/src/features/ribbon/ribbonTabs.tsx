@@ -13,6 +13,7 @@ import {
   Diamond,
   DraftingCompass,
   Eye,
+  EyeOff,
   FileDown,
   FileImage,
   FileText,
@@ -56,6 +57,8 @@ import type { TabId } from "../shell/tabs";
 import type { RibbonGroup } from "./Ribbon";
 import type { RibbonCommand } from "./RibbonButton";
 import { FoundationOptions, openUnderlay, WallOptions } from "./ToolOptions";
+import { UnderlayControls } from "./UnderlayControls";
+import { setUnderlayVisible, useShownUnderlay } from "../underlay/shownUnderlay";
 
 const coming = (spec: string) => `Coming in spec ${spec}`;
 const noop = () => undefined;
@@ -89,6 +92,7 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const view = useGridsStoreysStore((s) => s.view);
   const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
+  const underlay = useShownUnderlay();
 
   const toolCommand = (
     id: Tool,
@@ -309,6 +313,27 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
             { id: "underlay", label: "Underlay…", icon: FileImage, run: openUnderlay },
           ],
         },
+        ...(underlay
+          ? [
+              {
+                id: "underlay",
+                label: "Underlay",
+                commands: [
+                  {
+                    id: "underlay-shown",
+                    label: "Show",
+                    icon: underlay.visible ? Eye : EyeOff,
+                    keys: "U",
+                    pressed: underlay.visible,
+                    hint: underlay.file_name,
+                    run: () => void setUnderlayVisible(underlay.id, !underlay.visible),
+                  },
+                ],
+                content: <UnderlayControls underlay={underlay} />,
+                noMenu: true,
+              },
+            ]
+          : []),
         {
           id: "view",
           label: "View",

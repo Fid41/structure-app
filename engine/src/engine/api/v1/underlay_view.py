@@ -13,7 +13,7 @@ from engine.model.underlay_commands import (
     storey_name,
     underlay_transform,
 )
-from engine.model.underlays import UnderlayDrawing, UnderlayPlacement
+from engine.model.underlays import UnderlayDrawing, UnderlayPlacement, opacity_text
 
 from .plan_schemas import ExtentOut, PointOut
 from .underlays_schemas import TransformOut, UnderlayLayerOut, UnderlayOut
@@ -68,6 +68,8 @@ def underlays_out(project: Project) -> list[UnderlayOut]:
                     for layer in drawing.layers
                 ],
                 opacity_percent=view.opacity_percent,
+                opacity_text=opacity_text(view.opacity_percent),
+                visible=view.visible,
                 transform=TransformOut(**vars(transform)),
                 extent=_world_extent(project, placement, drawing),
             )

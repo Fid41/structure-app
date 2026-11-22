@@ -13,6 +13,9 @@ import { useLayoutStore } from "../shell/layoutStore";
 import { useCanvasStore } from "./canvasStore";
 import { ElementLayer } from "./ElementLayer";
 import { GridLayer } from "./GridLayer";
+import { UnderlayLayer } from "./UnderlayLayer";
+import { useDrawingGeometry } from "../underlay/planGeometryStore";
+import { storeyUnderlay } from "../underlay/shownUnderlay";
 import { CantileverSlabEntry } from "./CantileverSlabEntry";
 import { LengthEntry } from "./LengthEntry";
 import { FIT_MARGIN_px, allGridShapes } from "./gridShapes";
@@ -46,7 +49,7 @@ import { useCanvasColours, type CanvasColours } from "./useCanvasColours";
 import { useElementSize } from "./useElementSize";
 import { usePanZoom } from "./usePanZoom";
 
-/** Konva layers, bottom to top (spec 09 §2). Underlay arrives in spec 11, elements in 10. */
+/** Konva layers, bottom to top (spec 09 §2). */
 export const CANVAS_LAYERS = ["underlay", "grids", "elements", "selection", "annotations"] as const;
 
 const NO_SEGMENTS: readonly ElementSegment[] = [];
@@ -98,6 +101,9 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   const currentStoreyId = useEditorStore((state) => state.currentStoreyId);
   const storeyId = view === null ? null : shownStoreyId(currentStoreyId, view.storeys);
   const plans = useMemo(() => storeyPlans(view, storeyId), [view, storeyId]);
+  const underlay = storeyUnderlay(view, storeyId);
+  const shownUnderlay = underlay?.visible === true ? underlay : null;
+  const underlayGeometry = useDrawingGeometry(shownUnderlay?.drawing_id ?? null);
   const foundationSupports = useEditorStore((state) => state.foundationSupports);
   // The Foundation tool shows its picked supports in the accent colour instead of the
   // selection.
@@ -237,6 +243,19 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         <Stage width={size.width} height={size.height}>
           {CANVAS_LAYERS.map((name) => (
             <Layer key={name} name={name} listening={name !== "underlay" && name !== "grids"}>
+              {name === "underlay" &&
+                transform !== null &&
+                shownUnderlay !== null &&
+                underlayGeometry !== null && (
+                  <UnderlayLayer
+                    key={shownUnderlay.id}
+                    underlay={shownUnderlay}
+                    prepared={underlayGeometry}
+                    transform={transform}
+                    size={size}
+                    colour={colours.grid}
+                  />
+                )}
               {name === "grids" && shapes !== null && (
                 <GridLayer shapes={shapes} colours={colours} />
               )}
@@ -304,10 +323,11 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         Pan with the middle mouse button or Space and drag; zoom with the wheel; F zooms to fit.
         Tools: C column, B beam, S slab (click inside a closed panel), W wall (click points; Enter
         or double-click finishes, Backspace removes the last point), Esc cancels or returns to
-        Select; R turns the selected columns 90°. After a beam start, Tab types a cantilever length;
-        with the slab tool next to a beam outside every panel, Tab types a cantilever slab
-        projection. Shift+F foundation tool (lowest storey): click columns or walls, Ctrl+A picks
-        the columns without a foundation, Enter places the foundation.
+        Select; R turns the selected columns 90°; U shows or hides the storey's underlay. After a
+        beam start, Tab types a cantilever length; with the slab tool next to a beam outside every
+        panel, Tab types a cantilever slab projection. Shift+F foundation tool (lowest storey):
+        click columns or walls, Ctrl+A picks the columns without a foundation, Enter places the
+        foundation.
       </p>
     </section>
   );

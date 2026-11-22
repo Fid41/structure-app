@@ -24,6 +24,7 @@ const SHOWN = [
   "listening",
   "scaleX",
   "scaleY",
+  "opacity",
 ] as const;
 
 /** How many times each named node has rendered (React renders), for re-render checks. */
@@ -61,3 +62,4 @@ export const Line = node("Line");
 export const Circle = node("Circle");
 export const Rect = node("Rect");
 export const Text = node("Text");
+export const Image = node("Image");

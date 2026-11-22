@@ -51,6 +51,18 @@ export const DEFAULT_EXTENT: Extent = {
   max_y_mm: 13000,
 };
 
+/** The box around both extents (either may be missing); null when both are. */
+export function unionExtent(a: Extent | null, b: Extent | null): Extent | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return {
+    min_x_mm: Math.min(a.min_x_mm, b.min_x_mm),
+    min_y_mm: Math.min(a.min_y_mm, b.min_y_mm),
+    max_x_mm: Math.max(a.max_x_mm, b.max_x_mm),
+    max_y_mm: Math.max(a.max_y_mm, b.max_y_mm),
+  };
+}
+
 export function clampScale(scale: number): number {
   return Math.min(MAX_SCALE_px_per_mm, Math.max(MIN_SCALE_px_per_mm, scale));
 }

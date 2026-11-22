@@ -32,6 +32,7 @@ import { SettingsDialog } from "../settings/SettingsDialog";
 import { useAppSettingsStore } from "../settings/appSettings";
 import { UnderlayDialog } from "../underlay/UnderlayDialog";
 import { resetUnderlayStore } from "../underlay/underlayStore";
+import { resetPlanGeometry } from "../underlay/planGeometryStore";
 
 /** Main window layout (ui-context.md §3): top bar, page tabs, explorer sidebar, main area,
  * right dock, status bar. */
@@ -66,6 +67,7 @@ export function AppShell() {
     useCanvasStore.getState().reset();
     useSelectionStore.getState().clear();
     resetUnderlayStore();
+    resetPlanGeometry();
     if (projectPath === null) grids.clear();
     else void grids.load();
   }, [projectPath]);

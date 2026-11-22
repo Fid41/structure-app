@@ -20,7 +20,7 @@ Rules (founder, unit 3.2):
 - Underlay display geometry (spec 11 step 2) is held beside the model by drawing id and
   saved with it; drawing ids are never reused in a session, so undo finds its geometry.
 - DXF inspections run as background jobs (`inspect_jobs`), never under the session lock.
-- Underlay views (hidden layers, opacity) are remembered by storey + drawing for the
+- Underlay views (hidden layers, opacity, shown) are remembered by storey + drawing for the
   session, so undo and redo give a returning underlay its view back (founder, 2a-2).
 """
 

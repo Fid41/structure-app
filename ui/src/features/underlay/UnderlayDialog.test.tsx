@@ -13,6 +13,8 @@ import {
 } from "../../test/fakeGridsEngine";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
 import { useCanvasStore } from "../canvas/canvasStore";
+import { FIT_MARGIN_px } from "../canvas/gridShapes";
+import { fitTo, unionExtent } from "../canvas/transform";
 import { useEditorStore } from "../editor/editorStore";
 import { resetErrorStore, useErrorStore } from "../errors/errorStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
@@ -183,6 +185,7 @@ describe("import", () => {
         "inspect-done",
         "inspect-geometry",
         "import",
+        "plan-geometry", // the plan draws it (step 3a)
       ),
     );
     expect(useGridsStoreysStore.getState().view?.underlays.map((u) => u.target_label)).toEqual([
@@ -191,7 +194,9 @@ describe("import", () => {
   });
 
   it("units for a file without them; B/2, 60 %, Ground and First need Replace", async () => {
-    await openPlan("import"); // Ground has plan.dxf
+    await openPlan("import"); // Ground has plan.dxf (drawn on the plan)
+    await waitFor(() => expect(sent()).toEqual(asRecorded("plan-geometry")));
+    engine.calls.length = 0;
     showStorey("S2");
     openUnderlay();
     await chooseFile("C:/drawings/nounits.dxf");
@@ -223,10 +228,19 @@ describe("import", () => {
         "no-units-mm-done",
         "no-units-geometry",
         "replace",
+        "drawing-geometry", // First, still shown, now draws D2 (step 3a)
       ),
     );
-    // The underlay is not drawn on the plan until step 3, so there is no zoom yet.
-    expect(useCanvasStore.getState().transform).toEqual(before);
+    // First stays shown; the plan zooms to its underlay and the grids (step 3a).
+    const view = useGridsStoreysStore.getState().view;
+    const u2 = view?.underlays.find((u) => u.storey_id === "S2");
+    const fit = unionExtent(u2?.extent ?? null, view?.plan_extent ?? null);
+    expect(fit).not.toBeNull();
+    await waitFor(() =>
+      expect(useCanvasStore.getState().transform).toEqual(fitTo(fit, SIZE, FIT_MARGIN_px)),
+    );
+    expect(useCanvasStore.getState().transform).not.toEqual(before);
+    expect(useEditorStore.getState().currentStoreyId).toBe("S2");
   });
 });
 

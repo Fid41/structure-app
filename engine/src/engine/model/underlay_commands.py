@@ -86,18 +86,16 @@ def effective_view(project: Project, placement: UnderlayPlacement) -> UnderlayVi
     return default_view(placement.id, drawing_of(project, placement))
 
 
-# Hidden layers and opacity by (storey id, drawing id), remembered for the session.
-ViewMemory = dict[tuple[str, str], tuple[tuple[str, ...], int]]
+# Underlay views (hidden layers, opacity, shown) by (storey id, drawing id), remembered for
+# the session.
+ViewMemory = dict[tuple[str, str], UnderlayView]
 
 
 def remembered_views(project: Project) -> ViewMemory:
     """The saved views of the project's underlays, keyed by storey + drawing."""
     placements = {u.id: u for u in project.underlays}
     return {
-        (placements[v.placement_id].storey_id, placements[v.placement_id].drawing_id): (
-            v.hidden_layers,
-            v.opacity_percent,
-        )
+        (placements[v.placement_id].storey_id, placements[v.placement_id].drawing_id): v
         for v in project.view.underlays
     }
 
@@ -110,8 +108,7 @@ def with_remembered_views(project: Project, memory: ViewMemory) -> Project:
         remembered = memory.get((u.storey_id, u.drawing_id))
         if u.id in have or remembered is None:
             continue
-        hidden, opacity = remembered
-        added.append(UnderlayView(placement_id=u.id, hidden_layers=hidden, opacity_percent=opacity))
+        added.append(remembered.model_copy(update={"placement_id": u.id}))
     if not added:
         return project
     views = (*project.view.underlays, *added)
@@ -224,8 +221,9 @@ def set_underlay_view(
     underlay_id: str,
     hidden_layers: Sequence[str] | None = None,
     opacity_percent: int | None = None,
+    visible: bool | None = None,
 ) -> Project:
-    """Hidden layers and opacity: a view setting, never recorded in undo (founder)."""
+    """Hidden layers, opacity and shown: a view setting, never recorded in undo (founder)."""
     old = placement(project, underlay_id)
     view = effective_view(project, old)
     update: dict[str, object] = {}
@@ -233,8 +231,10 @@ def set_underlay_view(
         update["hidden_layers"] = tuple(hidden_layers)
     if opacity_percent is not None:
         update["opacity_percent"] = opacity_percent
+    if visible is not None:
+        update["visible"] = visible
     if not update:
-        raise CommandError("give hidden_layers or opacity_percent")
+        raise CommandError("give hidden_layers, opacity_percent or visible")
     view = view.model_copy(update=update)
     others = tuple(v for v in project.view.underlays if v.placement_id != underlay_id)
     return project.model_copy(

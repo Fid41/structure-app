@@ -3,12 +3,14 @@ the UI only renders it.
 
     <project name>
       Grids (n)      → each grid (eye) → X lines (n) / Y lines (n) → line labels
-      Storeys (n)    → each storey, top-down → Columns / Beams / Slabs / Walls (n) → ids
+      Storeys (n)    → each storey, top-down → Columns / Beams / Slabs / Walls (n) → ids,
+                       then its underlay (eye) when it has one
       Foundations (n) → Soil profiles (n) → soil ids
                         Pads / Strips / Combined (n) → foundation ids
 
 Every node has a unique `key` (its path); nodes that can be selected also carry their
-`select_key` ("grid:G1", "gridline:G1:B", "storey:GF", "element:C1", "soil:SP1"), shared by
+`select_key` ("grid:G1", "gridline:G1:B", "storey:GF", "element:C1", "soil:SP1",
+"underlay:U1"), shared by
 every place the same thing appears (a column spanning two storeys appears under both). Columns
 and walls are listed under every storey from `storey_from` to `storey_to`, as `tree_counts`
 counts them.
@@ -30,11 +32,13 @@ from engine.model.elements import (
 )
 from engine.model.geometry import Grid, Storey
 from engine.model.project import Project
+from engine.model.underlay_commands import drawing_of, effective_view
+from engine.model.underlays import opacity_text
 from engine.units import mm_to_length, mm_to_m
 from engine.validation.cantilevers import is_cantilever
 
 # How a node behaves: folders expand on a label click (VS Code); the rest select.
-NodeKind = Literal["folder", "grid", "grid_line", "storey", "element", "soil"]
+NodeKind = Literal["folder", "grid", "grid_line", "storey", "element", "soil", "underlay"]
 # What a node is, for its icon only.
 NodeIcon = Literal[
     "project",
@@ -62,6 +66,7 @@ NodeIcon = Literal[
     "strip",
     "combined_footings",
     "combined_footing",
+    "underlay",
 ]
 
 ROOT_KEY = "project"
@@ -105,7 +110,7 @@ class TreeNode:
     count: int | None = None  # folders: number of children
     select_key: str | None = None
     storey_id: str | None = None  # the storey an element row sits under
-    visible: bool | None = None  # grids: eye toggle
+    visible: bool | None = None  # grids and underlays: eye toggle
     children: tuple["TreeNode", ...] = field(default=())
 
 
@@ -198,6 +203,7 @@ def _storey_node(storey: Storey, project: Project, order: dict[str, int]) -> Tre
             if isinstance(e, cls) and _on_storey(e, storey, order)
         )
         folders.append(_folder(folder_key, folder, label, rows))
+    underlay = _underlay_node(storey, project)
     return TreeNode(
         key=key,
         kind="storey",
@@ -206,8 +212,29 @@ def _storey_node(storey: Storey, project: Project, order: dict[str, int]) -> Tre
         detail=level_text_m(mm_to_m(storey.level_mm)),
         select_key=key,
         storey_id=storey.id,
-        children=tuple(folders),
+        children=(*folders, *underlay),
     )
+
+
+def _underlay_node(storey: Storey, project: Project) -> tuple[TreeNode, ...]:
+    """The storey's underlay row (file name, opacity, eye), or nothing."""
+    for placement in project.underlays:
+        if placement.storey_id != storey.id:
+            continue
+        view = effective_view(project, placement)
+        return (
+            TreeNode(
+                key=f"storey:{storey.id}/underlay",
+                kind="underlay",
+                icon="underlay",
+                label=drawing_of(project, placement).file_name,
+                detail=opacity_text(view.opacity_percent),
+                select_key=f"underlay:{placement.id}",
+                storey_id=storey.id,
+                visible=view.visible,
+            ),
+        )
+    return ()
 
 
 def _soil_node(soil: SoilProfile, folder_key: str) -> TreeNode:

@@ -10,6 +10,7 @@ import { isTyping } from "../canvas/usePanZoom";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
+import { toggleShownUnderlay } from "../underlay/shownUnderlay";
 import { freeColumns, lowestStorey, selectAllNotice, soilChoice } from "../canvas/foundations";
 import { shownStoreyId, useEditorStore, type SlabCantileverTarget } from "./editorStore";
 
@@ -133,6 +134,8 @@ export function useToolShortcuts(): void {
       else if (event.key === "Backspace" && editor.wallPoints.length > 0)
         editor.setWallPoints(editor.wallPoints.slice(0, -1));
       else if (key === "r") rotateSelectedColumns();
+      else if (key === "u")
+        toggleShownUnderlay(); // spec 11 step 3a
       else if (event.key === "Delete") void requestDelete();
       else if (event.key === "Escape") cancel();
       else if (event.key === "Tab" && editor.tool === "beam" && editor.beamStart !== null)

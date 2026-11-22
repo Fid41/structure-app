@@ -6039,7 +6039,8 @@
               "strips",
               "strip",
               "combined_footings",
-              "combined_footing"
+              "combined_footing",
+              "underlay"
             ],
             "title": "Icon",
             "type": "string"
@@ -6055,7 +6056,8 @@
               "grid_line",
               "storey",
               "element",
-              "soil"
+              "soil",
+              "underlay"
             ],
             "title": "Kind",
             "type": "string"
@@ -6372,6 +6374,10 @@
             "title": "Opacity Percent",
             "type": "integer"
           },
+          "opacity_text": {
+            "title": "Opacity Text",
+            "type": "string"
+          },
           "rotation_deg": {
             "title": "Rotation Deg",
             "type": "number"
@@ -6425,6 +6431,10 @@
             ],
             "title": "Units",
             "type": "string"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
           }
         },
         "required": [
@@ -6445,6 +6455,8 @@
           "rotation_text",
           "layers",
           "opacity_percent",
+          "opacity_text",
+          "visible",
           "transform",
           "extent"
         ],
@@ -6535,6 +6547,11 @@
             "pattern": "^\\S+$",
             "title": "Placement Id",
             "type": "string"
+          },
+          "visible": {
+            "default": true,
+            "title": "Visible",
+            "type": "boolean"
           }
         },
         "required": [
@@ -6574,6 +6591,17 @@
               }
             ],
             "title": "Opacity Percent"
+          },
+          "visible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visible"
           }
         },
         "title": "UnderlayViewRequest",
@@ -8276,7 +8304,7 @@
     },
     "/api/v1/project/underlays/{underlay_id}/view": {
       "post": {
-        "description": "Hidden layers and opacity: a view setting, not recorded in undo (founder).",
+        "description": "Hidden layers, opacity and shown: a view setting, not recorded in undo (founder).",
         "operationId": "post_underlay_view_api_v1_project_underlays__underlay_id__view_post",
         "parameters": [
           {

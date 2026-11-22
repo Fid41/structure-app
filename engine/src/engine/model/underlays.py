@@ -6,9 +6,10 @@
 - `UnderlayPlacement`: one per storey; the drawing's base point (drawing frame, mm) goes on
   the target node, turned by `rotation_deg`. Undoable. The target is a node, so it follows
   grid edits like columns do (founder: alignment to a grid intersection).
-- `UnderlayView`: which layers are hidden and the opacity. View settings (founder): saved
-  with the project, not recorded in undo, never part of a design. Without an entry the
-  layers off or frozen in the file are hidden and the opacity is 40 %.
+- `UnderlayView`: which layers are hidden, the opacity and whether it is shown. View
+  settings (founder): saved with the project, not recorded in undo, never part of a design.
+  Without an entry the layers off or frozen in the file are hidden, the opacity is 40 % and
+  the underlay is shown.
 
 Nothing in analysis, results or reports reads these (spec 11 §6).
 """
@@ -72,6 +73,12 @@ class UnderlayView(Frozen):
     placement_id: Id
     hidden_layers: tuple[LayerName, ...] = ()
     opacity_percent: Opacity = DEFAULT_OPACITY_percent
+    visible: bool = True  # shown on the plan (U, explorer eye)
+
+
+def opacity_text(opacity_percent: int) -> str:
+    """Display text of an underlay opacity ("40 %")."""
+    return f"{opacity_percent} %"
 
 
 def default_view(placement_id: str, drawing: UnderlayDrawing) -> UnderlayView:

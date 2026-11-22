@@ -616,7 +616,7 @@ export interface paths {
         put?: never;
         /**
          * Post Underlay View
-         * @description Hidden layers and opacity: a view setting, not recorded in undo (founder).
+         * @description Hidden layers, opacity and shown: a view setting, not recorded in undo (founder).
          */
         post: operations["post_underlay_view_api_v1_project_underlays__underlay_id__view_post"];
         delete?: never;
@@ -3211,14 +3211,14 @@ export interface components {
              * Icon
              * @enum {string}
              */
-            icon: "project" | "grids" | "grid" | "grid_lines_x" | "grid_lines_y" | "grid_line" | "storeys" | "storey" | "columns" | "column" | "beams" | "beam" | "slabs" | "slab" | "walls" | "wall" | "foundations" | "soils" | "soil" | "pads" | "pad" | "strips" | "strip" | "combined_footings" | "combined_footing";
+            icon: "project" | "grids" | "grid" | "grid_lines_x" | "grid_lines_y" | "grid_line" | "storeys" | "storey" | "columns" | "column" | "beams" | "beam" | "slabs" | "slab" | "walls" | "wall" | "foundations" | "soils" | "soil" | "pads" | "pad" | "strips" | "strip" | "combined_footings" | "combined_footing" | "underlay";
             /** Key */
             key: string;
             /**
              * Kind
              * @enum {string}
              */
-            kind: "folder" | "grid" | "grid_line" | "storey" | "element" | "soil";
+            kind: "folder" | "grid" | "grid_line" | "storey" | "element" | "soil" | "underlay";
             /** Label */
             label: string;
             /** Select Key */
@@ -3320,6 +3320,8 @@ export interface components {
             layers: components["schemas"]["UnderlayLayerOut"][];
             /** Opacity Percent */
             opacity_percent: number;
+            /** Opacity Text */
+            opacity_text: string;
             /** Rotation Deg */
             rotation_deg: number;
             /** Rotation Text */
@@ -3343,6 +3345,8 @@ export interface components {
              * @enum {string}
              */
             units: "mm" | "cm" | "m";
+            /** Visible */
+            visible: boolean;
         };
         /** UnderlayPlacement */
         UnderlayPlacement: {
@@ -3378,6 +3382,11 @@ export interface components {
             opacity_percent: number;
             /** Placement Id */
             placement_id: string;
+            /**
+             * Visible
+             * @default true
+             */
+            visible: boolean;
         };
         /** UnderlayViewRequest */
         UnderlayViewRequest: {
@@ -3385,6 +3394,8 @@ export interface components {
             hidden_layers?: string[] | null;
             /** Opacity Percent */
             opacity_percent?: number | null;
+            /** Visible */
+            visible?: boolean | null;
         };
         /** UpdateSettingsRequest */
         UpdateSettingsRequest: {
