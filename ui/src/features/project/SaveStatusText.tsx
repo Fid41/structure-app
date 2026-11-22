@@ -1,3 +1,4 @@
+import { useProjectStore } from "./projectStore";
 import { useSaveStatus, type SaveStatus } from "./useSaveStatus";
 
 /** Local wall-clock time of a save, e.g. "12:04" (display formatting only). */
@@ -23,7 +24,11 @@ export function saveStatusLabel(status: SaveStatus | null): string {
 
 /** Status bar autosave item (spec 08 step 2): glyph + words, so it reads without colour. */
 export function SaveStatusText() {
-  const status = useSaveStatus();
+  const engineStatus = useSaveStatus();
+  // Only while a project is open here: never "Saved ✓" on the Start screen (founder bug,
+  // 2026-11-21); useSaveStatus resyncs if the engine still holds a project.
+  const projectOpen = useProjectStore((s) => s.opened !== null);
+  const status = projectOpen ? engineStatus : null;
   const failed = status?.state === "error";
   return (
     <span

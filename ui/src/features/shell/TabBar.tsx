@@ -25,6 +25,7 @@ import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { FileMenu } from "./FileMenu";
+import { useFontsVersion } from "./useFontsVersion";
 import { useLayoutStore } from "./layoutStore";
 import { NO_PROJECT_REASON, TABS, tabEnabled, tabOf, type TabDef } from "./tabs";
 
@@ -52,18 +53,21 @@ export function TabBar() {
   const rowRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(rowRef);
   // The level found for one row width; a new width starts again from the full row.
-  const [fit, setFit] = useState({ width: -1, level: 0 });
-  const level = fit.width === size.width ? fit.level : 0;
+  // The level found for one row width and font state; anything else starts again.
+  const fonts = useFontsVersion();
+  const key = `${size.width}|${fonts}`;
+  const [fit, setFit] = useState({ key: "", level: 0 });
+  const level = fit.key === key ? fit.level : 0;
 
   // Step down one level per render until the row fits (measured, so a layout effect).
   useLayoutEffect(() => {
     const row = rowRef.current;
     if (row === null) return;
     const overflowing = row.scrollWidth > row.clientWidth && level < MAX_LEVEL;
-    if (overflowing || fit.width !== size.width) {
-      setFit({ width: size.width, level: overflowing ? level + 1 : level });
+    if (overflowing || fit.key !== key) {
+      setFit({ key, level: overflowing ? level + 1 : level });
     }
-  }, [size.width, level, fit.width]);
+  }, [key, level, fit.key]);
 
   const { iconActions, overflowCount } = fitOf(level);
   const shown = TABS.slice(0, TABS.length - overflowCount);

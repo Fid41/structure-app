@@ -4,6 +4,8 @@
 // synchronously (no theme flash); every change is validated, merged and written atomically
 // in the queue the recent list shares. The file system is passed in for tests.
 
+import { readSettingsFile, type SettingsFileReadDeps } from "./settingsFile.js";
+
 export type ThemeSetting = "light" | "dark" | "system";
 export type LengthUnitSetting = "mm" | "m";
 export type CodeSetting = "BS8110" | "EC2";
@@ -57,7 +59,7 @@ export function readAppSettings(value: unknown): Partial<AppSettings> {
   return out;
 }
 
-export interface SettingsFileDeps {
+export interface SettingsFileDeps extends SettingsFileReadDeps {
   readFile(filePath: string): Promise<string>;
   writeFile(filePath: string, data: string): Promise<void>;
   rename(from: string, to: string): Promise<void>;
@@ -90,12 +92,8 @@ export function createAppSettingsStore(deps: SettingsFileDeps, initial: AppSetti
     /** Merge the valid fields of `patch`, write, and return the settings. */
     update: (patch: unknown) =>
       deps.serial(async () => {
-        let file: Record<string, unknown> = {};
-        try {
-          file = fileObject(await deps.readFile(deps.settingsPath));
-        } catch {
-          // missing: start a new file
-        }
+        // Missing → new file; unreadable → an error and nothing written (settingsFile.ts).
+        const file = await readSettingsFile(deps);
         const next = { ...appSettingsFrom(JSON.stringify(file)), ...readAppSettings(patch) };
         const temp = `${deps.settingsPath}.tmp`;
         await deps.writeFile(temp, JSON.stringify({ ...file, app: next }, null, 2));

@@ -149,6 +149,7 @@ describe("tab bar fitting", () => {
   // labels need 420 px, icons 200 px; each tab 95 px; Quick Design, picker and gaps 400 px;
   // More 70 px.
   let width = 0;
+  let fontScale = 1;
   const saved = {
     client: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth"),
     scroll: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollWidth"),
@@ -168,7 +169,8 @@ describe("tab bar fitting", () => {
         const tabs = this.querySelectorAll('[role="tab"]').length;
         const labelled = this.textContent.includes("Validate");
         const more = [...this.querySelectorAll("button")].some((b) => b.textContent === "More");
-        return 400 + tabs * 95 + (labelled ? 420 : 200) + (more ? 70 : 0);
+        // Until the web font has loaded the fallback font is wider (cold start).
+        return (400 + tabs * 95 + (labelled ? 420 : 200) + (more ? 70 : 0)) * fontScale;
       },
     });
   });
@@ -229,6 +231,48 @@ describe("tab bar fitting", () => {
     expect(useLayoutStore.getState().mainView).toBe("reports");
     // A page under More marks More as the active place.
     expect(screen.getByRole("button", { name: "More" }).className).toContain("border-accent");
+  });
+
+  it("a 1915 px window at 125 % (1532 CSS px): no tab folds, only the actions turn to icons", () => {
+    width = Math.round(1915 / 1.25);
+    openProject();
+    render(<Harness />, { wrapper: AppProviders });
+    expect(bar()).toHaveAttribute("data-fit-level", "1");
+    expect(within(tablist()).getAllByRole("tab")).toHaveLength(9);
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+  });
+
+  it("a 1915 px window at 150 % (1277 CSS px): folds only as many tabs as it must", () => {
+    width = Math.round(1915 / 1.5);
+    openProject();
+    render(<Harness />, { wrapper: AppProviders });
+    // 400 + 6 × 95 + 200 + 70 = 1240 ≤ 1277; one more tab (1335) would not fit.
+    expect(bar()).toHaveAttribute("data-fit-level", "4");
+    expect(within(tablist()).getAllByRole("tab")).toHaveLength(6);
+    expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
+    expect(bar().scrollWidth + 95).toBeGreaterThan(bar().clientWidth);
+  });
+
+  it("fits again when the web font has loaded (no extra fold left from the fallback font)", async () => {
+    // A cold start: measured with the wider fallback font, so Drawings and Reports fold.
+    const fonts = Object.assign(new EventTarget(), { ready: new Promise<never>(() => undefined) });
+    Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+    width = 1532;
+    fontScale = 1.1;
+    openProject();
+    render(<Harness />, { wrapper: AppProviders });
+    expect(Number(bar().dataset.fitLevel)).toBeGreaterThan(1);
+    expect(screen.getByRole("button", { name: "More" })).toBeInTheDocument();
+    // Inter arrives: the row is measured again from the start.
+    fontScale = 1;
+    act(() => {
+      fonts.dispatchEvent(new Event("loadingdone"));
+    });
+    expect(bar()).toHaveAttribute("data-fit-level", "1");
+    expect(within(tablist()).getAllByRole("tab")).toHaveLength(9);
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+    Reflect.deleteProperty(document, "fonts");
+    fontScale = 1;
   });
 
   it("fit levels: actions first, then one tab at a time", () => {

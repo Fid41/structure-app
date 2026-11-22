@@ -12,6 +12,7 @@ import { useElementSize } from "../canvas/useElementSize";
 import { useProjectStore } from "../project/projectStore";
 import { useLayoutStore } from "../shell/layoutStore";
 import { TABS, tabOf, type TabDef } from "../shell/tabs";
+import { useFontsVersion } from "../shell/useFontsVersion";
 import { RibbonButton, tooltipText, type RibbonCommand } from "./RibbonButton";
 import { useRibbonGroups } from "./ribbonTabs";
 
@@ -63,7 +64,8 @@ function RibbonStrip({ tab }: { tab: TabDef }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(rowRef);
   // The level found for one row width and set of groups; anything else starts again.
-  const shape = `${tab.id}|${groups.map((g) => g.id).join(",")}|${size.width}`;
+  const fonts = useFontsVersion(); // a cold start may measure with the fallback font
+  const shape = `${tab.id}|${groups.map((g) => g.id).join(",")}|${size.width}|${fonts}`;
   const [fit, setFit] = useState({ shape: "", level: 0 });
   const level = fit.shape === shape ? fit.level : 0;
   const max = ribbonLevels(groups);

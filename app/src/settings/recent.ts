@@ -4,6 +4,7 @@
 import path from "node:path";
 import { isProjectPath } from "../files/projectDialogs.js";
 import { createSerial } from "./appSettings.js";
+import { readSettingsFile } from "./settingsFile.js";
 
 export const RECENT_LIMIT = 10;
 export const NAME_MAX_LENGTH = 200; // engine project name limit (model/base.py Text)
@@ -52,16 +53,8 @@ export function createRecentStore(deps: RecentDeps) {
     return deps.caseInsensitive ? normal.toLowerCase() : normal;
   };
 
-  async function readSettings(): Promise<Settings> {
-    try {
-      const parsed: unknown = JSON.parse(await deps.readFile(deps.settingsPath));
-      return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
-        ? (parsed as Settings)
-        : {};
-    } catch {
-      return {}; // missing, unreadable or corrupt: start again with an empty list
-    }
-  }
+  // Never "empty" because a read failed (settingsFile.ts): that dropped the list once.
+  const readSettings = (): Promise<Settings> => readSettingsFile(deps);
 
   function entries(settings: Settings): RecentEntry[] {
     const list = settings["recent"];

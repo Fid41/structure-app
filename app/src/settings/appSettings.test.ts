@@ -17,7 +17,9 @@ function memoryFs(initial: Record<string, string> = {}) {
     files,
     readFile: (p: string) => {
       const text = files.get(p);
-      return text === undefined ? Promise.reject(new Error("ENOENT")) : Promise.resolve(text);
+      return text === undefined
+        ? Promise.reject(Object.assign(new Error("ENOENT"), { code: "ENOENT" }))
+        : Promise.resolve(text);
     },
     writeFile: (p: string, data: string) => {
       files.set(p, data);

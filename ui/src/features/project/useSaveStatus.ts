@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { engineGet } from "../../api/client";
 import type { components } from "../../api/generated/schema";
 import { useErrorStore } from "../errors/errorStore";
+import { useProjectStore } from "./projectStore";
 
 export type SaveStatus = components["schemas"]["SaveStatusResponse"];
 
@@ -17,6 +18,7 @@ export function useSaveStatus(): SaveStatus | null {
   useEffect(() => {
     let cancelled = false;
     let lastError: string | null = null;
+    let resynced = false; // one resync per mismatch
     const poll = async (): Promise<void> => {
       let next: SaveStatus | null;
       try {
@@ -26,6 +28,13 @@ export function useSaveStatus(): SaveStatus | null {
       }
       if (cancelled) return;
       setStatus(next);
+      // The engine holds a project the page does not show (e.g. after a page reload): load
+      // it, so the screen and the engine agree (opening another would be refused anyway).
+      const project = useProjectStore.getState();
+      const mismatch =
+        next !== null && next.state !== "closed" && project.opened === null && !project.busy;
+      if (mismatch && !resynced) void project.loadCurrent();
+      resynced = mismatch;
       const errors = useErrorStore.getState();
       if (next?.state === "error" && next.message && next.message !== lastError) {
         errors.clearSource("Autosave");

@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useErrorStore } from "../errors/errorStore";
+import { resetProjectStore, useProjectStore } from "./projectStore";
 import { SaveStatusText, saveStatusLabel, savedTimeText } from "./SaveStatusText";
 import { SAVE_STATUS_POLL_MS, type SaveStatus } from "./useSaveStatus";
 
@@ -22,12 +23,15 @@ beforeEach(() => {
   vi.useFakeTimers();
   window.engine = { getConnection: () => Promise.resolve(connection) };
   useErrorStore.getState().clearAll();
+  // A project is open in the page (the status shows only then).
+  useProjectStore.setState({ opened: { path: "C:\\job.mtsd" } as never });
 });
 
 afterEach(() => {
   vi.useRealTimers();
   delete window.engine;
   vi.unstubAllGlobals();
+  resetProjectStore();
 });
 
 describe("saveStatusLabel", () => {
@@ -101,5 +105,55 @@ describe("SaveStatusText", () => {
     await flush();
     expect(screen.getByRole("status", { name: "Autosave" })).toHaveTextContent("– No project open");
     expect(useErrorStore.getState().errors).toEqual([]);
+  });
+
+  it("with no project open in the page it never shows the engine's save state", async () => {
+    resetProjectStore();
+    const fetchMock = vi.fn<typeof fetch>((input) =>
+      Promise.resolve(
+        String(input).endsWith("/project/current")
+          ? new Response("null", { status: 200 })
+          : answer({ state: "saved", saved_at: SAVED_AT }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SaveStatusText />);
+    await flush();
+    expect(screen.getByRole("status", { name: "Autosave" })).toHaveTextContent("– No project open");
+  });
+
+  it("the engine still holds a project the page lost (e.g. a reload): it is loaded once", async () => {
+    resetProjectStore();
+    const current = { path: "C:\\job.mtsd", project: { settings: { name: "Job" } } };
+    const fetchMock = vi.fn<typeof fetch>((input) =>
+      Promise.resolve(
+        String(input).endsWith("/project/current")
+          ? new Response(JSON.stringify(current), { status: 200 })
+          : answer({ state: "saved", saved_at: SAVED_AT }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SaveStatusText />);
+    await flush();
+    await flush();
+    expect(useProjectStore.getState().opened?.path).toBe("C:\\job.mtsd");
+    expect(screen.getByRole("status", { name: "Autosave" })).toHaveTextContent(
+      `Saved ✓ ${savedTimeText(SAVED_AT)}`,
+    );
+    await flush(SAVE_STATUS_POLL_MS * 3);
+    const currentCalls = fetchMock.mock.calls.filter((c) => String(c[0]).endsWith("/current"));
+    expect(currentCalls).toHaveLength(1);
+  });
+
+  it("closing the project clears it: the status shows no project at once", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(answer({ state: "saved", saved_at: SAVED_AT })),
+    );
+    render(<SaveStatusText />);
+    await flush();
+    expect(screen.getByRole("status", { name: "Autosave" })).toHaveTextContent("Saved ✓");
+    act(() => useProjectStore.setState({ opened: null }));
+    expect(screen.getByRole("status", { name: "Autosave" })).toHaveTextContent("– No project open");
   });
 });

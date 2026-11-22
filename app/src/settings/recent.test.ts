@@ -12,7 +12,9 @@ function fakeFs(initial?: string, missing: string[] = [], caseInsensitive = fals
   const deps: RecentDeps = {
     readFile: (p) => {
       const data = files.get(p);
-      return data === undefined ? Promise.reject(new Error("ENOENT")) : Promise.resolve(data);
+      return data === undefined
+        ? Promise.reject(Object.assign(new Error("ENOENT"), { code: "ENOENT" }))
+        : Promise.resolve(data);
     },
     writeFile: (p, data) => {
       files.set(p, data);
@@ -20,7 +22,8 @@ function fakeFs(initial?: string, missing: string[] = [], caseInsensitive = fals
     },
     rename: (from, to) => {
       const data = files.get(from);
-      if (data === undefined) return Promise.reject(new Error("ENOENT"));
+      if (data === undefined)
+        return Promise.reject(Object.assign(new Error("ENOENT"), { code: "ENOENT" }));
       files.delete(from);
       files.set(to, data);
       return Promise.resolve();
