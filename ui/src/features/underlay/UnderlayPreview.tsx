@@ -1,5 +1,5 @@
 // The import dialog's drawing preview (spec 11 step 2b): wheel zoom, drag to pan, click to
-// set the base point. The click snaps to the nearest drawing vertex within 10 px (filled
+// set the base point. The click snaps to the nearest vertex of a ticked layer within 10 px (filled
 // marker); with Alt held, or nothing near, it is a free point (hollow marker).
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 import { useCanvasColours } from "../canvas/useCanvasColours";
@@ -72,7 +72,7 @@ export function UnderlayPreview({ prepared, visible, base, onPick }: Props) {
         fresh.height = pixels.height;
         const freshContext = fresh.getContext("2d");
         if (!freshContext) return;
-        renderLayers(freshContext, pixels, shown, dpr, prepared.paths, visible, colours.grid);
+        renderLayers(freshContext, pixels, shown, dpr, prepared.chunks, visible, colours.grid);
         cache.current = { canvas: fresh, view: shown };
         blitCache(context, pixels, fresh, shown, shown, dpr);
       },
@@ -91,8 +91,12 @@ export function UnderlayPreview({ prepared, visible, base, onPick }: Props) {
     const point = toGeometry(shown, at.x, at.y);
     const vertex = event.altKey
       ? null
-      : nearestVertex(prepared.index, point, SNAP_RADIUS_px / shown.scale);
-    onPick(vertex === null ? { point, snapped: false } : { point: vertex, snapped: true });
+      : nearestVertex(prepared.index, point, SNAP_RADIUS_px / shown.scale, visible);
+    onPick(
+      vertex === null
+        ? { point, snapped: false }
+        : { point: { x: vertex.x, y: vertex.y }, snapped: true },
+    );
   };
 
   const marker = base === null ? null : toScreen(shown, base.point.x, base.point.y);

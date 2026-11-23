@@ -41,7 +41,7 @@ describe("cachePlacement", () => {
 });
 
 describe("strokeLayers", () => {
-  it("strokes 1 CSS px wide under a turned underlay matrix", () => {
+  it("strokes hairlines (1 device px) under a turned underlay matrix", () => {
     const calls: unknown[][] = [];
     const ctx: PreviewContext = {
       lineWidth: 0,
@@ -57,12 +57,19 @@ describe("strokeLayers", () => {
       { width: 10, height: 10 },
       m,
       2,
-      new Map([[0, {} as Path2D]]),
+      [
+        {
+          layer: 0,
+          path: {} as Path2D,
+          box: { minX: -1e9, minY: -1e9, maxX: 1e9, maxY: 1e9 },
+          max_size: 1e6,
+        },
+      ],
       new Set([0]),
       "g",
     );
     expect(calls[1]).toEqual(["setTransform", 0.006, -0.008, 0.008, 0.006, 20, 40]);
-    expect(ctx.lineWidth).toBeCloseTo(200, 9);
+    expect(ctx.lineWidth).toBeCloseTo(100, 9); // 1 / (0.005 × dpr 2)
   });
 });
 
@@ -142,6 +149,7 @@ describe("texts are never in the snap index", () => {
       layers: ["A-TEXT"],
       polylines: [[0, 0, 0, 0, 1000, 0]],
       texts: [[0, 50000, 50000, 2500, 0, "ROOM"]],
+      centres: [],
     };
     const prepared = prepareGeometry(
       geometry,
@@ -149,7 +157,11 @@ describe("texts are never in the snap index", () => {
     );
     expect(prepared.texts).toHaveLength(1);
     expect(nearestVertex(prepared.index, { x: 50000, y: 50000 }, 1000)).toBeNull();
-    expect(nearestVertex(prepared.index, { x: 990, y: 0 }, 100)).toEqual({ x: 1000, y: 0 });
+    expect(nearestVertex(prepared.index, { x: 990, y: 0 }, 100)).toEqual({
+      x: 1000,
+      y: 0,
+      layer: 0,
+    });
   });
 
   it("the recorded plan's text is read but not indexed", () => {

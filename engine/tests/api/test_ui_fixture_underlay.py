@@ -110,6 +110,14 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
         200,
     ),
     ("drawing-geometry", "GET", "project/underlays/drawings/D2/geometry", None, 200),
+    # a column placed on an underlay vertex (door line end, world (7000, 5400) mm, step 3b)
+    (
+        "column-on-vertex",
+        "POST",
+        "commands",
+        {"type": "add_column", "at": {"x_mm": 7000, "y_mm": 5400}, "storey_from": "S1"},
+        200,
+    ),
     ("rotate", "PUT", "project/underlays/U1", {"rotation_deg": 45}, 200),
     ("layers", "POST", "project/underlays/U1/view", {"hidden_layers": ["A-DOOR", "Hidden"]}, 200),
     ("opacity", "POST", "project/underlays/U1/view", {"opacity_percent": 70}, 200),
@@ -208,6 +216,9 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     assert [x["name"] for x in hidden if not x["shown"]] == ["A-DOOR", "Hidden"]
     assert by_name["opacity"]["view"]["underlays"][0]["opacity_percent"] == 70
     assert by_name["opacity"]["history"] == by_name["layers"]["history"]  # not in undo
+    column = by_name["column-on-vertex"]["project"]
+    (node,) = [n for n in column["nodes"] if (n["x_mm"], n["y_mm"]) == (7000, 5400)]
+    assert node["grid_lines"] == []  # off every grid; nothing links it to the underlay
     assert by_name["hide"]["view"]["underlays"][0]["visible"] is False
     assert by_name["show"]["view"]["underlays"][0]["visible"] is True
     assert by_name["show"]["history"] == by_name["layers"]["history"]  # not in undo

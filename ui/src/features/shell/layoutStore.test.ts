@@ -47,6 +47,7 @@ describe("layoutStore", () => {
       calcChosen: false,
       showSizes: true,
       ribbonMinimised: false, // unit 3.5g-2
+      underlaySnap: true, // spec 11 step 3b
     });
   });
 

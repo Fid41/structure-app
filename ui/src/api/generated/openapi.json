@@ -6218,8 +6218,19 @@
         "type": "object"
       },
       "UnderlayGeometryOut": {
-        "description": "Display geometry in stored units (multiples of `scale_mm`, drawing frame); the\nunderlay's `transform` maps it to world mm. Polylines: [layer index, closed 0|1, x0, y0,\nx1, y1, ...]; texts: [layer index, x, y, height, rotation in degrees, text].",
+        "description": "Display geometry in stored units (multiples of `scale_mm`, drawing frame); the\nunderlay's `transform` maps it to world mm. Polylines: [layer index, closed 0|1, x0, y0,\nx1, y1, ...]; texts: [layer index, x, y, height, rotation in degrees, text]; centres\n(snap centres of closed shapes under 1200 mm across, step 3b): [layer index, cx, cy, min\nx, min y, max x, max y]; missing in drawings imported before step 3b.",
         "properties": {
+          "centres": {
+            "default": [],
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Centres",
+            "type": "array"
+          },
           "format": {
             "const": 1,
             "title": "Format",

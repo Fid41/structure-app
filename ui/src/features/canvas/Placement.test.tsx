@@ -151,7 +151,7 @@ describe("plan tools", () => {
     fireEvent.keyDown(window, { key: "c" });
     fireEvent.mouseMove(canvas(), { clientX: 250, clientY: 400 }); // (3000, 2000): no snap
     expect(screen.getByLabelText("Cursor position")).toHaveTextContent(
-      "Snap to a grid point (intersection, grid line or beam end)",
+      "Snap to a grid point (intersection, grid line, beam end or underlay point)",
     );
     click(250, 400);
     await act(() => Promise.resolve());

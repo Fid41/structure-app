@@ -22,6 +22,7 @@ import {
   Grid3x3,
   Layers2,
   Link2,
+  Magnet,
   ListPlus,
   Maximize2,
   Minus,
@@ -93,6 +94,7 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
   const view = useGridsStoreysStore((s) => s.view);
   const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
   const underlay = useShownUnderlay();
+  const underlaySnap = useLayoutStore((s) => s.underlaySnap);
 
   const toolCommand = (
     id: Tool,
@@ -327,6 +329,14 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
                     pressed: underlay.visible,
                     hint: underlay.file_name,
                     run: () => void setUnderlayVisible(underlay.id, !underlay.visible),
+                  },
+                  {
+                    id: "underlay-snap",
+                    label: "Snap",
+                    icon: Magnet,
+                    pressed: underlaySnap,
+                    hint: "snap to underlay corners and column centres; hold Alt to suspend",
+                    run: () => useLayoutStore.getState().setUnderlaySnap(!underlaySnap),
                   },
                 ],
                 content: <UnderlayControls underlay={underlay} />,

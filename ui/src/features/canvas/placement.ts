@@ -16,19 +16,19 @@ export type FoundationPlan = ModelView["foundations"][number];
 export type ElementStatus = ColumnPlan["status"];
 type PointTool = "column" | "beam" | "wall";
 
-/** Snaps a placement tool accepts (founder): columns sit at a grid point or a beam end;
- * beams and wall points take any snap. Free placement arrives with the snap toggle. The
- * slab tool picks a panel instead of a snap. */
+/** Snaps a placement tool accepts (founder): columns sit at a grid point, a beam end or an
+ * underlay point; beams and wall points take any snap. The slab tool picks a panel instead
+ * of a snap. An underlay point is sent as a world point: nothing links to the underlay. */
 export const ACCEPTED_SNAPS: Record<PointTool, readonly SnapKind[]> = {
-  column: ["intersection", "endpoint", "line"],
-  beam: ["intersection", "endpoint", "midpoint", "line"],
-  wall: ["intersection", "endpoint", "midpoint", "line"],
+  column: ["intersection", "endpoint", "underlay_vertex", "underlay_centre", "line"],
+  beam: ["intersection", "endpoint", "midpoint", "underlay_vertex", "underlay_centre", "line"],
+  wall: ["intersection", "endpoint", "midpoint", "underlay_vertex", "underlay_centre", "line"],
 };
 
 export const NO_SNAP_HINT: Record<PointTool, string> = {
-  column: "Snap to a grid point (intersection, grid line or beam end)",
-  beam: "Snap to a grid point or a beam",
-  wall: "Snap to a grid point, a beam or a wall",
+  column: "Snap to a grid point (intersection, grid line, beam end or underlay point)",
+  beam: "Snap to a grid point, a beam or an underlay point",
+  wall: "Snap to a grid point, a beam, a wall or an underlay point",
 };
 
 export const NO_PANEL_HINT = "No closed panel here: click inside beams or walls that close a loop";

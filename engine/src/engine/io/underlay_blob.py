@@ -6,7 +6,11 @@ only) in the drawing's own frame; the engine's underlay transform maps them to w
 
     {"format": 1, "scale_mm": 0.1, "layers": ["A-WALL", ...],
      "polylines": [[layer_index, closed 0|1, x0, y0, x1, y1, ...], ...],
-     "texts": [[layer_index, x, y, height, rotation_deg, "text"], ...]}
+     "texts": [[layer_index, x, y, height, rotation_deg, "text"], ...],
+     "centres": [[layer_index, cx, cy, min_x, min_y, max_x, max_y], ...]}
+
+`centres` (step 3b): snap centres of small closed shapes (`underlay_centres`). Drawings
+imported before it have none (the field is missing; the UI reads it as empty).
 """
 
 import json
@@ -14,6 +18,7 @@ import zlib
 
 from engine.io.dxf_import import DxfDrawing
 from engine.io.errors import ProjectFileError
+from engine.io.underlay_centres import shape_centres
 
 GEOMETRY_FORMAT = 1
 GEOMETRY_SCALE_mm = 0.1
@@ -39,12 +44,17 @@ def encode_geometry(drawing: DxfDrawing) -> bytes:
         ]
         for text in drawing.texts
     ]
+    centres = [
+        [index[c.layer], *(_q(v) for v in c.centre), *(_q(v) for v in c.box)]
+        for c in shape_centres(drawing.polylines)
+    ]
     document = {
         "format": GEOMETRY_FORMAT,
         "scale_mm": GEOMETRY_SCALE_mm,
         "layers": layers,
         "polylines": polylines,
         "texts": texts,
+        "centres": centres,
     }
     raw = json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return zlib.compress(raw, _COMPRESSION_LEVEL)

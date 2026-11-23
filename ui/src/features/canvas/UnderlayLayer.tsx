@@ -8,7 +8,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Image } from "react-konva";
 import type { components } from "../../api/generated/schema";
 import type { PreparedGeometry } from "../underlay/geometry";
-import { cachePlacement, drawTexts, planMatrix } from "../underlay/planRender";
+import {
+  cachePlacement,
+  drawTexts,
+  planMatrix,
+  type UnderlayTransform,
+} from "../underlay/planRender";
 import { cacheSize, strokeLayers } from "../underlay/previewRender";
 import type { ViewTransform, Viewport } from "./transform";
 
@@ -38,13 +43,18 @@ export function UnderlayLayer({ underlay, prepared, transform, size, colour }: P
   const dpr = window.devicePixelRatio || 1;
   const [cache, setCache] = useState<Cache | null>(null);
   const drawn = useRef<object | null>(null); // what the cache holds, apart from the plan view
+  // Keyed by value: each engine response is a new object, and an opacity change must not
+  // redraw the drawing.
+  const layersKey = JSON.stringify(underlay.layers.filter((l) => l.shown).map((l) => l.name));
+  const placedKey = JSON.stringify(underlay.transform);
   const visible = useMemo(() => {
-    const shown = new Set(underlay.layers.filter((l) => l.shown).map((l) => l.name));
+    const shown = new Set(JSON.parse(layersKey) as string[]);
     return new Set(prepared.layers.flatMap((name, i) => (shown.has(name) ? [i] : [])));
-  }, [prepared, underlay.layers]);
+  }, [prepared, layersKey]);
+  const placed = useMemo(() => JSON.parse(placedKey) as UnderlayTransform, [placedKey]);
   const content = useMemo(
-    () => ({ prepared, visible, colour, placed: underlay.transform, size, dpr }),
-    [prepared, visible, colour, underlay.transform, size, dpr],
+    () => ({ prepared, visible, colour, placed, size, dpr }),
+    [prepared, visible, colour, placed, size, dpr],
   );
 
   useEffect(() => {
@@ -57,8 +67,8 @@ export function UnderlayLayer({ underlay, prepared, transform, size, colour }: P
         canvas.height = pixels.height;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        const m = planMatrix(transform, underlay.transform);
-        strokeLayers(ctx, pixels, m, dpr, prepared.paths, visible, colour);
+        const m = planMatrix(transform, placed);
+        strokeLayers(ctx, pixels, m, dpr, prepared.chunks, visible, colour);
         drawTexts(ctx, pixels, m, dpr, prepared.texts, visible, colour, fontFamily());
         drawn.current = content;
         setCache({ canvas, view: transform });
@@ -66,7 +76,7 @@ export function UnderlayLayer({ underlay, prepared, transform, size, colour }: P
       changed ? 0 : SETTLE_ms,
     );
     return () => window.clearTimeout(timer);
-  }, [transform, content, size, dpr, prepared, visible, colour, underlay.transform]);
+  }, [transform, content, size, dpr, prepared, visible, colour, placed]);
 
   if (cache === null) return null;
   const at = cachePlacement(cache.view, transform, dpr);

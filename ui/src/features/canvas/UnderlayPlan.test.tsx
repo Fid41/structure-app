@@ -270,3 +270,67 @@ describe("explorer", () => {
     expect(screen.getByRole("dialog", { name: "Underlay on Ground" })).toBeInTheDocument();
   });
 });
+
+describe("snapping to the underlay while placing (step 3b)", () => {
+  // Plan at 0.1 px/mm; the door line's end lies at world (7000, 5400) mm, off every grid.
+  const T = { scale: 0.1, tx: 100, ty: 560 };
+  const VERTEX = { x: 100 + 0.1 * 7000, y: 560 - 0.1 * 5400 }; // (800, 20) on screen
+
+  async function placing() {
+    const result = await openPlan();
+    act(() => useCanvasStore.getState().setTransform(T));
+    fireEvent.keyDown(window, { key: "c" }); // Column tool
+    return result;
+  }
+  const canvas = () => screen.getByRole("region", { name: "Canvas" });
+  const click = (x: number, y: number) => {
+    fireEvent.mouseMove(canvas(), { clientX: x, clientY: y });
+    fireEvent.mouseDown(canvas(), { clientX: x, clientY: y, button: 0 });
+    fireEvent.mouseUp(canvas(), { clientX: x, clientY: y, button: 0 });
+  };
+  const commands = () => engine.calls.filter((c) => c.path === "/api/v1/commands");
+
+  it("a column placed on an underlay vertex sends the world point (recorded)", async () => {
+    const { container } = await placing();
+    fireEvent.mouseMove(canvas(), { clientX: VERTEX.x + 3, clientY: VERTEX.y - 2 });
+    await waitFor(() =>
+      expect(container.querySelector('[data-name="snap-underlay-vertex"]')).not.toBeNull(),
+    );
+    expect(container.querySelector('[data-name="snap-label"]')).toHaveTextContent(
+      "Underlay vertex (A-DOOR)",
+    );
+    click(VERTEX.x + 3, VERTEX.y - 2);
+    await waitFor(() => expect(commands()).toHaveLength(1));
+    const step = recorded("column-on-vertex", UNDERLAY_STEPS);
+    expect(commands()[0]?.body).toEqual(step.body);
+  });
+
+  it("holding Alt suspends underlay snaps; nothing is placed", async () => {
+    const { container } = await placing();
+    fireEvent.keyDown(window, { key: "Alt" });
+    expect(screen.getByText("Underlay snaps off (Alt)")).toBeInTheDocument();
+    click(VERTEX.x + 3, VERTEX.y - 2);
+    expect(container.querySelector('[data-name="snap-underlay-vertex"]')).toBeNull();
+    expect(commands()).toEqual([]);
+    fireEvent.keyUp(window, { key: "Alt" });
+    expect(screen.queryByText("Underlay snaps off (Alt)")).toBeNull();
+    fireEvent.mouseMove(canvas(), { clientX: VERTEX.x + 3, clientY: VERTEX.y - 2 });
+    await waitFor(() =>
+      expect(container.querySelector('[data-name="snap-underlay-vertex"]')).not.toBeNull(),
+    );
+  });
+
+  it("the ribbon's Snap toggle turns underlay snapping off and is remembered", async () => {
+    const { container } = await placing();
+    const snapButton = within(underlayGroup()).getByRole("button", { name: /^Snap/ });
+    expect(snapButton).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(snapButton);
+    expect(useLayoutStore.getState().underlaySnap).toBe(false);
+    expect(JSON.parse(window.localStorage.getItem("ui.layout") ?? "{}").state.underlaySnap).toBe(
+      false,
+    );
+    click(VERTEX.x + 3, VERTEX.y - 2);
+    expect(container.querySelector('[data-name="snap-underlay-vertex"]')).toBeNull();
+    expect(commands()).toEqual([]);
+  });
+});

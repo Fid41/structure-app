@@ -3267,9 +3267,16 @@ export interface components {
          * UnderlayGeometryOut
          * @description Display geometry in stored units (multiples of `scale_mm`, drawing frame); the
          *     underlay's `transform` maps it to world mm. Polylines: [layer index, closed 0|1, x0, y0,
-         *     x1, y1, ...]; texts: [layer index, x, y, height, rotation in degrees, text].
+         *     x1, y1, ...]; texts: [layer index, x, y, height, rotation in degrees, text]; centres
+         *     (snap centres of closed shapes under 1200 mm across, step 3b): [layer index, cx, cy, min
+         *     x, min y, max x, max y]; missing in drawings imported before step 3b.
          */
         UnderlayGeometryOut: {
+            /**
+             * Centres
+             * @default []
+             */
+            centres: number[][];
             /**
              * Format
              * @constant

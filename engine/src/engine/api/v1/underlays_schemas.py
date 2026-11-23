@@ -169,13 +169,16 @@ class UnderlayOut(BaseModel):
 class UnderlayGeometryOut(BaseModel):
     """Display geometry in stored units (multiples of `scale_mm`, drawing frame); the
     underlay's `transform` maps it to world mm. Polylines: [layer index, closed 0|1, x0, y0,
-    x1, y1, ...]; texts: [layer index, x, y, height, rotation in degrees, text]."""
+    x1, y1, ...]; texts: [layer index, x, y, height, rotation in degrees, text]; centres
+    (snap centres of closed shapes under 1200 mm across, step 3b): [layer index, cx, cy, min
+    x, min y, max x, max y]; missing in drawings imported before step 3b."""
 
     format: Literal[1]
     scale_mm: float
     layers: list[str]
     polylines: list[list[int]]
     texts: list[list[int | float | str]]
+    centres: list[list[int]] = []
 
 
 InspectionOut.model_rebuild()

@@ -46,6 +46,8 @@ export interface LayoutState {
   showSizes: boolean;
   /** The ribbon is hidden (double-click a tab, unit 3.5g-2); remembered. */
   ribbonMinimised: boolean;
+  /** Snap to underlay points (spec 11 step 3b); per computer, ribbon toggle. */
+  underlaySnap: boolean;
   toggleSidebar: () => void;
   toggleCalcPanel: () => void;
   openCalcPanel: () => void;
@@ -59,6 +61,7 @@ export interface LayoutState {
   showSelection: () => void;
   setShowSizes: (show: boolean) => void;
   toggleRibbon: () => void;
+  setUnderlaySnap: (on: boolean) => void;
 }
 
 type LayoutValues = Pick<
@@ -73,6 +76,7 @@ type LayoutValues = Pick<
   | "calcChosen"
   | "showSizes"
   | "ribbonMinimised"
+  | "underlaySnap"
 >;
 
 /** The part of the layout that survives a restart. */
@@ -86,6 +90,7 @@ type PersistedLayout = Pick<
   | "calcChosen"
   | "showSizes"
   | "ribbonMinimised"
+  | "underlaySnap"
 >;
 
 export const LAYOUT_DEFAULTS: LayoutValues = {
@@ -99,6 +104,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   calcChosen: false,
   showSizes: true,
   ribbonMinimised: false,
+  underlaySnap: true,
 };
 
 export function clampCalcPanelWidth(width_px: number): number {
@@ -146,12 +152,14 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
     calcChosen,
     showSizes,
     ribbonMinimised,
+    underlaySnap,
   } = saved as Record<string, unknown>;
   const result: Partial<PersistedLayout> = {};
   if (dockTab === "properties" || dockTab === "calc") result.dockTab = dockTab;
   if (typeof calcChosen === "boolean") result.calcChosen = calcChosen;
   if (typeof showSizes === "boolean") result.showSizes = showSizes;
   if (typeof ribbonMinimised === "boolean") result.ribbonMinimised = ribbonMinimised;
+  if (typeof underlaySnap === "boolean") result.underlaySnap = underlaySnap;
   if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
   if (typeof calcPanelOpen === "boolean") result.calcPanelOpen = calcPanelOpen;
   if (typeof calcPanelWidth_px === "number" && Number.isFinite(calcPanelWidth_px)) {
@@ -182,6 +190,7 @@ export const useLayoutStore = create<LayoutState>()(
         })),
       setShowSizes: (show) => set({ showSizes: show }),
       toggleRibbon: () => set((state) => ({ ribbonMinimised: !state.ribbonMinimised })),
+      setUnderlaySnap: (on) => set({ underlaySnap: on }),
     }),
     {
       name: LAYOUT_STORAGE_KEY,
@@ -196,6 +205,7 @@ export const useLayoutStore = create<LayoutState>()(
         calcChosen: state.calcChosen,
         showSizes: state.showSizes,
         ribbonMinimised: state.ribbonMinimised,
+        underlaySnap: state.underlaySnap,
       }),
       merge: (saved, current) => ({ ...current, ...readPersisted(saved) }),
     },

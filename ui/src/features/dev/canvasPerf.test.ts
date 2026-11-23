@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dummyBeams, frameStats } from "./canvasPerf";
+import { dummyBeams, dummyUnderlay, frameStats } from "./canvasPerf";
 
 describe("dummy beams", () => {
   it("lays out the requested count in rows of 3 m spans", () => {
@@ -36,5 +36,15 @@ describe("frame statistics", () => {
   it("too few frames gives zeros", () => {
     expect(frameStats([]).fps).toBe(0);
     expect(frameStats([5]).frames).toBe(1);
+  });
+});
+
+describe("dummyUnderlay", () => {
+  it("makes the asked number of entities, the same every run, with centres for columns", () => {
+    const a = dummyUnderlay(2000);
+    expect(a.polylines.length + a.texts.length).toBe(2000);
+    expect(a.texts).toHaveLength(100); // every 20th entity
+    expect(a.centres).toHaveLength(500); // squares and round columns
+    expect(dummyUnderlay(2000)).toEqual(a);
   });
 });

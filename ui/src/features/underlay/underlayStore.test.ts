@@ -49,7 +49,9 @@ describe("underlay store", () => {
     await act(() => state().chooseFile());
     expect(state().job).toEqual(step("inspect-done").response);
     await waitFor(() => expect(state().preview?.key).toBe("I1"));
-    expect([...(state().preview?.prepared.paths.keys() ?? [])].sort()).toEqual([1, 2, 4]);
+    expect([...new Set(state().preview?.prepared.chunks.map((c) => c.layer))].sort()).toEqual([
+      1, 2, 4,
+    ]);
     expect(sent()).toEqual(asSent("inspect", "inspect-done", "inspect-geometry"));
     expect(useErrorStore.getState().errors).toEqual([]);
   });

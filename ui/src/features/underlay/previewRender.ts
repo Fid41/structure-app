@@ -1,8 +1,9 @@
-// Drawing the underlay preview (spec 11 step 2b). The drawing is rendered into a cache
-// canvas the size of the preview on screen (CSS size × device pixel ratio), never the size
-// of the drawing's extent, so a 1 km drawing zoomed in still renders (browser canvases fail
-// beyond ~16 000 px a side / 268 M pixels). While panning or zooming only the cached bitmap
+// Drawing the underlay preview (spec 11 step 2b; the plan underlay uses it, step 3). The
+// drawing is rendered into a cache canvas the size of the preview on screen (CSS size ×
+// device pixel ratio), never the size of the drawing's extent, so a 1 km drawing zoomed in
+// still renders (browser canvases fail beyond ~16 000 px a side / 268 M pixels). While panning or zooming only the cached bitmap
 // is moved; it is rendered again, sharp, once the gesture stops. Display mapping only.
+import type { Bounds, PathChunk } from "./geometry";
 
 /** Geometry units → CSS px: x' = tx + scale·x, y' = ty − scale·y (plan y up). */
 export interface PreviewView {
@@ -56,36 +57,75 @@ export function renderLayers(
   pixels: Size,
   view: PreviewView,
   dpr: number,
-  paths: Map<number, Path2D>,
+  chunks: readonly PathChunk[],
   visible: ReadonlySet<number>,
   colour: string,
 ): number {
-  return strokeLayers(ctx, pixels, viewMatrix(view), dpr, paths, visible, colour);
+  return strokeLayers(ctx, pixels, viewMatrix(view), dpr, chunks, visible, colour);
 }
 
-/** Clear the cache and stroke the visible layers at `m` (CSS px), 1 CSS px wide. The map is
- * a similarity (uniform scale), so its scale is |(a, b)|. */
+/** Smaller shapes are not drawn (a redraw of 200 000 entities, measured, step 3b). */
+export const MIN_DETAIL_device_px = 1;
+
+/** Clear the cache and stroke the visible layers' chunks at `m` (CSS px) as hairlines, 1
+ * device pixel wide: Chromium strokes those 15× faster than 1.5 device px (measured, step
+ * 3b). Chunks off screen, or whose shapes are all under a device pixel, are skipped. The map
+ * is a similarity (uniform scale), so its scale is |(a, b)|. Returns the chunks drawn. */
 export function strokeLayers(
   ctx: PreviewContext,
   pixels: Size,
   m: Affine,
   dpr: number,
-  paths: Map<number, Path2D>,
+  chunks: readonly PathChunk[],
   visible: ReadonlySet<number>,
   colour: string,
 ): number {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pixels.width, pixels.height);
   ctx.setTransform(dpr * m.a, dpr * m.b, dpr * m.c, dpr * m.d, dpr * m.e, dpr * m.f);
-  ctx.lineWidth = 1 / Math.hypot(m.a, m.b); // 1 CSS px at any zoom
+  const device_px_per_unit = dpr * Math.hypot(m.a, m.b);
+  ctx.lineWidth = 1 / device_px_per_unit;
   ctx.strokeStyle = colour;
+  const screen = screenBox(m, pixels.width / dpr, pixels.height / dpr);
   let drawn = 0;
-  for (const [layer, path] of paths) {
-    if (!visible.has(layer)) continue;
-    ctx.stroke(path);
+  for (const chunk of chunks) {
+    if (!visible.has(chunk.layer)) continue;
+    if (chunk.max_size * device_px_per_unit < MIN_DETAIL_device_px) continue;
+    const b = chunk.box;
+    if (
+      b.maxX < screen.minX ||
+      b.minX > screen.maxX ||
+      b.maxY < screen.minY ||
+      b.minY > screen.maxY
+    )
+      continue;
+    ctx.stroke(chunk.path);
     drawn += 1;
   }
   return drawn;
+}
+
+/** The screen rectangle (CSS px) in geometry units: the bounds of its mapped corners. */
+function screenBox(m: Affine, width: number, height: number): Bounds {
+  const det = m.a * m.d - m.b * m.c;
+  const corners = [
+    [0, 0],
+    [width, 0],
+    [0, height],
+    [width, height],
+  ].map(([x = 0, y = 0]) => {
+    const qx = x - m.e;
+    const qy = y - m.f;
+    return { x: (m.d * qx - m.c * qy) / det, y: (-m.b * qx + m.a * qy) / det };
+  });
+  const xs = corners.map((c) => c.x);
+  const ys = corners.map((c) => c.y);
+  return {
+    minX: Math.min(...xs),
+    minY: Math.min(...ys),
+    maxX: Math.max(...xs),
+    maxY: Math.max(...ys),
+  };
 }
 
 /** Show the cache rendered at `cached` as if rendered at `view` (moved and scaled). */

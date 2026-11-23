@@ -87,7 +87,7 @@ export function installCopyStoreyReplay(from = "load") {
   return installReplay(COPY_STOREY_STEPS, PLACEMENT_ROUTES, from);
 }
 
-const UNDERLAY_ROUTES = /^\/api\/v1\/(project\/(grids|storeys|view|underlays)|undo|redo)/;
+const UNDERLAY_ROUTES = /^\/api\/v1\/(project\/(grids|storeys|view|underlays)|commands|undo|redo)/;
 // Job status and geometry are not the model: their GETs answer like other requests.
 const UNDERLAY_GETS = /^\/api\/v1\/project\/underlays\//;
 

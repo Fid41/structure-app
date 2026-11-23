@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { PathChunk } from "./geometry";
 import {
   blitCache,
   cacheSize,
   fitBounds,
+  MIN_DETAIL_device_px,
   renderLayers,
   toGeometry,
   toScreen,
@@ -33,21 +35,26 @@ describe("cacheSize", () => {
   });
 });
 
+const box = { minX: 0, minY: 0, maxX: 10000, maxY: 10000 };
+const chunk = (layer: number, name: string, over: Partial<PathChunk> = {}): PathChunk => ({
+  layer,
+  path: path(name),
+  box,
+  max_size: 10000,
+  ...over,
+});
+
 describe("renderLayers", () => {
-  it("strokes only the visible layers at the view's transform, 1 CSS px wide", () => {
+  it("strokes only the visible layers at the view's transform, as hairlines", () => {
     const ctx = fakeContext();
-    const paths = new Map([
-      [0, path("walls")],
-      [1, path("doors")],
-      [2, path("hidden")],
-    ]);
+    const chunks = [chunk(0, "walls"), chunk(1, "doors"), chunk(2, "hidden")];
     const view = { scale: 0.01, tx: 16, ty: 240 };
     const drawn = renderLayers(
       ctx,
       { width: 800, height: 512 },
       view,
       2,
-      paths,
+      chunks,
       new Set([0, 1]),
       "grey",
     );
@@ -59,8 +66,27 @@ describe("renderLayers", () => {
       ["stroke", "walls"],
       ["stroke", "doors"],
     ]);
-    expect(ctx.lineWidth).toBe(100);
+    expect(ctx.lineWidth).toBe(50); // 1 device px: 1 / (0.01 px per unit × 2)
     expect(ctx.strokeStyle).toBe("grey");
+  });
+
+  it("skips chunks off screen and chunks whose shapes are all under a device pixel", () => {
+    const ctx = fakeContext();
+    // view: geometry x 0..40 000 and y 0..25 600 on an 400 × 256 CSS px screen at dpr 1
+    const view = { scale: 0.01, tx: 0, ty: 256 };
+    const chunks = [
+      chunk(0, "on screen"),
+      chunk(0, "off to the right", { box: { minX: 50000, minY: 0, maxX: 60000, maxY: 100 } }),
+      chunk(0, "above", { box: { minX: 0, minY: 30000, maxX: 100, maxY: 31000 } }),
+      chunk(0, "tiny columns", { max_size: 99 }), // 0.99 device px
+      chunk(0, "one pixel", { max_size: 100 }),
+    ];
+    renderLayers(ctx, { width: 400, height: 256 }, view, 1, chunks, new Set([0]), "grey");
+    expect(ctx.calls.filter((c) => c[0] === "stroke").map((c) => c[1])).toEqual([
+      "on screen",
+      "one pixel",
+    ]);
+    expect(MIN_DETAIL_device_px).toBe(1);
   });
 });
 

@@ -15,7 +15,7 @@ import { ElementLayer } from "./ElementLayer";
 import { GridLayer } from "./GridLayer";
 import { UnderlayLayer } from "./UnderlayLayer";
 import { useDrawingGeometry } from "../underlay/planGeometryStore";
-import { storeyUnderlay } from "../underlay/shownUnderlay";
+import { shownLayers, storeyUnderlay, useAltHeld } from "../underlay/shownUnderlay";
 import { CantileverSlabEntry } from "./CantileverSlabEntry";
 import { LengthEntry } from "./LengthEntry";
 import { FIT_MARGIN_px, allGridShapes } from "./gridShapes";
@@ -104,6 +104,19 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   const underlay = storeyUnderlay(view, storeyId);
   const shownUnderlay = underlay?.visible === true ? underlay : null;
   const underlayGeometry = useDrawingGeometry(shownUnderlay?.drawing_id ?? null);
+  const underlaySnapOn = useLayoutStore((state) => state.underlaySnap);
+  const altHeld = useAltHeld();
+  const underlaySnap = useMemo(
+    () =>
+      underlaySnapOn && !altHeld && shownUnderlay !== null && underlayGeometry !== null
+        ? {
+            prepared: underlayGeometry,
+            transform: shownUnderlay.transform,
+            visible: shownLayers(underlayGeometry, shownUnderlay),
+          }
+        : null,
+    [underlaySnapOn, altHeld, shownUnderlay, underlayGeometry],
+  );
   const foundationSupports = useEditorStore((state) => state.foundationSupports);
   // The Foundation tool shows its picked supports in the accent colour instead of the
   // selection.
@@ -118,7 +131,10 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
     () => [...segments, ...beamSegments(plans.beams), ...wallSegments(plans.walls)],
     [segments, plans.beams, plans.walls],
   );
-  const targets = useMemo(() => snapTargets(view, snapSegments), [view, snapSegments]);
+  const targets = useMemo(
+    () => snapTargets(view, snapSegments, underlaySnap),
+    [view, snapSegments, underlaySnap],
+  );
   const onHover = useCallback(
     (at: ScreenPoint | null) => {
       const {
@@ -316,6 +332,11 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         <LengthEntry storeyId={storeyId} />
       )}
       {slabCantilever !== null && storeyId !== null && <CantileverSlabEntry storeyId={storeyId} />}
+      {altHeld && underlaySnapOn && shownUnderlay !== null && (
+        <p className="pointer-events-none absolute bottom-3 left-3 text-sm text-text-muted">
+          Underlay snaps off (Alt)
+        </p>
+      )}
       {hint !== null && (
         <p className="pointer-events-none absolute left-3 top-14 text-sm text-text-muted">{hint}</p>
       )}
@@ -323,11 +344,11 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
         Pan with the middle mouse button or Space and drag; zoom with the wheel; F zooms to fit.
         Tools: C column, B beam, S slab (click inside a closed panel), W wall (click points; Enter
         or double-click finishes, Backspace removes the last point), Esc cancels or returns to
-        Select; R turns the selected columns 90°; U shows or hides the storey's underlay. After a
-        beam start, Tab types a cantilever length; with the slab tool next to a beam outside every
-        panel, Tab types a cantilever slab projection. Shift+F foundation tool (lowest storey):
-        click columns or walls, Ctrl+A picks the columns without a foundation, Enter places the
-        foundation.
+        Select; R turns the selected columns 90°; U shows or hides the storey's underlay; hold Alt
+        to place without underlay snaps. After a beam start, Tab types a cantilever length; with the
+        slab tool next to a beam outside every panel, Tab types a cantilever slab projection.
+        Shift+F foundation tool (lowest storey): click columns or walls, Ctrl+A picks the columns
+        without a foundation, Enter places the foundation.
       </p>
     </section>
   );

@@ -35,3 +35,21 @@ describe("App", () => {
     expect(await screen.findByTestId("showcase-light")).toBeInTheDocument();
   });
 });
+
+describe("dev pages in a production build (import.meta.env.DEV false)", () => {
+  it("routes neither #/dev/components nor #/dev/canvas-perf: the shell shows instead", async () => {
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("PROD", true);
+    vi.resetModules();
+    const { App: ProductionApp } = await import("./App");
+    const { AppProviders: Providers } = await import("./test/AppProviders");
+    for (const hash of ["#/dev/canvas-perf", "#/dev/components"]) {
+      const { unmount } = render(<ProductionApp />, { wrapper: Providers });
+      goToHash(hash);
+      expect(screen.getByRole("region", { name: "Start" })).toBeInTheDocument();
+      expect(screen.queryByText("Canvas performance")).toBeNull();
+      expect(screen.queryByTestId("showcase-light")).toBeNull();
+      unmount();
+    }
+  });
+});

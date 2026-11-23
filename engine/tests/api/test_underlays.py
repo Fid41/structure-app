@@ -239,6 +239,7 @@ def test_inspection_geometry(client: TestClient, dxf: Path) -> None:
             [HIDDEN, 0, 0, 45000, 120000, 45000],
         ],
         "texts": [[A_WALL, 20000, 30000, 2500, 0.0, "LIVING"]],
+        "centres": [],  # step 3b: the outline is 12 m across, over the 1200 mm limit
     }
     missing = client.get("/api/v1/project/underlays/inspections/I9/geometry", headers=HEADERS)
     assert missing.status_code == 404
