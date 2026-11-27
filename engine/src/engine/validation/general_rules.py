@@ -6,7 +6,7 @@ Modelling rules: no code clause."""
 import math
 from itertools import pairwise
 
-from engine.model.elements import Beam, Column, Foundation, Slab, Wall
+from engine.model.elements import Beam, Foundation, Slab, Wall
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, collinear_overlap_mm
 from engine.validation.cantilevers import is_cantilever
 from engine.validation.issues import Context, Issue, element_keys, metres_text
@@ -27,10 +27,7 @@ def beam_along_wall(ctx: Context) -> list[Issue]:
     issues: list[Issue] = []
     for beam in ctx.of(Beam):
         assert isinstance(beam, Beam)
-        for wall in ctx.of(Wall):
-            assert isinstance(wall, Wall)
-            if not ctx.spans(wall, beam.storey_id):
-                continue
+        for wall in ctx.walls_on(beam.storey_id):
             segments = pairwise(wall.polyline)
             if any(
                 collinear_overlap_mm((beam.start_node, beam.end_node), s, ctx.nodes)
@@ -63,11 +60,8 @@ def _beam_span_mm(ctx: Context, beam: Beam) -> float:
     length = _length(ctx, beam.start_node, beam.end_node)
     ux, uy = (b.x_mm - a.x_mm) / length, (b.y_mm - a.y_mm) / length
     stations = {0.0, length}
-    support_nodes = [
-        n
-        for e in ctx.project.elements
-        if isinstance(e, Column | Wall) and ctx.spans(e, beam.storey_id)
-        for n in ((e.node,) if isinstance(e, Column) else e.polyline)
+    support_nodes = [c.node for c in ctx.columns_on(beam.storey_id)] + [
+        n for w in ctx.walls_on(beam.storey_id) for n in w.polyline
     ]
     for node_id in support_nodes:
         n = ctx.nodes[node_id]

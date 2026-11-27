@@ -82,6 +82,8 @@ class Context:
     elements: dict[str, Element] = field(init=False)
     _panels: dict[str, tuple[Panel, ...]] = field(init=False, default_factory=dict)
     _boxes: dict[str, Extent] | None = field(init=False, default=None)
+    _kinds: dict[type, list[Element]] = field(init=False, default_factory=dict)
+    _on: dict[tuple[str, str], list[Element]] = field(init=False, default_factory=dict)
 
     def __post_init__(self) -> None:
         self.nodes = {n.id: n for n in self.project.nodes}
@@ -89,7 +91,35 @@ class Context:
         self.elements = {e.id: e for e in self.project.elements}
 
     def of(self, kind: type[Element]) -> list[Element]:
-        return [e for e in self.project.elements if isinstance(e, kind)]
+        if kind not in self._kinds:
+            self._kinds[kind] = [e for e in self.project.elements if isinstance(e, kind)]
+        return self._kinds[kind]
+
+    def columns_on(self, storey_id: str) -> list[Column]:
+        """Columns spanning the storey."""
+        return [e for e in self._spanning(Column, storey_id) if isinstance(e, Column)]
+
+    def walls_on(self, storey_id: str) -> list[Wall]:
+        """Walls spanning the storey."""
+        return [e for e in self._spanning(Wall, storey_id) if isinstance(e, Wall)]
+
+    def beams_on(self, storey_id: str) -> list[Beam]:
+        key = ("beam", storey_id)
+        if key not in self._on:
+            self._on[key] = [
+                e for e in self.of(Beam) if isinstance(e, Beam) and e.storey_id == storey_id
+            ]
+        return [e for e in self._on[key] if isinstance(e, Beam)]
+
+    def _spanning(self, kind: type[Column] | type[Wall], storey_id: str) -> list[Element]:
+        key = (kind.__name__, storey_id)
+        if key not in self._on:
+            self._on[key] = [
+                e
+                for e in self.of(kind)
+                if isinstance(e, Column | Wall) and self.spans(e, storey_id)
+            ]
+        return self._on[key]
 
     def panels(self, storey_id: str) -> tuple[Panel, ...]:
         if storey_id not in self._panels:

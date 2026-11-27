@@ -47,29 +47,21 @@ def _wall_segments(wall: Wall) -> Iterator[tuple[str, str]]:
 
 def _column_or_wall_at(ctx: Context, node_id: str, storey_id: str) -> bool:
     """A column spanning the storey stands on the node, or a wall on it passes through."""
+    if any(c.node == node_id for c in ctx.columns_on(storey_id)):
+        return True
     node = ctx.nodes[node_id]
-    for e in ctx.project.elements:
-        if isinstance(e, Column) and e.node == node_id and ctx.spans(e, storey_id):
-            return True
-        if (
-            isinstance(e, Wall)
-            and ctx.spans(e, storey_id)
-            and any(_on_segment(ctx, node, a, b, inside=False) for a, b in _wall_segments(e))
-        ):
-            return True
-    return False
+    return any(
+        _on_segment(ctx, node, a, b, inside=False)
+        for w in ctx.walls_on(storey_id)
+        for a, b in _wall_segments(w)
+    )
 
 
 def _beam_through(ctx: Context, node_id: str, storey_id: str, exclude: str) -> Beam | None:
     """A beam on the storey whose span (not its ends) passes through the node."""
     node = ctx.nodes[node_id]
-    for e in ctx.project.elements:
-        if (
-            isinstance(e, Beam)
-            and e.id != exclude
-            and e.storey_id == storey_id
-            and _on_segment(ctx, node, e.start_node, e.end_node, inside=True)
-        ):
+    for e in ctx.beams_on(storey_id):
+        if e.id != exclude and _on_segment(ctx, node, e.start_node, e.end_node, inside=True):
             return e
     return None
 
@@ -193,10 +185,7 @@ def _nearest_column(ctx: Context, node_id: str, storey_id: str) -> tuple[Column,
     """The nearest column spanning the storey within the misalignment tolerance."""
     node = ctx.nodes[node_id]
     best: tuple[Column, float] | None = None
-    for e in ctx.of(Column):
-        assert isinstance(e, Column)
-        if not ctx.spans(e, storey_id):
-            continue
+    for e in ctx.columns_on(storey_id):
         other = ctx.nodes[e.node]
         d = math.hypot(other.x_mm - node.x_mm, other.y_mm - node.y_mm)
         within = NODE_MERGE_TOLERANCE_mm < round(d, 6) <= STACK_MISALIGNMENT_MAX_mm
@@ -207,11 +196,8 @@ def _nearest_column(ctx: Context, node_id: str, storey_id: str) -> tuple[Column,
 
 def _beam_at(ctx: Context, node_id: str, storey_id: str) -> Beam | None:
     node = ctx.nodes[node_id]
-    for e in ctx.of(Beam):
-        assert isinstance(e, Beam)
-        if e.storey_id == storey_id and _on_segment(
-            ctx, node, e.start_node, e.end_node, inside=False
-        ):
+    for e in ctx.beams_on(storey_id):
+        if _on_segment(ctx, node, e.start_node, e.end_node, inside=False):
             return e
     return None
 
