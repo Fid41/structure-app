@@ -3290,6 +3290,81 @@
         "title": "IntersectionOut",
         "type": "object"
       },
+      "IssueOut": {
+        "properties": {
+          "clause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause"
+          },
+          "extent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fix": {
+            "title": "Fix",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "select_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Select Keys",
+            "type": "array"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "storey_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey Id"
+          }
+        },
+        "required": [
+          "rule_id",
+          "severity",
+          "select_keys",
+          "storey_id",
+          "message",
+          "fix",
+          "clause",
+          "extent"
+        ],
+        "title": "IssueOut",
+        "type": "object"
+      },
       "JsonValue": {},
       "LayerOut": {
         "properties": {
@@ -6671,6 +6746,42 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "ValidationReportOut": {
+        "properties": {
+          "can_analyse": {
+            "title": "Can Analyse",
+            "type": "boolean"
+          },
+          "error_count": {
+            "title": "Error Count",
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/IssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "summary_text": {
+            "title": "Summary Text",
+            "type": "string"
+          },
+          "warning_count": {
+            "title": "Warning Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "issues",
+          "error_count",
+          "warning_count",
+          "can_analyse",
+          "summary_text"
+        ],
+        "title": "ValidationReportOut",
+        "type": "object"
+      },
       "VectorOut": {
         "description": "A unit direction in plan, y up.",
         "properties": {
@@ -8520,6 +8631,27 @@
           }
         },
         "summary": "Post Undo"
+      }
+    },
+    "/api/v1/validate": {
+      "post": {
+        "operationId": "post_validate_api_v1_validate_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Validate",
+        "tags": [
+          "validation"
+        ]
       }
     }
   }

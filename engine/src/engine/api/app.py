@@ -18,6 +18,7 @@ from engine.api.v1 import (
     quick_beam,
     reports,
     underlays,
+    validation,
 )
 from engine.io.session import ProjectSession
 
@@ -50,6 +51,7 @@ def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     app.include_router(history.router, prefix=API_V1_PREFIX)
     app.include_router(commands.router, prefix=API_V1_PREFIX)
     app.include_router(underlays.router, prefix=API_V1_PREFIX)
+    app.include_router(validation.router, prefix=API_V1_PREFIX)
     app.state.project_session = ProjectSession()
     if dev_routes:
         app.include_router(dev.router, prefix=API_V1_PREFIX)
