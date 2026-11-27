@@ -96,8 +96,8 @@ def issues(project: Project, rule: str) -> list[Issue]:
     return [i for i in validate(project).issues if i.rule_id == rule]
 
 
-# Rule ids in the registry (support rules; slab and general rules add theirs).
-RULE_ID_COUNT = 6
+# Rule ids in the registry: support, slab and general rules.
+RULE_ID_COUNT = 18
 
 CORNERS: list[Point] = [(0, 0), (6000, 0), (6000, 4500), (0, 4500)]
 
