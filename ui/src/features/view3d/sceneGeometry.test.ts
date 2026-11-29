@@ -1,9 +1,8 @@
 // The 3D scene's geometry (spec 13 step 1), worked by hand from small engine-shaped views,
-// plus the merged meshes, the camera poses and the rebuild time on a 15-storey model.
+// plus the merged meshes and the camera poses (timings: view3d.perf.test.ts).
 import { describe, expect, it } from "vitest";
-import { fifteenStoreys, sceneView, square } from "../dev/view3dPerf";
+import { sceneView, square } from "../dev/view3dPerf";
 import { cameraPose } from "./camera";
-import { owners, paint } from "./colours";
 import { buildMeshes } from "./meshBuilder";
 import { buildPrisms, sceneBox, type Prism } from "./sceneGeometry";
 
@@ -290,51 +289,5 @@ describe("cameraPose", () => {
     expect(
       Math.hypot(...narrow.position.map((v, i) => v - (narrow.target[i] ?? 0))),
     ).toBeGreaterThan(distance);
-  });
-});
-
-describe("rebuild time (founder: measure after an edit on the 15-storey model)", () => {
-  it("prisms and merged meshes for 2584 elements build well inside a frame budget of edits", () => {
-    const model = fifteenStoreys();
-    buildMeshes(buildPrisms(model), grey); // warm up
-    const times: number[] = [];
-    for (let run = 0; run < 3; run++) {
-      const start = performance.now();
-      const meshes = buildMeshes(buildPrisms(model), grey);
-      times.push(performance.now() - start);
-      expect(meshes.reduce((n, m) => n + m.ranges.size, 0)).toBe(735 + 1260 + 540 + 49);
-    }
-    console.info(
-      `3D rebuild, 15 storeys / 2584 elements: ${times.map((t) => t.toFixed(0)).join(", ")} ms`,
-    );
-    expect(Math.min(...times)).toBeLessThan(1000);
-  });
-});
-
-describe("repaint time (step 2: colour changes never rebuild)", () => {
-  it("repainting every element, then one hover change, on the 15-storey model", () => {
-    const meshes = buildMeshes(buildPrisms(fifteenStoreys()), grey);
-    const owner = owners(meshes);
-    const ids = [...owner.keys()];
-    const all: number[] = [];
-    for (let run = 0; run < 3; run++) {
-      const start = performance.now();
-      for (const id of ids) {
-        const mesh = owner.get(id);
-        if (mesh) paint(mesh, id, [0.2, 0.6, 0.4]);
-      }
-      all.push(performance.now() - start);
-    }
-    const start = performance.now();
-    for (const id of ids.slice(0, 2)) {
-      const mesh = owner.get(id);
-      if (mesh) paint(mesh, id, [1, 1, 1]);
-    }
-    const one = performance.now() - start;
-    console.info(
-      `3D repaint, 15 storeys: all ${all.map((t) => t.toFixed(1)).join(", ")} ms; hover ${one.toFixed(2)} ms`,
-    );
-    expect(Math.min(...all)).toBeLessThan(100);
-    expect(one).toBeLessThan(5);
   });
 });

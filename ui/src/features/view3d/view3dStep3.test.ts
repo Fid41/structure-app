@@ -1,8 +1,8 @@
 // Spec 13 step 3, display only: edge lines (merged per type, the current storey stronger by a
-// vertex alpha), the grid lines at the current storey's floor, the automatic colour mode, and
-// the edge build time on the 15-storey model.
+// vertex alpha), the grid lines at the current storey's floor and the automatic colour mode
+// (timings: view3d.perf.test.ts).
 import { describe, expect, it } from "vitest";
-import { FIFTEEN_STOREY_ELEMENTS, fifteenStoreys, sceneView, square } from "../dev/view3dPerf";
+import { sceneView, square } from "../dev/view3dPerf";
 import { effectiveColourMode } from "./colours";
 import {
   EDGE_ALPHA,
@@ -12,8 +12,7 @@ import {
   markCurrentStorey,
   type MergedEdges,
 } from "./edgeBuilder";
-import { buildMeshes } from "./meshBuilder";
-import { buildPrisms, gridLinePoints, type Prism } from "./sceneGeometry";
+import { gridLinePoints, type Prism } from "./sceneGeometry";
 
 const prism = (over: Partial<Prism>): Prism => ({
   id: "C1",
@@ -156,44 +155,5 @@ describe("automatic colour mode", () => {
     expect(effectiveColourMode(null, null)).toBe("type");
     expect(effectiveColourMode("status", model("not_designed"))).toBe("status");
     expect(effectiveColourMode("type", model("fail"))).toBe("type");
-  });
-});
-
-describe("build time with edges (founder: measure on 15 storeys)", () => {
-  it("prisms, merged meshes and merged edges for 2584 elements", () => {
-    const model = fifteenStoreys();
-    const grey = () => [0.5, 0.5, 0.5] as const;
-    buildEdges(buildPrisms(model)); // warm up
-    const edgesOnly: number[] = [];
-    const all: number[] = [];
-    for (let run = 0; run < 3; run++) {
-      const prisms = buildPrisms(model);
-      let start = performance.now();
-      const edges = buildEdges(prisms);
-      edgesOnly.push(performance.now() - start);
-      start = performance.now();
-      const meshes = buildMeshes(buildPrisms(model), grey);
-      buildEdges(buildPrisms(model));
-      all.push(performance.now() - start);
-      expect(meshes.reduce((n, m) => n + m.ranges.size, 0)).toBe(FIFTEEN_STOREY_ELEMENTS);
-      expect(edges.reduce((n, e) => n + e.geometry.getAttribute("position").count, 0)).toBe(
-        FIFTEEN_STOREY_ELEMENTS * 24,
-      );
-    }
-    const ms = (ts: number[]) => ts.map((t) => t.toFixed(1)).join(", ");
-    console.info(
-      `3D edges, 15 storeys: ${ms(edgesOnly)} ms; prisms + meshes + edges ${ms(all)} ms`,
-    );
-    expect(Math.min(...edgesOnly)).toBeLessThan(200);
-    expect(Math.min(...all)).toBeLessThan(1000);
-  });
-
-  it("changing the current storey rewrites only that storey's alphas", () => {
-    const edges = buildEdges(buildPrisms(fifteenStoreys()));
-    const start = performance.now();
-    markCurrentStorey(edges, "S1", "S2");
-    const took = performance.now() - start;
-    console.info(`3D current-storey edges change: ${took.toFixed(2)} ms`);
-    expect(took).toBeLessThan(20);
   });
 });

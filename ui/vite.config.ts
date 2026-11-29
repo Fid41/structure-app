@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { devCspPlugin } from "./devCsp.ts";
 
 export default defineConfig({
@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    // timing tests run in their own sequential pass (vitest.perf.config.ts)
+    exclude: [...configDefaults.exclude, "src/**/*.perf.test.ts"],
   },
 });

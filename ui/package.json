@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run && vitest run --config vitest.perf.config.ts"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
