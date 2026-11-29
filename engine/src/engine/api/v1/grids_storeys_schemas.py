@@ -193,6 +193,8 @@ class StoreyOut(BaseModel):
     level_text: str  # m, drawing convention: "±0.000", "+3.500", true minus before "1.200"
     height_text: str
     element_counts: ElementCounts
+    bottom_mm: float  # world mm (3D view, spec 13): the storey's level
+    top_mm: float  # level + height
 
 
 class CursorFormat(BaseModel):
@@ -345,6 +347,11 @@ class FoundationPlanOut(BaseModel):
     label_point: PointOut
     text_angle_deg: float  # kept readable, (-90, 90]
     status: ElementStatus
+    # 3D view (spec 13 step 1), display only: underside at the founding depth, top a
+    # nominal thickness above; depth_assumed: no founding depth entered (drawn ghosted)
+    bottom_mm: float
+    top_mm: float
+    depth_assumed: bool
 
 
 class SoilOut(BaseModel):

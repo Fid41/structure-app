@@ -1074,7 +1074,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             }
           ],
           "plan_extent": {
@@ -1842,7 +1844,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -1856,7 +1860,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -2682,7 +2688,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -2696,7 +2704,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -3556,7 +3566,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -3570,7 +3582,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -4511,7 +4525,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -4525,7 +4541,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -5548,7 +5566,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -5562,7 +5582,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -6663,7 +6685,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -6677,7 +6701,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -7849,7 +7875,9 @@
                 "beams": 2,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -7863,7 +7891,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -9119,7 +9149,9 @@
                 "beams": 3,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -9133,7 +9165,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -10484,7 +10518,9 @@
                 "beams": 4,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -10498,7 +10534,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -11932,7 +11970,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -11946,7 +11986,9 @@
                 "beams": 0,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -13471,7 +13513,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -13485,7 +13529,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -15042,7 +15088,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -15056,7 +15104,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -16606,7 +16656,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -16620,7 +16672,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -18167,7 +18221,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -18181,7 +18237,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -19735,7 +19793,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -19749,7 +19809,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -21307,7 +21369,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -21321,7 +21385,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -22878,7 +22944,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -22892,7 +22960,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -24449,7 +24519,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -24463,7 +24535,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -26014,7 +26088,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -26028,7 +26104,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -27581,7 +27659,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -27595,7 +27675,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -29155,7 +29237,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -29169,7 +29253,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -30811,7 +30897,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 2
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -30825,7 +30913,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -32578,7 +32668,9 @@
                 "beams": 5,
                 "slabs": 1,
                 "walls": 2
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -32592,7 +32684,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -34400,7 +34494,9 @@
                 "beams": 5,
                 "slabs": 1,
                 "walls": 2
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -34414,7 +34510,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -36203,7 +36301,9 @@
                 "beams": 4,
                 "slabs": 0,
                 "walls": 2
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -36217,7 +36317,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -37862,7 +37964,9 @@
                 "beams": 5,
                 "slabs": 1,
                 "walls": 2
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -37876,7 +37980,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -39641,7 +39747,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -39655,7 +39763,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -41224,7 +41334,9 @@
                 "beams": 6,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -41238,7 +41350,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -42886,7 +43000,9 @@
                 "beams": 6,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -42900,7 +43016,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -44506,7 +44624,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -44520,7 +44640,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 0
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -46085,7 +46207,9 @@
                 "beams": 5,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -46099,7 +46223,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -47811,7 +47937,9 @@
                 "beams": 5,
                 "slabs": 1,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -47825,7 +47953,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -49591,7 +49721,9 @@
                 "beams": 5,
                 "slabs": 1,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -49605,7 +49737,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -51387,7 +51521,9 @@
                 "beams": 5,
                 "slabs": 1,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -51401,7 +51537,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -53165,7 +53303,9 @@
                 "beams": 5,
                 "slabs": 1,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -53179,7 +53319,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -54936,7 +55078,9 @@
                 "beams": 5,
                 "slabs": 1,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -54950,7 +55094,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -56742,7 +56888,9 @@
                 "beams": 5,
                 "slabs": 2,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -56756,7 +56904,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -58589,7 +58739,9 @@
                 "beams": 5,
                 "slabs": 2,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -58603,7 +58755,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -60432,7 +60586,9 @@
                 "beams": 5,
                 "slabs": 2,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -60446,7 +60602,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -62273,7 +62431,9 @@
                 "beams": 5,
                 "slabs": 2,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -62287,7 +62447,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -64123,7 +64285,9 @@
                 "beams": 5,
                 "slabs": 2,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -64137,7 +64301,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {
@@ -65968,7 +66134,9 @@
                 "beams": 5,
                 "slabs": 2,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 0.0,
+              "top_mm": 3500.0
             },
             {
               "id": "S2",
@@ -65982,7 +66150,9 @@
                 "beams": 1,
                 "slabs": 0,
                 "walls": 1
-              }
+              },
+              "bottom_mm": 3500.0,
+              "top_mm": 6500.0
             }
           ],
           "plan_extent": {

@@ -112,6 +112,11 @@ def _view_m(value_mm: float) -> float:
     return round(mm_to_m(value_mm), VIEW_DECIMALS_mm + 3) + 0.0
 
 
+def _mm(value_mm: float) -> float:
+    """World mm for the view, rounded to 1 µm (+ 0.0: no negative zero)."""
+    return round(value_mm, VIEW_DECIMALS_mm) + 0.0
+
+
 def _point(point: Point) -> PointOut:
     return PointOut(
         x_mm=round(point.x_mm, VIEW_DECIMALS_mm) + 0.0,
@@ -438,6 +443,9 @@ def _foundation_out(
         label_point=_point(plan.label_point),
         text_angle_deg=round(plan.text_angle_deg, DIRECTION_DECIMALS) + 0.0,
         status=status.get(f.id, "not_designed"),
+        bottom_mm=_mm(plan.bottom_mm),
+        top_mm=_mm(plan.top_mm),
+        depth_assumed=plan.depth_assumed,
     )
 
 
@@ -484,6 +492,8 @@ def _storey_out(storey: Storey, unit: LengthUnit, counts: StoreyCounts) -> Store
         element_counts=ElementCounts(
             columns=counts.columns, beams=counts.beams, slabs=counts.slabs, walls=counts.walls
         ),
+        bottom_mm=_mm(storey.level_mm),
+        top_mm=_mm(storey.level_mm + storey.height_mm),
     )
 
 

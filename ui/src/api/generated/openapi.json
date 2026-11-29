@@ -2306,6 +2306,14 @@
       "FoundationPlanOut": {
         "description": "A foundation on the plan (spec 10 step 4): a nominal footprint, its supports grown\nby a practice margin, until design sizes it (spec 22). Drawn on the lowest storey.",
         "properties": {
+          "bottom_mm": {
+            "title": "Bottom Mm",
+            "type": "number"
+          },
+          "depth_assumed": {
+            "title": "Depth Assumed",
+            "type": "boolean"
+          },
           "foundation_type": {
             "enum": [
               "pad",
@@ -2374,6 +2382,10 @@
             "title": "Text Angle Deg",
             "type": "number"
           },
+          "top_mm": {
+            "title": "Top Mm",
+            "type": "number"
+          },
           "type_text": {
             "title": "Type Text",
             "type": "string"
@@ -2392,7 +2404,10 @@
           "outlines",
           "label_point",
           "text_angle_deg",
-          "status"
+          "status",
+          "bottom_mm",
+          "top_mm",
+          "depth_assumed"
         ],
         "title": "FoundationPlanOut",
         "type": "object"
@@ -5913,6 +5928,10 @@
       },
       "StoreyOut": {
         "properties": {
+          "bottom_mm": {
+            "title": "Bottom Mm",
+            "type": "number"
+          },
           "element_counts": {
             "$ref": "#/components/schemas/ElementCounts"
           },
@@ -5939,6 +5958,10 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "top_mm": {
+            "title": "Top Mm",
+            "type": "number"
           }
         },
         "required": [
@@ -5948,7 +5971,9 @@
           "height",
           "level_text",
           "height_text",
-          "element_counts"
+          "element_counts",
+          "bottom_mm",
+          "top_mm"
         ],
         "title": "StoreyOut",
         "type": "object"

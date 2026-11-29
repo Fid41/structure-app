@@ -59,6 +59,7 @@ import type { RibbonGroup } from "./Ribbon";
 import type { RibbonCommand } from "./RibbonButton";
 import { FoundationOptions, openUnderlay, WallOptions } from "./ToolOptions";
 import { UnderlayControls } from "./UnderlayControls";
+import { useView3dStore } from "../view3d/view3dStore";
 import { analyseGate } from "../validation/issueView";
 import { useReportStale, useValidationStore } from "../validation/validationStore";
 import { setUnderlayVisible, useShownUnderlay } from "../underlay/shownUnderlay";
@@ -83,7 +84,11 @@ function openField(view: MainView, label: string): void {
 }
 
 const show = (view: MainView) => () => useLayoutStore.getState().setMainView(view);
-const zoomToFit = () => useCanvasStore.setState({ fitted: true }); // the canvas refits
+// The plan refits; the 3D view fits its camera (spec 13).
+const zoomToFit = () => {
+  if (useLayoutStore.getState().planView === "3d") useView3dStore.getState().ask("fit");
+  else useCanvasStore.setState({ fitted: true });
+};
 
 function placeholder(id: string, label: string, icon: RibbonCommand["icon"], spec: string) {
   return { id, label, icon, disabledReason: coming(spec), run: noop };
@@ -100,6 +105,7 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
   const view = useGridsStoreysStore((s) => s.view);
   const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
   const underlay = useShownUnderlay();
+  const planView = useLayoutStore((s) => s.planView);
   const underlaySnap = useLayoutStore((s) => s.underlaySnap);
   const report = useValidationStore((s) => s.report);
   const checking = useValidationStore((s) => s.running);
@@ -357,9 +363,27 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
           id: "view",
           label: "View",
           commands: [
-            { id: "2d", label: "2D", icon: Square, pressed: true, run: noop },
-            placeholder("3d", "3D", Box, "13"),
-            placeholder("split", "Split", Columns2, "13"),
+            {
+              id: "2d",
+              label: "2D",
+              icon: Square,
+              pressed: planView === "2d",
+              run: () => useLayoutStore.getState().setPlanView("2d"),
+            },
+            {
+              id: "3d",
+              label: "3D",
+              icon: Box,
+              pressed: planView === "3d",
+              run: () => useLayoutStore.getState().setPlanView("3d"),
+            },
+            {
+              id: "split",
+              label: "Split",
+              icon: Columns2,
+              disabledReason: "Coming in spec 13 step 3",
+              run: noop,
+            },
             { id: "fit", label: "Zoom to fit", icon: Maximize2, keys: "F", run: zoomToFit },
           ],
         },

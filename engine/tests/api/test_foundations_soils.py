@@ -81,6 +81,11 @@ def test_view_footprint_and_texts(client: TestClient) -> None:
         "label_point": {"x_mm": 0, "y_mm": -365},
         "text_angle_deg": 0,
         "status": "not_designed",
+        # 3D display levels (spec 13 step 1): SP1 has no founding depth, so the 1000 mm
+        # display default below the base level (0) and a 500 mm pad, drawn ghosted
+        "bottom_mm": -1000,
+        "top_mm": -500,
+        "depth_assumed": True,
     }
     assert view["soils"][0]["used_by"] == ["F1"]
 

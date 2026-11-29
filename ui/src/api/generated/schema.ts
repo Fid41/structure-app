@@ -1725,6 +1725,10 @@ export interface components {
          *     by a practice margin, until design sizes it (spec 22). Drawn on the lowest storey.
          */
         FoundationPlanOut: {
+            /** Bottom Mm */
+            bottom_mm: number;
+            /** Depth Assumed */
+            depth_assumed: boolean;
             /**
              * Foundation Type
              * @enum {string}
@@ -1754,6 +1758,8 @@ export interface components {
             supports: string[];
             /** Text Angle Deg */
             text_angle_deg: number;
+            /** Top Mm */
+            top_mm: number;
             /** Type Text */
             type_text: string;
         };
@@ -3172,6 +3178,8 @@ export interface components {
         };
         /** StoreyOut */
         StoreyOut: {
+            /** Bottom Mm */
+            bottom_mm: number;
             element_counts: components["schemas"]["ElementCounts"];
             /** Height */
             height: number;
@@ -3185,6 +3193,8 @@ export interface components {
             level_text: string;
             /** Name */
             name: string;
+            /** Top Mm */
+            top_mm: number;
         };
         /**
          * SuggestionModel

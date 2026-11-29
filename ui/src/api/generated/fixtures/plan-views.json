@@ -3137,7 +3137,9 @@
           "beams": 0,
           "slabs": 0,
           "walls": 1
-        }
+        },
+        "bottom_mm": 0.0,
+        "top_mm": 3500.0
       },
       {
         "id": "L1",
@@ -3151,7 +3153,9 @@
           "beams": 2,
           "slabs": 2,
           "walls": 1
-        }
+        },
+        "bottom_mm": 3500.0,
+        "top_mm": 6500.0
       }
     ],
     "plan_extent": {
@@ -4156,7 +4160,10 @@
           "y_mm": -400.0
         },
         "text_angle_deg": 0.0,
-        "status": "not_designed"
+        "status": "not_designed",
+        "bottom_mm": -1000.0,
+        "top_mm": -500.0,
+        "depth_assumed": true
       },
       {
         "id": "F2",
@@ -4195,7 +4202,10 @@
           "y_mm": -475.0
         },
         "text_angle_deg": 0.0,
-        "status": "not_designed"
+        "status": "not_designed",
+        "bottom_mm": -1000.0,
+        "top_mm": -500.0,
+        "depth_assumed": true
       },
       {
         "id": "F3",
@@ -4252,7 +4262,10 @@
           "y_mm": 4700.25
         },
         "text_angle_deg": 0.0,
-        "status": "not_designed"
+        "status": "not_designed",
+        "bottom_mm": -1000.0,
+        "top_mm": -700.0,
+        "depth_assumed": true
       }
     ],
     "soils": [

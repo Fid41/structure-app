@@ -12,6 +12,9 @@ export const SIDEBAR_MIN_WIDTH_PX = 200;
 export const SIDEBAR_MAX_WIDTH_PX = 480;
 export const SIDEBAR_DEFAULT_WIDTH_PX = 256;
 
+/** The Elements tab's view (spec 13): the 2D plan or the 3D view (Split in step 3). */
+export type PlanView = "2d" | "3d";
+
 /** The bottom drawer's tabs (spec 12 step 2). */
 export type DrawerTab = "check" | "messages";
 
@@ -43,6 +46,8 @@ export interface LayoutState {
   bottomDrawerOpen: boolean;
   /** The bottom drawer's tab: the model check or the app's messages (spec 12 step 2). */
   drawerTab: DrawerTab;
+  /** 2D plan or 3D view in the Elements tab (spec 13; not saved). */
+  planView: PlanView;
   mainView: MainView;
   dockTab: DockTab;
   /** The user picked Calculations: a new selection keeps it (founder, spec 10 step 2c). */
@@ -63,6 +68,7 @@ export interface LayoutState {
   /** Open the bottom drawer on a tab. */
   openDrawer: (tab: DrawerTab) => void;
   setDrawerTab: (tab: DrawerTab) => void;
+  setPlanView: (view: PlanView) => void;
   /** A tab clicked by the user. */
   chooseDockTab: (tab: DockTab) => void;
   /** Elements were selected: open the dock and show Properties unless Calculations was chosen. */
@@ -80,6 +86,7 @@ type LayoutValues = Pick<
   | "sidebarWidth_px"
   | "bottomDrawerOpen"
   | "drawerTab"
+  | "planView"
   | "mainView"
   | "dockTab"
   | "calcChosen"
@@ -109,6 +116,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   sidebarWidth_px: SIDEBAR_DEFAULT_WIDTH_PX,
   bottomDrawerOpen: false,
   drawerTab: "check",
+  planView: "2d",
   mainView: "canvas",
   dockTab: "properties",
   calcChosen: false,
@@ -194,6 +202,7 @@ export const useLayoutStore = create<LayoutState>()(
       setBottomDrawerOpen: (open) => set({ bottomDrawerOpen: open }),
       openDrawer: (tab) => set({ bottomDrawerOpen: true, drawerTab: tab }),
       setDrawerTab: (tab) => set({ drawerTab: tab }),
+      setPlanView: (view) => set({ planView: view }),
       chooseDockTab: (tab) => set({ dockTab: tab, calcChosen: tab === "calc" }),
       showSelection: () =>
         set((state) => ({

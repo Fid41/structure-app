@@ -10,7 +10,8 @@ import { useProjectStore } from "../project/projectStore";
 import { StartScreen } from "../start/StartScreen";
 import { useEffect } from "react";
 import { useCanvasStore } from "../canvas/canvasStore";
-import { PlanCanvas } from "../canvas/PlanCanvas";
+import { PlanArea } from "../view3d/PlanArea";
+import { useView3dStore } from "../view3d/view3dStore";
 import { useSelectionStore } from "../selection/selectionStore";
 import { useEditorStore } from "../editor/editorStore";
 import { GridsScreen, StoreysScreen } from "../grids-storeys/GridsStoreysScreen";
@@ -63,6 +64,7 @@ export function AppShell() {
     const grids = useGridsStoreysStore.getState();
     useEditorStore.getState().reset();
     useCanvasStore.getState().reset();
+    useView3dStore.getState().reset();
     useSelectionStore.getState().clear();
     resetUnderlayStore();
     resetPlanGeometry();
@@ -84,7 +86,7 @@ export function AppShell() {
   else if (mainView === "grids") main = <GridsScreen />;
   else if (mainView === "storeys") main = <StoreysScreen />;
   else if (mainView === "soils") main = <SoilsScreen />;
-  else main = <PlanCanvas />;
+  else main = <PlanArea />;
 
   return (
     <div className="flex h-screen flex-col bg-bg font-sans text-text">

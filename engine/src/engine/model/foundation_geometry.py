@@ -14,6 +14,12 @@ its supports grown by a practice margin (founder, not a code value):
   side and at each end; label beside the longest segment, on its right-hand side.
 
 All on the lowest storey (foundations sit under supports that reach it).
+
+Levels for the 3D view (spec 13 step 1, founder; display only, "not sized"): the underside
+is at the soil's founding depth below the base level of the lowest storey, the top a
+nominal thickness above it (pad and combined `PAD_DISPLAY_THICKNESS_mm`, strip
+`STRIP_DISPLAY_THICKNESS_mm`). A soil without a founding depth gets
+`DEFAULT_DISPLAY_FOUNDING_DEPTH_mm` and the foundation is drawn ghosted (`depth_assumed`).
 """
 
 import math
@@ -27,6 +33,10 @@ from engine.model.project import Project
 PAD_MARGIN_mm = 500.0
 STRIP_MARGIN_mm = 200.0
 COMBINED_MARGIN_mm = 500.0
+# 3D display values (founder, spec 13 step 1), not design values.
+PAD_DISPLAY_THICKNESS_mm = 500.0  # pad and combined
+STRIP_DISPLAY_THICKNESS_mm = 300.0
+DEFAULT_DISPLAY_FOUNDING_DEPTH_mm = 1000.0
 
 
 @dataclass(frozen=True)
@@ -36,6 +46,9 @@ class FoundationPlan:
     outlines: tuple[tuple[Point, ...], ...]  # anticlockwise; one per wall segment for a strip
     label_point: Point
     text_angle_deg: float
+    bottom_mm: float  # underside, at the founding depth below the base level
+    top_mm: float  # bottom + nominal display thickness
+    depth_assumed: bool  # the soil has no founding depth: display default, drawn ghosted
 
 
 def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
@@ -44,6 +57,8 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
     lowest = project.storeys[0].id
     nodes = {n.id: Point(n.x_mm, n.y_mm) for n in project.nodes}
     elements = {e.id: e for e in project.elements}
+    soils = {s.id: s for s in project.soils}
+    base_mm = project.settings.base_level_mm
     plans: list[FoundationPlan] = []
     for e in project.elements:
         if not isinstance(e, Foundation):
@@ -60,7 +75,23 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
         else:
             walls = [w for w in supports if isinstance(w, Wall)]
             outlines, label, angle = _strip(walls, nodes)
-        plans.append(FoundationPlan(e, lowest, outlines, label, readable_angle_deg(angle)))
+        depth_mm = soils[e.soil_ref].founding_depth_mm
+        bottom_mm = base_mm - (DEFAULT_DISPLAY_FOUNDING_DEPTH_mm if depth_mm is None else depth_mm)
+        thickness_mm = (
+            STRIP_DISPLAY_THICKNESS_mm if e.foundation_type == "strip" else PAD_DISPLAY_THICKNESS_mm
+        )
+        plans.append(
+            FoundationPlan(
+                e,
+                lowest,
+                outlines,
+                label,
+                readable_angle_deg(angle),
+                bottom_mm,
+                bottom_mm + thickness_mm,
+                depth_mm is None,
+            )
+        )
     return tuple(plans)
 
 
