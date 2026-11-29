@@ -1,6 +1,52 @@
 {
   "components": {
     "schemas": {
+      "AddAreaLoads": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "slab_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Slab Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "add_area_loads",
+            "title": "Type",
+            "type": "string"
+          },
+          "value_kN_per_m2": {
+            "title": "Value Kn Per M2",
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "slab_ids",
+          "load_type",
+          "value_kN_per_m2"
+        ],
+        "title": "AddAreaLoads",
+        "type": "object"
+      },
       "AddBeam": {
         "additionalProperties": false,
         "properties": {
@@ -264,6 +310,68 @@
         "title": "AddFoundation",
         "type": "object"
       },
+      "AddLineLoads": {
+        "additionalProperties": false,
+        "properties": {
+          "beam_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Beam Ids",
+            "type": "array"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "type": {
+            "const": "add_line_loads",
+            "title": "Type",
+            "type": "string"
+          },
+          "value_kN_per_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Kn Per M"
+          },
+          "wall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WallLoadIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "beam_ids",
+          "load_type"
+        ],
+        "title": "AddLineLoads",
+        "type": "object"
+      },
       "AddLinesRequest": {
         "additionalProperties": false,
         "description": "Append lines after the last line on `axis`, labelled by the engine. Three forms:\n\n- neither `text` nor `spacing`: the first line of an empty axis, at the grid origin;\n- `spacing` alone: one line at that spacing after the last (the axis has lines);\n- bays: `text` as typed in the quick entry (\"5 × 6000\" in mm, \"5 × 6.0\" in m) or\n  `spacing` with `count`; on an empty axis the origin line comes first (5 bays =\n  6 lines).\n\nLengths are in the project's length unit. `label` replaces the suggested label and is\nallowed only when one line is added.",
@@ -330,6 +438,99 @@
           "axis"
         ],
         "title": "AddLinesRequest",
+        "type": "object"
+      },
+      "AddPointLoad": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "storey_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey Id"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "add_point_load",
+            "title": "Type",
+            "type": "string"
+          },
+          "value_kN": {
+            "title": "Value Kn",
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "target_id",
+          "load_type",
+          "value_kN"
+        ],
+        "title": "AddPointLoad",
+        "type": "object"
+      },
+      "AddPreset": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PresetItemIn"
+            },
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "add_preset",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "items"
+        ],
+        "title": "AddPreset",
         "type": "object"
       },
       "AddSlab": {
@@ -575,6 +776,35 @@
         "title": "AnalysisSummary",
         "type": "object"
       },
+      "ApplyPreset": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "slab_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Slab Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "apply_preset",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "slab_ids"
+        ],
+        "title": "ApplyPreset",
+        "type": "object"
+      },
       "AreaLoad": {
         "additionalProperties": false,
         "properties": {
@@ -583,6 +813,12 @@
             "minLength": 1,
             "pattern": "^\\S+$",
             "title": "Case Id",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Description",
             "type": "string"
           },
           "id": {
@@ -597,6 +833,20 @@
             "default": "area",
             "title": "Kind",
             "type": "string"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset Id"
           },
           "target_id": {
             "maxLength": 64,
@@ -1370,6 +1620,16 @@
             "title": "Path",
             "type": "string"
           },
+          "preset_preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresetPreviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "preview": {
             "anyOf": [
               {
@@ -1726,6 +1986,50 @@
         "title": "DeleteElements",
         "type": "object"
       },
+      "DeleteLoads": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "delete_loads",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "ids"
+        ],
+        "title": "DeleteLoads",
+        "type": "object"
+      },
+      "DeletePreset": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "delete_preset",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "DeletePreset",
+        "type": "object"
+      },
       "DeletePreviewOut": {
         "properties": {
           "dependents": {
@@ -2025,6 +2329,98 @@
           }
         },
         "title": "EC2Settings",
+        "type": "object"
+      },
+      "EditLoads": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "edit_loads",
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "type",
+          "ids"
+        ],
+        "title": "EditLoads",
+        "type": "object"
+      },
+      "EditPreset": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PresetItemIn"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "type": {
+            "const": "edit_preset",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "EditPreset",
         "type": "object"
       },
       "EditSoil": {
@@ -3494,6 +3890,12 @@
             "title": "Case Id",
             "type": "string"
           },
+          "description": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
           "id": {
             "maxLength": 64,
             "minLength": 1,
@@ -3506,6 +3908,20 @@
             "default": "line",
             "title": "Kind",
             "type": "string"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset Id"
           },
           "target_id": {
             "maxLength": 64,
@@ -3620,6 +4036,157 @@
         "title": "LoadCombinationsResponse",
         "type": "object"
       },
+      "LoadOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "area",
+              "line",
+              "point"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "load_type_name": {
+            "title": "Load Type Name",
+            "type": "string"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "position_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Text"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset Id"
+          },
+          "storey_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey Id"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "kN/m²",
+              "kN/m",
+              "kN"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "value_text": {
+            "title": "Value Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "load_type",
+          "load_type_name",
+          "target_id",
+          "value",
+          "unit",
+          "value_text",
+          "description",
+          "preset_id",
+          "position",
+          "position_text",
+          "storey_id"
+        ],
+        "title": "LoadOut",
+        "type": "object"
+      },
+      "LoadPreset": {
+        "additionalProperties": false,
+        "description": "A named set of area loads (spec 14 \"loads library\", e.g. \"Office floor\").",
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PresetItem"
+            },
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "items"
+        ],
+        "title": "LoadPreset",
+        "type": "object"
+      },
       "LoadTypeOut": {
         "properties": {
           "code_action": {
@@ -3702,6 +4269,14 @@
             "title": "Cases",
             "type": "array"
           },
+          "library": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LoadPreset"
+            },
+            "title": "Library",
+            "type": "array"
+          },
           "selected_types": {
             "default": [
               "dead",
@@ -3719,9 +4294,74 @@
             },
             "title": "Selected Types",
             "type": "array"
+          },
+          "wall_helper_last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WallLoadInputs"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "Loads",
+        "type": "object"
+      },
+      "LoadsResponse": {
+        "properties": {
+          "length_unit_label": {
+            "title": "Length Unit Label",
+            "type": "string"
+          },
+          "loads": {
+            "items": {
+              "$ref": "#/components/schemas/LoadOut"
+            },
+            "title": "Loads",
+            "type": "array"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/PresetOut"
+            },
+            "title": "Presets",
+            "type": "array"
+          },
+          "selected_types": {
+            "items": {
+              "enum": [
+                "dead",
+                "superimposed_dead",
+                "imposed",
+                "roof_imposed",
+                "wind"
+              ],
+              "type": "string"
+            },
+            "title": "Selected Types",
+            "type": "array"
+          },
+          "wall_helper_last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WallLoadOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "selected_types",
+          "length_unit_label",
+          "loads",
+          "presets",
+          "wall_helper_last"
+        ],
+        "title": "LoadsResponse",
         "type": "object"
       },
       "LockState": {
@@ -4328,6 +4968,12 @@
             "title": "Case Id",
             "type": "string"
           },
+          "description": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
           "id": {
             "maxLength": 64,
             "minLength": 1,
@@ -4352,6 +4998,34 @@
               }
             ],
             "title": "Position Mm"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset Id"
+          },
+          "storey_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey Id"
           },
           "target_id": {
             "maxLength": 64,
@@ -4425,6 +5099,163 @@
         "title": "PointOut",
         "type": "object"
       },
+      "PresetItem": {
+        "additionalProperties": false,
+        "properties": {
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "value_N_per_mm2": {
+            "exclusiveMinimum": 0.0,
+            "title": "Value N Per Mm2",
+            "type": "number"
+          }
+        },
+        "required": [
+          "load_type",
+          "value_N_per_mm2"
+        ],
+        "title": "PresetItem",
+        "type": "object"
+      },
+      "PresetItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "value_kN_per_m2": {
+            "exclusiveMinimum": 0.0,
+            "title": "Value Kn Per M2",
+            "type": "number"
+          }
+        },
+        "required": [
+          "load_type",
+          "value_kN_per_m2"
+        ],
+        "title": "PresetItemIn",
+        "type": "object"
+      },
+      "PresetItemOut": {
+        "properties": {
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value_kN_per_m2": {
+            "title": "Value Kn Per M2",
+            "type": "number"
+          },
+          "value_text": {
+            "title": "Value Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "load_type",
+          "name",
+          "value_kN_per_m2",
+          "value_text"
+        ],
+        "title": "PresetItemOut",
+        "type": "object"
+      },
+      "PresetOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PresetItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "used_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Used By",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "items",
+          "used_by"
+        ],
+        "title": "PresetOut",
+        "type": "object"
+      },
+      "PresetPreviewOut": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "preset_id": {
+            "title": "Preset Id",
+            "type": "string"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Removed",
+            "type": "array"
+          },
+          "slabs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Slabs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "preset_id",
+          "slabs",
+          "removed",
+          "added"
+        ],
+        "title": "PresetPreviewOut",
+        "type": "object"
+      },
       "Project": {
         "additionalProperties": false,
         "properties": {
@@ -4483,6 +5314,7 @@
             "default": {
               "applied": [],
               "cases": [],
+              "library": [],
               "selected_types": [
                 "dead",
                 "imposed"
@@ -5185,6 +6017,31 @@
         "title": "ReactionOut",
         "type": "object"
       },
+      "ReapplyPreset": {
+        "additionalProperties": false,
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "reapply_preset",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "ReapplyPreset",
+        "type": "object"
+      },
       "RecoverProjectRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5387,6 +6244,36 @@
           "status"
         ],
         "title": "SectionOut",
+        "type": "object"
+      },
+      "SetLoadTypes": {
+        "additionalProperties": false,
+        "properties": {
+          "selected": {
+            "items": {
+              "enum": [
+                "dead",
+                "superimposed_dead",
+                "imposed",
+                "roof_imposed",
+                "wind"
+              ],
+              "type": "string"
+            },
+            "title": "Selected",
+            "type": "array"
+          },
+          "type": {
+            "const": "set_load_types",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "selected"
+        ],
+        "title": "SetLoadTypes",
         "type": "object"
       },
       "SetProperty": {
@@ -7110,6 +7997,204 @@
         "title": "Wall",
         "type": "object"
       },
+      "WallLoadIn": {
+        "additionalProperties": false,
+        "properties": {
+          "height": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height",
+            "type": "number"
+          },
+          "mode": {
+            "enum": [
+              "unit_weight",
+              "area_weight"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "openings_percent": {
+            "default": 0.0,
+            "exclusiveMaximum": 100.0,
+            "minimum": 0.0,
+            "title": "Openings Percent",
+            "type": "number"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          },
+          "unit_weight_kN_per_m3": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Weight Kn Per M3"
+          },
+          "weight_kN_per_m2": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kn Per M2"
+          }
+        },
+        "required": [
+          "mode",
+          "height"
+        ],
+        "title": "WallLoadIn",
+        "type": "object"
+      },
+      "WallLoadInputs": {
+        "additionalProperties": false,
+        "description": "Wall-load helper inputs (founder): h × t × γ, or h × weight per m², less openings.",
+        "properties": {
+          "height_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "mode": {
+            "enum": [
+              "unit_weight",
+              "area_weight"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "openings_percent": {
+            "default": 0.0,
+            "exclusiveMaximum": 100.0,
+            "minimum": 0.0,
+            "title": "Openings Percent",
+            "type": "number"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          },
+          "unit_weight_kN_per_m3": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Weight Kn Per M3"
+          },
+          "weight_kN_per_m2": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kn Per M2"
+          }
+        },
+        "required": [
+          "mode",
+          "height_mm"
+        ],
+        "title": "WallLoadInputs",
+        "type": "object"
+      },
+      "WallLoadOut": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "number"
+          },
+          "mode": {
+            "enum": [
+              "unit_weight",
+              "area_weight"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "openings_percent": {
+            "title": "Openings Percent",
+            "type": "number"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          },
+          "unit_weight_kN_per_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Weight Kn Per M3"
+          },
+          "weight_kN_per_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kn Per M2"
+          }
+        },
+        "required": [
+          "mode",
+          "height",
+          "thickness_mm",
+          "unit_weight_kN_per_m3",
+          "weight_kN_per_m2",
+          "openings_percent"
+        ],
+        "title": "WallLoadOut",
+        "type": "object"
+      },
       "WallPlanOut": {
         "description": "A wall or core on the plan (world mm): drawn on every storey in `storey_ids`.",
         "properties": {
@@ -7345,19 +8430,30 @@
               "schema": {
                 "discriminator": {
                   "mapping": {
+                    "add_area_loads": "#/components/schemas/AddAreaLoads",
                     "add_beam": "#/components/schemas/AddBeam",
                     "add_cantilever_slab": "#/components/schemas/AddCantileverSlab",
                     "add_column": "#/components/schemas/AddColumn",
                     "add_foundation": "#/components/schemas/AddFoundation",
+                    "add_line_loads": "#/components/schemas/AddLineLoads",
+                    "add_point_load": "#/components/schemas/AddPointLoad",
+                    "add_preset": "#/components/schemas/AddPreset",
                     "add_slab": "#/components/schemas/AddSlab",
                     "add_soil": "#/components/schemas/AddSoil",
                     "add_wall": "#/components/schemas/AddWall",
+                    "apply_preset": "#/components/schemas/ApplyPreset",
                     "copy_storey": "#/components/schemas/CopyStorey",
                     "delete_elements": "#/components/schemas/DeleteElements",
+                    "delete_loads": "#/components/schemas/DeleteLoads",
+                    "delete_preset": "#/components/schemas/DeletePreset",
                     "delete_soil": "#/components/schemas/DeleteSoil",
+                    "edit_loads": "#/components/schemas/EditLoads",
+                    "edit_preset": "#/components/schemas/EditPreset",
                     "edit_soil": "#/components/schemas/EditSoil",
                     "move_column": "#/components/schemas/MoveColumn",
+                    "reapply_preset": "#/components/schemas/ReapplyPreset",
                     "rotate_columns": "#/components/schemas/RotateColumns",
+                    "set_load_types": "#/components/schemas/SetLoadTypes",
                     "set_property": "#/components/schemas/SetProperty"
                   },
                   "propertyName": "type"
@@ -7404,6 +8500,39 @@
                   },
                   {
                     "$ref": "#/components/schemas/CopyStorey"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetLoadTypes"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddAreaLoads"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddLineLoads"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddPointLoad"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EditLoads"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeleteLoads"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddPreset"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EditPreset"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeletePreset"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ApplyPreset"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReapplyPreset"
                   }
                 ],
                 "title": "Body"
@@ -7784,6 +8913,28 @@
           }
         },
         "summary": "Post Grid Visibility"
+      }
+    },
+    "/api/v1/project/loads": {
+      "get": {
+        "description": "The applied loads (display units), the loads library and the wall helper's last\ninputs. Reads the project only.",
+        "operationId": "get_loads_api_v1_project_loads_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Loads",
+        "tags": [
+          "loads"
+        ]
       }
     },
     "/api/v1/project/loads/combinations": {

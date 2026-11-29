@@ -59,6 +59,7 @@ def test_every_default_unit_has_decimals() -> None:
         "kN·m",
         "kN",
         "kN/m",
+        "kN/m²",  # area loads (spec 14 step 1b)
         "MPa",
         "mm²",
         "mm",

@@ -124,7 +124,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -707,7 +709,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -1375,7 +1379,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -2117,7 +2123,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -2907,7 +2915,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -3591,7 +3601,8 @@
           "C1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -3768,7 +3779,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -4512,7 +4525,8 @@
           "B1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -4701,7 +4715,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -5494,7 +5510,8 @@
           "C2"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -5759,7 +5776,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -6600,7 +6619,8 @@
           "C3"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {

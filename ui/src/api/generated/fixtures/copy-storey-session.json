@@ -124,7 +124,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -707,7 +709,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -1375,7 +1379,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -2126,7 +2132,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -2985,7 +2993,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -3746,7 +3756,8 @@
           "C1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -3924,7 +3935,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -4733,7 +4746,8 @@
           "C2"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -4936,7 +4950,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -5793,7 +5809,8 @@
           "C3"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -6021,7 +6038,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -6926,7 +6945,8 @@
           "C4"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -7167,7 +7187,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -8132,7 +8154,8 @@
           "B1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -8384,7 +8407,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -9407,7 +9432,8 @@
           "B2"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -9670,7 +9696,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -10751,7 +10779,8 @@
           "B3"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -11025,7 +11054,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -12204,7 +12235,8 @@
           "B4"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -12490,7 +12522,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -13724,7 +13758,8 @@
           "S1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -14035,7 +14070,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -15328,7 +15365,8 @@
           "B5"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -15629,7 +15667,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -17225,7 +17265,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -18576,7 +18618,8 @@
           ],
           "skipped": [],
           "summary_text": "9 copied"
-        }
+        },
+        "preset_preview": null
       }
     },
     {
@@ -18885,7 +18928,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -20291,7 +20336,8 @@
             }
           ],
           "summary_text": "16 copied, 2 skipped: 1 overlaps, 1 no closed panel"
-        }
+        },
+        "preset_preview": null
       }
     },
     {
@@ -20771,7 +20817,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -23063,7 +23111,8 @@
             }
           ],
           "summary_text": "16 copied, 2 skipped: 1 overlaps, 1 no closed panel"
-        }
+        },
+        "preset_preview": null
       }
     },
     {
@@ -23542,7 +23591,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -25778,7 +25829,8 @@
             }
           ],
           "summary_text": "0 copied, 9 skipped: already there"
-        }
+        },
+        "preset_preview": null
       }
     },
     {
@@ -26079,7 +26131,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],

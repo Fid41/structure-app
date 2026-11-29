@@ -212,6 +212,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/loads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Loads
+         * @description The applied loads (display units), the loads library and the wall helper's last
+         *     inputs. Reads the project only.
+         */
+        get: operations["get_loads_api_v1_project_loads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/project/loads/combinations": {
         parameters: {
             query?: never;
@@ -766,6 +787,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddAreaLoads */
+        AddAreaLoads: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Slab Ids */
+            slab_ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_area_loads";
+            /** Value Kn Per M2 */
+            value_kN_per_m2: number;
+        };
         /** AddBeam */
         AddBeam: {
             /** B Mm */
@@ -851,6 +894,29 @@ export interface components {
              */
             type: "add_foundation";
         };
+        /** AddLineLoads */
+        AddLineLoads: {
+            /** Beam Ids */
+            beam_ids: string[];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_line_loads";
+            /** Value Kn Per M */
+            value_kN_per_m?: number | null;
+            wall?: components["schemas"]["WallLoadIn"] | null;
+        };
         /**
          * AddLinesRequest
          * @description Append lines after the last line on `axis`, labelled by the engine. Three forms:
@@ -878,6 +944,44 @@ export interface components {
             spacing?: number | null;
             /** Text */
             text?: string | null;
+        };
+        /** AddPointLoad */
+        AddPointLoad: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Position */
+            position?: number | null;
+            /** Storey Id */
+            storey_id?: string | null;
+            /** Target Id */
+            target_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_point_load";
+            /** Value Kn */
+            value_kN: number;
+        };
+        /** AddPreset */
+        AddPreset: {
+            /** Items */
+            items: components["schemas"]["PresetItemIn"][];
+            /** Name */
+            name: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_preset";
         };
         /**
          * AddSlab
@@ -955,10 +1059,27 @@ export interface components {
             /** Spans */
             spans: components["schemas"]["SpanEnvelopeOut"][];
         };
+        /** ApplyPreset */
+        ApplyPreset: {
+            /** Id */
+            id: string;
+            /** Slab Ids */
+            slab_ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "apply_preset";
+        };
         /** AreaLoad */
         AreaLoad: {
             /** Case Id */
             case_id: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
             /** Id */
             id: string;
             /**
@@ -966,6 +1087,8 @@ export interface components {
              * @enum {string}
              */
             kind: "area";
+            /** Preset Id */
+            preset_id?: string | null;
             /** Target Id */
             target_id: string;
             /** Value N Per Mm2 */
@@ -1287,6 +1410,7 @@ export interface components {
             notice?: string | null;
             /** Path */
             path: string;
+            preset_preview?: components["schemas"]["PresetPreviewOut"] | null;
             preview?: components["schemas"]["DeletePreviewOut"] | null;
             project: components["schemas"]["Project"];
             view: components["schemas"]["ModelView"];
@@ -1497,6 +1621,26 @@ export interface components {
              */
             type: "delete_elements";
         };
+        /** DeleteLoads */
+        DeleteLoads: {
+            /** Ids */
+            ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "delete_loads";
+        };
+        /** DeletePreset */
+        DeletePreset: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "delete_preset";
+        };
         /** DeletePreviewOut */
         DeletePreviewOut: {
             /** Dependents */
@@ -1628,6 +1772,34 @@ export interface components {
             fywk_MPa: number;
             /** @default UK NA */
             national_annex: components["schemas"]["EC2NationalAnnex"];
+        };
+        /** EditLoads */
+        EditLoads: {
+            /** Description */
+            description?: string | null;
+            /** Ids */
+            ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "edit_loads";
+            /** Value */
+            value?: number | null;
+        };
+        /** EditPreset */
+        EditPreset: {
+            /** Id */
+            id: string;
+            /** Items */
+            items?: components["schemas"]["PresetItemIn"][] | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "edit_preset";
         };
         /**
          * EditSoil
@@ -2191,6 +2363,11 @@ export interface components {
         LineLoad: {
             /** Case Id */
             case_id: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
             /** Id */
             id: string;
             /**
@@ -2198,6 +2375,8 @@ export interface components {
              * @enum {string}
              */
             kind: "line";
+            /** Preset Id */
+            preset_id?: string | null;
             /** Target Id */
             target_id: string;
             /** Value N Per Mm */
@@ -2235,6 +2414,56 @@ export interface components {
             /** Load Types */
             load_types: components["schemas"]["LoadTypeOut"][];
         };
+        /** LoadOut */
+        LoadOut: {
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "area" | "line" | "point";
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Load Type Name */
+            load_type_name: string;
+            /** Position */
+            position: number | null;
+            /** Position Text */
+            position_text: string | null;
+            /** Preset Id */
+            preset_id: string | null;
+            /** Storey Id */
+            storey_id: string | null;
+            /** Target Id */
+            target_id: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "kN/m²" | "kN/m" | "kN";
+            /** Value */
+            value: number;
+            /** Value Text */
+            value_text: string;
+        };
+        /**
+         * LoadPreset
+         * @description A named set of area loads (spec 14 "loads library", e.g. "Office floor").
+         */
+        LoadPreset: {
+            /** Id */
+            id: string;
+            /** Items */
+            items: components["schemas"]["PresetItem"][];
+            /** Name */
+            name: string;
+        };
         /** LoadTypeOut */
         LoadTypeOut: {
             /**
@@ -2267,6 +2496,11 @@ export interface components {
              */
             cases: components["schemas"]["LoadCase"][];
             /**
+             * Library
+             * @default []
+             */
+            library: components["schemas"]["LoadPreset"][];
+            /**
              * Selected Types
              * @default [
              *       "dead",
@@ -2274,6 +2508,19 @@ export interface components {
              *     ]
              */
             selected_types: ("dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind")[];
+            wall_helper_last?: components["schemas"]["WallLoadInputs"] | null;
+        };
+        /** LoadsResponse */
+        LoadsResponse: {
+            /** Length Unit Label */
+            length_unit_label: string;
+            /** Loads */
+            loads: components["schemas"]["LoadOut"][];
+            /** Presets */
+            presets: components["schemas"]["PresetOut"][];
+            /** Selected Types */
+            selected_types: ("dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind")[];
+            wall_helper_last: components["schemas"]["WallLoadOut"] | null;
         };
         /**
          * LockState
@@ -2497,6 +2744,11 @@ export interface components {
         PointLoad: {
             /** Case Id */
             case_id: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
             /** Id */
             id: string;
             /**
@@ -2506,6 +2758,10 @@ export interface components {
             kind: "point";
             /** Position Mm */
             position_mm?: number | null;
+            /** Preset Id */
+            preset_id?: string | null;
+            /** Storey Id */
+            storey_id?: string | null;
             /** Target Id */
             target_id: string;
             /** Value N */
@@ -2541,6 +2797,62 @@ export interface components {
             /** Y Mm */
             y_mm: number;
         };
+        /** PresetItem */
+        PresetItem: {
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Value N Per Mm2 */
+            value_N_per_mm2: number;
+        };
+        /** PresetItemIn */
+        PresetItemIn: {
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Value Kn Per M2 */
+            value_kN_per_m2: number;
+        };
+        /** PresetItemOut */
+        PresetItemOut: {
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Name */
+            name: string;
+            /** Value Kn Per M2 */
+            value_kN_per_m2: number;
+            /** Value Text */
+            value_text: string;
+        };
+        /** PresetOut */
+        PresetOut: {
+            /** Id */
+            id: string;
+            /** Items */
+            items: components["schemas"]["PresetItemOut"][];
+            /** Name */
+            name: string;
+            /** Used By */
+            used_by: string[];
+        };
+        /** PresetPreviewOut */
+        PresetPreviewOut: {
+            /** Added */
+            added: number;
+            /** Preset Id */
+            preset_id: string;
+            /** Removed */
+            removed: string[];
+            /** Slabs */
+            slabs: string[];
+        };
         /** Project */
         Project: {
             /**
@@ -2562,6 +2874,7 @@ export interface components {
              * @default {
              *       "applied": [],
              *       "cases": [],
+             *       "library": [],
              *       "selected_types": [
              *         "dead",
              *         "imposed"
@@ -2904,6 +3217,21 @@ export interface components {
             /** Support */
             support: string;
         };
+        /** ReapplyPreset */
+        ReapplyPreset: {
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "reapply_preset";
+        };
         /** RecoverProjectRequest */
         RecoverProjectRequest: {
             /** Backup */
@@ -2990,6 +3318,16 @@ export interface components {
              * @enum {string}
              */
             unit: "kN·m" | "kN";
+        };
+        /** SetLoadTypes */
+        SetLoadTypes: {
+            /** Selected */
+            selected: ("dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_load_types";
         };
         /**
          * SetProperty
@@ -3617,6 +3955,69 @@ export interface components {
             /** Thickness Mm */
             thickness_mm: number;
         };
+        /** WallLoadIn */
+        WallLoadIn: {
+            /** Height */
+            height: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "unit_weight" | "area_weight";
+            /**
+             * Openings Percent
+             * @default 0
+             */
+            openings_percent: number;
+            /** Thickness Mm */
+            thickness_mm?: number | null;
+            /** Unit Weight Kn Per M3 */
+            unit_weight_kN_per_m3?: number | null;
+            /** Weight Kn Per M2 */
+            weight_kN_per_m2?: number | null;
+        };
+        /**
+         * WallLoadInputs
+         * @description Wall-load helper inputs (founder): h × t × γ, or h × weight per m², less openings.
+         */
+        WallLoadInputs: {
+            /** Height Mm */
+            height_mm: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "unit_weight" | "area_weight";
+            /**
+             * Openings Percent
+             * @default 0
+             */
+            openings_percent: number;
+            /** Thickness Mm */
+            thickness_mm?: number | null;
+            /** Unit Weight Kn Per M3 */
+            unit_weight_kN_per_m3?: number | null;
+            /** Weight Kn Per M2 */
+            weight_kN_per_m2?: number | null;
+        };
+        /** WallLoadOut */
+        WallLoadOut: {
+            /** Height */
+            height: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "unit_weight" | "area_weight";
+            /** Openings Percent */
+            openings_percent: number;
+            /** Thickness Mm */
+            thickness_mm: number | null;
+            /** Unit Weight Kn Per M3 */
+            unit_weight_kN_per_m3: number | null;
+            /** Weight Kn Per M2 */
+            weight_kN_per_m2: number | null;
+        };
         /**
          * WallPlanOut
          * @description A wall or core on the plan (world mm): drawn on every storey in `storey_ids`.
@@ -3711,7 +4112,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"];
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"];
             };
         };
         responses: {
@@ -4013,6 +4414,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_loads_api_v1_project_loads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadsResponse"];
                 };
             };
         };

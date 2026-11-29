@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 from engine.model.elements import BeamFlange, FoundationType, SlabType
 
 from .grids_storeys_schemas import ModelResponse
+from .loads_schemas import LoadCommand, PresetPreviewOut
 
 Finite = Annotated[float, Field(allow_inf_nan=False)]
 Size = Annotated[float, Field(gt=0, allow_inf_nan=False)]
@@ -230,7 +231,8 @@ Command = Annotated[
     | AddSoil
     | EditSoil
     | DeleteSoil
-    | CopyStorey,
+    | CopyStorey
+    | LoadCommand,
     Field(discriminator="type"),
 ]
 
@@ -265,3 +267,4 @@ class CommandResponse(ModelResponse):
     created: list[str]  # ids the command made (empty for edits and deletes)
     preview: DeletePreviewOut | None = None  # set for a dry-run delete; nothing changed
     copy_report: CopyReportOut | None = None  # set for copy_storey (dry run or not)
+    preset_preview: PresetPreviewOut | None = None  # set for a dry-run reapply_preset

@@ -134,7 +134,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -820,7 +822,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -1591,7 +1595,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -2471,7 +2477,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -3267,7 +3275,8 @@
           "C1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -3445,7 +3454,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -4302,7 +4313,8 @@
           "C2"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -4505,7 +4517,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -5423,7 +5437,8 @@
           "C3"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -5651,7 +5666,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -6617,7 +6634,8 @@
           "C4"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -6894,7 +6912,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -7939,7 +7959,8 @@
           "W1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -8201,7 +8222,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [],
           "results": [],
@@ -9510,7 +9533,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -10593,7 +10618,8 @@
           "SP1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -10871,7 +10897,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -12012,7 +12040,8 @@
           "F1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -12309,7 +12338,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -13561,7 +13592,8 @@
           "F3"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -13832,7 +13864,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -15230,7 +15264,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -16577,7 +16613,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -17695,7 +17733,8 @@
           "SP2"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -17961,7 +18000,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -19077,7 +19118,8 @@
         },
         "created": [],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -19343,7 +19385,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -20459,7 +20503,8 @@
         },
         "created": [],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -20725,7 +20770,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -21841,7 +21888,8 @@
         },
         "created": [],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -22127,7 +22175,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -23280,7 +23330,8 @@
           "SP3"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -23545,7 +23596,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -24661,7 +24714,8 @@
         },
         "created": [],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -24941,7 +24995,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -26118,7 +26174,8 @@
           "F1"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -26406,7 +26463,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -27639,7 +27698,8 @@
           "F2"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -27936,7 +27996,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -29226,7 +29288,8 @@
           "F3"
         ],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -29541,7 +29604,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -30828,7 +30893,8 @@
         },
         "created": [],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -31135,7 +31201,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -32729,7 +32797,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -34024,7 +34094,8 @@
           "loads": [],
           "warnings": []
         },
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -34311,7 +34382,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {
@@ -35542,7 +35615,8 @@
         },
         "created": [],
         "preview": null,
-        "copy_report": null
+        "copy_report": null,
+        "preset_preview": null
       }
     },
     {
@@ -35832,7 +35906,9 @@
               "imposed"
             ],
             "cases": [],
-            "applied": []
+            "applied": [],
+            "library": [],
+            "wall_helper_last": null
           },
           "soils": [
             {

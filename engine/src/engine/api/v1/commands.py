@@ -43,6 +43,8 @@ from .commands_schemas import (
     SkippedOut,
 )
 from .grids_storeys import model_view
+from .loads import reapply_preview, run_load_command
+from .loads_schemas import PresetPreviewOut, ReapplyPreset
 from .project import project_response, run_session_action, session_of
 
 router = APIRouter()
@@ -153,6 +155,8 @@ def _run(project: Project, body: Command) -> cmd.Applied:
             return cmd.delete_soil(project, body.id)
         case CopyStorey():  # handled with its report in post_command
             raise AssertionError("copy_storey is not a plain command")
+        case _:
+            return run_load_command(project, body)
 
 
 def _report_out(report: CopyReport) -> CopyReportOut:
@@ -185,6 +189,7 @@ def post_command(body: Command, request: Request) -> CommandResponse:
             created: list[str] = []
             preview: DeletePreviewOut | None = None
             copy_report: CopyReportOut | None = None
+            preset_preview: PresetPreviewOut | None = None
             try:
                 if isinstance(body, CopyStorey):
                     # One full model check on the result: a failure refuses the whole copy
@@ -195,6 +200,8 @@ def post_command(body: Command, request: Request) -> CommandResponse:
                     created = [c.id for c in result.report.copied]
                     if not body.dry_run and changed != current:
                         session.apply(result.label, changed)
+                elif isinstance(body, ReapplyPreset) and body.dry_run:
+                    preset_preview = reapply_preview(current, body)
                 elif isinstance(body, DeleteElements) and body.dry_run:
                     found = cmd.preview_delete(current, body.ids)
                     preview = DeletePreviewOut(
@@ -222,6 +229,7 @@ def post_command(body: Command, request: Request) -> CommandResponse:
             created=created,
             preview=preview,
             copy_report=copy_report,
+            preset_preview=preset_preview,
         )
 
     return run_session_action(run)

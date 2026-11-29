@@ -15,6 +15,7 @@ DEFAULT_DECIMALS: dict[str, int] = {
     "kN·m": 1,
     "kN": 1,
     "kN/m": 1,
+    "kN/m²": 2,  # area loads (spec 14)
     "MPa": 2,
     "mm²": 0,
     "mm": 0,
