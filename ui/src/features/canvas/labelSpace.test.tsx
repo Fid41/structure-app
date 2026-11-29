@@ -91,12 +91,31 @@ describe("point load value placement", () => {
     expect(Number(text?.getAttribute("data-x"))).toBeCloseTo(118);
   });
 
-  it("hides the value when every place is taken; the arrow stays", () => {
+  const SHORT_RING = [
+    label("XXXXXXXXXXXX", 82, 471),
+    label("XXXXXXXXXXXX", 118, 471),
+    label("XXXXXXXXXXXX", 118, 529),
+    label("XXXXXXXXXXXX", 82, 529),
+  ];
+
+  it("takes the long arrow's ring when the short ring is taken", () => {
+    const { container } = layer({ slabs: [], beams: [], points: [point("L1", 0, 0)] }, SHORT_RING);
+    const text = container.querySelector('[data-name="point-load-text"]');
+    expect(text).not.toBeNull();
+    // long arrow upper left: tail (64, 464)
+    expect(Number(text?.getAttribute("data-x"))).toBeCloseTo(64);
+    // the shaft runs from the long tail onto the point (100, 500)
+    const shaft = container.querySelector('[data-name="point-load"] [data-konva="Line"]');
+    expect(JSON.parse(shaft?.getAttribute("data-points") ?? "[]")).toEqual([64, 464, 100, 500]);
+  });
+
+  it("hides the value when every place of both rings is taken; the arrow stays", () => {
     const blocking = [
-      label("XXXXXXXXXXXX", 82, 471),
-      label("XXXXXXXXXXXX", 118, 471),
-      label("XXXXXXXXXXXX", 118, 529),
-      label("XXXXXXXXXXXX", 82, 529),
+      ...SHORT_RING,
+      label("XXXXXXXXXXXX", 64, 453),
+      label("XXXXXXXXXXXX", 136, 453),
+      label("XXXXXXXXXXXX", 136, 547),
+      label("XXXXXXXXXXXX", 64, 547),
     ];
     const { container } = layer({ slabs: [], beams: [], points: [point("L1", 0, 0)] }, blocking);
     expect(container.querySelector('[data-name="point-load-text"]')).toBeNull();

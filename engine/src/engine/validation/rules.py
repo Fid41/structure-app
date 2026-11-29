@@ -19,7 +19,7 @@ from engine.validation.general_rules import (
     tall_without_walls,
 )
 from engine.validation.issues import Context, Issue, ValidationReport
-from engine.validation.slab_rules import slab_rules
+from engine.validation.slab_rules import slab_loads_not_distributed, slab_rules
 from engine.validation.support_rules import (
     beam_end_unsupported,
     cantilever_unsupported,
@@ -52,6 +52,7 @@ RULES: tuple[Rule, ...] = (
         ),
         slab_rules,
     ),
+    Rule(("SLAB_LOAD_NOT_DISTRIBUTED",), slab_loads_not_distributed),
     Rule(("NO_FOUNDATION",), no_foundation),
     Rule(("BEAM_ALONG_WALL",), beam_along_wall),
     Rule(("LARGE_SPAN",), large_spans),

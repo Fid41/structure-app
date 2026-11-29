@@ -3,7 +3,7 @@
 // band along each loaded beam with its text, an arrow with the value at each point load, and
 // a faint hatch over slabs without an imposed load. The load-type filter picks which of the
 // engine's texts is drawn. Slab text goes below the slab label's last (wrapped) line; a point
-// load's value takes the first free place round its arrow, clear of the element labels and
+// load's value takes the first free place round its arrow (short, then long arrow), clear of the element labels and
 // their status glyphs and of the other load texts, and is hidden when none is free. Positions are the engine's world points mapped to the screen;
 // nothing is summed or rounded here.
 import { Group, Line, Text } from "react-konva";
@@ -30,10 +30,12 @@ const BAND_OPACITY = 0.35;
 const HATCH_SPACING_px = 12;
 const HATCH_OPACITY = 0.35;
 const ARROW_px = 18; // shaft length, drawn from the upper left onto the point
+const ARROW_LONG_px = 36; // second ring: a longer arrow, the value further out
 const ARROW_HEAD_px = 5;
 const LOAD_TEXT_GAP_px = 3; // between the slab label's last line and the load text
 // Arrow directions tried in turn (screen: x right, y down): upper left, upper right, lower
-// right, lower left. The value sits beyond the arrow's tail.
+// right, lower left, first with the short arrow, then with the long one. The value sits
+// beyond the arrow's tail.
 const ARROW_DIRECTIONS: readonly [number, number][] = [
   [-1, -1],
   [1, -1],
@@ -136,11 +138,13 @@ export function LoadsLayer({
     .filter((p) => p.storey_id === storeyId && (filter === "all" || p.load_type === filter))
     .map((p) => {
       const at = worldToScreen(transform, p.at);
-      const places = ARROW_DIRECTIONS.map(([dx, dy]) => {
-        const tail = { x: at.x + dx * ARROW_px, y: at.y + dy * ARROW_px };
-        const centre = { x: tail.x, y: tail.y + dy * font };
-        return { tail, centre, box: centredBox(centre.x, centre.y, textWidth(p.text), font) };
-      });
+      const places = [ARROW_px, ARROW_LONG_px].flatMap((length) =>
+        ARROW_DIRECTIONS.map(([dx, dy]) => {
+          const tail = { x: at.x + dx * length, y: at.y + dy * length };
+          const centre = { x: tail.x, y: tail.y + dy * font };
+          return { tail, centre, box: centredBox(centre.x, centre.y, textWidth(p.text), font) };
+        }),
+      );
       const free = firstFree(places, taken);
       if (free !== null) taken.push(free.box);
       return { p, at, place: free ?? places[0], showText: free !== null };

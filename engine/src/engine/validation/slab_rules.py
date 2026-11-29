@@ -3,6 +3,8 @@ cantilever slab's support (founder, unit 3.7); these rules report it. Irregular 
 panels with an opening are errors (founder): the load takedown cannot spread their load.
 Modelling rules: no code clause."""
 
+from collections.abc import Sequence
+
 from engine.model.cantilever_slabs import (
     back_slab,
     no_back_slab_message,
@@ -10,6 +12,7 @@ from engine.model.cantilever_slabs import (
     polygons_overlap,
 )
 from engine.model.elements import Beam, Slab
+from engine.model.loads import AppliedLoad, LineLoad, PointLoad
 from engine.model.panels import Panel, contains, slab_panel, type_problem
 from engine.validation.issues import Context, Issue, element_keys
 from engine.validation.slabs import broken_message
@@ -32,6 +35,37 @@ def slab_rules(ctx: Context) -> list[Issue]:
         if issue is not None:
             issues.append(issue)
     return issues
+
+
+def slab_loads_not_distributed(ctx: Context) -> list[Issue]:
+    """Line and point loads on a slab: the load takedown cannot spread them to the slab's
+    supports yet (spec 15 step 1, founder), so they block analysis."""
+    issues: list[Issue] = []
+    for slab in ctx.of(Slab):
+        assert isinstance(slab, Slab)
+        message = not_distributed_message(ctx.project.loads.applied, slab.id)
+        if message is not None:
+            fix = "Move the load onto a beam, or remove it."
+            issues.append(_issue(ctx, "SLAB_LOAD_NOT_DISTRIBUTED", slab, message, fix))
+    return issues
+
+
+def not_distributed_message(applied: Sequence[AppliedLoad], slab_id: str) -> str | None:
+    """ "S3 has a line load that analysis can't distribute yet: …", or None."""
+    lines = sum(1 for a in applied if isinstance(a, LineLoad) and a.target_id == slab_id)
+    points = sum(1 for a in applied if isinstance(a, PointLoad) and a.target_id == slab_id)
+    parts = [
+        f"{'a' if n == 1 else n} {kind} load{'' if n == 1 else 's'}"
+        for n, kind in ((lines, "line"), (points, "point"))
+        if n
+    ]
+    if not parts:
+        return None
+    it = "it" if lines + points == 1 else "them"
+    return (
+        f"{slab_id} has {' and '.join(parts)} that analysis can't distribute yet: "
+        f"move {it} onto a beam, or remove {it}"
+    )
 
 
 def _rebound(slab: Slab) -> str:

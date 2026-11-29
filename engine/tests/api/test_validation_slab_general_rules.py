@@ -12,7 +12,8 @@ from fastapi.testclient import TestClient
 
 from engine.api import create_app
 from engine.model.elements import Slab, SlabCantilever
-from engine.model.project import revalidated
+from engine.model.loads import AreaLoad, LineLoad, LoadCase, PointLoad
+from engine.model.project import Project, revalidated
 
 from .test_commands import call, open_with_grid
 from .test_project import TOKEN
@@ -45,6 +46,46 @@ def test_broken_slab_boundary(frame: Model) -> None:
     assert found.severity == "error"
     assert found.message == "S1: its beams and walls no longer close exactly one panel"
     assert found.fix == "Restore the beams or walls round S1, or delete it and place it again."
+
+
+def with_slab_loads(project: Project, *loads: AreaLoad | LineLoad | PointLoad) -> Project:
+    case = LoadCase(id="imposed", name="Imposed", load_type="imposed")
+    updated = project.loads.model_copy(update={"cases": (case,), "applied": loads})
+    return revalidated(project.model_copy(update={"loads": updated}))
+
+
+def test_slab_line_load_is_an_error(frame: Model) -> None:
+    project = with_slab_loads(
+        frame.project(), LineLoad(id="L1", case_id="imposed", target_id="S1", value_N_per_mm=2.0)
+    )
+    (found,) = issues(project, "SLAB_LOAD_NOT_DISTRIBUTED")
+    assert (found.severity, found.select_keys) == ("error", ("element:S1",))
+    assert found.message == (
+        "S1 has a line load that analysis can't distribute yet: move it onto a beam, or remove it"
+    )
+    assert found.fix == "Move the load onto a beam, or remove it."
+
+
+def test_slab_line_and_point_loads_are_counted(frame: Model) -> None:
+    project = with_slab_loads(
+        frame.project(),
+        LineLoad(id="L1", case_id="imposed", target_id="S1", value_N_per_mm=2.0),
+        LineLoad(id="L2", case_id="imposed", target_id="S1", value_N_per_mm=1.0),
+        PointLoad(id="L3", case_id="imposed", target_id="S1", value_N=5000.0),
+    )
+    (found,) = issues(project, "SLAB_LOAD_NOT_DISTRIBUTED")
+    assert found.message == (
+        "S1 has 2 line loads and a point load that analysis can't distribute yet: "
+        "move them onto a beam, or remove them"
+    )
+
+
+def test_slab_area_load_is_not_an_error(frame: Model) -> None:
+    project = with_slab_loads(
+        frame.project(),
+        AreaLoad(id="L1", case_id="imposed", target_id="S1", value_N_per_mm2=0.0025),
+    )
+    assert issues(project, "SLAB_LOAD_NOT_DISTRIBUTED") == []
 
 
 def test_irregular_panel_is_an_error(model: Model) -> None:
