@@ -10,6 +10,8 @@ import { useProjectStore } from "../project/projectStore";
 import { StartScreen } from "../start/StartScreen";
 import { useEffect } from "react";
 import { AssignLoadDialog } from "../loads/AssignLoadDialog";
+import { CombinationsDialog } from "../loads/CombinationsDialog";
+import { LibraryDialog } from "../loads/LibraryDialog";
 import { LoadTypesDialog } from "../loads/LoadTypesDialog";
 import { useLoadsSync } from "../loads/loadsStore";
 import { useCanvasStore } from "../canvas/canvasStore";
@@ -113,6 +115,8 @@ export function AppShell() {
       <CopyStoreyDialog />
       <LoadTypesDialog />
       <AssignLoadDialog />
+      <LibraryDialog />
+      <CombinationsDialog />
       <SettingsDialog />
       <UnderlayDialog />
     </div>

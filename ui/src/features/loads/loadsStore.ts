@@ -17,7 +17,7 @@ export type LoadOut = components["schemas"]["LoadOut"];
 export type LoadKind = "area" | "line" | "point";
 type Command = Parameters<ReturnType<typeof useGridsStoreysStore.getState>["command"]>[0];
 
-export type LoadsDialog = null | "types" | LoadKind;
+export type LoadsDialog = null | "types" | "library" | "combinations" | LoadKind;
 
 interface LoadsState {
   loads: LoadsList | null;

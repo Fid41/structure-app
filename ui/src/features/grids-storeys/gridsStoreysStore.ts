@@ -22,6 +22,7 @@ type ModelResponse = Schemas["ModelResponse"];
 type CommandResponse = Schemas["CommandResponse"];
 export type DeletePreview = NonNullable<CommandResponse["preview"]>;
 export type CopyReport = NonNullable<CommandResponse["copy_report"]>;
+export type PresetPreview = NonNullable<CommandResponse["preset_preview"]>;
 /** An editing command (spec 10): the body of POST /api/v1/commands. */
 export type Command = PostBody<"/api/v1/commands">;
 export type AddLines =
@@ -59,6 +60,8 @@ interface GridsStoreysState {
   redo: () => Promise<boolean>;
   /** What deleting `ids` would remove (a dry run: nothing changes); null on a refusal. */
   previewDelete: (ids: string[]) => Promise<DeletePreview | null>;
+  /** What reapplying a load preset would replace (spec 14 step 2b; a dry run). */
+  previewReapply: (presetId: string) => Promise<PresetPreview | null>;
   /** Copy storey (spec 10 step 5): the engine's report; with `dryRun` nothing changes. */
   copyStorey: (source: string, targets: string[], dryRun: boolean) => Promise<CopyReport | null>;
   /** An underlay import, edit, view change or removal (spec 11 step 2b), in the queue. */
@@ -164,6 +167,19 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
           dry_run: true,
         });
         preview = response.preview ?? null;
+        return response;
+      }, EDITOR_SOURCE);
+      return ok ? preview : null;
+    },
+    previewReapply: async (presetId) => {
+      let preview: PresetPreview | null = null;
+      const ok = await edit(async () => {
+        const response = await enginePost("/api/v1/commands", {
+          type: "reapply_preset",
+          id: presetId,
+          dry_run: true,
+        });
+        preview = response.preset_preview ?? null;
         return response;
       }, EDITOR_SOURCE);
       return ok ? preview : null;

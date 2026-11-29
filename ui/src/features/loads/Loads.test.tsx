@@ -274,3 +274,112 @@ describe("concrete unit weight in Settings", () => {
     );
   });
 });
+
+describe("loads library", () => {
+  it("adds a preset, applies it, edits it, reapplies after the engine's preview, deletes it", async () => {
+    await openLoads("undo-delete"); // same settings as after the unit weight steps
+    select("S1", "S2");
+    fireEvent.click(command("Library…"));
+    let library = dialog("Loads library");
+    expect(library).toHaveTextContent("No presets yet.");
+    fireEvent.click(within(library).getByRole("button", { name: "New preset" }));
+    const form = within(library).getByRole("group", { name: "New preset" });
+    fireEvent.change(within(form).getByLabelText("Preset name"), {
+      target: { value: "Office floor" },
+    });
+    number(form, "Superimposed dead", "1.5");
+    number(form, "Imposed", "2.5");
+    fireEvent.click(within(form).getByRole("button", { name: "Add preset" }));
+    await sends("preset-add");
+    library = dialog("Loads library");
+    const preset = await within(library).findByRole("listitem", { name: "Preset Office floor" });
+    expect(preset).toHaveTextContent("Superimposed dead 1.50 · Imposed 2.50 kN/m²");
+    expect(preset).toHaveTextContent("Not applied");
+    fireEvent.click(within(preset).getByRole("button", { name: "Apply to S1, S2" }));
+    await sends("preset-add", "preset-apply");
+    await waitFor(() =>
+      expect(
+        within(dialog("Loads library")).getByRole("listitem", { name: "Preset Office floor" }),
+      ).toHaveTextContent("Applied to S1, S2"),
+    );
+    const item = () =>
+      within(dialog("Loads library")).getByRole("listitem", { name: "Preset Office floor" });
+    fireEvent.click(within(item()).getByRole("button", { name: "Edit" }));
+    const edit = within(dialog("Loads library")).getByRole("group", { name: "Edit Office floor" });
+    expect(within(edit).getByLabelText("Imposed")).toHaveValue("2.5");
+    number(edit, "Imposed", "3");
+    fireEvent.click(within(edit).getByRole("button", { name: "Save preset" }));
+    await sends("preset-add", "preset-apply", "preset-edit");
+    // the copied loads keep 2.50 until reapplied
+    const imposedOnS1 = () =>
+      useLoadsStore
+        .getState()
+        .loads?.loads.filter((l) => l.preset_id === "LP1" && l.load_type === "imposed")
+        .map((l) => l.value_text);
+    await waitFor(() => expect(imposedOnS1()).toEqual(["2.50", "2.50"]));
+    fireEvent.click(within(item()).getByRole("button", { name: "Reapply…" }));
+    await sends("preset-add", "preset-apply", "preset-edit", "preset-reapply-preview");
+    const alert = await within(item()).findByRole("alert");
+    expect(alert).toHaveTextContent("Replaces 4 loads on S1, S2 with 4 from Office floor.");
+    fireEvent.click(within(alert).getByRole("button", { name: "Reapply" }));
+    await sends(
+      "preset-add",
+      "preset-apply",
+      "preset-edit",
+      "preset-reapply-preview",
+      "preset-reapply",
+    );
+    await waitFor(() => expect(imposedOnS1()).toEqual(["3.00", "3.00"]));
+    fireEvent.click(within(item()).getByRole("button", { name: "Delete" }));
+    await sends(
+      "preset-add",
+      "preset-apply",
+      "preset-edit",
+      "preset-reapply-preview",
+      "preset-reapply",
+      "preset-delete",
+    );
+    await waitFor(() => expect(dialog("Loads library")).toHaveTextContent("No presets yet."));
+  });
+
+  it("Apply needs slabs selected", async () => {
+    await openLoads("preset-add");
+    select("B1");
+    fireEvent.click(command("Library…"));
+    const preset = within(dialog("Loads library")).getByRole("listitem", {
+      name: "Preset Office floor",
+    });
+    expect(within(preset).getByRole("button", { name: "Apply to selected slabs" })).toBeDisabled();
+  });
+});
+
+describe("combinations", () => {
+  it("prints the engine's combinations, factor working and clause for the ticked types", async () => {
+    await openLoads("types-sdl");
+    fireEvent.click(command("Combinations"));
+    const table = within(dialog("Load combinations")).getByRole("table");
+    const engine = recorded("combinations-after-types-sdl", LOADS_STEPS).response as {
+      combinations: {
+        name: string;
+        clause: string;
+        factors: { load_type: string; text: string }[];
+      }[];
+    };
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent),
+    ).toEqual(["Combination", "Dead", "Superimposed dead", "Imposed", "Clause"]);
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(engine.combinations.length);
+    engine.combinations.forEach((c, i) => {
+      const cells = within(rows[i] as HTMLElement)
+        .getAllByRole("cell")
+        .map((td) => td.textContent);
+      expect(within(rows[i] as HTMLElement).getByRole("rowheader")).toHaveTextContent(c.name);
+      const text = (type: string) => c.factors.find((f) => f.load_type === type)?.text ?? "–";
+      expect(cells).toEqual([text("dead"), text("superimposed_dead"), text("imposed"), c.clause]);
+    });
+    expect(dialog("Load combinations")).toHaveTextContent("Self-weight uses 24 kN/m³.");
+  });
+});

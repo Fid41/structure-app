@@ -61,6 +61,15 @@ WALL_A = {
 }
 WALL_B = {"mode": "area_weight", "height": 3000, "weight_kN_per_m2": 3.6, "openings_percent": 20}
 
+OFFICE = [
+    {"load_type": "superimposed_dead", "value_kN_per_m2": 1.5},
+    {"load_type": "imposed", "value_kN_per_m2": 2.5},
+]
+OFFICE_EDITED = [
+    {"load_type": "superimposed_dead", "value_kN_per_m2": 1.5},
+    {"load_type": "imposed", "value_kN_per_m2": 3},
+]
+
 # (name, method, route under /api/v1, body, expected status); "settings-*" bodies are built
 # from the current settings when recorded.
 _EDITS: list[tuple[str, str, str, Any, int]] = [
@@ -184,6 +193,42 @@ _EDITS: list[tuple[str, str, str, Any, int]] = [
     ("undo-delete", "POST", "undo", None, 200),
     ("settings-unit-weight", "POST", "project/settings", 23.5, 200),
     ("settings-code-default", "POST", "project/settings", None, 200),
+    (
+        "preset-add",
+        "POST",
+        "commands",
+        {"type": "add_preset", "name": "Office floor", "items": OFFICE},
+        200,
+    ),
+    (
+        "preset-apply",
+        "POST",
+        "commands",
+        {"type": "apply_preset", "id": "LP1", "slab_ids": ["S1", "S2"]},
+        200,
+    ),
+    (
+        "preset-edit",
+        "POST",
+        "commands",
+        {"type": "edit_preset", "id": "LP1", "name": "Office floor", "items": OFFICE_EDITED},
+        200,
+    ),
+    (
+        "preset-reapply-preview",
+        "POST",
+        "commands",
+        {"type": "reapply_preset", "id": "LP1", "dry_run": True},
+        200,
+    ),
+    (
+        "preset-reapply",
+        "POST",
+        "commands",
+        {"type": "reapply_preset", "id": "LP1", "dry_run": False},
+        200,
+    ),
+    ("preset-delete", "POST", "commands", {"type": "delete_preset", "id": "LP1"}, 200),
 ]
 
 _SETUP: list[tuple[str, str, str, Any, int]] = [
@@ -288,6 +333,20 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
         for n in ("settings-unit-weight", "settings-code-default")
     ]
     assert weights == [(23.5, False), (24, True)]
+    applied = by_name["loads-after-preset-apply"]["presets"][0]
+    assert (applied["used_by"], [i["value_text"] for i in applied["items"]]) == (
+        ["S1", "S2"],
+        ["1.50", "2.50"],
+    )
+    preview = by_name["preset-reapply-preview"]["preset_preview"]
+    assert (preview["slabs"], preview["added"]) == (["S1", "S2"], 4)
+    reapplied = by_name["loads-after-preset-reapply"]["loads"]
+    assert {
+        x["value_text"]
+        for x in reapplied
+        if x["preset_id"] == "LP1" and x["load_type"] == "imposed"
+    } == {"3.00"}
+    assert by_name["loads-after-preset-delete"]["presets"] == []
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

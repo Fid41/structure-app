@@ -437,8 +437,20 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
           id: "library",
           label: "Library",
           commands: [
-            placeholder("library", "Library…", Library, "14 step 2b"),
-            placeholder("combinations", "Combinations", Combine, "14 step 2b"),
+            {
+              id: "library",
+              label: "Library…",
+              icon: Library,
+              disabledReason: loadsReady ? undefined : "Reading the loads…",
+              run: () => useLoadsStore.getState().setDialog("library"),
+            },
+            {
+              id: "combinations",
+              label: "Combinations",
+              icon: Combine,
+              disabledReason: loadsReady ? undefined : "Reading the loads…",
+              run: () => useLoadsStore.getState().setDialog("combinations"),
+            },
           ],
         },
       ];
