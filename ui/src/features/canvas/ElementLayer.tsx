@@ -31,6 +31,7 @@ import {
   type WorldPoint,
 } from "./transform";
 import type { CanvasColours } from "./useCanvasColours";
+import { centredBox, wrappedLines, type Box } from "./labelSpace";
 import { SEVERITY_GLYPH, type Severity } from "../validation/issueView";
 
 export const ELEMENT_STROKE_px = 2;
@@ -280,6 +281,42 @@ function labelAlong(m: LinearPlan, width_mm: number, t: ViewTransform) {
   };
 }
 
+/** Every element label and size text drawn on the shown storey (screen positions). */
+export function labelItems(plans: StoreyPlans, transform: ViewTransform, showSizes: boolean) {
+  return [
+    ...plans.foundations.map((f) => footprintLabel(f, transform)),
+    ...plans.columns.flatMap((c) => columnLabels(c, transform, showSizes)),
+    ...plans.slabs.flatMap((s) => slabLabel(s, transform, showSizes)),
+    ...plans.beams.map((b) => linearLabel(b, b.b_mm, transform, showSizes)),
+    ...plans.walls.map((w) => wallLabel(w, transform, showSizes)),
+  ];
+}
+export type LabelItem = ReturnType<typeof labelItems>[number];
+
+/** Lines a label takes in its centred text box (it wraps at LABEL_BOX_px). */
+export function labelLines(text: string): number {
+  return wrappedLines(text, LABEL_BOX_px, ELEMENT_LABEL_FONT_px);
+}
+
+/** The screen boxes of the labels and, where the model check marks the element, its glyph. */
+export function labelBoxes(items: readonly LabelItem[], marks: IssueMarks): Box[] {
+  return items.map((item) => {
+    const lines = labelLines(item.text);
+    const font = ELEMENT_LABEL_FONT_px;
+    const text = Math.min(item.text.length * font * CHAR_WIDTH_ratio, LABEL_BOX_px);
+    const badge =
+      marks.has(item.plan.id) && item.name === "element-label" ? font + BADGE_GAP_px : 0;
+    // first line centred on (x, y); further lines below it; the glyph before the text
+    return centredBox(
+      item.x,
+      item.y + ((lines - 1) * font) / 2,
+      text + 2 * badge,
+      lines * font,
+      item.rotation,
+    );
+  });
+}
+
 function Labels({
   plans,
   transform,
@@ -293,13 +330,7 @@ function Labels({
   showSizes: boolean;
   marks: IssueMarks;
 }) {
-  const items = [
-    ...plans.foundations.map((f) => footprintLabel(f, transform)),
-    ...plans.columns.flatMap((c) => columnLabels(c, transform, showSizes)),
-    ...plans.slabs.flatMap((s) => slabLabel(s, transform, showSizes)),
-    ...plans.beams.map((b) => linearLabel(b, b.b_mm, transform, showSizes)),
-    ...plans.walls.map((w) => wallLabel(w, transform, showSizes)),
-  ];
+  const items = labelItems(plans, transform, showSizes);
   return (
     <Group name="element-labels" listening={false}>
       {items.map(({ key, name, text, plan, x, y, rotation }) => (

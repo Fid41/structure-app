@@ -454,6 +454,34 @@ describe("loads on the plan", () => {
     );
   });
 
+  it("slab load text sits below the wrapped slab label; point values clear every label", async () => {
+    await openLoads("point-column");
+    act(() => useCanvasStore.getState().setTransform({ scale: 0.05, tx: 100, ty: 500 }));
+    const font = 11;
+    const at = (n: Element, key: string) => Number(n.getAttribute(`data-${key}`));
+    const slabLabel = nodes("element-label").find((n) => n.textContent?.startsWith("S1 "));
+    const slabLoad = nodes("slab-load-text").find((n) => n.getAttribute("data-id") === "S1");
+    if (!slabLabel || !slabLoad) throw new Error("S1 label and load text");
+    expect(slabLabel.textContent).toBe("S1 150 two-way"); // wraps to two lines in its box
+    // first line centred on the label's y; the second below it; the load text under both
+    expect(at(slabLoad, "y")).toBeGreaterThanOrEqual(at(slabLabel, "y") - font / 2 + 2 * font);
+    const boxOf = (n: Element, centred: boolean) => {
+      const w = (n.textContent ?? "").length * font * 0.55;
+      const x = at(n, "x");
+      const y = at(n, "y");
+      return centred
+        ? { x0: x - w / 2, x1: x + w / 2, y0: y - font / 2, y1: y + font / 2 }
+        : { x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + font };
+    };
+    const hit = (a: ReturnType<typeof boxOf>, b: ReturnType<typeof boxOf>) =>
+      a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+    const labels = [...nodes("element-label"), ...nodes("element-size"), ...nodes("issue-badge")];
+    const values = nodes("point-load-text");
+    expect(values.map((n) => n.textContent)).toEqual(["25.0 kN", "40.0 kN"]);
+    for (const value of values)
+      for (const l of labels) expect(hit(boxOf(value, false), boxOf(l, true))).toBe(false);
+  });
+
   it("hatches slabs without an imposed load; no load text where none", async () => {
     await openLoads("types-sdl");
     act(() => useCanvasStore.getState().setTransform({ scale: 0.05, tx: 100, ty: 500 }));

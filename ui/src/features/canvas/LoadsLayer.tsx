@@ -2,12 +2,23 @@
 // (under the slab's own label, only where the slab is wide enough on screen to hold it), a
 // band along each loaded beam with its text, an arrow with the value at each point load, and
 // a faint hatch over slabs without an imposed load. The load-type filter picks which of the
-// engine's texts is drawn. Positions are the engine's world points mapped to the screen;
+// engine's texts is drawn. Slab text goes below the slab label's last (wrapped) line; a point
+// load's value takes the first free place round its arrow, clear of the element labels and
+// their status glyphs and of the other load texts, and is hidden when none is free. Positions are the engine's world points mapped to the screen;
 // nothing is summed or rounded here.
 import { Group, Line, Text } from "react-konva";
 import type { components } from "../../api/generated/schema";
 import type { LoadFilter } from "../shell/layoutStore";
-import { CHAR_WIDTH_ratio, ELEMENT_LABEL_FONT_px, FONT_FAMILY } from "./ElementLayer";
+import {
+  CHAR_WIDTH_ratio,
+  ELEMENT_LABEL_FONT_px,
+  FONT_FAMILY,
+  labelBoxes,
+  labelLines,
+  type IssueMarks,
+  type LabelItem,
+} from "./ElementLayer";
+import { centredBox, firstFree, type Box } from "./labelSpace";
 import type { SlabPlan } from "./placement";
 import { screenRotation, worldToScreen, type ViewTransform } from "./transform";
 import type { CanvasColours } from "./useCanvasColours";
@@ -20,7 +31,15 @@ const HATCH_SPACING_px = 12;
 const HATCH_OPACITY = 0.35;
 const ARROW_px = 18; // shaft length, drawn from the upper left onto the point
 const ARROW_HEAD_px = 5;
-const LOAD_TEXT_DROP_px = ELEMENT_LABEL_FONT_px * 1.4; // under the slab's own label
+const LOAD_TEXT_GAP_px = 3; // between the slab label's last line and the load text
+// Arrow directions tried in turn (screen: x right, y down): upper left, upper right, lower
+// right, lower left. The value sits beyond the arrow's tail.
+const ARROW_DIRECTIONS: readonly [number, number][] = [
+  [-1, -1],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+];
 const BEAM_TEXT_GAP_px = BAND_WIDTH_px / 2 + ELEMENT_LABEL_FONT_px; // on the band's lower side
 
 /** The text shown for the filter (the engine's), or null. */
@@ -62,6 +81,8 @@ function Hatch({ points, colour }: { points: { x: number; y: number }[]; colour:
   );
 }
 
+const textWidth = (text: string) => text.length * ELEMENT_LABEL_FONT_px * CHAR_WIDTH_ratio;
+
 export function LoadsLayer({
   plan,
   slabs,
@@ -69,8 +90,13 @@ export function LoadsLayer({
   filter,
   transform,
   colours,
+  labels,
+  marks,
 }: {
   plan: LoadsPlan;
+  /** The element labels drawn on this storey (their screen places). */
+  labels: readonly LabelItem[];
+  marks: IssueMarks;
   /** The shown storey's slabs (their outlines). */
   slabs: readonly SlabPlan[];
   storeyId: string;
@@ -88,7 +114,36 @@ export function LoadsLayer({
       const screen = polygon.map((p) => worldToScreen(transform, p));
       const text = textFor(s.texts, filter);
       const at = worldToScreen(transform, s.label_point);
-      return [{ s, screen, text: text !== null && fits(screen, text) ? text : null, at }];
+      // below the slab label's last line (the label wraps in its text box)
+      const own = labels.find((l) => l.name === "element-label" && l.plan.id === s.slab_id);
+      const top =
+        own === undefined
+          ? at.y
+          : own.y -
+            ELEMENT_LABEL_FONT_px / 2 +
+            labelLines(own.text) * ELEMENT_LABEL_FONT_px +
+            LOAD_TEXT_GAP_px;
+      return [{ s, screen, text: text !== null && fits(screen, text) ? text : null, at, top }];
+    });
+  const font = ELEMENT_LABEL_FONT_px;
+  const taken: Box[] = [
+    ...labelBoxes(labels, marks),
+    ...slabItems.flatMap(({ text, at, top }) =>
+      text === null ? [] : [centredBox(at.x, top + font / 2, textWidth(text), font)],
+    ),
+  ];
+  const points = plan.points
+    .filter((p) => p.storey_id === storeyId && (filter === "all" || p.load_type === filter))
+    .map((p) => {
+      const at = worldToScreen(transform, p.at);
+      const places = ARROW_DIRECTIONS.map(([dx, dy]) => {
+        const tail = { x: at.x + dx * ARROW_px, y: at.y + dy * ARROW_px };
+        const centre = { x: tail.x, y: tail.y + dy * font };
+        return { tail, centre, box: centredBox(centre.x, centre.y, textWidth(p.text), font) };
+      });
+      const free = firstFree(places, taken);
+      if (free !== null) taken.push(free.box);
+      return { p, at, place: free ?? places[0], showText: free !== null };
     });
   return (
     <Group name="loads" listening={false}>
@@ -97,7 +152,7 @@ export function LoadsLayer({
         .map(({ s, screen }) => (
           <Hatch key={`hatch-${s.slab_id}`} points={screen} colour={colours.grid} />
         ))}
-      {slabItems.map(({ s, text, at }) =>
+      {slabItems.map(({ s, text, at, top }) =>
         text === null ? null : (
           <Text
             key={`slab-${s.slab_id}`}
@@ -105,7 +160,7 @@ export function LoadsLayer({
             id={s.slab_id}
             text={text}
             x={at.x}
-            y={at.y + LOAD_TEXT_DROP_px}
+            y={top}
             offsetX={(text.length * ELEMENT_LABEL_FONT_px * CHAR_WIDTH_ratio) / 2}
             fill={colours.accent}
             {...label}
@@ -143,36 +198,40 @@ export function LoadsLayer({
             </Group>
           );
         })}
-      {plan.points
-        .filter((p) => p.storey_id === storeyId && (filter === "all" || p.load_type === filter))
-        .map((p) => {
-          const at = worldToScreen(transform, p.at);
-          const tail = { x: at.x - ARROW_px, y: at.y - ARROW_px };
-          return (
-            <Group key={`point-${p.load_id}`} name="point-load" id={p.load_id}>
-              <Line
-                points={[tail.x, tail.y, at.x, at.y]}
-                stroke={colours.accent}
-                strokeWidth={2}
-                listening={false}
-              />
-              <Line
-                points={[at.x - ARROW_HEAD_px, at.y, at.x, at.y, at.x, at.y - ARROW_HEAD_px]}
-                stroke={colours.accent}
-                strokeWidth={2}
-                listening={false}
-              />
+      {points.map(({ p, at, place, showText }) => {
+        const tail = place?.tail ?? at;
+        const head = ARROW_HEAD_px;
+        // the arrow head points back along the shaft (two short strokes from the point)
+        const dx = Math.sign(tail.x - at.x);
+        const dy = Math.sign(tail.y - at.y);
+        return (
+          <Group key={`point-${p.load_id}`} name="point-load" id={p.load_id}>
+            <Line
+              points={[tail.x, tail.y, at.x, at.y]}
+              stroke={colours.accent}
+              strokeWidth={2}
+              listening={false}
+            />
+            <Line
+              points={[at.x + dx * head, at.y, at.x, at.y, at.x, at.y + dy * head]}
+              stroke={colours.accent}
+              strokeWidth={2}
+              listening={false}
+            />
+            {showText && place && (
               <Text
                 name="point-load-text"
                 text={p.text}
-                x={tail.x}
-                y={tail.y - ELEMENT_LABEL_FONT_px}
+                x={place.centre.x}
+                y={place.centre.y - font / 2}
+                offsetX={textWidth(p.text) / 2}
                 fill={colours.accent}
                 {...label}
               />
-            </Group>
-          );
-        })}
+            )}
+          </Group>
+        );
+      })}
     </Group>
   );
 }

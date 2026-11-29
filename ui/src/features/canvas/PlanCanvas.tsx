@@ -11,7 +11,7 @@ import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
 import { useCanvasStore } from "./canvasStore";
-import { ElementLayer } from "./ElementLayer";
+import { ElementLayer, labelItems } from "./ElementLayer";
 import { LoadsLayer } from "./LoadsLayer";
 import { useLoadsStore } from "../loads/loadsStore";
 import { GridLayer } from "./GridLayer";
@@ -344,6 +344,8 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
                     filter={loadFilter}
                     transform={transform}
                     colours={colours}
+                    labels={labelItems(plans, transform, showSizes)}
+                    marks={marks}
                   />
                 )}
               {name === "annotations" && currentSnap !== null && (
