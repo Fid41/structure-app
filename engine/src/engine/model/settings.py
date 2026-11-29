@@ -27,7 +27,7 @@ from engine.codes.ec2.settings import (
 )
 from engine.codes.ec2.settings import SHORT_LABEL as EC2_SHORT_LABEL
 from engine.detailing.bars import DEFAULT_BAR_MARK, BarMark
-from engine.model.base import Finite, Frozen, Text, WholeMm
+from engine.model.base import Finite, Frozen, Positive, Text, WholeMm
 
 DesignCodeName = Literal["BS8110", "EC2"]
 BS8110Exposure = Literal["mild", "moderate", "severe", "very_severe", "most_severe"]
@@ -214,6 +214,9 @@ class ProjectSettings(Frozen):
     # Grid spacings, offsets, origin and storey heights are entered and shown in this unit.
     length_unit: LengthUnit = "mm"
     default_sizes: DefaultSizes = DefaultSizes()
+    # Reinforced concrete unit weight for self-weight (spec 14); None = the design code's
+    # default (`DesignCode.concrete_unit_weight_kN_per_m3`, VERIFY there).
+    concrete_unit_weight_kN_per_m3: Positive | None = None
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""
@@ -232,10 +235,17 @@ class ProjectSettings(Frozen):
 
     def design_basis(self) -> tuple[object, ...]:
         """The settings a design depends on: the chosen code with its edition and materials,
-        covers and bar mark (labels). Name, client, engineer, display units, base level,
-        grid label style, length unit and the other code's values are not part of it."""
+        covers, bar mark (labels) and the concrete unit weight (self-weight). Name, client,
+        engineer, display units, base level, grid label style, length unit and the other
+        code's values are not part of it."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
-        return (self.code, active, self.covers, self.bar_mark)
+        return (
+            self.code,
+            active,
+            self.covers,
+            self.bar_mark,
+            self.concrete_unit_weight_kN_per_m3,
+        )
 
 
 def affects_design(old: ProjectSettings, new: ProjectSettings) -> bool:

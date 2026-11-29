@@ -1286,6 +1286,41 @@
         "title": "ColumnPlanOut",
         "type": "object"
       },
+      "CombinationOut": {
+        "properties": {
+          "clause": {
+            "title": "Clause",
+            "type": "string"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/FactorOut"
+            },
+            "title": "Factors",
+            "type": "array"
+          },
+          "limit_state": {
+            "enum": [
+              "ULS",
+              "SLS"
+            ],
+            "title": "Limit State",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "limit_state",
+          "clause",
+          "factors"
+        ],
+        "title": "CombinationOut",
+        "type": "object"
+      },
       "CombinationRule": {
         "enum": [
           "6.10",
@@ -2217,6 +2252,46 @@
           "max_y_mm"
         ],
         "title": "ExtentOut",
+        "type": "object"
+      },
+      "FactorOut": {
+        "properties": {
+          "adverse": {
+            "title": "Adverse",
+            "type": "number"
+          },
+          "beneficial": {
+            "title": "Beneficial",
+            "type": "number"
+          },
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "load_type",
+          "name",
+          "adverse",
+          "beneficial",
+          "text"
+        ],
+        "title": "FactorOut",
         "type": "object"
       },
       "FlangeIn": {
@@ -3484,7 +3559,9 @@
           "load_type": {
             "enum": [
               "dead",
+              "superimposed_dead",
               "imposed",
+              "roof_imposed",
               "wind"
             ],
             "title": "Load Type",
@@ -3502,6 +3579,90 @@
           "load_type"
         ],
         "title": "LoadCase",
+        "type": "object"
+      },
+      "LoadCombinationsResponse": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "combinations": {
+            "items": {
+              "$ref": "#/components/schemas/CombinationOut"
+            },
+            "title": "Combinations",
+            "type": "array"
+          },
+          "concrete_unit_weight_is_default": {
+            "title": "Concrete Unit Weight Is Default",
+            "type": "boolean"
+          },
+          "concrete_unit_weight_kN_per_m3": {
+            "title": "Concrete Unit Weight Kn Per M3",
+            "type": "number"
+          },
+          "load_types": {
+            "items": {
+              "$ref": "#/components/schemas/LoadTypeOut"
+            },
+            "title": "Load Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code_label",
+          "load_types",
+          "concrete_unit_weight_kN_per_m3",
+          "concrete_unit_weight_is_default",
+          "combinations"
+        ],
+        "title": "LoadCombinationsResponse",
+        "type": "object"
+      },
+      "LoadTypeOut": {
+        "properties": {
+          "code_action": {
+            "enum": [
+              "dead",
+              "imposed",
+              "wind"
+            ],
+            "title": "Code Action",
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "selected": {
+            "title": "Selected",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code_action",
+          "selected",
+          "required"
+        ],
+        "title": "LoadTypeOut",
         "type": "object"
       },
       "Loads": {
@@ -3549,7 +3710,9 @@
             "items": {
               "enum": [
                 "dead",
+                "superimposed_dead",
                 "imposed",
+                "roof_imposed",
                 "wind"
               ],
               "type": "string"
@@ -4550,6 +4713,18 @@
             ],
             "title": "Code",
             "type": "string"
+          },
+          "concrete_unit_weight_kN_per_m3": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concrete Unit Weight Kn Per M3"
           },
           "covers": {
             "$ref": "#/components/schemas/Covers",
@@ -7609,6 +7784,27 @@
           }
         },
         "summary": "Post Grid Visibility"
+      }
+    },
+    "/api/v1/project/loads/combinations": {
+      "get": {
+        "operationId": "get_load_combinations_api_v1_project_loads_combinations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadCombinationsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Load Combinations",
+        "tags": [
+          "loads"
+        ]
       }
     },
     "/api/v1/project/open": {

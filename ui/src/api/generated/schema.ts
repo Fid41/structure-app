@@ -212,6 +212,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/project/loads/combinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Load Combinations */
+        get: operations["get_load_combinations_api_v1_project_loads_combinations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/project/open": {
         parameters: {
             query?: never;
@@ -1239,6 +1256,20 @@ export interface components {
             /** Storey Ids */
             storey_ids: string[];
         };
+        /** CombinationOut */
+        CombinationOut: {
+            /** Clause */
+            clause: string;
+            /** Factors */
+            factors: components["schemas"]["FactorOut"][];
+            /**
+             * Limit State
+             * @enum {string}
+             */
+            limit_state: "ULS" | "SLS";
+            /** Name */
+            name: string;
+        };
         /**
          * CombinationRule
          * @enum {string}
@@ -1681,6 +1712,22 @@ export interface components {
             min_x_mm: number;
             /** Min Y Mm */
             min_y_mm: number;
+        };
+        /** FactorOut */
+        FactorOut: {
+            /** Adverse */
+            adverse: number;
+            /** Beneficial */
+            beneficial: number;
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
         };
         /** FlangeIn */
         FlangeIn: {
@@ -2171,9 +2218,41 @@ export interface components {
              * Load Type
              * @enum {string}
              */
-            load_type: "dead" | "imposed" | "wind";
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
             /** Name */
             name: string;
+        };
+        /** LoadCombinationsResponse */
+        LoadCombinationsResponse: {
+            /** Code Label */
+            code_label: string;
+            /** Combinations */
+            combinations: components["schemas"]["CombinationOut"][];
+            /** Concrete Unit Weight Is Default */
+            concrete_unit_weight_is_default: boolean;
+            /** Concrete Unit Weight Kn Per M3 */
+            concrete_unit_weight_kN_per_m3: number;
+            /** Load Types */
+            load_types: components["schemas"]["LoadTypeOut"][];
+        };
+        /** LoadTypeOut */
+        LoadTypeOut: {
+            /**
+             * Code Action
+             * @enum {string}
+             */
+            code_action: "dead" | "imposed" | "wind";
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Name */
+            name: string;
+            /** Required */
+            required: boolean;
+            /** Selected */
+            selected: boolean;
         };
         /** Loads */
         Loads: {
@@ -2194,7 +2273,7 @@ export interface components {
              *       "imposed"
              *     ]
              */
-            selected_types: ("dead" | "imposed" | "wind")[];
+            selected_types: ("dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind")[];
         };
         /**
          * LockState
@@ -2639,6 +2718,8 @@ export interface components {
              * @enum {string}
              */
             code: "BS8110" | "EC2";
+            /** Concrete Unit Weight Kn Per M3 */
+            concrete_unit_weight_kN_per_m3?: number | null;
             /**
              * @default {
              *       "beam_mm": 30,
@@ -3932,6 +4013,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_load_combinations_api_v1_project_loads_combinations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadCombinationsResponse"];
                 };
             };
         };

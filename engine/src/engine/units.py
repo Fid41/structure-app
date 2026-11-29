@@ -59,6 +59,11 @@ def n_per_mm2_to_kn_per_m2(value_N_per_mm2: float) -> float:
     return value_N_per_mm2 * KPA_PER_MPA
 
 
+def kn_per_m3_to_n_per_mm3(value_kN_per_m3: float) -> float:
+    """1 kN/m³ = 1000 N / 10⁹ mm³."""
+    return value_kN_per_m3 * N_PER_KN / MM_PER_M**3
+
+
 MM_PER_LENGTH_UNIT = {"mm": 1.0, "m": MM_PER_M}  # project length units (unit 3.4)
 
 

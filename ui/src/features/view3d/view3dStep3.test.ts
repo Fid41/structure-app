@@ -90,9 +90,7 @@ describe("edge lines", () => {
     ]);
     const ghost = edges.find((e) => e.ghost);
     if (!ghost) throw new Error("ghost edges");
-    expect(round(alphas(ghost))).toEqual(
-      Array.from({ length: 24 }, () => EDGE_ALPHA_GHOST),
-    );
+    expect(round(alphas(ghost))).toEqual(Array.from({ length: 24 }, () => EDGE_ALPHA_GHOST));
   });
 
   it("the current storey's edges are stronger; changing storey rewrites only the two", () => {
