@@ -307,6 +307,12 @@ def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry) -> No
                 ("project", _json(project.settings)),
                 ("load_types", load_types),
                 ("view", _json(project.view)),
+                # the wall-load helper's last inputs (spec 14 step 1b); no row when none
+                *(
+                    [("wall_helper", _json(project.loads.wall_helper_last))]
+                    if project.loads.wall_helper_last is not None
+                    else []
+                ),
             ],
         )
         id_tables: tuple[tuple[str, Sequence[Grid | Storey | Node | SoilProfile]], ...] = (
@@ -329,6 +335,7 @@ def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry) -> No
         )
         loads = [("case", c.id, _json(c)) for c in project.loads.cases]
         loads += [(a.kind, a.id, _json(a)) for a in project.loads.applied]
+        loads += [("preset", p.id, _json(p)) for p in project.loads.library]
         rows(
             "INSERT INTO loads (kind, id, position, data) VALUES (?, ?, ?, ?)",
             [(kind, id_, i, data) for i, (kind, id_, data) in enumerate(loads)],
@@ -384,7 +391,12 @@ def _read(conn: sqlite3.Connection, path: Path) -> Project:
             "loads": {
                 "selected_types": json.loads(settings["load_types"]),
                 "cases": data("loads", "WHERE kind = 'case'"),
-                "applied": data("loads", "WHERE kind != 'case'"),
+                "applied": data("loads", "WHERE kind IN ('area', 'line', 'point')"),
+                # Files saved before spec 14 step 1b have no presets and no wall helper row.
+                "library": data("loads", "WHERE kind = 'preset'"),
+                "wall_helper_last": (
+                    json.loads(settings["wall_helper"]) if "wall_helper" in settings else None
+                ),
             },
             "soils": data("soils"),
             "results": data("results"),

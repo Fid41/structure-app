@@ -6,7 +6,16 @@ from engine.codes.bs8110.edition import BS8110Edition
 from engine.codes.ec2.settings import CombinationRule, EC2NationalAnnex
 from engine.model.elements import Beam, BeamFlange, Column, Foundation, Slab, SoilProfile, Wall
 from engine.model.geometry import Grid, GridLine, GridLineRef, Node, Storey
-from engine.model.loads import AreaLoad, LineLoad, LoadCase, Loads, PointLoad
+from engine.model.loads import (
+    AreaLoad,
+    LineLoad,
+    LoadCase,
+    LoadPreset,
+    Loads,
+    PointLoad,
+    PresetItem,
+    WallLoadInputs,
+)
 from engine.model.project import (
     DrawingEdit,
     ElementResult,
@@ -109,10 +118,27 @@ def full_project() -> Project:
             LoadCase(id="WX", name="Wind +X", load_type="wind"),
         ),
         applied=(
-            AreaLoad(id="L1", case_id="DL", target_id="S1", value_N_per_mm2=1.5e-3),
+            AreaLoad(
+                id="L1",
+                case_id="DL",
+                target_id="S1",
+                value_N_per_mm2=1.5e-3,
+                description="Finishes",
+                preset_id="LP1",
+            ),
             LineLoad(id="L2", case_id="DL", target_id="B1", value_N_per_mm=7.25),
             PointLoad(id="L3", case_id="LL", target_id="B2", value_N=-25e3, position_mm=1250),
             PointLoad(id="L4", case_id="WX", target_id="C1", value_N=4000),
+        ),
+        library=(
+            LoadPreset(
+                id="LP1",
+                name="Office floor",
+                items=(PresetItem(load_type="dead", value_N_per_mm2=1.5e-3),),
+            ),
+        ),
+        wall_helper_last=WallLoadInputs(
+            mode="area_weight", height_mm=3000, weight_kN_per_m2=3.6, openings_percent=20
         ),
     )
     soils = (

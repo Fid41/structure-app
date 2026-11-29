@@ -16,7 +16,7 @@ import engine
 from engine.model.base import Finite, Frozen, Id, Text
 from engine.model.elements import Beam, Column, Element, Foundation, Slab, SoilProfile, Wall
 from engine.model.geometry import Grid, Node, Storey, stacked_levels_mm
-from engine.model.loads import Loads
+from engine.model.loads import Loads, PointLoad
 from engine.model.settings import ProjectSettings
 from engine.model.underlays import UnderlayDrawing, UnderlayPlacement, UnderlayView
 from engine.units import mm_to_m
@@ -98,6 +98,7 @@ class Project(Frozen):
         _unique("soil", (s.id for s in self.soils))
         _unique("load case", (c.id for c in self.loads.cases))
         _unique("load", (a.id for a in self.loads.applied))
+        _unique("load preset", (p.id for p in self.loads.library))
         _unique("result", (r.element_id for r in self.results))
         _unique("override", (o.id for o in self.overrides))
         _unique("drawing edit", (d.element_id for d in self.drawing_edits))
@@ -148,10 +149,7 @@ class Project(Frozen):
         _foundation_supports(self.elements, [s.id for s in self.storeys])
         _underlays_known(self, storeys, nodes)
 
-        cases = {c.id for c in self.loads.cases}
-        for load in self.loads.applied:
-            _known(load.id, "load case", (load.case_id,), cases)
-            _known(load.id, "element", (load.target_id,), elements.keys())
+        _loads_valid(self, elements, storeys)
         for what, owners in (
             ("result", [r.element_id for r in self.results]),
             ("override", [o.element_id for o in self.overrides]),
@@ -414,3 +412,54 @@ def _known(owner: str, what: str, refs: Iterable[str], known: Iterable[str]) -> 
 def revalidated(project: Project) -> Project:
     """Run every model check again on a project built with `model_copy` (which skips them)."""
     return Project.model_validate(project.model_dump())
+
+
+_LOAD_TARGETS = {
+    "area": (Slab,),
+    "line": (Beam, Wall, Slab),
+    "point": (Beam, Column, Slab),
+}
+POINT_LOAD_TOLERANCE_mm = NODE_MERGE_TOLERANCE_mm  # a point load at the beam end is on it
+
+
+def _loads_valid(project: "Project", elements: dict[str, Element], storeys: set[str]) -> None:
+    """Applied loads point at known cases, presets and elements of the right kind; their
+    load type is selected; a beam point load lies on the beam; a column load's storey is one
+    the column spans (spec 14 step 1b)."""
+    loads = project.loads
+    cases = {c.id: c for c in loads.cases}
+    presets = {p.id for p in loads.library}
+    nodes = {n.id: n for n in project.nodes}
+    order = [s.id for s in project.storeys]
+    for load in loads.applied:
+        _known(load.id, "load case", (load.case_id,), cases.keys())
+        _known(load.id, "element", (load.target_id,), elements.keys())
+        if load.preset_id is not None:
+            _known(load.id, "load preset", (load.preset_id,), presets)
+        case_type = cases[load.case_id].load_type
+        if case_type not in loads.selected_types:
+            raise ValueError(f"{load.id}: load type {case_type} is not selected")
+        target = elements[load.target_id]
+        if not isinstance(target, _LOAD_TARGETS[load.kind]):
+            raise ValueError(f"{load.id}: a {load.kind} load cannot go on {target.id}")
+        if isinstance(load, PointLoad):
+            _point_load_fits(load, target, nodes, order, storeys)
+
+
+def _point_load_fits(
+    point: PointLoad, target: Element, nodes: dict[str, Node], order: list[str], storeys: set[str]
+) -> None:
+    if isinstance(target, Beam) and point.position_mm is not None:
+        a, b = nodes[target.start_node], nodes[target.end_node]
+        length = math.hypot(b.x_mm - a.x_mm, b.y_mm - a.y_mm)
+        if point.position_mm > length + POINT_LOAD_TOLERANCE_mm:
+            raise ValueError(
+                f"{point.id}: position {point.position_mm:g} mm is past the end of "
+                f"{target.id} ({length:g} mm long)"
+            )
+    if point.storey_id is not None:
+        _known(point.id, "storey", (point.storey_id,), storeys)
+        if isinstance(target, Column):
+            low, high = sorted((order.index(target.storey_from), order.index(target.storey_to)))
+            if not low <= order.index(point.storey_id) <= high:
+                raise ValueError(f"{point.id}: {target.id} is not on storey {point.storey_id}")

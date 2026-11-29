@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator
 
 from engine.codes.base import LoadType
-from engine.model.base import Finite, Frozen, Id, NonNegative, Text
+from engine.model.base import Finite, Frozen, Id, NonNegative, Positive, Text
 
 ProjectLoadType = Literal["dead", "superimposed_dead", "imposed", "roof_imposed", "wind"]
 PROJECT_LOAD_TYPES: tuple[ProjectLoadType, ...] = (
@@ -48,29 +48,70 @@ class LoadCase(Frozen):
     load_type: ProjectLoadType
 
 
-class AreaLoad(Frozen):
+# Hidden load cases (founder, spec 14 step 1b): one per load type, its id the load type, made
+# by the load commands; loads are named by their description.
+
+
+class _Applied(Frozen):
+    id: Id
+    case_id: Id
+    target_id: Id
+    description: Text = ""  # "Finishes", "Wall 3000 mm × 225 mm × 20 kN/m³"
+    preset_id: Id | None = None  # copied from this library preset (values are not linked)
+
+
+class AreaLoad(_Applied):
     kind: Literal["area"] = "area"
-    id: Id
-    case_id: Id
-    target_id: Id  # slab
-    value_N_per_mm2: Finite
+    value_N_per_mm2: Finite  # target: slab
 
 
-class LineLoad(Frozen):
+class LineLoad(_Applied):
     kind: Literal["line"] = "line"
-    id: Id
-    case_id: Id
-    target_id: Id  # beam, wall or slab
-    value_N_per_mm: Finite
+    value_N_per_mm: Finite  # target: beam (full length), wall or slab
 
 
-class PointLoad(Frozen):
+class PointLoad(_Applied):
     kind: Literal["point"] = "point"
+    value_N: Finite  # target: beam, column or slab
+    position_mm: NonNegative | None = None  # from the beam start; None at a node
+    storey_id: Id | None = None  # a column load: applied at this storey
+
+
+class PresetItem(Frozen):
+    load_type: ProjectLoadType
+    value_N_per_mm2: Positive
+
+
+class LoadPreset(Frozen):
+    """A named set of area loads (spec 14 "loads library", e.g. "Office floor")."""
+
     id: Id
-    case_id: Id
-    target_id: Id  # beam, column or slab
-    value_N: Finite
-    position_mm: NonNegative | None = None  # from the member start; None at a node
+    name: Text
+    items: tuple[PresetItem, ...] = Field(min_length=1)
+
+    @field_validator("items")
+    @classmethod
+    def _one_per_type(cls, items: tuple[PresetItem, ...]) -> tuple[PresetItem, ...]:
+        types = [i.load_type for i in items]
+        if len(set(types)) != len(types):
+            raise ValueError("a preset has one value per load type")
+        if "wind" in types:
+            raise ValueError("wind is calculated (spec 16), not entered")
+        return items
+
+
+WallLoadMode = Literal["unit_weight", "area_weight"]
+
+
+class WallLoadInputs(Frozen):
+    """Wall-load helper inputs (founder): h × t × γ, or h × weight per m², less openings."""
+
+    mode: WallLoadMode
+    height_mm: Positive
+    thickness_mm: Positive | None = None  # unit_weight mode
+    unit_weight_kN_per_m3: Positive | None = None  # unit_weight mode
+    weight_kN_per_m2: Positive | None = None  # area_weight mode
+    openings_percent: Annotated[float, Field(ge=0, lt=100, allow_inf_nan=False)] = 0.0
 
 
 AppliedLoad = Annotated[AreaLoad | LineLoad | PointLoad, Field(discriminator="kind")]
@@ -80,6 +121,9 @@ class Loads(Frozen):
     selected_types: tuple[ProjectLoadType, ...] = ("dead", "imposed")
     cases: tuple[LoadCase, ...] = ()
     applied: tuple[AppliedLoad, ...] = ()
+    library: tuple[LoadPreset, ...] = ()
+    # The wall-load helper's last inputs, offered next time (founder: remembered, not a default)
+    wall_helper_last: WallLoadInputs | None = None
 
     @field_validator("selected_types")
     @classmethod
