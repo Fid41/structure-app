@@ -153,7 +153,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 2
         },
         "view": {
           "length_unit": "mm",
@@ -837,7 +838,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 3
         },
         "view": {
           "length_unit": "mm",
@@ -1604,7 +1606,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 4
         },
         "view": {
           "length_unit": "mm",
@@ -2478,7 +2481,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 5
         },
         "view": {
           "length_unit": "mm",
@@ -3446,7 +3450,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 6
         },
         "view": {
           "length_unit": "mm",
@@ -4500,7 +4505,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 7
         },
         "view": {
           "length_unit": "mm",
@@ -5640,7 +5646,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C4",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -6877,7 +6884,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add wall W1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 9
         },
         "view": {
           "length_unit": "mm",
@@ -8178,7 +8186,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add wall W1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 9
         },
         "view": {
           "length_unit": "mm",
@@ -9490,7 +9499,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add soil SP1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 10
         },
         "view": {
           "length_unit": "mm",
@@ -10845,7 +10855,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add foundation F1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 11
         },
         "view": {
           "length_unit": "mm",
@@ -12274,7 +12285,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add 2 pads (F2, F3)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 12
         },
         "view": {
           "length_unit": "mm",
@@ -13782,7 +13794,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Add foundation F1",
-          "redo_label": "Add 2 pads (F2, F3)"
+          "redo_label": "Add 2 pads (F2, F3)",
+          "model_revision": 13
         },
         "view": {
           "length_unit": "mm",
@@ -15171,7 +15184,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Add soil SP1",
-          "redo_label": "Add foundation F1"
+          "redo_label": "Add foundation F1",
+          "model_revision": 14
         },
         "view": {
           "length_unit": "mm",
@@ -16520,7 +16534,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add soil SP2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 15
         },
         "view": {
           "length_unit": "mm",
@@ -17898,7 +17913,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit soil SP1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 16
         },
         "view": {
           "length_unit": "mm",
@@ -19274,7 +19290,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit soil SP1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 17
         },
         "view": {
           "length_unit": "mm",
@@ -20650,7 +20667,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit soil SP1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 18
         },
         "view": {
           "length_unit": "mm",
@@ -22054,7 +22072,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add soil SP3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 19
         },
         "view": {
           "length_unit": "mm",
@@ -23458,7 +23477,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Delete soil SP3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 20
         },
         "view": {
           "length_unit": "mm",
@@ -24848,7 +24868,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add foundation F1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 21
         },
         "view": {
           "length_unit": "mm",
@@ -26304,7 +26325,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add foundation F2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 22
         },
         "view": {
           "length_unit": "mm",
@@ -27822,7 +27844,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add foundation F3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 23
         },
         "view": {
           "length_unit": "mm",
@@ -29412,7 +29435,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit 2 elements: soil_ref",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 24
         },
         "view": {
           "length_unit": "mm",
@@ -30991,7 +31015,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Add foundation F3",
-          "redo_label": "Edit 2 elements: soil_ref"
+          "redo_label": "Edit 2 elements: soil_ref",
+          "model_revision": 25
         },
         "view": {
           "length_unit": "mm",
@@ -32570,7 +32595,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Add foundation F3",
-          "redo_label": "Edit 2 elements: soil_ref"
+          "redo_label": "Edit 2 elements: soil_ref",
+          "model_revision": 25
         },
         "view": {
           "length_unit": "mm",
@@ -34137,7 +34163,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Delete F3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 26
         },
         "view": {
           "length_unit": "mm",
@@ -35646,7 +35673,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Add foundation F3",
-          "redo_label": "Delete F3"
+          "redo_label": "Delete F3",
+          "model_revision": 27
         },
         "view": {
           "length_unit": "mm",

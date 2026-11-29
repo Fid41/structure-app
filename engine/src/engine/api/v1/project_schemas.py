@@ -70,6 +70,7 @@ class HistoryOut(BaseModel):
     can_redo: bool
     undo_label: str | None
     redo_label: str | None
+    model_revision: int  # changes with every model edit, undo and redo (not view changes)
 
 
 class ProjectResponse(BaseModel):

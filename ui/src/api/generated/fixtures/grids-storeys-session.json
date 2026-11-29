@@ -86,7 +86,8 @@
           "can_undo": false,
           "can_redo": false,
           "undo_label": null,
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 1
         },
         "view": {
           "length_unit": "mm",
@@ -314,7 +315,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 2
         },
         "view": {
           "length_unit": "mm",
@@ -625,7 +627,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 3
         },
         "view": {
           "length_unit": "mm",
@@ -1017,7 +1020,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 4
         },
         "view": {
           "length_unit": "mm",
@@ -1484,7 +1488,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit storey S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 5
         },
         "view": {
           "length_unit": "mm",
@@ -1951,7 +1956,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit storey S3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 6
         },
         "view": {
           "length_unit": "mm",
@@ -2434,7 +2440,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Reorder storeys",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 7
         },
         "view": {
           "length_unit": "mm",
@@ -2900,7 +2907,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Set base level",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -3358,7 +3366,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Delete storey S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 9
         },
         "view": {
           "length_unit": "mm",
@@ -3756,7 +3765,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 10
         },
         "view": {
           "length_unit": "mm",
@@ -4240,7 +4250,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 11
         },
         "view": {
           "length_unit": "mm",
@@ -5023,7 +5034,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 12
         },
         "view": {
           "length_unit": "mm",
@@ -6427,7 +6439,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 13
         },
         "view": {
           "length_unit": "mm",
@@ -7928,7 +7941,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 14
         },
         "view": {
           "length_unit": "mm",
@@ -9648,7 +9662,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 15
         },
         "view": {
           "length_unit": "mm",
@@ -11368,7 +11383,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 16
         },
         "view": {
           "length_unit": "mm",
@@ -13078,7 +13094,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 17
         },
         "view": {
           "length_unit": "mm",
@@ -14618,7 +14635,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 18
         },
         "view": {
           "length_unit": "mm",
@@ -16214,7 +16232,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 19
         },
         "view": {
           "length_unit": "mm",
@@ -17810,7 +17829,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 20
         },
         "view": {
           "length_unit": "mm",
@@ -19409,7 +19429,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 21
         },
         "view": {
           "length_unit": "mm",
@@ -21121,7 +21142,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 22
         },
         "view": {
           "length_unit": "mm",
@@ -22944,7 +22966,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 22
         },
         "view": {
           "length_unit": "mm",
@@ -24646,7 +24669,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 22
         },
         "view": {
           "length_unit": "mm",
@@ -26477,7 +26501,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 22
         },
         "view": {
           "length_unit": "mm",
@@ -28303,7 +28328,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add lines to grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 22
         },
         "view": {
           "length_unit": "mm",
@@ -30103,7 +30129,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Delete grid G2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 23
         },
         "view": {
           "length_unit": "mm",

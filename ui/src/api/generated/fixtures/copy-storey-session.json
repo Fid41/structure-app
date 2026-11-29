@@ -143,7 +143,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 2
         },
         "view": {
           "length_unit": "mm",
@@ -724,7 +725,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 3
         },
         "view": {
           "length_unit": "mm",
@@ -1388,7 +1390,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 4
         },
         "view": {
           "length_unit": "mm",
@@ -2133,7 +2136,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 5
         },
         "view": {
           "length_unit": "mm",
@@ -2984,7 +2988,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 6
         },
         "view": {
           "length_unit": "mm",
@@ -3915,7 +3920,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 7
         },
         "view": {
           "length_unit": "mm",
@@ -4919,7 +4925,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -5996,7 +6003,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C4",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 9
         },
         "view": {
           "length_unit": "mm",
@@ -7134,7 +7142,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 10
         },
         "view": {
           "length_unit": "mm",
@@ -8343,7 +8352,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 11
         },
         "view": {
           "length_unit": "mm",
@@ -9621,7 +9631,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 12
         },
         "view": {
           "length_unit": "mm",
@@ -10968,7 +10979,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B4",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 13
         },
         "view": {
           "length_unit": "mm",
@@ -12425,7 +12437,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add slab S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 14
         },
         "view": {
           "length_unit": "mm",
@@ -13962,7 +13975,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B5",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 15
         },
         "view": {
           "length_unit": "mm",
@@ -15548,7 +15562,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B5",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 15
         },
         "view": {
           "length_unit": "mm",
@@ -17136,7 +17151,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B5",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 15
         },
         "view": {
           "length_unit": "mm",
@@ -18788,7 +18804,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B5",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 15
         },
         "view": {
           "length_unit": "mm",
@@ -20666,7 +20683,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Copy Ground to First, Second (16 elements)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 16
         },
         "view": {
           "length_unit": "mm",
@@ -23429,7 +23447,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Copy Ground to First, Second (16 elements)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 16
         },
         "view": {
           "length_unit": "mm",
@@ -25958,7 +25977,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Add beam B5",
-          "redo_label": "Copy Ground to First, Second (16 elements)"
+          "redo_label": "Copy Ground to First, Second (16 elements)",
+          "model_revision": 17
         },
         "view": {
           "length_unit": "mm",

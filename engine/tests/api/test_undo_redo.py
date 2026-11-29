@@ -169,11 +169,13 @@ def test_undone_state_saves_and_reopens(client: TestClient, tmp_path: Path) -> N
     assert post(client, "close").json() == {"closed": True}
     reopened = post(client, "open", {"path": str(tmp_path / "job.mtsd")}).json()
     assert model_state(project_of(reopened)) == model_state(expected)
+    revision = reopened["history"]["model_revision"]
     assert reopened["history"] == {
         "can_undo": False,
         "can_redo": False,
         "undo_label": None,
         "redo_label": None,
+        "model_revision": revision,
     }
 
 
@@ -210,3 +212,15 @@ def test_routes_are_in_the_openapi_schema(client: TestClient) -> None:
     assert {"/api/v1/undo", "/api/v1/redo"} <= set(schema["paths"])
     assert "ModelView" in schema["components"]["schemas"]
     assert "GridsStoreysView" not in schema["components"]["schemas"]
+
+
+def test_model_revision_follows_model_edits_not_view_changes(client: TestClient) -> None:
+    """Spec 12 step 2: the UI marks its validation report out of date when this changes."""
+    start = call(client, "GET", "project/current")["history"]["model_revision"]
+    grid = {"lines": [{"label": "A", "axis": "x", "offset": 0}]}
+    added = call(client, "POST", "project/grids", grid)
+    assert added["history"]["model_revision"] == start + 1
+    hidden = call(client, "POST", "project/grids/G1/visibility", {"visible": False})
+    assert hidden["history"]["model_revision"] == start + 1  # view only
+    assert call(client, "POST", "undo")["history"]["model_revision"] == start + 2
+    assert call(client, "POST", "redo")["history"]["model_revision"] == start + 3

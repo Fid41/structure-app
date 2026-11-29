@@ -60,6 +60,7 @@ def project_response(opened: Opened) -> ProjectResponse:
             can_redo=opened.history.can_redo,
             undo_label=opened.history.undo_label,
             redo_label=opened.history.redo_label,
+            model_revision=opened.history.model_revision,
         ),
     )
 

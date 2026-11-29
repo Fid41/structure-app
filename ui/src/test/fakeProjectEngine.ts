@@ -37,7 +37,13 @@ export function projectResponse(
     code_label: codeLabel(settings),
     notice,
     // The engine clears the undo history on create / open / recover.
-    history: { can_undo: false, can_redo: false, undo_label: null, redo_label: null },
+    history: {
+      can_undo: false,
+      can_redo: false,
+      undo_label: null,
+      redo_label: null,
+      model_revision: 0,
+    },
     project: {
       meta: { created: TIME, modified: TIME, app_version: "test" },
       settings,

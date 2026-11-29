@@ -40,6 +40,9 @@ class HistoryState:
     can_redo: bool = False
     undo_label: str | None = None
     redo_label: str | None = None
+    # Goes up with every model edit, undo, redo and history reset (spec 12 step 2): the UI
+    # marks its validation report out of date when it changes. View-only edits leave it.
+    model_revision: int = 0
 
 
 def model_state(project: Project) -> tuple[object, ...]:
@@ -75,15 +78,18 @@ class History:
     def __init__(self, max_entries: int = HISTORY_MAX_ENTRIES) -> None:
         self._undo: deque[HistoryEntry] = deque(maxlen=max_entries)
         self._redo: list[HistoryEntry] = []
+        self._revision = 0
 
     def record(self, label: str, before: Project, after: Project) -> None:
         """A new edit: clears the redo stack."""
         self._undo.append(HistoryEntry(label, before, after))
         self._redo.clear()
+        self._revision += 1
 
     def clear(self) -> None:
         self._undo.clear()
         self._redo.clear()
+        self._revision += 1
 
     def undo(self, current: Project) -> tuple[Project, str]:
         if not self._undo:
@@ -92,6 +98,7 @@ class History:
         self._require_matches(current, entry.after)
         self._undo.pop()
         self._redo.append(entry)
+        self._revision += 1
         return restored(current, entry.before), entry.label
 
     def redo(self, current: Project) -> tuple[Project, str]:
@@ -101,12 +108,13 @@ class History:
         self._require_matches(current, entry.before)
         self._redo.pop()
         self._undo.append(entry)
+        self._revision += 1
         return restored(current, entry.after), entry.label
 
     def state(self) -> HistoryState:
         undo = self._undo[-1].label if self._undo else None
         redo = self._redo[-1].label if self._redo else None
-        return HistoryState(undo is not None, redo is not None, undo, redo)
+        return HistoryState(undo is not None, redo is not None, undo, redo, self._revision)
 
     def _require_matches(self, current: Project, expected: Project) -> None:
         """Guard: a model edit that bypassed the history would make undo drop it."""

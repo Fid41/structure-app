@@ -2886,6 +2886,10 @@
             "title": "Can Undo",
             "type": "boolean"
           },
+          "model_revision": {
+            "title": "Model Revision",
+            "type": "integer"
+          },
           "redo_label": {
             "anyOf": [
               {
@@ -2913,7 +2917,8 @@
           "can_undo",
           "can_redo",
           "undo_label",
-          "redo_label"
+          "redo_label",
+          "model_revision"
         ],
         "title": "HistoryOut",
         "type": "object"

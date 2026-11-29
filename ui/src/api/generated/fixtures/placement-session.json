@@ -153,7 +153,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 2
         },
         "view": {
           "length_unit": "mm",
@@ -837,7 +838,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 3
         },
         "view": {
           "length_unit": "mm",
@@ -1604,7 +1606,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 4
         },
         "view": {
           "length_unit": "mm",
@@ -2443,7 +2446,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 4
         },
         "view": {
           "length_unit": "mm",
@@ -3316,7 +3320,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 5
         },
         "view": {
           "length_unit": "mm",
@@ -4270,7 +4275,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 6
         },
         "view": {
           "length_unit": "mm",
@@ -5306,7 +5312,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 7
         },
         "view": {
           "length_unit": "mm",
@@ -6420,7 +6427,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -7605,7 +7613,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 9
         },
         "view": {
           "length_unit": "mm",
@@ -8874,7 +8883,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B3",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 10
         },
         "view": {
           "length_unit": "mm",
@@ -10238,7 +10248,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B4",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 11
         },
         "view": {
           "length_unit": "mm",
@@ -11685,7 +11696,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B5",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 12
         },
         "view": {
           "length_unit": "mm",
@@ -13223,7 +13235,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B6",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 13
         },
         "view": {
           "length_unit": "mm",
@@ -14793,7 +14806,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Rotate C1 90°",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 14
         },
         "view": {
           "length_unit": "mm",
@@ -16356,7 +16370,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Add beam B6",
-          "redo_label": "Rotate C1 90°"
+          "redo_label": "Rotate C1 90°",
+          "model_revision": 15
         },
         "view": {
           "length_unit": "mm",
@@ -17916,7 +17931,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Rotate C1 90°",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 16
         },
         "view": {
           "length_unit": "mm",
@@ -19483,7 +19499,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit C1: b_mm",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 17
         },
         "view": {
           "length_unit": "mm",
@@ -21054,7 +21071,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit 2 elements: h_mm",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 18
         },
         "view": {
           "length_unit": "mm",
@@ -22624,7 +22642,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit C1: angle_deg",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 19
         },
         "view": {
           "length_unit": "mm",
@@ -24194,7 +24213,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit C2: storey_to",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 20
         },
         "view": {
           "length_unit": "mm",
@@ -25758,7 +25778,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit B1: flange",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 21
         },
         "view": {
           "length_unit": "mm",
@@ -27324,7 +27345,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Edit C2: storey_to",
-          "redo_label": "Edit B1: flange"
+          "redo_label": "Edit B1: flange",
+          "model_revision": 22
         },
         "view": {
           "length_unit": "mm",
@@ -28897,7 +28919,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add wall W1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 23
         },
         "view": {
           "length_unit": "mm",
@@ -30552,7 +30575,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add wall W2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 24
         },
         "view": {
           "length_unit": "mm",
@@ -32318,7 +32342,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add slab S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 25
         },
         "view": {
           "length_unit": "mm",
@@ -34139,7 +34164,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add slab S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 25
         },
         "view": {
           "length_unit": "mm",
@@ -35941,7 +35967,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Delete B1 (+1 dependent)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 26
         },
         "view": {
           "length_unit": "mm",
@@ -37599,7 +37626,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Add slab S1",
-          "redo_label": "Delete B1 (+1 dependent)"
+          "redo_label": "Delete B1 (+1 dependent)",
+          "model_revision": 27
         },
         "view": {
           "length_unit": "mm",
@@ -39377,7 +39405,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Delete W1, W2 (+1 dependent)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 28
         },
         "view": {
           "length_unit": "mm",
@@ -40959,7 +40988,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B7",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 29
         },
         "view": {
           "length_unit": "mm",
@@ -42620,7 +42650,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add beam B7",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 29
         },
         "view": {
           "length_unit": "mm",
@@ -44239,7 +44270,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Delete W1, W2 (+1 dependent)",
-          "redo_label": "Add beam B7"
+          "redo_label": "Add beam B7",
+          "model_revision": 30
         },
         "view": {
           "length_unit": "mm",
@@ -45817,7 +45849,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add wall W1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 31
         },
         "view": {
           "length_unit": "mm",
@@ -47542,7 +47575,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add slab S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 32
         },
         "view": {
           "length_unit": "mm",
@@ -49321,7 +49355,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit S1: slab_type",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 33
         },
         "view": {
           "length_unit": "mm",
@@ -51116,7 +51151,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit 2 elements: thickness_mm",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 34
         },
         "view": {
           "length_unit": "mm",
@@ -52893,7 +52929,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit W1: is_core",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 35
         },
         "view": {
           "length_unit": "mm",
@@ -54663,7 +54700,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Edit 2 elements: thickness_mm",
-          "redo_label": "Edit W1: is_core"
+          "redo_label": "Edit W1: is_core",
+          "model_revision": 36
         },
         "view": {
           "length_unit": "mm",
@@ -56468,7 +56506,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add slab S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 37
         },
         "view": {
           "length_unit": "mm",
@@ -58314,7 +58353,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit S2: cantilever",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 38
         },
         "view": {
           "length_unit": "mm",
@@ -60156,7 +60196,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit 2 elements: thickness_mm",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 39
         },
         "view": {
           "length_unit": "mm",
@@ -61996,7 +62037,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit 2 elements: thickness_mm",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 39
         },
         "view": {
           "length_unit": "mm",
@@ -63845,7 +63887,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit 2 elements: thickness_mm",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 39
         },
         "view": {
           "length_unit": "mm",
@@ -65689,7 +65732,8 @@
           "can_undo": true,
           "can_redo": true,
           "undo_label": "Edit S2: cantilever",
-          "redo_label": "Edit 2 elements: thickness_mm"
+          "redo_label": "Edit 2 elements: thickness_mm",
+          "model_revision": 40
         },
         "view": {
           "length_unit": "mm",

@@ -1979,6 +1979,8 @@ export interface components {
             can_redo: boolean;
             /** Can Undo */
             can_undo: boolean;
+            /** Model Revision */
+            model_revision: number;
             /** Redo Label */
             redo_label: string | null;
             /** Undo Label */

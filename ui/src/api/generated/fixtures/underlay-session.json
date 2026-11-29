@@ -143,7 +143,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add grid G1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 2
         },
         "view": {
           "length_unit": "mm",
@@ -724,7 +725,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 3
         },
         "view": {
           "length_unit": "mm",
@@ -1388,7 +1390,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 4
         },
         "view": {
           "length_unit": "mm",
@@ -2124,7 +2127,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add storey S2",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 4
         },
         "view": {
           "length_unit": "mm",
@@ -3158,7 +3162,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Import underlay plan.dxf to Ground",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 5
         },
         "view": {
           "length_unit": "mm",
@@ -4342,7 +4347,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Import underlay nounits.dxf to Ground, First",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 6
         },
         "view": {
           "length_unit": "mm",
@@ -5424,7 +5430,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Add column C1",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 7
         },
         "view": {
           "length_unit": "mm",
@@ -6497,7 +6504,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit underlay U1 (Ground)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -7569,7 +7577,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit underlay U1 (Ground)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -8638,7 +8647,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit underlay U1 (Ground)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -9707,7 +9717,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit underlay U1 (Ground)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -10776,7 +10787,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Edit underlay U1 (Ground)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 8
         },
         "view": {
           "length_unit": "mm",
@@ -11826,7 +11838,8 @@
           "can_undo": true,
           "can_redo": false,
           "undo_label": "Remove underlay U2 (First)",
-          "redo_label": null
+          "redo_label": null,
+          "model_revision": 9
         },
         "view": {
           "length_unit": "mm",

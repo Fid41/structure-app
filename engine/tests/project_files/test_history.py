@@ -50,17 +50,17 @@ def test_undo_then_redo_restores_the_exact_projects() -> None:
     after = with_column(before)
     history = History()
     history.record("Add column C9", before, after)
-    assert history.state() == HistoryState(True, False, "Add column C9", None)
+    assert history.state() == HistoryState(True, False, "Add column C9", None, model_revision=1)
 
     undone, label = history.undo(after)
     assert label == "Add column C9"
     assert undone == before
-    assert history.state() == HistoryState(False, True, None, "Add column C9")
+    assert history.state() == HistoryState(False, True, None, "Add column C9", model_revision=2)
 
     redone, label = history.redo(undone)
     assert label == "Add column C9"
     assert redone == after
-    assert history.state() == HistoryState(True, False, "Add column C9", None)
+    assert history.state() == HistoryState(True, False, "Add column C9", None, model_revision=3)
 
 
 def test_several_edits_undo_in_reverse_order() -> None:
@@ -152,7 +152,7 @@ def test_a_model_edit_outside_the_history_clears_it() -> None:
     bypassed = renamed(p1, "Edited elsewhere")
     with pytest.raises(HistoryError, match="no longer matches the model; it was cleared"):
         history.undo(bypassed)
-    assert history.state() == HistoryState()
+    assert history.state() == HistoryState(model_revision=2)  # recorded, then cleared
 
 
 def test_model_changed_ignores_view_meta_and_results() -> None:
@@ -176,8 +176,11 @@ def opened(tmp_path: Path) -> tuple[ProjectSession, Path]:
 def test_apply_records_and_undo_redo_restore(opened: tuple[ProjectSession, Path]) -> None:
     session, _ = opened
     before = session.current().project
+    start = session.current().history.model_revision
     session.apply("Add column C9", with_column(before))
-    assert session.current().history == HistoryState(True, False, "Add column C9", None)
+    assert session.current().history == HistoryState(
+        True, False, "Add column C9", None, model_revision=start + 1
+    )
     assert session.undo() == "Add column C9"
     assert session.current().project == before
     assert session.redo() == "Add column C9"
@@ -187,9 +190,12 @@ def test_apply_records_and_undo_redo_restore(opened: tuple[ProjectSession, Path]
 def test_view_only_changes_are_not_recorded(opened: tuple[ProjectSession, Path]) -> None:
     session, _ = opened
     project = session.current().project
+    start = session.current().history
     session.apply("Hide grids", with_view(project, ViewSettings()))
     session.edit(with_view(project, ViewSettings(hidden_grid_ids=("G1",))))
-    assert session.current().history == HistoryState()
+    # nothing recorded and the model revision unchanged (spec 12 step 2)
+    assert session.current().history == start
+    assert start == HistoryState(model_revision=start.model_revision)
 
 
 def test_settings_change_is_recorded(opened: tuple[ProjectSession, Path]) -> None:
@@ -216,8 +222,11 @@ def test_undo_is_autosaved(opened: tuple[ProjectSession, Path]) -> None:
 def test_history_is_cleared_on_close_and_open(opened: tuple[ProjectSession, Path]) -> None:
     session, path = opened
     session.apply("Add column C9", with_column(session.current().project))
+    before = session.current().history.model_revision
     session.close()
     session.open(path)
-    assert session.current().history == HistoryState()
+    history = session.current().history
+    assert history == HistoryState(model_revision=history.model_revision)
+    assert history.model_revision > before  # a new history: the UI validates again
     with pytest.raises(HistoryError, match="nothing to undo"):
         session.undo()
