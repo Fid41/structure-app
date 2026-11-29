@@ -48,6 +48,7 @@ describe("layoutStore", () => {
       showSizes: true,
       ribbonMinimised: false, // unit 3.5g-2
       underlaySnap: true, // spec 11 step 3b
+      colour3d: "status", // spec 13 step 2
     });
   });
 
@@ -116,6 +117,16 @@ describe("layoutStore", () => {
     expect(state.sidebarCollapsed).toBe(false);
     expect(state.calcPanelOpen).toBe(true);
     expect(state.calcPanelWidth_px).toBe(360);
+  });
+
+  it("restores the 3D colour mode; an unknown mode falls back to status", async () => {
+    save(JSON.stringify({ state: { colour3d: "type" }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().colour3d).toBe("type");
+    useLayoutStore.setState({ colour3d: "status" });
+    save(JSON.stringify({ state: { colour3d: "rainbow" }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().colour3d).toBe("status");
   });
 
   it("falls back to defaults when the saved data is not JSON", async () => {

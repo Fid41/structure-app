@@ -26,6 +26,14 @@
   --token-status-pass: #1e9e5a;
   --token-status-fail: #d23c3c;
   --token-status-out-of-date: #d99a1e;
+
+  /* 3D view "colour by type" (spec 13 step 2): five greys, darkest for columns; neighbours
+     (column / wall, beam / slab) differ clearly under the scene's lighting. Not status. */
+  --token-type-column: #2f363d;
+  --token-type-wall: #a9b1b9;
+  --token-type-beam: #848e97;
+  --token-type-slab: #d6dbdf;
+  --token-type-foundation: #bcc3c9;
 }
 
 [data-theme="dark"] {
@@ -39,6 +47,12 @@
   --token-on-accent: #0f1316;
   --token-danger: #f04438;
   --token-selection: #1b373a;
+
+  --token-type-column: #e8ecef;
+  --token-type-wall: #6a747e;
+  --token-type-beam: #8a949e;
+  --token-type-slab: #454e56;
+  --token-type-foundation: #5a646d;
 }
 
 /*
@@ -64,6 +78,11 @@
   --color-status-pass: var(--token-status-pass);
   --color-status-fail: var(--token-status-fail);
   --color-status-out-of-date: var(--token-status-out-of-date);
+  --color-type-column: var(--token-type-column);
+  --color-type-wall: var(--token-type-wall);
+  --color-type-beam: var(--token-type-beam);
+  --color-type-slab: var(--token-type-slab);
+  --color-type-foundation: var(--token-type-foundation);
   --color-status-not-designed: var(--token-status-not-designed);
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;

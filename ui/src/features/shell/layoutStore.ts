@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { ColourMode } from "../view3d/colours";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 
 export const LAYOUT_STORAGE_KEY = "ui.layout";
@@ -58,6 +59,8 @@ export interface LayoutState {
   ribbonMinimised: boolean;
   /** Snap to underlay points (spec 11 step 3b); per computer, ribbon toggle. */
   underlaySnap: boolean;
+  /** 3D view colours: by status or by element type (spec 13 step 2); remembered. */
+  colour3d: ColourMode;
   toggleSidebar: () => void;
   toggleCalcPanel: () => void;
   openCalcPanel: () => void;
@@ -76,6 +79,7 @@ export interface LayoutState {
   setShowSizes: (show: boolean) => void;
   toggleRibbon: () => void;
   setUnderlaySnap: (on: boolean) => void;
+  setColour3d: (mode: ColourMode) => void;
 }
 
 type LayoutValues = Pick<
@@ -93,6 +97,7 @@ type LayoutValues = Pick<
   | "showSizes"
   | "ribbonMinimised"
   | "underlaySnap"
+  | "colour3d"
 >;
 
 /** The part of the layout that survives a restart. */
@@ -107,6 +112,7 @@ type PersistedLayout = Pick<
   | "showSizes"
   | "ribbonMinimised"
   | "underlaySnap"
+  | "colour3d"
 >;
 
 export const LAYOUT_DEFAULTS: LayoutValues = {
@@ -123,6 +129,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   showSizes: true,
   ribbonMinimised: false,
   underlaySnap: true,
+  colour3d: "status",
 };
 
 export function clampCalcPanelWidth(width_px: number): number {
@@ -171,6 +178,7 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
     showSizes,
     ribbonMinimised,
     underlaySnap,
+    colour3d,
   } = saved as Record<string, unknown>;
   const result: Partial<PersistedLayout> = {};
   if (dockTab === "properties" || dockTab === "calc") result.dockTab = dockTab;
@@ -178,6 +186,7 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
   if (typeof showSizes === "boolean") result.showSizes = showSizes;
   if (typeof ribbonMinimised === "boolean") result.ribbonMinimised = ribbonMinimised;
   if (typeof underlaySnap === "boolean") result.underlaySnap = underlaySnap;
+  if (colour3d === "status" || colour3d === "type") result.colour3d = colour3d;
   if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
   if (typeof calcPanelOpen === "boolean") result.calcPanelOpen = calcPanelOpen;
   if (typeof calcPanelWidth_px === "number" && Number.isFinite(calcPanelWidth_px)) {
@@ -212,6 +221,7 @@ export const useLayoutStore = create<LayoutState>()(
       setShowSizes: (show) => set({ showSizes: show }),
       toggleRibbon: () => set((state) => ({ ribbonMinimised: !state.ribbonMinimised })),
       setUnderlaySnap: (on) => set({ underlaySnap: on }),
+      setColour3d: (mode) => set({ colour3d: mode }),
     }),
     {
       name: LAYOUT_STORAGE_KEY,
@@ -227,6 +237,7 @@ export const useLayoutStore = create<LayoutState>()(
         showSizes: state.showSizes,
         ribbonMinimised: state.ribbonMinimised,
         underlaySnap: state.underlaySnap,
+        colour3d: state.colour3d,
       }),
       merge: (saved, current) => ({ ...current, ...readPersisted(saved) }),
     },

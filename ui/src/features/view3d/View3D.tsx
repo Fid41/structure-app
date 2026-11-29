@@ -2,11 +2,14 @@
 // prisms per element type, z up in world mm, lights, the structural grid lines and a light
 // ground grid at the base level, orbit controls (left rotate, right pan, wheel zoom), a view
 // cube, Top / Front / Side / Iso presets and zoom to fit (F). Loaded on demand (its own
-// chunk). Colours are the theme's tokens by element type; status colours, hover and picking
-// come in step 2. Display only: nothing here feeds the engineering.
+// chunk). Step 2: colour by status or type (legend), hover tint and label, click to select
+// (the shared selection; the storey from the hit height), storey and type filters. Hover and
+// selection repaint only the elements that changed. Display only: nothing here feeds the
+// engineering.
 import { GizmoHelper, GizmoViewcube, OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import type { ThreeEvent } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -19,9 +22,15 @@ import {
 import { Button } from "../../components/Button";
 import { isTyping } from "../canvas/usePanZoom";
 import { useCanvasColours, type CanvasColours } from "../canvas/useCanvasColours";
+import { ELEMENT_STATUSES, type ElementStatus } from "../../components/status";
 import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
-import { buildMeshes } from "./meshBuilder";
-import { buildPrisms, sceneBox, type PrismKind, type SceneBox } from "./sceneGeometry";
+import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
+import { useLayoutStore } from "../shell/layoutStore";
+import { baseColour, lookOf, owners, paint, type ColourMode, type Palette } from "./colours";
+import { buildMeshes, type MergedMesh, type Rgb } from "./meshBuilder";
+import { Filters3D, KINDS, Legend3D } from "./Overlays3D";
+import { applyPick, elementAt, hoverText, isClick } from "./pick";
+import { buildPrisms, sceneBox, type Prism, type PrismKind, type SceneBox } from "./sceneGeometry";
 import { cameraPose } from "./camera";
 import { useView3dStore, type CameraRequest } from "./view3dStore";
 
@@ -34,25 +43,104 @@ const PRESETS: { kind: CameraRequest; label: string }[] = [
   { kind: "iso", label: "Iso" },
 ];
 
-function typeColours(colours: CanvasColours): (kind: PrismKind) => [number, number, number] {
+const STATUS_TOKEN: Record<ElementStatus, string> = {
+  pass: "--token-status-pass",
+  fail: "--token-status-fail",
+  out_of_date: "--token-status-out-of-date",
+  not_designed: "--token-status-not-designed",
+  override_fail: "--token-status-fail", // plain fail red; the legend and label say "override"
+};
+
+/** The scene's colours from the theme tokens (re-read when the theme changes). */
+function readPalette(colours: CanvasColours): Palette {
   const style = getComputedStyle(document.documentElement);
-  const token = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
-  const rgb = (value: string): [number, number, number] => {
-    const c = new Color(value);
+  const rgb = (name: string): Rgb => {
+    const c = new Color(style.getPropertyValue(name).trim() || colours.grid);
     return [c.r, c.g, c.b];
   };
-  const solid = rgb(token("--token-text-muted", colours.grid));
-  const light = rgb(token("--token-border", colours.grid));
-  return (kind) => (kind === "slab" || kind === "foundation" ? light : solid);
+  const status = Object.fromEntries(
+    ELEMENT_STATUSES.map((st) => [st, rgb(STATUS_TOKEN[st])]),
+  ) as Record<ElementStatus, Rgb>;
+  const type = Object.fromEntries(KINDS.map((k) => [k, rgb(`--token-type-${k}`)])) as Record<
+    PrismKind,
+    Rgb
+  >;
+  return { status, type, accent: rgb("--token-accent") };
+}
+
+const NEUTRAL: Rgb = [0.5, 0.5, 0.5];
+
+/** Paints the meshes: everything when the scene, mode or palette change; otherwise only the
+ * elements whose hover or selection changed. */
+function usePainting(
+  meshes: MergedMesh[],
+  prismById: Map<string, Prism>,
+  mode: ColourMode,
+  palette: Palette,
+  hovered: string | null,
+  selected: readonly string[],
+) {
+  const last = useRef<{ key: unknown[]; hovered: string | null; selected: Set<string> } | null>(
+    null,
+  );
+  useLayoutEffect(() => {
+    const owner = owners(meshes);
+    const chosen = new Set(selected);
+    const look = (id: string) => {
+      const prism = prismById.get(id);
+      const base = prism ? baseColour(prism, mode, palette) : NEUTRAL;
+      return lookOf(base, { hovered: id === hovered, selected: chosen.has(id) }, palette);
+    };
+    const key = [meshes, mode, palette];
+    const before = last.current;
+    const same = before !== null && before.key.every((k, i) => k === key[i]);
+    const ids = same
+      ? new Set([...before.selected, ...chosen, before.hovered, hovered])
+      : new Set(owner.keys());
+    for (const id of ids) {
+      if (id === null) continue;
+      const mesh = owner.get(id);
+      if (mesh) paint(mesh, id, look(id));
+    }
+    last.current = { key, hovered, selected: chosen };
+  }, [meshes, prismById, mode, palette, hovered, selected]);
 }
 
 export function View3D() {
   const view = useGridsStoreysStore((s) => s.view);
   const colours = useCanvasColours();
-  const prisms = useMemo(() => (view === null ? [] : buildPrisms(view)), [view]);
+  const filter = useView3dStore((s) => s.storeys);
+  const hiddenKinds = useView3dStore((s) => s.hiddenKinds);
+  const mode = useLayoutStore((s) => s.colour3d);
+  const selectedIds = useSelectionStore((s) => s.selectedIds);
+  const selected = useMemo(() => selectedOfKind(selectedIds, "element"), [selectedIds]);
+  const palette = useMemo(() => readPalette(colours), [colours]);
+  const prisms = useMemo(() => (view === null ? [] : buildPrisms(view, filter)), [view, filter]);
+  const prismById = useMemo(() => {
+    const map = new Map<string, Prism>();
+    for (const p of prisms) if (!map.has(p.id)) map.set(p.id, p);
+    return map;
+  }, [prisms]);
   const box = useMemo(() => sceneBox(prisms), [prisms]);
-  const meshes = useMemo(() => buildMeshes(prisms, typeColours(colours)), [prisms, colours]);
+  const meshes = useMemo(() => buildMeshes(prisms, () => NEUTRAL), [prisms]);
+  const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
+  usePainting(meshes, prismById, mode, palette, hover?.id ?? null, selected);
   const ask = useView3dStore((s) => s.ask);
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const hoveredPrism = hover === null ? undefined : prismById.get(hover.id);
+
+  const onMove = (mesh: MergedMesh) => (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    const id = elementAt(mesh, e.faceIndex);
+    setHover(id === null ? null : { id, x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY });
+  };
+  const onClick = (mesh: MergedMesh) => (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    const at = { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY };
+    const prism = prismById.get(elementAt(mesh, e.faceIndex) ?? "");
+    if (view === null || prism === undefined || !isClick(down.current, at)) return;
+    applyPick(view, { prism, z_mm: e.point.z }, e.nativeEvent.shiftKey);
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -65,8 +153,16 @@ export function View3D() {
   }, [ask]);
 
   return (
-    <section aria-label="3D view" className="relative min-h-0 min-w-0 flex-1 bg-bg">
+    <section
+      aria-label="3D view"
+      className="relative min-h-0 min-w-0 flex-1 bg-bg"
+      onPointerDownCapture={(e) => (down.current = { x: e.clientX, y: e.clientY })}
+    >
       <Canvas
+        onPointerMissed={(e: MouseEvent) => {
+          if (view !== null && isClick(down.current, { x: e.clientX, y: e.clientY }))
+            applyPick(view, null, e.shiftKey);
+        }}
         camera={{
           fov: FOV_deg,
           up: [0, 0, 1],
@@ -75,21 +171,34 @@ export function View3D() {
           position: [20000, -30000, 20000],
         }}
         dpr={[1, 2]}
+        flat // no tone mapping: lit faces show their token colour
       >
         <color attach="background" args={[colours.background]} />
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[1, -2, 3]} intensity={0.9} />
-        {meshes.map((m) => (
-          <mesh key={m.key} name={`mesh-${m.key}`} geometry={m.geometry}>
-            <meshStandardMaterial
-              vertexColors
-              side={DoubleSide}
-              transparent={m.ghost}
-              opacity={m.ghost ? GHOST_OPACITY : 1}
-              depthWrite={!m.ghost}
-            />
-          </mesh>
-        ))}
+        {/* Sky/ground fill plus a key and a fill light: tops at about the token colour,
+            sides at 60-70 %, so faces facing different ways shade apart. */}
+        <hemisphereLight args={["white", "white", 2.4]} />
+        <directionalLight position={[1, -2, 3]} intensity={1.25} />
+        <directionalLight position={[-2, 1, 1]} intensity={0.6} />
+        {meshes
+          .filter((m) => !hiddenKinds.includes(m.kind))
+          .map((m) => (
+            <mesh
+              key={m.key}
+              name={`mesh-${m.key}`}
+              geometry={m.geometry}
+              onPointerMove={onMove(m)}
+              onPointerOut={() => setHover(null)}
+              onClick={onClick(m)}
+            >
+              <meshStandardMaterial
+                vertexColors
+                side={DoubleSide}
+                transparent={m.ghost}
+                opacity={m.ghost ? GHOST_OPACITY : 1}
+                depthWrite={!m.ghost}
+              />
+            </mesh>
+          ))}
         {view !== null && <GridLines view={view} colour={colours.grid} />}
         {box !== null && <GroundGrid box={box} colour={colours.grid} />}
         <OrbitControls
@@ -111,6 +220,17 @@ export function View3D() {
           Zoom to fit (F)
         </Button>
       </div>
+      {view !== null && <Filters3D view={view} />}
+      <Legend3D />
+      {hover !== null && hoveredPrism !== undefined && (
+        <p
+          role="status"
+          className="pointer-events-none absolute rounded border border-border bg-surface px-1.5 py-0.5 text-xs"
+          style={{ left: hover.x + 12, top: hover.y + 12 }}
+        >
+          {hoverText(hoveredPrism)}
+        </p>
+      )}
       {prisms.length === 0 && (
         <p className="pointer-events-none absolute left-3 top-3 text-sm text-text-muted">
           No elements yet. Place them on the 2D plan.

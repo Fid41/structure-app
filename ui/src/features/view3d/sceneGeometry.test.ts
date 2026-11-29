@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import { cameraPose } from "./camera";
+import { owners, paint } from "./colours";
 import { buildMeshes } from "./meshBuilder";
 import { buildPrisms, sceneBox, type Prism } from "./sceneGeometry";
 
@@ -186,6 +187,7 @@ describe("buildPrisms", () => {
 });
 
 const grey = () => [0.5, 0.5, 0.5] as const;
+const ND = { status: "not_designed", storey_ids: [] } as const;
 
 describe("buildMeshes", () => {
   it("a box: 12 triangles (top, bottom, 4 sides), its element's ranges and colours", () => {
@@ -196,6 +198,7 @@ describe("buildMeshes", () => {
       bottom_mm: 0,
       top_mm: 3000,
       ghost: false,
+      ...ND,
     };
     const [mesh] = buildMeshes([prism], grey);
     if (!mesh) throw new Error("no mesh");
@@ -213,7 +216,7 @@ describe("buildMeshes", () => {
   it("a clockwise outline still gives an upward top face", () => {
     const cw = square(0, 0, 100).reverse();
     const [mesh] = buildMeshes(
-      [{ id: "C1", kind: "column", outline: cw, bottom_mm: 0, top_mm: 1, ghost: false }],
+      [{ id: "C1", kind: "column", outline: cw, bottom_mm: 0, top_mm: 1, ghost: false, ...ND }],
       grey,
     );
     expect(mesh?.geometry.getAttribute("normal").getZ(0)).toBeCloseTo(1);
@@ -229,6 +232,7 @@ describe("buildMeshes", () => {
           bottom_mm: 0,
           top_mm: 1,
           ghost: false,
+          ...ND,
         },
         {
           id: "C2",
@@ -237,6 +241,7 @@ describe("buildMeshes", () => {
           bottom_mm: 0,
           top_mm: 1,
           ghost: false,
+          ...ND,
         },
         {
           id: "W1",
@@ -245,6 +250,7 @@ describe("buildMeshes", () => {
           bottom_mm: 0,
           top_mm: 1,
           ghost: false,
+          ...ND,
         },
         {
           id: "W1",
@@ -253,6 +259,7 @@ describe("buildMeshes", () => {
           bottom_mm: 0,
           top_mm: 1,
           ghost: false,
+          ...ND,
         },
         {
           id: "F1",
@@ -261,6 +268,7 @@ describe("buildMeshes", () => {
           bottom_mm: -1,
           top_mm: 0,
           ghost: true,
+          ...ND,
         },
       ],
       grey,
@@ -381,5 +389,33 @@ describe("rebuild time (founder: measure after an edit on the 15-storey model)",
       `3D rebuild, 15 storeys / 2584 elements: ${times.map((t) => t.toFixed(0)).join(", ")} ms`,
     );
     expect(Math.min(...times)).toBeLessThan(1000);
+  });
+});
+
+describe("repaint time (step 2: colour changes never rebuild)", () => {
+  it("repainting every element, then one hover change, on the 15-storey model", () => {
+    const meshes = buildMeshes(buildPrisms(fifteenStoreys()), grey);
+    const owner = owners(meshes);
+    const ids = [...owner.keys()];
+    const all: number[] = [];
+    for (let run = 0; run < 3; run++) {
+      const start = performance.now();
+      for (const id of ids) {
+        const mesh = owner.get(id);
+        if (mesh) paint(mesh, id, [0.2, 0.6, 0.4]);
+      }
+      all.push(performance.now() - start);
+    }
+    const start = performance.now();
+    for (const id of ids.slice(0, 2)) {
+      const mesh = owner.get(id);
+      if (mesh) paint(mesh, id, [1, 1, 1]);
+    }
+    const one = performance.now() - start;
+    console.info(
+      `3D repaint, 15 storeys: all ${all.map((t) => t.toFixed(1)).join(", ")} ms; hover ${one.toFixed(2)} ms`,
+    );
+    expect(Math.min(...all)).toBeLessThan(100);
+    expect(one).toBeLessThan(5);
   });
 });

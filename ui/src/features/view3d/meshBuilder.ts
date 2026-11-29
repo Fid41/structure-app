@@ -17,11 +17,11 @@ export interface MergedMesh {
   triangleElement: string[];
 }
 
-type Rgb = readonly [number, number, number];
+export type Rgb = readonly [number, number, number];
 
 export function buildMeshes(
   prisms: readonly Prism[],
-  colourOf: (kind: PrismKind) => Rgb,
+  colourOf: (prism: Prism) => Rgb,
 ): MergedMesh[] {
   const groups = new Map<string, Prism[]>();
   for (const p of prisms) {
@@ -33,12 +33,9 @@ export function buildMeshes(
   return [...groups].map(([key, list]) => merge(key, list, colourOf));
 }
 
-function merge(
-  key: string,
-  prisms: readonly Prism[],
-  colourOf: (kind: PrismKind) => Rgb,
-): MergedMesh {
+function merge(key: string, prisms: readonly Prism[], colourOf: (prism: Prism) => Rgb): MergedMesh {
   const positions: number[] = [];
+  const colours: number[] = [];
   const ranges = new Map<string, [number, number][]>();
   const triangleElement: string[] = [];
   for (const p of prisms) {
@@ -67,19 +64,17 @@ function merge(
       vertex(i, p.top_mm);
     }
     const count = positions.length / 3 - start;
+    const [r, g, b] = colourOf(p);
+    for (let v = 0; v < count; v++) colours.push(r, g, b);
     for (let t = 0; t < count / 3; t++) triangleElement.push(p.id);
     const list = ranges.get(p.id);
     if (list) list.push([start, count]);
     else ranges.set(p.id, [[start, count]]);
   }
-  const vertexCount = positions.length / 3;
-  const colours = new Float32Array(vertexCount * 3);
   const first = prisms[0];
-  const [r, g, b] = colourOf(first ? first.kind : "column");
-  for (let v = 0; v < vertexCount; v++) colours.set([r, g, b], v * 3);
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
-  geometry.setAttribute("color", new BufferAttribute(colours, 3));
+  geometry.setAttribute("color", new BufferAttribute(new Float32Array(colours), 3));
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return {
