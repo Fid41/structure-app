@@ -14,6 +14,7 @@ import placement from "../api/generated/fixtures/placement-session.json";
 import foundations from "../api/generated/fixtures/foundations-session.json";
 import copyStorey from "../api/generated/fixtures/copy-storey-session.json";
 import underlay from "../api/generated/fixtures/underlay-session.json";
+import validation from "../api/generated/fixtures/validation-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -33,6 +34,7 @@ export const PLACEMENT_STEPS = placement.steps as RecordedStep[];
 export const FOUNDATION_STEPS = foundations.steps as RecordedStep[];
 export const COPY_STOREY_STEPS = copyStorey.steps as RecordedStep[];
 export const UNDERLAY_STEPS = underlay.steps as RecordedStep[];
+export const VALIDATION_STEPS = validation.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -87,6 +89,13 @@ export function installCopyStoreyReplay(from = "load") {
   return installReplay(COPY_STOREY_STEPS, PLACEMENT_ROUTES, from);
 }
 
+const VALIDATION_ROUTES = /^\/api\/v1\/(project\/(grids|storeys|view)|commands|undo|redo|validate)/;
+
+/** Replay the model check session (spec 12 step 2) from the state after step `from`. */
+export function installValidationReplay(from = "load") {
+  return installReplay(VALIDATION_STEPS, VALIDATION_ROUTES, from);
+}
+
 const UNDERLAY_ROUTES = /^\/api\/v1\/(project\/(grids|storeys|view|underlays)|commands|undo|redo)/;
 // Job status and geometry are not the model: their GETs answer like other requests.
 const UNDERLAY_GETS = /^\/api\/v1\/project\/underlays\//;
@@ -121,7 +130,9 @@ function installReplay(steps: RecordedStep[], routes: RegExp, from: string, reco
       const detail = `no recorded engine response for ${method} ${path} ${JSON.stringify(body)}`;
       return Promise.resolve(json({ detail }, 500));
     }
-    if (step.status === 200 && method !== "GET") current = step.response;
+    // A model check report is not the model: GETs keep answering with the model state.
+    if (step.status === 200 && method !== "GET" && !path.endsWith("/validate"))
+      current = step.response;
     return Promise.resolve(json(step.response, step.status));
   });
 

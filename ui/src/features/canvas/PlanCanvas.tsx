@@ -14,6 +14,8 @@ import { useCanvasStore } from "./canvasStore";
 import { ElementLayer } from "./ElementLayer";
 import { GridLayer } from "./GridLayer";
 import { UnderlayLayer } from "./UnderlayLayer";
+import { issueMarks } from "../validation/issueView";
+import { useValidationStore } from "../validation/validationStore";
 import { useDrawingGeometry } from "../underlay/planGeometryStore";
 import { shownLayers, storeyUnderlay, useAltHeld } from "../underlay/shownUnderlay";
 import { CantileverSlabEntry } from "./CantileverSlabEntry";
@@ -101,6 +103,8 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   const currentStoreyId = useEditorStore((state) => state.currentStoreyId);
   const storeyId = view === null ? null : shownStoreyId(currentStoreyId, view.storeys);
   const plans = useMemo(() => storeyPlans(view, storeyId), [view, storeyId]);
+  const report = useValidationStore((state) => state.report);
+  const marks = useMemo(() => issueMarks(report, storeyId), [report, storeyId]);
   const underlay = storeyUnderlay(view, storeyId);
   const shownUnderlay = underlay?.visible === true ? underlay : null;
   const underlayGeometry = useDrawingGeometry(shownUnderlay?.drawing_id ?? null);
@@ -283,6 +287,7 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
                   plans={plans}
                   selected={selected}
                   showSizes={showSizes}
+                  marks={marks}
                 />
               )}
               {name === "selection" && transform !== null && tool === "slab" && (

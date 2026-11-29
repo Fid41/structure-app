@@ -4,28 +4,58 @@ import { ToolStatus } from "../canvas/ToolStatus";
 import { EngineStatus } from "../engine/EngineStatus";
 import { useErrorStore } from "../errors/errorStore";
 import { SaveStatusText } from "../project/SaveStatusText";
+import { useReportStale, useValidationStore } from "../validation/validationStore";
 import { useLayoutStore } from "./layoutStore";
 
 /**
- * Errors counts the Errors panel entries; autosave state comes from the engine; the other
- * counts are placeholders until validation and design exist (specs 12, 17).
- * Each item carries a glyph and a label, so it reads without colour.
+ * The model check's errors and warnings (spec 12 step 2; a click opens the Model check tab),
+ * the app's messages only while there are any, autosave state from the engine; out of date
+ * and fails are placeholders until design exists (spec 17). Each item carries a glyph and a
+ * label, so it reads without colour.
  */
 export function StatusBar() {
-  const drawerOpen = useLayoutStore((state) => state.bottomDrawerOpen);
-  const setDrawerOpen = useLayoutStore((state) => state.setBottomDrawerOpen);
-  const errorCount = useErrorStore((state) => state.errors.length);
+  const openDrawer = useLayoutStore((state) => state.openDrawer);
+  const messages = useErrorStore((state) => state.errors.length);
+  const report = useValidationStore((state) => state.report);
+  const stale = useReportStale();
+  const errors = report?.error_count ?? 0;
+  const warnings = report?.warning_count ?? 0;
 
   return (
     <footer className="flex h-7 items-center gap-4 border-t border-border bg-surface px-3 text-xs text-text-muted">
       <button
         type="button"
-        aria-expanded={drawerOpen}
-        onClick={() => setDrawerOpen(!drawerOpen)}
-        className={`rounded px-1 hover:text-text ${errorCount > 0 ? "text-status-fail" : ""} ${focusRing}`}
+        aria-label={
+          report === null
+            ? "Model check: not checked yet"
+            : `Model check: ${report.summary_text}${stale ? ", out of date" : ""}`
+        }
+        onClick={() => openDrawer("check")}
+        className={`flex items-center gap-2 rounded px-1 hover:text-text ${focusRing}`}
       >
-        ✗ Errors <span className="font-mono tabular-nums">{errorCount}</span>
+        {report === null ? (
+          <span>– Not checked</span>
+        ) : (
+          <>
+            <span className={errors > 0 ? "text-status-fail" : ""}>
+              ✗ Errors <span className="font-mono tabular-nums">{errors}</span>
+            </span>
+            <span className={warnings > 0 ? "text-status-out-of-date" : ""}>
+              ⚠ Warnings <span className="font-mono tabular-nums">{warnings}</span>
+            </span>
+            {stale && <span className="text-status-out-of-date">⟳ out of date</span>}
+          </>
+        )}
       </button>
+      {messages > 0 && (
+        <button
+          type="button"
+          onClick={() => openDrawer("messages")}
+          className={`rounded px-1 text-status-fail hover:text-text ${focusRing}`}
+        >
+          Messages <span className="font-mono tabular-nums">{messages}</span>
+        </button>
+      )}
       <span>
         ⟳ Out of date <span className="font-mono tabular-nums">0</span>
       </span>

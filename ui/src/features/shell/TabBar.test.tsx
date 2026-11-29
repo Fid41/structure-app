@@ -167,7 +167,9 @@ describe("tab bar fitting", () => {
       get(this: HTMLElement) {
         if (!isBar(this)) return 0;
         const tabs = this.querySelectorAll('[role="tab"]').length;
-        const labelled = this.textContent.includes("Validate");
+        // Icon-only actions carry their name as aria-label (spec 12 step 2: the Analyse
+        // reason mentions "Validate", so the text alone no longer tells).
+        const labelled = this.querySelector('[aria-label="Validate"]') === null;
         const more = [...this.querySelectorAll("button")].some((b) => b.textContent === "More");
         // Until the web font has loaded the fallback font is wider (cold start).
         return (400 + tabs * 95 + (labelled ? 420 : 200) + (more ? 70 : 0)) * fontScale;
@@ -198,12 +200,13 @@ describe("tab bar fitting", () => {
     render(<Harness />, { wrapper: AppProviders });
     expect(bar()).toHaveAttribute("data-fit-level", "1");
     expect(within(tablist()).getAllByRole("tab")).toHaveLength(9);
-    const validate = screen.getByRole("button", { name: "Validate" });
-    expect(validate).toHaveTextContent("");
+    expect(screen.getByRole("button", { name: "Validate" })).toHaveTextContent("");
+    const design = screen.getByRole("button", { name: "Design" });
+    expect(design).toHaveTextContent("");
     // The tooltip names the action and its reason.
-    act(() => (validate.parentElement as HTMLElement).focus());
+    act(() => (design.parentElement as HTMLElement).focus());
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Validate: Available when you create a building model (spec 10+)",
+      "Design: Available when you create a building model (spec 10+)",
     );
     expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
   });

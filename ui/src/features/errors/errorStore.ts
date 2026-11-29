@@ -10,7 +10,8 @@ export type ErrorSource =
   | "Project"
   | "Grids & storeys"
   | "Editor"
-  | "Underlay";
+  | "Underlay"
+  | "Model check";
 
 export interface AppError {
   id: number;
@@ -38,7 +39,7 @@ export const useErrorStore = create<ErrorState>()((set) => ({
   report: (source, message) => {
     const error: AppError = { id: nextId++, source, message, time: Date.now() };
     set((state) => ({ errors: [error, ...state.errors] }));
-    useLayoutStore.getState().setBottomDrawerOpen(true);
+    useLayoutStore.getState().openDrawer("messages");
   },
   dismiss: (id) => set((state) => ({ errors: state.errors.filter((e) => e.id !== id) })),
   clearSource: (source) =>

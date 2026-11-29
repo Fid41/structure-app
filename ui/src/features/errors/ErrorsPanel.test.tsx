@@ -15,12 +15,16 @@ function statusBar(): HTMLElement {
   return screen.getByRole("contentinfo");
 }
 
+// Spec 12 step 2: the panel is the drawer's Messages tab; the status bar shows Messages
+// only while there are any (the model check has its own item).
+const messages = () => within(statusBar()).queryByRole("button", { name: /^Messages/ });
+
 describe("Errors panel", () => {
   it("is empty and closed with no errors", () => {
     render(<AppShell />, { wrapper: AppProviders });
-    expect(statusBar()).toHaveTextContent("✗ Errors 0");
+    expect(messages()).toBeNull();
     expect(useLayoutStore.getState().bottomDrawerOpen).toBe(false);
-    fireEvent.click(within(statusBar()).getByRole("button", { name: /Errors/ }));
+    act(() => useLayoutStore.getState().openDrawer("messages"));
     expect(screen.getByText("No errors.")).toBeInTheDocument();
   });
 
@@ -36,7 +40,8 @@ describe("Errors panel", () => {
     expect(items[0]).toHaveTextContent("Export PDF");
     expect(items[0]).toHaveTextContent("second");
     expect(items[1]).toHaveTextContent("Quick beam");
-    expect(statusBar()).toHaveTextContent("✗ Errors 2");
+    expect(useLayoutStore.getState().drawerTab).toBe("messages");
+    expect(messages()).toHaveTextContent("Messages 2");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -47,10 +52,10 @@ describe("Errors panel", () => {
       useErrorStore.getState().report("Calc panel", "second");
     });
     fireEvent.click(screen.getByRole("button", { name: "Dismiss: second" }));
-    expect(statusBar()).toHaveTextContent("✗ Errors 1");
+    expect(messages()).toHaveTextContent("Messages 1");
     expect(screen.queryByText("second")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
-    expect(statusBar()).toHaveTextContent("✗ Errors 0");
+    expect(messages()).toBeNull();
     expect(screen.getByText("No errors.")).toBeInTheDocument();
   });
 

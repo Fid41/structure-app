@@ -59,9 +59,15 @@ import type { RibbonGroup } from "./Ribbon";
 import type { RibbonCommand } from "./RibbonButton";
 import { FoundationOptions, openUnderlay, WallOptions } from "./ToolOptions";
 import { UnderlayControls } from "./UnderlayControls";
+import { analyseGate } from "../validation/issueView";
+import { useReportStale, useValidationStore } from "../validation/validationStore";
 import { setUnderlayVisible, useShownUnderlay } from "../underlay/shownUnderlay";
 
 const coming = (spec: string) => `Coming in spec ${spec}`;
+const runCheck = () => {
+  useLayoutStore.getState().openDrawer("check");
+  void useValidationStore.getState().validate();
+};
 const noop = () => undefined;
 
 /** Open a page and put the cursor in the field whose label starts with `label`. */
@@ -95,6 +101,9 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
   const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
   const underlay = useShownUnderlay();
   const underlaySnap = useLayoutStore((s) => s.underlaySnap);
+  const report = useValidationStore((s) => s.report);
+  const checking = useValidationStore((s) => s.running);
+  const stale = useReportStale();
 
   const toolCommand = (
     id: Tool,
@@ -395,8 +404,21 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
           id: "run",
           label: "Run",
           commands: [
-            placeholder("validate", "Validate", ShieldCheck, "12"),
-            placeholder("analyse", "Analyse", Activity, "15"),
+            {
+              id: "validate",
+              label: "Validate",
+              icon: ShieldCheck,
+              hint: "check the model for problems (Model check)",
+              disabledReason: checking ? "Checking the model…" : null,
+              run: runCheck,
+            },
+            {
+              id: "analyse",
+              label: "Analyse",
+              icon: Activity,
+              disabledReason: analyseGate(report, stale).reason,
+              run: noop,
+            },
             placeholder("design", "Design", DraftingCompass, "18"),
             placeholder("rerun", "Re-run out-of-date", RefreshCw, "17"),
             { ...pdf, label: "PDF" },

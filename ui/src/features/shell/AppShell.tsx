@@ -1,6 +1,6 @@
-import { Drawer } from "../../components/Drawer";
 import { CalcPanelDock } from "./CalcPanelDock";
-import { ErrorsPanel } from "../errors/ErrorsPanel";
+import { ProblemsDrawer } from "../validation/ProblemsDrawer";
+import { useValidationStore } from "../validation/validationStore";
 import { ExportPdfModal } from "../quick-beam/ExportPdfModal";
 import { QuickBeamForm } from "../quick-beam/QuickBeamForm";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
@@ -41,8 +41,6 @@ export function AppShell() {
   useFileShortcuts();
   useUndoShortcuts();
   useShowSelection();
-  const drawerOpen = useLayoutStore((state) => state.bottomDrawerOpen);
-  const setDrawerOpen = useLayoutStore((state) => state.setBottomDrawerOpen);
   const mainView = useLayoutStore((state) => state.mainView);
   const exportOpen = useQuickBeamStore((state) => state.exportOpen);
   const setExportOpen = useQuickBeamStore((state) => state.setExportOpen);
@@ -68,8 +66,14 @@ export function AppShell() {
     useSelectionStore.getState().clear();
     resetUnderlayStore();
     resetPlanGeometry();
+    // The model check: run once on open (Validate re-runs it), cleared on close.
+    const check = useValidationStore.getState();
+    check.clear();
     if (projectPath === null) grids.clear();
-    else void grids.load();
+    else {
+      void grids.load();
+      void check.validate();
+    }
   }, [projectPath]);
 
   let main;
@@ -92,11 +96,7 @@ export function AppShell() {
         <Sidebar />
         <main className="flex min-w-0 flex-1 flex-col">
           {main}
-          <div className={drawerOpen ? "h-48 [&>section]:h-full" : undefined}>
-            <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Errors">
-              <ErrorsPanel />
-            </Drawer>
-          </div>
+          <ProblemsDrawer />
         </main>
         <CalcPanelDock />
       </div>

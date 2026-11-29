@@ -6,6 +6,9 @@
 // the group's position and scale: the shapes are not rebuilt or re-rendered (memoised on
 // their data). Lines keep a constant on-screen width. Labels are few and stay a fixed size
 // on screen, so they are placed in screen pixels from the engine's label points.
+// Elements in the model check (spec 12 step 2) get a red (error) or amber (warning) outline
+// and a ✗ / ⚠ badge before their label (never colour alone); a selected element keeps its
+// selection outline on top.
 import { memo } from "react";
 import { Circle, Group, Line, Text } from "react-konva";
 import { foundationLabel } from "./foundations";
@@ -28,6 +31,7 @@ import {
   type WorldPoint,
 } from "./transform";
 import type { CanvasColours } from "./useCanvasColours";
+import { SEVERITY_GLYPH, type Severity } from "../validation/issueView";
 
 export const ELEMENT_STROKE_px = 2;
 export const ELEMENT_LABEL_FONT_px = 11;
@@ -39,6 +43,30 @@ const flat = (points: readonly WorldPoint[]) => points.flatMap((p) => [p.x_mm, p
 // Slab fill strength (display values): light, so beams and grid lines read over it.
 const SLAB_OPACITY = 0.12;
 const SLAB_SELECTED_OPACITY = 0.3;
+
+export type IssueMarks = ReadonlyMap<string, Severity>;
+const NO_MARKS: IssueMarks = new Map();
+const BADGE_GAP_px = 4; // badge clear of the label text
+const CHAR_WIDTH_ratio = 0.55; // label width estimate (display only): font size × chars
+
+function issueColour(severity: Severity, colours: CanvasColours): string {
+  return severity === "error" ? colours.status.fail : colours.status.out_of_date;
+}
+
+/** Outline colour and width: selection on top, then the model check mark, else `normal`. */
+function outlineOf(
+  id: string,
+  selected: ReadonlySet<string>,
+  marks: IssueMarks,
+  colours: CanvasColours,
+  normal: { stroke: string | undefined; width: number },
+): { stroke: string | undefined; width: number } {
+  if (selected.has(id)) return { stroke: colours.accent, width: ELEMENT_STROKE_px };
+  const severity = marks.get(id);
+  if (severity !== undefined)
+    return { stroke: issueColour(severity, colours), width: ELEMENT_STROKE_px };
+  return normal;
+}
 
 function statusColour(status: ElementStatus, colours: CanvasColours): string {
   if (status === "pass") return colours.status.pass;
@@ -75,18 +103,22 @@ const SegmentShapes = memo(function SegmentShapes({
 const ModelShapes = memo(function ModelShapes({
   plans,
   selected,
+  marks,
   colours,
 }: {
   plans: StoreyPlans;
   selected: ReadonlySet<string>;
+  marks: IssueMarks;
   colours: CanvasColours;
 }) {
-  const edge = (id: string, status: ElementStatus) =>
-    selected.has(id) ? colours.accent : statusColour(status, colours);
+  const edge = (id: string, stroke: string | undefined, width: number) =>
+    outlineOf(id, selected, marks, colours, { stroke, width });
   return (
     <>
-      {plans.slabs.map((s) =>
-        s.polygon === null ? null : (
+      {plans.slabs.map((s) => {
+        if (s.polygon === null) return null;
+        const line = edge(s.id, undefined, 0);
+        return (
           <Line
             key={s.id}
             name="slab"
@@ -95,31 +127,35 @@ const ModelShapes = memo(function ModelShapes({
             closed
             fill={statusColour(s.status, colours)}
             opacity={selected.has(s.id) ? SLAB_SELECTED_OPACITY : SLAB_OPACITY}
-            stroke={selected.has(s.id) ? colours.accent : undefined}
-            strokeWidth={selected.has(s.id) ? ELEMENT_STROKE_px : 0}
+            stroke={line.stroke}
+            strokeWidth={line.width}
             strokeScaleEnabled={false}
             listening={false}
             perfectDrawEnabled={false}
           />
-        ),
-      )}
-      {plans.beams.map((b) => (
-        <Line
-          key={b.id}
-          name="beam"
-          id={b.id}
-          points={flat(b.outline)}
-          closed
-          fill={colours.background}
-          stroke={edge(b.id, b.status)}
-          strokeWidth={selected.has(b.id) ? ELEMENT_STROKE_px : 1}
-          strokeScaleEnabled={false}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-      ))}
-      {plans.walls.flatMap((w) =>
-        w.outlines.map((outline, i) => (
+        );
+      })}
+      {plans.beams.map((b) => {
+        const line = edge(b.id, statusColour(b.status, colours), 1);
+        return (
+          <Line
+            key={b.id}
+            name="beam"
+            id={b.id}
+            points={flat(b.outline)}
+            closed
+            fill={colours.background}
+            stroke={line.stroke}
+            strokeWidth={line.width}
+            strokeScaleEnabled={false}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        );
+      })}
+      {plans.walls.flatMap((w) => {
+        const line = edge(w.id, colours.text, 1);
+        return w.outlines.map((outline, i) => (
           <Line
             key={`${w.id}-${String(i)}`}
             name="wall"
@@ -127,29 +163,32 @@ const ModelShapes = memo(function ModelShapes({
             points={flat(outline)}
             closed
             fill={statusColour(w.status, colours)}
-            stroke={selected.has(w.id) ? colours.accent : colours.text}
-            strokeWidth={selected.has(w.id) ? ELEMENT_STROKE_px : 1}
+            stroke={line.stroke}
+            strokeWidth={line.width}
             strokeScaleEnabled={false}
             listening={false}
             perfectDrawEnabled={false}
           />
-        )),
-      )}
-      {plans.columns.map((c) => (
-        <Line
-          key={c.id}
-          name="column"
-          id={c.id}
-          points={flat(c.outline)}
-          closed
-          fill={statusColour(c.status, colours)}
-          stroke={selected.has(c.id) ? colours.accent : colours.text}
-          strokeWidth={selected.has(c.id) ? ELEMENT_STROKE_px : 1}
-          strokeScaleEnabled={false}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-      ))}
+        ));
+      })}
+      {plans.columns.map((c) => {
+        const line = edge(c.id, colours.text, 1);
+        return (
+          <Line
+            key={c.id}
+            name="column"
+            id={c.id}
+            points={flat(c.outline)}
+            closed
+            fill={statusColour(c.status, colours)}
+            stroke={line.stroke}
+            strokeWidth={line.width}
+            strokeScaleEnabled={false}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        );
+      })}
     </>
   );
 });
@@ -246,11 +285,13 @@ function Labels({
   transform,
   colours,
   showSizes,
+  marks,
 }: {
   plans: StoreyPlans;
   transform: ViewTransform;
   colours: CanvasColours;
   showSizes: boolean;
+  marks: IssueMarks;
 }) {
   const items = [
     ...plans.foundations.map((f) => footprintLabel(f, transform)),
@@ -283,6 +324,31 @@ function Labels({
           listening={false}
         />
       ))}
+      {items.map(({ key, name, text, plan, x, y, rotation }) => {
+        const severity = marks.get(plan.id);
+        if (severity === undefined || name !== "element-label") return null;
+        // Just before the (centred) label text, along the label's direction.
+        const back = (text.length * ELEMENT_LABEL_FONT_px * CHAR_WIDTH_ratio) / 2 + BADGE_GAP_px;
+        const angle = (rotation * Math.PI) / 180;
+        return (
+          <Text
+            key={`${key}-issue`}
+            name="issue-badge"
+            id={plan.id}
+            text={SEVERITY_GLYPH[severity]}
+            x={x - Math.cos(angle) * back}
+            y={y - Math.sin(angle) * back}
+            offsetX={ELEMENT_LABEL_FONT_px}
+            offsetY={ELEMENT_LABEL_FONT_px / 2}
+            rotation={rotation}
+            fontSize={ELEMENT_LABEL_FONT_px}
+            fontFamily={FONT_FAMILY}
+            fontStyle="bold"
+            fill={issueColour(severity, colours)}
+            listening={false}
+          />
+        );
+      })}
     </Group>
   );
 }
@@ -297,16 +363,22 @@ function Footprints({
   transform,
   colours,
   selected,
+  marks,
 }: {
   plans: StoreyPlans;
   transform: ViewTransform;
   colours: CanvasColours;
   selected: ReadonlySet<string>;
+  marks: IssueMarks;
 }) {
   return (
     <Group name="footprints" listening={false}>
-      {plans.foundations.flatMap((f) =>
-        f.outlines.map((outline, i) => (
+      {plans.foundations.flatMap((f) => {
+        const line = outlineOf(f.id, selected, marks, colours, {
+          stroke: statusColour(f.status, colours),
+          width: 1,
+        });
+        return f.outlines.map((outline, i) => (
           <Line
             key={`${f.id}-${String(i)}`}
             name="footprint"
@@ -316,13 +388,13 @@ function Footprints({
               return [at.x, at.y];
             })}
             closed
-            stroke={selected.has(f.id) ? colours.accent : statusColour(f.status, colours)}
-            strokeWidth={selected.has(f.id) ? ELEMENT_STROKE_px : 1}
+            stroke={line.stroke}
+            strokeWidth={line.width}
             dash={FOOTPRINT_DASH_px}
             listening={false}
           />
-        )),
-      )}
+        ));
+      })}
     </Group>
   );
 }
@@ -374,6 +446,7 @@ export function ElementLayer({
   plans = NO_PLANS,
   selected = NONE_SELECTED,
   showSizes = true,
+  marks = NO_MARKS,
 }: {
   /** Extra segments (dev performance page). */
   segments: readonly ElementSegment[];
@@ -383,16 +456,30 @@ export function ElementLayer({
   selected?: ReadonlySet<string>;
   /** Print the section sizes (toolbar toggle). */
   showSizes?: boolean;
+  /** Elements in the model check on this storey (spec 12 step 2). */
+  marks?: IssueMarks;
 }) {
   return (
     <>
-      <Footprints plans={plans} transform={transform} colours={colours} selected={selected} />
+      <Footprints
+        plans={plans}
+        transform={transform}
+        colours={colours}
+        selected={selected}
+        marks={marks}
+      />
       <Group name="world" {...groupTransform(transform)} listening={false}>
         <SegmentShapes segments={segments} stroke={colours.text} />
-        <ModelShapes plans={plans} selected={selected} colours={colours} />
+        <ModelShapes plans={plans} selected={selected} marks={marks} colours={colours} />
       </Group>
       <FreeEnds plans={plans} transform={transform} colours={colours} selected={selected} />
-      <Labels plans={plans} transform={transform} colours={colours} showSizes={showSizes} />
+      <Labels
+        plans={plans}
+        transform={transform}
+        colours={colours}
+        showSizes={showSizes}
+        marks={marks}
+      />
     </>
   );
 }

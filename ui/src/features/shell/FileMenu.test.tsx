@@ -128,7 +128,9 @@ describe("File menu", () => {
     engine.bridge.chooseToOpen.mockResolvedValueOnce({ chosen: true, path: OTHER });
     await chooseFileMenu(/Open/);
     await waitFor(() => expect(useProjectStore.getState().opened?.path).toBe(OTHER));
-    expect(posts().slice(-2)).toEqual(["/api/v1/project/close", "/api/v1/project/open"]);
+    // (opening also runs the model check: spec 12 step 2)
+    const projectPosts = posts().filter((p) => p.startsWith("/api/v1/project/"));
+    expect(projectPosts.slice(-2)).toEqual(["/api/v1/project/close", "/api/v1/project/open"]);
   });
 
   it("Recent projects opens one; New project… closes the open one and shows the setup", async () => {

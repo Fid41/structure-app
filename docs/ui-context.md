@@ -54,7 +54,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 │ ▸ Found- │                                               │ clicked)        │
 │   ations │                                               │                 │
 ├──────────┴───────────────────────────────────────────────┴─────────────────┤
-│ Status bar: errors (n) · out of date (n) · fails (n) · autosaved ✓         │
+│ Status bar: ✗ errors · ⚠ warnings (model check) · messages · fails · saved │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -78,7 +78,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
   - **Split:** plan and 3D side by side, with selection synced between them.
   - Both views colour elements by status.
 - **Calc panel** (right, resizable, collapsible): shows the selected element's CalcSteps grouped by check (flexure, shear, deflection, detailing). Each step shows clause · formula · substituted values · result · ✓/✗. Failures sit at the top with suggested fixes as buttons that **open** the edit, never apply it silently.
-- **Error list** (bottom drawer): validation errors. Click one to zoom to the problem.
+- **Problems drawer** (bottom; spec 12 step 2): tabs **Model check (n)** (the engine's validation issues grouped Errors / Warnings, ✗/⚠ with the word, message, suggested fix, elements · storey; click or Enter: Elements tab, the issue's storey, select its elements, zoom to the engine's box; rows naming a selected element are tinted; "⟳ out of date" after a model edit until Validate) and **Messages (n)** (the app's errors, never pop-ups). On the plan, elements of the shown storey's issues get a red (error) or amber (warning) outline and a ✗/⚠ badge by the label; a selected element keeps the accent outline. Analyse is disabled while the check has errors, is out of date or has not run (tooltip says which).
 
 ## 4. Key screens
 1. **Start:** new project, open recent, recover from backup

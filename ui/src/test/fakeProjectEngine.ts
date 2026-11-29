@@ -1,5 +1,6 @@
 // Test-only fake of the engine's /api/v1/project routes and the Electron project-files
 // bridge. Files hold settings per path, so save → close → open can be followed end to end.
+import validation from "../api/generated/fixtures/validation-session.json";
 import { vi } from "vitest";
 import type { components } from "../api/generated/schema";
 import type { ProjectFilesBridge, RecentItem } from "../features/project/bridge";
@@ -59,6 +60,8 @@ export function projectResponse(
     },
   } as unknown as ProjectResponse;
 }
+
+const EMPTY_REPORT = validation.steps.find((s) => s.name === "validate-empty")?.response;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status });
@@ -137,6 +140,11 @@ export function installFakeProjectEngine() {
         files.set(target, opened.settings);
         return Promise.resolve(respond(opened));
       }
+      case "POST /api/v1/validate":
+        // The engine's recorded report of an empty project (validation-session.json); the
+        // model check tests replay their own session.
+        if (!opened) return Promise.resolve(json({ detail: "no project is open" }, 409));
+        return Promise.resolve(json(EMPTY_REPORT));
       case "POST /api/v1/project/close": {
         if (opened) files.set(opened.path, opened.settings); // close saves pending changes
         const closed = opened !== null;

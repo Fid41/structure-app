@@ -12,6 +12,9 @@ export const SIDEBAR_MIN_WIDTH_PX = 200;
 export const SIDEBAR_MAX_WIDTH_PX = 480;
 export const SIDEBAR_DEFAULT_WIDTH_PX = 256;
 
+/** The bottom drawer's tabs (spec 12 step 2). */
+export type DrawerTab = "check" | "messages";
+
 /** What fills the main area: the canvas (the Start screen while no project is open), the
  * Quick Design beam form (spec 05 step 4), the project setup form for the open project or a
  * new one (spec 08 step 3), or a tab's page. Loads, Results, Drawings and Reports show the
@@ -38,6 +41,8 @@ export interface LayoutState {
   calcPanelWidth_px: number;
   sidebarWidth_px: number;
   bottomDrawerOpen: boolean;
+  /** The bottom drawer's tab: the model check or the app's messages (spec 12 step 2). */
+  drawerTab: DrawerTab;
   mainView: MainView;
   dockTab: DockTab;
   /** The user picked Calculations: a new selection keeps it (founder, spec 10 step 2c). */
@@ -55,6 +60,9 @@ export interface LayoutState {
   setCalcPanelWidth: (width_px: number) => void;
   setSidebarWidth: (width_px: number) => void;
   setBottomDrawerOpen: (open: boolean) => void;
+  /** Open the bottom drawer on a tab. */
+  openDrawer: (tab: DrawerTab) => void;
+  setDrawerTab: (tab: DrawerTab) => void;
   /** A tab clicked by the user. */
   chooseDockTab: (tab: DockTab) => void;
   /** Elements were selected: open the dock and show Properties unless Calculations was chosen. */
@@ -71,6 +79,7 @@ type LayoutValues = Pick<
   | "calcPanelWidth_px"
   | "sidebarWidth_px"
   | "bottomDrawerOpen"
+  | "drawerTab"
   | "mainView"
   | "dockTab"
   | "calcChosen"
@@ -99,6 +108,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   calcPanelWidth_px: CALC_PANEL_DEFAULT_WIDTH_PX,
   sidebarWidth_px: SIDEBAR_DEFAULT_WIDTH_PX,
   bottomDrawerOpen: false,
+  drawerTab: "check",
   mainView: "canvas",
   dockTab: "properties",
   calcChosen: false,
@@ -182,6 +192,8 @@ export const useLayoutStore = create<LayoutState>()(
       setCalcPanelWidth: (width_px) => set({ calcPanelWidth_px: clampCalcPanelWidth(width_px) }),
       setSidebarWidth: (width_px) => set({ sidebarWidth_px: clampSidebarWidth(width_px) }),
       setBottomDrawerOpen: (open) => set({ bottomDrawerOpen: open }),
+      openDrawer: (tab) => set({ bottomDrawerOpen: true, drawerTab: tab }),
+      setDrawerTab: (tab) => set({ drawerTab: tab }),
       chooseDockTab: (tab) => set({ dockTab: tab, calcChosen: tab === "calc" }),
       showSelection: () =>
         set((state) => ({

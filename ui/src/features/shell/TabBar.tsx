@@ -24,16 +24,17 @@ import { shownStoreyId, useEditorStore } from "../editor/editorStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
+import { analyseGate } from "../validation/issueView";
+import { useReportStale, useValidationStore } from "../validation/validationStore";
 import { FileMenu } from "./FileMenu";
 import { useFontsVersion } from "./useFontsVersion";
 import { useLayoutStore } from "./layoutStore";
 import { NO_PROJECT_REASON, TABS, tabEnabled, tabOf, type TabDef } from "./tabs";
 
-/** Model actions are wired by later specs; until then each says why it is unavailable. */
+/** Model actions are wired by later specs; until then each says why it is unavailable.
+ * Validate runs the model check (spec 12); Analyse says why it cannot run yet. */
 export const MODEL_REASON = "Available when you create a building model (spec 10+)";
 export const MODEL_ACTIONS: readonly { label: string; icon: LucideIcon }[] = [
-  { label: "Validate", icon: ShieldCheck },
-  { label: "Analyse", icon: Activity },
   { label: "Design", icon: DraftingCompass },
   { label: "Re-run out-of-date", icon: RefreshCw },
 ];
@@ -210,8 +211,44 @@ function MoreMenu({ tabs, active, projectOpen, onOpen }: MoreMenuProps) {
 function ModelActions({ iconOnly }: { iconOnly: boolean }) {
   const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
   const openExport = useQuickBeamStore((s) => s.setExportOpen);
+  const projectOpen = useProjectStore((s) => s.opened !== null);
+  const running = useValidationStore((s) => s.running);
+  const report = useValidationStore((s) => s.report);
+  const stale = useReportStale();
+  const validate = () => {
+    useLayoutStore.getState().openDrawer("check");
+    void useValidationStore.getState().validate();
+  };
   return (
     <div className="flex items-center gap-2" role="toolbar" aria-label="Model actions">
+      {projectOpen ? (
+        <Tooltip content="Check the model for problems (Model check)">
+          <Button
+            variant="secondary"
+            disabled={running}
+            aria-label={iconOnly ? "Validate" : undefined}
+            onClick={validate}
+            className={`whitespace-nowrap ${iconOnly ? "px-2" : ""}`}
+          >
+            {iconOnly ? <ShieldCheck size={16} aria-hidden="true" /> : "Validate"}
+          </Button>
+        </Tooltip>
+      ) : (
+        <DisabledAction
+          label="Validate"
+          icon={ShieldCheck}
+          iconOnly={iconOnly}
+          reason={NO_PROJECT_REASON}
+          variant="secondary"
+        />
+      )}
+      <DisabledAction
+        label="Analyse"
+        icon={Activity}
+        iconOnly={iconOnly}
+        reason={projectOpen ? analyseGate(report, stale).reason : NO_PROJECT_REASON}
+        variant="secondary"
+      />
       {MODEL_ACTIONS.map(({ label, icon }) => (
         <DisabledAction
           key={label}

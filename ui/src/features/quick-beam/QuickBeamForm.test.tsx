@@ -212,7 +212,7 @@ describe("Quick beam form", () => {
       "tension_bars given for sections that are not designed: span9",
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(screen.getByRole("contentinfo")).toHaveTextContent("✗ Errors 1");
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("Messages 1");
   });
 
   describe("design code", () => {

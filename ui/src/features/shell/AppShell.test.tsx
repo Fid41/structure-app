@@ -9,9 +9,11 @@ import { AppShell } from "./AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "./layoutStore";
 
 const MODEL_REASON = "Available when you create a building model (spec 10+)";
+const NO_PROJECT_REASON = "Open a project first";
+// Without a project Validate and Analyse say so (spec 12 step 2).
 const ACTION_REASONS: [string, string][] = [
-  ["Validate", MODEL_REASON],
-  ["Analyse", MODEL_REASON],
+  ["Validate", NO_PROJECT_REASON],
+  ["Analyse", NO_PROJECT_REASON],
   ["Design", MODEL_REASON],
   ["Re-run out-of-date", MODEL_REASON],
   ["PDF", "Run a design first"],
@@ -127,24 +129,27 @@ describe("AppShell", () => {
     expect(sidebar()).toHaveAttribute("data-collapsed", "false");
   });
 
-  it("opens and closes the errors drawer from the status bar", () => {
+  it("opens the drawer on the Model check from the status bar, and closes it", () => {
     render(<AppShell />, { wrapper: AppProviders });
-    const errorsButton = within(screen.getByRole("contentinfo")).getByRole("button", {
-      name: /Errors/,
+    const check = within(screen.getByRole("contentinfo")).getByRole("button", {
+      name: "Model check: not checked yet",
     });
 
-    fireEvent.click(errorsButton);
-    expect(screen.getByRole("region", { name: "Errors" })).toBeInTheDocument();
-    expect(errorsButton).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(check);
+    const drawer = screen.getByRole("region", { name: "Problems" });
+    expect(within(drawer).getByRole("tab", { name: "Model check (0)" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "Close Errors" }));
-    expect(screen.queryByRole("region", { name: "Errors" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close Problems" }));
+    expect(screen.queryByRole("region", { name: "Problems" })).not.toBeInTheDocument();
   });
 
   it("shows status items with glyphs, not colour alone", () => {
     render(<AppShell />, { wrapper: AppProviders });
     const bar = screen.getByRole("contentinfo");
-    expect(bar).toHaveTextContent("✗ Errors 0");
+    expect(bar).toHaveTextContent("– Not checked");
     expect(bar).toHaveTextContent("⟳ Out of date 0");
     expect(bar).toHaveTextContent("✗ Fails 0");
   });
