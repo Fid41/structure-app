@@ -5,6 +5,7 @@ Both read only. Load commands (step 1b) run through POST /commands; this module 
 them from kN, kN/m, kN/m² and the project length unit to N and mm (the one place)."""
 
 from collections.abc import Callable
+from dataclasses import asdict
 from typing import Literal
 
 from fastapi import APIRouter, Request
@@ -13,8 +14,10 @@ from engine.calc_trace.display import length_text, value_text
 from engine.codes import get_code
 from engine.loads import commands as lc
 from engine.loads.combinations import project_combinations
+from engine.loads.plan_view import LoadsPlan, LoadTexts, loads_plan
 from engine.loads.self_weight import unit_weight_kN_per_m3
 from engine.model.commands import Applied
+from engine.model.grid_geometry import Point
 from engine.model.loads import (
     CODE_ACTION,
     LOAD_TYPE_NAMES,
@@ -44,6 +47,7 @@ from .loads_schemas import (
     AddPointLoad,
     AddPreset,
     ApplyPreset,
+    BeamLoadsOut,
     CombinationOut,
     DeleteLoads,
     DeletePreset,
@@ -52,14 +56,19 @@ from .loads_schemas import (
     LoadCombinationsResponse,
     LoadCommand,
     LoadOut,
+    LoadsPlanOut,
     LoadsResponse,
+    LoadTextsOut,
     LoadTypeOut,
+    PlanPointOut,
+    PointLoadMarkOut,
     PresetItemIn,
     PresetItemOut,
     PresetOut,
     PresetPreviewOut,
     ReapplyPreset,
     SetLoadTypes,
+    SlabLoadsOut,
     WallLoadIn,
     WallLoadOut,
 )
@@ -247,6 +256,56 @@ def _preset_out(preset: LoadPreset, project: Project) -> PresetOut:
     return PresetOut(id=preset.id, name=preset.name, items=items, used_by=list(dict.fromkeys(used)))
 
 
+def _point(p: Point) -> PlanPointOut:
+    return PlanPointOut(x_mm=round(p.x_mm, PLAN_DECIMALS), y_mm=round(p.y_mm, PLAN_DECIMALS))
+
+
+def _texts(t: LoadTexts) -> LoadTextsOut:
+    return LoadTextsOut(**asdict(t))
+
+
+def _plan_out(plan: LoadsPlan) -> LoadsPlanOut:
+    return LoadsPlanOut(
+        slabs=[
+            SlabLoadsOut(
+                slab_id=s.slab_id,
+                storey_id=s.storey_id,
+                label_point=_point(s.label_point),
+                has_imposed=s.has_imposed,
+                texts=_texts(s.texts),
+            )
+            for s in plan.slabs
+        ],
+        beams=[
+            BeamLoadsOut(
+                beam_id=b.beam_id,
+                storey_id=b.storey_id,
+                start=_point(b.start),
+                end=_point(b.end),
+                text_angle_deg=round(b.text_angle_deg, ANGLE_DECIMALS),
+                texts=_texts(b.texts),
+            )
+            for b in plan.beams
+        ],
+        points=[
+            PointLoadMarkOut(
+                load_id=m.load_id,
+                target_id=m.target_id,
+                storey_id=m.storey_id,
+                load_type=m.load_type,
+                at=_point(m.at),
+                text=m.text,
+            )
+            for m in plan.points
+        ],
+    )
+
+
+# plan points to 1 µm, angles to 12 decimals (as the model view)
+PLAN_DECIMALS = 3
+ANGLE_DECIMALS = 12
+
+
 @router.get("/project/loads")
 def get_loads(request: Request) -> LoadsResponse:
     """The applied loads (display units), the loads library and the wall helper's last
@@ -277,6 +336,7 @@ def get_loads(request: Request) -> LoadsResponse:
             loads=[_load_out(a, project) for a in loads.applied],
             presets=[_preset_out(p, project) for p in loads.library],
             wall_helper_last=helper,
+            plan=_plan_out(loads_plan(project)),
         )
 
     return run_session_action(read)

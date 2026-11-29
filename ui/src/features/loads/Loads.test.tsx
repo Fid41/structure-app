@@ -3,7 +3,7 @@
 // is the engine's text. Two bays of beams B1-B7 on Ground, slabs S1 (left) and S2 (right),
 // columns C1 on A/1 and C2 on B/1.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
 import {
   LOADS_STEPS,
@@ -23,8 +23,27 @@ import { useSelectionStore } from "../selection/selectionStore";
 import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
 import { useLoadsStore } from "./loadsStore";
+import { useCanvasStore } from "../canvas/canvasStore";
+import { LAYOUT_STORAGE_KEY } from "../shell/layoutStore";
 
 let engine: ReturnType<typeof installLoadsReplay>;
+
+const SIZE = { width: 1000, height: 600 };
+const descriptors = {
+  clientWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth"),
+  clientHeight: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight"),
+};
+beforeAll(() => {
+  for (const key of ["clientWidth", "clientHeight"] as const)
+    Object.defineProperty(HTMLElement.prototype, key, {
+      configurable: true,
+      get: () => (key === "clientWidth" ? SIZE.width : SIZE.height),
+    });
+});
+afterAll(() => {
+  for (const [key, descriptor] of Object.entries(descriptors))
+    if (descriptor) Object.defineProperty(HTMLElement.prototype, key, descriptor);
+});
 
 beforeEach(() => {
   useLayoutStore.setState(LAYOUT_DEFAULTS);
@@ -201,6 +220,24 @@ describe("assigning loads", () => {
     number(form, "Value", "40");
     fireEvent.click(within(form).getByRole("button", { name: "Add" }));
     await sends("point-beam-past-end", "point-beam", "point-column");
+  });
+});
+
+describe("point load dialog follows the selection", () => {
+  it("a column picked while the dialog is open gets its storey (never an empty storey)", async () => {
+    await openLoads("point-beam");
+    select("B1");
+    fireEvent.click(command("Point load…"));
+    expect(
+      within(dialog("Point load")).getByLabelText("Position from the beam start"),
+    ).toBeInTheDocument();
+    select("C2"); // the selection moves on while the dialog is open
+    const form = dialog("Point load");
+    expect(within(form).getByLabelText("At storey")).toHaveValue("S1");
+    fireEvent.change(within(form).getByLabelText("Load type"), { target: { value: "dead" } });
+    number(form, "Value", "40");
+    fireEvent.click(within(form).getByRole("button", { name: "Add" }));
+    await sends("point-column");
   });
 });
 
@@ -381,5 +418,56 @@ describe("combinations", () => {
       expect(cells).toEqual([text("dead"), text("superimposed_dead"), text("imposed"), c.clause]);
     });
     expect(dialog("Load combinations")).toHaveTextContent("Self-weight uses 24 kN/m³.");
+  });
+});
+
+describe("loads on the plan", () => {
+  const nodes = (name: string) => [...document.querySelectorAll(`[data-name="${name}"]`)];
+  const texts = (name: string) => nodes(name).map((n) => n.textContent);
+  const ids = (name: string) => nodes(name).map((n) => n.getAttribute("data-id"));
+  const show = (label: string) =>
+    fireEvent.click(
+      within(screen.getByRole("toolbar", { name: "Loads tools" })).getByRole("button", {
+        name: new RegExp(`^${label}`),
+      }),
+    );
+
+  it("draws the engine's texts for slabs, beams and point loads; the filter picks them", async () => {
+    await openLoads("point-column");
+    act(() => useCanvasStore.getState().setTransform({ scale: 0.05, tx: 100, ty: 500 }));
+    expect(texts("slab-load-text")).toEqual(["Q 2.50 kN/m²", "Q 2.50 kN/m²"]);
+    expect(ids("beam-load")).toEqual(["B1", "B2", "B4"]);
+    expect(texts("beam-load-text")).toEqual(["G 13.5 kN/m", "Q 5.0 kN/m", "G 8.6 kN/m"]);
+    expect(texts("point-load-text")).toEqual(["25.0 kN", "40.0 kN"]);
+    expect(nodes("no-imposed-hatch")).toHaveLength(0); // both slabs carry an imposed load
+    show("Imposed");
+    expect(texts("slab-load-text")).toEqual(["Qk 2.50 kN/m²", "Qk 2.50 kN/m²"]);
+    expect(texts("beam-load-text")).toEqual(["Qk 5.0 kN/m"]);
+    expect(ids("point-load")).toEqual(["L6"]);
+    show("Dead");
+    expect(texts("slab-load-text")).toEqual([]);
+    expect(ids("point-load")).toEqual(["L7"]);
+    show("SDL");
+    expect(texts("beam-load-text")).toEqual(["SDL 13.5 kN/m", "SDL 8.6 kN/m"]);
+    expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toContain(
+      '"loadFilter":"superimposed_dead"',
+    );
+  });
+
+  it("hatches slabs without an imposed load; no load text where none", async () => {
+    await openLoads("types-sdl");
+    act(() => useCanvasStore.getState().setTransform({ scale: 0.05, tx: 100, ty: 500 }));
+    expect(nodes("no-imposed-hatch")).toHaveLength(2);
+    expect(texts("slab-load-text")).toEqual([]);
+  });
+
+  it("hides slab text too wide for the slab on screen; nothing on the Elements tab", async () => {
+    await openLoads("point-column");
+    act(() => useCanvasStore.getState().setTransform({ scale: 0.005, tx: 100, ty: 500 }));
+    // 6 m slab = 30 px wide; "Q 2.50 kN/m²" needs about 73 px
+    expect(texts("slab-load-text")).toEqual([]);
+    expect(texts("beam-load-text")).toHaveLength(3);
+    openTab("Elements");
+    expect(nodes("loads")).toHaveLength(0);
   });
 });

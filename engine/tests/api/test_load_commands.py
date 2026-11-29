@@ -463,3 +463,96 @@ def test_needs_a_project_and_the_token() -> None:
     client = TestClient(create_app(TOKEN))
     assert client.get(f"{URL}/project/loads", headers=HEADERS).status_code == 409
     assert client.get(f"{URL}/project/loads").status_code == 401
+
+
+def test_loads_plan_texts_and_points(setup: tuple[TestClient, dict[str, str]]) -> None:
+    client, ids = setup
+    command(client, {"type": "set_load_types", "selected": ["imposed", "superimposed_dead"]})
+    left = ids["left"]
+    for load_type, value in (("dead", 1.0), ("superimposed_dead", 1.5), ("imposed", 2.0)):
+        command(
+            client,
+            {
+                "type": "add_area_loads",
+                "slab_ids": [left],
+                "load_type": load_type,
+                "value_kN_per_m2": value,
+            },
+        )
+    wall = {"mode": "unit_weight", "height": 3000, "thickness_mm": 225, "unit_weight_kN_per_m3": 20}
+    command(
+        client,
+        {
+            "type": "add_line_loads",
+            "beam_ids": [ids["B_mid"]],
+            "load_type": "superimposed_dead",
+            "wall": wall,
+        },
+    )
+    command(
+        client,
+        {
+            "type": "add_line_loads",
+            "beam_ids": [ids["B_mid"]],
+            "load_type": "imposed",
+            "value_kN_per_m": 5,
+        },
+    )
+    command(
+        client,
+        {
+            "type": "add_point_load",
+            "target_id": ids["B_bottom_left"],
+            "load_type": "imposed",
+            "value_kN": 25,
+            "position": 2000,
+        },
+    )
+    command(
+        client,
+        {
+            "type": "add_point_load",
+            "target_id": ids["C2"],
+            "load_type": "dead",
+            "value_kN": 40,
+            "storey_id": "S2",
+        },
+    )
+    plan = loads(client)["plan"]
+    slabs = {s["slab_id"]: s for s in plan["slabs"]}
+    # G = dead 1.00 + superimposed dead 1.50 = 2.50; Q = imposed 2.00
+    assert slabs[left]["texts"] == {
+        "all": "G 2.50 · Q 2.00 kN/m²",
+        "dead": "Gk 1.00 kN/m²",
+        "superimposed_dead": "SDL 1.50 kN/m²",
+        "imposed": "Qk 2.00 kN/m²",
+        "roof_imposed": None,
+    }
+    assert (slabs[left]["has_imposed"], slabs[left]["label_point"]) == (
+        True,
+        {"x_mm": 3000.0, "y_mm": 2250.0},
+    )
+    right = slabs[ids["right"]]
+    assert (right["has_imposed"], right["texts"]["all"]) == (False, None)  # no imposed: hatched
+    (beam,) = plan["beams"]
+    # 3.0 × 0.225 × 20 = 13.5 kN/m superimposed dead; 5.0 kN/m imposed
+    assert beam == {
+        "beam_id": ids["B_mid"],
+        "storey_id": "S1",
+        "start": {"x_mm": 6000.0, "y_mm": 0.0},
+        "end": {"x_mm": 6000.0, "y_mm": 4500.0},
+        "text_angle_deg": 90.0,
+        "texts": {
+            "all": "G 13.5 · Q 5.0 kN/m",
+            "dead": None,
+            "superimposed_dead": "SDL 13.5 kN/m",
+            "imposed": "Qk 5.0 kN/m",
+            "roof_imposed": None,
+        },
+    }
+    assert [
+        (p["target_id"], p["storey_id"], p["load_type"], p["at"], p["text"]) for p in plan["points"]
+    ] == [
+        (ids["B_bottom_left"], "S1", "imposed", {"x_mm": 2000.0, "y_mm": 0.0}, "25.0 kN"),
+        (ids["C2"], "S2", "dead", {"x_mm": 6000.0, "y_mm": 0.0}, "40.0 kN"),
+    ]

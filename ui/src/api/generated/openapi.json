@@ -1067,6 +1067,41 @@
         "title": "BeamFlange",
         "type": "object"
       },
+      "BeamLoadsOut": {
+        "properties": {
+          "beam_id": {
+            "title": "Beam Id",
+            "type": "string"
+          },
+          "end": {
+            "$ref": "#/components/schemas/PlanPointOut"
+          },
+          "start": {
+            "$ref": "#/components/schemas/PlanPointOut"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "text_angle_deg": {
+            "title": "Text Angle Deg",
+            "type": "number"
+          },
+          "texts": {
+            "$ref": "#/components/schemas/LoadTextsOut"
+          }
+        },
+        "required": [
+          "beam_id",
+          "storey_id",
+          "start",
+          "end",
+          "text_angle_deg",
+          "texts"
+        ],
+        "title": "BeamLoadsOut",
+        "type": "object"
+      },
       "BeamPlanOut": {
         "description": "A beam on the plan (world mm), drawn on its own storey.",
         "properties": {
@@ -4192,6 +4227,74 @@
         "title": "LoadPreset",
         "type": "object"
       },
+      "LoadTextsOut": {
+        "properties": {
+          "all": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "All"
+          },
+          "dead": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dead"
+          },
+          "imposed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imposed"
+          },
+          "roof_imposed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roof Imposed"
+          },
+          "superimposed_dead": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superimposed Dead"
+          }
+        },
+        "required": [
+          "all",
+          "dead",
+          "superimposed_dead",
+          "imposed",
+          "roof_imposed"
+        ],
+        "title": "LoadTextsOut",
+        "type": "object"
+      },
       "LoadTypeOut": {
         "properties": {
           "code_action": {
@@ -4314,6 +4417,39 @@
         "title": "Loads",
         "type": "object"
       },
+      "LoadsPlanOut": {
+        "description": "Loads drawn on the plan (spec 14 step 2c): world mm, engine text.",
+        "properties": {
+          "beams": {
+            "items": {
+              "$ref": "#/components/schemas/BeamLoadsOut"
+            },
+            "title": "Beams",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PointLoadMarkOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "slabs": {
+            "items": {
+              "$ref": "#/components/schemas/SlabLoadsOut"
+            },
+            "title": "Slabs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slabs",
+          "beams",
+          "points"
+        ],
+        "title": "LoadsPlanOut",
+        "type": "object"
+      },
       "LoadsResponse": {
         "properties": {
           "length_unit_label": {
@@ -4326,6 +4462,9 @@
             },
             "title": "Loads",
             "type": "array"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/LoadsPlanOut"
           },
           "presets": {
             "items": {
@@ -4364,7 +4503,8 @@
           "length_unit_label",
           "loads",
           "presets",
-          "wall_helper_last"
+          "wall_helper_last",
+          "plan"
         ],
         "title": "LoadsResponse",
         "type": "object"
@@ -4963,6 +5103,24 @@
         "title": "PlanPointMmIn",
         "type": "object"
       },
+      "PlanPointOut": {
+        "properties": {
+          "x_mm": {
+            "title": "X Mm",
+            "type": "number"
+          },
+          "y_mm": {
+            "title": "Y Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x_mm",
+          "y_mm"
+        ],
+        "title": "PlanPointOut",
+        "type": "object"
+      },
       "PointLoad": {
         "additionalProperties": false,
         "properties": {
@@ -5083,6 +5241,50 @@
           "position_m"
         ],
         "title": "PointLoadIn",
+        "type": "object"
+      },
+      "PointLoadMarkOut": {
+        "properties": {
+          "at": {
+            "$ref": "#/components/schemas/PlanPointOut"
+          },
+          "load_id": {
+            "title": "Load Id",
+            "type": "string"
+          },
+          "load_type": {
+            "enum": [
+              "dead",
+              "superimposed_dead",
+              "imposed",
+              "roof_imposed",
+              "wind"
+            ],
+            "title": "Load Type",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "load_id",
+          "target_id",
+          "storey_id",
+          "load_type",
+          "at",
+          "text"
+        ],
+        "title": "PointLoadMarkOut",
         "type": "object"
       },
       "PointOut": {
@@ -6524,6 +6726,37 @@
           "side"
         ],
         "title": "SlabCantilever",
+        "type": "object"
+      },
+      "SlabLoadsOut": {
+        "properties": {
+          "has_imposed": {
+            "title": "Has Imposed",
+            "type": "boolean"
+          },
+          "label_point": {
+            "$ref": "#/components/schemas/PlanPointOut"
+          },
+          "slab_id": {
+            "title": "Slab Id",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "texts": {
+            "$ref": "#/components/schemas/LoadTextsOut"
+          }
+        },
+        "required": [
+          "slab_id",
+          "storey_id",
+          "label_point",
+          "has_imposed",
+          "texts"
+        ],
+        "title": "SlabLoadsOut",
         "type": "object"
       },
       "SlabPlanOut": {

@@ -25,6 +25,16 @@ export const SPLIT_MAX_RATIO = 0.9;
 /** Neither pane of the split gets narrower than this (founder). */
 export const SPLIT_MIN_PANE_PX = 320;
 
+/** Loads shown on the plan (spec 14 step 2c): all, or one load type. */
+export type LoadFilter = "all" | "dead" | "superimposed_dead" | "imposed" | "roof_imposed";
+export const LOAD_FILTERS: readonly LoadFilter[] = [
+  "all",
+  "dead",
+  "superimposed_dead",
+  "imposed",
+  "roof_imposed",
+];
+
 /** The bottom drawer's tabs (spec 12 step 2). */
 export type DrawerTab = "check" | "messages";
 
@@ -61,6 +71,8 @@ export interface LayoutState {
   activePane: PlanPane;
   /** Split view: the 2D pane's share of the width; remembered. */
   splitRatio: number;
+  /** Loads tab plan: which loads are drawn (per computer). */
+  loadFilter: LoadFilter;
   mainView: MainView;
   dockTab: DockTab;
   /** The user picked Calculations: a new selection keeps it (founder, spec 10 step 2c). */
@@ -87,6 +99,7 @@ export interface LayoutState {
   setPlanView: (view: PlanView) => void;
   setActivePane: (pane: PlanPane) => void;
   setSplitRatio: (ratio: number) => void;
+  setLoadFilter: (filter: LoadFilter) => void;
   /** A tab clicked by the user. */
   chooseDockTab: (tab: DockTab) => void;
   /** Elements were selected: open the dock and show Properties unless Calculations was chosen. */
@@ -108,6 +121,7 @@ type LayoutValues = Pick<
   | "planView"
   | "activePane"
   | "splitRatio"
+  | "loadFilter"
   | "mainView"
   | "dockTab"
   | "calcChosen"
@@ -131,6 +145,7 @@ type PersistedLayout = Pick<
   | "underlaySnap"
   | "colour3dChoice"
   | "splitRatio"
+  | "loadFilter"
 >;
 
 export const LAYOUT_DEFAULTS: LayoutValues = {
@@ -143,6 +158,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   planView: "2d",
   activePane: "2d",
   splitRatio: SPLIT_DEFAULT_RATIO,
+  loadFilter: "all",
   mainView: "canvas",
   dockTab: "properties",
   calcChosen: false,
@@ -210,6 +226,7 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
     underlaySnap,
     colour3dChoice,
     splitRatio,
+    loadFilter,
   } = saved as Record<string, unknown>;
   const result: Partial<PersistedLayout> = {};
   if (dockTab === "properties" || dockTab === "calc") result.dockTab = dockTab;
@@ -220,6 +237,7 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
   // The step 2 key `colour3d` is ignored: it was saved even when nobody chose (founder).
   if (colour3dChoice === "status" || colour3dChoice === "type")
     result.colour3dChoice = colour3dChoice;
+  if (LOAD_FILTERS.includes(loadFilter as LoadFilter)) result.loadFilter = loadFilter as LoadFilter;
   if (typeof splitRatio === "number" && Number.isFinite(splitRatio))
     result.splitRatio = clampSplitRatio(splitRatio);
   if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
@@ -249,6 +267,7 @@ export const useLayoutStore = create<LayoutState>()(
       setPlanView: (view) => set({ planView: view }),
       setActivePane: (pane) => set({ activePane: pane }),
       setSplitRatio: (ratio) => set({ splitRatio: clampSplitRatio(ratio) }),
+      setLoadFilter: (filter) => set({ loadFilter: filter }),
       chooseDockTab: (tab) => set({ dockTab: tab, calcChosen: tab === "calc" }),
       showSelection: () =>
         set((state) => ({
@@ -276,6 +295,7 @@ export const useLayoutStore = create<LayoutState>()(
         underlaySnap: state.underlaySnap,
         colour3dChoice: state.colour3dChoice,
         splitRatio: state.splitRatio,
+        loadFilter: state.loadFilter,
       }),
       merge: (saved, current) => ({ ...current, ...readPersisted(saved) }),
     },

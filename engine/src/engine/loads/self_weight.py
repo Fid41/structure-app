@@ -97,7 +97,7 @@ def self_weights(project: Project, unit_weight: float) -> SelfWeights:
     # thickness of the slabs on each side of each beam: beam id → side (+1 left, -1 right)
     sides: dict[str, dict[int, list[float]]] = {}
     for slab in slabs:
-        polygon = _slab_polygon(project, slab, beams, panels[slab.storey_id])
+        polygon = slab_polygon(project, slab, beams, panels[slab.storey_id])
         if polygon is None:
             continue
         area = abs(signed_area_mm2(polygon))
@@ -154,7 +154,7 @@ def self_weights(project: Project, unit_weight: float) -> SelfWeights:
     )
 
 
-def _slab_polygon(
+def slab_polygon(
     project: Project, slab: Slab, beams: dict[str, Beam], panels: tuple[Panel, ...]
 ) -> tuple[Point, ...] | None:
     if slab.cantilever is not None:

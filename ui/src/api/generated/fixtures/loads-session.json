@@ -17407,7 +17407,45 @@
         "length_unit_label": "mm",
         "loads": [],
         "presets": [],
-        "wall_helper_last": null
+        "wall_helper_last": null,
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": false,
+              "texts": {
+                "all": null,
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": false,
+              "texts": {
+                "all": null,
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [],
+          "points": []
+        }
       }
     },
     {
@@ -19177,7 +19215,45 @@
         "length_unit_label": "mm",
         "loads": [],
         "presets": [],
-        "wall_helper_last": null
+        "wall_helper_last": null,
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": false,
+              "texts": {
+                "all": null,
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": false,
+              "texts": {
+                "all": null,
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [],
+          "points": []
+        }
       }
     },
     {
@@ -21022,7 +21098,45 @@
           }
         ],
         "presets": [],
-        "wall_helper_last": null
+        "wall_helper_last": null,
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [],
+          "points": []
+        }
       }
     },
     {
@@ -22930,6 +23044,65 @@
           "unit_weight_kN_per_m3": 20.0,
           "weight_kN_per_m2": null,
           "openings_percent": 0.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": []
         }
       }
     },
@@ -24845,6 +25018,85 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": []
         }
       }
     },
@@ -26779,6 +27031,105 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": []
         }
       }
     },
@@ -28738,6 +29089,117 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            }
+          ]
         }
       }
     },
@@ -30745,6 +31207,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -32732,6 +33316,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -34719,6 +35425,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -36679,6 +37507,117 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -38656,6 +39595,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -39378,6 +40439,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -40100,6 +41283,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -42131,6 +43436,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -44258,6 +45685,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 5.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 5.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 5.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 5.00 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -46387,6 +47936,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 5.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 5.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 5.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 5.00 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -48519,6 +50190,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 5.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 5.50 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 5.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 5.00 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -50643,6 +52436,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 6.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 6.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 5.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 5.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },
@@ -52723,6 +54638,128 @@
           "unit_weight_kN_per_m3": null,
           "weight_kN_per_m2": 3.6,
           "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 6.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 6.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "G 1.50 · Q 5.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": "SDL 1.50 kN/m²",
+                "imposed": "Qk 5.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
         }
       }
     },

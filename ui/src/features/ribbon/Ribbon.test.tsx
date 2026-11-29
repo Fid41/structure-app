@@ -62,7 +62,7 @@ describe("ribbon groups", () => {
       Grids: ["Grid", "Lines", "View"],
       Storeys: ["Storeys", "Copy"],
       Elements: ["Select", "Structure", "Foundations", "Modify", "Draw", "Storey", "View"],
-      Loads: ["Loads", "Library"],
+      Loads: ["Loads", "Show loads", "Library"],
       Soils: ["Soil profiles"],
       Results: ["Run", "Table"],
       Drawings: ["Drawings", "Schedules"],

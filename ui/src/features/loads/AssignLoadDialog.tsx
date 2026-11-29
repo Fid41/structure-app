@@ -59,9 +59,12 @@ function AssignForm({ kind }: { kind: LoadKind }) {
   const [position, setPosition] = useState<number | null>(null);
   const columnStoreys = targets?.columnStoreys ?? [];
   const current = useEditorStore.getState().currentStoreyId;
-  const [storey, setStorey] = useState(
-    () => columnStoreys.find((s) => s.id === current)?.id ?? columnStoreys[0]?.id ?? "",
-  );
+  const [chosenStorey, setStorey] = useState<string | null>(null);
+  // The chosen storey while the column spans it; else (none chosen, or the selection moved to
+  // another column while the dialog was open) the current storey if spanned, else the lowest.
+  const storey = columnStoreys.some((s) => s.id === chosenStorey)
+    ? (chosenStorey ?? "")
+    : (columnStoreys.find((s) => s.id === current)?.id ?? columnStoreys[0]?.id ?? "");
   const last = loads?.wall_helper_last ?? null;
   const [wallMode, setWallMode] = useState<"none" | "unit_weight" | "area_weight">("none");
   const [height, setHeight] = useState<number | null>(last?.height ?? null);

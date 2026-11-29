@@ -224,9 +224,57 @@ class WallLoadOut(BaseModel):
     openings_percent: float
 
 
+class LoadTextsOut(BaseModel):
+    all: str | None  # "G 1.50 · Q 2.00 kN/m²"
+    dead: str | None  # "Gk 1.00 kN/m²"
+    superimposed_dead: str | None
+    imposed: str | None
+    roof_imposed: str | None
+
+
+class PlanPointOut(BaseModel):
+    x_mm: float
+    y_mm: float
+
+
+class SlabLoadsOut(BaseModel):
+    slab_id: str
+    storey_id: str
+    label_point: PlanPointOut
+    has_imposed: bool
+    texts: LoadTextsOut
+
+
+class BeamLoadsOut(BaseModel):
+    beam_id: str
+    storey_id: str
+    start: PlanPointOut
+    end: PlanPointOut
+    text_angle_deg: float
+    texts: LoadTextsOut
+
+
+class PointLoadMarkOut(BaseModel):
+    load_id: str
+    target_id: str
+    storey_id: str
+    load_type: ProjectLoadType
+    at: PlanPointOut
+    text: str
+
+
+class LoadsPlanOut(BaseModel):
+    """Loads drawn on the plan (spec 14 step 2c): world mm, engine text."""
+
+    slabs: list[SlabLoadsOut]
+    beams: list[BeamLoadsOut]
+    points: list[PointLoadMarkOut]
+
+
 class LoadsResponse(BaseModel):
     selected_types: list[ProjectLoadType]
     length_unit_label: str
     loads: list[LoadOut]
     presets: list[PresetOut]
     wall_helper_last: WallLoadOut | None
+    plan: LoadsPlanOut

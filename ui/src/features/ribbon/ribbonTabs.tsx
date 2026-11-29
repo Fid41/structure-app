@@ -46,6 +46,8 @@ import {
   Box,
   Weight,
   Library,
+  House,
+  Users,
 } from "lucide-react";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { useEditorStore, type Tool } from "../editor/editorStore";
@@ -56,7 +58,13 @@ import { useLoadsStore, type LoadKind } from "../loads/loadsStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { openSettings } from "../shell/fileActions";
-import { fitsPane, useLayoutStore, type MainView } from "../shell/layoutStore";
+import {
+  fitsPane,
+  LOAD_FILTERS,
+  useLayoutStore,
+  type LoadFilter,
+  type MainView,
+} from "../shell/layoutStore";
 import type { TabId } from "../shell/tabs";
 import type { RibbonGroup } from "./Ribbon";
 import type { RibbonCommand } from "./RibbonButton";
@@ -68,6 +76,20 @@ import { useReportStale, useValidationStore } from "../validation/validationStor
 import { setUnderlayVisible, useShownUnderlay } from "../underlay/shownUnderlay";
 
 const coming = (spec: string) => `Coming in spec ${spec}`;
+const FILTER_LABEL: Record<LoadFilter, string> = {
+  all: "All",
+  dead: "Dead",
+  superimposed_dead: "SDL",
+  imposed: "Imposed",
+  roof_imposed: "Roof imposed",
+};
+const FILTER_ICON: Record<LoadFilter, RibbonCommand["icon"]> = {
+  all: Eye,
+  dead: Weight,
+  superimposed_dead: Layers2,
+  imposed: Users,
+  roof_imposed: House,
+};
 const runCheck = () => {
   useLayoutStore.getState().openDrawer("check");
   void useValidationStore.getState().validate();
@@ -113,6 +135,7 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
   const report = useValidationStore((s) => s.report);
   const checking = useValidationStore((s) => s.running);
   const stale = useReportStale();
+  const loadFilter = useLayoutStore((s) => s.loadFilter);
   const loadsReady = useLoadsStore((s) => s.loads !== null && s.combinations !== null);
 
   // A load command for the selected elements (spec 14 step 2a), with the reason when the
@@ -432,6 +455,19 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
             loadCommand("line", "Line load…", Minus),
             loadCommand("point", "Point load…", Spline),
           ],
+        },
+        {
+          // Which loads the plan draws (spec 14 step 2c); remembered per computer.
+          id: "show-loads",
+          label: "Show loads",
+          noMenu: true,
+          commands: LOAD_FILTERS.map((filter) => ({
+            id: `show-${filter}`,
+            label: FILTER_LABEL[filter],
+            icon: FILTER_ICON[filter],
+            pressed: loadFilter === filter,
+            run: () => useLayoutStore.getState().setLoadFilter(filter),
+          })),
         },
         {
           id: "library",

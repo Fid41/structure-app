@@ -12,6 +12,8 @@ import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/se
 import { useLayoutStore } from "../shell/layoutStore";
 import { useCanvasStore } from "./canvasStore";
 import { ElementLayer } from "./ElementLayer";
+import { LoadsLayer } from "./LoadsLayer";
+import { useLoadsStore } from "../loads/loadsStore";
 import { GridLayer } from "./GridLayer";
 import { UnderlayLayer } from "./UnderlayLayer";
 import { issueMarks } from "../validation/issueView";
@@ -103,6 +105,11 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
   const currentStoreyId = useEditorStore((state) => state.currentStoreyId);
   const storeyId = view === null ? null : shownStoreyId(currentStoreyId, view.storeys);
   const plans = useMemo(() => storeyPlans(view, storeyId), [view, storeyId]);
+  // Loads on the plan: Loads tab only (spec 14 step 2c)
+  const onLoads = useLayoutStore((s) => s.mainView === "loads");
+  const loadFilter = useLayoutStore((s) => s.loadFilter);
+  const loadsList = useLoadsStore((s) => s.loads);
+  const loadsPlan = onLoads && loadsList !== null ? loadsList.plan : null;
   const report = useValidationStore((state) => state.report);
   const marks = useMemo(() => issueMarks(report, storeyId), [report, storeyId]);
   const underlay = storeyUnderlay(view, storeyId);
@@ -326,6 +333,19 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
                   colour={colours.accent}
                 />
               )}
+              {name === "annotations" &&
+                transform !== null &&
+                loadsPlan !== null &&
+                storeyId !== null && (
+                  <LoadsLayer
+                    plan={loadsPlan}
+                    slabs={plans.slabs}
+                    storeyId={storeyId}
+                    filter={loadFilter}
+                    transform={transform}
+                    colours={colours}
+                  />
+                )}
               {name === "annotations" && currentSnap !== null && (
                 <SnapMarker snap={currentSnap} colours={colours} />
               )}

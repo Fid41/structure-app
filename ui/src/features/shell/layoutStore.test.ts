@@ -50,6 +50,7 @@ describe("layoutStore", () => {
       underlaySnap: true, // spec 11 step 3b
       colour3dChoice: null, // spec 13 step 3: automatic until the user chooses
       splitRatio: 0.5, // spec 13 step 3
+      loadFilter: "all", // spec 14 step 2c
     });
   });
 
@@ -131,6 +132,16 @@ describe("layoutStore", () => {
     save(JSON.stringify({ state: { colour3dChoice: "rainbow" }, version: 1 }));
     await useLayoutStore.persist.rehydrate();
     expect(useLayoutStore.getState().colour3dChoice).toBeNull();
+  });
+
+  it("restores the load filter; an unknown filter is ignored", async () => {
+    save(JSON.stringify({ state: { loadFilter: "imposed" }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().loadFilter).toBe("imposed");
+    useLayoutStore.setState({ loadFilter: "all" });
+    save(JSON.stringify({ state: { loadFilter: "wind" }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().loadFilter).toBe("all");
   });
 
   it("restores the split ratio, clamped to 0.1-0.9; a wrong type is ignored", async () => {

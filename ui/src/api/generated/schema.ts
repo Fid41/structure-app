@@ -1185,6 +1185,18 @@ export interface components {
             /** Hf Mm */
             hf_mm: number;
         };
+        /** BeamLoadsOut */
+        BeamLoadsOut: {
+            /** Beam Id */
+            beam_id: string;
+            end: components["schemas"]["PlanPointOut"];
+            start: components["schemas"]["PlanPointOut"];
+            /** Storey Id */
+            storey_id: string;
+            /** Text Angle Deg */
+            text_angle_deg: number;
+            texts: components["schemas"]["LoadTextsOut"];
+        };
         /**
          * BeamPlanOut
          * @description A beam on the plan (world mm), drawn on its own storey.
@@ -2466,6 +2478,19 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** LoadTextsOut */
+        LoadTextsOut: {
+            /** All */
+            all: string | null;
+            /** Dead */
+            dead: string | null;
+            /** Imposed */
+            imposed: string | null;
+            /** Roof Imposed */
+            roof_imposed: string | null;
+            /** Superimposed Dead */
+            superimposed_dead: string | null;
+        };
         /** LoadTypeOut */
         LoadTypeOut: {
             /**
@@ -2512,12 +2537,25 @@ export interface components {
             selected_types: ("dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind")[];
             wall_helper_last?: components["schemas"]["WallLoadInputs"] | null;
         };
+        /**
+         * LoadsPlanOut
+         * @description Loads drawn on the plan (spec 14 step 2c): world mm, engine text.
+         */
+        LoadsPlanOut: {
+            /** Beams */
+            beams: components["schemas"]["BeamLoadsOut"][];
+            /** Points */
+            points: components["schemas"]["PointLoadMarkOut"][];
+            /** Slabs */
+            slabs: components["schemas"]["SlabLoadsOut"][];
+        };
         /** LoadsResponse */
         LoadsResponse: {
             /** Length Unit Label */
             length_unit_label: string;
             /** Loads */
             loads: components["schemas"]["LoadOut"][];
+            plan: components["schemas"]["LoadsPlanOut"];
             /** Presets */
             presets: components["schemas"]["PresetOut"][];
             /** Selected Types */
@@ -2742,6 +2780,13 @@ export interface components {
             /** Y Mm */
             y_mm: number;
         };
+        /** PlanPointOut */
+        PlanPointOut: {
+            /** X Mm */
+            x_mm: number;
+            /** Y Mm */
+            y_mm: number;
+        };
         /** PointLoad */
         PointLoad: {
             /** Case Id */
@@ -2788,6 +2833,23 @@ export interface components {
             position_m: number;
             /** Span Index */
             span_index: number;
+        };
+        /** PointLoadMarkOut */
+        PointLoadMarkOut: {
+            at: components["schemas"]["PlanPointOut"];
+            /** Load Id */
+            load_id: string;
+            /**
+             * Load Type
+             * @enum {string}
+             */
+            load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Storey Id */
+            storey_id: string;
+            /** Target Id */
+            target_id: string;
+            /** Text */
+            text: string;
         };
         /**
          * PointOut
@@ -3451,6 +3513,17 @@ export interface components {
              * @enum {string}
              */
             side: "left" | "right";
+        };
+        /** SlabLoadsOut */
+        SlabLoadsOut: {
+            /** Has Imposed */
+            has_imposed: boolean;
+            label_point: components["schemas"]["PlanPointOut"];
+            /** Slab Id */
+            slab_id: string;
+            /** Storey Id */
+            storey_id: string;
+            texts: components["schemas"]["LoadTextsOut"];
         };
         /**
          * SlabPlanOut

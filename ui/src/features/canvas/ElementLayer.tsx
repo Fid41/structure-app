@@ -37,7 +37,7 @@ export const ELEMENT_STROKE_px = 2;
 export const ELEMENT_LABEL_FONT_px = 11;
 const LABEL_GAP_px = 6; // label clear of the outline
 const LABEL_BOX_px = 80; // text box width, centred on the label point
-const FONT_FAMILY = "Inter Variable, ui-sans-serif, sans-serif";
+export const FONT_FAMILY = "Inter Variable, ui-sans-serif, sans-serif";
 
 const flat = (points: readonly WorldPoint[]) => points.flatMap((p) => [p.x_mm, p.y_mm]);
 // Slab fill strength (display values): light, so beams and grid lines read over it.
@@ -47,7 +47,7 @@ const SLAB_SELECTED_OPACITY = 0.3;
 export type IssueMarks = ReadonlyMap<string, Severity>;
 const NO_MARKS: IssueMarks = new Map();
 const BADGE_GAP_px = 4; // badge clear of the label text
-const CHAR_WIDTH_ratio = 0.55; // label width estimate (display only): font size × chars
+export const CHAR_WIDTH_ratio = 0.55; // label width estimate (display only): font size × chars
 
 function issueColour(severity: Severity, colours: CanvasColours): string {
   return severity === "error" ? colours.status.fail : colours.status.out_of_date;
