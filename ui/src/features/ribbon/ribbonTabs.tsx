@@ -45,11 +45,14 @@ import {
   Trash2,
   Box,
   Weight,
+  Library,
 } from "lucide-react";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { useEditorStore, type Tool } from "../editor/editorStore";
 import { requestDelete, rotateSelectedColumns } from "../editor/useEditorShortcuts";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { SELECT_REASON, targetsFor } from "../loads/loadTargets";
+import { useLoadsStore, type LoadKind } from "../loads/loadsStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { openSettings } from "../shell/fileActions";
@@ -110,6 +113,29 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
   const report = useValidationStore((s) => s.report);
   const checking = useValidationStore((s) => s.running);
   const stale = useReportStale();
+  const loadsReady = useLoadsStore((s) => s.loads !== null && s.combinations !== null);
+
+  // A load command for the selected elements (spec 14 step 2a), with the reason when the
+  // selection has none it applies to.
+  const loadCommand = (
+    kind: LoadKind,
+    label: string,
+    icon: RibbonCommand["icon"],
+  ): RibbonCommand => {
+    const targets =
+      view === null ? null : targetsFor(view, selectedOfKind(selectedIds, "element"), kind);
+    return {
+      id: kind,
+      label,
+      icon,
+      disabledReason: !loadsReady
+        ? "Reading the loads…"
+        : targets === null
+          ? SELECT_REASON[kind]
+          : undefined,
+      run: () => useLoadsStore.getState().setDialog(kind),
+    };
+  };
 
   const toolCommand = (
     id: Tool,
@@ -395,16 +421,25 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
           id: "loads",
           label: "Loads",
           commands: [
-            placeholder("cases", "Load cases", Layers2, "14"),
-            placeholder("area", "Area load", Weight, "14"),
-            placeholder("line", "Line load", Minus, "14"),
-            placeholder("point", "Point load", Spline, "14"),
+            {
+              id: "types",
+              label: "Load types…",
+              icon: Layers2,
+              disabledReason: loadsReady ? undefined : "Reading the loads…",
+              run: () => useLoadsStore.getState().setDialog("types"),
+            },
+            loadCommand("area", "Area load…", Weight),
+            loadCommand("line", "Line load…", Minus),
+            loadCommand("point", "Point load…", Spline),
           ],
         },
         {
-          id: "combinations",
-          label: "Combinations",
-          commands: [placeholder("combinations", "Combinations", Combine, "14")],
+          id: "library",
+          label: "Library",
+          commands: [
+            placeholder("library", "Library…", Library, "14 step 2b"),
+            placeholder("combinations", "Combinations", Combine, "14 step 2b"),
+          ],
         },
       ];
     case "soils":

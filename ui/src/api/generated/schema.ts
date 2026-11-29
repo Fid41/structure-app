@@ -2407,6 +2407,8 @@ export interface components {
             code_label: string;
             /** Combinations */
             combinations: components["schemas"]["CombinationOut"][];
+            /** Concrete Unit Weight Code Default Kn Per M3 */
+            concrete_unit_weight_code_default_kN_per_m3: number;
             /** Concrete Unit Weight Is Default */
             concrete_unit_weight_is_default: boolean;
             /** Concrete Unit Weight Kn Per M3 */

@@ -4010,6 +4010,10 @@
             "title": "Combinations",
             "type": "array"
           },
+          "concrete_unit_weight_code_default_kN_per_m3": {
+            "title": "Concrete Unit Weight Code Default Kn Per M3",
+            "type": "number"
+          },
           "concrete_unit_weight_is_default": {
             "title": "Concrete Unit Weight Is Default",
             "type": "boolean"
@@ -4031,6 +4035,7 @@
           "load_types",
           "concrete_unit_weight_kN_per_m3",
           "concrete_unit_weight_is_default",
+          "concrete_unit_weight_code_default_kN_per_m3",
           "combinations"
         ],
         "title": "LoadCombinationsResponse",

@@ -4,6 +4,7 @@
 // /project/settings, autosaved and undoable (Ctrl+Z); the length unit only changes how
 // lengths are entered and shown (stored mm never change). Autosave is always on.
 import { useState } from "react";
+import { NumberInput } from "../../components/NumberInput";
 import { Checkbox } from "../../components/Checkbox";
 import { Modal } from "../../components/Modal";
 import { Select } from "../../components/Select";
@@ -157,6 +158,12 @@ function ProjectSection() {
         onCommit={(length_unit) => commit((s) => ({ ...s, length_unit }))}
       />
       <DesignCodeFields settings={settings} commit={commit} onCodeChange={setPendingCode} />
+      <UnitWeightField
+        value={settings.concrete_unit_weight_kN_per_m3 ?? null}
+        onCommit={(unit_weight) =>
+          commit((s) => ({ ...s, concrete_unit_weight_kN_per_m3: unit_weight }))
+        }
+      />
       <ConfirmCodeChange
         from={settings.code}
         to={pendingCode}
@@ -167,5 +174,41 @@ function ProjectSection() {
         }}
       />
     </Section>
+  );
+}
+
+/** The concrete unit weight for self-weight (spec 14): empty = the design code's default.
+ * Sent on blur or Enter; a refused value shows the saved one again. */
+function UnitWeightField({
+  value,
+  onCommit,
+}: {
+  value: number | null;
+  onCommit: (value: number | null) => Promise<boolean>;
+}) {
+  const [entry, setEntry] = useState<number | null>(value);
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    setEntry(value);
+  }
+  const commit = () => {
+    if (entry === value) return;
+    void onCommit(entry).then((ok) => {
+      if (!ok) setEntry(value);
+    });
+  };
+  return (
+    <NumberInput
+      label="Concrete unit weight (empty: design code default)"
+      unit="kN/m³"
+      value={entry}
+      placeholder="Code default"
+      onChange={setEntry}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") commit();
+      }}
+    />
   );
 }

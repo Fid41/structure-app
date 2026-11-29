@@ -5,6 +5,7 @@
 // checks every value (whole millimetres, storeys, flange); a refused value shows the saved
 // one again and the engine's message goes to the Errors panel.
 import { RotateCw, Trash2 } from "lucide-react";
+import { ElementLoads } from "../loads/ElementLoads";
 import { useState, type KeyboardEvent } from "react";
 import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
@@ -227,6 +228,7 @@ export function PropertiesPanel() {
           onCommit={(v) => set("flange", v)}
         />
       )}
+      <ElementLoads ids={elements.map((e) => e.id)} />
       <div className="border-t border-border pt-3">
         <Button variant="danger" onClick={() => void requestDelete()}>
           <Trash2 size={14} aria-hidden="true" /> Delete (Del)

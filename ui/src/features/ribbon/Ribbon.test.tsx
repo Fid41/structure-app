@@ -62,7 +62,7 @@ describe("ribbon groups", () => {
       Grids: ["Grid", "Lines", "View"],
       Storeys: ["Storeys", "Copy"],
       Elements: ["Select", "Structure", "Foundations", "Modify", "Draw", "Storey", "View"],
-      Loads: ["Loads", "Combinations"],
+      Loads: ["Loads", "Library"],
       Soils: ["Soil profiles"],
       Results: ["Run", "Table"],
       Drawings: ["Drawings", "Schedules"],
@@ -131,7 +131,7 @@ describe("ribbon groups", () => {
     expect(button("Elements", "Rotate 90°")).toBeEnabled();
     expect(button("Elements", "Delete")).toBeEnabled();
     openTab("Loads");
-    expect(reasonOf(button("Loads", "Area load"))).toBe("Coming in spec 14");
+    expect(reasonOf(button("Loads", "Area load…"))).toBe("Reading the loads…"); // spec 14 step 2a
     openTab("Results");
     expect(commandsOf("Results", "Run")).toEqual([
       "Validate",

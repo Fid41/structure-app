@@ -11,7 +11,8 @@ export type ErrorSource =
   | "Grids & storeys"
   | "Editor"
   | "Underlay"
-  | "Model check";
+  | "Model check"
+  | "Loads";
 
 export interface AppError {
   id: number;

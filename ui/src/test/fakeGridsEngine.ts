@@ -15,6 +15,7 @@ import foundations from "../api/generated/fixtures/foundations-session.json";
 import copyStorey from "../api/generated/fixtures/copy-storey-session.json";
 import underlay from "../api/generated/fixtures/underlay-session.json";
 import validation from "../api/generated/fixtures/validation-session.json";
+import loadsSession from "../api/generated/fixtures/loads-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -35,6 +36,7 @@ export const FOUNDATION_STEPS = foundations.steps as RecordedStep[];
 export const COPY_STOREY_STEPS = copyStorey.steps as RecordedStep[];
 export const UNDERLAY_STEPS = underlay.steps as RecordedStep[];
 export const VALIDATION_STEPS = validation.steps as RecordedStep[];
+export const LOADS_STEPS = loadsSession.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -105,7 +107,38 @@ export function installUnderlayReplay(from = "load") {
   return installReplay(UNDERLAY_STEPS, UNDERLAY_ROUTES, from, UNDERLAY_GETS);
 }
 
-function installReplay(steps: RecordedStep[], routes: RegExp, from: string, recordedGets?: RegExp) {
+const LOADS_ROUTES =
+  /^\/api\/v1\/(project\/(grids|storeys|view|loads|settings)|commands|undo|redo)/;
+// The loads reads are recorded after each edit: a read answers with the state after the last
+// edit replayed (spec 14 step 2).
+const LOADS_GETS = /^\/api\/v1\/project\/loads/;
+
+/** Replay the loads session (spec 14 step 2) from the state after step `from`. */
+export function installLoadsReplay(from = "load") {
+  return installReplay(LOADS_STEPS, LOADS_ROUTES, from, undefined, LOADS_GETS);
+}
+
+/** The recorded GET of `path` for the state after step `last`: the first one after it,
+ * before the next edit; else the latest one before it. */
+function stateGet(steps: RecordedStep[], path: string, last: number): RecordedStep | undefined {
+  for (let i = last + 1; i < steps.length; i++) {
+    const s = steps[i];
+    if (!s || s.method !== "GET") break;
+    if (s.route === path) return s;
+  }
+  return steps
+    .slice(0, last + 1)
+    .reverse()
+    .find((s) => s.method === "GET" && s.route === path);
+}
+
+function installReplay(
+  steps: RecordedStep[],
+  routes: RegExp,
+  from: string,
+  recordedGets?: RegExp,
+  stateGets?: RegExp,
+) {
   let current: unknown = stateAfter(from, steps);
   let last = steps.findIndex((s) => s.name === from);
   const calls: EngineCall[] = [];
@@ -118,6 +151,12 @@ function installReplay(steps: RecordedStep[], routes: RegExp, from: string, reco
     const method = init?.method ?? "GET";
     const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
     calls.push({ method, path, body });
+    if (method === "GET" && stateGets?.test(path)) {
+      const step = stateGet(steps, path, last);
+      return Promise.resolve(
+        step ? json(step.response) : json({ detail: `no recorded ${path}` }, 500),
+      );
+    }
     if (method === "GET" && !recordedGets?.test(path)) return Promise.resolve(json(current));
     // The next matching step after the last one replayed (a request recorded twice, such
     // as undo, answers in order); else the first match.
@@ -131,7 +170,12 @@ function installReplay(steps: RecordedStep[], routes: RegExp, from: string, reco
       return Promise.resolve(json({ detail }, 500));
     }
     // A model check report is not the model: GETs keep answering with the model state.
-    if (step.status === 200 && method !== "GET" && !path.endsWith("/validate"))
+    if (
+      step.status === 200 &&
+      method !== "GET" &&
+      !path.endsWith("/validate") &&
+      !path.endsWith("/project/settings")
+    )
       current = step.response;
     return Promise.resolve(json(step.response, step.status));
   });

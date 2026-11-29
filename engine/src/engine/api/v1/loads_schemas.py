@@ -57,6 +57,7 @@ class LoadCombinationsResponse(BaseModel):
     load_types: list[LoadTypeOut]
     concrete_unit_weight_kN_per_m3: float
     concrete_unit_weight_is_default: bool  # True: the design code's default
+    concrete_unit_weight_code_default_kN_per_m3: float  # what the code gives (VERIFY there)
     combinations: list[CombinationOut]
 
 

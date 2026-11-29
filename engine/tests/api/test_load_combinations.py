@@ -79,6 +79,7 @@ def test_ec2_project_and_a_given_unit_weight(tmp_path: Path) -> None:
         23.5,
         False,
     )
+    assert body["concrete_unit_weight_code_default_kN_per_m3"] == 25
 
 
 def test_needs_a_project_and_the_token() -> None:

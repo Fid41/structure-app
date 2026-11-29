@@ -1,0 +1,276 @@
+// The Loads tab (spec 14 step 2a) against the recorded engine session
+// (`loads-session.json`): every request the UI sends equals a recorded one, every value shown
+// is the engine's text. Two bays of beams B1-B7 on Ground, slabs S1 (left) and S2 (right),
+// columns C1 on A/1 and C2 on B/1.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { AppProviders } from "../../test/AppProviders";
+import {
+  LOADS_STEPS,
+  RECORDED_PATH,
+  installLoadsReplay,
+  recorded,
+  stateAfter,
+} from "../../test/fakeGridsEngine";
+import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
+import { openTab } from "../../test/tabs";
+import { useEditorStore } from "../editor/editorStore";
+import { resetErrorStore, useErrorStore } from "../errors/errorStore";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { resetProjectStore, useProjectStore } from "../project/projectStore";
+import { useAppSettingsStore } from "../settings/appSettings";
+import { useSelectionStore } from "../selection/selectionStore";
+import { AppShell } from "../shell/AppShell";
+import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
+import { useLoadsStore } from "./loadsStore";
+
+let engine: ReturnType<typeof installLoadsReplay>;
+
+beforeEach(() => {
+  useLayoutStore.setState(LAYOUT_DEFAULTS);
+  resetErrorStore();
+  resetProjectStore();
+  useGridsStoreysStore.getState().clear();
+  useEditorStore.getState().reset();
+  useSelectionStore.getState().clear();
+  useLoadsStore.getState().clear();
+  useAppSettingsStore.setState({ open: false });
+  installFakeProjectEngine().addFile(RECORDED_PATH);
+});
+
+afterEach(() => {
+  uninstallFakeProjectEngine();
+});
+
+/** Open the recorded project as after step `from`, on the Loads tab, loads read. */
+async function openLoads(from: string) {
+  engine = installLoadsReplay(from);
+  await act(() => useProjectStore.getState().openProject(RECORDED_PATH));
+  render(<AppShell />, { wrapper: AppProviders });
+  await waitFor(() => expect(useGridsStoreysStore.getState().view).not.toBeNull());
+  const { path, project, code_label, history } = stateAfter(from, LOADS_STEPS);
+  act(() =>
+    useProjectStore.setState({ opened: { path, project, code_label, history, notice: null } }),
+  );
+  openTab("Loads");
+  await waitFor(() => expect(useLoadsStore.getState().combinations).not.toBeNull());
+}
+
+const sent = () => engine.edits().map((c) => [c.method, c.path, c.body]);
+const asRecorded = (...names: string[]) =>
+  names.map((n) => {
+    const step = recorded(n, LOADS_STEPS);
+    return [step.method, step.route, step.body];
+  });
+async function sends(...names: string[]) {
+  await waitFor(() => expect(sent()).toEqual(asRecorded(...names)));
+}
+const ribbon = () => screen.getByRole("toolbar", { name: "Loads tools" });
+const command = (label: string) =>
+  within(ribbon()).getByRole("button", { name: new RegExp(`^${label}`) });
+const reasonOf = (element: HTMLElement) =>
+  document.getElementById(element.getAttribute("aria-describedby") ?? "")?.textContent;
+const select = (...ids: string[]) =>
+  act(() => useSelectionStore.getState().select(ids.map((id) => `element:${id}`)));
+const dialog = (name: string) => screen.getByRole("dialog", { name });
+const number = (scope: HTMLElement, label: string, value: string) =>
+  fireEvent.change(within(scope).getByLabelText(label), { target: { value } });
+const loadIds = () => useLoadsStore.getState().loads?.loads.map((l) => l.id);
+const messages = () => useErrorStore.getState().errors.map((e) => e.message);
+
+describe("load types", () => {
+  it("ticks a type, and the engine's refusal to untick a used type goes to Messages", async () => {
+    await openLoads("load");
+    fireEvent.click(command("Load types…"));
+    const types = dialog("Load types");
+    expect(within(types).getByLabelText("Dead")).toBeDisabled();
+    expect(within(types).getByLabelText("Dead")).toBeChecked();
+    expect(types).toHaveTextContent("calculated in spec 16, not entered");
+    expect(types).toHaveTextContent("Concrete unit weight 24 kN/m³ (BS 8110 Amd 3 default)");
+    fireEvent.click(within(types).getByLabelText("Superimposed dead"));
+    await sends("types-sdl");
+    await waitFor(() =>
+      expect(within(dialog("Load types")).getByLabelText("Superimposed dead")).toBeChecked(),
+    );
+  });
+
+  it("unticking Imposed while loads use it is refused with the engine's count", async () => {
+    await openLoads("area-office");
+    fireEvent.click(command("Load types…"));
+    fireEvent.click(within(dialog("Load types")).getByLabelText("Imposed"));
+    await sends("types-untick-imposed");
+    await waitFor(() =>
+      expect(messages()).toContain("Imposed is used by 2 loads; delete them first"),
+    );
+    expect(within(dialog("Load types")).getByLabelText("Imposed")).toBeChecked();
+  });
+
+  it("Change in Settings opens the Settings window", async () => {
+    await openLoads("load");
+    fireEvent.click(command("Load types…"));
+    fireEvent.click(
+      within(dialog("Load types")).getByRole("button", { name: "Change in Settings" }),
+    );
+    expect(useAppSettingsStore.getState().open).toBe(true);
+  });
+});
+
+describe("assigning loads", () => {
+  it("load commands need a suitable selection and say why", async () => {
+    await openLoads("types-sdl");
+    expect(command("Area load…")).toBeDisabled();
+    expect(reasonOf(command("Area load…"))).toBe("Select slabs on the plan");
+    expect(reasonOf(command("Line load…"))).toBe("Select beams on the plan");
+    expect(reasonOf(command("Point load…"))).toBe("Select one beam or column on the plan");
+    select("S1", "B1");
+    expect(command("Area load…")).toBeEnabled();
+    expect(command("Line load…")).toBeEnabled();
+    expect(command("Point load…")).toBeDisabled(); // two elements
+  });
+
+  it("an area load on two slabs: the request as typed, the value from the engine", async () => {
+    await openLoads("types-sdl");
+    select("S1", "S2");
+    fireEvent.click(command("Area load…"));
+    const form = dialog("Area load");
+    expect(form).toHaveTextContent("On S1, S2.");
+    expect(within(form).getByLabelText("Load type")).toHaveValue("imposed");
+    number(form, "Value", "2.5");
+    fireEvent.change(within(form).getByLabelText("Description"), { target: { value: "Office" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Add" }));
+    await sends("area-office");
+    await waitFor(() => expect(loadIds()).toEqual(["L1", "L2"]));
+    expect(screen.queryByRole("dialog", { name: "Area load" })).toBeNull();
+  });
+
+  it("the wall helper in both modes; the engine computes the line load", async () => {
+    await openLoads("area-office");
+    select("B1");
+    fireEvent.click(command("Line load…"));
+    let form = dialog("Line load");
+    expect(within(form).getByLabelText("Load type")).toHaveValue("superimposed_dead");
+    fireEvent.change(within(form).getByLabelText("Load from"), {
+      target: { value: "unit_weight" },
+    });
+    number(form, "Wall height", "3000");
+    number(form, "Thickness", "225");
+    number(form, "Unit weight", "20");
+    fireEvent.click(within(form).getByRole("button", { name: "Add" }));
+    await sends("line-wall-a");
+    await waitFor(() => expect(useLoadsStore.getState().loads?.loads[2]?.value_text).toBe("13.5"));
+    select("B4");
+    fireEvent.click(command("Line load…"));
+    form = dialog("Line load");
+    // the last wall is offered again (remembered, not a default)
+    fireEvent.change(within(form).getByLabelText("Load from"), {
+      target: { value: "area_weight" },
+    });
+    expect(within(form).getByLabelText("Wall height")).toHaveValue("3000");
+    number(form, "Weight per m²", "3.6");
+    number(form, "Openings", "20");
+    fireEvent.change(within(form).getByLabelText("Description"), {
+      target: { value: "Blockwork" },
+    });
+    fireEvent.click(within(form).getByRole("button", { name: "Add" }));
+    await sends("line-wall-a", "line-wall-b");
+    await waitFor(() =>
+      expect(useLoadsStore.getState().loads?.loads[3]?.description).toBe(
+        "Blockwork: Wall 3000 mm × 3.6 kN/m², less 20 % openings",
+      ),
+    );
+  });
+
+  it("point loads: on a beam at a position (past the end refused), on a column at a storey", async () => {
+    await openLoads("line-value");
+    select("B1");
+    fireEvent.click(command("Point load…"));
+    let form = dialog("Point load");
+    number(form, "Value", "25");
+    number(form, "Position from the beam start", "7000");
+    fireEvent.click(within(form).getByRole("button", { name: "Add" }));
+    await sends("point-beam-past-end");
+    await waitFor(() => expect(messages().join()).toContain("past the end of B1"));
+    number(dialog("Point load"), "Position from the beam start", "2000");
+    fireEvent.click(within(dialog("Point load")).getByRole("button", { name: "Add" }));
+    await sends("point-beam-past-end", "point-beam");
+    select("C2");
+    fireEvent.click(command("Point load…"));
+    form = dialog("Point load");
+    fireEvent.change(within(form).getByLabelText("Load type"), { target: { value: "dead" } });
+    expect(within(form).getByLabelText("At storey")).toHaveValue("S1");
+    number(form, "Value", "40");
+    fireEvent.click(within(form).getByRole("button", { name: "Add" }));
+    await sends("point-beam-past-end", "point-beam", "point-column");
+  });
+});
+
+describe("loads in the Properties panel", () => {
+  it("lists the engine's loads on the element; edits on blur; delete; undo", async () => {
+    await openLoads("point-column");
+    select("S1");
+    const loads = await screen.findByRole("region", { name: "Loads" });
+    const row = within(loads).getByRole("listitem", { name: "Load L1" });
+    expect(row).toHaveTextContent("L1 · Imposed · 2.50 kN/m²");
+    const value = within(row).getByLabelText("Value of L1");
+    fireEvent.change(value, { target: { value: "3" } });
+    fireEvent.blur(value);
+    await sends("edit-value");
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("region", { name: "Loads" })).getByRole("listitem", {
+          name: "Load L1",
+        }),
+      ).toHaveTextContent("3.00 kN/m²"),
+    );
+    const description = within(screen.getByRole("listitem", { name: "Load L1" })).getByLabelText(
+      "Description of L1",
+    );
+    fireEvent.change(description, { target: { value: "Storage" } });
+    fireEvent.keyDown(description, { key: "Enter" });
+    await sends("edit-value", "edit-description");
+    select("B1");
+    const beamLoads = await screen.findByRole("region", { name: "Loads" });
+    expect(within(beamLoads).getByRole("listitem", { name: "Load L6" })).toHaveTextContent(
+      "25.0 kN at 2000",
+    );
+    fireEvent.click(within(beamLoads).getByRole("button", { name: "Delete load L6" }));
+    await sends("edit-value", "edit-description", "delete-load");
+    await waitFor(() => expect(loadIds()).not.toContain("L6"));
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await sends("edit-value", "edit-description", "delete-load", "undo-delete");
+    await waitFor(() => expect(loadIds()).toContain("L6"));
+  });
+
+  it("shows nothing outside the Loads tab", async () => {
+    await openLoads("point-column");
+    openTab("Elements");
+    select("S1");
+    await screen.findByRole("region", { name: "Properties" });
+    expect(screen.queryByRole("region", { name: "Loads" })).toBeNull();
+  });
+});
+
+describe("concrete unit weight in Settings", () => {
+  it("a value, then empty for the code default; the Load types dialog shows the engine's", async () => {
+    await openLoads("undo-delete");
+    act(() => useAppSettingsStore.getState().setOpen(true));
+    const field = await screen.findByLabelText("Concrete unit weight (empty: design code default)");
+    fireEvent.change(field, { target: { value: "23.5" } });
+    fireEvent.blur(field);
+    await sends("settings-unit-weight");
+    await waitFor(() =>
+      expect(useLoadsStore.getState().combinations?.concrete_unit_weight_kN_per_m3).toBe(23.5),
+    );
+    fireEvent.change(field, { target: { value: "" } });
+    fireEvent.blur(field);
+    await sends("settings-unit-weight", "settings-code-default");
+    act(() => useAppSettingsStore.getState().setOpen(false));
+    await waitFor(() =>
+      expect(useLoadsStore.getState().combinations?.concrete_unit_weight_is_default).toBe(true),
+    );
+    fireEvent.click(command("Load types…"));
+    expect(dialog("Load types")).toHaveTextContent(
+      "Concrete unit weight 24 kN/m³ (BS 8110 Amd 3 default)",
+    );
+  });
+});

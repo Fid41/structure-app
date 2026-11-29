@@ -9,6 +9,9 @@ import { ProjectSetup } from "../project/ProjectSetup";
 import { useProjectStore } from "../project/projectStore";
 import { StartScreen } from "../start/StartScreen";
 import { useEffect } from "react";
+import { AssignLoadDialog } from "../loads/AssignLoadDialog";
+import { LoadTypesDialog } from "../loads/LoadTypesDialog";
+import { useLoadsSync } from "../loads/loadsStore";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { PlanArea } from "../view3d/PlanArea";
 import { useView3dStore } from "../view3d/view3dStore";
@@ -42,6 +45,7 @@ export function AppShell() {
   useFileShortcuts();
   useUndoShortcuts();
   useShowSelection();
+  useLoadsSync();
   const mainView = useLayoutStore((state) => state.mainView);
   const exportOpen = useQuickBeamStore((state) => state.exportOpen);
   const setExportOpen = useQuickBeamStore((state) => state.setExportOpen);
@@ -107,6 +111,8 @@ export function AppShell() {
       <ExportPdfModal open={exportOpen} onOpenChange={setExportOpen} />
       <DeleteElementsDialog />
       <CopyStoreyDialog />
+      <LoadTypesDialog />
+      <AssignLoadDialog />
       <SettingsDialog />
       <UnderlayDialog />
     </div>

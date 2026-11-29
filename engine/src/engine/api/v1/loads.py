@@ -92,6 +92,7 @@ def get_load_combinations(request: Request) -> LoadCombinationsResponse:
             ],
             concrete_unit_weight_kN_per_m3=unit_weight_kN_per_m3(settings, code),
             concrete_unit_weight_is_default=settings.concrete_unit_weight_kN_per_m3 is None,
+            concrete_unit_weight_code_default_kN_per_m3=code.concrete_unit_weight_kN_per_m3,
             combinations=[
                 CombinationOut.from_domain(row) for row in project_combinations(code, selected)
             ],
