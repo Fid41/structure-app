@@ -124,6 +124,6 @@ describe("app settings", () => {
     expect(file["other"]).toBe("kept");
     expect((file["app"] as { theme: string }).theme).toBe("system");
     expect((file["recent"] as { name: string }[]).map((r) => r.name)).toEqual(["B", "A"]);
-    expect(fs.files.has(`${FILE}.tmp`)).toBe(false); // written by temp + rename
+    expect([...fs.files.keys()]).toEqual([FILE]); // written by a temp file + rename
   });
 });

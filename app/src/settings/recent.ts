@@ -4,7 +4,7 @@
 import path from "node:path";
 import { isProjectPath } from "../files/projectDialogs.js";
 import { createSerial } from "./appSettings.js";
-import { readSettingsFile } from "./settingsFile.js";
+import { readSettingsFile, updateSettingsFile, type Release } from "./settingsFile.js";
 
 export const RECENT_LIMIT = 10;
 export const NAME_MAX_LENGTH = 200; // engine project name limit (model/base.py Text)
@@ -20,6 +20,8 @@ export interface RecentDeps {
   caseInsensitive: boolean;
   /** One operation at a time on the file, shared with the app settings (unit 3.5g-3). */
   serial?: <T>(action: () => Promise<T>) => Promise<T>;
+  /** Cross-process lock on the file (settingsFile.ts). */
+  lock?: (settingsPath: string) => Promise<Release>;
 }
 
 export interface RecentEntry {
@@ -61,11 +63,12 @@ export function createRecentStore(deps: RecentDeps) {
     return Array.isArray(list) ? list.filter(isEntry).slice(0, RECENT_LIMIT) : [];
   }
 
-  async function write(settings: Settings, recent: RecentEntry[]): Promise<void> {
-    const temp = `${deps.settingsPath}.tmp`;
-    await deps.writeFile(temp, JSON.stringify({ ...settings, recent }, null, 2));
-    await deps.rename(temp, deps.settingsPath);
-  }
+  /** Re-read under the cross-process lock and change only "recent" (settingsFile.ts). */
+  const change = (edit: (recent: RecentEntry[]) => RecentEntry[]) =>
+    updateSettingsFile(deps, (settings) => {
+      const recent = edit(entries(settings)).slice(0, RECENT_LIMIT);
+      return { file: { ...settings, recent }, result: recent };
+    });
 
   async function withMissing(recent: RecentEntry[]): Promise<RecentItem[]> {
     return Promise.all(
@@ -81,24 +84,22 @@ export function createRecentStore(deps: RecentDeps) {
       serial(async () => {
         if (!isProjectPath(filePath)) throw new Error("Not a project file path");
         if (typeof name !== "string") throw new Error("Project name must be text");
-        const settings = await readSettings();
         const entry: RecentEntry = {
           path: filePath,
           name: name.trim().slice(0, NAME_MAX_LENGTH),
           opened_at: deps.now().toISOString(),
         };
-        const others = entries(settings).filter((e) => key(e.path) !== key(filePath));
-        const recent = [entry, ...others].slice(0, RECENT_LIMIT);
-        await write(settings, recent);
+        const recent = await change((list) => [
+          entry,
+          ...list.filter((e) => key(e.path) !== key(filePath)),
+        ]);
         return withMissing(recent);
       }),
 
     remove: (filePath: unknown) =>
       serial(async () => {
         if (typeof filePath !== "string") throw new Error("Not a project file path");
-        const settings = await readSettings();
-        const recent = entries(settings).filter((e) => key(e.path) !== key(filePath));
-        await write(settings, recent);
+        const recent = await change((list) => list.filter((e) => key(e.path) !== key(filePath)));
         return withMissing(recent);
       }),
   };

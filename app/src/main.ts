@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme } from "electron";
 import { readFileSync } from "node:fs";
-import { access, readFile, rename, writeFile } from "node:fs/promises";
+import { access, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { startEngine, type RunningEngine } from "./engine/launcher.js";
 import { closeProject, type EngineConnection } from "./engine/process.js";
@@ -12,6 +12,8 @@ import {
 import { savePdf } from "./files/savePdf.js";
 import { chooseUnderlayDrawing } from "./files/underlayDialog.js";
 import { appSettingsFrom, createAppSettingsStore, createSerial } from "./settings/appSettings.js";
+import { devUserDataFolder } from "./settings/devUserData.js";
+import { nodeSettingsFs } from "./settings/nodeSettingsFs.js";
 import { createRecentStore } from "./settings/recent.js";
 import {
   chromeOptions,
@@ -24,6 +26,10 @@ import {
 const devServerUrl = process.env["VITE_DEV_SERVER_URL"];
 // dist/main.js → app/ → repo root.
 const repoRoot = path.join(__dirname, "..", "..");
+
+// Development only: a separate userData folder for test runs (settings/devUserData.ts).
+const devUserData = devUserDataFolder(process.env, app.isPackaged);
+if (devUserData) app.setPath("userData", devUserData);
 
 let engine: RunningEngine | null = null;
 
@@ -161,12 +167,10 @@ void app.whenReady().then(() => {
   ipcMain.handle("app:quit", () => app.quit());
   const settingsPath = path.join(app.getPath("userData"), "app-settings.json");
   const serial = createSerial(); // the recent list and the app settings share the file
+  const settingsFs = nodeSettingsFs(settingsPath); // with the cross-process lock
   const recent = createRecentStore({
-    readFile: (filePath) => readFile(filePath, "utf-8"),
-    writeFile: (filePath, data) => writeFile(filePath, data, "utf-8"),
-    rename,
+    ...settingsFs,
     exists,
-    settingsPath,
     now: () => new Date(),
     caseInsensitive: process.platform === "win32",
     serial,
@@ -179,13 +183,7 @@ void app.whenReady().then(() => {
     // first run: the defaults
   }
   const appSettings = createAppSettingsStore(
-    {
-      readFile: (filePath) => readFile(filePath, "utf-8"),
-      writeFile: (filePath, data) => writeFile(filePath, data, "utf-8"),
-      rename,
-      settingsPath,
-      serial,
-    },
+    { ...settingsFs, serial },
     appSettingsFrom(settingsText),
   );
   ipcMain.on("app-settings:get", (event) => {

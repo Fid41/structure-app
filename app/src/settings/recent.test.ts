@@ -52,7 +52,7 @@ describe("recent projects", () => {
       { path: job(1), name: "Block A", opened_at: "2026-11-16T12:00:00.000Z", missing: false },
     ]);
     expect(await store.list()).toEqual(list);
-    expect(fs.files.has(`${SETTINGS}.tmp`)).toBe(false);
+    expect([...fs.files.keys()]).toEqual([SETTINGS]); // temp file renamed over it
   });
 
   it("re-opening moves a project to the top without a duplicate", async () => {

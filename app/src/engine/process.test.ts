@@ -75,9 +75,7 @@ describe("waitForHealth", () => {
 
   it("times out if health never answers 200", async () => {
     const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response("", { status: 401 }));
-    await expect(waitForHealth(connection, { ...fast, fetchFn })).rejects.toThrow(
-      EngineStartError,
-    );
+    await expect(waitForHealth(connection, { ...fast, fetchFn })).rejects.toThrow(EngineStartError);
   });
 
   it("stops early when the engine process has exited", async () => {
