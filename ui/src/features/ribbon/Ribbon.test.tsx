@@ -119,14 +119,14 @@ describe("ribbon groups", () => {
     expect(useEditorStore.getState().chain).toBe(false);
   });
 
-  it("unavailable commands say why: Rotate and Delete need a selection, Split is spec 13 step 3", async () => {
+  it("unavailable commands say why: Rotate and Delete need a selection; 3D and Split are live", async () => {
     await openApp("column-c1");
     const rotate = button("Elements", "Rotate 90°");
     expect(rotate).toBeDisabled();
     expect(reasonOf(rotate)).toBe("Select columns to rotate");
     expect(reasonOf(button("Elements", "Delete"))).toBe("Select elements to delete");
     expect(button("Elements", "3D")).toBeEnabled();
-    expect(reasonOf(button("Elements", "Split"))).toBe("Coming in spec 13 step 3");
+    expect(button("Elements", "Split")).toBeEnabled();
     act(() => useSelectionStore.getState().select(["element:C1"]));
     expect(button("Elements", "Rotate 90°")).toBeEnabled();
     expect(button("Elements", "Delete")).toBeEnabled();

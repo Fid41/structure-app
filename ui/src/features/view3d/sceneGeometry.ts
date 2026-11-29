@@ -182,3 +182,16 @@ export function sceneBox(prisms: readonly Prism[]): SceneBox | null {
   }
   return { min, max };
 }
+
+/** The structural grid lines (engine ends, visible grids) as segment end points, at the
+ * floor level of the plan's current storey (spec 13 step 3, founder), else the lowest. */
+export function gridLinePoints(view: ModelView, currentStoreyId: string | null): number[] {
+  const storey = view.storeys.find((st) => st.id === currentStoreyId) ?? view.storeys[0];
+  const z = storey?.bottom_mm ?? 0;
+  const points: number[] = [];
+  for (const g of view.grids)
+    if (g.visible)
+      for (const l of g.lines)
+        points.push(l.start.x_mm, l.start.y_mm, z, l.end.x_mm, l.end.y_mm, z);
+  return points;
+}

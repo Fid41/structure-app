@@ -97,6 +97,7 @@ export function ResizeHandle({
   max_px,
   edge,
   resize,
+  onReset,
 }: {
   label: string;
   controls: string;
@@ -104,6 +105,8 @@ export function ResizeHandle({
   max_px: number;
   edge: "left" | "right";
   resize: ResizableWidth;
+  /** Double-click: back to the default size. */
+  onReset?: () => void;
 }) {
   return (
     <div
@@ -117,6 +120,7 @@ export function ResizeHandle({
       aria-valuenow={resize.width_px}
       onPointerDown={resize.onPointerDown}
       onKeyDown={resize.onKeyDown}
+      onDoubleClick={onReset}
       className={`absolute inset-y-0 z-10 w-2 cursor-col-resize hover:bg-accent/30 ${
         edge === "left" ? "-left-1" : "-right-1"
       } ${resize.dragging ? "bg-accent/30" : ""} ${focusRing}`}

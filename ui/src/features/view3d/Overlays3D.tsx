@@ -4,9 +4,9 @@
 // the same) and element-type toggles. Swatch colours are the same tokens the scene uses.
 import { ELEMENT_STATUSES, STATUS_TEXT, type ElementStatus } from "../../components/status";
 import { focusRing } from "../../components/styles";
-import type { ModelView } from "../grids-storeys/gridsStoreysStore";
+import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import { useLayoutStore } from "../shell/layoutStore";
-import type { ColourMode } from "./colours";
+import { effectiveColourMode, type ColourMode } from "./colours";
 import { kindName } from "./pick";
 import type { PrismKind } from "./sceneGeometry";
 import { useView3dStore } from "./view3dStore";
@@ -35,8 +35,12 @@ const toggle = (on: boolean) =>
   `rounded px-2 py-0.5 ${on ? "bg-selection text-text" : "text-text-muted hover:text-text"} ${focusRing}`;
 
 export function Legend3D() {
-  const mode = useLayoutStore((s) => s.colour3d);
-  const setMode = useLayoutStore((s) => s.setColour3d);
+  const view = useGridsStoreysStore((s) => s.view);
+  const mode = effectiveColourMode(
+    useLayoutStore((s) => s.colour3dChoice),
+    view,
+  );
+  const setMode = useLayoutStore((s) => s.setColour3dChoice);
   return (
     <section
       aria-label="Legend"

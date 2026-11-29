@@ -37,13 +37,13 @@ describe("App", () => {
 });
 
 describe("dev pages in a production build (import.meta.env.DEV false)", () => {
-  it("routes neither #/dev/components nor #/dev/canvas-perf: the shell shows instead", async () => {
+  it("routes none of the dev pages (#/dev/components, canvas-perf, view3d-perf): the shell shows", async () => {
     vi.stubEnv("DEV", false);
     vi.stubEnv("PROD", true);
     vi.resetModules();
     const { App: ProductionApp } = await import("./App");
     const { AppProviders: Providers } = await import("./test/AppProviders");
-    for (const hash of ["#/dev/canvas-perf", "#/dev/components"]) {
+    for (const hash of ["#/dev/canvas-perf", "#/dev/components", "#/dev/view3d-perf"]) {
       const { unmount } = render(<ProductionApp />, { wrapper: Providers });
       goToHash(hash);
       expect(screen.getByRole("region", { name: "Start" })).toBeInTheDocument();

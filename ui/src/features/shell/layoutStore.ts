@@ -13,8 +13,17 @@ export const SIDEBAR_MIN_WIDTH_PX = 200;
 export const SIDEBAR_MAX_WIDTH_PX = 480;
 export const SIDEBAR_DEFAULT_WIDTH_PX = 256;
 
-/** The Elements tab's view (spec 13): the 2D plan or the 3D view (Split in step 3). */
-export type PlanView = "2d" | "3d";
+/** The Elements tab's view (spec 13): the 2D plan, the 3D view, or both side by side. */
+export type PlanView = "2d" | "3d" | "split";
+/** In Split, the pane last used (F and Zoom to fit act on it; not saved). */
+export type PlanPane = "2d" | "3d";
+
+/** Split view: the 2D pane's share of the width (UI layout only, spec 13 step 3). */
+export const SPLIT_DEFAULT_RATIO = 0.5;
+export const SPLIT_MIN_RATIO = 0.1;
+export const SPLIT_MAX_RATIO = 0.9;
+/** Neither pane of the split gets narrower than this (founder). */
+export const SPLIT_MIN_PANE_PX = 320;
 
 /** The bottom drawer's tabs (spec 12 step 2). */
 export type DrawerTab = "check" | "messages";
@@ -47,8 +56,11 @@ export interface LayoutState {
   bottomDrawerOpen: boolean;
   /** The bottom drawer's tab: the model check or the app's messages (spec 12 step 2). */
   drawerTab: DrawerTab;
-  /** 2D plan or 3D view in the Elements tab (spec 13; not saved). */
+  /** 2D plan, 3D view or Split in the Elements tab (spec 13; not saved). */
   planView: PlanView;
+  activePane: PlanPane;
+  /** Split view: the 2D pane's share of the width; remembered. */
+  splitRatio: number;
   mainView: MainView;
   dockTab: DockTab;
   /** The user picked Calculations: a new selection keeps it (founder, spec 10 step 2c). */
@@ -59,8 +71,9 @@ export interface LayoutState {
   ribbonMinimised: boolean;
   /** Snap to underlay points (spec 11 step 3b); per computer, ribbon toggle. */
   underlaySnap: boolean;
-  /** 3D view colours: by status or by element type (spec 13 step 2); remembered. */
-  colour3d: ColourMode;
+  /** 3D view colours chosen by the user (spec 13 step 2); null = automatic (step 3:
+   * Status once anything is designed, else Type); remembered. */
+  colour3dChoice: ColourMode | null;
   toggleSidebar: () => void;
   toggleCalcPanel: () => void;
   openCalcPanel: () => void;
@@ -72,6 +85,8 @@ export interface LayoutState {
   openDrawer: (tab: DrawerTab) => void;
   setDrawerTab: (tab: DrawerTab) => void;
   setPlanView: (view: PlanView) => void;
+  setActivePane: (pane: PlanPane) => void;
+  setSplitRatio: (ratio: number) => void;
   /** A tab clicked by the user. */
   chooseDockTab: (tab: DockTab) => void;
   /** Elements were selected: open the dock and show Properties unless Calculations was chosen. */
@@ -79,7 +94,7 @@ export interface LayoutState {
   setShowSizes: (show: boolean) => void;
   toggleRibbon: () => void;
   setUnderlaySnap: (on: boolean) => void;
-  setColour3d: (mode: ColourMode) => void;
+  setColour3dChoice: (mode: ColourMode) => void;
 }
 
 type LayoutValues = Pick<
@@ -91,13 +106,15 @@ type LayoutValues = Pick<
   | "bottomDrawerOpen"
   | "drawerTab"
   | "planView"
+  | "activePane"
+  | "splitRatio"
   | "mainView"
   | "dockTab"
   | "calcChosen"
   | "showSizes"
   | "ribbonMinimised"
   | "underlaySnap"
-  | "colour3d"
+  | "colour3dChoice"
 >;
 
 /** The part of the layout that survives a restart. */
@@ -112,7 +129,8 @@ type PersistedLayout = Pick<
   | "showSizes"
   | "ribbonMinimised"
   | "underlaySnap"
-  | "colour3d"
+  | "colour3dChoice"
+  | "splitRatio"
 >;
 
 export const LAYOUT_DEFAULTS: LayoutValues = {
@@ -123,17 +141,29 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   bottomDrawerOpen: false,
   drawerTab: "check",
   planView: "2d",
+  activePane: "2d",
+  splitRatio: SPLIT_DEFAULT_RATIO,
   mainView: "canvas",
   dockTab: "properties",
   calcChosen: false,
   showSizes: true,
   ribbonMinimised: false,
   underlaySnap: true,
-  colour3d: "status",
+  colour3dChoice: null,
 };
 
 export function clampCalcPanelWidth(width_px: number): number {
   return Math.min(CALC_PANEL_MAX_WIDTH_PX, Math.max(CALC_PANEL_MIN_WIDTH_PX, Math.round(width_px)));
+}
+
+export function clampSplitRatio(ratio: number): number {
+  return Math.min(SPLIT_MAX_RATIO, Math.max(SPLIT_MIN_RATIO, ratio));
+}
+
+/** F and Zoom to fit act on the shown view, or in Split on the pane last used. */
+export function fitsPane(pane: PlanPane): boolean {
+  const { planView, activePane } = useLayoutStore.getState();
+  return planView === "split" ? activePane === pane : planView === pane;
 }
 
 export function clampSidebarWidth(width_px: number): number {
@@ -178,7 +208,8 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
     showSizes,
     ribbonMinimised,
     underlaySnap,
-    colour3d,
+    colour3dChoice,
+    splitRatio,
   } = saved as Record<string, unknown>;
   const result: Partial<PersistedLayout> = {};
   if (dockTab === "properties" || dockTab === "calc") result.dockTab = dockTab;
@@ -186,7 +217,11 @@ function readPersisted(saved: unknown): Partial<PersistedLayout> {
   if (typeof showSizes === "boolean") result.showSizes = showSizes;
   if (typeof ribbonMinimised === "boolean") result.ribbonMinimised = ribbonMinimised;
   if (typeof underlaySnap === "boolean") result.underlaySnap = underlaySnap;
-  if (colour3d === "status" || colour3d === "type") result.colour3d = colour3d;
+  // The step 2 key `colour3d` is ignored: it was saved even when nobody chose (founder).
+  if (colour3dChoice === "status" || colour3dChoice === "type")
+    result.colour3dChoice = colour3dChoice;
+  if (typeof splitRatio === "number" && Number.isFinite(splitRatio))
+    result.splitRatio = clampSplitRatio(splitRatio);
   if (typeof sidebarCollapsed === "boolean") result.sidebarCollapsed = sidebarCollapsed;
   if (typeof calcPanelOpen === "boolean") result.calcPanelOpen = calcPanelOpen;
   if (typeof calcPanelWidth_px === "number" && Number.isFinite(calcPanelWidth_px)) {
@@ -212,6 +247,8 @@ export const useLayoutStore = create<LayoutState>()(
       openDrawer: (tab) => set({ bottomDrawerOpen: true, drawerTab: tab }),
       setDrawerTab: (tab) => set({ drawerTab: tab }),
       setPlanView: (view) => set({ planView: view }),
+      setActivePane: (pane) => set({ activePane: pane }),
+      setSplitRatio: (ratio) => set({ splitRatio: clampSplitRatio(ratio) }),
       chooseDockTab: (tab) => set({ dockTab: tab, calcChosen: tab === "calc" }),
       showSelection: () =>
         set((state) => ({
@@ -221,7 +258,7 @@ export const useLayoutStore = create<LayoutState>()(
       setShowSizes: (show) => set({ showSizes: show }),
       toggleRibbon: () => set((state) => ({ ribbonMinimised: !state.ribbonMinimised })),
       setUnderlaySnap: (on) => set({ underlaySnap: on }),
-      setColour3d: (mode) => set({ colour3d: mode }),
+      setColour3dChoice: (mode) => set({ colour3dChoice: mode }),
     }),
     {
       name: LAYOUT_STORAGE_KEY,
@@ -237,7 +274,8 @@ export const useLayoutStore = create<LayoutState>()(
         showSizes: state.showSizes,
         ribbonMinimised: state.ribbonMinimised,
         underlaySnap: state.underlaySnap,
-        colour3d: state.colour3d,
+        colour3dChoice: state.colour3dChoice,
+        splitRatio: state.splitRatio,
       }),
       merge: (saved, current) => ({ ...current, ...readPersisted(saved) }),
     },

@@ -11,8 +11,12 @@ const CanvasPerfPage = import.meta.env.DEV
   ? lazy(() => import("./features/dev/CanvasPerfPage").then((m) => ({ default: m.CanvasPerfPage })))
   : null;
 
+const View3dPerfPage = import.meta.env.DEV
+  ? lazy(() => import("./features/dev/View3dPerfPage").then((m) => ({ default: m.View3dPerfPage })))
+  : null;
 const DEV_COMPONENTS_HASH = "#/dev/components";
 const DEV_CANVAS_PERF_HASH = "#/dev/canvas-perf";
+const DEV_VIEW3D_PERF_HASH = "#/dev/view3d-perf";
 
 function subscribeHash(onChange: () => void): () => void {
   window.addEventListener("hashchange", onChange);
@@ -38,6 +42,14 @@ export function App() {
     return (
       <Suspense fallback={null}>
         <CanvasPerfPage />
+      </Suspense>
+    );
+  }
+
+  if (View3dPerfPage && hash === DEV_VIEW3D_PERF_HASH) {
+    return (
+      <Suspense fallback={null}>
+        <View3dPerfPage />
       </Suspense>
     );
   }

@@ -1,7 +1,7 @@
 // State of the 3D view (spec 13): camera requests (presets and zoom to fit, from the view's
 // buttons, the F key and the ribbon; each request is new, so asking for the same preset twice
 // moves the camera back to it) and, from step 2, the storey filter and the hidden element
-// types (not saved). The colour mode is saved with the layout (layoutStore `colour3d`).
+// types (not saved). The colour mode is saved with the layout (layoutStore `colour3dChoice`; null = automatic).
 import { create } from "zustand";
 import type { PrismKind, StoreyFilter } from "./sceneGeometry";
 

@@ -34,6 +34,10 @@ test("the production build contains neither dev page nor its route", async () =>
     assert.ok(text.includes("Quick Design"), "the real app is in the bundle");
     for (const devOnly of [
       "#/dev/canvas-perf",
+      "#/dev/view3d-perf",
+      "3D performance",
+      "Record frames",
+      "fifteenStoreys",
       "#/dev/components",
       "Canvas performance",
       "Measure redraw",

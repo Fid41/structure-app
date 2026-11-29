@@ -53,7 +53,7 @@ import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { openSettings } from "../shell/fileActions";
-import { useLayoutStore, type MainView } from "../shell/layoutStore";
+import { fitsPane, useLayoutStore, type MainView } from "../shell/layoutStore";
 import type { TabId } from "../shell/tabs";
 import type { RibbonGroup } from "./Ribbon";
 import type { RibbonCommand } from "./RibbonButton";
@@ -84,9 +84,9 @@ function openField(view: MainView, label: string): void {
 }
 
 const show = (view: MainView) => () => useLayoutStore.getState().setMainView(view);
-// The plan refits; the 3D view fits its camera (spec 13).
+// The plan refits; the 3D view fits its camera (spec 13); in Split the pane last used.
 const zoomToFit = () => {
-  if (useLayoutStore.getState().planView === "3d") useView3dStore.getState().ask("fit");
+  if (fitsPane("3d")) useView3dStore.getState().ask("fit");
   else useCanvasStore.setState({ fitted: true });
 };
 
@@ -381,8 +381,8 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
               id: "split",
               label: "Split",
               icon: Columns2,
-              disabledReason: "Coming in spec 13 step 3",
-              run: noop,
+              pressed: planView === "split",
+              run: () => useLayoutStore.getState().setPlanView("split"),
             },
             { id: "fit", label: "Zoom to fit", icon: Maximize2, keys: "F", run: zoomToFit },
           ],

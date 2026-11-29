@@ -4,8 +4,10 @@
 // cube, Top / Front / Side / Iso presets and zoom to fit (F). Loaded on demand (its own
 // chunk). Step 2: colour by status or type (legend), hover tint and label, click to select
 // (the shared selection; the storey from the hit height), storey and type filters. Hover and
-// selection repaint only the elements that changed. Display only: nothing here feeds the
-// engineering.
+// selection repaint only the elements that changed. Step 3: edge lines (one merged line
+// geometry per type; the plan's current storey drawn stronger through a vertex alpha), the
+// grid lines at the current storey's floor, and Type colours until anything is designed
+// unless the user chose. Display only: nothing here feeds the engineering.
 import { GizmoHelper, GizmoViewcube, OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
@@ -25,12 +27,29 @@ import { useCanvasColours, type CanvasColours } from "../canvas/useCanvasColours
 import { ELEMENT_STATUSES, type ElementStatus } from "../../components/status";
 import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
-import { useLayoutStore } from "../shell/layoutStore";
-import { baseColour, lookOf, owners, paint, type ColourMode, type Palette } from "./colours";
+import { fitsPane, useLayoutStore } from "../shell/layoutStore";
+import {
+  baseColour,
+  effectiveColourMode,
+  lookOf,
+  owners,
+  paint,
+  type ColourMode,
+  type Palette,
+} from "./colours";
+import { buildEdges, markCurrentStorey, type MergedEdges } from "./edgeBuilder";
+import { useEditorStore } from "../editor/editorStore";
 import { buildMeshes, type MergedMesh, type Rgb } from "./meshBuilder";
 import { Filters3D, KINDS, Legend3D } from "./Overlays3D";
 import { applyPick, elementAt, hoverText, isClick } from "./pick";
-import { buildPrisms, sceneBox, type Prism, type PrismKind, type SceneBox } from "./sceneGeometry";
+import {
+  buildPrisms,
+  gridLinePoints,
+  sceneBox,
+  type Prism,
+  type PrismKind,
+  type SceneBox,
+} from "./sceneGeometry";
 import { cameraPose } from "./camera";
 import { useView3dStore, type CameraRequest } from "./view3dStore";
 
@@ -106,12 +125,26 @@ function usePainting(
   }, [meshes, prismById, mode, palette, hovered, selected]);
 }
 
-export function View3D() {
-  const view = useGridsStoreysStore((s) => s.view);
+/** Draws the current storey's edges stronger; only the old and new storey are rewritten. */
+function useCurrentStoreyEdges(edges: MergedEdges[], current: string | null) {
+  const last = useRef<{ edges: MergedEdges[]; current: string | null } | null>(null);
+  useLayoutEffect(() => {
+    const before = last.current;
+    markCurrentStorey(edges, before?.edges === edges ? before.current : null, current);
+    last.current = { edges, current };
+  }, [edges, current]);
+}
+
+/** `model` replaces the open project's view (the dev performance page only). */
+export function View3D({ model }: { model?: ModelView }) {
+  const storeView = useGridsStoreysStore((s) => s.view);
+  const view = model ?? storeView;
   const colours = useCanvasColours();
   const filter = useView3dStore((s) => s.storeys);
   const hiddenKinds = useView3dStore((s) => s.hiddenKinds);
-  const mode = useLayoutStore((s) => s.colour3d);
+  const choice = useLayoutStore((s) => s.colour3dChoice);
+  const mode = effectiveColourMode(choice, view);
+  const currentStorey = useEditorStore((s) => s.currentStoreyId);
   const selectedIds = useSelectionStore((s) => s.selectedIds);
   const selected = useMemo(() => selectedOfKind(selectedIds, "element"), [selectedIds]);
   const palette = useMemo(() => readPalette(colours), [colours]);
@@ -123,6 +156,8 @@ export function View3D() {
   }, [prisms]);
   const box = useMemo(() => sceneBox(prisms), [prisms]);
   const meshes = useMemo(() => buildMeshes(prisms, () => NEUTRAL), [prisms]);
+  const edges = useMemo(() => buildEdges(prisms), [prisms]);
+  useCurrentStoreyEdges(edges, currentStorey);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   usePainting(meshes, prismById, mode, palette, hover?.id ?? null, selected);
   const ask = useView3dStore((s) => s.ask);
@@ -145,7 +180,7 @@ export function View3D() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== "f" || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (event.shiftKey || isTyping(event.target)) return;
+      if (event.shiftKey || isTyping(event.target) || !fitsPane("3d")) return;
       ask("fit");
     };
     window.addEventListener("keydown", onKey);
@@ -199,7 +234,19 @@ export function View3D() {
               />
             </mesh>
           ))}
-        {view !== null && <GridLines view={view} colour={colours.grid} />}
+        {edges
+          .filter((e) => !hiddenKinds.includes(e.kind))
+          .map((e) => (
+            <lineSegments
+              key={e.key}
+              name={`edges-${e.key}`}
+              geometry={e.geometry}
+              raycast={noRaycast}
+            >
+              <lineBasicMaterial color={colours.grid} vertexColors transparent depthWrite={false} />
+            </lineSegments>
+          ))}
+        {view !== null && <GridLines view={view} storeyId={currentStorey} colour={colours.grid} />}
         {box !== null && <GroundGrid box={box} colour={colours.grid} />}
         <OrbitControls
           makeDefault
@@ -240,19 +287,25 @@ export function View3D() {
   );
 }
 
-/** The structural grid lines (engine ends) at the base level. */
-function GridLines({ view, colour }: { view: ModelView; colour: string }) {
+/** Edges are never picked: clicks go to the faces. */
+const noRaycast = () => undefined;
+
+/** The structural grid lines (engine ends) at the current storey's floor. */
+function GridLines({
+  view,
+  storeyId,
+  colour,
+}: {
+  view: ModelView;
+  storeyId: string | null;
+  colour: string;
+}) {
   const geometry = useMemo(() => {
-    const z = view.storeys[0]?.bottom_mm ?? 0;
-    const points: number[] = [];
-    for (const g of view.grids)
-      if (g.visible)
-        for (const l of g.lines)
-          points.push(l.start.x_mm, l.start.y_mm, z, l.end.x_mm, l.end.y_mm, z);
     const geo = new BufferGeometry();
-    geo.setAttribute("position", new BufferAttribute(new Float32Array(points), 3));
+    const points = new Float32Array(gridLinePoints(view, storeyId));
+    geo.setAttribute("position", new BufferAttribute(points, 3));
     return geo;
-  }, [view]);
+  }, [view, storeyId]);
   return (
     <lineSegments name="grid-lines" geometry={geometry}>
       <lineBasicMaterial color={colour} transparent opacity={0.6} />

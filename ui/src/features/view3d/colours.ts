@@ -4,6 +4,7 @@
 // label give the glyph and the word. Repainting writes only the given elements' vertex
 // ranges in the merged meshes, so hover and selection never rebuild the scene.
 import type { ElementStatus } from "../../components/status";
+import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import type { MergedMesh, Rgb } from "./meshBuilder";
 import type { Prism, PrismKind } from "./sceneGeometry";
 
@@ -53,4 +54,17 @@ export function owners(meshes: readonly MergedMesh[]): Map<string, MergedMesh> {
   const map = new Map<string, MergedMesh>();
   for (const m of meshes) for (const id of m.ranges.keys()) map.set(id, m);
   return map;
+}
+
+/** The colour mode shown (spec 13 step 3, founder): the user's choice, else Status once any
+ * element of the model has a design status, else Type (an undesigned model is all grey by
+ * status). */
+export function effectiveColourMode(
+  choice: ColourMode | null,
+  view: Pick<ModelView, "columns" | "beams" | "slabs" | "walls" | "foundations"> | null,
+): ColourMode {
+  if (choice !== null) return choice;
+  if (view === null) return "type";
+  const all = [view.columns, view.beams, view.slabs, view.walls, view.foundations];
+  return all.some((list) => list.some((e) => e.status !== "not_designed")) ? "status" : "type";
 }

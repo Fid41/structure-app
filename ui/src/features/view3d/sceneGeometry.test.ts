@@ -1,36 +1,13 @@
 // The 3D scene's geometry (spec 13 step 1), worked by hand from small engine-shaped views,
 // plus the merged meshes, the camera poses and the rebuild time on a 15-storey model.
 import { describe, expect, it } from "vitest";
-import type { ModelView } from "../grids-storeys/gridsStoreysStore";
+import { fifteenStoreys, sceneView, square } from "../dev/view3dPerf";
 import { cameraPose } from "./camera";
 import { owners, paint } from "./colours";
 import { buildMeshes } from "./meshBuilder";
 import { buildPrisms, sceneBox, type Prism } from "./sceneGeometry";
 
-type P = { x_mm: number; y_mm: number };
-const square = (x: number, y: number, half: number): P[] => [
-  { x_mm: x - half, y_mm: y - half },
-  { x_mm: x + half, y_mm: y - half },
-  { x_mm: x + half, y_mm: y + half },
-  { x_mm: x - half, y_mm: y + half },
-];
-
-/** An engine-shaped view with only the fields the scene reads. */
-function view(parts: Partial<Record<string, unknown[]>>): ModelView {
-  return {
-    storeys: [
-      { id: "S1", bottom_mm: 0, top_mm: 3500 },
-      { id: "S2", bottom_mm: 3500, top_mm: 6500 },
-    ],
-    grids: [],
-    columns: [],
-    beams: [],
-    slabs: [],
-    walls: [],
-    foundations: [],
-    ...parts,
-  } as unknown as ModelView;
-}
+const view = sceneView;
 
 const only = (prisms: Prism[], id: string) => prisms.filter((p) => p.id === id);
 
@@ -315,64 +292,6 @@ describe("cameraPose", () => {
     ).toBeGreaterThan(distance);
   });
 });
-
-/** A 15-storey 6 × 6 bay model shaped like the engine's view (2584 elements' worth). */
-function fifteenStoreys(): ModelView {
-  const xs = [0, 1, 2, 3, 4, 5, 6].map((i) => i * 6000);
-  const ys = [0, 1, 2, 3, 4, 5, 6].map((j) => j * 5000);
-  const storeys = Array.from({ length: 15 }, (_, k) => ({
-    id: `S${String(k + 1)}`,
-    bottom_mm: k * 3000,
-    top_mm: (k + 1) * 3000,
-  }));
-  const columns = [];
-  const beams = [];
-  const slabs = [];
-  for (const s of storeys) {
-    for (const x of xs)
-      for (const y of ys)
-        columns.push({
-          id: `C${s.id}-${String(x)}-${String(y)}`,
-          storey_ids: [s.id],
-          outline: square(x, y, 115),
-        });
-    for (const y of ys)
-      for (let i = 0; i < 6; i++)
-        beams.push({
-          id: `B${s.id}-x${String(i)}-${String(y)}`,
-          storey_id: s.id,
-          h_mm: 450,
-          outline: square((xs[i] ?? 0) + 3000, y, 115),
-        });
-    for (const x of xs)
-      for (let j = 0; j < 6; j++)
-        beams.push({
-          id: `B${s.id}-y${String(j)}-${String(x)}`,
-          storey_id: s.id,
-          h_mm: 450,
-          outline: square(x, (ys[j] ?? 0) + 2500, 115),
-        });
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 6; j++)
-        slabs.push({
-          id: `S${s.id}-${String(i)}-${String(j)}`,
-          storey_id: s.id,
-          thickness_mm: 150,
-          polygon: square((xs[i] ?? 0) + 3000, (ys[j] ?? 0) + 2500, 2400),
-        });
-  }
-  const foundations = xs.flatMap((x) =>
-    ys.map((y) => ({
-      id: `F${String(x)}-${String(y)}`,
-      supports: [],
-      outlines: [square(x, y, 615)],
-      bottom_mm: -1500,
-      top_mm: -1000,
-      depth_assumed: false,
-    })),
-  );
-  return view({ storeys, columns, beams, slabs, foundations });
-}
 
 describe("rebuild time (founder: measure after an edit on the 15-storey model)", () => {
   it("prisms and merged meshes for 2584 elements build well inside a frame budget of edits", () => {

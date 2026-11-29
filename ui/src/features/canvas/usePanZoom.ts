@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useCanvasStore } from "./canvasStore";
 import { WHEEL_ZOOM_FACTOR, panBy, screenToWorld, zoomAt, type ScreenPoint } from "./transform";
+import { fitsPane } from "../shell/layoutStore";
 
 const MIDDLE_BUTTON = 1;
 const LEFT_BUTTON = 0;
@@ -125,8 +126,9 @@ export function usePanZoom(
         event.preventDefault(); // no page scroll
         spaceRef.current = true;
         setSpaceHeld(true);
-      } else if ((event.key === "f" || event.key === "F") && !event.shiftKey) {
-        // Shift+F is the foundation tool (spec 10 step 4b); F alone fits.
+      } else if ((event.key === "f" || event.key === "F") && !event.shiftKey && fitsPane("2d")) {
+        // Shift+F is the foundation tool (spec 10 step 4b); F alone fits (in Split only
+        // when the plan is the pane last used, spec 13 step 3).
         event.preventDefault();
         fitRef.current();
       }

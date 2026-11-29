@@ -48,7 +48,8 @@ describe("layoutStore", () => {
       showSizes: true,
       ribbonMinimised: false, // unit 3.5g-2
       underlaySnap: true, // spec 11 step 3b
-      colour3d: "status", // spec 13 step 2
+      colour3dChoice: null, // spec 13 step 3: automatic until the user chooses
+      splitRatio: 0.5, // spec 13 step 3
     });
   });
 
@@ -119,14 +120,30 @@ describe("layoutStore", () => {
     expect(state.calcPanelWidth_px).toBe(360);
   });
 
-  it("restores the 3D colour mode; an unknown mode falls back to status", async () => {
-    save(JSON.stringify({ state: { colour3d: "type" }, version: 1 }));
+  it("restores a chosen 3D colour mode; the old colour3d key and unknown modes are automatic", async () => {
+    save(JSON.stringify({ state: { colour3dChoice: "status" }, version: 1 }));
     await useLayoutStore.persist.rehydrate();
-    expect(useLayoutStore.getState().colour3d).toBe("type");
-    useLayoutStore.setState({ colour3d: "status" });
-    save(JSON.stringify({ state: { colour3d: "rainbow" }, version: 1 }));
+    expect(useLayoutStore.getState().colour3dChoice).toBe("status");
+    useLayoutStore.setState({ colour3dChoice: null });
+    save(JSON.stringify({ state: { colour3d: "status" }, version: 1 })); // step 2's key
     await useLayoutStore.persist.rehydrate();
-    expect(useLayoutStore.getState().colour3d).toBe("status");
+    expect(useLayoutStore.getState().colour3dChoice).toBeNull();
+    save(JSON.stringify({ state: { colour3dChoice: "rainbow" }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().colour3dChoice).toBeNull();
+  });
+
+  it("restores the split ratio, clamped to 0.1-0.9; a wrong type is ignored", async () => {
+    save(JSON.stringify({ state: { splitRatio: 0.3 }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().splitRatio).toBe(0.3);
+    save(JSON.stringify({ state: { splitRatio: 2 }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().splitRatio).toBe(0.9);
+    useLayoutStore.setState({ splitRatio: 0.5 });
+    save(JSON.stringify({ state: { splitRatio: "wide" }, version: 1 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().splitRatio).toBe(0.5);
   });
 
   it("falls back to defaults when the saved data is not JSON", async () => {
