@@ -4,6 +4,7 @@ Every real code (and each of its settings) is listed in CODES_UNDER_TEST.
 These are structural sanity rules, not code values.
 """
 
+import itertools
 import math
 from collections.abc import Callable
 from functools import partial
@@ -157,3 +158,12 @@ def test_analysis_clauses_are_given(code: DesignCode) -> None:
     assert clauses.elastic_analysis.strip()
     assert clauses.redistribution.strip()
     assert clauses.elastic_analysis != clauses.redistribution
+
+
+def test_imposed_reduction_never_grows_with_floors(code: DesignCode) -> None:
+    factors = [code.imposed_reduction(n).factor for n in range(1, 21)]
+    assert all(0 < f <= 1 for f in factors)
+    assert all(b <= a for a, b in itertools.pairwise(factors))
+    assert factors[0] == 1.0  # one floor carried: no reduction
+    with pytest.raises(DesignCodeError):
+        code.imposed_reduction(0)

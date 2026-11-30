@@ -1545,6 +1545,7 @@ export interface components {
              *         "national_annex": "UK NA"
              *       },
              *       "engineer": "",
+             *       "imposed_load_reduction": true,
              *       "length_unit": "mm",
              *       "name": "Untitled project",
              *       "skip_io_labels": true
@@ -3001,6 +3002,7 @@ export interface components {
              *         "national_annex": "UK NA"
              *       },
              *       "engineer": "",
+             *       "imposed_load_reduction": true,
              *       "length_unit": "mm",
              *       "name": "Untitled project",
              *       "skip_io_labels": true
@@ -3141,6 +3143,11 @@ export interface components {
              * @default
              */
             engineer: string;
+            /**
+             * Imposed Load Reduction
+             * @default true
+             */
+            imposed_load_reduction: boolean;
             /**
              * Length Unit
              * @default mm

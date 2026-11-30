@@ -82,7 +82,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -660,7 +661,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -1324,7 +1326,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -2068,7 +2071,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -2833,7 +2837,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -3671,7 +3676,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -4591,7 +4597,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -5642,7 +5649,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {

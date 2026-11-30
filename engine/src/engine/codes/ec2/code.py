@@ -6,12 +6,14 @@ Accompanying variable actions carry γQ·ψ0 at ULS.
 
 from collections.abc import Mapping
 
+from engine.calc_trace.format import format_number
 from engine.codes.base import (
     AnalysisClauses,
     CodeSettings,
     DesignCode,
     DesignSituation,
     GammaMPurpose,
+    ImposedReduction,
     LimitState,
     LoadArrangement,
     LoadCombination,
@@ -21,6 +23,7 @@ from engine.codes.base import (
     all_spans,
     alternate_spans,
     loaded_label,
+    require_floors,
     require_span_count,
 )
 from engine.codes.ec2 import factors as f
@@ -28,6 +31,7 @@ from engine.codes.ec2.settings import (
     DEFAULT_COMBINATION_RULE,
     DEFAULT_NATIONAL_ANNEX,
     EN_1990_LABEL,
+    EN_1991_1_1_LABEL,
     EN_1992_LABEL,
     CombinationRule,
     EC2NationalAnnex,
@@ -294,6 +298,44 @@ class EC2(DesignCode):
             elastic_analysis=self.clause_en1992(f.CL_5_4),
             redistribution=self.clause_en1992(f.CL_5_5),
             column_loads=f.COLUMN_LOADS_PRACTICE,
+        )
+
+    def clause_en1991_1_1(self, ref: str) -> str:
+        """EN 1991-1-1 clause text with the National Annex."""
+        return f"{EN_1991_1_1_LABEL[self._na]} {ref}"
+
+    def imposed_reduction(self, floors: int) -> ImposedReduction:
+        require_floors(floors)
+        n = format_number(floors)
+        if self._na is EC2NationalAnnex.UK_NA:
+            clause = self.clause_en1991_1_1(f.CL_6_3_1_2_11_UK)
+            formula = "αn = 1.1 - n/10 (n ≤ 5); 0.6 (5 < n ≤ 10); 0.5 (n > 10)"
+            if floors <= f.ALPHA_N_UK_LINEAR_UP_TO:
+                alpha = f.ALPHA_N_UK_INTERCEPT - floors * f.ALPHA_N_UK_PER_STOREY
+                substituted = f"αn = 1.1 - {n}/10 = {format_number(alpha)}"
+            else:
+                middle = floors <= f.ALPHA_N_UK_MIDDLE_UP_TO
+                alpha = f.ALPHA_N_UK_MIDDLE if middle else f.ALPHA_N_UK_ABOVE
+                substituted = f"n = {n}: αn = {format_number(alpha)}"
+        else:
+            clause = self.clause_en1991_1_1(f.CL_6_3_1_2_11)
+            formula = "αn = (2 + (n - 2)ψ0)/n (n > 2); 1.0 (n ≤ 2)"
+            psi0 = self._v.psi_imposed.psi0
+            if floors <= f.ALPHA_N_MIN_STOREYS_CEN:
+                alpha = 1.0
+                substituted = f"n = {n} ≤ 2: αn = 1"
+            else:
+                alpha = (2 + (floors - 2) * psi0) / floors
+                substituted = (
+                    f"αn = (2 + ({n} - 2) × {format_number(psi0)})/{n} = {format_number(alpha)}"
+                )
+        return ImposedReduction(
+            floors=floors,
+            factor=alpha,
+            clause=clause,
+            formula=formula,
+            substituted=substituted,
+            note=f.IMPOSED_REDUCTION_NOTE,
         )
 
     @property

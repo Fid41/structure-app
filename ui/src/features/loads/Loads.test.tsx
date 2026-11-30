@@ -499,3 +499,21 @@ describe("loads on the plan", () => {
     expect(nodes("loads")).toHaveLength(0);
   });
 });
+
+describe("imposed load reduction in Settings", () => {
+  it("the checkbox sends the setting both ways and shows the engine's value", async () => {
+    await openLoads("undo-delete");
+    act(() => useAppSettingsStore.getState().setOpen(true));
+    const box = await screen.findByRole("checkbox", {
+      name: "Reduce imposed floor load by the number of floors carried (columns, walls, foundations)",
+    });
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    await sends("settings-reduction-off");
+    await waitFor(() => expect(box).not.toBeChecked());
+    expect(useProjectStore.getState().opened?.project.settings.imposed_load_reduction).toBe(false);
+    fireEvent.click(box);
+    await sends("settings-reduction-off", "settings-reduction-on");
+    await waitFor(() => expect(box).toBeChecked());
+  });
+});

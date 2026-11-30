@@ -1,16 +1,19 @@
 """BS 8110 implementation of the `DesignCode` interface."""
 
+from engine.calc_trace.format import format_number
 from engine.codes.base import (
     AnalysisClauses,
     CodeSettings,
     DesignCode,
     DesignSituation,
     GammaMPurpose,
+    ImposedReduction,
     LoadArrangement,
     LoadCombination,
     all_spans,
     alternate_spans,
     loaded_label,
+    require_floors,
     require_span_count,
 )
 from engine.codes.bs8110 import factors as f
@@ -136,6 +139,23 @@ class BS8110(DesignCode):
             elastic_analysis=self.clause(f.ELASTIC_ANALYSIS_CLAUSE),
             redistribution=self.clause(f.REDISTRIBUTION_CLAUSE),
             column_loads=self.clause(f.COLUMN_LOADS_CLAUSE),
+        )
+
+    def imposed_reduction(self, floors: int) -> ImposedReduction:
+        require_floors(floors)
+        reduction = next(
+            (r for upto, r in f.IMPOSED_REDUCTION_ROWS if floors <= upto),
+            f.IMPOSED_REDUCTION_OVER_10,
+        )
+        factor = 1.0 - reduction
+        percent = format_number(reduction * 100)
+        return ImposedReduction(
+            floors=floors,
+            factor=factor,
+            clause=f.IMPOSED_REDUCTION_CLAUSE,
+            formula="factor = 1 - reduction for n floors carried",
+            substituted=f"n = {floors}: 1 - {percent} % = {format_number(factor)}",
+            note=f.IMPOSED_REDUCTION_NOTE,
         )
 
     @property

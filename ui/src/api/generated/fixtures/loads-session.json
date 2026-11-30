@@ -82,7 +82,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -660,7 +661,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -1324,7 +1326,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -2075,7 +2078,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -2909,7 +2913,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -3820,7 +3825,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -4802,7 +4808,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -5868,7 +5875,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -7018,7 +7026,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -8277,7 +8286,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -9616,7 +9626,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -11035,7 +11046,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -12558,7 +12570,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -14150,7 +14163,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -15802,7 +15816,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -17604,7 +17619,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -19428,7 +19444,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -21332,7 +21349,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -23282,7 +23300,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -25271,7 +25290,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -27303,7 +27323,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -29390,7 +29411,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -31501,7 +31523,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -33610,7 +33633,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -35718,7 +35742,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -37784,7 +37809,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -39874,7 +39900,8 @@
             "slab_thickness_mm": 150.0,
             "wall_thickness_mm": 200.0
           },
-          "concrete_unit_weight_kN_per_m3": 23.5
+          "concrete_unit_weight_kN_per_m3": 23.5,
+          "imposed_load_reduction": true
         }
       },
       "status": 200,
@@ -39927,7 +39954,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": 23.5
+            "concrete_unit_weight_kN_per_m3": 23.5,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -40718,7 +40746,8 @@
             "slab_thickness_mm": 150.0,
             "wall_thickness_mm": 200.0
           },
-          "concrete_unit_weight_kN_per_m3": null
+          "concrete_unit_weight_kN_per_m3": null,
+          "imposed_load_reduction": true
         }
       },
       "status": 200,
@@ -40771,7 +40800,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -41517,6 +41547,1698 @@
       }
     },
     {
+      "name": "settings-reduction-off",
+      "method": "POST",
+      "route": "/api/v1/project/settings",
+      "body": {
+        "settings": {
+          "name": "Untitled project",
+          "client": "",
+          "engineer": "",
+          "code": "BS8110",
+          "bs8110": {
+            "edition": "1997 + Amd 3 (2007)",
+            "fcu_MPa": 30.0,
+            "fy_MPa": 460.0,
+            "fyv_MPa": 460.0,
+            "exposure": "mild"
+          },
+          "ec2": {
+            "national_annex": "UK NA",
+            "combination_rule": "6.10",
+            "fck_MPa": 30.0,
+            "fyk_MPa": 500.0,
+            "fywk_MPa": 500.0,
+            "delta_c_dev_mm": 10.0,
+            "exposure_class": "XC1"
+          },
+          "covers": {
+            "slab_mm": 25.0,
+            "beam_mm": 30.0,
+            "column_mm": 40.0,
+            "wall_mm": 30.0,
+            "foundation_mm": 50.0
+          },
+          "bar_mark": "Y",
+          "display_units": "kN_m_mm",
+          "base_level_mm": 0.0,
+          "skip_io_labels": true,
+          "length_unit": "mm",
+          "default_sizes": {
+            "column_b_mm": 230.0,
+            "column_h_mm": 230.0,
+            "beam_b_mm": 230.0,
+            "beam_h_mm": 450.0,
+            "slab_thickness_mm": 150.0,
+            "wall_thickness_mm": 200.0
+          },
+          "concrete_unit_weight_kN_per_m3": null,
+          "imposed_load_reduction": false
+        }
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true,
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            },
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": false
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 3500.0
+            },
+            {
+              "id": "S2",
+              "name": "First",
+              "level_mm": 3500.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [
+            {
+              "id": "N1",
+              "x_mm": 0.0,
+              "y_mm": 0.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "A"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "1"
+                }
+              ]
+            },
+            {
+              "id": "N2",
+              "x_mm": 6000.0,
+              "y_mm": 0.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "1"
+                }
+              ]
+            },
+            {
+              "id": "N3",
+              "x_mm": 6000.0,
+              "y_mm": 4500.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "2"
+                }
+              ]
+            },
+            {
+              "id": "N4",
+              "x_mm": 0.0,
+              "y_mm": 4500.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "A"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "2"
+                }
+              ]
+            },
+            {
+              "id": "N5",
+              "x_mm": 12000.0,
+              "y_mm": 0.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "1"
+                }
+              ]
+            },
+            {
+              "id": "N6",
+              "x_mm": 12000.0,
+              "y_mm": 4500.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "2"
+                }
+              ]
+            }
+          ],
+          "elements": [
+            {
+              "kind": "column",
+              "id": "C1",
+              "node": "N1",
+              "storey_from": "S1",
+              "storey_to": "S1",
+              "b_mm": 230.0,
+              "h_mm": 230.0,
+              "angle_deg": 0.0
+            },
+            {
+              "kind": "column",
+              "id": "C2",
+              "node": "N2",
+              "storey_from": "S1",
+              "storey_to": "S1",
+              "b_mm": 230.0,
+              "h_mm": 230.0,
+              "angle_deg": 0.0
+            },
+            {
+              "kind": "beam",
+              "id": "B1",
+              "storey_id": "S1",
+              "start_node": "N1",
+              "end_node": "N2",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B2",
+              "storey_id": "S1",
+              "start_node": "N2",
+              "end_node": "N3",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B3",
+              "storey_id": "S1",
+              "start_node": "N1",
+              "end_node": "N4",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B4",
+              "storey_id": "S1",
+              "start_node": "N4",
+              "end_node": "N3",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B5",
+              "storey_id": "S1",
+              "start_node": "N2",
+              "end_node": "N5",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B6",
+              "storey_id": "S1",
+              "start_node": "N5",
+              "end_node": "N6",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B7",
+              "storey_id": "S1",
+              "start_node": "N3",
+              "end_node": "N6",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "slab",
+              "id": "S1",
+              "storey_id": "S1",
+              "boundary": [
+                "B1",
+                "B2",
+                "B4",
+                "B3"
+              ],
+              "slab_type": "two_way",
+              "thickness_mm": 150.0,
+              "cantilever": null
+            },
+            {
+              "kind": "slab",
+              "id": "S2",
+              "storey_id": "S1",
+              "boundary": [
+                "B5",
+                "B6",
+                "B7",
+                "B2"
+              ],
+              "slab_type": "two_way",
+              "thickness_mm": 150.0,
+              "cantilever": null
+            }
+          ],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "superimposed_dead",
+              "imposed"
+            ],
+            "cases": [
+              {
+                "id": "imposed",
+                "name": "Imposed",
+                "load_type": "imposed"
+              },
+              {
+                "id": "superimposed_dead",
+                "name": "Superimposed dead",
+                "load_type": "superimposed_dead"
+              },
+              {
+                "id": "dead",
+                "name": "Dead",
+                "load_type": "dead"
+              }
+            ],
+            "applied": [
+              {
+                "id": "L1",
+                "case_id": "imposed",
+                "target_id": "S1",
+                "description": "Storage",
+                "preset_id": null,
+                "kind": "area",
+                "value_N_per_mm2": 0.003
+              },
+              {
+                "id": "L2",
+                "case_id": "imposed",
+                "target_id": "S2",
+                "description": "Office",
+                "preset_id": null,
+                "kind": "area",
+                "value_N_per_mm2": 0.0025
+              },
+              {
+                "id": "L3",
+                "case_id": "superimposed_dead",
+                "target_id": "B1",
+                "description": "Wall 3000 mm × 225 mm × 20 kN/m³",
+                "preset_id": null,
+                "kind": "line",
+                "value_N_per_mm": 13.500000000000002
+              },
+              {
+                "id": "L4",
+                "case_id": "superimposed_dead",
+                "target_id": "B4",
+                "description": "Blockwork: Wall 3000 mm × 3.6 kN/m², less 20 % openings",
+                "preset_id": null,
+                "kind": "line",
+                "value_N_per_mm": 8.639999999999999
+              },
+              {
+                "id": "L5",
+                "case_id": "imposed",
+                "target_id": "B2",
+                "description": "Plant",
+                "preset_id": null,
+                "kind": "line",
+                "value_N_per_mm": 5.0
+              },
+              {
+                "id": "L6",
+                "case_id": "imposed",
+                "target_id": "B1",
+                "description": "",
+                "preset_id": null,
+                "kind": "point",
+                "value_N": 25000.0,
+                "position_mm": 2000.0,
+                "storey_id": null
+              },
+              {
+                "id": "L7",
+                "case_id": "dead",
+                "target_id": "C2",
+                "description": "",
+                "preset_id": null,
+                "kind": "point",
+                "value_N": 40000.0,
+                "position_mm": null,
+                "storey_id": "S1"
+              }
+            ],
+            "library": [],
+            "wall_helper_last": {
+              "mode": "area_weight",
+              "height_mm": 3000.0,
+              "thickness_mm": null,
+              "unit_weight_kN_per_m3": null,
+              "weight_kN_per_m2": 3.6,
+              "openings_percent": 20.0
+            }
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": [],
+          "underlay_drawings": [],
+          "underlays": [],
+          "view": {
+            "hidden_grid_ids": [],
+            "tree_expanded": null,
+            "underlays": []
+          }
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Change settings",
+          "redo_label": null,
+          "model_revision": 29
+        },
+        "marked_out_of_date": 0
+      }
+    },
+    {
+      "name": "loads-after-settings-reduction-off",
+      "method": "GET",
+      "route": "/api/v1/project/loads",
+      "body": null,
+      "status": 200,
+      "response": {
+        "selected_types": [
+          "dead",
+          "superimposed_dead",
+          "imposed"
+        ],
+        "length_unit_label": "mm",
+        "loads": [
+          {
+            "id": "L1",
+            "kind": "area",
+            "load_type": "imposed",
+            "load_type_name": "Imposed",
+            "target_id": "S1",
+            "value": 3.0,
+            "unit": "kN/m²",
+            "value_text": "3.00",
+            "description": "Storage",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L2",
+            "kind": "area",
+            "load_type": "imposed",
+            "load_type_name": "Imposed",
+            "target_id": "S2",
+            "value": 2.5,
+            "unit": "kN/m²",
+            "value_text": "2.50",
+            "description": "Office",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L3",
+            "kind": "line",
+            "load_type": "superimposed_dead",
+            "load_type_name": "Superimposed dead",
+            "target_id": "B1",
+            "value": 13.500000000000002,
+            "unit": "kN/m",
+            "value_text": "13.5",
+            "description": "Wall 3000 mm × 225 mm × 20 kN/m³",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L4",
+            "kind": "line",
+            "load_type": "superimposed_dead",
+            "load_type_name": "Superimposed dead",
+            "target_id": "B4",
+            "value": 8.639999999999999,
+            "unit": "kN/m",
+            "value_text": "8.6",
+            "description": "Blockwork: Wall 3000 mm × 3.6 kN/m², less 20 % openings",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L5",
+            "kind": "line",
+            "load_type": "imposed",
+            "load_type_name": "Imposed",
+            "target_id": "B2",
+            "value": 5.0,
+            "unit": "kN/m",
+            "value_text": "5.0",
+            "description": "Plant",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L6",
+            "kind": "point",
+            "load_type": "imposed",
+            "load_type_name": "Imposed",
+            "target_id": "B1",
+            "value": 25.0,
+            "unit": "kN",
+            "value_text": "25.0",
+            "description": "",
+            "preset_id": null,
+            "position": 2000.0,
+            "position_text": "2000",
+            "storey_id": null
+          },
+          {
+            "id": "L7",
+            "kind": "point",
+            "load_type": "dead",
+            "load_type_name": "Dead",
+            "target_id": "C2",
+            "value": 40.0,
+            "unit": "kN",
+            "value_text": "40.0",
+            "description": "",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": "S1"
+          }
+        ],
+        "presets": [],
+        "wall_helper_last": {
+          "mode": "area_weight",
+          "height": 3000.0,
+          "thickness_mm": null,
+          "unit_weight_kN_per_m3": null,
+          "weight_kN_per_m2": 3.6,
+          "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "combinations-after-settings-reduction-off",
+      "method": "GET",
+      "route": "/api/v1/project/loads/combinations",
+      "body": null,
+      "status": 200,
+      "response": {
+        "code_label": "BS 8110 Amd 3",
+        "load_types": [
+          {
+            "id": "dead",
+            "name": "Dead",
+            "code_action": "dead",
+            "selected": true,
+            "required": true
+          },
+          {
+            "id": "superimposed_dead",
+            "name": "Superimposed dead",
+            "code_action": "dead",
+            "selected": true,
+            "required": false
+          },
+          {
+            "id": "imposed",
+            "name": "Imposed",
+            "code_action": "imposed",
+            "selected": true,
+            "required": false
+          },
+          {
+            "id": "roof_imposed",
+            "name": "Roof imposed",
+            "code_action": "imposed",
+            "selected": false,
+            "required": false
+          },
+          {
+            "id": "wind",
+            "name": "Wind",
+            "code_action": "wind",
+            "selected": false,
+            "required": false
+          }
+        ],
+        "concrete_unit_weight_kN_per_m3": 24.0,
+        "concrete_unit_weight_is_default": true,
+        "concrete_unit_weight_code_default_kN_per_m3": 24.0,
+        "combinations": [
+          {
+            "name": "ULS 1: dead + imposed",
+            "limit_state": "ULS",
+            "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 2.1",
+            "factors": [
+              {
+                "load_type": "dead",
+                "name": "Dead",
+                "adverse": 1.4,
+                "beneficial": 1.0,
+                "text": "γf = 1.4"
+              },
+              {
+                "load_type": "superimposed_dead",
+                "name": "Superimposed dead",
+                "adverse": 1.4,
+                "beneficial": 1.0,
+                "text": "γf = 1.4"
+              },
+              {
+                "load_type": "imposed",
+                "name": "Imposed",
+                "adverse": 1.6,
+                "beneficial": 0.0,
+                "text": "γf = 1.6"
+              }
+            ]
+          },
+          {
+            "name": "SLS 1: dead + imposed",
+            "limit_state": "SLS",
+            "clause": "BS 8110-2:1985 cl. 3.3.3",
+            "factors": [
+              {
+                "load_type": "dead",
+                "name": "Dead",
+                "adverse": 1.0,
+                "beneficial": 1.0,
+                "text": "γf = 1"
+              },
+              {
+                "load_type": "superimposed_dead",
+                "name": "Superimposed dead",
+                "adverse": 1.0,
+                "beneficial": 1.0,
+                "text": "γf = 1"
+              },
+              {
+                "load_type": "imposed",
+                "name": "Imposed",
+                "adverse": 1.0,
+                "beneficial": 0.0,
+                "text": "γf = 1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "settings-reduction-on",
+      "method": "POST",
+      "route": "/api/v1/project/settings",
+      "body": {
+        "settings": {
+          "name": "Untitled project",
+          "client": "",
+          "engineer": "",
+          "code": "BS8110",
+          "bs8110": {
+            "edition": "1997 + Amd 3 (2007)",
+            "fcu_MPa": 30.0,
+            "fy_MPa": 460.0,
+            "fyv_MPa": 460.0,
+            "exposure": "mild"
+          },
+          "ec2": {
+            "national_annex": "UK NA",
+            "combination_rule": "6.10",
+            "fck_MPa": 30.0,
+            "fyk_MPa": 500.0,
+            "fywk_MPa": 500.0,
+            "delta_c_dev_mm": 10.0,
+            "exposure_class": "XC1"
+          },
+          "covers": {
+            "slab_mm": 25.0,
+            "beam_mm": 30.0,
+            "column_mm": 40.0,
+            "wall_mm": 30.0,
+            "foundation_mm": 50.0
+          },
+          "bar_mark": "Y",
+          "display_units": "kN_m_mm",
+          "base_level_mm": 0.0,
+          "skip_io_labels": true,
+          "length_unit": "mm",
+          "default_sizes": {
+            "column_b_mm": 230.0,
+            "column_h_mm": 230.0,
+            "beam_b_mm": 230.0,
+            "beam_h_mm": 450.0,
+            "slab_thickness_mm": 150.0,
+            "wall_thickness_mm": 200.0
+          },
+          "concrete_unit_weight_kN_per_m3": null,
+          "imposed_load_reduction": true
+        }
+      },
+      "status": 200,
+      "response": {
+        "path": "C:\\Projects\\job.mtsd",
+        "project": {
+          "meta": {
+            "created": "2026-11-17T09:00:00Z",
+            "modified": "2026-11-17T09:00:00Z",
+            "app_version": "0.1.0"
+          },
+          "settings": {
+            "name": "Untitled project",
+            "client": "",
+            "engineer": "",
+            "code": "BS8110",
+            "bs8110": {
+              "edition": "1997 + Amd 3 (2007)",
+              "fcu_MPa": 30.0,
+              "fy_MPa": 460.0,
+              "fyv_MPa": 460.0,
+              "exposure": "mild"
+            },
+            "ec2": {
+              "national_annex": "UK NA",
+              "combination_rule": "6.10",
+              "fck_MPa": 30.0,
+              "fyk_MPa": 500.0,
+              "fywk_MPa": 500.0,
+              "delta_c_dev_mm": 10.0,
+              "exposure_class": "XC1"
+            },
+            "covers": {
+              "slab_mm": 25.0,
+              "beam_mm": 30.0,
+              "column_mm": 40.0,
+              "wall_mm": 30.0,
+              "foundation_mm": 50.0
+            },
+            "bar_mark": "Y",
+            "display_units": "kN_m_mm",
+            "base_level_mm": 0.0,
+            "skip_io_labels": true,
+            "length_unit": "mm",
+            "default_sizes": {
+              "column_b_mm": 230.0,
+              "column_h_mm": 230.0,
+              "beam_b_mm": 230.0,
+              "beam_h_mm": 450.0,
+              "slab_thickness_mm": 150.0,
+              "wall_thickness_mm": 200.0
+            },
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
+          },
+          "grids": [
+            {
+              "id": "G1",
+              "grid_type": "orthogonal",
+              "origin_x_mm": 0.0,
+              "origin_y_mm": 0.0,
+              "angle_deg": 0.0,
+              "lines": [
+                {
+                  "label": "A",
+                  "axis": "x",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "B",
+                  "axis": "x",
+                  "offset_mm": 6000.0
+                },
+                {
+                  "label": "1",
+                  "axis": "y",
+                  "offset_mm": 0.0
+                },
+                {
+                  "label": "2",
+                  "axis": "y",
+                  "offset_mm": 4500.0
+                }
+              ]
+            }
+          ],
+          "storeys": [
+            {
+              "id": "S1",
+              "name": "Ground",
+              "level_mm": 0.0,
+              "height_mm": 3500.0
+            },
+            {
+              "id": "S2",
+              "name": "First",
+              "level_mm": 3500.0,
+              "height_mm": 3000.0
+            }
+          ],
+          "nodes": [
+            {
+              "id": "N1",
+              "x_mm": 0.0,
+              "y_mm": 0.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "A"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "1"
+                }
+              ]
+            },
+            {
+              "id": "N2",
+              "x_mm": 6000.0,
+              "y_mm": 0.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "1"
+                }
+              ]
+            },
+            {
+              "id": "N3",
+              "x_mm": 6000.0,
+              "y_mm": 4500.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "B"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "2"
+                }
+              ]
+            },
+            {
+              "id": "N4",
+              "x_mm": 0.0,
+              "y_mm": 4500.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "A"
+                },
+                {
+                  "grid_id": "G1",
+                  "label": "2"
+                }
+              ]
+            },
+            {
+              "id": "N5",
+              "x_mm": 12000.0,
+              "y_mm": 0.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "1"
+                }
+              ]
+            },
+            {
+              "id": "N6",
+              "x_mm": 12000.0,
+              "y_mm": 4500.0,
+              "grid_lines": [
+                {
+                  "grid_id": "G1",
+                  "label": "2"
+                }
+              ]
+            }
+          ],
+          "elements": [
+            {
+              "kind": "column",
+              "id": "C1",
+              "node": "N1",
+              "storey_from": "S1",
+              "storey_to": "S1",
+              "b_mm": 230.0,
+              "h_mm": 230.0,
+              "angle_deg": 0.0
+            },
+            {
+              "kind": "column",
+              "id": "C2",
+              "node": "N2",
+              "storey_from": "S1",
+              "storey_to": "S1",
+              "b_mm": 230.0,
+              "h_mm": 230.0,
+              "angle_deg": 0.0
+            },
+            {
+              "kind": "beam",
+              "id": "B1",
+              "storey_id": "S1",
+              "start_node": "N1",
+              "end_node": "N2",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B2",
+              "storey_id": "S1",
+              "start_node": "N2",
+              "end_node": "N3",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B3",
+              "storey_id": "S1",
+              "start_node": "N1",
+              "end_node": "N4",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B4",
+              "storey_id": "S1",
+              "start_node": "N4",
+              "end_node": "N3",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B5",
+              "storey_id": "S1",
+              "start_node": "N2",
+              "end_node": "N5",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B6",
+              "storey_id": "S1",
+              "start_node": "N5",
+              "end_node": "N6",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "beam",
+              "id": "B7",
+              "storey_id": "S1",
+              "start_node": "N3",
+              "end_node": "N6",
+              "b_mm": 230.0,
+              "h_mm": 450.0,
+              "flange": null,
+              "end_condition": "supported"
+            },
+            {
+              "kind": "slab",
+              "id": "S1",
+              "storey_id": "S1",
+              "boundary": [
+                "B1",
+                "B2",
+                "B4",
+                "B3"
+              ],
+              "slab_type": "two_way",
+              "thickness_mm": 150.0,
+              "cantilever": null
+            },
+            {
+              "kind": "slab",
+              "id": "S2",
+              "storey_id": "S1",
+              "boundary": [
+                "B5",
+                "B6",
+                "B7",
+                "B2"
+              ],
+              "slab_type": "two_way",
+              "thickness_mm": 150.0,
+              "cantilever": null
+            }
+          ],
+          "loads": {
+            "selected_types": [
+              "dead",
+              "superimposed_dead",
+              "imposed"
+            ],
+            "cases": [
+              {
+                "id": "imposed",
+                "name": "Imposed",
+                "load_type": "imposed"
+              },
+              {
+                "id": "superimposed_dead",
+                "name": "Superimposed dead",
+                "load_type": "superimposed_dead"
+              },
+              {
+                "id": "dead",
+                "name": "Dead",
+                "load_type": "dead"
+              }
+            ],
+            "applied": [
+              {
+                "id": "L1",
+                "case_id": "imposed",
+                "target_id": "S1",
+                "description": "Storage",
+                "preset_id": null,
+                "kind": "area",
+                "value_N_per_mm2": 0.003
+              },
+              {
+                "id": "L2",
+                "case_id": "imposed",
+                "target_id": "S2",
+                "description": "Office",
+                "preset_id": null,
+                "kind": "area",
+                "value_N_per_mm2": 0.0025
+              },
+              {
+                "id": "L3",
+                "case_id": "superimposed_dead",
+                "target_id": "B1",
+                "description": "Wall 3000 mm × 225 mm × 20 kN/m³",
+                "preset_id": null,
+                "kind": "line",
+                "value_N_per_mm": 13.500000000000002
+              },
+              {
+                "id": "L4",
+                "case_id": "superimposed_dead",
+                "target_id": "B4",
+                "description": "Blockwork: Wall 3000 mm × 3.6 kN/m², less 20 % openings",
+                "preset_id": null,
+                "kind": "line",
+                "value_N_per_mm": 8.639999999999999
+              },
+              {
+                "id": "L5",
+                "case_id": "imposed",
+                "target_id": "B2",
+                "description": "Plant",
+                "preset_id": null,
+                "kind": "line",
+                "value_N_per_mm": 5.0
+              },
+              {
+                "id": "L6",
+                "case_id": "imposed",
+                "target_id": "B1",
+                "description": "",
+                "preset_id": null,
+                "kind": "point",
+                "value_N": 25000.0,
+                "position_mm": 2000.0,
+                "storey_id": null
+              },
+              {
+                "id": "L7",
+                "case_id": "dead",
+                "target_id": "C2",
+                "description": "",
+                "preset_id": null,
+                "kind": "point",
+                "value_N": 40000.0,
+                "position_mm": null,
+                "storey_id": "S1"
+              }
+            ],
+            "library": [],
+            "wall_helper_last": {
+              "mode": "area_weight",
+              "height_mm": 3000.0,
+              "thickness_mm": null,
+              "unit_weight_kN_per_m3": null,
+              "weight_kN_per_m2": 3.6,
+              "openings_percent": 20.0
+            }
+          },
+          "soils": [],
+          "results": [],
+          "overrides": [],
+          "drawing_edits": [],
+          "underlay_drawings": [],
+          "underlays": [],
+          "view": {
+            "hidden_grid_ids": [],
+            "tree_expanded": null,
+            "underlays": []
+          }
+        },
+        "code_label": "BS 8110 Amd 3",
+        "notice": null,
+        "history": {
+          "can_undo": true,
+          "can_redo": false,
+          "undo_label": "Change settings",
+          "redo_label": null,
+          "model_revision": 30
+        },
+        "marked_out_of_date": 0
+      }
+    },
+    {
+      "name": "loads-after-settings-reduction-on",
+      "method": "GET",
+      "route": "/api/v1/project/loads",
+      "body": null,
+      "status": 200,
+      "response": {
+        "selected_types": [
+          "dead",
+          "superimposed_dead",
+          "imposed"
+        ],
+        "length_unit_label": "mm",
+        "loads": [
+          {
+            "id": "L1",
+            "kind": "area",
+            "load_type": "imposed",
+            "load_type_name": "Imposed",
+            "target_id": "S1",
+            "value": 3.0,
+            "unit": "kN/m²",
+            "value_text": "3.00",
+            "description": "Storage",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L2",
+            "kind": "area",
+            "load_type": "imposed",
+            "load_type_name": "Imposed",
+            "target_id": "S2",
+            "value": 2.5,
+            "unit": "kN/m²",
+            "value_text": "2.50",
+            "description": "Office",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L3",
+            "kind": "line",
+            "load_type": "superimposed_dead",
+            "load_type_name": "Superimposed dead",
+            "target_id": "B1",
+            "value": 13.500000000000002,
+            "unit": "kN/m",
+            "value_text": "13.5",
+            "description": "Wall 3000 mm × 225 mm × 20 kN/m³",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L4",
+            "kind": "line",
+            "load_type": "superimposed_dead",
+            "load_type_name": "Superimposed dead",
+            "target_id": "B4",
+            "value": 8.639999999999999,
+            "unit": "kN/m",
+            "value_text": "8.6",
+            "description": "Blockwork: Wall 3000 mm × 3.6 kN/m², less 20 % openings",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L5",
+            "kind": "line",
+            "load_type": "imposed",
+            "load_type_name": "Imposed",
+            "target_id": "B2",
+            "value": 5.0,
+            "unit": "kN/m",
+            "value_text": "5.0",
+            "description": "Plant",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": null
+          },
+          {
+            "id": "L6",
+            "kind": "point",
+            "load_type": "imposed",
+            "load_type_name": "Imposed",
+            "target_id": "B1",
+            "value": 25.0,
+            "unit": "kN",
+            "value_text": "25.0",
+            "description": "",
+            "preset_id": null,
+            "position": 2000.0,
+            "position_text": "2000",
+            "storey_id": null
+          },
+          {
+            "id": "L7",
+            "kind": "point",
+            "load_type": "dead",
+            "load_type_name": "Dead",
+            "target_id": "C2",
+            "value": 40.0,
+            "unit": "kN",
+            "value_text": "40.0",
+            "description": "",
+            "preset_id": null,
+            "position": null,
+            "position_text": null,
+            "storey_id": "S1"
+          }
+        ],
+        "presets": [],
+        "wall_helper_last": {
+          "mode": "area_weight",
+          "height": 3000.0,
+          "thickness_mm": null,
+          "unit_weight_kN_per_m3": null,
+          "weight_kN_per_m2": 3.6,
+          "openings_percent": 20.0
+        },
+        "plan": {
+          "slabs": [
+            {
+              "slab_id": "S1",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 3000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 3.00 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 3.00 kN/m²",
+                "roof_imposed": null
+              }
+            },
+            {
+              "slab_id": "S2",
+              "storey_id": "S1",
+              "label_point": {
+                "x_mm": 9000.0,
+                "y_mm": 2250.0
+              },
+              "has_imposed": true,
+              "texts": {
+                "all": "Q 2.50 kN/m²",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 2.50 kN/m²",
+                "roof_imposed": null
+              }
+            }
+          ],
+          "beams": [
+            {
+              "beam_id": "B1",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 13.5 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 13.5 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B2",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 90.0,
+              "texts": {
+                "all": "Q 5.0 kN/m",
+                "dead": null,
+                "superimposed_dead": null,
+                "imposed": "Qk 5.0 kN/m",
+                "roof_imposed": null
+              }
+            },
+            {
+              "beam_id": "B4",
+              "storey_id": "S1",
+              "start": {
+                "x_mm": 0.0,
+                "y_mm": 4500.0
+              },
+              "end": {
+                "x_mm": 6000.0,
+                "y_mm": 4500.0
+              },
+              "text_angle_deg": 0.0,
+              "texts": {
+                "all": "G 8.6 kN/m",
+                "dead": null,
+                "superimposed_dead": "SDL 8.6 kN/m",
+                "imposed": null,
+                "roof_imposed": null
+              }
+            }
+          ],
+          "points": [
+            {
+              "load_id": "L6",
+              "target_id": "B1",
+              "storey_id": "S1",
+              "load_type": "imposed",
+              "at": {
+                "x_mm": 2000.0,
+                "y_mm": 0.0
+              },
+              "text": "25.0 kN"
+            },
+            {
+              "load_id": "L7",
+              "target_id": "C2",
+              "storey_id": "S1",
+              "load_type": "dead",
+              "at": {
+                "x_mm": 6000.0,
+                "y_mm": 0.0
+              },
+              "text": "40.0 kN"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "combinations-after-settings-reduction-on",
+      "method": "GET",
+      "route": "/api/v1/project/loads/combinations",
+      "body": null,
+      "status": 200,
+      "response": {
+        "code_label": "BS 8110 Amd 3",
+        "load_types": [
+          {
+            "id": "dead",
+            "name": "Dead",
+            "code_action": "dead",
+            "selected": true,
+            "required": true
+          },
+          {
+            "id": "superimposed_dead",
+            "name": "Superimposed dead",
+            "code_action": "dead",
+            "selected": true,
+            "required": false
+          },
+          {
+            "id": "imposed",
+            "name": "Imposed",
+            "code_action": "imposed",
+            "selected": true,
+            "required": false
+          },
+          {
+            "id": "roof_imposed",
+            "name": "Roof imposed",
+            "code_action": "imposed",
+            "selected": false,
+            "required": false
+          },
+          {
+            "id": "wind",
+            "name": "Wind",
+            "code_action": "wind",
+            "selected": false,
+            "required": false
+          }
+        ],
+        "concrete_unit_weight_kN_per_m3": 24.0,
+        "concrete_unit_weight_is_default": true,
+        "concrete_unit_weight_code_default_kN_per_m3": 24.0,
+        "combinations": [
+          {
+            "name": "ULS 1: dead + imposed",
+            "limit_state": "ULS",
+            "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 2.1",
+            "factors": [
+              {
+                "load_type": "dead",
+                "name": "Dead",
+                "adverse": 1.4,
+                "beneficial": 1.0,
+                "text": "γf = 1.4"
+              },
+              {
+                "load_type": "superimposed_dead",
+                "name": "Superimposed dead",
+                "adverse": 1.4,
+                "beneficial": 1.0,
+                "text": "γf = 1.4"
+              },
+              {
+                "load_type": "imposed",
+                "name": "Imposed",
+                "adverse": 1.6,
+                "beneficial": 0.0,
+                "text": "γf = 1.6"
+              }
+            ]
+          },
+          {
+            "name": "SLS 1: dead + imposed",
+            "limit_state": "SLS",
+            "clause": "BS 8110-2:1985 cl. 3.3.3",
+            "factors": [
+              {
+                "load_type": "dead",
+                "name": "Dead",
+                "adverse": 1.0,
+                "beneficial": 1.0,
+                "text": "γf = 1"
+              },
+              {
+                "load_type": "superimposed_dead",
+                "name": "Superimposed dead",
+                "adverse": 1.0,
+                "beneficial": 1.0,
+                "text": "γf = 1"
+              },
+              {
+                "load_type": "imposed",
+                "name": "Imposed",
+                "adverse": 1.0,
+                "beneficial": 0.0,
+                "text": "γf = 1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "preset-add",
       "method": "POST",
       "route": "/api/v1/commands",
@@ -41584,7 +43306,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -41978,7 +43701,7 @@
           "can_redo": false,
           "undo_label": "Add load preset Office floor",
           "redo_label": null,
-          "model_revision": 29
+          "model_revision": 31
         },
         "view": {
           "length_unit": "mm",
@@ -43731,7 +45454,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -44161,7 +45885,7 @@
           "can_redo": false,
           "undo_label": "Apply Office floor to 2 slabs",
           "redo_label": null,
-          "model_revision": 30
+          "model_revision": 32
         },
         "view": {
           "length_unit": "mm",
@@ -45987,7 +47711,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -46417,7 +48142,7 @@
           "can_redo": false,
           "undo_label": "Edit load preset Office floor",
           "redo_label": null,
-          "model_revision": 31
+          "model_revision": 33
         },
         "view": {
           "length_unit": "mm",
@@ -48228,7 +49953,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -48658,7 +50384,7 @@
           "can_redo": false,
           "undo_label": "Edit load preset Office floor",
           "redo_label": null,
-          "model_revision": 31
+          "model_revision": 33
         },
         "view": {
           "length_unit": "mm",
@@ -50482,7 +52208,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -50912,7 +52639,7 @@
           "can_redo": false,
           "undo_label": "Reapply Office floor to 2 slabs",
           "redo_label": null,
-          "model_revision": 32
+          "model_revision": 34
         },
         "view": {
           "length_unit": "mm",
@@ -52727,7 +54454,8 @@
               "slab_thickness_mm": 150.0,
               "wall_thickness_mm": 200.0
             },
-            "concrete_unit_weight_kN_per_m3": null
+            "concrete_unit_weight_kN_per_m3": null,
+            "imposed_load_reduction": true
           },
           "grids": [
             {
@@ -53142,7 +54870,7 @@
           "can_redo": false,
           "undo_label": "Delete load preset Office floor",
           "redo_label": null,
-          "model_revision": 33
+          "model_revision": 35
         },
         "view": {
           "length_unit": "mm",

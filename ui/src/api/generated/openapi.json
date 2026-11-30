@@ -1877,6 +1877,7 @@
                 "national_annex": "UK NA"
               },
               "engineer": "",
+              "imposed_load_reduction": true,
               "length_unit": "mm",
               "name": "Untitled project",
               "skip_io_labels": true
@@ -5595,6 +5596,7 @@
                 "national_annex": "UK NA"
               },
               "engineer": "",
+              "imposed_load_reduction": true,
               "length_unit": "mm",
               "name": "Untitled project",
               "skip_io_labels": true
@@ -5809,6 +5811,11 @@
             "maxLength": 200,
             "title": "Engineer",
             "type": "string"
+          },
+          "imposed_load_reduction": {
+            "default": true,
+            "title": "Imposed Load Reduction",
+            "type": "boolean"
           },
           "length_unit": {
             "default": "mm",

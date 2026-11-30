@@ -10,13 +10,14 @@ from engine.codes import (
     DesignCode,
     DesignSituation,
     GammaMPurpose,
+    ImposedReduction,
     LoadArrangement,
     LoadCombination,
     LoadFactor,
     UnknownEditionError,
     UnsupportedSettingError,
 )
-from engine.codes.base import require_span_count
+from engine.codes.base import require_floors, require_span_count
 
 
 class FakeCode(DesignCode):
@@ -88,6 +89,17 @@ class FakeCode(DesignCode):
             elastic_analysis="Fake code cl. 5",
             redistribution="Fake code cl. 6",
             column_loads="Fake code cl. 7",
+        )
+
+    def imposed_reduction(self, floors: int) -> ImposedReduction:
+        require_floors(floors)
+        return ImposedReduction(
+            floors=floors,
+            factor=1.0,
+            clause="Fake code cl. 8",
+            formula="factor = 1",
+            substituted="factor = 1",
+            note="Fake note",
         )
 
     @property

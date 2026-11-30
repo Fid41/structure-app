@@ -164,6 +164,15 @@ function ProjectSection() {
           commit((s) => ({ ...s, concrete_unit_weight_kN_per_m3: unit_weight }))
         }
       />
+      <Checkbox
+        label="Reduce imposed floor load by the number of floors carried (columns, walls, foundations)"
+        className="col-span-2"
+        checked={settings.imposed_load_reduction}
+        onChange={(e) => {
+          const on = e.target.checked;
+          void commit((s) => ({ ...s, imposed_load_reduction: on }));
+        }}
+      />
       <ConfirmCodeChange
         from={settings.code}
         to={pendingCode}

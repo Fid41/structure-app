@@ -107,3 +107,12 @@ def test_unit_weight_is_design_basis_and_positive() -> None:
     for bad in (0, -24, float("inf")):
         with pytest.raises(ValidationError):
             ProjectSettings(concrete_unit_weight_kN_per_m3=bad)
+
+
+def test_imposed_load_reduction_is_design_basis_and_on_by_default() -> None:
+    base = ProjectSettings()
+    assert base.imposed_load_reduction is True
+    assert affects_design(base, base.model_copy(update={"imposed_load_reduction": False}))
+    saved = base.model_dump()
+    del saved["imposed_load_reduction"]  # a file saved before spec 15 step 3
+    assert ProjectSettings.model_validate(saved).imposed_load_reduction is True

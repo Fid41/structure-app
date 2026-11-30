@@ -193,6 +193,8 @@ _EDITS: list[tuple[str, str, str, Any, int]] = [
     ("undo-delete", "POST", "undo", None, 200),
     ("settings-unit-weight", "POST", "project/settings", 23.5, 200),
     ("settings-code-default", "POST", "project/settings", None, 200),
+    ("settings-reduction-off", "POST", "project/settings", {"imposed_load_reduction": False}, 200),
+    ("settings-reduction-on", "POST", "project/settings", {"imposed_load_reduction": True}, 200),
     (
         "preset-add",
         "POST",
@@ -275,7 +277,8 @@ def _record(tmp_path: Path) -> list[dict[str, Any]]:
             settings = client.get("/api/v1/project/current", headers=headers).json()["project"][
                 "settings"
             ]
-            body = {"settings": {**settings, "concrete_unit_weight_kN_per_m3": body}}
+            changes = body if isinstance(body, dict) else {"concrete_unit_weight_kN_per_m3": body}
+            body = {"settings": {**settings, **changes}}
         response = client.request(method, f"/api/v1/{route}", json=body, headers=headers)
         assert response.status_code == status, (name, response.text)
         session.append(
@@ -333,6 +336,11 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
         for n in ("settings-unit-weight", "settings-code-default")
     ]
     assert weights == [(23.5, False), (24, True)]
+    reduction = [
+        by_name[n]["project"]["settings"]["imposed_load_reduction"]
+        for n in ("settings-code-default", "settings-reduction-off", "settings-reduction-on")
+    ]
+    assert reduction == [True, False, True]
     applied = by_name["loads-after-preset-apply"]["presets"][0]
     assert (applied["used_by"], [i["value_text"] for i in applied["items"]]) == (
         ["S1", "S2"],

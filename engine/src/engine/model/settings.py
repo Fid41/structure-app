@@ -217,6 +217,9 @@ class ProjectSettings(Frozen):
     # Reinforced concrete unit weight for self-weight (spec 14); None = the design code's
     # default (`DesignCode.concrete_unit_weight_kN_per_m3`, VERIFY there).
     concrete_unit_weight_kN_per_m3: Positive | None = None
+    # Reduce floor imposed load on columns, walls and foundations by the number of floors
+    # carried (`DesignCode.imposed_reduction`, spec 15 step 3); the engineer may turn it off.
+    imposed_load_reduction: bool = True
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""
@@ -235,9 +238,9 @@ class ProjectSettings(Frozen):
 
     def design_basis(self) -> tuple[object, ...]:
         """The settings a design depends on: the chosen code with its edition and materials,
-        covers, bar mark (labels) and the concrete unit weight (self-weight). Name, client,
-        engineer, display units, base level, grid label style, length unit and the other
-        code's values are not part of it."""
+        covers, bar mark (labels), the concrete unit weight (self-weight) and imposed load
+        reduction. Name, client, engineer, display units, base level, grid label style, length
+        unit and the other code's values are not part of it."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
         return (
             self.code,
@@ -245,6 +248,7 @@ class ProjectSettings(Frozen):
             self.covers,
             self.bar_mark,
             self.concrete_unit_weight_kN_per_m3,
+            self.imposed_load_reduction,
         )
 
 

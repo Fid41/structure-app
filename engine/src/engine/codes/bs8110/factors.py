@@ -56,6 +56,26 @@ REDISTRIBUTION_CLAUSE = "cl. 3.2.2.1"
 # founder rule: the larger of that and the continuous all-spans-loaded reaction.
 COLUMN_LOADS_CLAUSE = "cl. 3.8.2.3"
 
+# --- Imposed load reduction (spec 15 step 3, unit 4.3) ------------------------------
+# VERIFY: BS 6399-1:1996 Table 2, reduction in total distributed imposed floor load with the
+# number of floors carried (roof not counted). Rows (floors carried up to, reduction):
+# 1: 0 %, 2: 10 %, 3: 20 %, 4: 30 %, 5 to 10: 40 %, over 10: 50 %.
+IMPOSED_REDUCTION_CLAUSE = "BS 6399-1:1996 Table 2"
+IMPOSED_REDUCTION_ROWS: tuple[tuple[int, float], ...] = (
+    (1, 0.0),
+    (2, 0.10),
+    (3, 0.20),
+    (4, 0.30),
+    (10, 0.40),
+)
+IMPOSED_REDUCTION_OVER_10 = 0.50
+# BS 8110 Table 2.1 combinations use partial factors only (no ψ factors), so the reduced
+# imposed load applies in every combination (founder, spec 15 step 3).
+IMPOSED_REDUCTION_NOTE = (
+    "BS 8110 load combinations have no ψ factors: the reduced imposed load applies in every "
+    "combination"
+)
+
 # --- Self-weight (unit 2.7) ----------------------------------------------------------
 
 # VERIFY: source of the reinforced concrete unit weight for BS 8110 projects (BS 648).

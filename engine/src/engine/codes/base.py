@@ -224,6 +224,35 @@ def adjacent_spans(span_count: int, left: int) -> tuple[bool, ...]:
     return tuple(i in (left, left + 1) for i in range(span_count))
 
 
+@dataclass(frozen=True)
+class ImposedReduction:
+    """Reduction of floor imposed load by the number of floors carried (spec 15 step 3).
+
+    `factor` multiplies the imposed load of the floors counted; roof imposed is never reduced.
+    `note` says how the reduced load combines with ψ factors in this code."""
+
+    floors: int
+    factor: float
+    clause: str
+    formula: str
+    substituted: str
+    note: str
+
+    def __post_init__(self) -> None:
+        if self.floors < 1:
+            raise DesignCodeError(f"floors carried must be at least 1, got {self.floors}")
+        if not (math.isfinite(self.factor) and 0 < self.factor <= 1):
+            raise DesignCodeError(f"reduction factor must be in (0, 1], got {self.factor}")
+        if not all(t.strip() for t in (self.clause, self.formula, self.substituted, self.note)):
+            raise DesignCodeError("imposed reduction texts must not be empty")
+
+
+def require_floors(floors: int) -> None:
+    """Raise `DesignCodeError` unless at least one floor is carried."""
+    if floors < 1:
+        raise DesignCodeError(f"floors carried must be at least 1, got {floors}")
+
+
 def loaded_label(loaded: tuple[bool, ...]) -> str:
     """Loaded spans, 1-based, e.g. "spans 1, 3 loaded"."""
     numbers = [str(i + 1) for i, on in enumerate(loaded) if on]
@@ -267,6 +296,11 @@ class DesignCode(ABC):
     @abstractmethod
     def analysis_clauses(self) -> AnalysisClauses:
         """Clauses for the analysis assumptions (elastic analysis, no redistribution)."""
+
+    @abstractmethod
+    def imposed_reduction(self, floors: int) -> ImposedReduction:
+        """Reduction of floor imposed load on a column, wall or foundation carrying `floors`
+        floors (at least 1)."""
 
     @property
     @abstractmethod

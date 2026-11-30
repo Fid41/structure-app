@@ -57,6 +57,27 @@ CL_5_5 = "cl. 5.5"
 # simply supported and the continuous all-spans-loaded beam reaction (founder).
 COLUMN_LOADS_PRACTICE = "Column loads from beam reactions (practice)"
 
+# Imposed load reduction with the number of storeys carried (spec 15 step 3, unit 4.3).
+# VERIFY: EN 1991-1-1 cl. 6.3.1.2(11), Expr. (6.2): αn = (2 + (n - 2)ψ0)/n for n > 2
+# (categories A to D), ψ0 from EN 1990 Table A1.1; n ≤ 2 taken as αn = 1.0.
+CL_6_3_1_2_11 = "cl. 6.3.1.2(11), Expr. (6.2)"
+ALPHA_N_MIN_STOREYS_CEN = 2  # the expression applies for n > 2
+# VERIFY: UK NA to BS EN 1991-1-1, NA.2.6 (cl. 6.3.1.2(11)): αn = 1.1 - n/10 for
+# 1 ≤ n ≤ 5; 0.6 for 5 < n ≤ 10; 0.5 for n > 10.
+CL_6_3_1_2_11_UK = "cl. 6.3.1.2(11) and NA.2.6"
+ALPHA_N_UK_INTERCEPT = 1.1
+ALPHA_N_UK_PER_STOREY = 0.1
+ALPHA_N_UK_LINEAR_UP_TO = 5
+ALPHA_N_UK_MIDDLE = 0.6
+ALPHA_N_UK_MIDDLE_UP_TO = 10
+ALPHA_N_UK_ABOVE = 0.5
+# VERIFY: EN 1991-1-1 cl. 6.2.2(2): where imposed load is an accompanying action, αn and ψ
+# are not applied together (founder, spec 15 step 3).
+IMPOSED_REDUCTION_NOTE = (
+    "Where imposed load is an accompanying action, apply only one of ψ and αn "
+    "(EN 1991-1-1 cl. 6.2.2(2)): Qk,reduced is used only where imposed load leads"
+)
+
 # Beam flexure (spec 07 step 1, unit 2.9). Rectangular stress block, fck ≤ 50 MPa.
 CL_3_1_6_EXPR = "cl. 3.1.6(1)P, Expr. (3.15)"
 CL_3_1_7 = "cl. 3.1.7(3)"
