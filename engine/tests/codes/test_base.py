@@ -126,7 +126,14 @@ def test_equality_ignores_parts() -> None:
     assert with_parts == LoadFactor(1.4, 1.0)
 
 
-@pytest.mark.parametrize(("elastic", "redistribution"), [("", "cl. 2"), ("cl. 1", "  ")])
-def test_analysis_clauses_reject_empty_text(elastic: str, redistribution: str) -> None:
+@pytest.mark.parametrize(
+    ("elastic", "redistribution", "columns"),
+    [("", "cl. 2", "cl. 3"), ("cl. 1", "  ", "cl. 3"), ("cl. 1", "cl. 2", "")],
+)
+def test_analysis_clauses_reject_empty_text(
+    elastic: str, redistribution: str, columns: str
+) -> None:
     with pytest.raises(DesignCodeError):
-        AnalysisClauses(elastic_analysis=elastic, redistribution=redistribution)
+        AnalysisClauses(
+            elastic_analysis=elastic, redistribution=redistribution, column_loads=columns
+        )

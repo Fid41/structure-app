@@ -53,6 +53,9 @@ CL_5_1_3 = "cl. 5.1.3(1)P"
 CL_5_4 = "cl. 5.4"
 # VERIFY: moment redistribution clause (EN 1992-1-1 cl. 5.5). v1 applies none.
 CL_5_5 = "cl. 5.5"
+# VERIFY: EC2 has no column-load clause; practice (as BS 8110 cl. 3.8.2.3): the larger of the
+# simply supported and the continuous all-spans-loaded beam reaction (founder).
+COLUMN_LOADS_PRACTICE = "Column loads from beam reactions (practice)"
 
 # Beam flexure (spec 07 step 1, unit 2.9). Rectangular stress block, fck ≤ 50 MPa.
 CL_3_1_6_EXPR = "cl. 3.1.6(1)P, Expr. (3.15)"

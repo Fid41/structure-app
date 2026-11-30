@@ -135,6 +135,7 @@ class BS8110(DesignCode):
         return AnalysisClauses(
             elastic_analysis=self.clause(f.ELASTIC_ANALYSIS_CLAUSE),
             redistribution=self.clause(f.REDISTRIBUTION_CLAUSE),
+            column_loads=self.clause(f.COLUMN_LOADS_CLAUSE),
         )
 
     @property

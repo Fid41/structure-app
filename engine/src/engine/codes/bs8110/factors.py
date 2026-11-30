@@ -52,6 +52,9 @@ PATTERN_CLAUSE = "cl. 3.2.1.2.2"
 ELASTIC_ANALYSIS_CLAUSE = "cl. 3.2.1.2 and cl. 2.5.2"
 # VERIFY: clause for moment redistribution (cl. 3.2.2.1). v1 applies none.
 REDISTRIBUTION_CLAUSE = "cl. 3.2.2.1"
+# VERIFY: cl. 3.8.2.3 (column loads may be taken from beams treated as simply supported);
+# founder rule: the larger of that and the continuous all-spans-loaded reaction.
+COLUMN_LOADS_CLAUSE = "cl. 3.8.2.3"
 
 # --- Self-weight (unit 2.7) ----------------------------------------------------------
 

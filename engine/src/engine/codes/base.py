@@ -191,9 +191,12 @@ class AnalysisClauses:
 
     elastic_analysis: str  # linear elastic analysis, stiffness basis, support idealisation
     redistribution: str  # moment redistribution (not used in v1)
+    column_loads: str  # beam reactions passed to columns (spec 15 step 2)
 
     def __post_init__(self) -> None:
-        if not self.elastic_analysis.strip() or not self.redistribution.strip():
+        if not all(
+            c.strip() for c in (self.elastic_analysis, self.redistribution, self.column_loads)
+        ):
             raise DesignCodeError("analysis clauses must not be empty")
 
 

@@ -84,7 +84,11 @@ class FakeCode(DesignCode):
         )
 
     def analysis_clauses(self) -> AnalysisClauses:
-        return AnalysisClauses(elastic_analysis="Fake code cl. 5", redistribution="Fake code cl. 6")
+        return AnalysisClauses(
+            elastic_analysis="Fake code cl. 5",
+            redistribution="Fake code cl. 6",
+            column_loads="Fake code cl. 7",
+        )
 
     @property
     def concrete_unit_weight_kN_per_m3(self) -> float:

@@ -293,6 +293,7 @@ class EC2(DesignCode):
         return AnalysisClauses(
             elastic_analysis=self.clause_en1992(f.CL_5_4),
             redistribution=self.clause_en1992(f.CL_5_5),
+            column_loads=f.COLUMN_LOADS_PRACTICE,
         )
 
     @property
