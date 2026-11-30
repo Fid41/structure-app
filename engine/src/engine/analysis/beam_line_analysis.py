@@ -11,7 +11,7 @@ Lines resting on other lines are solved first (`beam_lines` order).
 """
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from engine.analysis.beam_lines import BeamLine, SupportPoint, beam_lines, crossings
@@ -46,6 +46,7 @@ class Source:
     key: str  # "S3.self_weight", "S3.L1", "B4.self_weight", "L7"
     load_type: ProjectLoadType
     text: str  # "S3 self-weight"
+    storey_id: str  # where the load enters the structure (floors counted for reduction)
 
     @property
     def symbol(self) -> str:
@@ -80,25 +81,47 @@ class LineAnalysis:
     steps: tuple[CalcStep, ...]
 
 
-def analyse_beam_lines(project: Project, code: DesignCode) -> tuple[LineAnalysis, ...]:
-    """Every storey's beam lines, each storey's resting lines first."""
+Arrival = tuple[float, Source, float]  # (position along the line, source, force N)
+
+
+@dataclass(frozen=True)
+class LineContext:
+    """What every storey's beam lines need, worked out once per run."""
+
+    beam_weight: dict[str, float]  # N/mm per beam
+    slabs: tuple[SlabDistribution, ...]
+
+
+def line_context(project: Project, code: DesignCode) -> LineContext:
     weights = self_weights(project, unit_weight_kN_per_m3(project.settings, code))
     beam_weight = {w.beam_id: w.line_N_per_mm for w in weights.beams}
-    slabs = distribute_slabs(project, code)
+    return LineContext(beam_weight, distribute_slabs(project, code))
+
+
+def analyse_storey(
+    project: Project,
+    code: DesignCode,
+    storey_id: str,
+    arrivals: Mapping[str, Sequence[Arrival]],
+    context: LineContext,
+) -> tuple[LineAnalysis, ...]:
+    """The storey's beam lines, resting lines first. `arrivals` are point loads already known
+    per line id (transfer columns and walls from the storey above, spec 15 step 3)."""
+    known: dict[str, list[Arrival]] = defaultdict(list)
+    for line_id, items in arrivals.items():
+        known[line_id].extend(items)
+    notes = crossings(project, storey_id)
     done: list[LineAnalysis] = []
-    for storey in project.storeys:
-        arrivals: dict[str, list[tuple[float, Source, float]]] = defaultdict(list)
-        notes = crossings(project, storey.id)
-        for line in beam_lines(project, storey.id):
-            result = _analyse(project, code, line, beam_weight, slabs, arrivals[line.id], notes)
-            for reaction in result.reactions:
-                holder = reaction.support.holder
-                if holder.kind == "beam" and holder.element_id and holder.position_mm is not None:
-                    for r in reaction.by_source:
-                        arrivals[holder.element_id].append(
-                            (holder.position_mm, r.source, r.design_N)
-                        )
-            done.append(result)
+    for line in beam_lines(project, storey_id):
+        result = _analyse(
+            project, code, line, context.beam_weight, context.slabs, known[line.id], notes
+        )
+        for reaction in result.reactions:
+            holder = reaction.support.holder
+            if holder.kind == "beam" and holder.element_id and holder.position_mm is not None:
+                for r in reaction.by_source:
+                    known[holder.element_id].append((holder.position_mm, r.source, r.design_N))
+        done.append(result)
     return tuple(done)
 
 
@@ -141,7 +164,7 @@ def _collect(
     line: BeamLine,
     beam_weight: dict[str, float],
     slabs: Sequence[SlabDistribution],
-    arrivals: Sequence[tuple[float, Source, float]],
+    arrivals: Sequence[Arrival],
 ) -> _Collector:
     c = _Collector(line)
     types = {k.id: k.load_type for k in project.loads.cases}
@@ -149,7 +172,7 @@ def _collect(
     for b in line.beams:
         w = beam_weight[b.beam_id]
         c.line(
-            Source(f"{b.beam_id}.self_weight", "dead", f"{b.beam_id} self-weight"),
+            Source(f"{b.beam_id}.self_weight", "dead", f"{b.beam_id} self-weight", line.storey_id),
             b.start_x_mm,
             b.end_x_mm,
             w,
@@ -160,7 +183,9 @@ def _collect(
             b = on_line[share.member_id]
             for s in d.sources:
                 text = "self-weight" if s.key == "self_weight" else s.key
-                source = Source(f"{d.slab_id}.{s.key}", s.load_type, f"{d.slab_id} {text}")
+                source = Source(
+                    f"{d.slab_id}.{s.key}", s.load_type, f"{d.slab_id} {text}", line.storey_id
+                )
                 p = s.pressure_N_per_mm2
                 for piece in share.pieces:
                     c.line(
@@ -174,7 +199,8 @@ def _collect(
         target = on_line.get(load.target_id)
         if target is None:
             continue
-        source = Source(load.id, types[load.case_id], f"{load.id} on {target.beam_id}")
+        text = f"{load.id} on {target.beam_id}"
+        source = Source(load.id, types[load.case_id], text, line.storey_id)
         if isinstance(load, LineLoad):
             w = load.value_N_per_mm
             c.line(source, target.start_x_mm, target.end_x_mm, w, w)
@@ -226,7 +252,7 @@ def _analyse(
     line: BeamLine,
     beam_weight: dict[str, float],
     slabs: Sequence[SlabDistribution],
-    arrivals: Sequence[tuple[float, Source, float]],
+    arrivals: Sequence[Arrival],
     notes: Sequence[tuple[str, str, str]],
 ) -> LineAnalysis:
     c = _collect(project, line, beam_weight, slabs, arrivals)

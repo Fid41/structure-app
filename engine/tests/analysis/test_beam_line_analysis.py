@@ -7,8 +7,9 @@ columns on S1 only; bare beam self-weight 0.23 × 0.45 × 24 = 2.484 kN/m (BS 81
 
 import pytest
 
-from engine.analysis.beam_line_analysis import LineAnalysis, analyse_beam_lines
+from engine.analysis.beam_line_analysis import LineAnalysis
 from engine.analysis.beam_model import DistributedLoad
+from engine.analysis.takedown import takedown
 from engine.calc_trace import CalcStep
 from engine.codes import get_code
 from engine.codes.base import DesignCode
@@ -17,6 +18,12 @@ from engine.model import commands as cmd
 from engine.model.commands import FreeEnd, PlanPoint
 from engine.model.project import Project
 from loads.test_self_weight import beam, beam_at, empty, ok, two_bays
+
+
+def analyse_beam_lines(project: Project, code: DesignCode) -> tuple[LineAnalysis, ...]:
+    """Every storey's beam lines, as solved by the takedown (spec 15 step 3)."""
+    return takedown(project, code).lines
+
 
 BS = get_code("BS8110")
 EC2 = get_code("EC2")

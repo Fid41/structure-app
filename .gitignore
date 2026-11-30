@@ -37,6 +37,7 @@ node_modules/.vitest-cache/
 
 # Local project files (test projects, autosave backups, locks, temp saves)
 *.mtsd
+!engine/tests/fixtures/*.mtsd
 *.mtsd.backups/
 *.mtsd.lock
 *.mtsd.tmp

@@ -202,6 +202,29 @@ def _supports(project: Project, storey_id: str) -> dict[str, Holder]:
     return found
 
 
+def line_position(project: Project, storey_id: str, node_id: str) -> tuple[str, float] | None:
+    """(line id, position along it) of the storey's beam line that `node_id` lies on: one of
+    its nodes or part-way along one of its beams. Where a transfer column or wall lands."""
+    p = _xy(project)[node_id]
+    for chain in _chains(project, storey_id):
+        if node_id in chain.node_x_mm:
+            return chain.id, chain.node_x_mm[node_id]
+        x = _on_span(p, chain)
+        if x is not None:
+            return chain.id, x
+    return None
+
+
+def _on_span(p: tuple[float, float], chain: _Chain) -> float | None:
+    """Position along `chain` of a point strictly inside its length on its line, else None."""
+    dx, dy = p[0] - chain.start[0], p[1] - chain.start[1]
+    x = dx * chain.direction[0] + dy * chain.direction[1]
+    off = abs(dx * chain.direction[1] - dy * chain.direction[0])
+    xs = sorted(chain.node_x_mm.values())
+    inside = xs[0] + NODE_MERGE_TOLERANCE_mm < x < xs[-1] - NODE_MERGE_TOLERANCE_mm
+    return x if off <= NODE_MERGE_TOLERANCE_mm and inside else None
+
+
 def _resting_on(
     project: Project, node: str, chain: _Chain, chains: Sequence[_Chain]
 ) -> Holder | None:
@@ -212,16 +235,8 @@ def _resting_on(
             continue
         if node in _interior(other):
             return Holder("beam", other.id, other.node_x_mm[node])
-        x = (p[0] - other.start[0]) * other.direction[0] + (
-            p[1] - other.start[1]
-        ) * other.direction[1]
-        off = abs(
-            (p[0] - other.start[0]) * other.direction[1]
-            - (p[1] - other.start[1]) * other.direction[0]
-        )
-        xs = sorted(other.node_x_mm.values())
-        inside = xs[0] + NODE_MERGE_TOLERANCE_mm < x < xs[-1] - NODE_MERGE_TOLERANCE_mm
-        if off <= NODE_MERGE_TOLERANCE_mm and inside:
+        x = _on_span(p, other)
+        if x is not None:
             return Holder("beam", other.id, x)
     return None
 
