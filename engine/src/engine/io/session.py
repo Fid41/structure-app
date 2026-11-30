@@ -32,6 +32,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 
+from engine.analysis.dependencies import refresh_status
 from engine.io.autosave import AUTOSAVE_DELAY_s, AUTOSAVE_MAX_WAIT_s, AutosaveTimer
 from engine.io.backups import (
     Backup,
@@ -229,19 +230,19 @@ class ProjectSession:
             current = self.current().project
             if model_changed(current, project):
                 self._history.record(label, current, project)
-            self.edit(project)
+            self.edit(refresh_status(project)[0])
 
     def undo(self) -> str:
         """Put back the model before the last edit; returns that edit's label."""
         with self.lock:
             project, label = self._history.undo(self.current().project)
-            self.edit(with_remembered_views(project, self._view_memory))
+            self.edit(refresh_status(with_remembered_views(project, self._view_memory))[0])
             return label
 
     def redo(self) -> str:
         with self.lock:
             project, label = self._history.redo(self.current().project)
-            self.edit(with_remembered_views(project, self._view_memory))
+            self.edit(refresh_status(with_remembered_views(project, self._view_memory))[0])
             return label
 
     def new_drawing_id(self) -> str:

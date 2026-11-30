@@ -2625,6 +2625,24 @@
             "title": "Data",
             "type": "object"
           },
+          "designed_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_designed",
+                  "pass",
+                  "fail",
+                  "out_of_date",
+                  "override_fail"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Designed Status"
+          },
           "element_id": {
             "maxLength": 64,
             "minLength": 1,

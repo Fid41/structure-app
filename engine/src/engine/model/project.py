@@ -43,6 +43,9 @@ class ElementResult(Frozen):
     element_id: Id
     status: ElementStatus = "not_designed"
     input_hash: Text = ""
+    # The status the design gave (pass / fail / override_fail): put back when the inputs
+    # return to `input_hash` after being out of date, e.g. on undo (spec 17 step 1).
+    designed_status: ElementStatus | None = None
     data: dict[str, JsonValue] = Field(default_factory=dict)
 
 
@@ -196,7 +199,11 @@ def new_project(settings: ProjectSettings, now: datetime) -> Project:
 def mark_results_out_of_date(project: Project) -> tuple[Project, int]:
     """Every designed result becomes `out_of_date`; returns the project and how many."""
     results = tuple(
-        r.model_copy(update={"status": "out_of_date"}) if r.status in DESIGNED_STATUSES else r
+        r.model_copy(
+            update={"status": "out_of_date", "designed_status": r.designed_status or r.status}
+        )
+        if r.status in DESIGNED_STATUSES
+        else r
         for r in project.results
     )
     marked = sum(r.status in DESIGNED_STATUSES for r in project.results)
