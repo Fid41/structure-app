@@ -12,9 +12,9 @@ This is a desktop RC structural design app (Electron + React/TS/Tailwind UI, Pyt
 
 ## How we work
 - Work comes from feature specs in `docs/specs/`. Do **only** the step named in the prompt.
-- Plan first: list files you will create/change and how you'll meet "Check when done". Wait for approval before editing.
+- Plan first: list files you will create/change and how you'll meet "Check when done"; flag any change to a shared interface (e.g. `DesignCode`, `AnalysisClauses`, API schemas). Wait for approval before editing.
 - Keep diffs small. No refactors outside the step. No new dependencies without asking.
-- Track production lines as you go (tests excluded). At 700, stop and report before continuing.
+- Track production lines as you go (tests excluded): format each file right after writing it, then count the formatted file. At 700, stop and report before continuing.
 - Never put engineering calculations in the UI.
 - Never invent a code clause, table value or coefficient. Write `# VERIFY: <what>` and report it.
 - Never change an expected value in an engineering test to make it pass. Stop and report instead.

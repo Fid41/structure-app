@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from engine.model.project import Project
 from engine.validation.general_rules import (
     beam_along_wall,
+    crossing_beams,
     large_spans,
     soil_depths,
     tall_without_walls,
@@ -55,6 +56,7 @@ RULES: tuple[Rule, ...] = (
     Rule(("SLAB_LOAD_NOT_DISTRIBUTED",), slab_loads_not_distributed),
     Rule(("NO_FOUNDATION",), no_foundation),
     Rule(("BEAM_ALONG_WALL",), beam_along_wall),
+    Rule(("CROSSING_BEAMS_NO_SUPPORT",), crossing_beams),
     Rule(("LARGE_SPAN",), large_spans),
     Rule(("TALL_NO_WALLS",), tall_without_walls),
     Rule(("SOIL_NO_FOUNDING_DEPTH", "GROUNDWATER_ABOVE_FOUNDING"), soil_depths),

@@ -6,6 +6,7 @@ Modelling rules: no code clause."""
 import math
 from itertools import pairwise
 
+from engine.analysis.beam_lines import crossings
 from engine.model.elements import Beam, Foundation, Slab, Wall
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, collinear_overlap_mm
 from engine.validation.cantilevers import is_cantilever
@@ -46,6 +47,25 @@ def beam_along_wall(ctx: Context) -> list[Issue]:
                     )
                 )
     return issues
+
+
+def crossing_beams(ctx: Context) -> list[Issue]:
+    """Two beam lines through one node with no column or wall: analysed as independent
+    (founder, spec 15 step 2)."""
+    return [
+        Issue(
+            "CROSSING_BEAMS_NO_SUPPORT",
+            "warning",
+            element_keys(a, b),
+            storey.id,
+            f"{a} and {b} cross at {node} with no column: analysed as independent; "
+            "check deflection compatibility",
+            f"Add a column at {node}, or end one beam on the other.",
+            extent=ctx.extent([a, b]),
+        )
+        for storey in ctx.project.storeys
+        for a, b, node in crossings(ctx.project, storey.id)
+    ]
 
 
 def _length(ctx: Context, start_id: str, end_id: str) -> float:

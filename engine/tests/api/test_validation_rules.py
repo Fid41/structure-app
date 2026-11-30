@@ -97,7 +97,7 @@ def issues(project: Project, rule: str) -> list[Issue]:
 
 
 # Rule ids in the registry: support, slab and general rules.
-RULE_ID_COUNT = 19
+RULE_ID_COUNT = 20
 
 CORNERS: list[Point] = [(0, 0), (6000, 0), (6000, 4500), (0, 4500)]
 
