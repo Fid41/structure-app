@@ -146,6 +146,11 @@ Done when: editing any element or load marks exactly the right downstream elemen
 **4.7 Analyse and re-run jobs**
 Done when: "Analyse/Design" runs as a background job with progress and cancel, and "Re-run out-of-date" redesigns only stale elements in dependency order.
 
+**4.8 Takedown view (spec 17 step 4, "17b")**
+Done when: after analysis, the selected column/wall shows its takedown trace (engine CalcSteps) in the Calculations panel, and a Column loads table lists each column/wall base with Gk, Qk, Qk,reduced and the ULS total per code combination (engine values and combination text), with synced selection and CSV export. Nothing is computed in the UI.
+
+> Build order (founder, 2026-11-30): 4.6-4.8 (spec 17) before 4.4-4.5 (spec 16).
+
 ---
 
 ## Phase 5: Element design (both codes)

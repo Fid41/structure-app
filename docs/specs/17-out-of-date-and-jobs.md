@@ -1,6 +1,6 @@
 # 17 – Out-of-Date Tracking and Analysis Jobs
 
-> Build units: 4.6–4.7 · Depends on: 15, 16
+> Build units: 4.6–4.8 · Depends on: 15 (built before 16, founder 2026-11-30: spec 16 later adds wind inputs to the wall nodes of the graph)
 
 ## 1. Goal
 When anything changes, the app marks exactly the affected results as **out of date** and never redesigns silently. Analysis and design run as background jobs with progress and cancel.
@@ -37,6 +37,16 @@ Top bar buttons, progress toast with cancel, status bar counts, amber status on
 canvas and 3D. Re-run processes in dependency order.
 ```
 
+### Step 4 (17b): Takedown view (unit 4.8)
+```
+After an analyse job, show the selected column's or wall's takedown trace (spec 15
+CalcSteps from the engine, grouped by storey) in the Calculations panel, and a
+Column loads table: one row per column/wall base with Gk, Qk, Qk,reduced and the ULS
+total for each code combination (value and the combination's working text, both made
+by the engine; EC2 uses Qk,reduced only where imposed leads). Synced selection, CSV
+export. Nothing computed in the UI.
+```
+
 ## 4. Dependencies
 - Specs: 15, 16
 
@@ -49,4 +59,5 @@ canvas and 3D. Re-run processes in dependency order.
 - [ ] Re-run only redesigns stale elements, in order
 - [ ] Cancel works and keeps completed results
 - [ ] Changing the design code marks everything stale
-- [ ] progress-tracker.md updated for units 4.6–4.7
+- [ ] The selected column/wall shows its takedown trace in the Calculations panel, and the Column loads table matches the engine's base reactions and ULS totals (CSV export) (17b)
+- [ ] progress-tracker.md updated for units 4.6–4.8

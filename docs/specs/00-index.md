@@ -45,7 +45,7 @@ Never paste a whole spec at once. Finish a step, check it, commit, then move on 
 | 14 | `14-loads.md` | 4.1 | |
 | 15 | `15-load-takedown.md` | 4.2–4.3 | |
 | 16 | `16-wind-and-bracing.md` | 4.4–4.5 | |
-| 17 | `17-out-of-date-and-jobs.md` | 4.6–4.7 | |
+| 17 | `17-out-of-date-and-jobs.md` | 4.6–4.8 (4.8 = 17b takedown view) | |
 | 18 | `18-beams-in-building.md` | 5.1 | |
 | 19 | `19-slab-design.md` | 5.2 | |
 | 20 | `20-column-design.md` | 5.3 | |
@@ -56,6 +56,8 @@ Never paste a whole spec at once. Finish a step, check it, commit, then move on 
 | 25 | `25-bar-bending-schedule.md` | 6.2 | |
 | 26 | `26-member-drawings.md` | 6.3–6.5 | |
 | 27 | `27-hardening-and-release.md` | 7.1–7.5 | ✅ B |
+
+> **Build order change (founder, 2026-11-30):** spec 17 is built before spec 16. In the braced method wind only affects walls and cores, and 17 (with step 17b, the takedown view) makes the analysis visible first.
 
 ## Rules that apply to every spec
 - Engineering numbers come only from the Python engine.
