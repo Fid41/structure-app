@@ -48,7 +48,7 @@ def with_pads(project: Project) -> Project:
 def designed(project: Project) -> Project:
     hashes = input_hashes(project)
     results = tuple(
-        ElementResult(element_id=e, status="pass", designed_status="pass", input_hash=h)
+        ElementResult(element_id=e, status="pass", run_status="pass", input_hash=h)
         for e, h in hashes.items()
     )
     return project.model_copy(update={"results": results})
@@ -215,7 +215,7 @@ def test_design_code_change_marks_everything(start: Project) -> None:
     assert stale_after(changed) == {r.element_id for r in start.results}
     marked, count = mark_results_out_of_date(start)
     assert count == len(start.results)
-    assert {r.designed_status for r in marked.results} == {"pass"}
+    assert {r.run_status for r in marked.results} == {"pass"}
 
 
 def test_inputs_back_to_their_design_values_restore_the_status(start: Project) -> None:
@@ -223,7 +223,7 @@ def test_inputs_back_to_their_design_values_restore_the_status(start: Project) -
     failing = start.model_copy(
         update={
             "results": tuple(
-                r.model_copy(update={"status": "fail", "designed_status": "fail"})
+                r.model_copy(update={"status": "fail", "run_status": "fail"})
                 if r.element_id == c
                 else r
                 for r in start.results
@@ -333,3 +333,20 @@ def test_session_marks_on_edit_and_undo_redo_restore(start: Project, tmp_path: P
     session.redo()
     assert status() == "out_of_date"
     session.close()
+
+
+def test_analysis_only_results_go_stale_and_come_back(start: Project) -> None:
+    analysed = start.model_copy(
+        update={
+            "results": tuple(
+                r.model_copy(update={"status": "not_designed", "run_status": "not_designed"})
+                for r in start.results
+            )
+        }
+    )
+    c = column(start, 0, 0)
+    edited, marked = refresh_status(ok(cmd.set_property(analysed, [c], "b_mm", 400)))
+    assert c in marked
+    back, again = refresh_status(edited.model_copy(update={"elements": analysed.elements}))
+    assert again == ()
+    assert {r.status for r in back.results} == {"not_designed"}

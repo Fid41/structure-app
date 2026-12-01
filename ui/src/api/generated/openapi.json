@@ -2625,7 +2625,20 @@
             "title": "Data",
             "type": "object"
           },
-          "designed_status": {
+          "element_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "input_hash": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Input Hash",
+            "type": "string"
+          },
+          "run_status": {
             "anyOf": [
               {
                 "enum": [
@@ -2641,20 +2654,7 @@
                 "type": "null"
               }
             ],
-            "title": "Designed Status"
-          },
-          "element_id": {
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^\\S+$",
-            "title": "Element Id",
-            "type": "string"
-          },
-          "input_hash": {
-            "default": "",
-            "maxLength": 200,
-            "title": "Input Hash",
-            "type": "string"
+            "title": "Run Status"
           },
           "status": {
             "default": "not_designed",

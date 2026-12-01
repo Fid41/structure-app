@@ -1870,8 +1870,6 @@ export interface components {
             data?: {
                 [key: string]: components["schemas"]["JsonValue"];
             };
-            /** Designed Status */
-            designed_status?: ("not_designed" | "pass" | "fail" | "out_of_date" | "override_fail") | null;
             /** Element Id */
             element_id: string;
             /**
@@ -1879,6 +1877,8 @@ export interface components {
              * @default
              */
             input_hash: string;
+            /** Run Status */
+            run_status?: ("not_designed" | "pass" | "fail" | "out_of_date" | "override_fail") | null;
             /**
              * Status
              * @default not_designed

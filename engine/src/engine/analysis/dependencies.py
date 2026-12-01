@@ -27,7 +27,7 @@ from graphlib import TopologicalSorter
 from engine.analysis.beam_lines import beam_lines, line_position
 from engine.analysis.errors import AnalysisInputError
 from engine.model.elements import Beam, Column, Foundation, Slab, Wall
-from engine.model.project import DESIGNED_STATUSES, ElementResult, Project
+from engine.model.project import ElementResult, Project
 
 Element = Beam | Column | Foundation | Slab | Wall
 JsonObject = dict[str, object]
@@ -162,23 +162,24 @@ def input_hashes(project: Project) -> dict[str, str]:
 
 
 def refresh_status(project: Project) -> tuple[Project, tuple[str, ...]]:
-    """Designed results whose inputs changed become out of date; an out-of-date result whose
-    inputs are back to those it was designed with gets its design status back. Returns the
-    project and the ids that became out of date. Nothing is re-run."""
-    if not any(r.designed_status is not None for r in project.results):
+    """Results of a run (`run_status` set: analysed or designed) whose inputs changed become
+    out of date; an out-of-date result whose inputs are back to those of its run gets the
+    run's status back. Returns the project and the ids that became out of date. Nothing is
+    re-run."""
+    if not any(r.run_status is not None for r in project.results):
         return project, ()
     hashes = input_hashes(project)
     results: list[ElementResult] = []
     marked: list[str] = []
     for r in project.results:
         current = hashes.get(r.element_id)
-        if r.designed_status is None or current is None:
+        if r.run_status is None or current is None:
             results.append(r)
-        elif current != r.input_hash and r.status in DESIGNED_STATUSES:
+        elif current != r.input_hash and r.status != "out_of_date":
             results.append(r.model_copy(update={"status": "out_of_date"}))
             marked.append(r.element_id)
         elif current == r.input_hash and r.status == "out_of_date":
-            results.append(r.model_copy(update={"status": r.designed_status}))
+            results.append(r.model_copy(update={"status": r.run_status}))
         else:
             results.append(r)
     return project.model_copy(update={"results": tuple(results)}), tuple(marked)
