@@ -40,6 +40,9 @@ interface GridsStoreysState {
   /** Explorer expanded keys sent but not yet answered (shown at once; unit 3.5d). */
   pendingExpanded: string[] | null;
   load: () => Promise<void>;
+  /** Read the model view and project again (after an analysis job stored results), in the
+   * edit queue so it follows any edit already sent. */
+  refresh: () => Promise<boolean>;
   clear: () => void;
   addGrid: (gridType: "orthogonal" | "skewed") => Promise<boolean>;
   updateGrid: (gridId: string, body: GridBody) => Promise<boolean>;
@@ -114,6 +117,7 @@ export const useGridsStoreysStore = create<GridsStoreysState>()((set, get) => {
         useErrorStore.getState().report(SOURCE, message);
       }
     },
+    refresh: () => edit(() => engineGet("/api/v1/project/grids-storeys")),
     clear: () => set({ view: null, pendingExpanded: null }),
     addGrid: (gridType) =>
       edit(() =>

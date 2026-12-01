@@ -36,11 +36,11 @@ describe("analyseGate", () => {
   it("allows analysis with only warnings (spec 12 §2) or none", () => {
     expect(analyseGate(report({ warning_count: 1, can_analyse: true }), false)).toEqual({
       blocked: false,
-      reason: "Ready to analyse (1 warning); analysis comes in spec 15",
+      reason: "Analyse the building (1 warning)",
     });
     expect(analyseGate(EMPTY, false)).toEqual({
       blocked: false,
-      reason: "Ready to analyse; analysis comes in spec 15",
+      reason: "Analyse the building",
     });
   });
 });

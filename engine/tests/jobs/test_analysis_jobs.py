@@ -15,10 +15,11 @@ from analysis.test_dependencies import column, with_pads
 from analysis.test_run_results import HEADERS, TOKEN, opened, saved
 from engine.api import create_app
 from engine.io.session import AnalysisBlockedError, ProjectSession, SessionStateError
-from engine.jobs.runner import AnalysisJobs, JobBusyError, JobStatus
+from engine.jobs.runner import AnalysisJobs, JobBusyError, JobStatus, summary
 from engine.model import commands as cmd
 from engine.model.commands import PlanPoint
 from engine.model.project import Project
+from engine.validation.rules import validate
 from fixtures.building_4storey import build
 from jobs.analysis_children import crashing_child, failing_child, held_child
 from loads.test_self_weight import beam, empty, ok
@@ -49,7 +50,8 @@ def test_analyse_stores_every_element(building: Project, tmp_path: Path) -> None
         len(building.elements),
     )
     assert status.done == status.total == len(building.storeys) + 1
-    assert status.message == f"Analysed: {len(building.elements)} results stored"
+    warnings = validate(building).warning_count
+    assert status.message == summary(len(building.elements), warnings)
     results = session.current().project.results
     assert {r.status for r in results} == {"not_designed"}
     assert all(session.trace(e.id) is not None for e in building.elements)
@@ -196,3 +198,9 @@ def test_the_child_only_analyses() -> None:
         "engine.jobs.runner",
     ):
         assert not any(m == forbidden or m.startswith(forbidden + ".") for m in modules), out
+
+
+def test_summary_line() -> None:
+    assert summary(412, 3) == "Analysed 412 elements · 3 warnings"
+    assert summary(1, 1) == "Analysed 1 element · 1 warning"
+    assert summary(73, 0) == "Analysed 73 elements"

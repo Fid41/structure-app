@@ -198,15 +198,21 @@ def new_project(settings: ProjectSettings, now: datetime) -> Project:
 
 
 def mark_results_out_of_date(project: Project) -> tuple[Project, int]:
-    """Every designed result becomes `out_of_date`; returns the project and how many."""
+    """Every result of a run (designed, or analysed only: `run_status` set) becomes
+    `out_of_date`; returns the project and how many (spec 17 steps 1-2)."""
+
+    def run(r: ElementResult) -> bool:
+        return r.status != "out_of_date" and (
+            r.status in DESIGNED_STATUSES or r.run_status is not None
+        )
+
     results = tuple(
         r.model_copy(update={"status": "out_of_date", "run_status": r.run_status or r.status})
-        if r.status in DESIGNED_STATUSES
+        if run(r)
         else r
         for r in project.results
     )
-    marked = sum(r.status in DESIGNED_STATUSES for r in project.results)
-    return project.model_copy(update={"results": results}), marked
+    return project.model_copy(update={"results": results}), sum(map(run, project.results))
 
 
 def _levels_stacked(base_level_mm: float, storeys: Sequence[Storey]) -> None:

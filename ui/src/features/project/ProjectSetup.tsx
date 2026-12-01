@@ -2,6 +2,7 @@
 // National Annex, materials, covers by element type, exposure, bar mark, display units.
 // "new" collects the settings for Create…; "edit" applies each committed field to the open
 // project through the engine (autosaved). Limits, choices and defaults come from the engine.
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { Checkbox } from "../../components/Checkbox";
 import { useRef, useState, type ReactNode } from "react";
 import { Button } from "../../components/Button";
@@ -113,6 +114,8 @@ function EditProject() {
 
   const commit = (update: (s: ProjectSettings) => ProjectSettings) =>
     applySettings(update).then((marked) => {
+      // The plan draws from the model view: statuses (and unit texts) follow the change.
+      if (marked !== null) void useGridsStoreysStore.getState().refresh();
       if (marked) {
         const noun = marked === 1 ? "result" : "results";
         toast({ tone: "info", message: `${marked} ${noun} marked out of date` });

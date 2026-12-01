@@ -15,7 +15,7 @@ const ACTION_REASONS: [string, string][] = [
   ["Validate", NO_PROJECT_REASON],
   ["Analyse", NO_PROJECT_REASON],
   ["Design", MODEL_REASON],
-  ["Re-run out-of-date", MODEL_REASON],
+  ["Re-run out-of-date", NO_PROJECT_REASON],
   ["PDF", "Run a design first"],
 ];
 
@@ -150,7 +150,7 @@ describe("AppShell", () => {
     render(<AppShell />, { wrapper: AppProviders });
     const bar = screen.getByRole("contentinfo");
     expect(bar).toHaveTextContent("– Not checked");
-    expect(bar).toHaveTextContent("⟳ Out of date 0");
+    expect(bar).toHaveTextContent("⟳ 0 out of date");
     expect(bar).toHaveTextContent("✗ Fails 0");
   });
 });

@@ -25,7 +25,7 @@ export function analyseGate(report: ValidationReport | null, stale: boolean): An
       reason: `${plural(report.error_count, "error")}: fix them before analysing (see Model check)`,
     };
   const warnings = report.warning_count > 0 ? ` (${plural(report.warning_count, "warning")})` : "";
-  return { blocked: false, reason: `Ready to analyse${warnings}; analysis comes in spec 15` };
+  return { blocked: false, reason: `Analyse the building${warnings}` };
 }
 
 const ELEMENT_PREFIX = "element:";

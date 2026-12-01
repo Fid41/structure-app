@@ -211,7 +211,7 @@ describe("Analyse and out of date", () => {
       }),
     );
     await waitFor(() => expect(useValidationStore.getState().report).toEqual(FIXED));
-    expect(statusBar()).not.toHaveTextContent("out of date");
+    expect(statusBar()).not.toHaveTextContent("⟳ out of date"); // the model check marker
     expect(statusBar()).toHaveTextContent("✗ Errors 1");
     expect(statusBar()).toHaveTextContent("⚠ Warnings 2");
     expect(useLayoutStore.getState().drawerTab).toBe("check");

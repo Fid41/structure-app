@@ -12,7 +12,8 @@ export type ErrorSource =
   | "Editor"
   | "Underlay"
   | "Model check"
-  | "Loads";
+  | "Loads"
+  | "Analysis";
 
 export interface AppError {
   id: number;

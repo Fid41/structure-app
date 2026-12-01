@@ -1,4 +1,5 @@
 import { focusRing } from "../../components/styles";
+import { AnalysisStatus } from "../analysis/AnalysisStatus";
 import { CursorReadout } from "../canvas/CursorReadout";
 import { ToolStatus } from "../canvas/ToolStatus";
 import { EngineStatus } from "../engine/EngineStatus";
@@ -56,9 +57,7 @@ export function StatusBar() {
           Messages <span className="font-mono tabular-nums">{messages}</span>
         </button>
       )}
-      <span>
-        ⟳ Out of date <span className="font-mono tabular-nums">0</span>
-      </span>
+      <AnalysisStatus />
       <span>
         ✗ Fails <span className="font-mono tabular-nums">0</span>
       </span>

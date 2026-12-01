@@ -59,7 +59,7 @@ describe("tab bar", () => {
       within(actions)
         .getAllByRole("button")
         .map((b) => b.textContent),
-    ).toEqual(["Validate", "Analyse", "Design", "Re-run out-of-date", "PDF"]);
+    ).toEqual(["Validate", "Analyse", "Re-run out-of-date", "Design", "PDF"]);
   });
 
   it("a tab click shows its page and highlights it; Elements is the canvas", () => {

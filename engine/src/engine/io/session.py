@@ -259,7 +259,8 @@ class ProjectSession:
         the elements that were out of date or had no result."""
         with self.lock:
             project = self.current().project
-            errors = validate(project).error_count
+            report = validate(project)
+            errors = report.error_count
             if errors:
                 noun = "error" if errors == 1 else "errors"
                 raise AnalysisBlockedError(
@@ -275,7 +276,9 @@ class ProjectSession:
                 )
                 if not only:
                     raise SessionStateError("nothing is out of date")
-            return self.analysis_jobs.start(kind, project.model_dump_json(), only)
+            return self.analysis_jobs.start(
+                kind, project.model_dump_json(), only, report.warning_count
+            )
 
     def _store_job(self, output: JobOutput) -> int:
         return len(self.apply_results(output.results, output.traces, output.only))

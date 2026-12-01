@@ -16,6 +16,7 @@ import copyStorey from "../api/generated/fixtures/copy-storey-session.json";
 import underlay from "../api/generated/fixtures/underlay-session.json";
 import validation from "../api/generated/fixtures/validation-session.json";
 import loadsSession from "../api/generated/fixtures/loads-session.json";
+import analysisSession from "../api/generated/fixtures/analysis-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -37,6 +38,7 @@ export const COPY_STOREY_STEPS = copyStorey.steps as RecordedStep[];
 export const UNDERLAY_STEPS = underlay.steps as RecordedStep[];
 export const VALIDATION_STEPS = validation.steps as RecordedStep[];
 export const LOADS_STEPS = loadsSession.steps as RecordedStep[];
+export const ANALYSIS_STEPS = analysisSession.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -118,6 +120,18 @@ export function installLoadsReplay(from = "load") {
   return installReplay(LOADS_STEPS, LOADS_ROUTES, from, undefined, LOADS_GETS);
 }
 
+const ANALYSIS_ROUTES =
+  /^\/api\/v1\/(project\/(grids|storeys|view|settings)|commands|undo|redo|validate|jobs)/;
+// Job polls answer from the recording; the view read after a run is the state after the last
+// step replayed (spec 17 step 2c).
+const ANALYSIS_GETS = /^\/api\/v1\/jobs\//;
+const ANALYSIS_STATE_GETS = /^\/api\/v1\/project\/grids-storeys$/;
+
+/** Replay the analysis session (spec 17 step 2c) from the state after step `from`. */
+export function installAnalysisReplay(from = "load") {
+  return installReplay(ANALYSIS_STEPS, ANALYSIS_ROUTES, from, ANALYSIS_GETS, ANALYSIS_STATE_GETS);
+}
+
 /** The recorded GET of `path` for the state after step `last`: the first one after it,
  * before the next edit; else the latest one before it. */
 function stateGet(steps: RecordedStep[], path: string, last: number): RecordedStep | undefined {
@@ -174,9 +188,16 @@ function installReplay(
       step.status === 200 &&
       method !== "GET" &&
       !path.endsWith("/validate") &&
-      !path.endsWith("/project/settings")
+      !path.endsWith("/project/settings") &&
+      !path.startsWith("/api/v1/jobs/")
     )
       current = step.response;
+    // A settings change answers with the project, not the view: the model state takes its
+    // project (as the engine's next view read would show it).
+    if (step.status === 200 && path.endsWith("/project/settings")) {
+      const changed = step.response as { project: unknown; history: unknown };
+      current = { ...(current as object), project: changed.project, history: changed.history };
+    }
     return Promise.resolve(json(step.response, step.status));
   });
 

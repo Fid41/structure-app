@@ -21,7 +21,7 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "No project open" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Sidebar" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Start" })).toBeInTheDocument();
-    expect(screen.getByRole("contentinfo")).toHaveTextContent("Out of date");
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("out of date");
   });
 
   it("no longer shows the temporary Components link", () => {

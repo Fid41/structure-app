@@ -24,8 +24,8 @@ import { shownStoreyId, useEditorStore } from "../editor/editorStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
-import { analyseGate } from "../validation/issueView";
-import { useReportStale, useValidationStore } from "../validation/validationStore";
+import { useAnalyseActions, type AnalyseAction } from "../analysis/useAnalyseActions";
+import { useValidationStore } from "../validation/validationStore";
 import { FileMenu } from "./FileMenu";
 import { useFontsVersion } from "./useFontsVersion";
 import { useLayoutStore } from "./layoutStore";
@@ -36,7 +36,6 @@ import { NO_PROJECT_REASON, TABS, tabEnabled, tabOf, type TabDef } from "./tabs"
 export const MODEL_REASON = "Available when you create a building model (spec 10+)";
 export const MODEL_ACTIONS: readonly { label: string; icon: LucideIcon }[] = [
   { label: "Design", icon: DraftingCompass },
-  { label: "Re-run out-of-date", icon: RefreshCw },
 ];
 export const PDF_REASON = "Run a design first";
 const QUICK_BEAM = "Quick Design: Beam";
@@ -208,13 +207,50 @@ function MoreMenu({ tabs, active, projectOpen, onOpen }: MoreMenuProps) {
   );
 }
 
+/** Analyse / Re-run out-of-date: live when the engine's gate allows, else why not. */
+function RunAction({
+  label,
+  icon: Icon,
+  iconOnly,
+  action,
+  projectOpen,
+}: {
+  label: string;
+  icon: LucideIcon;
+  iconOnly: boolean;
+  action: AnalyseAction;
+  projectOpen: boolean;
+}) {
+  if (!projectOpen || action.reason !== null)
+    return (
+      <DisabledAction
+        label={label}
+        icon={Icon}
+        iconOnly={iconOnly}
+        reason={projectOpen ? (action.reason ?? "") : NO_PROJECT_REASON}
+        variant="secondary"
+      />
+    );
+  return (
+    <Tooltip content={action.hint}>
+      <Button
+        variant="secondary"
+        aria-label={iconOnly ? label : undefined}
+        onClick={action.run}
+        className={`whitespace-nowrap ${iconOnly ? "px-2" : ""}`}
+      >
+        {iconOnly ? <Icon size={16} aria-hidden="true" /> : label}
+      </Button>
+    </Tooltip>
+  );
+}
+
 function ModelActions({ iconOnly }: { iconOnly: boolean }) {
   const canExport = useQuickBeamStore((s) => s.result !== null && s.resultRequest !== null);
   const openExport = useQuickBeamStore((s) => s.setExportOpen);
   const projectOpen = useProjectStore((s) => s.opened !== null);
   const running = useValidationStore((s) => s.running);
-  const report = useValidationStore((s) => s.report);
-  const stale = useReportStale();
+  const actions = useAnalyseActions();
   const validate = () => {
     useLayoutStore.getState().openDrawer("check");
     void useValidationStore.getState().validate();
@@ -242,12 +278,19 @@ function ModelActions({ iconOnly }: { iconOnly: boolean }) {
           variant="secondary"
         />
       )}
-      <DisabledAction
+      <RunAction
         label="Analyse"
         icon={Activity}
         iconOnly={iconOnly}
-        reason={projectOpen ? analyseGate(report, stale).reason : NO_PROJECT_REASON}
-        variant="secondary"
+        action={actions.analyse}
+        projectOpen={projectOpen}
+      />
+      <RunAction
+        label="Re-run out-of-date"
+        icon={RefreshCw}
+        iconOnly={iconOnly}
+        action={actions.rerun}
+        projectOpen={projectOpen}
       />
       {MODEL_ACTIONS.map(({ label, icon }) => (
         <DisabledAction

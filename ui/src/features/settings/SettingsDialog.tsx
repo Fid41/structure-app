@@ -3,6 +3,7 @@
 // file. "This project" (only while one is open): saved in the project through the engine's
 // /project/settings, autosaved and undoable (Ctrl+Z); the length unit only changes how
 // lengths are entered and shown (stored mm never change). Autosave is always on.
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useState } from "react";
 import { NumberInput } from "../../components/NumberInput";
 import { Checkbox } from "../../components/Checkbox";
@@ -138,6 +139,8 @@ function ProjectSection() {
   const settings = opened.project.settings;
   const commit = (update: (s: ProjectSettings) => ProjectSettings) =>
     applySettings(update).then((marked) => {
+      // The plan draws from the model view: statuses (and unit texts) follow the change.
+      if (marked !== null) void useGridsStoreysStore.getState().refresh();
       if (marked) {
         const noun = marked === 1 ? "result" : "results";
         toast({ tone: "info", message: `${marked} ${noun} marked out of date` });

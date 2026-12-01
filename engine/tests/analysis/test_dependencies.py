@@ -350,3 +350,18 @@ def test_analysis_only_results_go_stale_and_come_back(start: Project) -> None:
     back, again = refresh_status(edited.model_copy(update={"elements": analysed.elements}))
     assert again == ()
     assert {r.status for r in back.results} == {"not_designed"}
+
+
+def test_a_design_basis_change_marks_analysed_results_too(start: Project) -> None:
+    analysed = start.model_copy(
+        update={
+            "results": tuple(
+                r.model_copy(update={"status": "not_designed", "run_status": "not_designed"})
+                for r in start.results
+            )
+        }
+    )
+    marked, count = mark_results_out_of_date(analysed)
+    assert count == len(start.results)
+    assert {(r.status, r.run_status) for r in marked.results} == {("out_of_date", "not_designed")}
+    assert mark_results_out_of_date(marked)[1] == 0  # already out of date: not counted again

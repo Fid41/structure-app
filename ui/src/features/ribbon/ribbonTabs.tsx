@@ -71,8 +71,8 @@ import type { RibbonCommand } from "./RibbonButton";
 import { FoundationOptions, openUnderlay, WallOptions } from "./ToolOptions";
 import { UnderlayControls } from "./UnderlayControls";
 import { useView3dStore } from "../view3d/view3dStore";
-import { analyseGate } from "../validation/issueView";
-import { useReportStale, useValidationStore } from "../validation/validationStore";
+import { useAnalyseActions } from "../analysis/useAnalyseActions";
+import { useValidationStore } from "../validation/validationStore";
 import { setUnderlayVisible, useShownUnderlay } from "../underlay/shownUnderlay";
 
 const coming = (spec: string) => `Coming in spec ${spec}`;
@@ -132,9 +132,8 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
   const underlay = useShownUnderlay();
   const planView = useLayoutStore((s) => s.planView);
   const underlaySnap = useLayoutStore((s) => s.underlaySnap);
-  const report = useValidationStore((s) => s.report);
+  const run = useAnalyseActions();
   const checking = useValidationStore((s) => s.running);
-  const stale = useReportStale();
   const loadFilter = useLayoutStore((s) => s.loadFilter);
   const loadsReady = useLoadsStore((s) => s.loads !== null && s.combinations !== null);
 
@@ -523,11 +522,19 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
               id: "analyse",
               label: "Analyse",
               icon: Activity,
-              disabledReason: analyseGate(report, stale).reason,
-              run: noop,
+              hint: run.analyse.hint,
+              disabledReason: run.analyse.reason,
+              run: run.analyse.run,
             },
             placeholder("design", "Design", DraftingCompass, "18"),
-            placeholder("rerun", "Re-run out-of-date", RefreshCw, "17"),
+            {
+              id: "rerun",
+              label: "Re-run out-of-date",
+              icon: RefreshCw,
+              hint: run.rerun.hint,
+              disabledReason: run.rerun.reason,
+              run: run.rerun.run,
+            },
             { ...pdf, label: "PDF" },
           ],
         },

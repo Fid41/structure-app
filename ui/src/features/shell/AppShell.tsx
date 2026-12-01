@@ -1,3 +1,4 @@
+import { useAnalysisStore } from "../analysis/analysisStore";
 import { CalcPanelDock } from "./CalcPanelDock";
 import { ProblemsDrawer } from "../validation/ProblemsDrawer";
 import { useValidationStore } from "../validation/validationStore";
@@ -73,6 +74,7 @@ export function AppShell() {
     useView3dStore.getState().reset();
     useSelectionStore.getState().clear();
     resetUnderlayStore();
+    useAnalysisStore.getState().reset();
     resetPlanGeometry();
     // The model check: run once on open (Validate re-runs it), cleared on close.
     const check = useValidationStore.getState();

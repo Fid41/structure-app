@@ -65,6 +65,7 @@ class _Job:
     process: SpawnProcess
     monitor: threading.Thread
     only: frozenset[str] | None
+    warnings: int = 0
     cancelled: bool = False
 
 
@@ -77,7 +78,14 @@ class AnalysisJobs:
         self._jobs: dict[str, _Job] = {}
         self._ids = itertools.count(1)
 
-    def start(self, kind: JobKind, project_json: str, only: frozenset[str] | None) -> JobStatus:
+    def start(
+        self,
+        kind: JobKind,
+        project_json: str,
+        only: frozenset[str] | None,
+        warnings: int = 0,
+    ) -> JobStatus:
+        """`warnings`: the model check's warnings at the start, for the summary line."""
         with self._lock:
             if any(j.status.state == "running" for j in self._jobs.values()):
                 raise JobBusyError("an analysis is already running; wait for it or cancel it")
@@ -92,7 +100,7 @@ class AnalysisJobs:
             monitor = threading.Thread(
                 target=self._monitor, args=(job_id, receive), daemon=True, name=job_id
             )
-            self._jobs[job_id] = _Job(status, process, monitor, only)
+            self._jobs[job_id] = _Job(status, process, monitor, only, warnings)
             self._forget_old()
         monitor.start()
         return status
@@ -172,7 +180,7 @@ class AnalysisJobs:
                 job,
                 state="done",
                 done=job.status.total,
-                message=f"Analysed: {written} results stored",
+                message=summary(written, job.warnings),
                 written=written,
             )
 
@@ -185,6 +193,14 @@ class AnalysisJobs:
         finished = [k for k, j in self._jobs.items() if j.status.state != "running"]
         for k in finished[: max(0, len(self._jobs) - KEPT_JOBS)]:
             del self._jobs[k]
+
+
+def summary(written: int, warnings: int) -> str:
+    """ "Analysed 412 elements · 3 warnings" (spec 17 step 2c)."""
+    text = f"Analysed {written} element{'' if written == 1 else 's'}"
+    if warnings:
+        text += f" · {warnings} warning{'' if warnings == 1 else 's'}"
+    return text
 
 
 def _kill(process: SpawnProcess) -> None:

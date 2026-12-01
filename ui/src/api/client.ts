@@ -146,6 +146,15 @@ export async function enginePostAt<P extends PostPath>(
   return (await response.json()) as PostResponse<P>;
 }
 
+/** POST to an engine path with path parameters and no body ("/jobs/{job_id}/cancel"). */
+export async function enginePostActionAt<P extends PostPath>(
+  path: P,
+  params: Record<string, string>,
+): Promise<PostResponse<P>> {
+  const response = await send("POST", withParams(path, params), undefined);
+  return (await response.json()) as PostResponse<P>;
+}
+
 /** GET an engine path with path parameters ("/underlays/drawings/{drawing_id}/geometry");
  * the engine's error message on failure, as the other calls. */
 export async function engineGetAt<P extends GetPath>(
