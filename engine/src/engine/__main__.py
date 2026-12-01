@@ -1,10 +1,12 @@
 """CLI entry: python -m engine --port <int> --token <str> [--exit-on-stdin-close] [--dev]."""
 
 import argparse
+import ctypes
 import multiprocessing
 import os
 import sys
 import threading
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import BinaryIO
@@ -18,6 +20,7 @@ HOST = "127.0.0.1"
 MIN_PORT = 1
 MAX_PORT = 65535
 STDIN_READ_BYTES = 1024
+STDIN_POLL_s = 0.25  # how often a Windows stdin pipe is checked
 
 
 @dataclass(frozen=True)
@@ -66,14 +69,54 @@ def parse_args(argv: Sequence[str] | None = None) -> EngineArgs:
 
 
 def watch_stdin(stream: BinaryIO, on_close: Callable[[], None]) -> None:
-    """Block until `stream` reaches EOF, then call `on_close`.
+    """Wait until `stream` reaches EOF, then call `on_close`.
 
     The desktop app holds the write end of our stdin pipe. If it dies, even by a hard kill,
     the OS closes the pipe and we see EOF, so the engine never outlives the app.
+
+    On Windows a pipe is polled (`PeekNamedPipe`) instead of read with a blocking call: while
+    one thread has a synchronous read pending on the pipe, a child process that inherits it
+    as its stdin blocks at start-up, so spawned job children (DXF inspect, analysis) never
+    started from the desktop app (spec 17 step 2c, found in the real-app check).
     """
-    while stream.read(STDIN_READ_BYTES):
-        pass
+    pipe = _windows_pipe(stream)
+    if pipe is None:
+        while stream.read(STDIN_READ_BYTES):
+            pass
+    else:
+        fd, handle = pipe
+        while (waiting := _peek(handle)) is not None:
+            if waiting:
+                os.read(fd, min(waiting, STDIN_READ_BYTES))  # returns at once: data is there
+            else:
+                time.sleep(STDIN_POLL_s)
     on_close()
+
+
+def _windows_pipe(stream: BinaryIO) -> tuple[int, int] | None:
+    """(file descriptor, OS handle) of `stream` when it is a pipe on Windows, else None."""
+    if sys.platform != "win32":
+        return None
+    import msvcrt
+
+    try:
+        fd = stream.fileno()
+    except (AttributeError, OSError, ValueError):
+        return None
+    handle = msvcrt.get_osfhandle(fd)
+    file_type_pipe = 3  # FILE_TYPE_PIPE
+    return (fd, handle) if ctypes.windll.kernel32.GetFileType(handle) == file_type_pipe else None
+
+
+def _peek(handle: int) -> int | None:
+    """Bytes waiting in the pipe, or None once it is broken (the writer has gone)."""
+    if sys.platform != "win32":
+        return None
+    waiting = ctypes.c_ulong(0)
+    ok = ctypes.windll.kernel32.PeekNamedPipe(
+        ctypes.c_void_p(handle), None, 0, None, ctypes.byref(waiting), None
+    )
+    return waiting.value if ok else None
 
 
 def _exit_now() -> None:

@@ -23,3 +23,15 @@ def crashing_child(project_json: str, out: Connection) -> None:
 def failing_child(project_json: str, out: Connection) -> None:
     out.send(("failed", "B1: end at N2 is not supported by a column, wall or beam"))
     out.close()
+
+
+def echo_child(out: Connection) -> None:
+    """Answers at once: proves a spawned child started."""
+    out.send("started")
+    out.close()
+
+
+def progress_child(project_json: str, out: Connection) -> None:
+    """Reports a storey part-way through, then waits until cancelled (the UI progress line)."""
+    out.send(("progress", 1, 5, "Analysing L3 (2/4)"))
+    time.sleep(HOLD_s)

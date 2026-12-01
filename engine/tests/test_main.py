@@ -2,7 +2,10 @@
 
 import io
 import os
+import subprocess
+import sys
 import threading
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -113,3 +116,57 @@ def test_shutdown_and_exit_saves_before_exiting() -> None:
 
     shutdown_and_exit(FakeSession(), exit_now=lambda: calls.append("exit"))
     assert calls == ["shutdown", "exit"]
+
+
+# A process whose stdin is a pipe runs the watchdog on it, then spawns a child (as the
+# engine started by the desktop app does for DXF inspect and analysis jobs).
+_SPAWN_UNDER_WATCHDOG = """
+import multiprocessing, sys
+from engine.__main__ import start_stdin_watchdog
+from jobs.analysis_children import echo_child
+
+if __name__ == "__main__":
+    start_stdin_watchdog(sys.stdin.buffer, lambda: None)
+    context = multiprocessing.get_context("spawn")
+    receive, send = context.Pipe(duplex=False)
+    child = context.Process(target=echo_child, args=(send,), daemon=True)
+    child.start()
+    print(receive.recv() if receive.poll(20) else "child never started", flush=True)
+    child.join(5)
+"""
+
+
+@pytest.mark.timing
+def test_a_child_spawned_under_the_stdin_watchdog_starts(tmp_path: Path) -> None:
+    """Windows: a blocking read of the stdin pipe stopped inherited-stdin children starting
+    (spec 17 step 2c real-app check); the watchdog polls the pipe instead."""
+    script = tmp_path / "spawn_under_watchdog.py"
+    script.write_text(_SPAWN_UNDER_WATCHDOG, encoding="utf-8")
+    tests = Path(__file__).resolve().parent
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(tests.parent / "src"), str(tests)])}
+    process = subprocess.Popen(
+        [sys.executable, str(script)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=env,
+        text=True,
+    )
+    answer: list[str] = []
+    assert process.stdout is not None and process.stdin is not None
+    stdout = process.stdout
+    reader = threading.Thread(target=lambda: answer.append(stdout.readline()), daemon=True)
+    reader.start()
+    reader.join(60)  # stdin stays open (the watchdog is watching it) until the answer
+    try:
+        assert [a.strip() for a in answer] == ["started"], "the spawned child never started"
+    finally:
+        process.stdin.close()
+        try:
+            process.wait(10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(10)
+        stdout.close()
+        if process.stderr is not None:
+            process.stderr.close()
