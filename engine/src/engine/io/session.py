@@ -33,6 +33,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from engine.analysis.dependencies import refresh_status
+from engine.analysis.run_results import RunOutput
 from engine.io.autosave import AUTOSAVE_DELAY_s, AUTOSAVE_MAX_WAIT_s, AutosaveTimer
 from engine.io.backups import (
     Backup,
@@ -50,11 +51,13 @@ from engine.io.project_store import (
     create_project,
     is_project_file,
     open_project,
+    read_traces,
     read_underlay_geometry,
     require_project_path,
     save_project,
     save_project_as,
 )
+from engine.io.traces import StoredTrace, encode_trace
 from engine.io.underlay_inspect import Inspections
 from engine.io.underlay_jobs import InspectJobs
 from engine.model.commands import next_id
@@ -128,6 +131,9 @@ class ProjectSession:
         self._saved_since_backup = False
         self._history = History()
         self._geometry: dict[str, bytes] = {}  # underlay geometry by drawing id
+        # Calc traces by element id (spec 17 step 2b); traces of deleted elements are kept
+        # (an undo of the delete finds them) and pruned only on open and close.
+        self._traces: dict[str, StoredTrace] = {}
         self.inspections = Inspections()
         self.inspect_jobs = InspectJobs(self.inspections)
         self._view_memory: ViewMemory = {}
@@ -156,7 +162,7 @@ class ProjectSession:
                 take_backup(path, now)  # the replaced project stays recoverable
             project = create_project(path, settings, now=now, overwrite=overwrite)
             acquire_lock(path, now)
-            return self._set(path, project, None, {})
+            return self._set(path, project, None, {}, {})
 
     def open(self, path: Path) -> Opened:
         with self.lock:
@@ -167,7 +173,7 @@ class ProjectSession:
             now = self._clock()
             found = acquire_lock(path, now)
             try:
-                project, geometry, notice, damaged = self._read_or_fall_back(path, now)
+                project, geometry, traces, notice, damaged = self._read_or_fall_back(path, now)
             except BaseException:
                 release_lock(path)
                 raise
@@ -179,7 +185,7 @@ class ProjectSession:
             if not damaged:
                 self._snapshot(path, now)
             self._main_damaged = damaged
-            return self._set(path, project, notice, geometry)
+            return self._set(path, project, notice, geometry, traces)
 
     def recover(self, path: Path, backup_name: str | None = None) -> Opened:
         """Replace the main file with a snapshot (the newest valid one, or `backup_name`)."""
@@ -194,17 +200,54 @@ class ProjectSession:
             try:
                 project = open_project(backup.path)
                 geometry = read_underlay_geometry(backup.path)
+                traces = read_traces(backup.path)
                 if is_project_file(path):
                     take_backup(path, now)  # the file as it was stays recoverable
                 else:
                     keep_damaged(path, now)
-                saved = save_project(path, project, now=now, allow_damaged=True, geometry=geometry)
+                saved = save_project(
+                    path, project, now=now, allow_damaged=True, geometry=geometry, traces=traces
+                )
             except BaseException:
                 release_lock(path)
                 raise
             self._throttle.taken(now)
             notice = f"Recovered the snapshot from {local_time_text(backup.saved_at)}."
-            return self._set(path, saved, notice, geometry)
+            return self._set(path, saved, notice, geometry, traces)
+
+    def apply_run(self, output: RunOutput, only: set[str] | None = None) -> tuple[str, ...]:
+        """Store a run's results and traces for the elements that still exist (and are in
+        `only`, when given), then mark what was edited since the run's snapshot out of date.
+        Not an undoable edit: results are not the model. Returns the ids written."""
+        with self.lock:
+            project = self.current().project
+            existing = {e.id for e in project.elements}
+            written = {
+                r.element_id: r
+                for r in output.results
+                if r.element_id in existing and (only is None or r.element_id in only)
+            }
+            for element_id in written:
+                self._traces[element_id] = encode_trace(
+                    output.hashes[element_id], output.steps.get(element_id, ())
+                )
+            kept = tuple(r for r in project.results if r.element_id not in written)
+            updated = project.model_copy(update={"results": (*kept, *written.values())})
+            self.edit(refresh_status(updated)[0])
+            return tuple(written)
+
+    def trace(self, element_id: str) -> StoredTrace | None:
+        with self.lock:
+            self.current()
+            return self._traces.get(element_id)
+
+    def _prune_traces(self, project: Project) -> bool:
+        """Drop traces of elements no longer in `project`; True when any were dropped."""
+        existing = {e.id for e in project.elements}
+        gone = [k for k in self._traces if k not in existing]
+        for k in gone:
+            del self._traces[k]
+        return bool(gone)
 
     def status(self) -> SaveStatus:
         """Read without the lock, so "saving" shows while a save holds it."""
@@ -315,7 +358,12 @@ class ProjectSession:
                     take_backup(path, now)  # the replaced project stays recoverable
                 geometry = {d.id: self._geometry[d.id] for d in current.project.underlay_drawings}
                 saved = save_project_as(
-                    path, current.project, now=now, overwrite=overwrite, geometry=geometry
+                    path,
+                    current.project,
+                    now=now,
+                    overwrite=overwrite,
+                    geometry=geometry,
+                    traces=self._traces,
                 )
             except BaseException:
                 release_lock(path)
@@ -369,6 +417,7 @@ class ProjectSession:
                 now=now,
                 allow_damaged=self._main_damaged,
                 geometry=geometry,
+                traces=self._traces,
             )
         except (ProjectFileError, OSError) as error:
             self._status = SaveStatus(
@@ -401,6 +450,8 @@ class ProjectSession:
         with self.lock:
             if self.path is None:
                 return False
+            if self.project is not None and self._prune_traces(self.project):
+                self._dirty = True  # the pruned traces are saved with the closing flush
             try:
                 self.flush()
             except (ProjectFileError, OSError) as error:
@@ -414,6 +465,7 @@ class ProjectSession:
             self.path, self.project, self.notice = None, None, None
             self._history.clear()
             self._geometry = {}
+            self._traces = {}
             self.inspect_jobs.cancel_all()
             self.inspections.clear()
             self._view_memory = {}
@@ -432,10 +484,17 @@ class ProjectSession:
             raise SessionStateError(f"a project is already open ({self.path.name}); close it first")
 
     def _set(
-        self, path: Path, project: Project, notice: str | None, geometry: dict[str, bytes]
+        self,
+        path: Path,
+        project: Project,
+        notice: str | None,
+        geometry: dict[str, bytes],
+        traces: dict[str, StoredTrace],
     ) -> Opened:
         self.path, self.project, self.notice = path, project, notice
         self._geometry = dict(geometry)
+        self._traces = dict(traces)
+        self._prune_traces(project)
         self.inspect_jobs.cancel_all()
         self.inspections.clear()
         self._view_memory = remembered_views(project)
@@ -451,9 +510,10 @@ class ProjectSession:
 
     def _read_or_fall_back(
         self, path: Path, now: datetime
-    ) -> tuple[Project, dict[str, bytes], str | None, bool]:
+    ) -> tuple[Project, dict[str, bytes], dict[str, StoredTrace], str | None, bool]:
         try:
-            return open_project(path), read_underlay_geometry(path), None, False
+            project = open_project(path)
+            return project, read_underlay_geometry(path), read_traces(path), None, False
         except ProjectInUseError:
             raise
         except ProjectFileError as error:
@@ -462,13 +522,14 @@ class ProjectSession:
                 raise ProjectFileError(f"{error}; no valid backup was found") from None
             project = open_project(backup.path)
             geometry = read_underlay_geometry(backup.path)
+            traces = read_traces(backup.path)
             kept = keep_damaged(path, now)
             notice = (
                 f"{path.name} could not be read ({error}). Opened the backup from"
                 f" {local_time_text(backup.saved_at)}; it replaces the damaged file on the"
                 f" next save. The damaged file is kept as {backups_folder(path).name}/{kept.name}."
             )
-            return project, geometry, notice, True
+            return project, geometry, traces, notice, True
 
     @staticmethod
     def _pick_backup(path: Path, backup_name: str | None) -> Backup:

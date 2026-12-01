@@ -25,8 +25,13 @@ def power_cut_while_writing(monkeypatch: pytest.MonkeyPatch, path: Path) -> None
     real_write = project_store._write
     temp = path.with_name(path.name + ".tmp")
 
-    def write(conn: sqlite3.Connection, project: Project, geometry: project_store.Geometry) -> None:
-        real_write(conn, project, geometry)
+    def write(
+        conn: sqlite3.Connection,
+        project: Project,
+        geometry: project_store.Geometry,
+        traces: project_store.Traces,
+    ) -> None:
+        real_write(conn, project, geometry, traces)
         files = [row[2] for row in conn.execute("PRAGMA database_list")]
         if any(_same(f, temp) or _same(f, path) for f in files if f):
             raise KeyboardInterrupt("power cut")

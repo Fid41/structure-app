@@ -35,6 +35,7 @@ from engine.analysis.beam_line_analysis import (
 from engine.analysis.beam_lines import line_position
 from engine.analysis.calc_steps import support_label
 from engine.analysis.errors import AnalysisInputError
+from engine.analysis.slab_distribution import SlabDistribution
 from engine.calc_trace import CalcStep, trace
 from engine.codes.base import DesignCode, ImposedReduction
 from engine.model.elements import Column, Wall
@@ -104,6 +105,7 @@ class Section:
 class Takedown:
     lines: tuple[LineAnalysis, ...]  # top storey first
     sections: tuple[Section, ...]  # top storey first
+    slabs: tuple[SlabDistribution, ...] = ()  # step 1 distributions, model order
 
     @property
     def bases(self) -> tuple[Section, ...]:
@@ -142,7 +144,7 @@ def takedown(project: Project, code: DesignCode) -> Takedown:
         lines += solved
         sections += made
         to_nodes, to_walls = _deliver(project, order, index - 1, made) if index else ({}, {})
-    return Takedown(tuple(lines), tuple(sections))
+    return Takedown(tuple(lines), tuple(sections), context.slabs)
 
 
 # --- where loads go ----------------------------------------------------------------------

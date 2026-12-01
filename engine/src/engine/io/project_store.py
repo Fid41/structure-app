@@ -20,6 +20,7 @@ from pydantic import BaseModel, ValidationError
 import engine
 from engine.io.errors import ProjectFileError
 from engine.io.migrations import MIGRATIONS, Migration, migrate, schema_version
+from engine.io.traces import StoredTrace
 from engine.model.elements import Column, Element, SoilProfile, Wall
 from engine.model.geometry import Grid, Node, Storey
 from engine.model.project import Project, ProjectMeta, new_project
@@ -49,6 +50,7 @@ _DATA_TABLES = (
 # Compressed underlay display geometry by drawing id (spec 11 step 2); kept outside the
 # model so undo snapshots and model checks never copy it.
 Geometry = Mapping[str, bytes]
+Traces = Mapping[str, StoredTrace]  # calc traces by element id (spec 17 step 2b)
 
 
 def create_project(
@@ -69,7 +71,7 @@ def create_project(
     if path.exists() and not overwrite:
         raise ProjectFileError(f"{path.name} already exists")
     project = new_project(settings, now or datetime.now(UTC))
-    _write_file(path, project, migrations, {})
+    _write_file(path, project, migrations, {}, {})
     return project
 
 
@@ -92,12 +94,14 @@ def save_project(
     *,
     allow_damaged: bool = False,
     geometry: Geometry | None = None,
+    traces: Traces | None = None,
 ) -> Project:
     """Atomically replace the existing project file `path` with `project`.
 
     The file must be a readable project file, unless `allow_damaged` (the project was
     recovered from a backup and the damaged file has been kept aside). `geometry` holds
-    the display geometry of every underlay drawing in `project`.
+    the display geometry of every underlay drawing in `project`; `traces` the stored calc
+    traces by element id (spec 17 step 2b).
     Returns the project as saved: `meta.modified` = now and this engine's version.
     """
     require_project_path(path)
@@ -112,7 +116,7 @@ def save_project(
         app_version=engine.__version__,
     )
     saved = project.model_copy(update={"meta": meta})
-    _write_file(path, saved, migrations, geometry or {})
+    _write_file(path, saved, migrations, geometry or {}, traces or {})
     return saved
 
 
@@ -124,6 +128,7 @@ def save_project_as(
     *,
     overwrite: bool = False,
     geometry: Geometry | None = None,
+    traces: Traces | None = None,
 ) -> Project:
     """Write `project` to a new file `path` (Save As), atomically as every save.
 
@@ -139,7 +144,7 @@ def save_project_as(
         app_version=engine.__version__,
     )
     saved = project.model_copy(update={"meta": meta})
-    _write_file(path, saved, migrations, geometry or {})
+    _write_file(path, saved, migrations, geometry or {}, traces or {})
     return saved
 
 
@@ -157,6 +162,27 @@ def read_underlay_geometry(path: Path) -> dict[str, bytes]:
     return {str(id_): bytes(blob) for id_, blob in rows}
 
 
+def read_traces(path: Path) -> dict[str, StoredTrace]:
+    """The calc traces stored in `path`, by element id (none in files before schema 3)."""
+    require_project_path(path)
+    if not path.is_file():
+        raise ProjectFileError(f"{path.name} was not found")
+    with _connect(path, "ro") as conn:
+        _require_project_file(conn, path)
+        if not _has_table(conn, "traces"):
+            return {}
+        try:
+            rows = conn.execute("SELECT element_id, input_hash, trace FROM traces").fetchall()
+        except sqlite3.DatabaseError as error:
+            raise ProjectFileError(f"{path.name} is damaged or incomplete: {error}") from None
+    return {str(e): StoredTrace(str(h), bytes(blob)) for e, h, blob in rows}
+
+
+def _has_table(conn: sqlite3.Connection, name: str) -> bool:
+    found = conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,))
+    return found.fetchone() is not None
+
+
 def is_project_file(path: Path) -> bool:
     """True when `path` opens as a project file (used to pick a valid backup)."""
     try:
@@ -167,7 +193,11 @@ def is_project_file(path: Path) -> bool:
 
 
 def _write_file(
-    path: Path, project: Project, migrations: Sequence[Migration], geometry: Geometry
+    path: Path,
+    project: Project,
+    migrations: Sequence[Migration],
+    geometry: Geometry,
+    traces: Traces,
 ) -> None:
     """Write a complete new file beside `path`, flush it, then rename it over `path`."""
     temp = path.with_name(path.name + ".tmp")
@@ -175,7 +205,7 @@ def _write_file(
     try:
         with _connect(temp, "rwc", name=path.name) as conn:
             migrate(conn, migrations)
-            _write(conn, project, geometry)
+            _write(conn, project, geometry, traces)
         _fsync_file(temp)
         _replace(temp, path)
         _fsync_folder(path.parent)
@@ -281,7 +311,7 @@ def _storey_column(element: Element) -> str | None:
     return getattr(element, "storey_id", None)
 
 
-def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry) -> None:
+def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry, traces: Traces) -> None:
     missing = [d.id for d in project.underlay_drawings if d.id not in geometry]
     if missing:
         raise ProjectFileError(f"underlay drawing {', '.join(missing)} has no geometry to save")
@@ -344,7 +374,9 @@ def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry) -> No
             "INSERT INTO results (element_id, status, input_hash, position, data)"
             " VALUES (?, ?, ?, ?, ?)",
             [
-                (r.element_id, r.status, r.input_hash, i, _json(r))
+                # native serialiser: result rows are many and large (spec 17 step 2b);
+                # field and insertion order keep it deterministic
+                (r.element_id, r.status, r.input_hash, i, r.model_dump_json())
                 for i, r in enumerate(project.results)
             ],
         )
@@ -367,6 +399,17 @@ def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry) -> No
             "INSERT INTO underlays (id, storey_id, position, data) VALUES (?, ?, ?, ?)",
             [(u.id, u.storey_id, i, _json(u)) for i, u in enumerate(project.underlays)],
         )
+        if _has_table(conn, "traces"):  # absent only under test-only migration lists
+            conn.execute("DELETE FROM traces")
+            rows(
+                "INSERT INTO traces (element_id, position, input_hash, trace) VALUES (?, ?, ?, ?)",
+                [
+                    (element_id, i, t.input_hash, sqlite3.Binary(t.blob))
+                    for i, (element_id, t) in enumerate(sorted(traces.items()))
+                ],
+            )
+        elif traces:
+            raise ProjectFileError("this file has no calc traces table")
     except BaseException:
         conn.execute("ROLLBACK")
         raise

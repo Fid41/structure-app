@@ -746,6 +746,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/{element_id}/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trace */
+        get: operations["get_trace_api_v1_results__element_id__trace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/undo": {
         parameters: {
             query?: never;
@@ -3722,6 +3739,19 @@ export interface components {
          * @enum {string}
          */
         SupportType: "pinned" | "fixed" | "free";
+        /** TraceResponse */
+        TraceResponse: {
+            /** Current Hash */
+            current_hash: string | null;
+            /** Element Id */
+            element_id: string;
+            /** Input Hash */
+            input_hash: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Steps */
+            steps: components["schemas"]["JsonValue"][];
+        };
         /**
          * TransformOut
          * @description Stored geometry coordinates → world mm: x' = a x + c y + e, y' = b x + d y + f.
@@ -5342,6 +5372,37 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trace_api_v1_results__element_id__trace_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                element_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraceResponse"];
                 };
             };
             /** @description Validation Error */

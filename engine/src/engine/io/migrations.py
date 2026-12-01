@@ -62,9 +62,23 @@ def _underlays(conn: sqlite3.Connection) -> None:
         conn.execute(statement)
 
 
+_SCHEMA_V3 = (
+    # Calc traces of analysed elements (spec 17 step 2b): compressed steps and the input
+    # hash of the run that produced them, outside the model like underlay geometry.
+    "CREATE TABLE traces (element_id TEXT PRIMARY KEY, position INTEGER NOT NULL,"
+    " input_hash TEXT NOT NULL, trace BLOB NOT NULL)",
+)
+
+
+def _traces(conn: sqlite3.Connection) -> None:
+    for statement in _SCHEMA_V3:
+        conn.execute(statement)
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(1, "initial schema", _initial_schema),
     Migration(2, "underlays", _underlays),
+    Migration(3, "calc traces", _traces),
 )
 LATEST_SCHEMA_VERSION = MIGRATIONS[-1].version
 

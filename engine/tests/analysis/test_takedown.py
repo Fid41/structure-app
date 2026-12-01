@@ -15,6 +15,8 @@ Gk per floor = slab area × (3.6 + 1.5) + beams; Qk floor 2.5, roof imposed 0.75
 """
 
 import os
+import shutil
+from pathlib import Path
 
 import pytest
 
@@ -192,10 +194,12 @@ def test_steps_have_unique_ids_and_clauses(result: Takedown) -> None:
     assert all(s.clause.strip() for section in result.sections for s in section.steps)
 
 
-def test_saved_fixture_matches_the_builder() -> None:
+def test_saved_fixture_matches_the_builder(tmp_path: Path) -> None:
     if os.environ.get("UPDATE_FIXTURES"):
         write_mtsd()
-    saved = open_project(MTSD)
+    copy = tmp_path / MTSD.name  # opening an older file migrates it: never the repo's file
+    shutil.copyfile(MTSD, copy)
+    saved = open_project(copy)
     built = build()
     assert saved.model_copy(update={"meta": built.meta}) == built
 

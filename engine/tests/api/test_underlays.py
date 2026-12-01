@@ -592,13 +592,14 @@ def test_copied_file_alone_holds_the_underlay(
     assert geometry(client, "drawings/D1") == stored
 
 
-def test_version_1_file_opens_and_is_saved_as_version_2(tmp_path: Path, dxf: Path) -> None:
+def test_version_1_file_opens_and_is_saved_as_the_latest_version(tmp_path: Path, dxf: Path) -> None:
     path = tmp_path / "old.mtsd"
     create_project(path, ProjectSettings())
     conn = sqlite3.connect(path, isolation_level=None)
     try:  # as a version 1 file (before underlays) looks
         conn.execute("DROP TABLE underlay_drawings")
         conn.execute("DROP TABLE underlays")
+        conn.execute("DROP TABLE traces")  # schema 3 (spec 17 step 2b)
         conn.execute("UPDATE meta SET value = '1' WHERE key = 'schema_version'")
     finally:
         conn.close()
@@ -608,7 +609,7 @@ def test_version_1_file_opens_and_is_saved_as_version_2(tmp_path: Path, dxf: Pat
     assert post(client, "close").status_code == 200
     conn = sqlite3.connect(path)
     try:
-        assert schema_version(conn) == LATEST_SCHEMA_VERSION == 2
+        assert schema_version(conn) == LATEST_SCHEMA_VERSION == 3
     finally:
         conn.close()
 

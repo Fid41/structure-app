@@ -7353,6 +7353,49 @@
         "title": "SupportType",
         "type": "string"
       },
+      "TraceResponse": {
+        "properties": {
+          "current_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Hash"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "input_hash": {
+            "title": "Input Hash",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "input_hash",
+          "current_hash",
+          "out_of_date",
+          "steps"
+        ],
+        "title": "TraceResponse",
+        "type": "object"
+      },
       "TransformOut": {
         "description": "Stored geometry coordinates → world mm: x' = a x + c y + e, y' = b x + d y + f.",
         "properties": {
@@ -10252,6 +10295,45 @@
           }
         },
         "summary": "Post Calc Sheet"
+      }
+    },
+    "/api/v1/results/{element_id}/trace": {
+      "get": {
+        "operationId": "get_trace_api_v1_results__element_id__trace_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "element_id",
+            "required": true,
+            "schema": {
+              "title": "Element Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Trace"
       }
     },
     "/api/v1/undo": {
