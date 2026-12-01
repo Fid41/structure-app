@@ -4639,6 +4639,26 @@
       }
     },
     {
+      "name": "column-loads-before-run",
+      "method": "GET",
+      "route": "/api/v1/results/column-loads",
+      "body": null,
+      "status": 200,
+      "response": {
+        "code_label": "BS 8110 Amd 3",
+        "imposed_reduction": true,
+        "note": "Wind combinations are added in spec 16",
+        "combinations": [
+          {
+            "name": "ULS 1: dead + imposed",
+            "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 2.1",
+            "qk_used": "Qk,reduced"
+          }
+        ],
+        "rows": []
+      }
+    },
+    {
       "name": "validate",
       "method": "POST",
       "route": "/api/v1/validate",
@@ -4918,6 +4938,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -4956,6 +4977,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -6110,6 +6132,89 @@
       }
     },
     {
+      "name": "column-loads",
+      "method": "GET",
+      "route": "/api/v1/results/column-loads",
+      "body": null,
+      "status": 200,
+      "response": {
+        "code_label": "BS 8110 Amd 3",
+        "imposed_reduction": true,
+        "note": "Wind combinations are added in spec 16",
+        "combinations": [
+          {
+            "name": "ULS 1: dead + imposed",
+            "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 2.1",
+            "qk_used": "Qk,reduced"
+          }
+        ],
+        "rows": [
+          {
+            "element_id": "C1",
+            "kind": "column",
+            "storey_id": "S1",
+            "storey_name": "Ground",
+            "out_of_date": false,
+            "length_text": null,
+            "gk": {
+              "text": "11.9",
+              "per_m_text": null
+            },
+            "qk": {
+              "text": "0.0",
+              "per_m_text": null
+            },
+            "qk_reduced": {
+              "text": "0.0",
+              "per_m_text": null
+            },
+            "uls": [
+              {
+                "combination": "ULS 1: dead + imposed",
+                "qk_used": "Qk,reduced",
+                "total": {
+                  "text": "16.7",
+                  "per_m_text": null
+                },
+                "working": "1.4 × Gk + 1.6 × Qk,reduced = 1.4 × 11.9 + 1.6 × 0.0"
+              }
+            ]
+          },
+          {
+            "element_id": "C2",
+            "kind": "column",
+            "storey_id": "S1",
+            "storey_name": "Ground",
+            "out_of_date": false,
+            "length_text": null,
+            "gk": {
+              "text": "11.9",
+              "per_m_text": null
+            },
+            "qk": {
+              "text": "0.0",
+              "per_m_text": null
+            },
+            "qk_reduced": {
+              "text": "0.0",
+              "per_m_text": null
+            },
+            "uls": [
+              {
+                "combination": "ULS 1: dead + imposed",
+                "qk_used": "Qk,reduced",
+                "total": {
+                  "text": "16.7",
+                  "per_m_text": null
+                },
+                "working": "1.4 × Gk + 1.6 × Qk,reduced = 1.4 × 11.9 + 1.6 × 0.0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "edit",
       "method": "POST",
       "route": "/api/v1/commands",
@@ -6313,6 +6418,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -6351,6 +6457,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -7248,6 +7355,89 @@
       }
     },
     {
+      "name": "column-loads-stale",
+      "method": "GET",
+      "route": "/api/v1/results/column-loads",
+      "body": null,
+      "status": 200,
+      "response": {
+        "code_label": "BS 8110 Amd 3",
+        "imposed_reduction": true,
+        "note": "Wind combinations are added in spec 16",
+        "combinations": [
+          {
+            "name": "ULS 1: dead + imposed",
+            "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 2.1",
+            "qk_used": "Qk,reduced"
+          }
+        ],
+        "rows": [
+          {
+            "element_id": "C1",
+            "kind": "column",
+            "storey_id": "S1",
+            "storey_name": "Ground",
+            "out_of_date": true,
+            "length_text": null,
+            "gk": {
+              "text": "11.9",
+              "per_m_text": null
+            },
+            "qk": {
+              "text": "0.0",
+              "per_m_text": null
+            },
+            "qk_reduced": {
+              "text": "0.0",
+              "per_m_text": null
+            },
+            "uls": [
+              {
+                "combination": "ULS 1: dead + imposed",
+                "qk_used": "Qk,reduced",
+                "total": {
+                  "text": "16.7",
+                  "per_m_text": null
+                },
+                "working": "1.4 × Gk + 1.6 × Qk,reduced = 1.4 × 11.9 + 1.6 × 0.0"
+              }
+            ]
+          },
+          {
+            "element_id": "C2",
+            "kind": "column",
+            "storey_id": "S1",
+            "storey_name": "Ground",
+            "out_of_date": true,
+            "length_text": null,
+            "gk": {
+              "text": "11.9",
+              "per_m_text": null
+            },
+            "qk": {
+              "text": "0.0",
+              "per_m_text": null
+            },
+            "qk_reduced": {
+              "text": "0.0",
+              "per_m_text": null
+            },
+            "uls": [
+              {
+                "combination": "ULS 1: dead + imposed",
+                "qk_used": "Qk,reduced",
+                "total": {
+                  "text": "16.7",
+                  "per_m_text": null
+                },
+                "working": "1.4 × Gk + 1.6 × Qk,reduced = 1.4 × 11.9 + 1.6 × 0.0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "validate-after-edit",
       "method": "POST",
       "route": "/api/v1/validate",
@@ -7527,6 +7717,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -7565,6 +7756,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -8784,6 +8976,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -8822,6 +9015,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -9083,6 +9277,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",
@@ -9121,6 +9316,7 @@
                   "qk_reduced_kN": 0.0,
                   "floors": [],
                   "factor": 1.0,
+                  "length_mm": null,
                   "by_source": [
                     {
                       "key": "B1.self_weight",

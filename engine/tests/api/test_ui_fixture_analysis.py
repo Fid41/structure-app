@@ -72,6 +72,7 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("b1", "POST", "commands", _B1, 200),
     ("load", "GET", "project/grids-storeys", None, 200),
     ("trace-before-run", "GET", "results/C1/trace", None, 404),
+    ("column-loads-before-run", "GET", "results/column-loads", None, 200),
     ("validate", "POST", "validate", None, 200),
     ("analyse", "POST", "jobs/analyse", None, 200),
     ("#join J1", "", "", None, 0),
@@ -79,8 +80,10 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("view-after-run", "GET", "project/grids-storeys", None, 200),
     ("trace-c1", "GET", "results/C1/trace", None, 200),
     ("trace-b1", "GET", "results/B1/trace", None, 200),
+    ("column-loads", "GET", "results/column-loads", None, 200),
     ("edit", "POST", "commands", _EDIT, 200),
     ("trace-c1-stale", "GET", "results/C1/trace", None, 200),
+    ("column-loads-stale", "GET", "results/column-loads", None, 200),
     ("validate-after-edit", "POST", "validate", None, 200),
     ("rerun", "POST", "jobs/rerun-stale", None, 200),
     ("#join J2", "", "", None, 0),
@@ -191,6 +194,13 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     assert {st["group"] for st in by_name["trace-b1"]["steps"]} >= {"loads", "analysis"}
     assert by_name["trace-c1-stale"]["out_of_date"]
     assert not by_name["trace-c1-rerun"]["out_of_date"]
+    # column loads: one row per column base, out of date after the edit
+    assert by_name["column-loads-before-run"]["rows"] == []
+    rows = by_name["column-loads"]["rows"]
+    assert [(r["element_id"], r["out_of_date"]) for r in rows] == [("C1", False), ("C2", False)]
+    assert rows[0]["gk"]["text"] == trace["steps"][-3]["value_text"]  # base Gk, as the trace
+    stale = by_name["column-loads-stale"]["rows"]
+    assert [r["out_of_date"] for r in stale] == [True, True]
     assert by_name["cancel"]["state"] == "cancelled"
     assert by_name["settings-unit-weight"]["marked_out_of_date"] == 3
     view = by_name["view-after-settings"]["view"]

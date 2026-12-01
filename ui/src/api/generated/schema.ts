@@ -823,6 +823,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/column-loads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Column Loads */
+        get: operations["get_column_loads_api_v1_results_column_loads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/column-loads.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Column Loads Csv */
+        get: operations["get_column_loads_csv_api_v1_results_column_loads_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/{element_id}/trace": {
         parameters: {
             query?: never;
@@ -1453,6 +1487,39 @@ export interface components {
             /** Storey To */
             storey_to: string;
         };
+        /** ColumnLoadRowOut */
+        ColumnLoadRowOut: {
+            /** Element Id */
+            element_id: string;
+            gk: components["schemas"]["ValueOut"];
+            /** Kind */
+            kind: string;
+            /** Length Text */
+            length_text: string | null;
+            /** Out Of Date */
+            out_of_date: boolean;
+            qk: components["schemas"]["ValueOut"];
+            qk_reduced: components["schemas"]["ValueOut"];
+            /** Storey Id */
+            storey_id: string;
+            /** Storey Name */
+            storey_name: string;
+            /** Uls */
+            uls: components["schemas"]["UlsTotalOut"][];
+        };
+        /** ColumnLoadsOut */
+        ColumnLoadsOut: {
+            /** Code Label */
+            code_label: string;
+            /** Combinations */
+            combinations: components["schemas"]["engine__api__v1__column_loads__CombinationOut"][];
+            /** Imposed Reduction */
+            imposed_reduction: boolean;
+            /** Note */
+            note: string;
+            /** Rows */
+            rows: components["schemas"]["ColumnLoadRowOut"][];
+        };
         /**
          * ColumnPlanOut
          * @description A column on the plan (world mm): drawn on every storey in `storey_ids`.
@@ -1484,20 +1551,6 @@ export interface components {
             status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
             /** Storey Ids */
             storey_ids: string[];
-        };
-        /** CombinationOut */
-        CombinationOut: {
-            /** Clause */
-            clause: string;
-            /** Factors */
-            factors: components["schemas"]["FactorOut"][];
-            /**
-             * Limit State
-             * @enum {string}
-             */
-            limit_state: "ULS" | "SLS";
-            /** Name */
-            name: string;
         };
         /**
          * CombinationRule
@@ -2540,7 +2593,7 @@ export interface components {
             /** Code Label */
             code_label: string;
             /** Combinations */
-            combinations: components["schemas"]["CombinationOut"][];
+            combinations: components["schemas"]["engine__api__v1__loads_schemas__CombinationOut"][];
             /** Concrete Unit Weight Code Default Kn Per M3 */
             concrete_unit_weight_code_default_kN_per_m3: number;
             /** Concrete Unit Weight Is Default */
@@ -3913,6 +3966,16 @@ export interface components {
             /** Visible */
             visible: boolean | null;
         };
+        /** UlsTotalOut */
+        UlsTotalOut: {
+            /** Combination */
+            combination: string;
+            /** Qk Used */
+            qk_used: string | null;
+            total: components["schemas"]["ValueOut"];
+            /** Working */
+            working: string;
+        };
         /** UnderlayDrawing */
         UnderlayDrawing: {
             /** Entity Count */
@@ -4119,6 +4182,13 @@ export interface components {
             /** Warning Count */
             warning_count: number;
         };
+        /** ValueOut */
+        ValueOut: {
+            /** Per M Text */
+            per_m_text: string | null;
+            /** Text */
+            text: string;
+        };
         /**
          * VectorOut
          * @description A unit direction in plan, y up.
@@ -4268,6 +4338,15 @@ export interface components {
             /** Thickness Mm */
             thickness_mm: number;
         };
+        /** CombinationOut */
+        engine__api__v1__column_loads__CombinationOut: {
+            /** Clause */
+            clause: string;
+            /** Name */
+            name: string;
+            /** Qk Used */
+            qk_used: string | null;
+        };
         /** NodeIn */
         engine__api__v1__commands_schemas__NodeIn: {
             /** Node */
@@ -4290,6 +4369,20 @@ export interface components {
             source_id: string;
             /** Storey Id */
             storey_id: string;
+        };
+        /** CombinationOut */
+        engine__api__v1__loads_schemas__CombinationOut: {
+            /** Clause */
+            clause: string;
+            /** Factors */
+            factors: components["schemas"]["FactorOut"][];
+            /**
+             * Limit State
+             * @enum {string}
+             */
+            limit_state: "ULS" | "SLS";
+            /** Name */
+            name: string;
         };
         /** NodeIn */
         engine__api__v1__underlays_schemas__NodeIn: {
@@ -5585,6 +5678,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_column_loads_api_v1_results_column_loads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColumnLoadsOut"];
+                };
+            };
+        };
+    };
+    get_column_loads_csv_api_v1_results_column_loads_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
                 };
             };
         };

@@ -48,7 +48,7 @@ beforeEach(() => {
   savePdf = vi.fn<FilesBridge["savePdf"]>(() =>
     Promise.resolve({ saved: true, path: "D:/jobs/B1-calc-sheet.pdf" }),
   );
-  window.files = { savePdf };
+  window.files = { savePdf, saveCsv: vi.fn() };
   fetchMock = vi.fn<typeof fetch>();
   vi.stubGlobal("fetch", fetchMock);
   respondWith(() => new Response(PDF, { status: 200 }));

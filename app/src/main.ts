@@ -9,6 +9,7 @@ import {
   chooseProjectToOpen,
   type ProjectDialogDeps,
 } from "./files/projectDialogs.js";
+import { saveCsv } from "./files/saveCsv.js";
 import { savePdf } from "./files/savePdf.js";
 import { chooseUnderlayDrawing } from "./files/underlayDialog.js";
 import { appSettingsFrom, createAppSettingsStore, createSerial } from "./settings/appSettings.js";
@@ -134,19 +135,21 @@ void app.whenReady().then(() => {
   // Start the engine and open the window together; the renderer waits on this promise.
   const engineReady = launchEngine();
   ipcMain.handle("engine:connection", () => engineReady);
-  ipcMain.handle("file:save-pdf", (event, name: unknown, bytes: unknown) => {
-    const window = BrowserWindow.fromWebContents(event.sender);
-    return savePdf(
-      {
-        showSaveDialog: (options) =>
-          window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options),
-        writeFile: (filePath, data) => writeFile(filePath, data),
-        defaultDir: app.getPath("documents"),
-      },
-      name,
-      bytes,
-    );
-  });
+  const saveDeps = (sender: Electron.WebContents) => {
+    const window = BrowserWindow.fromWebContents(sender);
+    return {
+      showSaveDialog: (options: Electron.SaveDialogOptions) =>
+        window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options),
+      writeFile: (filePath: string, data: Uint8Array) => writeFile(filePath, data),
+      defaultDir: app.getPath("documents"),
+    };
+  };
+  ipcMain.handle("file:save-pdf", (event, name: unknown, bytes: unknown) =>
+    savePdf(saveDeps(event.sender), name, bytes),
+  );
+  ipcMain.handle("file:save-csv", (event, name: unknown, bytes: unknown) =>
+    saveCsv(saveDeps(event.sender), name, bytes),
+  );
   ipcMain.handle("project:open-dialog", (event, purpose: unknown) =>
     chooseProjectToOpen(dialogDeps(BrowserWindow.fromWebContents(event.sender)), purpose),
   );

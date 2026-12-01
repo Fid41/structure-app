@@ -17,6 +17,8 @@ type SavePdfResult = { saved: true; path: string } | { saved: false };
 contextBridge.exposeInMainWorld("files", {
   savePdf: (name: string, bytes: Uint8Array): Promise<SavePdfResult> =>
     ipcRenderer.invoke("file:save-pdf", name, bytes),
+  saveCsv: (name: string, bytes: Uint8Array): Promise<SavePdfResult> =>
+    ipcRenderer.invoke("file:save-csv", name, bytes),
 });
 
 type OpenChoice = { chosen: true; path: string } | { chosen: false };

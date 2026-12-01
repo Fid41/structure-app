@@ -21,7 +21,7 @@ const PDF_MAGIC = "%PDF-";
 const FALLBACK_NAME = "calc-sheet.pdf";
 // Characters Windows does not allow in file names, plus control characters.
 // eslint-disable-next-line no-control-regex -- control characters are what this removes
-const UNSAFE = /[<>:"/\\|?*\u0000-\u001f]/g;
+export const UNSAFE = /[<>:"/\\|?*\u0000-\u001f]/g;
 
 /** True when `bytes` is a Uint8Array that starts like a PDF file. */
 export function isPdf(bytes: unknown): bytes is Uint8Array {

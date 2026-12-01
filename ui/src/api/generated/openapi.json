@@ -1490,6 +1490,110 @@
         "title": "Column",
         "type": "object"
       },
+      "ColumnLoadRowOut": {
+        "properties": {
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "gk": {
+            "$ref": "#/components/schemas/ValueOut"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "length_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Text"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "qk": {
+            "$ref": "#/components/schemas/ValueOut"
+          },
+          "qk_reduced": {
+            "$ref": "#/components/schemas/ValueOut"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "storey_name": {
+            "title": "Storey Name",
+            "type": "string"
+          },
+          "uls": {
+            "items": {
+              "$ref": "#/components/schemas/UlsTotalOut"
+            },
+            "title": "Uls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "kind",
+          "storey_id",
+          "storey_name",
+          "out_of_date",
+          "length_text",
+          "gk",
+          "qk",
+          "qk_reduced",
+          "uls"
+        ],
+        "title": "ColumnLoadRowOut",
+        "type": "object"
+      },
+      "ColumnLoadsOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "combinations": {
+            "items": {
+              "$ref": "#/components/schemas/engine__api__v1__column_loads__CombinationOut"
+            },
+            "title": "Combinations",
+            "type": "array"
+          },
+          "imposed_reduction": {
+            "title": "Imposed Reduction",
+            "type": "boolean"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnLoadRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code_label",
+          "imposed_reduction",
+          "note",
+          "combinations",
+          "rows"
+        ],
+        "title": "ColumnLoadsOut",
+        "type": "object"
+      },
       "ColumnPlanOut": {
         "description": "A column on the plan (world mm): drawn on every storey in `storey_ids`.",
         "properties": {
@@ -1569,41 +1673,6 @@
           "status"
         ],
         "title": "ColumnPlanOut",
-        "type": "object"
-      },
-      "CombinationOut": {
-        "properties": {
-          "clause": {
-            "title": "Clause",
-            "type": "string"
-          },
-          "factors": {
-            "items": {
-              "$ref": "#/components/schemas/FactorOut"
-            },
-            "title": "Factors",
-            "type": "array"
-          },
-          "limit_state": {
-            "enum": [
-              "ULS",
-              "SLS"
-            ],
-            "title": "Limit State",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "limit_state",
-          "clause",
-          "factors"
-        ],
-        "title": "CombinationOut",
         "type": "object"
       },
       "CombinationRule": {
@@ -4124,7 +4193,7 @@
           },
           "combinations": {
             "items": {
-              "$ref": "#/components/schemas/CombinationOut"
+              "$ref": "#/components/schemas/engine__api__v1__loads_schemas__CombinationOut"
             },
             "title": "Combinations",
             "type": "array"
@@ -7653,6 +7722,40 @@
         "title": "TreeNodeOut",
         "type": "object"
       },
+      "UlsTotalOut": {
+        "properties": {
+          "combination": {
+            "title": "Combination",
+            "type": "string"
+          },
+          "qk_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qk Used"
+          },
+          "total": {
+            "$ref": "#/components/schemas/ValueOut"
+          },
+          "working": {
+            "title": "Working",
+            "type": "string"
+          }
+        },
+        "required": [
+          "combination",
+          "qk_used",
+          "total",
+          "working"
+        ],
+        "title": "UlsTotalOut",
+        "type": "object"
+      },
       "UnderlayDrawing": {
         "additionalProperties": false,
         "properties": {
@@ -8245,6 +8348,31 @@
         "title": "ValidationReportOut",
         "type": "object"
       },
+      "ValueOut": {
+        "properties": {
+          "per_m_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per M Text"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "per_m_text"
+        ],
+        "title": "ValueOut",
+        "type": "object"
+      },
       "VectorOut": {
         "description": "A unit direction in plan, y up.",
         "properties": {
@@ -8668,6 +8796,36 @@
         "title": "WallPlanOut",
         "type": "object"
       },
+      "engine__api__v1__column_loads__CombinationOut": {
+        "properties": {
+          "clause": {
+            "title": "Clause",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "qk_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qk Used"
+          }
+        },
+        "required": [
+          "name",
+          "clause",
+          "qk_used"
+        ],
+        "title": "CombinationOut",
+        "type": "object"
+      },
       "engine__api__v1__commands_schemas__NodeIn": {
         "additionalProperties": false,
         "properties": {
@@ -8728,6 +8886,41 @@
           "detail"
         ],
         "title": "SkippedOut",
+        "type": "object"
+      },
+      "engine__api__v1__loads_schemas__CombinationOut": {
+        "properties": {
+          "clause": {
+            "title": "Clause",
+            "type": "string"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/FactorOut"
+            },
+            "title": "Factors",
+            "type": "array"
+          },
+          "limit_state": {
+            "enum": [
+              "ULS",
+              "SLS"
+            ],
+            "title": "Limit State",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "limit_state",
+          "clause",
+          "factors"
+        ],
+        "title": "CombinationOut",
         "type": "object"
       },
       "engine__api__v1__underlays_schemas__NodeIn": {
@@ -10477,6 +10670,42 @@
           }
         },
         "summary": "Post Calc Sheet"
+      }
+    },
+    "/api/v1/results/column-loads": {
+      "get": {
+        "operationId": "get_column_loads_api_v1_results_column_loads_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColumnLoadsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Column Loads"
+      }
+    },
+    "/api/v1/results/column-loads.csv": {
+      "get": {
+        "operationId": "get_column_loads_csv_api_v1_results_column_loads_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Column Loads Csv"
       }
     },
     "/api/v1/results/{element_id}/trace": {

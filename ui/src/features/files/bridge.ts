@@ -4,6 +4,7 @@ export type SavePdfResult = { saved: true; path: string } | { saved: false };
 
 export interface FilesBridge {
   savePdf(name: string, bytes: Uint8Array): Promise<SavePdfResult>;
+  saveCsv(name: string, bytes: Uint8Array): Promise<SavePdfResult>;
 }
 
 declare global {
@@ -16,4 +17,10 @@ declare global {
 export async function savePdfFile(name: string, bytes: Uint8Array): Promise<SavePdfResult> {
   if (!window.files) throw new Error("Saving files needs the desktop app");
   return window.files.savePdf(name, bytes);
+}
+
+/** Ask where to save the CSV and write it. Throws outside the desktop app. */
+export async function saveCsvFile(name: string, bytes: Uint8Array): Promise<SavePdfResult> {
+  if (!window.files) throw new Error("Saving files needs the desktop app");
+  return window.files.saveCsv(name, bytes);
 }

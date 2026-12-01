@@ -1,3 +1,4 @@
+import { ColumnLoadsPage } from "../results/ColumnLoadsPage";
 import { useAnalysisStore } from "../analysis/analysisStore";
 import { CalcPanelDock } from "./CalcPanelDock";
 import { ProblemsDrawer } from "../validation/ProblemsDrawer";
@@ -94,6 +95,7 @@ export function AppShell() {
   else if (mainView === "grids") main = <GridsScreen />;
   else if (mainView === "storeys") main = <StoreysScreen />;
   else if (mainView === "soils") main = <SoilsScreen />;
+  else if (mainView === "results") main = <ColumnLoadsPage />;
   else main = <PlanArea />;
 
   return (

@@ -16,12 +16,18 @@ from typing import Annotated, Any, Literal
 from pydantic import AfterValidator, Field
 
 from engine.codes.base import CodeSettings
-from engine.codes.bs8110.edition import DEFAULT_EDITION, SHORT_LABEL, BS8110Edition
+from engine.codes.bs8110.edition import (
+    DEFAULT_EDITION,
+    PART_1_LABEL,
+    SHORT_LABEL,
+    BS8110Edition,
+)
 from engine.codes.bs8110.factors import STEEL_CLASS_BY_FY
 from engine.codes.ec2.factors import FCK_MAX_MPa, FYK_MAX_MPa, FYK_MIN_MPa
 from engine.codes.ec2.settings import (
     DEFAULT_COMBINATION_RULE,
     DEFAULT_NATIONAL_ANNEX,
+    EN_1992_LABEL,
     CombinationRule,
     EC2NationalAnnex,
 )
@@ -235,6 +241,14 @@ class ProjectSettings(Frozen):
         if self.code == "EC2":
             return EC2_SHORT_LABEL[self.ec2.national_annex]
         return SHORT_LABEL[self.bs8110.edition]
+
+    def code_edition_text(self) -> str:
+        """The code and its edition in full ("BS 8110-1:1997 + Amd 3 (2007)",
+        "BS EN 1992-1-1:2004 + UK NA, EN 1990 Expr. (6.10)")."""
+        if self.code == "EC2":
+            rule = self.ec2.combination_rule.value
+            return f"{EN_1992_LABEL[self.ec2.national_annex]}, EN 1990 Expr. ({rule})"
+        return PART_1_LABEL[self.bs8110.edition]
 
     def design_basis(self) -> tuple[object, ...]:
         """The settings a design depends on: the chosen code with its edition and materials,

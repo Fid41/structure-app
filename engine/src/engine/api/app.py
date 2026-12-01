@@ -9,6 +9,7 @@ import engine
 from engine.api.auth import TokenAuthMiddleware
 from engine.api.cors import add_cors
 from engine.api.v1 import (
+    column_loads,
     commands,
     dev,
     grids_storeys,
@@ -57,6 +58,7 @@ def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     app.include_router(validation.router, prefix=API_V1_PREFIX)
     app.include_router(loads.router, prefix=API_V1_PREFIX)
     app.include_router(results.router, prefix=API_V1_PREFIX)
+    app.include_router(column_loads.router, prefix=API_V1_PREFIX)
     app.include_router(jobs.router, prefix=API_V1_PREFIX)
     app.state.project_session = ProjectSession()
     if dev_routes:

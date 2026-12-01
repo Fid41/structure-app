@@ -113,6 +113,7 @@ def _base_data(s: Section) -> dict[str, JsonValue]:
         **_totals([s]),
         "floors": list(s.floors),
         "factor": s.factor,
+        "length_mm": s.length_mm,  # walls (None for columns)
         "by_source": [
             {"key": src.key, "load_type": src.load_type, "kN": n_to_kn(n)} for src, n in s.carried()
         ],

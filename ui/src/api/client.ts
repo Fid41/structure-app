@@ -165,6 +165,12 @@ export async function engineGetAt<P extends GetPath>(
   return (await response.json()) as GetResponse<P>;
 }
 
+/** GET an engine file (CSV) as bytes. Throws EngineRequestError on failure. */
+export async function engineGetBytes(path: GetPath): Promise<Uint8Array> {
+  const response = await send("GET", path, undefined);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 /** DELETE an engine path with path parameters; typed like enginePost. */
 export async function engineDelete<P extends DeletePath>(
   path: P,
