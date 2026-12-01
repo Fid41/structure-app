@@ -15,6 +15,7 @@ Sign conventions (results):
 """
 
 import bisect
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -80,42 +81,104 @@ class _Mesh:
 
 def solve(model: BeamModel, case: LoadCase, stations_per_span: int = 21) -> CaseResult:
     """Analyse one load case on a continuous beam."""
+    return solve_many(model, (case,), stations_per_span)[0]
+
+
+def solve_many(
+    model: BeamModel, cases: Sequence[LoadCase], stations_per_span: int = 21
+) -> tuple[CaseResult, ...]:
+    """Analyse several load cases on one beam: one mesh (every case's load positions), one
+    stiffness matrix and one solve with a right-hand side per case (spec 17 step 2a)."""
     if stations_per_span < MIN_STATIONS_PER_SPAN:
         raise AnalysisInputError(
             f"stations_per_span must be >= {MIN_STATIONS_PER_SPAN}, got {stations_per_span}"
         )
-    model.check_case(case)
-    mesh = _build_mesh(model, case, stations_per_span)
+    for case in cases:
+        model.check_case(case)
+    mesh = _build_mesh(model, cases, stations_per_span)
+    displacements, residuals, loads = _solved(model, cases, mesh, one_by_one=True)
+    results = []
+    for c, case in enumerate(cases):
+        element_loads, intensities = loads[c]
+        end_forces = _element_end_forces(model, mesh, displacements[:, c], element_loads)
+        spans = tuple(
+            _span_result(s, mesh, displacements[:, c], end_forces, intensities, stations_per_span)
+            for s in range(model.span_count)
+        )
+        reactions = tuple(
+            _reaction(i, model.supports[i], _support_node(mesh, i), residuals[:, c])
+            for i in range(len(model.supports))
+        )
+        results.append(CaseResult(case.name, spans, reactions))
+    return tuple(results)
 
-    stiffness, element_loads, intensities = _assemble(model, case, mesh)
-    nodal_loads = _nodal_loads(model, case, mesh, element_loads)
+
+def reactions_many(model: BeamModel, cases: Sequence[LoadCase]) -> tuple[tuple[Reaction, ...], ...]:
+    """Support reactions of several load cases, on a mesh with nodes only at the supports and
+    load breaks. Hermite elements with consistent loads are exact for loads varying linearly
+    between nodes, so these equal `solve`'s reactions (spec 17 step 2a)."""
+    for case in cases:
+        model.check_case(case)
+    mesh = _build_mesh(model, cases, None)
+    _, residuals, _ = _solved(model, cases, mesh, one_by_one=False)
+    return tuple(
+        tuple(
+            _reaction(i, model.supports[i], _support_node(mesh, i), residuals[:, c])
+            for i in range(len(model.supports))
+        )
+        for c in range(len(cases))
+    )
+
+
+def _solved(
+    model: BeamModel, cases: Sequence[LoadCase], mesh: _Mesh, one_by_one: bool
+) -> tuple[
+    npt.NDArray[np.float64],
+    npt.NDArray[np.float64],
+    list[tuple[list[Vector], list[tuple[float, float]]]],
+]:
+    """Displacements and residuals (one column per case), and per case its element loads and
+    intensities. The stiffness matrix is assembled once. `one_by_one` solves each case on
+    its own, so the results are bit-identical to a single-case solve; otherwise one solve
+    takes every case (equal to floating-point round-off)."""
+    stiffness = _stiffness(model, mesh)
+    size = 2 * mesh.node_count
+    loads = [_element_loads(model, case, mesh) for case in cases]
+    nodal = np.zeros((size, len(cases)))
+    for c, case in enumerate(cases):
+        nodal[:, c] = _nodal_loads(model, case, mesh, loads[c][0])
     restrained = _restrained_dofs(model, mesh)
-    free = np.array([i for i in range(2 * mesh.node_count) if i not in restrained], dtype=int)
-
-    displacements = np.zeros(2 * mesh.node_count)
-    displacements[free] = np.linalg.solve(stiffness[np.ix_(free, free)], nodal_loads[free])
-    residual = stiffness @ displacements - nodal_loads
-
-    end_forces = _element_end_forces(model, mesh, displacements, element_loads)
-    spans = tuple(
-        _span_result(s, mesh, displacements, end_forces, intensities, stations_per_span)
-        for s in range(model.span_count)
+    free = np.array([i for i in range(size) if i not in restrained], dtype=int)
+    displacements = np.zeros((size, len(cases)))
+    k_free = stiffness[np.ix_(free, free)]
+    if one_by_one:
+        for c in range(len(cases)):
+            displacements[free, c] = np.linalg.solve(k_free, nodal[free, c])
+    elif len(cases):
+        displacements[free, :] = np.linalg.solve(k_free, nodal[free, :])
+    residuals = (
+        np.column_stack([stiffness @ displacements[:, c] - nodal[:, c] for c in range(len(cases))])
+        if len(cases)
+        else np.zeros((size, 0))
     )
-    reactions = tuple(
-        _reaction(i, model.supports[i], _support_node(mesh, i), residual)
-        for i in range(len(model.supports))
-    )
-    return CaseResult(case.name, spans, reactions)
+    return displacements, residuals, loads
 
 
-def _build_mesh(model: BeamModel, case: LoadCase, stations_per_span: int) -> _Mesh:
+def _build_mesh(
+    model: BeamModel, cases: Sequence[LoadCase], stations_per_span: int | None
+) -> _Mesh:
+    """Nodes at the stations (if any), the supports and every case's load positions."""
     node_x: list[tuple[float, ...]] = []
     first_node: list[int] = []
     station_nodes: list[tuple[int, ...]] = []
     next_first = 0
     for s, span_mm in enumerate(model.spans_mm):
-        stations = [span_mm * k / (stations_per_span - 1) for k in range(stations_per_span)]
-        positions = _merge(sorted([*stations, *_load_positions(case, s)]), span_mm)
+        if stations_per_span is None:
+            stations = [0.0, span_mm]
+        else:
+            stations = [span_mm * k / (stations_per_span - 1) for k in range(stations_per_span)]
+        breaks = [x for case in cases for x in _load_positions(case, s)]
+        positions = _merge(sorted([*stations, *breaks]), span_mm)
         node_x.append(positions)
         first_node.append(next_first)
         station_nodes.append(tuple(next_first + _nearest(positions, x) for x in stations))
@@ -200,26 +263,32 @@ def _element_intensities(
     return qa, qb
 
 
-def _assemble(
-    model: BeamModel, case: LoadCase, mesh: _Mesh
-) -> tuple[npt.NDArray[np.float64], list[Vector], list[tuple[float, float]]]:
-    """Global stiffness matrix, each element's consistent load vector and its downward end
-    intensities (element j joins global nodes j and j + 1)."""
+def _stiffness(model: BeamModel, mesh: _Mesh) -> npt.NDArray[np.float64]:
+    """Global stiffness matrix (element j joins global nodes j and j + 1)."""
     size = 2 * mesh.node_count
     stiffness = np.zeros((size, size))
-    element_loads: list[Vector] = []
-    intensities: list[tuple[float, float]] = []
     for s, positions in enumerate(mesh.node_x_mm):
         ei = model.ei_of_span(s)
         for k in range(len(positions) - 1):
             j = mesh.span_first_node[s] + k
-            xa, xb = positions[k], positions[k + 1]
             dofs = slice(2 * j, 2 * j + 4)
-            stiffness[dofs, dofs] += _element_stiffness(ei, xb - xa)
+            stiffness[dofs, dofs] += _element_stiffness(ei, positions[k + 1] - positions[k])
+    return stiffness
+
+
+def _element_loads(
+    model: BeamModel, case: LoadCase, mesh: _Mesh
+) -> tuple[list[Vector], list[tuple[float, float]]]:
+    """Each element's consistent load vector and its downward end intensities."""
+    element_loads: list[Vector] = []
+    intensities: list[tuple[float, float]] = []
+    for s, positions in enumerate(mesh.node_x_mm):
+        for k in range(len(positions) - 1):
+            xa, xb = positions[k], positions[k + 1]
             qa, qb = _element_intensities(case, s, xa, xb, model.spans_mm[s])
             intensities.append((qa, qb))
             element_loads.append(_consistent_loads(-qa, -qb, xb - xa))
-    return stiffness, element_loads, intensities
+    return element_loads, intensities
 
 
 def _nodal_loads(

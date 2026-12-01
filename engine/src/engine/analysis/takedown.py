@@ -19,7 +19,8 @@ step uses Qk,reduced only where imposed leads (EN 1991-1-1 cl. 6.2.2(2), VERIFY)
 import math
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import cached_property
 from itertools import pairwise
 from typing import Literal
 
@@ -36,7 +37,6 @@ from engine.analysis.calc_steps import support_label
 from engine.analysis.errors import AnalysisInputError
 from engine.calc_trace import CalcStep, trace
 from engine.codes.base import DesignCode, ImposedReduction
-from engine.loads.self_weight import self_weights, unit_weight_kN_per_m3
 from engine.model.elements import Column, Wall
 from engine.model.geometry import Storey
 from engine.model.loads import LineLoad
@@ -73,6 +73,10 @@ class Section:
 
     def carried(self) -> tuple[tuple[Source, float], ...]:
         """Every source carried, entering and from above added up per source."""
+        return self._carried
+
+    @cached_property
+    def _carried(self) -> tuple[tuple[Source, float], ...]:
         return _merged([*self.entering, *self.above])
 
     def total_N(self, symbol: str, roof: bool | None = None) -> float:
@@ -114,7 +118,7 @@ class Takedown:
 
 def takedown(project: Project, code: DesignCode) -> Takedown:
     context = line_context(project, code)
-    weights = self_weights(project, unit_weight_kN_per_m3(project.settings, code))
+    weights = context.weights
     own_weight = {(w.column_id, w.storey_id): w.total_N for w in weights.columns}
     own_weight |= {(w.wall_id, w.storey_id): w.total_N for w in weights.walls}
     storeys = project.storeys
@@ -328,7 +332,7 @@ def _section(
         (),
     )
     steps = _steps(project, code, storey, draft, [names[f] for f in floors], reduction)
-    return Section(**{**draft.__dict__, "steps": tuple(steps)})
+    return replace(draft, steps=tuple(steps))
 
 
 def _per_source(above: Sequence[Contribution]) -> tuple[Contribution, ...]:

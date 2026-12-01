@@ -23,15 +23,16 @@ from engine.analysis.beam_model import (
     PointLoad,
     SupportType,
 )
-from engine.analysis.beam_solver import solve
+from engine.analysis.beam_solver import reactions_many
 from engine.analysis.calc_steps import analysis_steps, support_label
 from engine.analysis.patterns import PatternResult, analyse_patterns
 from engine.analysis.slab_distribution import SlabDistribution, distribute_slabs
 from engine.calc_trace import CalcStep, trace
 from engine.codes.base import DesignCode
-from engine.loads.self_weight import self_weights, unit_weight_kN_per_m3
+from engine.loads.self_weight import SelfWeights, self_weights, unit_weight_kN_per_m3
 from engine.model.loads import CODE_ACTION, LineLoad, ProjectLoadType
 from engine.model.loads import PointLoad as AppliedPointLoad
+from engine.model.panels import detect_panels
 from engine.model.project import Project
 from engine.units import n_to_kn
 
@@ -90,12 +91,15 @@ class LineContext:
 
     beam_weight: dict[str, float]  # N/mm per beam
     slabs: tuple[SlabDistribution, ...]
+    weights: SelfWeights
 
 
 def line_context(project: Project, code: DesignCode) -> LineContext:
-    weights = self_weights(project, unit_weight_kN_per_m3(project.settings, code))
+    """Panels and self-weights worked out once and shared (spec 17 step 2a)."""
+    panels = {s.id: detect_panels(project, s.id) for s in project.storeys}
+    weights = self_weights(project, unit_weight_kN_per_m3(project.settings, code), panels)
     beam_weight = {w.beam_id: w.line_N_per_mm for w in weights.beams}
-    return LineContext(beam_weight, distribute_slabs(project, code))
+    return LineContext(beam_weight, distribute_slabs(project, code, weights, panels), weights)
 
 
 def analyse_storey(
@@ -260,8 +264,8 @@ def _analyse(
     sources = tuple(c.sources.values())
     loads = {k: tuple(v) for k, v in c.loads.items()}
     per_support: list[list[SourceReaction]] = [[] for _ in line.supports]
-    for source in sources:
-        continuous = solve(model, LoadCase(source.key, loads[source.key])).reactions
+    solved = reactions_many(model, [LoadCase(s.key, loads[s.key]) for s in sources])
+    for source, continuous in zip(sources, solved, strict=True):
         simple = _simple(model, loads[source.key])
         for i, reaction in enumerate(continuous):
             if line.supports[i].support != SupportType.FREE:

@@ -15,6 +15,7 @@ them). Not used for display; analysis (spec 15) reads it.
 """
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from engine.codes.base import DesignCode
@@ -82,14 +83,20 @@ def unit_weight_kN_per_m3(settings: ProjectSettings, code: DesignCode) -> float:
     return given if given is not None else code.concrete_unit_weight_kN_per_m3
 
 
-def self_weights(project: Project, unit_weight: float) -> SelfWeights:
-    """Self-weight of every slab, beam, column and wall; `unit_weight` in kN/m³."""
+def self_weights(
+    project: Project,
+    unit_weight: float,
+    panels: Mapping[str, tuple[Panel, ...]] | None = None,
+) -> SelfWeights:
+    """Self-weight of every slab, beam, column and wall; `unit_weight` in kN/m³. `panels` per
+    storey may be passed when the caller already has them."""
     gamma_N_per_mm3 = kn_per_m3_to_n_per_mm3(unit_weight)
     elements = project.elements
     order = [s.id for s in project.storeys]
     heights = {s.id: s.height_mm for s in project.storeys}
     nodes = {n.id: Point(n.x_mm, n.y_mm) for n in project.nodes}
-    panels = {sid: detect_panels(project, sid) for sid in order}
+    if panels is None:
+        panels = {sid: detect_panels(project, sid) for sid in order}
     slabs = [e for e in elements if isinstance(e, Slab)]
     beams = {e.id: e for e in elements if isinstance(e, Beam)}
 

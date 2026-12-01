@@ -22,7 +22,7 @@ from engine.analysis.beam_solver import (
     MERGE_TOLERANCE_RATIO,
     MIN_STATIONS_PER_SPAN,
     CaseResult,
-    solve,
+    solve_many,
 )
 from engine.analysis.errors import AnalysisInputError
 from engine.analysis.segments import moment_at, zero_shear_points
@@ -110,10 +110,8 @@ def analyse_patterns(
                 f"arrangement {arrangement.name!r} has {arrangement.span_count} spans, "
                 f"the beam has {model.span_count}"
             )
-    cases = tuple(
-        solve(model, combine(dead, imposed, arrangement), stations_per_span)
-        for arrangement in arrangements
-    )
+    combined = [combine(dead, imposed, arrangement) for arrangement in arrangements]
+    cases = solve_many(model, combined, stations_per_span)
     return PatternResult(
         arrangements=arrangements,
         cases=cases,

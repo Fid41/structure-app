@@ -24,7 +24,7 @@ distributed yet (validation blocks analysis for all of these: SLAB_LOAD_NOT_DIST
 
 import itertools
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -32,7 +32,7 @@ from engine.analysis.errors import AnalysisInputError
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.format import format_number
 from engine.codes.base import DesignCode
-from engine.loads.self_weight import self_weights, unit_weight_kN_per_m3
+from engine.loads.self_weight import SelfWeights, self_weights, unit_weight_kN_per_m3
 from engine.model.cantilever_slabs import outline as cantilever_outline
 from engine.model.elements import Beam, Slab, Wall
 from engine.model.grid_geometry import Point
@@ -115,13 +115,22 @@ class _Run:
     offset_mm: float  # distance of `a` along the member from its start
 
 
-def distribute_slabs(project: Project, code: DesignCode) -> tuple[SlabDistribution, ...]:
-    """The distribution of every slab, in model order."""
-    weights = self_weights(project, unit_weight_kN_per_m3(project.settings, code))
+def distribute_slabs(
+    project: Project,
+    code: DesignCode,
+    weights: SelfWeights | None = None,
+    panels: Mapping[str, tuple[Panel, ...]] | None = None,
+) -> tuple[SlabDistribution, ...]:
+    """The distribution of every slab, in model order. `weights` and `panels` (per storey)
+    may be passed when the caller already has them (spec 17 step 2a)."""
+    if panels is None:
+        panels = {s.id: detect_panels(project, s.id) for s in project.storeys}
+    if weights is None:
+        weights = self_weights(project, unit_weight_kN_per_m3(project.settings, code), panels)
     pressure = {w.slab_id: w.pressure_N_per_mm2 for w in weights.slabs}
-    panels = {s.id: detect_panels(project, s.id) for s in project.storeys}
+    runs = _runs(project)
     return tuple(
-        _distribute(project, e, pressure, weights.unit_weight_kN_per_m3, panels[e.storey_id])
+        _distribute(project, e, pressure, weights.unit_weight_kN_per_m3, panels[e.storey_id], runs)
         for e in project.elements
         if isinstance(e, Slab)
     )
@@ -133,6 +142,7 @@ def _distribute(
     sw_pressure_N_per_mm2: dict[str, float],
     unit_weight: float,
     panels: tuple[Panel, ...],
+    runs: Mapping[str, list[_Run]],
 ) -> SlabDistribution:
     if slab.id not in sw_pressure_N_per_mm2:
         raise AnalysisInputError(f"{slab.id}: its beams and walls no longer close one panel")
@@ -141,7 +151,6 @@ def _distribute(
         raise AnalysisInputError(unspread)  # SLAB_LOAD_NOT_DISTRIBUTED blocks analysis
     sources = _sources(project, slab, sw_pressure_N_per_mm2[slab.id])
     prefix = f"slab.{slab.id}.{GROUP}"
-    runs = _runs(project)
     if slab.cantilever is not None:
         method: Method = "cantilever"
         beam = runs[slab.boundary[0]][0]
@@ -230,7 +239,7 @@ def _panel_shares(
     panel: Panel,
     method: Method,
     boundary: Sequence[str],
-    runs: dict[str, list[_Run]],
+    runs: Mapping[str, list[_Run]],
 ) -> tuple[tuple[MemberShare, ...], list[tuple[str, str]]]:
     polygon = panel.polygon
     assert panel.lx_mm is not None
