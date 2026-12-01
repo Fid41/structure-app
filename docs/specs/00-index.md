@@ -58,6 +58,8 @@ Never paste a whole spec at once. Finish a step, check it, commit, then move on 
 | 27 | `27-hardening-and-release.md` | 7.1–7.5 | ✅ B |
 
 > **Build order change (founder, 2026-11-30):** spec 17 is built before spec 16. In the braced method wind only affects walls and cores, and 17 (with step 17b, the takedown view) makes the analysis visible first.
+>
+> **Build order change (founder, 2026-12-02):** spec 18 (beams in the building) is built next, also before spec 16: wind only affects walls and cores in the braced method, so beam design needs only the gravity analysis already stored. Order: 17 → 18 → 16 → 19 …
 
 ## Rules that apply to every spec
 - Engineering numbers come only from the Python engine.
