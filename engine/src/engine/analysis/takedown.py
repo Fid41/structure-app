@@ -18,7 +18,7 @@ step uses Qk,reduced only where imposed leads (EN 1991-1-1 cl. 6.2.2(2), VERIFY)
 
 import math
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from functools import cached_property
 from itertools import pairwise
@@ -118,7 +118,12 @@ class Takedown:
         )
 
 
-def takedown(project: Project, code: DesignCode) -> Takedown:
+def takedown(
+    project: Project,
+    code: DesignCode,
+    progress: Callable[[int, int, str], None] | None = None,
+) -> Takedown:
+    """`progress(done, total, storey name)` is called before each storey (spec 17 step 2b)."""
     context = line_context(project, code)
     weights = context.weights
     own_weight = {(w.column_id, w.storey_id): w.total_N for w in weights.columns}
@@ -131,6 +136,8 @@ def takedown(project: Project, code: DesignCode) -> Takedown:
     to_walls: dict[str, list[Contribution]] = defaultdict(list)
     for index in reversed(range(len(storeys))):
         storey = storeys[index]
+        if progress is not None:
+            progress(len(storeys) - 1 - index, len(storeys), storey.name)
         here = [
             e for e in project.elements if isinstance(e, Column | Wall) and _spans(order, e, index)
         ]

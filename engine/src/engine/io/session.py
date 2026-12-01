@@ -26,7 +26,7 @@ Rules (founder, unit 3.2):
 
 import os
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -60,12 +60,18 @@ from engine.io.project_store import (
 from engine.io.traces import StoredTrace, encode_trace
 from engine.io.underlay_inspect import Inspections
 from engine.io.underlay_jobs import InspectJobs
+from engine.jobs.runner import AnalysisJobs, JobKind, JobOutput, JobStatus
 from engine.model.commands import next_id
 from engine.model.geometry import stack_storeys
-from engine.model.project import Project, mark_results_out_of_date
+from engine.model.project import ElementResult, Project, mark_results_out_of_date
 from engine.model.settings import ProjectSettings, affects_design
 from engine.model.underlay_commands import ViewMemory, remembered_views, with_remembered_views
 from engine.model.underlays import DRAWING_PREFIX
+from engine.validation.rules import validate
+
+
+class AnalysisBlockedError(Exception):
+    """The model check finds errors: analysis is refused (422)."""
 
 
 class SessionStateError(Exception):
@@ -134,6 +140,7 @@ class ProjectSession:
         # Calc traces by element id (spec 17 step 2b); traces of deleted elements are kept
         # (an undo of the delete finds them) and pruned only on open and close.
         self._traces: dict[str, StoredTrace] = {}
+        self.analysis_jobs = AnalysisJobs(self._store_job)
         self.inspections = Inspections()
         self.inspect_jobs = InspectJobs(self.inspections)
         self._view_memory: ViewMemory = {}
@@ -215,26 +222,63 @@ class ProjectSession:
             notice = f"Recovered the snapshot from {local_time_text(backup.saved_at)}."
             return self._set(path, saved, notice, geometry, traces)
 
-    def apply_run(self, output: RunOutput, only: set[str] | None = None) -> tuple[str, ...]:
-        """Store a run's results and traces for the elements that still exist (and are in
-        `only`, when given), then mark what was edited since the run's snapshot out of date.
-        Not an undoable edit: results are not the model. Returns the ids written."""
+    def apply_run(self, output: RunOutput, only: Collection[str] | None = None) -> tuple[str, ...]:
+        """Store a run's results and calc traces (encoded here); see `apply_results`."""
+        traces = {k: encode_trace(output.hashes[k], v) for k, v in output.steps.items()}
+        return self.apply_results(output.results, traces, only)
+
+    def apply_results(
+        self,
+        results: Sequence[ElementResult],
+        traces: Mapping[str, StoredTrace],
+        only: Collection[str] | None = None,
+    ) -> tuple[str, ...]:
+        """Store results and traces for the elements that still exist (and are in `only`,
+        when given), then mark what was edited since the run's snapshot out of date. Not an
+        undoable edit: results are not the model. Returns the ids written."""
         with self.lock:
             project = self.current().project
             existing = {e.id for e in project.elements}
             written = {
                 r.element_id: r
-                for r in output.results
+                for r in results
                 if r.element_id in existing and (only is None or r.element_id in only)
             }
             for element_id in written:
-                self._traces[element_id] = encode_trace(
-                    output.hashes[element_id], output.steps.get(element_id, ())
-                )
+                if element_id in traces:
+                    self._traces[element_id] = traces[element_id]
             kept = tuple(r for r in project.results if r.element_id not in written)
             updated = project.model_copy(update={"results": (*kept, *written.values())})
             self.edit(refresh_status(updated)[0])
             return tuple(written)
+
+    def start_analysis(self, kind: JobKind) -> JobStatus:
+        """Analyse the building in a child process (spec 17 step 2b-2). Refused while the
+        model check finds errors (as the UI's gate) and, for a re-run, when nothing is out of
+        date. A re-run analyses the whole building (loads flow through it) and stores only
+        the elements that were out of date or had no result."""
+        with self.lock:
+            project = self.current().project
+            errors = validate(project).error_count
+            if errors:
+                noun = "error" if errors == 1 else "errors"
+                raise AnalysisBlockedError(
+                    f"the model has {errors} {noun}; fix them before analysing (see Model check)"
+                )
+            only: frozenset[str] | None = None
+            if kind == "rerun_stale":
+                status = {r.element_id: r.status for r in project.results}
+                only = frozenset(
+                    e.id
+                    for e in project.elements
+                    if status.get(e.id, "out_of_date") == "out_of_date"
+                )
+                if not only:
+                    raise SessionStateError("nothing is out of date")
+            return self.analysis_jobs.start(kind, project.model_dump_json(), only)
+
+    def _store_job(self, output: JobOutput) -> int:
+        return len(self.apply_results(output.results, output.traces, output.only))
 
     def trace(self, element_id: str) -> StoredTrace | None:
         with self.lock:
@@ -450,6 +494,7 @@ class ProjectSession:
         with self.lock:
             if self.path is None:
                 return False
+            self.analysis_jobs.cancel_all()  # a running analysis is of this project
             if self.project is not None and self._prune_traces(self.project):
                 self._dirty = True  # the pruned traces are saved with the closing flush
             try:
@@ -495,6 +540,7 @@ class ProjectSession:
         self._geometry = dict(geometry)
         self._traces = dict(traces)
         self._prune_traces(project)
+        self.analysis_jobs.cancel_all()
         self.inspect_jobs.cancel_all()
         self.inspections.clear()
         self._view_memory = remembered_views(project)
