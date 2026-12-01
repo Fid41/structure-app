@@ -42,6 +42,9 @@ from .underlay_children import (
     silent_child,
 )
 
+# Timing-sensitive (timers, child processes, time bounds): run in the serial pass.
+pytestmark = pytest.mark.timing
+
 NOW = datetime(2026, 11, 19, 9, 0, tzinfo=UTC)
 AUTOSAVE_BUDGET_s = 1.0  # founder (spec 11 step 2)
 WAIT_s = 30.0  # spawning a child takes about half a second

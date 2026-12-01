@@ -17,7 +17,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx2>=2.16", "pypdf>=7.1"]
+dev = [
+    "pytest>=8",
+    "pytest-xdist==3.8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "httpx2>=2.16",
+    "pypdf>=7.1",
+]
 
 [tool.setuptools.dynamic]
 version = { attr = "engine.__version__" }
@@ -61,3 +68,6 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
 filterwarnings = ["error"]
+markers = [
+    "timing: timing-sensitive (timers, child processes, time bounds); run serially, not under xdist",
+]

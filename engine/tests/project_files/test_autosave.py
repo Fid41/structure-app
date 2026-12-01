@@ -20,6 +20,9 @@ from engine.io.project_store import open_project
 from engine.io.session import ProjectSession, SaveState
 from engine.model.settings import ProjectSettings
 
+# Timing-sensitive (timers, child processes, time bounds): run in the serial pass.
+pytestmark = pytest.mark.timing
+
 FAST_S = 0.05
 
 

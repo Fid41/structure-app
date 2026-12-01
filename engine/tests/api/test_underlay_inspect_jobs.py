@@ -19,6 +19,9 @@ from .test_project import TOKEN
 from .test_underlays import finished_job
 from .underlay_samples import write_plan_dxf
 
+# Timing-sensitive (timers, child processes, time bounds): run in the serial pass.
+pytestmark = pytest.mark.timing
+
 QUICK_s = 1.0
 
 

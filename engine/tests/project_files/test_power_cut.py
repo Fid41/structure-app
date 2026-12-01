@@ -15,12 +15,16 @@ from engine.io.session import ProjectSession, SaveState
 from engine.model.settings import ProjectSettings
 from project_files.power_cut import power_cut_while_writing
 
+# Timing-sensitive (timers, child processes, time bounds): run in the serial pass.
+pytestmark = pytest.mark.timing
+
 WAIT_s = 5.0
 
 
 def test_other_sessions_save_normally_during_a_power_cut(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+
     other = ProjectSession(autosave_delay_s=0.05, autosave_max_wait_s=0.05)
     other_path = tmp_path / "other.mtsd"
     other.create(other_path, ProjectSettings())

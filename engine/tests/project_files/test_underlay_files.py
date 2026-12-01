@@ -165,6 +165,7 @@ def test_drawing_ids_are_never_reused_in_a_session(tmp_path: Path) -> None:
     session.close()
 
 
+@pytest.mark.timing
 def test_autosave_with_a_200k_entity_underlay_is_under_1_s(tmp_path: Path) -> None:
     path = tmp_path / "job.mtsd"
     session, blob = open_with_underlay(path, big_drawing())

@@ -15,7 +15,7 @@
     "lint:format": "prettier --check .",
     "lint:py": "node scripts/py.mjs -m ruff check . && node scripts/py.mjs -m ruff format --check .",
     "typecheck": "npm run typecheck -w ui && npm run typecheck -w app && node scripts/py.mjs -m mypy",
-    "test": "npm run test -w ui && npm run test -w app && node --test scripts/devPort.test.mjs scripts/uiProductionBuild.test.mjs && node scripts/py.mjs -m pytest",
+    "test": "npm run test -w ui && npm run test -w app && node --test scripts/devPort.test.mjs scripts/uiProductionBuild.test.mjs && node scripts/py.mjs -m pytest -n 4 -m \"not timing\" && node scripts/py.mjs -m pytest -m timing",
     "format": "prettier --write . && node scripts/py.mjs -m ruff format ."
   },
   "devDependencies": {
