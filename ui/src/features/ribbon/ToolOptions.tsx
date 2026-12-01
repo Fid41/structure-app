@@ -4,9 +4,12 @@
 import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
 import { Select } from "../../components/Select";
-import { soilChoice } from "../canvas/foundations";
+import { useId } from "react";
+import { Tooltip } from "../../components/Tooltip";
+import { focusRing } from "../../components/styles";
+import { placeBlocker, soilChoice } from "../canvas/foundations";
 import { shownStoreyId, useEditorStore } from "../editor/editorStore";
-import { onLowestStorey, placeFoundation } from "../editor/useEditorShortcuts";
+import { placeFoundation } from "../editor/useEditorShortcuts";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useUnderlayStore } from "../underlay/underlayStore";
 
@@ -54,10 +57,12 @@ export function FoundationOptions() {
   const options = useEditorStore((s) => s.foundationOptions);
   const setOptions = useEditorStore((s) => s.setFoundationOptions);
   const supports = useEditorStore((s) => s.foundationSupports);
-  useEditorStore((s) => s.currentStoreyId); // re-render when the shown storey changes
-  if (soils === undefined) return null;
+  const currentStoreyId = useEditorStore((s) => s.currentStoreyId);
+  const view = useGridsStoreysStore((s) => s.view);
+  if (soils === undefined || view === null) return null;
   const soil = soilChoice(soils, options.soilId);
-  const ready = soil !== null && supports.length > 0 && onLowestStorey();
+  const shown = shownStoreyId(currentStoreyId, view.storeys);
+  const reason = placeBlocker(view, shown, options.soilId, supports);
   return (
     <>
       <div className="w-48">
@@ -90,10 +95,38 @@ export function FoundationOptions() {
           }
         />
       </div>
-      <Button disabled={!ready} onClick={() => void placeFoundation()}>
+      <ReasonButton reason={reason} onClick={() => void placeFoundation()}>
         Place foundation
-      </Button>
+      </ReasonButton>
     </>
+  );
+}
+
+/** A tool-option button that says why it is unavailable: a disabled button gets no pointer
+ * or focus events, so the reason sits on a focusable wrapper (tooltip) and is the button's
+ * accessible description, as on the ribbon commands. */
+function ReasonButton({
+  reason,
+  onClick,
+  children,
+}: {
+  reason: string | null;
+  onClick: () => void;
+  children: string;
+}) {
+  const reasonId = useId();
+  if (reason === null) return <Button onClick={onClick}>{children}</Button>;
+  return (
+    <Tooltip content={reason}>
+      <span tabIndex={0} className={`inline-flex cursor-not-allowed rounded ${focusRing}`}>
+        <Button disabled aria-describedby={reasonId} className="pointer-events-none">
+          {children}
+        </Button>
+        <span id={reasonId} className="sr-only">
+          {reason}
+        </span>
+      </span>
+    </Tooltip>
   );
 }
 

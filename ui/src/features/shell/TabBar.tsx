@@ -38,6 +38,7 @@ export const MODEL_ACTIONS: readonly { label: string; icon: LucideIcon }[] = [
   { label: "Design", icon: DraftingCompass },
 ];
 export const PDF_REASON = "Run a design first";
+export const CHECK_RUNNING_REASON = "The model check is running";
 const QUICK_BEAM = "Quick Design: Beam";
 
 /** Fitting level: 0 full, 1 action icons, 1 + n icons and the last n tabs under More. */
@@ -257,11 +258,10 @@ function ModelActions({ iconOnly }: { iconOnly: boolean }) {
   };
   return (
     <div className="flex items-center gap-2" role="toolbar" aria-label="Model actions">
-      {projectOpen ? (
+      {projectOpen && !running ? (
         <Tooltip content="Check the model for problems (Model check)">
           <Button
             variant="secondary"
-            disabled={running}
             aria-label={iconOnly ? "Validate" : undefined}
             onClick={validate}
             className={`whitespace-nowrap ${iconOnly ? "px-2" : ""}`}
@@ -274,7 +274,7 @@ function ModelActions({ iconOnly }: { iconOnly: boolean }) {
           label="Validate"
           icon={ShieldCheck}
           iconOnly={iconOnly}
-          reason={NO_PROJECT_REASON}
+          reason={projectOpen ? CHECK_RUNNING_REASON : NO_PROJECT_REASON}
           variant="secondary"
         />
       )}

@@ -23,14 +23,16 @@ import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
 import { useCanvasStore } from "./canvasStore";
 import {
   ALL_TAKEN_NOTICE,
+  CHOOSE_SOIL_HINT,
+  FOUNDATION_START_HINT,
   NO_SOIL_HINT,
   freeColumns,
   lowestStoreyHint,
+  pickableSelection,
   selectAllNotice,
   soilChoice,
   toggled,
 } from "./foundations";
-import { FOUNDATION_START_HINT } from "./ToolStatus";
 import { elementAt, storeyPlans } from "./placement";
 import type { ViewTransform } from "./transform";
 
@@ -336,5 +338,73 @@ describe("helpers", () => {
     expect(soilChoice(soils.slice(0, 1), "SP9")).toBe("SP1");
     expect(toggled(["C1", "C2"], "C1")).toEqual(["C2"]);
     expect(toggled(["C1"], "C3")).toEqual(["C1", "C3"]);
+  });
+});
+
+// Place foundation is a disabled button in some states: its reason must show on hover and be
+// its accessible description, in every state (reported from the real app: no tooltip).
+describe("Place foundation says why it is unavailable", () => {
+  const reason = () => {
+    const button = place();
+    return document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent;
+  };
+
+  it("no soil, off the lowest storey, nothing picked, no soil chosen among two", async () => {
+    await openPlan("load"); // no soil yet
+    foundationTool();
+    expect(place()).toBeDisabled();
+    expect(reason()).toBe(NO_SOIL_HINT);
+    // the reason is on a focusable wrapper: the tooltip shows on hover or focus
+    const wrapper = place().parentElement;
+    expect(wrapper).toHaveAttribute("tabindex", "0");
+    act(() => useEditorStore.getState().setCurrentStorey("S2"));
+    expect(reason()).toBe(lowestStoreyHint("Ground"));
+  });
+
+  it("one soil: nothing picked says how to pick; Ctrl+A makes it available", async () => {
+    await openPlan("soil-add");
+    foundationTool();
+    expect(reason()).toBe(FOUNDATION_START_HINT);
+    ctrlA();
+    expect(place()).toBeEnabled();
+    expect(place()).not.toHaveAttribute("aria-describedby");
+  });
+
+  it("two soils and none chosen: the button and the status line say so", async () => {
+    await openPlan("soil-add-sand");
+    foundationTool();
+    ctrlA();
+    expect(useEditorStore.getState().foundationSupports).toEqual(["C1", "C2", "C3"]);
+    expect(place()).toBeDisabled();
+    expect(reason()).toBe(CHOOSE_SOIL_HINT);
+    expect(toolStatus()).toHaveTextContent(`· ${CHOOSE_SOIL_HINT}`);
+    fireEvent.change(within(tools()).getByRole("combobox", { name: "Soil profile" }), {
+      target: { value: "SP2" },
+    });
+    expect(place()).toBeEnabled();
+    expect(toolStatus()).not.toHaveTextContent(CHOOSE_SOIL_HINT);
+  });
+});
+
+describe("columns selected before the Foundation tool", () => {
+  it("start picked when they stand on the lowest storey (Shift+F and the ribbon)", async () => {
+    await openPlan("soil-add");
+    act(() => useSelectionStore.getState().select(["element:C2", "element:C4", "element:W1"]));
+    foundationTool(); // C4 stands on the first floor only: not picked
+    expect(useEditorStore.getState().foundationSupports).toEqual(["C2", "W1"]);
+    expect(toolStatus()).toHaveTextContent("Selected: C2, W1");
+    act(() => useEditorStore.getState().setTool("select"));
+    act(() => useSelectionStore.getState().select(["element:C3"]));
+    fireEvent.click(within(tools()).getByRole("button", { name: "Foundation" }));
+    expect(useEditorStore.getState().foundationSupports).toEqual(["C3"]);
+    expect(place()).toBeEnabled();
+  });
+
+  it("pickableSelection ignores other kinds and elements off the lowest storey", () => {
+    const view = stateAfter("soil-add", FOUNDATION_STEPS).view;
+    expect(
+      pickableSelection(view, ["grid:G1", "element:C4", "element:C1", "storey:S1", "element:W1"]),
+    ).toEqual(["C1", "W1"]);
+    expect(pickableSelection(null, ["element:C1"])).toEqual([]);
   });
 });

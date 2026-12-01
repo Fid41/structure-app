@@ -11,7 +11,13 @@ import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import { toggleShownUnderlay } from "../underlay/shownUnderlay";
-import { freeColumns, lowestStorey, selectAllNotice, soilChoice } from "../canvas/foundations";
+import {
+  freeColumns,
+  lowestStorey,
+  pickableSelection,
+  selectAllNotice,
+  soilChoice,
+} from "../canvas/foundations";
 import { shownStoreyId, useEditorStore, type SlabCantileverTarget } from "./editorStore";
 
 /** Esc: drop a pending beam start or wall, else go back to Select, else clear the
@@ -62,6 +68,16 @@ export function selectFreeColumns(): void {
   if (!onLowestStorey()) return;
   const { free, taken } = freeColumns(useGridsStoreysStore.getState().view);
   useEditorStore.getState().setFoundationSupports(free, selectAllNotice(free.length, taken));
+}
+
+/** The Foundation tool (Shift+F or the ribbon), starting with the selected columns and walls
+ * that stand on the lowest storey already picked. */
+export function startFoundationTool(): void {
+  const editor = useEditorStore.getState();
+  editor.setTool("foundation");
+  const view = useGridsStoreysStore.getState().view;
+  const picked = pickableSelection(view, useSelectionStore.getState().selectedIds);
+  if (picked.length > 0) useEditorStore.getState().setFoundationSupports(picked);
 }
 
 /** Send a foundation under the picked supports with the chosen type and soil (Enter or
@@ -121,7 +137,7 @@ export function useToolShortcuts(): void {
       }
       if (event.shiftKey) {
         if (key !== "f") return;
-        editor.setTool("foundation");
+        startFoundationTool();
         event.preventDefault();
         return;
       }

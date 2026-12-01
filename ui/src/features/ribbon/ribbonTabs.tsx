@@ -51,7 +51,11 @@ import {
 } from "lucide-react";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { useEditorStore, type Tool } from "../editor/editorStore";
-import { requestDelete, rotateSelectedColumns } from "../editor/useEditorShortcuts";
+import {
+  requestDelete,
+  rotateSelectedColumns,
+  startFoundationTool,
+} from "../editor/useEditorShortcuts";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { SELECT_REASON, targetsFor } from "../loads/loadTargets";
 import { useLoadsStore, type LoadKind } from "../loads/loadsStore";
@@ -164,7 +168,14 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
     label: string,
     icon: RibbonCommand["icon"],
     keys: string,
-  ): RibbonCommand => ({ id, label, icon, keys, pressed: tool === id, run: () => setTool(id) });
+  ): RibbonCommand => ({
+    id,
+    label,
+    icon,
+    keys,
+    pressed: tool === id,
+    run: id === "foundation" ? startFoundationTool : () => setTool(id),
+  });
   const pdf: RibbonCommand = {
     id: "pdf",
     label: "Calc sheet PDF",

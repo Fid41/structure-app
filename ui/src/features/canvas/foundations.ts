@@ -10,6 +10,8 @@ export type FoundationPlan = ModelView["foundations"][number];
 export type SoilView = ModelView["soils"][number];
 
 export const NO_SOIL_HINT = "Add a soil profile first (Soils)";
+export const CHOOSE_SOIL_HINT = "Choose a soil profile";
+export const FOUNDATION_START_HINT = "Click columns or walls, or Ctrl+A for the free columns";
 export const ALL_TAKEN_NOTICE = "All columns have foundations";
 
 /** "Foundations are placed on the lowest storey (Ground)". */
@@ -45,6 +47,43 @@ export function selectAllNotice(free: number, taken: number): string {
 export function soilChoice(soils: readonly SoilView[], chosen: string | null): string | null {
   if (chosen !== null && soils.some((s) => s.id === chosen)) return chosen;
   return soils.length === 1 ? (soils[0]?.id ?? null) : null;
+}
+
+/** Why Place foundation is unavailable, or null when it can run. One source for the button's
+ * reason and the status line: off the lowest storey, no soil, nothing picked, no soil
+ * chosen among several. */
+export function placeBlocker(
+  view: ModelView | null,
+  shownStoreyId: string | null,
+  chosenSoil: string | null,
+  supports: readonly string[],
+): string | null {
+  const lowest = lowestStorey(view);
+  if (view === null || lowest === null || shownStoreyId !== lowest.id)
+    return lowestStoreyHint(lowest?.name ?? "");
+  if (view.soils.length === 0) return NO_SOIL_HINT;
+  if (supports.length === 0) return FOUNDATION_START_HINT;
+  if (soilChoice(view.soils, chosenSoil) === null) return CHOOSE_SOIL_HINT;
+  return null;
+}
+
+/** The selected columns and walls that stand on the lowest storey, in selection order: the
+ * Foundation tool starts with them picked. */
+export function pickableSelection(
+  view: ModelView | null,
+  selectedKeys: readonly string[],
+): string[] {
+  const lowest = lowestStorey(view);
+  if (view === null || lowest === null) return [];
+  const standing = new Set(
+    [...view.columns, ...view.walls]
+      .filter((e) => e.storey_ids.includes(lowest.id))
+      .map((e) => e.id),
+  );
+  return selectedKeys
+    .filter((k) => k.startsWith("element:"))
+    .map((k) => k.slice("element:".length))
+    .filter((id) => standing.has(id));
 }
 
 /** The column or wall under `p` (columns on top), for the Foundation tool. */

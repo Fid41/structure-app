@@ -13,6 +13,7 @@ import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { resetProjectStore, useProjectStore } from "../project/projectStore";
 import { resetQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { useSelectionStore } from "../selection/selectionStore";
+import { useValidationStore } from "../validation/validationStore";
 import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, LAYOUT_STORAGE_KEY, useLayoutStore } from "../shell/layoutStore";
 import { groupModes, ribbonLevels, type RibbonGroup } from "./Ribbon";
@@ -280,5 +281,61 @@ describe("fitting", () => {
     expect(groupModes(groups, 1)).toEqual(["large", "large", "small"]);
     expect(groupModes(groups, 3)).toEqual(["small", "small", "small"]);
     expect(groupModes(groups, 5)).toEqual(["menu", "small", "menu"]);
+  });
+});
+
+describe("every unavailable command says why", () => {
+  // A disabled button gets no pointer events, so its reason must be the button's description
+  // and the tooltip must sit on a focusable wrapper (founder bug: Place foundation showed
+  // the not-allowed cursor with no reason).
+  const TABS = ["Project", "Grids", "Storeys", "Elements", "Loads", "Soils", "Results"];
+  const TOOLS = ["select", "column", "beam", "slab", "wall", "foundation"] as const;
+
+  function checkDisabled(container: HTMLElement, where: string): number {
+    const disabled = within(container)
+      .queryAllByRole("button")
+      .filter((b) => (b as HTMLButtonElement).disabled);
+    for (const b of disabled) {
+      const name = `${where}: ${b.getAttribute("aria-label") ?? b.textContent}`;
+      expect(reasonOf(b)?.trim(), name).toBeTruthy();
+      expect(b.parentElement?.getAttribute("tabindex"), name).toBe("0");
+    }
+    return disabled.length;
+  }
+
+  it("on every tab, with every Elements tool, and in Model actions", async () => {
+    await openApp();
+    let checked = checkDisabled(screen.getByRole("toolbar", { name: "Model actions" }), "Model");
+    for (const tab of TABS) {
+      openTab(tab);
+      if (tab !== "Elements") {
+        checked += checkDisabled(ribbon(tab), tab);
+        continue;
+      }
+      for (const tool of TOOLS) {
+        act(() => useEditorStore.getState().setTool(tool));
+        checked += checkDisabled(ribbon(tab), `${tab} (${tool} tool)`);
+      }
+    }
+    // Rotate, Delete, 3D-coming, Place foundation (no soil) and others are disabled here
+    expect(checked).toBeGreaterThan(5);
+    openTab("Elements");
+    expect(button("Elements", "Place foundation")).toBeDisabled();
+  });
+
+  it("Validate says why while the model check runs", async () => {
+    await openApp();
+    act(() => useValidationStore.setState({ running: true }));
+    const actions = screen.getByRole("toolbar", { name: "Model actions" });
+    const validate = within(actions).getByRole("button", { name: "Validate" });
+    expect(validate).toBeDisabled();
+    expect(reasonOf(validate)).toBe("The model check is running");
+    checkDisabled(actions, "Model");
+  });
+
+  it("without a project, in Model actions", async () => {
+    await openApp("load", false);
+    const count = checkDisabled(screen.getByRole("toolbar", { name: "Model actions" }), "Model");
+    expect(count).toBeGreaterThanOrEqual(4);
   });
 });
