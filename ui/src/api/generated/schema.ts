@@ -3852,7 +3852,7 @@ export interface components {
             /** Out Of Date */
             out_of_date: boolean;
             /** Steps */
-            steps: components["schemas"]["JsonValue"][];
+            steps: components["schemas"]["CalcStepModel"][];
         };
         /**
          * TransformOut

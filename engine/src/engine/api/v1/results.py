@@ -6,9 +6,10 @@ marks it). 404 when the element has no stored trace; 409 when no project is open
 """
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, JsonValue
+from pydantic import BaseModel
 
 from engine.analysis.dependencies import input_hashes
+from engine.calc_trace.schemas import CalcStepModel
 from engine.io.traces import decode_trace
 
 from .project import run_session_action, session_of
@@ -21,7 +22,7 @@ class TraceResponse(BaseModel):
     input_hash: str  # of the run that produced the steps
     current_hash: str | None  # the element's inputs now (None: element deleted)
     out_of_date: bool
-    steps: list[JsonValue]  # CalcStepModel documents, as the calc panel renders them
+    steps: list[CalcStepModel]  # as the calc panel renders them
 
 
 @router.get("/results/{element_id}/trace")
@@ -39,7 +40,7 @@ def get_trace(request: Request, element_id: str) -> TraceResponse:
             input_hash=stored.input_hash,
             current_hash=current,
             out_of_date=current != stored.input_hash,
-            steps=decode_trace(stored),
+            steps=[CalcStepModel.model_validate(d) for d in decode_trace(stored)],
         )
 
     return run_session_action(run)

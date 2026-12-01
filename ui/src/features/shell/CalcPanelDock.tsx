@@ -5,7 +5,10 @@ import { IconButton } from "../../components/IconButton";
 import { ResizeHandle, useResizableWidth } from "../../components/ResizeHandle";
 import { focusRing } from "../../components/styles";
 import { PropertiesPanel } from "../properties/PropertiesPanel";
+import { useProjectStore } from "../project/projectStore";
 import { QuickBeamCalc } from "../quick-beam/QuickBeamCalc";
+import { ElementTrace } from "../results/ElementTrace";
+import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import {
   CALC_PANEL_MAX_WIDTH_PX,
   CALC_PANEL_MIN_WIDTH_PX,
@@ -103,11 +106,26 @@ export function CalcPanelDock() {
           <PropertiesPanel />
         </RadixTabs.Content>
         <RadixTabs.Content value="calc" className="min-h-0 flex-1 overflow-auto p-3 text-sm">
-          <QuickBeamCalc
-            empty={<p className="text-text-muted">Select an element to see its calculations.</p>}
-          />
+          <CalcContent />
         </RadixTabs.Content>
       </RadixTabs.Root>
     </aside>
+  );
+}
+
+/** The Calculations tab: the selected project element's analysis trace (one element
+ * selected, not in Quick Design), else the quick beam result. */
+function CalcContent() {
+  const projectOpen = useProjectStore((s) => s.opened !== null);
+  const quickBeam = useLayoutStore((s) => s.mainView === "quickBeam");
+  const only = useSelectionStore((s) => {
+    const elements = selectedOfKind(s.selectedIds, "element");
+    return elements.length === 1 ? (elements[0] ?? null) : null;
+  });
+  if (projectOpen && !quickBeam && only !== null) return <ElementTrace elementId={only} />;
+  return (
+    <QuickBeamCalc
+      empty={<p className="text-text-muted">Select an element to see its calculations.</p>}
+    />
   );
 }

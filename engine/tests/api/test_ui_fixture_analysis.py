@@ -2,8 +2,9 @@
 
 One storey, grid A-B / 1-2: columns C1 on A/1 and C2 on B/1, beam B1 between them (the model
 check gives two warnings: no foundations). Validate, analyse (job J1, done), the view after
-it; edit C1 (out of date), validate, re-run out-of-date (J2), the view after it; a job held
-part-way (J3, progress "Analysing L3 (2/4)") then cancelled; a job whose child fails (J4).
+it and the traces of C1 and B1; edit C1 (out of date, its trace too), validate, re-run
+out-of-date (J2), the view after it; a job held part-way (J3, progress "Analysing L3 (2/4)")
+then cancelled; a job whose child fails (J4).
 
 Regenerate after an intended engine change:
     UPDATE_UI_FIXTURES=1 pytest tests/api/test_ui_fixture_analysis.py
@@ -70,17 +71,22 @@ STEPS: list[tuple[str, str, str, Any, int]] = [
     ("c2", "POST", "commands", _column(6000), 200),
     ("b1", "POST", "commands", _B1, 200),
     ("load", "GET", "project/grids-storeys", None, 200),
+    ("trace-before-run", "GET", "results/C1/trace", None, 404),
     ("validate", "POST", "validate", None, 200),
     ("analyse", "POST", "jobs/analyse", None, 200),
     ("#join J1", "", "", None, 0),
     ("job-done", "GET", "jobs/J1", None, 200),
     ("view-after-run", "GET", "project/grids-storeys", None, 200),
+    ("trace-c1", "GET", "results/C1/trace", None, 200),
+    ("trace-b1", "GET", "results/B1/trace", None, 200),
     ("edit", "POST", "commands", _EDIT, 200),
+    ("trace-c1-stale", "GET", "results/C1/trace", None, 200),
     ("validate-after-edit", "POST", "validate", None, 200),
     ("rerun", "POST", "jobs/rerun-stale", None, 200),
     ("#join J2", "", "", None, 0),
     ("rerun-done", "GET", "jobs/J2", None, 200),
     ("view-after-rerun", "GET", "project/grids-storeys", None, 200),
+    ("trace-c1-rerun", "GET", "results/C1/trace", None, 200),
     ("#child progress", "", "", None, 0),
     ("analyse-held", "POST", "jobs/analyse", None, 200),
     ("#started J3", "", "", None, 0),
@@ -176,6 +182,15 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
         "running",
         "Analysing L3 (2/4)",
     )
+    # traces: none before a run; the column's takedown by storey; out of date after the edit
+    assert by_name["trace-before-run"] == {"detail": "C1 has no stored calc trace"}
+    trace = by_name["trace-c1"]
+    assert not trace["out_of_date"] and trace["input_hash"] == trace["current_hash"]
+    assert {st["group"] for st in trace["steps"]} == {"takedown"}
+    assert all(st["id"].startswith("column.C1.takedown.S1.") for st in trace["steps"])
+    assert {st["group"] for st in by_name["trace-b1"]["steps"]} >= {"loads", "analysis"}
+    assert by_name["trace-c1-stale"]["out_of_date"]
+    assert not by_name["trace-c1-rerun"]["out_of_date"]
     assert by_name["cancel"]["state"] == "cancelled"
     assert by_name["settings-unit-weight"]["marked_out_of_date"] == 3
     view = by_name["view-after-settings"]["view"]

@@ -7445,7 +7445,7 @@
           },
           "steps": {
             "items": {
-              "$ref": "#/components/schemas/JsonValue"
+              "$ref": "#/components/schemas/CalcStepModel"
             },
             "title": "Steps",
             "type": "array"

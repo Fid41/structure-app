@@ -43,12 +43,16 @@ const LOCATION_LABELS: [RegExp, (m: RegExpExecArray) => string][] = [
 /**
  * The section a step belongs to, from its id `<element>.<id>.<group>.<location>.<key>`:
  * "span1" → "Span 1", "supportB" → "Support B", "span1-left" → "Span 1, left end".
- * Null when the id has no location part.
+ * A name in `names` (e.g. storey id → storey name) wins. Null when the id has no location part.
  */
-export function stepLocation(step: CalcStep): string | null {
+export function stepLocation(
+  step: CalcStep,
+  names?: Readonly<Record<string, string>>,
+): string | null {
   const parts = step.id.split(".");
   if (parts.length < 5 || parts[2] !== step.group) return null;
-  return locationLabel(parts[3] ?? "");
+  const location = parts[3] ?? "";
+  return names?.[location] ?? locationLabel(location);
 }
 
 /** Engine location name as shown: "span1" → "Span 1", "supportB" → "Support B". */

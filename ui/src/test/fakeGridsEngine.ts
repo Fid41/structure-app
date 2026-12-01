@@ -121,11 +121,11 @@ export function installLoadsReplay(from = "load") {
 }
 
 const ANALYSIS_ROUTES =
-  /^\/api\/v1\/(project\/(grids|storeys|view|settings)|commands|undo|redo|validate|jobs)/;
+  /^\/api\/v1\/(project\/(grids|storeys|view|settings)|commands|undo|redo|validate|jobs|results)/;
 // Job polls answer from the recording; the view read after a run is the state after the last
 // step replayed (spec 17 step 2c).
 const ANALYSIS_GETS = /^\/api\/v1\/jobs\//;
-const ANALYSIS_STATE_GETS = /^\/api\/v1\/project\/grids-storeys$/;
+const ANALYSIS_STATE_GETS = /^\/api\/v1\/(project\/grids-storeys$|results\/)/;
 
 /** Replay the analysis session (spec 17 step 2c) from the state after step `from`. */
 export function installAnalysisReplay(from = "load") {
@@ -168,7 +168,7 @@ function installReplay(
     if (method === "GET" && stateGets?.test(path)) {
       const step = stateGet(steps, path, last);
       return Promise.resolve(
-        step ? json(step.response) : json({ detail: `no recorded ${path}` }, 500),
+        step ? json(step.response, step.status) : json({ detail: `no recorded ${path}` }, 500),
       );
     }
     if (method === "GET" && !recordedGets?.test(path)) return Promise.resolve(json(current));
@@ -178,7 +178,8 @@ function installReplay(
       s.method === method && s.route === path && sameJson(s.body, body);
     const index = steps.findIndex((s, i) => i > last && matches(s));
     const step = index >= 0 ? steps[index] : steps.find(matches);
-    if (index >= 0) last = index;
+    // A model check reads the model: it does not move the replay on.
+    if (index >= 0 && !path.endsWith("/validate")) last = index;
     if (!step) {
       const detail = `no recorded engine response for ${method} ${path} ${JSON.stringify(body)}`;
       return Promise.resolve(json({ detail }, 500));
