@@ -43,12 +43,16 @@ describe("repaint time (step 2: colour changes never rebuild)", () => {
       }
       all.push(performance.now() - start);
     }
-    const start = performance.now();
-    for (const id of ids.slice(0, 2)) {
-      const mesh = owner.get(id);
-      if (mesh) paint(mesh, id, [1, 1, 1]);
+    const hovers: number[] = [];
+    for (let run = 0; run < 3; run++) {
+      const start = performance.now();
+      for (const id of ids.slice(0, 2)) {
+        const mesh = owner.get(id);
+        if (mesh) paint(mesh, id, [1, 1, 1]);
+      }
+      hovers.push(performance.now() - start);
     }
-    const one = performance.now() - start;
+    const one = Math.min(...hovers); // best of 3 (founder)
     console.info(
       `3D repaint, 15 storeys: all ${all.map((t) => t.toFixed(1)).join(", ")} ms; hover ${one.toFixed(2)} ms`,
     );
@@ -88,9 +92,17 @@ describe("build time with edges (founder: measure on 15 storeys)", () => {
 
   it("changing the current storey rewrites only that storey's alphas", () => {
     const edges = buildEdges(buildPrisms(fifteenStoreys()));
-    const start = performance.now();
-    markCurrentStorey(edges, "S1", "S2");
-    const took = performance.now() - start;
+    const changes: number[] = [];
+    for (const [from, to] of [
+      ["S1", "S2"],
+      ["S2", "S1"],
+      ["S1", "S2"],
+    ] as const) {
+      const start = performance.now();
+      markCurrentStorey(edges, from, to);
+      changes.push(performance.now() - start);
+    }
+    const took = Math.min(...changes); // best of 3 (founder)
     console.info(`3D current-storey edges change: ${took.toFixed(2)} ms`);
     expect(took).toBeLessThan(20);
   });
