@@ -17,7 +17,6 @@ from pathlib import Path
 import pytest
 from pydantic import JsonValue
 
-from api.test_validation_speed import building as building_15  # noqa: F401 (fixture)
 from engine.analysis.dependencies import dependency_graph, input_hashes, refresh_status
 from engine.io.project_store import create_project, save_project
 from engine.io.session import ProjectSession
@@ -302,8 +301,9 @@ def test_no_designed_results_skips_the_work() -> None:
     assert refresh_status(project) == (project, ())
 
 
-def test_a_15_storey_model_hashes_quickly(building_15: Project) -> None:  # noqa: F811
-    best = min(_timed(building_15) for _ in range(3))
+@pytest.mark.timing
+def test_a_15_storey_model_hashes_quickly(building_15storey: Project) -> None:
+    best = min(_timed(building_15storey) for _ in range(3))
     print(f"input hashes, 15 storeys: {best:.3f} s")
     assert best < 1.0
 
