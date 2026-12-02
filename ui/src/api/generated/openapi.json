@@ -945,6 +945,28 @@
         "title": "BackupOut",
         "type": "object"
       },
+      "BarChoice": {
+        "additionalProperties": false,
+        "description": "The engineer's tension bars for one place: one layer of one size, labelled with the\nproject's bar mark (spec 18 step 2). Checked by the design, never replaced.",
+        "properties": {
+          "count": {
+            "maximum": 12.0,
+            "minimum": 2.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "diameter_mm": {
+            "title": "Diameter Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "diameter_mm"
+        ],
+        "title": "BarChoice",
+        "type": "object"
+      },
       "BaseLevelRequest": {
         "additionalProperties": false,
         "properties": {
@@ -966,6 +988,16 @@
             "exclusiveMinimum": 0.0,
             "title": "B Mm",
             "type": "number"
+          },
+          "bars": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeamBars"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "end_condition": {
             "default": "supported",
@@ -1011,6 +1043,19 @@
             "title": "Kind",
             "type": "string"
           },
+          "link_legs": {
+            "anyOf": [
+              {
+                "maximum": 8.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Legs"
+          },
           "start_node": {
             "maxLength": 64,
             "minLength": 1,
@@ -1035,6 +1080,107 @@
           "h_mm"
         ],
         "title": "Beam",
+        "type": "object"
+      },
+      "BeamBars": {
+        "additionalProperties": false,
+        "description": "Per-beam tension bar overrides: bottom bars of its span(s), top bars over the support\nat its start and at its end. None = automatic selection.",
+        "properties": {
+          "bottom": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BarChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BarChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BarChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "BeamBars",
+        "type": "object"
+      },
+      "BeamDesignOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "design": {
+            "$ref": "#/components/schemas/DesignResultModel"
+          },
+          "diagram": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "line",
+          "code_label",
+          "out_of_date",
+          "design",
+          "sections",
+          "suggestions",
+          "warnings",
+          "diagram"
+        ],
+        "title": "BeamDesignOut",
         "type": "object"
       },
       "BeamDetailing": {
@@ -1261,6 +1407,122 @@
           "note_text"
         ],
         "title": "BeamPlanOut",
+        "type": "object"
+      },
+      "BeamRowOut": {
+        "properties": {
+          "bottom": {
+            "title": "Bottom",
+            "type": "string"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "links": {
+            "title": "Links",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
+          },
+          "span_text": {
+            "title": "Span Text",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_name": {
+            "title": "Storey Name",
+            "type": "string"
+          },
+          "top_end": {
+            "title": "Top End",
+            "type": "string"
+          },
+          "top_start": {
+            "title": "Top Start",
+            "type": "string"
+          },
+          "utilisation_text": {
+            "title": "Utilisation Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "element_id",
+          "line",
+          "storey_name",
+          "span_text",
+          "size_text",
+          "bottom",
+          "top_start",
+          "top_end",
+          "links",
+          "utilisation_text",
+          "status",
+          "out_of_date"
+        ],
+        "title": "BeamRowOut",
+        "type": "object"
+      },
+      "BeamSheetRequest": {
+        "properties": {
+          "detail": {
+            "default": "standard",
+            "enum": [
+              "standard",
+              "full"
+            ],
+            "title": "Detail",
+            "type": "string"
+          },
+          "header": {
+            "$ref": "#/components/schemas/SheetHeaderIn",
+            "default": {
+              "checked_by": "",
+              "company": "",
+              "date": "",
+              "job_number": "",
+              "made_by": "",
+              "project": "",
+              "revision": ""
+            }
+          }
+        },
+        "title": "BeamSheetRequest",
+        "type": "object"
+      },
+      "BeamsOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BeamRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code_label",
+          "rows"
+        ],
+        "title": "BeamsOut",
         "type": "object"
       },
       "CalcSheetRequest": {
@@ -7547,6 +7809,45 @@
         "title": "SuggestionModel",
         "type": "object"
       },
+      "SuggestionOut": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "proposed_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Proposed Value"
+          }
+        },
+        "required": [
+          "message",
+          "field",
+          "proposed_value",
+          "location",
+          "action"
+        ],
+        "title": "SuggestionOut",
+        "type": "object"
+      },
       "SupportType": {
         "description": "Vertical support at a beam node. FREE means no support (e.g. a cantilever tip).",
         "enum": [
@@ -10761,6 +11062,42 @@
         "summary": "Post Calc Sheet"
       }
     },
+    "/api/v1/results/beams": {
+      "get": {
+        "operationId": "get_beams_api_v1_results_beams_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeamsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Beams"
+      }
+    },
+    "/api/v1/results/beams.csv": {
+      "get": {
+        "operationId": "get_beams_csv_api_v1_results_beams_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Beams Csv"
+      }
+    },
     "/api/v1/results/column-loads": {
       "get": {
         "operationId": "get_column_loads_api_v1_results_column_loads_get",
@@ -10795,6 +11132,95 @@
           }
         },
         "summary": "Get Column Loads Csv"
+      }
+    },
+    "/api/v1/results/{element_id}/calc-sheet": {
+      "post": {
+        "operationId": "post_beam_calc_sheet_api_v1_results__element_id__calc_sheet_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "element_id",
+            "required": true,
+            "schema": {
+              "title": "Element Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeamSheetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Beam Calc Sheet"
+      }
+    },
+    "/api/v1/results/{element_id}/design": {
+      "get": {
+        "operationId": "get_beam_design_api_v1_results__element_id__design_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "element_id",
+            "required": true,
+            "schema": {
+              "title": "Element Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeamDesignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Beam Design"
       }
     },
     "/api/v1/results/{element_id}/trace": {

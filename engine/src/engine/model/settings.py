@@ -34,6 +34,7 @@ from engine.codes.ec2.settings import (
 from engine.codes.ec2.settings import SHORT_LABEL as EC2_SHORT_LABEL
 from engine.detailing.bars import BAR_DIAMETERS_MM, DEFAULT_BAR_MARK, BarMark
 from engine.model.base import Finite, Frozen, Positive, Text, WholeMm
+from engine.model.elements import MAX_LINK_LEGS
 
 DesignCodeName = Literal["BS8110", "EC2"]
 BS8110Exposure = Literal["mild", "moderate", "severe", "very_severe", "most_severe"]
@@ -205,7 +206,6 @@ class DefaultSizes(Frozen):
 
 # Link sizes offered for beams (practice range, not a code value)
 LINK_DIAMETERS_MM = (6.0, 8.0, 10.0, 12.0, 16.0)
-MAX_LINK_LEGS = 8  # practice limit
 AGGREGATE_MIN_MM, AGGREGATE_MAX_MM = 10.0, 40.0  # practice range
 
 

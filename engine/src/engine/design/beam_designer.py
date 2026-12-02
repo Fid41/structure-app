@@ -20,7 +20,9 @@ spans, its supports and its span ends.
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
+
+from pydantic import JsonValue
 
 from engine.analysis.beam_line_analysis import LineAnalysis
 from engine.analysis.beam_model import LoadCase, SupportType
@@ -29,6 +31,7 @@ from engine.analysis.takedown import Takedown
 from engine.calc_trace import CalcStep, DesignResult, Suggestion, trace
 from engine.codes.base import DesignCode, FlangeWidthInput, SpanType
 from engine.design.beam_geometry import Flange
+from engine.design.beam_results import bar_summary, diagram_data, suggestion_data
 from engine.design.beam_sections import (
     DETAILING_ASSUMPTION_CLAUSE,
     Detailing,
@@ -47,8 +50,9 @@ from engine.design.quick_beam_codes import (
     quasi_permanent_ratio,
 )
 from engine.design.suggestions import BeamLoading, SpanEnd
+from engine.detailing.bars import BarArrangement
 from engine.loads.self_weight import unit_weight_kN_per_m3
-from engine.model.elements import Beam, FlangeKind, Slab, Wall
+from engine.model.elements import BarChoice, Beam, BeamBars, FlangeKind, Slab, Wall
 from engine.model.panels import Panel, detect_panels, slab_panel
 from engine.model.project import Project
 
@@ -61,6 +65,11 @@ class BeamDesign:
     line_id: str
     result: DesignResult
     sections: tuple[SectionSummary, ...]
+    # where two beams' overrides meet: the designing beam's is used (founder, spec 18 step 2)
+    warnings: tuple[str, ...] = ()
+    diagram: JsonValue = None  # its spans' BMD/SFD and peaks (`beam_results.diagram_data`)
+    suggestions_data: tuple[JsonValue, ...] = ()  # with the edit that applies each
+    bars: JsonValue = None  # bottom, top_start, top_end, links (`beam_results.bar_summary`)
 
 
 def code_inputs(project: Project) -> QuickBeamCode:
@@ -107,8 +116,13 @@ def _design_line(
     support_shapes = [
         _support_shape(beams, covering, i, line.line.id, local) for i in range(len(supports))
     ]
-    dead, imposed = _cases(line, "gk"), _cases(line, "qk")
     inputs = code_inputs(project)
+    prefix = inputs.section_materials().bar_prefix(project.settings.bar_mark)
+    chosen = _Choices(line, beams, covering, prefix)
+    tension_bars, legs = chosen.resolve(span_shapes, support_shapes)
+    span_shapes = [replace(x, link_legs=legs.get(s)) for s, x in enumerate(span_shapes)]
+    local.extend(chosen.steps)
+    dead, imposed = _cases(line, "gk"), _cases(line, "qk")
     ratios = _ratios(code, inputs, line, dead, imposed, shared)
     gamma = unit_weight_kN_per_m3(project.settings, code)
 
@@ -136,9 +150,13 @@ def _design_line(
             support_shapes=tuple(support_shapes),
             ratios=ratios,
             loading=loading,
-            tension_bars={},
+            tension_bars=tension_bars,
         )
     )
+    done = {sec.location for sec in designed.sections}
+    for location in sorted(set(tension_bars) - done):  # e.g. top bars at a free tip
+        owner = support_shapes[_support_index(location)].element_id
+        local.append(_unused_bars(owner, location))
     if any(sec.case.face == "hogging" for sec in designed.sections):
         shared.append(top_bar_assumption(line.line.id))
     out = []
@@ -150,8 +168,123 @@ def _design_line(
         )
         sections = tuple(x for x in designed.summaries if x.location in mine)
         result = DesignResult.from_steps((*shared, *own), suggestions)
-        out.append(BeamDesign(b.beam_id, line.line.id, result, sections))
+        warnings = tuple(text for beam_ids, text in chosen.warnings if b.beam_id in beam_ids)
+        spans_of = [s for s, ids in enumerate(covering) if b.beam_id in ids]
+        stored = tuple(
+            suggestion_data(line, beams, loc, x) for loc, x in designed.suggestions if loc in mine
+        )
+        diagram = diagram_data(line, spans_of, mine)
+        summary = bar_summary(line, b.beam_id, sections)
+        out.append(
+            BeamDesign(
+                b.beam_id, line.line.id, result, sections, warnings, diagram, stored, summary
+            )
+        )
     return tuple(out)
+
+
+@dataclass
+class _Choices:
+    """The engineer's bars and link legs of each beam, mapped to the line's locations. Where
+    two beams give different choices for one place (a support between them, a span of two
+    beams), the beam whose section designs it wins and both get a warning."""
+
+    line: LineAnalysis
+    beams: dict[str, Beam]
+    covering: list[list[str]]
+    prefix: str
+    steps: list[CalcStep] = field(default_factory=list)
+    warnings: list[tuple[tuple[str, ...], str]] = field(default_factory=list)
+
+    def resolve(
+        self, sagging_shapes: list[Shape], hogging_shapes: list[Shape]
+    ) -> tuple[dict[str, BarArrangement], dict[int, int]]:
+        bars: dict[str, BarArrangement] = {}
+        legs: dict[int, int] = {}
+        for s, ids in enumerate(self.covering):
+            where = f"span {s + 1} of {self.line.line.id}"
+            given = {b: self._bars(b).bottom for b in ids}
+            if pick := self._pick(
+                given, sagging_shapes[s].element_id, "Bottom bars", where, f"span{s + 1}"
+            ):
+                bars[f"span{s + 1}"] = BarArrangement(pick.count, pick.diameter_mm)
+            counts = {b: self.beams[b].link_legs for b in ids}
+            if n := self._pick(
+                counts, sagging_shapes[s].element_id, "Link legs", where, f"span{s + 1}"
+            ):
+                legs[s] = n
+        for i, point in enumerate(self.line.line.supports):
+            tops: dict[str, BarChoice | None] = {}
+            for b in self.line.line.beams:
+                for key, x in (("top_start", b.start_x_mm), ("top_end", b.end_x_mm)):
+                    choice = getattr(self._bars(b.beam_id), key)
+                    if choice is not None and abs(x - point.x_mm) <= OVERLAP_TOLERANCE_mm:
+                        tops[b.beam_id] = choice
+            holder = point.holder.element_id if point.holder.kind != "beam" else None
+            where = holder or f"support {support_label(i)} of {self.line.line.id}"
+            if pick := self._pick(
+                tops, hogging_shapes[i].element_id, "Top bars", where, f"support{support_label(i)}"
+            ):
+                bars[f"support{support_label(i)}"] = BarArrangement(pick.count, pick.diameter_mm)
+        return bars, legs
+
+    def _bars(self, beam_id: str) -> BeamBars:
+        return self.beams[beam_id].bars or BeamBars()
+
+    def _pick[T: (BarChoice, int)](
+        self, given: dict[str, T | None], designer: str, what: str, where: str, location: str
+    ) -> T | None:
+        chosen = {b: c for b, c in given.items() if c is not None}
+        if not chosen:
+            return None
+        winner = designer if designer in chosen else next(iter(chosen))
+        losers: list[str] = [b for b, c in chosen.items() if c != chosen[winner]]
+        if losers:
+            text = f"{what} at {where}: {winner}'s {self._text(chosen[winner])} used; " + "; ".join(
+                f"{b}'s {self._text(chosen[b])} not used" for b in losers
+            )
+            self.warnings.append(((winner, *losers), text))
+            key = what.lower().replace(" ", "_")
+            self.steps.append(
+                trace.step(
+                    id=f"beam.{winner}.detailing.{location}.{key}_not_used",
+                    group="detailing",
+                    title=f"Warning: {what.lower()} chosen differently on two beams",
+                    clause=DETAILING_ASSUMPTION_CLAUSE,
+                    formula=text,
+                    template="",
+                    values={},
+                    value="warning",
+                    unit="-",
+                )
+            )
+        return chosen[winner]
+
+    def _text(self, choice: BarChoice | int) -> str:
+        if isinstance(choice, int):
+            return f"{choice} legs"
+        return BarArrangement(choice.count, choice.diameter_mm).label(self.prefix)
+
+
+def _support_index(location: str) -> int:
+    """ "supportB" → 1 (bottom bars are always used: every span is designed)."""
+    label = location.removeprefix("support")
+    return next(i for i in range(len(label) * 26 + 26) if support_label(i) == label)
+
+
+def _unused_bars(beam_id: str, location: str) -> CalcStep:
+    return trace.step(
+        id=f"beam.{beam_id}.detailing.{location}.top_bars_not_used",
+        group="detailing",
+        title="Engineer's top bars not used",
+        clause=DETAILING_ASSUMPTION_CLAUSE,
+        formula="No hogging section here (e.g. a free cantilever tip): the top bars chosen "
+        "are not used",
+        template="",
+        values={},
+        value="not used",
+        unit="-",
+    )
 
 
 def _covering(line: LineAnalysis, a_mm: float, b_mm: float) -> list[str]:

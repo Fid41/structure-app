@@ -59,6 +59,7 @@ class Shape:
     b_mm: float
     h_mm: float
     flange: Flange | None
+    link_legs: int | None = None  # the engineer's legs for shear in this span (spec 18)
 
 
 @dataclass(frozen=True)
@@ -197,7 +198,9 @@ def design_sections(line: LineSections) -> LineDesign:
                 location=location,
                 section=source.section,
                 materials=line.code_inputs.shear_materials(),
-                links=Links(d.link_diameter_mm, d.link_legs, d.cover_mm),
+                links=Links(
+                    d.link_diameter_mm, line.span_shapes[s].link_legs or d.link_legs, d.cover_mm
+                ),
                 shear_N=shear,
                 as_provided_mm2=area,
                 code=line.code,

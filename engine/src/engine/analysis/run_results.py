@@ -51,17 +51,25 @@ def with_designs(output: RunOutput, designs: Iterable["BeamDesign"]) -> RunOutpu
             results.append(r)
             continue
         design: dict[str, JsonValue] = {
+            "line": d.line_id,
             "max_utilisation": DesignResultModel.from_domain(d.result).max_utilisation,
             "sections": [
                 {
                     "location": x.location,
                     "kind": x.kind,
+                    "design_value": x.design_value,
+                    "d_mm": x.d_mm,
                     "reinforcement": x.reinforcement,
                     "status": x.status,
+                    "nominal": x.nominal,
                     "element_id": x.element_id,
                 }
                 for x in d.sections
             ],
+            "suggestions": list(d.suggestions_data),
+            "warnings": list(d.warnings),
+            "diagram": d.diagram,
+            "bars": d.bars,
         }
         status = d.result.status
         results.append(

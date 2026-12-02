@@ -6,8 +6,9 @@ new fields arrive through project file migrations.
 
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import AfterValidator, Field, model_validator
 
+from engine.detailing.bars import BAR_DIAMETERS_MM
 from engine.model.base import Frozen, Id, Positive, Text, WholeMm, WholeMmOrZero
 
 # "irregular": a non-rectangular panel (unit 3.7); design refuses it (spec 19).
@@ -44,10 +45,38 @@ class Slab(Frozen):
         return self
 
 
+MAX_BARS_IN_LAYER = 12  # practice limit on bars in one layer
+MAX_LINK_LEGS = 8  # practice limit (as the project setting)
+
+
+def _bar_size(value: float) -> float:
+    if value not in BAR_DIAMETERS_MM:
+        allowed = ", ".join(f"{d:g}" for d in BAR_DIAMETERS_MM)
+        raise ValueError(f"bar size must be one of {allowed} mm, got {value:g}")
+    return value
+
+
 class BeamFlange(Frozen):
     bf_mm: WholeMm
     hf_mm: WholeMm
     flange_kind: FlangeKind = "T"
+
+
+class BarChoice(Frozen):
+    """The engineer's tension bars for one place: one layer of one size, labelled with the
+    project's bar mark (spec 18 step 2). Checked by the design, never replaced."""
+
+    count: Annotated[int, Field(ge=2, le=MAX_BARS_IN_LAYER)]
+    diameter_mm: Annotated[float, AfterValidator(_bar_size)]
+
+
+class BeamBars(Frozen):
+    """Per-beam tension bar overrides: bottom bars of its span(s), top bars over the support
+    at its start and at its end. None = automatic selection."""
+
+    bottom: BarChoice | None = None
+    top_start: BarChoice | None = None
+    top_end: BarChoice | None = None
 
 
 # How the beam's end was drawn (spec 10 step 2d, founder): "free" for a typed length off any
@@ -66,6 +95,9 @@ class Beam(Frozen):
     h_mm: WholeMm
     flange: BeamFlange | None = None
     end_condition: EndCondition = "supported"
+    # engineer's choices (spec 18 step 2): part of the beam's inputs, so a change marks it
+    bars: BeamBars | None = None
+    link_legs: Annotated[int, Field(ge=2, le=MAX_LINK_LEGS)] | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Self:

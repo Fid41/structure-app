@@ -7259,7 +7259,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -8477,7 +8479,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -8488,7 +8492,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -9764,7 +9770,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -9775,7 +9783,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -9786,7 +9796,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -11120,7 +11132,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -11131,7 +11145,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -11142,7 +11158,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -11153,7 +11171,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -12583,7 +12603,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -12594,7 +12616,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -12605,7 +12629,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -12616,7 +12642,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -14129,7 +14157,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -14140,7 +14170,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -14151,7 +14183,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -14162,7 +14196,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -14187,7 +14223,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -15735,7 +15773,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -15746,7 +15786,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -15757,7 +15799,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -15768,7 +15812,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -15793,7 +15839,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -17342,7 +17390,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -17353,7 +17403,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -17364,7 +17416,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -17375,7 +17429,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -17400,7 +17456,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -19014,7 +19072,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -19025,7 +19085,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -19036,7 +19098,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -19047,7 +19111,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -19072,7 +19138,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -20741,7 +20809,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -20752,7 +20822,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -20763,7 +20835,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -20774,7 +20848,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -20799,7 +20875,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "column",
@@ -20850,7 +20928,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -20861,7 +20941,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -20872,7 +20954,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -20883,7 +20967,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -20948,7 +21034,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -20959,7 +21047,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -20970,7 +21060,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -23524,7 +23616,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -23535,7 +23629,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -23546,7 +23642,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -23557,7 +23655,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -23582,7 +23682,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "column",
@@ -23633,7 +23735,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -23644,7 +23748,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -23655,7 +23761,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -23666,7 +23774,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -23731,7 +23841,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -23742,7 +23854,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -23753,7 +23867,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {
@@ -26244,7 +26360,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -26255,7 +26373,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -26266,7 +26386,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "beam",
@@ -26277,7 +26399,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             },
             {
               "kind": "slab",
@@ -26302,7 +26426,9 @@
               "b_mm": 230.0,
               "h_mm": 450.0,
               "flange": null,
-              "end_condition": "supported"
+              "end_condition": "supported",
+              "bars": null,
+              "link_legs": null
             }
           ],
           "loads": {

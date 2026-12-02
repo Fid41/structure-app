@@ -843,6 +843,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/beams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Beams */
+        get: operations["get_beams_api_v1_results_beams_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/beams.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Beams Csv */
+        get: operations["get_beams_csv_api_v1_results_beams_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/column-loads": {
         parameters: {
             query?: never;
@@ -869,6 +903,40 @@ export interface paths {
         };
         /** Get Column Loads Csv */
         get: operations["get_column_loads_csv_api_v1_results_column_loads_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{element_id}/calc-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Beam Calc Sheet */
+        post: operations["post_beam_calc_sheet_api_v1_results__element_id__calc_sheet_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{element_id}/design": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Beam Design */
+        get: operations["get_beam_design_api_v1_results__element_id__design_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1288,6 +1356,17 @@ export interface components {
              */
             saved_at: string;
         };
+        /**
+         * BarChoice
+         * @description The engineer's tension bars for one place: one layer of one size, labelled with the
+         *     project's bar mark (spec 18 step 2). Checked by the design, never replaced.
+         */
+        BarChoice: {
+            /** Count */
+            count: number;
+            /** Diameter Mm */
+            diameter_mm: number;
+        };
         /** BaseLevelRequest */
         BaseLevelRequest: {
             /** Base Level M */
@@ -1297,6 +1376,7 @@ export interface components {
         Beam: {
             /** B Mm */
             b_mm: number;
+            bars?: components["schemas"]["BeamBars"] | null;
             /**
              * End Condition
              * @default supported
@@ -1315,10 +1395,43 @@ export interface components {
              * @enum {string}
              */
             kind: "beam";
+            /** Link Legs */
+            link_legs?: number | null;
             /** Start Node */
             start_node: string;
             /** Storey Id */
             storey_id: string;
+        };
+        /**
+         * BeamBars
+         * @description Per-beam tension bar overrides: bottom bars of its span(s), top bars over the support
+         *     at its start and at its end. None = automatic selection.
+         */
+        BeamBars: {
+            bottom?: components["schemas"]["BarChoice"] | null;
+            top_end?: components["schemas"]["BarChoice"] | null;
+            top_start?: components["schemas"]["BarChoice"] | null;
+        };
+        /** BeamDesignOut */
+        BeamDesignOut: {
+            /** Code Label */
+            code_label: string;
+            design: components["schemas"]["DesignResultModel"];
+            diagram: components["schemas"]["JsonValue"];
+            /** Element Id */
+            element_id: string;
+            /** Line */
+            line: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Sections */
+            sections: {
+                [key: string]: components["schemas"]["JsonValue"];
+            }[];
+            /** Suggestions */
+            suggestions: components["schemas"]["SuggestionOut"][];
+            /** Warnings */
+            warnings: string[];
         };
         /**
          * BeamDetailing
@@ -1422,6 +1535,61 @@ export interface components {
             storey_id: string;
             /** Text Angle Deg */
             text_angle_deg: number;
+        };
+        /** BeamRowOut */
+        BeamRowOut: {
+            /** Bottom */
+            bottom: string;
+            /** Element Id */
+            element_id: string;
+            /** Line */
+            line: string;
+            /** Links */
+            links: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Size Text */
+            size_text: string;
+            /** Span Text */
+            span_text: string;
+            /** Status */
+            status: string;
+            /** Storey Name */
+            storey_name: string;
+            /** Top End */
+            top_end: string;
+            /** Top Start */
+            top_start: string;
+            /** Utilisation Text */
+            utilisation_text: string;
+        };
+        /** BeamSheetRequest */
+        BeamSheetRequest: {
+            /**
+             * Detail
+             * @default standard
+             * @enum {string}
+             */
+            detail: "standard" | "full";
+            /**
+             * @default {
+             *       "checked_by": "",
+             *       "company": "",
+             *       "date": "",
+             *       "job_number": "",
+             *       "made_by": "",
+             *       "project": "",
+             *       "revision": ""
+             *     }
+             */
+            header: components["schemas"]["SheetHeaderIn"];
+        };
+        /** BeamsOut */
+        BeamsOut: {
+            /** Code Label */
+            code_label: string;
+            /** Rows */
+            rows: components["schemas"]["BeamRowOut"][];
         };
         /**
          * CalcSheetRequest
@@ -3972,6 +4140,18 @@ export interface components {
             /** Proposed Value */
             proposed_value: number | string;
         };
+        /** SuggestionOut */
+        SuggestionOut: {
+            action: components["schemas"]["JsonValue"];
+            /** Field */
+            field: string;
+            /** Location */
+            location: string;
+            /** Message */
+            message: string;
+            /** Proposed Value */
+            proposed_value: number | string;
+        };
         /**
          * SupportType
          * @description Vertical support at a beam node. FREE means no support (e.g. a cantilever tip).
@@ -5786,6 +5966,46 @@ export interface operations {
             };
         };
     };
+    get_beams_api_v1_results_beams_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeamsOut"];
+                };
+            };
+        };
+    };
+    get_beams_csv_api_v1_results_beams_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+        };
+    };
     get_column_loads_api_v1_results_column_loads_get: {
         parameters: {
             query?: never;
@@ -5822,6 +6042,72 @@ export interface operations {
                 };
                 content: {
                     "text/csv; charset=utf-8": string;
+                };
+            };
+        };
+    };
+    post_beam_calc_sheet_api_v1_results__element_id__calc_sheet_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                element_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeamSheetRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_beam_design_api_v1_results__element_id__design_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                element_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeamDesignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

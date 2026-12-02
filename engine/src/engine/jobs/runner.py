@@ -183,7 +183,7 @@ class AnalysisJobs:
                 job,
                 state="done",
                 done=job.status.total,
-                message=summary(written, job.warnings, job.design),
+                message=summary(written, job.warnings, job.design, design_warnings(results)),
                 written=written,
             )
 
@@ -198,13 +198,27 @@ class AnalysisJobs:
             del self._jobs[k]
 
 
-def summary(written: int, warnings: int, design: bool = False) -> str:
-    """ "Analysed 412 elements · 3 warnings" (spec 17 step 2c); "Designed …" (spec 18)."""
+def summary(written: int, warnings: int, design: bool = False, design_warnings: int = 0) -> str:
+    """ "Analysed 412 elements · 3 warnings" (spec 17 step 2c); "Designed …" with
+    " · 1 design warning" (spec 18)."""
     verb = "Designed" if design else "Analysed"
     text = f"{verb} {written} element{'' if written == 1 else 's'}"
     if warnings:
         text += f" · {warnings} warning{'' if warnings == 1 else 's'}"
+    if design_warnings:
+        text += f" · {design_warnings} design warning{'' if design_warnings == 1 else 's'}"
     return text
+
+
+def design_warnings(results: tuple[ElementResult, ...]) -> int:
+    """Distinct design warnings (one shared by two beams counts once)."""
+    found: set[str] = set()
+    for r in results:
+        design = r.data.get("design")
+        warnings = design.get("warnings") if isinstance(design, dict) else None
+        if isinstance(warnings, list):
+            found |= {str(w) for w in warnings}
+    return len(found)
 
 
 def _kill(process: SpawnProcess) -> None:

@@ -29,6 +29,7 @@ from engine.reports.sheet_body import DEFAULT_REQUIRED_HEADING, body
 from engine.reports.sheet_content import Detail
 from engine.reports.styles import (
     CONTENT_WIDTH,
+    FAIL_RED,
     MARGIN,
     MUTED,
     PAGE_HEIGHT,
@@ -42,6 +43,7 @@ from engine.reports.styles import (
 __all__ = ["DISCLAIMER", "SheetHeader", "build_calc_sheet", "status_label"]
 
 DISCLAIMER = "Results must be checked by a qualified engineer."
+OUT_OF_DATE_BANNER = "OUT OF DATE: inputs changed since this design. Re-run before issuing."
 
 LOGO_WIDTH = 30 * mm
 HEADER_GAP = 5 * mm
@@ -66,6 +68,8 @@ class SheetHeader:
     date_text: str = ""
     revision: str = ""
     company: str = ""
+    # inputs changed since the design: a banner on every page (founder, spec 18 step 2)
+    out_of_date: bool = False
 
 
 def build_calc_sheet(
@@ -145,7 +149,7 @@ class _SheetCanvas(Canvas):  # type: ignore[misc]  # ReportLab ships no type hin
         for number, state in enumerate(self._held_pages, start=1):
             self.__dict__.update(state)
             _draw_header(self, self._sheet_header, number, total)
-            _draw_footer(self)
+            _draw_footer(self, self._sheet_header.out_of_date)
             super().showPage()
         super().save()
 
@@ -231,8 +235,13 @@ def _draw_header(canvas: Canvas, header: SheetHeader, number: int, total: int) -
     canvas.restoreState()
 
 
-def _draw_footer(canvas: Canvas) -> None:
+def _draw_footer(canvas: Canvas, out_of_date: bool) -> None:
     canvas.saveState()
+    if out_of_date:  # red and in words: black-and-white safe
+        canvas.setFont(SANS_BOLD, 9)
+        canvas.setFillColor(FAIL_RED)
+        canvas.drawString(MARGIN, MARGIN + 8 * mm, OUT_OF_DATE_BANNER)
+        canvas.setFillColor(colors.black)
     canvas.setStrokeColor(RULE)
     canvas.setLineWidth(0.5)
     canvas.line(MARGIN, MARGIN + 6 * mm, PAGE_WIDTH - MARGIN, MARGIN + 6 * mm)

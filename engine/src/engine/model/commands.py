@@ -67,7 +67,7 @@ NODE_PREFIX = "N"
 # Fields `set_property` may change, per element kind (multi-select edit, spec 10).
 EDITABLE_FIELDS: dict[str, frozenset[str]] = {
     "column": frozenset({"b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"}),
-    "beam": frozenset({"b_mm", "h_mm", "flange"}),
+    "beam": frozenset({"b_mm", "h_mm", "flange", "bars", "link_legs"}),
     "slab": frozenset({"slab_type", "thickness_mm", "cantilever"}),
     "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
     "foundation": frozenset({"foundation_type", "soil_ref"}),

@@ -7,12 +7,13 @@ utilisation the largest strength-check utilisation of the section's steps (2 dp,
 `max_utilisation_text`): flexure As/As,prov, shear (Asv/sv)req/(Asv/sv)prov and v/vmax.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from engine.analysis.calc_steps import support_label
 from engine.calc_trace.format import format_number
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
-from engine.calc_trace.types import ResultStatus
+from engine.calc_trace.types import DesignResult, ResultStatus
 from engine.design.quick_beam import QuickBeamInput, QuickBeamResult, SectionSummary
 from engine.reports.grouping import location_label
 from engine.reports.sheet_content import max_utilisation, raw_location, utilisation_text
@@ -49,8 +50,15 @@ def beam_section_rows(
 ) -> tuple[SectionRow, ...]:
     """`required_links_key`: the code's required-links step (BS 8110 "asv_sv", EC2 "asw_s",
     `QuickBeamCode.shear_required_key`)."""
-    model = DesignResultModel.from_domain(result.design)
-    return tuple(_row(section, model.steps, required_links_key) for section in result.sections)
+    return section_rows(result.design, result.sections, required_links_key)
+
+
+def section_rows(
+    design: DesignResult, sections: Sequence[SectionSummary], required_links_key: str
+) -> tuple[SectionRow, ...]:
+    """The section table of any designed beam (quick beam or building beam, spec 18)."""
+    model = DesignResultModel.from_domain(design)
+    return tuple(_row(section, model.steps, required_links_key) for section in sections)
 
 
 def _find(steps: list[CalcStepModel], location: str, group: str, key: str) -> str:
