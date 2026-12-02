@@ -80,6 +80,23 @@ def test_one_job_at_a_time_and_cancel_kills_the_child(building: Project, tmp_pat
     session.close()
 
 
+def test_cancel_after_an_earlier_run_keeps_its_results(building: Project, tmp_path: Path) -> None:
+    # an analysis is all or nothing: a cancelled run stores nothing and the results (and
+    # traces) of the earlier run stay as they were
+    session = opened(saved(tmp_path, building))
+    finished(session.analysis_jobs, session.start_analysis("analyse"))
+    before = session.current().project.results
+    traces = {r.element_id: session.trace(r.element_id) for r in before}
+    assert before and all(t is not None for t in traces.values())
+    session.analysis_jobs = AnalysisJobs(session._store_job, held_child)
+    job = session.start_analysis("analyse")
+    cancelled = session.analysis_jobs.cancel(job.id)
+    assert cancelled is not None and cancelled.state == "cancelled"
+    assert session.current().project.results == before
+    assert {r.element_id: session.trace(r.element_id) for r in before} == traces
+    session.close()
+
+
 def test_closing_the_project_kills_a_running_job(building: Project, tmp_path: Path) -> None:
     session = opened(saved(tmp_path, building))
     session.analysis_jobs = AnalysisJobs(session._store_job, held_child)
