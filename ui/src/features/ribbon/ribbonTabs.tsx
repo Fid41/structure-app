@@ -101,7 +101,7 @@ const runCheck = () => {
 const noop = () => undefined;
 
 /** Open a page and put the cursor in the field whose label starts with `label`. */
-function openField(view: MainView, label: string): void {
+export function openField(view: MainView, label: string): void {
   useLayoutStore.getState().setMainView(view);
   requestAnimationFrame(() => {
     const found = [...document.querySelectorAll("label")].find((l) =>
@@ -537,7 +537,14 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
               disabledReason: run.analyse.reason,
               run: run.analyse.run,
             },
-            placeholder("design", "Design", DraftingCompass, "18"),
+            {
+              id: "design",
+              label: "Design",
+              icon: DraftingCompass,
+              hint: run.design.hint,
+              disabledReason: run.design.reason,
+              run: run.design.run,
+            },
             {
               id: "rerun",
               label: "Re-run out-of-date",

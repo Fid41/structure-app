@@ -6,7 +6,7 @@ import { StepList, useCopy } from "./StepList";
 import { StepRow } from "./StepRow";
 import { BeamDiagrams } from "./BeamDiagrams";
 import { ResultSummary } from "./ResultSummary";
-import type { AnalysisSummary, CalcStep, DesignResult, SectionSummary, Suggestion } from "./types";
+import type { CalcStep, DesignResult, DiagramData, SectionSummary, Suggestion } from "./types";
 
 export interface CalcPanelProps {
   elementId: string;
@@ -16,7 +16,9 @@ export interface CalcPanelProps {
   /** Designed sections (bars, links) for the summary line, when the caller has them. */
   sections?: readonly SectionSummary[];
   /** Analysis envelopes for the BMD/SFD, when the caller has them. */
-  analysis?: AnalysisSummary;
+  analysis?: DiagramData;
+  /** Design warnings (not failures), shown with the failures (spec 18). */
+  warnings?: readonly string[];
   /** Called when a suggestion button is pressed. The caller opens the edit; nothing is applied here. */
   onSuggestion?: (suggestion: Suggestion) => void;
   /** Called by "Export PDF"; the button is shown only when given. */
@@ -30,6 +32,7 @@ export function CalcPanel({
   result,
   sections,
   analysis,
+  warnings = [],
   onSuggestion,
   onExportPdf,
 }: CalcPanelProps) {
@@ -63,6 +66,25 @@ export function CalcPanel({
       <ResultSummary result={result} sections={sections} />
 
       {analysis && <BeamDiagrams analysis={analysis} />}
+
+      {warnings.length > 0 && (
+        <section aria-label="Warnings" className="flex flex-col gap-1">
+          <h4 className="text-xs font-semibold tracking-wide uppercase">
+            <span aria-hidden="true" className="text-status-out-of-date">
+              ⚠{" "}
+            </span>
+            Warnings ({warnings.length})
+          </h4>
+          <ul className="flex flex-col gap-1 text-sm">
+            {warnings.map((w) => (
+              <li key={w} className="border-l-2 border-status-out-of-date pl-2">
+                <span className="sr-only">Warning: </span>
+                {w}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {failures.length > 0 || unmatched.length > 0 ? (
         <section aria-label="Failures" className="flex flex-col gap-2">

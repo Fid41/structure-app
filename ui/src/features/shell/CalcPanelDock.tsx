@@ -7,6 +7,7 @@ import { focusRing } from "../../components/styles";
 import { PropertiesPanel } from "../properties/PropertiesPanel";
 import { useProjectStore } from "../project/projectStore";
 import { QuickBeamCalc } from "../quick-beam/QuickBeamCalc";
+import { BeamDesignPanel } from "../results/BeamDesignPanel";
 import { ElementTrace } from "../results/ElementTrace";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import {
@@ -113,8 +114,8 @@ export function CalcPanelDock() {
   );
 }
 
-/** The Calculations tab: the selected project element's analysis trace (one element
- * selected, not in Quick Design), else the quick beam result. */
+/** The Calculations tab: the selected project element's design (a designed beam) or analysis
+ * trace (one element selected, not in Quick Design), else the quick beam result. */
 function CalcContent() {
   const projectOpen = useProjectStore((s) => s.opened !== null);
   const quickBeam = useLayoutStore((s) => s.mainView === "quickBeam");
@@ -122,7 +123,12 @@ function CalcContent() {
     const elements = selectedOfKind(s.selectedIds, "element");
     return elements.length === 1 ? (elements[0] ?? null) : null;
   });
-  if (projectOpen && !quickBeam && only !== null) return <ElementTrace elementId={only} />;
+  const designed = useProjectStore((s) => {
+    const result = s.opened?.project.results.find((r) => r.element_id === only);
+    return result?.data !== undefined && "design" in result.data;
+  });
+  if (projectOpen && !quickBeam && only !== null)
+    return designed ? <BeamDesignPanel elementId={only} /> : <ElementTrace elementId={only} />;
   return (
     <QuickBeamCalc
       empty={<p className="text-text-muted">Select an element to see its calculations.</p>}

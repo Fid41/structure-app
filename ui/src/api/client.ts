@@ -90,6 +90,17 @@ export async function enginePostPdf<P extends PostPath>(
   return new Uint8Array(await response.arrayBuffer());
 }
 
+/** POST to a path with path parameters that answers with a PDF (a stored beam's calc sheet,
+ * spec 18); the file's bytes. */
+export async function enginePostPdfAt<P extends PostPath>(
+  path: P,
+  params: Record<string, string>,
+  body: PostBody<P>,
+): Promise<Uint8Array> {
+  const response = await send("POST", withParams(path, params), body);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 /** Engine paths that have a PUT operation with a JSON body. */
 export type PutPath = {
   [P in keyof paths]: paths[P] extends { put: object } ? P : never;

@@ -67,7 +67,9 @@ export const useAnalysisStore = create<AnalysisState>()((set, get) => {
         const job =
           kind === "analyse"
             ? await enginePost("/api/v1/jobs/analyse")
-            : await enginePost("/api/v1/jobs/rerun-stale");
+            : kind === "design"
+              ? await enginePost("/api/v1/jobs/design")
+              : await enginePost("/api/v1/jobs/rerun-stale");
         set({ job, summary: null });
         await follow(job, ticket);
       } catch (error) {

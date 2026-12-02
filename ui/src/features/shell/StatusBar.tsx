@@ -3,6 +3,7 @@ import { AnalysisStatus } from "../analysis/AnalysisStatus";
 import { CursorReadout } from "../canvas/CursorReadout";
 import { ToolStatus } from "../canvas/ToolStatus";
 import { EngineStatus } from "../engine/EngineStatus";
+import { useProjectStore } from "../project/projectStore";
 import { useErrorStore } from "../errors/errorStore";
 import { SaveStatusText } from "../project/SaveStatusText";
 import { useReportStale, useValidationStore } from "../validation/validationStore";
@@ -17,6 +18,13 @@ import { useLayoutStore } from "./layoutStore";
 export function StatusBar() {
   const openDrawer = useLayoutStore((state) => state.openDrawer);
   const messages = useErrorStore((state) => state.errors.length);
+  // elements whose last design failed (engine statuses; spec 18)
+  const fails = useProjectStore(
+    (state) =>
+      state.opened?.project.results.filter(
+        (r) => r.status === "fail" || r.status === "override_fail",
+      ).length ?? 0,
+  );
   const report = useValidationStore((state) => state.report);
   const stale = useReportStale();
   const errors = report?.error_count ?? 0;
@@ -58,8 +66,8 @@ export function StatusBar() {
         </button>
       )}
       <AnalysisStatus />
-      <span>
-        ✗ Fails <span className="font-mono tabular-nums">0</span>
+      <span className={fails > 0 ? "text-status-fail" : undefined}>
+        ✗ Fails <span className="font-mono tabular-nums">{fails}</span>
       </span>
       <SaveStatusText />
       <div className="ml-auto flex items-center gap-4">

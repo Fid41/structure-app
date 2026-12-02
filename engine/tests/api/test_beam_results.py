@@ -204,9 +204,10 @@ def test_design_route_returns_the_stored_design(client: TestClient) -> None:
     assert [x["reinforcement"] for x in body["sections"]] == [
         x.reinforcement for x in expected.sections
     ]
-    spans = body["diagram"]["spans"]
-    assert len(spans) == 1 and spans[0]["moment_plot"][0][0] == 0.0
-    assert {p["location"] for p in body["diagram"]["peaks"]} <= {"span1", "supportA", "supportB"}
+    spans = body["analysis"]["spans"]
+    assert len(spans) == 1 and spans[0]["moment_plot"][0]["x_m"] == 0.0
+    assert {p["location"] for p in body["analysis"]["peaks"]} <= {"span1", "supportA", "supportB"}
+    assert body["sections"][0]["unit"] == "kN·m"
     assert client.get("/api/v1/results/C1/design", headers=HEADERS).status_code == 404
 
 

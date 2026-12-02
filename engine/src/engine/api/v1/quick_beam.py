@@ -61,7 +61,7 @@ def post_quick_beam(request: QuickBeamRequest) -> QuickBeamResponse:
         code_label=code_short,
         combination_rule=code.combination_rule if isinstance(code, EC2) else None,
         analysis=_analysis(result.analysis, request.spans_m),
-        sections=[_section(s) for s in result.sections],
+        sections=[section_out(s) for s in result.sections],
         design=DesignResultModel.from_domain(result.design),
     )
 
@@ -204,7 +204,7 @@ def _analysis(result: PatternResult, spans_m: list[float]) -> AnalysisSummary:
     )
 
 
-def _section(summary: SectionSummary) -> SectionOut:
+def section_out(summary: SectionSummary) -> SectionOut:
     shear = summary.kind == "shear"
     value = n_to_kn(summary.design_value) if shear else nmm_to_knm(summary.design_value)
     return SectionOut(

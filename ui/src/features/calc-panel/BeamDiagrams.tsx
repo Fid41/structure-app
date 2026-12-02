@@ -1,5 +1,5 @@
 import { EnvelopeDiagram } from "./EnvelopeDiagram";
-import type { AnalysisSummary, Peak } from "./types";
+import type { DiagramData, Peak } from "./types";
 
 function labels(peaks: Peak[], kind: Peak["kind"]) {
   return peaks
@@ -8,7 +8,7 @@ function labels(peaks: Peak[], kind: Peak["kind"]) {
 }
 
 /** BMD and SFD envelopes from the engine (founder: sagging below the line, positive V above). */
-export function BeamDiagrams({ analysis }: { analysis: AnalysisSummary }) {
+export function BeamDiagrams({ analysis }: { analysis: DiagramData }) {
   const moments = analysis.spans.map((span) =>
     span.moment_plot.map((p) => ({ x_m: p.x_m, max: p.moment_max_kNm, min: p.moment_min_kNm })),
   );

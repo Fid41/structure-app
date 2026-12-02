@@ -8,13 +8,12 @@ import { resetQuickBeamStore, useQuickBeamStore } from "../quick-beam/quickBeamS
 import { AppShell } from "./AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "./layoutStore";
 
-const MODEL_REASON = "Available when you create a building model (spec 10+)";
 const NO_PROJECT_REASON = "Open a project first";
 // Without a project Validate and Analyse say so (spec 12 step 2).
 const ACTION_REASONS: [string, string][] = [
   ["Validate", NO_PROJECT_REASON],
   ["Analyse", NO_PROJECT_REASON],
-  ["Design", MODEL_REASON],
+  ["Design", NO_PROJECT_REASON],
   ["Re-run out-of-date", NO_PROJECT_REASON],
   ["PDF", "Run a design first"],
 ];

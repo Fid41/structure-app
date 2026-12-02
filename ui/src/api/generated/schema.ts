@@ -1414,10 +1414,10 @@ export interface components {
         };
         /** BeamDesignOut */
         BeamDesignOut: {
+            analysis: components["schemas"]["BeamDiagramOut"];
             /** Code Label */
             code_label: string;
             design: components["schemas"]["DesignResultModel"];
-            diagram: components["schemas"]["JsonValue"];
             /** Element Id */
             element_id: string;
             /** Line */
@@ -1425,9 +1425,7 @@ export interface components {
             /** Out Of Date */
             out_of_date: boolean;
             /** Sections */
-            sections: {
-                [key: string]: components["schemas"]["JsonValue"];
-            }[];
+            sections: components["schemas"]["SectionOut"][];
             /** Suggestions */
             suggestions: components["schemas"]["SuggestionOut"][];
             /** Warnings */
@@ -1469,6 +1467,16 @@ export interface components {
              * @default true
              */
             supports_brittle_partitions: boolean;
+        };
+        /**
+         * BeamDiagramOut
+         * @description The beam's own BMD/SFD (x from its line's start), as the calc panel draws it.
+         */
+        BeamDiagramOut: {
+            /** Peaks */
+            peaks: components["schemas"]["PeakOut"][];
+            /** Spans */
+            spans: components["schemas"]["DiagramSpanOut"][];
         };
         /** BeamFlange */
         BeamFlange: {
@@ -2084,6 +2092,13 @@ export interface components {
             steps: components["schemas"]["CalcStepModel"][];
             /** Suggestions */
             suggestions: components["schemas"]["SuggestionModel"][];
+        };
+        /** DiagramSpanOut */
+        DiagramSpanOut: {
+            /** Moment Plot */
+            moment_plot: components["schemas"]["MomentPointOut"][];
+            /** Shear Plot */
+            shear_plot: components["schemas"]["ShearPointOut"][];
         };
         /**
          * DimensionRowOut

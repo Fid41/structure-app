@@ -32,6 +32,8 @@ from engine.reports.diagrams import BeamDiagrams, Envelope, PlotPoint
 from engine.reports.sheet_content import utilisation_text
 
 from .project import run_session_action, session_of
+from .quick_beam import section_out
+from .quick_beam_schemas import MomentPointOut, PeakOut, SectionOut, ShearPointOut
 from .reports_schemas import SheetHeaderIn
 
 router = APIRouter()
@@ -48,16 +50,28 @@ class SuggestionOut(BaseModel):
     action: JsonValue  # {"kind": "set_property", …} | {"kind": "settings", …} | None
 
 
+class DiagramSpanOut(BaseModel):
+    moment_plot: list[MomentPointOut]
+    shear_plot: list[ShearPointOut]
+
+
+class BeamDiagramOut(BaseModel):
+    """The beam's own BMD/SFD (x from its line's start), as the calc panel draws it."""
+
+    spans: list[DiagramSpanOut]
+    peaks: list[PeakOut]
+
+
 class BeamDesignOut(BaseModel):
     element_id: str
     line: str
     code_label: str
     out_of_date: bool
     design: DesignResultModel
-    sections: list[dict[str, JsonValue]]
-    suggestions: list[SuggestionOut]
+    sections: list[SectionOut]
+    suggestions: list[SuggestionOut]  # in the order of design.suggestions
     warnings: list[str]
-    diagram: JsonValue  # {"spans": [{"moment_plot": [[x, max, min]…], …}], "peaks": […]}
+    analysis: BeamDiagramOut
 
 
 class BeamRowOut(BaseModel):
@@ -123,10 +137,29 @@ def get_beam_design(request: Request, element_id: str) -> BeamDesignOut:
         code_label=project.settings.code_label(),
         out_of_date=stale,
         design=DesignResultModel.from_domain(result),
-        sections=design["sections"],
+        sections=[section_out(SectionSummary(**x)) for x in design["sections"]],
         suggestions=[SuggestionOut.model_validate(s) for s in design["suggestions"]],
         warnings=design["warnings"],
-        diagram=design["diagram"],
+        analysis=_diagram_out(design["diagram"]),
+    )
+
+
+def _diagram_out(diagram: dict[str, Any]) -> BeamDiagramOut:
+    return BeamDiagramOut(
+        spans=[
+            DiagramSpanOut(
+                moment_plot=[
+                    MomentPointOut(x_m=x, moment_max_kNm=a, moment_min_kNm=b)
+                    for x, a, b in span["moment_plot"]
+                ],
+                shear_plot=[
+                    ShearPointOut(x_m=x, shear_max_kN=a, shear_min_kN=b)
+                    for x, a, b in span["shear_plot"]
+                ],
+            )
+            for span in diagram["spans"]
+        ],
+        peaks=[PeakOut.model_validate(p) for p in diagram["peaks"]],
     )
 
 

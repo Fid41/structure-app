@@ -31,12 +31,6 @@ import { useFontsVersion } from "./useFontsVersion";
 import { useLayoutStore } from "./layoutStore";
 import { NO_PROJECT_REASON, TABS, tabEnabled, tabOf, type TabDef } from "./tabs";
 
-/** Model actions are wired by later specs; until then each says why it is unavailable.
- * Validate runs the model check (spec 12); Analyse says why it cannot run yet. */
-export const MODEL_REASON = "Available when you create a building model (spec 10+)";
-export const MODEL_ACTIONS: readonly { label: string; icon: LucideIcon }[] = [
-  { label: "Design", icon: DraftingCompass },
-];
 export const PDF_REASON = "Run a design first";
 export const CHECK_RUNNING_REASON = "The model check is running";
 const QUICK_BEAM = "Quick Design: Beam";
@@ -215,12 +209,14 @@ function RunAction({
   iconOnly,
   action,
   projectOpen,
+  variant = "secondary",
 }: {
   label: string;
   icon: LucideIcon;
   iconOnly: boolean;
   action: AnalyseAction;
   projectOpen: boolean;
+  variant?: ButtonVariant;
 }) {
   if (!projectOpen || action.reason !== null)
     return (
@@ -229,13 +225,13 @@ function RunAction({
         icon={Icon}
         iconOnly={iconOnly}
         reason={projectOpen ? (action.reason ?? "") : NO_PROJECT_REASON}
-        variant="secondary"
+        variant={variant}
       />
     );
   return (
     <Tooltip content={action.hint}>
       <Button
-        variant="secondary"
+        variant={variant}
         aria-label={iconOnly ? label : undefined}
         onClick={action.run}
         className={`whitespace-nowrap ${iconOnly ? "px-2" : ""}`}
@@ -292,16 +288,14 @@ function ModelActions({ iconOnly }: { iconOnly: boolean }) {
         action={actions.rerun}
         projectOpen={projectOpen}
       />
-      {MODEL_ACTIONS.map(({ label, icon }) => (
-        <DisabledAction
-          key={label}
-          label={label}
-          icon={icon}
-          iconOnly={iconOnly}
-          reason={MODEL_REASON}
-          variant={label === "Design" ? "primary" : "secondary"}
-        />
-      ))}
+      <RunAction
+        label="Design"
+        icon={DraftingCompass}
+        iconOnly={iconOnly}
+        action={actions.design}
+        projectOpen={projectOpen}
+        variant="primary"
+      />
       {canExport ? (
         // Single element (the shown quick beam); multi-element reports are spec 24.
         <Tooltip content="Export the calc sheet of the shown result">

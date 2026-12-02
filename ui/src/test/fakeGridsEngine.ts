@@ -17,6 +17,7 @@ import underlay from "../api/generated/fixtures/underlay-session.json";
 import validation from "../api/generated/fixtures/validation-session.json";
 import loadsSession from "../api/generated/fixtures/loads-session.json";
 import analysisSession from "../api/generated/fixtures/analysis-session.json";
+import designSession from "../api/generated/fixtures/design-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -39,6 +40,7 @@ export const UNDERLAY_STEPS = underlay.steps as RecordedStep[];
 export const VALIDATION_STEPS = validation.steps as RecordedStep[];
 export const LOADS_STEPS = loadsSession.steps as RecordedStep[];
 export const ANALYSIS_STEPS = analysisSession.steps as RecordedStep[];
+export const DESIGN_STEPS = designSession.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -130,6 +132,12 @@ const ANALYSIS_STATE_GETS = /^\/api\/v1\/(project\/grids-storeys$|results\/)/;
 /** Replay the analysis session (spec 17 step 2c) from the state after step `from`. */
 export function installAnalysisReplay(from = "load") {
   return installReplay(ANALYSIS_STEPS, ANALYSIS_ROUTES, from, ANALYSIS_GETS, ANALYSIS_STATE_GETS);
+}
+
+/** Replay the design session (spec 18 step 2b-1) from the state after step `from`; routes
+ * and reads as the analysis session. */
+export function installDesignReplay(from = "load") {
+  return installReplay(DESIGN_STEPS, ANALYSIS_ROUTES, from, ANALYSIS_GETS, ANALYSIS_STATE_GETS);
 }
 
 /** The recorded GET of `path` for the state after step `last`: the first one after it,

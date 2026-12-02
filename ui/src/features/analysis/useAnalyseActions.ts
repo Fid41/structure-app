@@ -23,7 +23,11 @@ export function useOutOfDateCount(): number {
   );
 }
 
-export function useAnalyseActions(): { analyse: AnalyseAction; rerun: AnalyseAction } {
+export function useAnalyseActions(): {
+  analyse: AnalyseAction;
+  design: AnalyseAction;
+  rerun: AnalyseAction;
+} {
   const report = useValidationStore((s) => s.report);
   const stale = useReportStale();
   const running = useAnalysisStore((s) => s.job !== null);
@@ -33,6 +37,11 @@ export function useAnalyseActions(): { analyse: AnalyseAction; rerun: AnalyseAct
   const blocked = running ? RUNNING_REASON : gate.blocked ? gate.reason : null;
   return {
     analyse: { reason: blocked, hint: gate.reason, run: () => void start("analyse") },
+    design: {
+      reason: blocked,
+      hint: "Analyse the building and design its beams (spec 18)",
+      run: () => void start("design"),
+    },
     rerun: {
       reason: blocked ?? (outOfDate === 0 ? NOTHING_STALE_REASON : null),
       hint: `Analyse again and store the ${outOfDate} out-of-date results`,

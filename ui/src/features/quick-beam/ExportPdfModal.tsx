@@ -37,19 +37,30 @@ function today(): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export interface ExportPdfModalProps {
+export interface CalcSheetModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  description: string;
+  /** Shown above the fields (e.g. why the PDF may not match), or null. */
+  warning: string | null;
+  fileName: string;
+  /** The engine's PDF bytes for these header fields and detail level; null: nothing to export. */
+  makePdf: ((sheet: SheetSettings) => Promise<Uint8Array>) | null;
 }
 
-/** Header fields and detail level for the calc sheet, then: engine makes the PDF from the
- * request of the shown result (the design is re-run there), Electron saves it. */
-export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
+/** Header fields and detail level for a calc sheet; the engine makes the PDF, Electron saves
+ * it (quick beam and building beams, spec 06 / 18). Header fields are kept for the session. */
+export function CalcSheetModal({
+  open,
+  onOpenChange,
+  description,
+  warning,
+  fileName,
+  makePdf,
+}: CalcSheetModalProps) {
   const toast = useToast();
   const stored = useQuickBeamStore((s) => s.sheet);
   const setSheet = useQuickBeamStore((s) => s.setSheet);
-  const request = useQuickBeamStore((s) => s.resultRequest);
-  const outOfDate = useQuickBeamStore((s) => s.changedSinceResult);
   const [exporting, setExporting] = useState(false);
   const reportError = useErrorStore((s) => s.report);
   const clearErrors = useErrorStore((s) => s.clearSource);
@@ -63,16 +74,11 @@ export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
   }
 
   async function exportPdf(): Promise<void> {
-    if (request === null) return;
+    if (makePdf === null) return;
     setSheet(sheet);
     setExporting(true);
     try {
-      const bytes = await enginePostPdf("/api/v1/reports/calc-sheet", {
-        beam: request,
-        header: sheet.header,
-        detail: sheet.detail,
-      });
-      const saved = await savePdfFile(`${request.element_id}-calc-sheet.pdf`, bytes);
+      const saved = await savePdfFile(fileName, await makePdf(sheet));
       clearErrors("Export PDF");
       if (saved.saved) toast({ tone: "info", message: `Saved to ${saved.path}` });
       onOpenChange(false);
@@ -92,7 +98,7 @@ export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
       open={open}
       onOpenChange={onOpenChange}
       title="Export calc sheet"
-      description="The engine re-runs the design of the shown result and prints it."
+      description={description}
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
@@ -100,7 +106,7 @@ export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
           </Button>
           <Button
             variant="primary"
-            disabled={request === null || exporting}
+            disabled={makePdf === null || exporting}
             onClick={() => void exportPdf()}
           >
             {exporting ? "Exporting…" : "Export"}
@@ -109,10 +115,9 @@ export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
       }
     >
       <div className="flex flex-col gap-3">
-        {outOfDate && (
+        {warning && (
           <p role="status" className="border-l-4 border-status-out-of-date pl-2 text-xs">
-            ⟳ Inputs changed since the last run: the PDF is of the shown result. Submit the form
-            first to include your changes.
+            ⟳ {warning}
           </p>
         )}
         <div className="grid grid-cols-2 gap-2">
@@ -134,5 +139,39 @@ export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
         />
       </div>
     </Modal>
+  );
+}
+
+export interface ExportPdfModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+/** The quick beam's calc sheet: the engine re-runs the design of the shown result's request. */
+export function ExportPdfModal({ open, onOpenChange }: ExportPdfModalProps) {
+  const request = useQuickBeamStore((s) => s.resultRequest);
+  const outOfDate = useQuickBeamStore((s) => s.changedSinceResult);
+  return (
+    <CalcSheetModal
+      open={open}
+      onOpenChange={onOpenChange}
+      description="The engine re-runs the design of the shown result and prints it."
+      warning={
+        outOfDate
+          ? "Inputs changed since the last run: the PDF is of the shown result. Submit the form first to include your changes."
+          : null
+      }
+      fileName={`${request?.element_id ?? "beam"}-calc-sheet.pdf`}
+      makePdf={
+        request === null
+          ? null
+          : (sheet) =>
+              enginePostPdf("/api/v1/reports/calc-sheet", {
+                beam: request,
+                header: sheet.header,
+                detail: sheet.detail,
+              })
+      }
+    />
   );
 }

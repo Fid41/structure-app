@@ -206,7 +206,7 @@ describe("tab bar fitting", () => {
     // The tooltip names the action and its reason.
     act(() => (design.parentElement as HTMLElement).focus());
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Design: Available when you create a building model (spec 10+)",
+      "Design: Validate the model first",
     );
     expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
   });

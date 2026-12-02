@@ -1122,15 +1122,15 @@
       },
       "BeamDesignOut": {
         "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/BeamDiagramOut"
+          },
           "code_label": {
             "title": "Code Label",
             "type": "string"
           },
           "design": {
             "$ref": "#/components/schemas/DesignResultModel"
-          },
-          "diagram": {
-            "$ref": "#/components/schemas/JsonValue"
           },
           "element_id": {
             "title": "Element Id",
@@ -1146,10 +1146,7 @@
           },
           "sections": {
             "items": {
-              "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue"
-              },
-              "type": "object"
+              "$ref": "#/components/schemas/SectionOut"
             },
             "title": "Sections",
             "type": "array"
@@ -1178,7 +1175,7 @@
           "sections",
           "suggestions",
           "warnings",
-          "diagram"
+          "analysis"
         ],
         "title": "BeamDesignOut",
         "type": "object"
@@ -1223,6 +1220,31 @@
           }
         },
         "title": "BeamDetailing",
+        "type": "object"
+      },
+      "BeamDiagramOut": {
+        "description": "The beam's own BMD/SFD (x from its line's start), as the calc panel draws it.",
+        "properties": {
+          "peaks": {
+            "items": {
+              "$ref": "#/components/schemas/PeakOut"
+            },
+            "title": "Peaks",
+            "type": "array"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/DiagramSpanOut"
+            },
+            "title": "Spans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spans",
+          "peaks"
+        ],
+        "title": "BeamDiagramOut",
         "type": "object"
       },
       "BeamFlange": {
@@ -2584,6 +2606,30 @@
           "governing_step_id"
         ],
         "title": "DesignResultModel",
+        "type": "object"
+      },
+      "DiagramSpanOut": {
+        "properties": {
+          "moment_plot": {
+            "items": {
+              "$ref": "#/components/schemas/MomentPointOut"
+            },
+            "title": "Moment Plot",
+            "type": "array"
+          },
+          "shear_plot": {
+            "items": {
+              "$ref": "#/components/schemas/ShearPointOut"
+            },
+            "title": "Shear Plot",
+            "type": "array"
+          }
+        },
+        "required": [
+          "moment_plot",
+          "shear_plot"
+        ],
+        "title": "DiagramSpanOut",
         "type": "object"
       },
       "DimensionRowOut": {
