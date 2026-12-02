@@ -24,7 +24,7 @@ from engine.io.traces import StoredTrace
 from engine.jobs.analysis_child import child_main
 from engine.model.project import ElementResult
 
-JobKind = Literal["analyse", "rerun_stale"]
+JobKind = Literal["analyse", "design", "rerun_stale"]
 JobState = Literal["running", "done", "failed", "cancelled"]
 POLL_s = 0.05
 KILL_WAIT_s = 5.0
@@ -55,7 +55,7 @@ class JobOutput:
     only: frozenset[str] | None  # re-run: write only these
 
 
-Target = Callable[[str, Connection], None]
+Target = Callable[[str, Connection, bool], None]  # project JSON, pipe, design beams
 OnDone = Callable[[JobOutput], int]  # returns how many results were written
 
 
@@ -67,6 +67,7 @@ class _Job:
     only: frozenset[str] | None
     warnings: int = 0
     cancelled: bool = False
+    design: bool = False
 
 
 class AnalysisJobs:
@@ -84,15 +85,17 @@ class AnalysisJobs:
         project_json: str,
         only: frozenset[str] | None,
         warnings: int = 0,
+        design: bool = False,
     ) -> JobStatus:
-        """`warnings`: the model check's warnings at the start, for the summary line."""
+        """`warnings`: the model check's warnings at the start, for the summary line;
+        `design`: the child also designs the beams (spec 18)."""
         with self._lock:
             if any(j.status.state == "running" for j in self._jobs.values()):
                 raise JobBusyError("an analysis is already running; wait for it or cancel it")
             job_id = f"J{next(self._ids)}"
             receive, send = self._context.Pipe(duplex=False)
             process = self._context.Process(
-                target=self._target, args=(project_json, send), daemon=True
+                target=self._target, args=(project_json, send, design), daemon=True
             )
             process.start()
             send.close()  # the child holds its end
@@ -100,7 +103,7 @@ class AnalysisJobs:
             monitor = threading.Thread(
                 target=self._monitor, args=(job_id, receive), daemon=True, name=job_id
             )
-            self._jobs[job_id] = _Job(status, process, monitor, only, warnings)
+            self._jobs[job_id] = _Job(status, process, monitor, only, warnings, design=design)
             self._forget_old()
         monitor.start()
         return status
@@ -180,7 +183,7 @@ class AnalysisJobs:
                 job,
                 state="done",
                 done=job.status.total,
-                message=summary(written, job.warnings),
+                message=summary(written, job.warnings, job.design),
                 written=written,
             )
 
@@ -195,9 +198,10 @@ class AnalysisJobs:
             del self._jobs[k]
 
 
-def summary(written: int, warnings: int) -> str:
-    """ "Analysed 412 elements · 3 warnings" (spec 17 step 2c)."""
-    text = f"Analysed {written} element{'' if written == 1 else 's'}"
+def summary(written: int, warnings: int, design: bool = False) -> str:
+    """ "Analysed 412 elements · 3 warnings" (spec 17 step 2c); "Designed …" (spec 18)."""
+    verb = "Designed" if design else "Analysed"
+    text = f"{verb} {written} element{'' if written == 1 else 's'}"
     if warnings:
         text += f" · {warnings} warning{'' if warnings == 1 else 's'}"
     return text

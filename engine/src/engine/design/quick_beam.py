@@ -163,14 +163,14 @@ def _quasi_permanent_ratios(
     ratios: list[float] = []
     for s in range(len(beam.spans_mm)):
         ratio, step = quasi_permanent_ratio(
-            beam.code, beam.element_id, s, _span_total_N(dead, s), _span_total_N(imposed, s)
+            beam.code, beam.element_id, s, span_total_N(dead, s), span_total_N(imposed, s)
         )
         ratios.append(ratio)
         steps.append(step)
     return tuple(ratios)
 
 
-def _span_total_N(case: LoadCase, span_index: int) -> float:
+def span_total_N(case: LoadCase, span_index: int) -> float:
     """Total characteristic load on one span (UDLs over their length, point loads)."""
     total = 0.0
     for load in case.loads:

@@ -97,6 +97,33 @@ def test_cancel_after_an_earlier_run_keeps_its_results(building: Project, tmp_pa
     session.close()
 
 
+def test_design_job_designs_the_beams_and_stores_the_analysis(
+    building: Project, tmp_path: Path
+) -> None:
+    session = opened(saved(tmp_path, building))
+    status = finished(session.analysis_jobs, session.start_analysis("design"))
+    assert (status.kind, status.state) == ("design", "done")
+    assert status.message.startswith("Designed ")
+    results = {r.element_id: r for r in session.current().project.results}
+    beams = [e.id for e in building.elements if e.kind == "beam"]
+    assert {results[b].status for b in beams} == {"pass"}
+    assert {results[b].run_status for b in beams} == {"pass"}
+    design = results[beams[0]].data["design"]
+    assert isinstance(design, dict) and design["sections"]
+    trace = session.trace(beams[0])
+    assert trace is not None
+    # the columns keep their analysis results from the same run
+    c = column(building, 0, 0)
+    assert results[c].status == "not_designed" and "base" in results[c].data
+    # a re-run after a design designs again
+    session.apply("Edit", ok(cmd.set_property(session.current().project, [c], "b_mm", 400)))
+    rerun = finished(session.analysis_jobs, session.start_analysis("rerun_stale"))
+    assert rerun.message.startswith("Designed ")
+    after = {r.element_id: r.status for r in session.current().project.results}
+    assert {after[b] for b in beams} == {"pass"}
+    session.close()
+
+
 def test_closing_the_project_kills_a_running_job(building: Project, tmp_path: Path) -> None:
     session = opened(saved(tmp_path, building))
     session.analysis_jobs = AnalysisJobs(session._store_job, held_child)
@@ -174,13 +201,16 @@ def test_jobs_api(building: Project, tmp_path: Path) -> None:
     assert (done["state"], done["written"], done["error"]) == ("done", len(building.elements), None)
     rerun = client.post("/api/v1/jobs/rerun-stale", headers=HEADERS)
     assert (rerun.status_code, rerun.json()["detail"]) == (409, "nothing is out of date")
+    design = client.post("/api/v1/jobs/design", headers=HEADERS).json()
+    assert (design["kind"], design["state"]) == ("design", "running")
+    designed = finished(session.analysis_jobs, JobStatus(design["id"], "design", "running"))
+    assert designed.state == "done" and designed.message.startswith("Designed ")
     assert client.get("/api/v1/jobs/J99", headers=HEADERS).status_code == 404
     assert client.post("/api/v1/jobs/J99/cancel", headers=HEADERS).status_code == 404
     assert client.get(f"/api/v1/jobs/{job['id']}").status_code == 401
     paths = client.get("/openapi.json", headers=HEADERS).json()["paths"]
-    assert {"/api/v1/jobs/analyse", "/api/v1/jobs/rerun-stale", "/api/v1/jobs/{job_id}"} <= set(
-        paths
-    )
+    routes = {"/api/v1/jobs/analyse", "/api/v1/jobs/design", "/api/v1/jobs/rerun-stale"}
+    assert routes | {"/api/v1/jobs/{job_id}"} <= set(paths)
     client.post("/api/v1/project/close", headers=HEADERS)
 
 
@@ -215,6 +245,10 @@ def test_the_child_only_analyses() -> None:
         "engine.jobs.runner",
     ):
         assert not any(m == forbidden or m.startswith(forbidden + ".") for m in modules), out
+
+
+def test_summary_line_names_a_design() -> None:
+    assert summary(48, 1, design=True) == "Designed 48 elements · 1 warning"
 
 
 def test_summary_line() -> None:

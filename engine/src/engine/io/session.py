@@ -116,6 +116,9 @@ def local_time_text(when: datetime) -> str:
     return when.astimezone().strftime("%d %b %Y %H:%M:%S")
 
 
+DESIGNED = frozenset({"pass", "fail", "override_fail"})  # run statuses of a design
+
+
 class ProjectSession:
     def __init__(
         self,
@@ -256,7 +259,8 @@ class ProjectSession:
         """Analyse the building in a child process (spec 17 step 2b-2). Refused while the
         model check finds errors (as the UI's gate) and, for a re-run, when nothing is out of
         date. A re-run analyses the whole building (loads flow through it) and stores only
-        the elements that were out of date or had no result."""
+        the elements that were out of date or had no result. A design job (spec 18) also
+        designs the beams from the same takedown."""
         with self.lock:
             project = self.current().project
             report = validate(project)
@@ -276,8 +280,11 @@ class ProjectSession:
                 )
                 if not only:
                     raise SessionStateError("nothing is out of date")
+            # a re-run designs again once beams have been designed (spec 18)
+            designed = any(r.run_status in DESIGNED for r in project.results)
+            design = kind == "design" or (kind == "rerun_stale" and designed)
             return self.analysis_jobs.start(
-                kind, project.model_dump_json(), only, report.warning_count
+                kind, project.model_dump_json(), only, report.warning_count, design
             )
 
     def _store_job(self, output: JobOutput) -> int:

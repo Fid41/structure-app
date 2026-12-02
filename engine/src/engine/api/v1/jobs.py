@@ -1,7 +1,8 @@
 """/api/v1/jobs (spec 17 step 2b-2): analyse the building as a background job.
 
-POST /jobs/analyse and POST /jobs/rerun-stale start a job (one at a time: 409 while one
-runs); 422 when the model check finds errors; a re-run with nothing out of date is 409.
+POST /jobs/analyse, POST /jobs/design (spec 18) and POST /jobs/rerun-stale start a job (one
+at a time: 409 while one runs); 422 when the model check finds errors; a re-run with nothing
+out of date is 409.
 GET /jobs/{id} polls it; POST /jobs/{id}/cancel kills it (nothing is stored). 404 for an
 unknown job, 409 without an open project.
 """
@@ -21,7 +22,7 @@ router = APIRouter()
 
 class JobOut(BaseModel):
     id: str
-    kind: Literal["analyse", "rerun_stale"]
+    kind: Literal["analyse", "design", "rerun_stale"]
     state: Literal["running", "done", "failed", "cancelled"]
     done: int
     total: int
@@ -66,6 +67,12 @@ def _job(request: Request, job_id: str, cancel: bool) -> JobOut:
 def post_analyse(request: Request) -> JobOut:
     """Analyse the whole building (takedown) and store every element's result and trace."""
     return _start(request, "analyse")
+
+
+@router.post("/jobs/design")
+def post_design(request: Request) -> JobOut:
+    """Analyse the building and design its beams from the same takedown (spec 18)."""
+    return _start(request, "design")
 
 
 @router.post("/jobs/rerun-stale")

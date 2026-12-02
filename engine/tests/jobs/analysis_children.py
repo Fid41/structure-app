@@ -10,17 +10,17 @@ from multiprocessing.connection import Connection
 HOLD_s = 60.0
 
 
-def held_child(project_json: str, out: Connection) -> None:
+def held_child(project_json: str, out: Connection, design: bool = False) -> None:
     """Reports progress, then waits (until killed)."""
     out.send(("progress", 0, 2, "Analysing L1 (1/1)"))
     time.sleep(HOLD_s)
 
 
-def crashing_child(project_json: str, out: Connection) -> None:
+def crashing_child(project_json: str, out: Connection, design: bool = False) -> None:
     os._exit(3)
 
 
-def failing_child(project_json: str, out: Connection) -> None:
+def failing_child(project_json: str, out: Connection, design: bool = False) -> None:
     out.send(("failed", "B1: end at N2 is not supported by a column, wall or beam"))
     out.close()
 
@@ -31,7 +31,7 @@ def echo_child(out: Connection) -> None:
     out.close()
 
 
-def progress_child(project_json: str, out: Connection) -> None:
+def progress_child(project_json: str, out: Connection, design: bool = False) -> None:
     """Reports a storey part-way through, then waits until cancelled (the UI progress line)."""
     out.send(("progress", 1, 5, "Analysing L3 (2/4)"))
     time.sleep(HOLD_s)

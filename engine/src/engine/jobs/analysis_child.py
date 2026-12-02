@@ -1,4 +1,5 @@
-"""The analysis job's child process (spec 17 step 2b-2): it only analyses.
+"""The analysis job's child process (spec 17 step 2b-2): it analyses and, for a design job,
+designs the beams from the same takedown (spec 18).
 
 Receives the project as JSON, runs the takedown (progress per storey), builds the stored
 results and encodes the calc traces, and sends back one message. Imports no session, file
@@ -12,14 +13,16 @@ from multiprocessing.connection import Connection
 
 from engine.analysis.dependencies import input_hashes
 from engine.analysis.errors import AnalysisInputError
-from engine.analysis.run_results import output_of
+from engine.analysis.run_results import output_of, with_designs
 from engine.analysis.takedown import takedown
 from engine.codes import get_code
+from engine.design.beam_designer import design_beams
+from engine.design.errors import DesignInputError
 from engine.io.traces import encode_trace
 from engine.model.project import Project
 
 
-def child_main(project_json: str, out: Connection) -> None:
+def child_main(project_json: str, out: Connection, design: bool = False) -> None:
     try:
         project = Project.model_validate_json(project_json)
         code = get_code(project.settings.code, project.settings.code_settings())
@@ -31,9 +34,11 @@ def child_main(project_json: str, out: Connection) -> None:
         result = takedown(project, code, progress)
         out.send(("progress", total - 1, total, "Storing results"))
         output = output_of(project, result, input_hashes(project))
+        if design:  # spec 18: the beams, from the envelopes of this same takedown
+            output = with_designs(output, design_beams(project, code, result))
         traces = {k: encode_trace(output.hashes[k], v) for k, v in output.steps.items()}
         out.send(("done", [r.model_dump_json() for r in output.results], traces))
-    except AnalysisInputError as error:
+    except (AnalysisInputError, DesignInputError) as error:
         out.send(("failed", str(error)))
     except MemoryError:
         out.send(("failed", "the analysis ran out of memory"))

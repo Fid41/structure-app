@@ -64,6 +64,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/design": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Design
+         * @description Analyse the building and design its beams from the same takedown (spec 18).
+         */
+        post: operations["post_design_api_v1_jobs_design_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/rerun-stale": {
         parameters: {
             query?: never;
@@ -2568,7 +2588,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "analyse" | "rerun_stale";
+            kind: "analyse" | "design" | "rerun_stale";
             /** Message */
             message: string;
             /**
@@ -4530,6 +4550,26 @@ export interface operations {
         };
     };
     post_analyse_api_v1_jobs_analyse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+        };
+    };
+    post_design_api_v1_jobs_design_post: {
         parameters: {
             query?: never;
             header?: never;

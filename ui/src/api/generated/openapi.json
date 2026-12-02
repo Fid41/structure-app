@@ -4053,6 +4053,7 @@
           "kind": {
             "enum": [
               "analyse",
+              "design",
               "rerun_stale"
             ],
             "title": "Kind",
@@ -9235,6 +9236,25 @@
           }
         },
         "summary": "Post Analyse"
+      }
+    },
+    "/api/v1/jobs/design": {
+      "post": {
+        "description": "Analyse the building and design its beams from the same takedown (spec 18).",
+        "operationId": "post_design_api_v1_jobs_design_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Design"
       }
     },
     "/api/v1/jobs/rerun-stale": {
