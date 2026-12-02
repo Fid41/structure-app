@@ -12,6 +12,8 @@ from engine.codes.base import (
     CodeSettings,
     DesignCode,
     DesignSituation,
+    FlangeWidth,
+    FlangeWidthInput,
     GammaMPurpose,
     ImposedReduction,
     LimitState,
@@ -27,6 +29,7 @@ from engine.codes.base import (
     require_span_count,
 )
 from engine.codes.ec2 import factors as f
+from engine.codes.ec2.flange_width import flange_width
 from engine.codes.ec2.settings import (
     DEFAULT_COMBINATION_RULE,
     DEFAULT_NATIONAL_ANNEX,
@@ -303,6 +306,9 @@ class EC2(DesignCode):
     def clause_en1991_1_1(self, ref: str) -> str:
         """EN 1991-1-1 clause text with the National Annex."""
         return f"{EN_1991_1_1_LABEL[self._na]} {ref}"
+
+    def beam_flange_width(self, flange: FlangeWidthInput) -> FlangeWidth:
+        return flange_width(flange, self.clause_en1992("cl. 5.3.2.1"))
 
     def imposed_reduction(self, floors: int) -> ImposedReduction:
         require_floors(floors)

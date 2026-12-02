@@ -1037,6 +1037,48 @@
         "title": "Beam",
         "type": "object"
       },
+      "BeamDetailing": {
+        "additionalProperties": false,
+        "description": "Beam detailing inputs for the building design (founder, spec 18; the quick beam form's\ndefaults). Practice values, editable; part of the design basis.",
+        "properties": {
+          "aggregate_mm": {
+            "default": 20.0,
+            "maximum": 40.0,
+            "minimum": 10.0,
+            "title": "Aggregate Mm",
+            "type": "number"
+          },
+          "assumed_main_bar_mm": {
+            "default": 20.0,
+            "title": "Assumed Main Bar Mm",
+            "type": "number"
+          },
+          "link_diameter_mm": {
+            "default": 10.0,
+            "title": "Link Diameter Mm",
+            "type": "number"
+          },
+          "link_legs": {
+            "default": 2,
+            "maximum": 8.0,
+            "minimum": 2.0,
+            "title": "Link Legs",
+            "type": "integer"
+          },
+          "min_main_bar_mm": {
+            "default": 12.0,
+            "title": "Min Main Bar Mm",
+            "type": "number"
+          },
+          "supports_brittle_partitions": {
+            "default": true,
+            "title": "Supports Brittle Partitions",
+            "type": "boolean"
+          }
+        },
+        "title": "BeamDetailing",
+        "type": "object"
+      },
       "BeamFlange": {
         "additionalProperties": false,
         "properties": {
@@ -1911,6 +1953,14 @@
             "default": {
               "bar_mark": "Y",
               "base_level_mm": 0.0,
+              "beam_detailing": {
+                "aggregate_mm": 20.0,
+                "assumed_main_bar_mm": 20.0,
+                "link_diameter_mm": 10.0,
+                "link_legs": 2,
+                "min_main_bar_mm": 12.0,
+                "supports_brittle_partitions": true
+              },
               "bs8110": {
                 "edition": "1997 + Amd 3 (2007)",
                 "exposure": "mild",
@@ -5713,6 +5763,14 @@
             "default": {
               "bar_mark": "Y",
               "base_level_mm": 0.0,
+              "beam_detailing": {
+                "aggregate_mm": 20.0,
+                "assumed_main_bar_mm": 20.0,
+                "link_diameter_mm": 10.0,
+                "link_legs": 2,
+                "min_main_bar_mm": 12.0,
+                "supports_brittle_partitions": true
+              },
               "bs8110": {
                 "edition": "1997 + Amd 3 (2007)",
                 "exposure": "mild",
@@ -5881,6 +5939,17 @@
             "default": 0.0,
             "title": "Base Level Mm",
             "type": "number"
+          },
+          "beam_detailing": {
+            "$ref": "#/components/schemas/BeamDetailing",
+            "default": {
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "bs8110": {
             "$ref": "#/components/schemas/BS8110Settings",

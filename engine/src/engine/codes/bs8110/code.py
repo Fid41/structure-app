@@ -6,6 +6,8 @@ from engine.codes.base import (
     CodeSettings,
     DesignCode,
     DesignSituation,
+    FlangeWidth,
+    FlangeWidthInput,
     GammaMPurpose,
     ImposedReduction,
     LoadArrangement,
@@ -18,6 +20,7 @@ from engine.codes.base import (
 )
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.edition import DEFAULT_EDITION, PART_1_LABEL, BS8110Edition
+from engine.codes.bs8110.flange_width import flange_width
 from engine.codes.errors import UnknownEditionError, UnsupportedSettingError
 
 
@@ -140,6 +143,9 @@ class BS8110(DesignCode):
             redistribution=self.clause(f.REDISTRIBUTION_CLAUSE),
             column_loads=self.clause(f.COLUMN_LOADS_CLAUSE),
         )
+
+    def beam_flange_width(self, flange: FlangeWidthInput) -> FlangeWidth:
+        return flange_width(flange, self.clause("cl. 3.4.1.5"))
 
     def imposed_reduction(self, floors: int) -> ImposedReduction:
         require_floors(floors)

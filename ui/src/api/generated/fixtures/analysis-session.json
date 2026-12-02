@@ -83,7 +83,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -662,7 +670,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -1331,7 +1347,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -2083,7 +2107,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -2912,7 +2944,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -3801,7 +3841,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -4797,7 +4845,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -4918,7 +4974,7 @@
             {
               "element_id": "C1",
               "status": "not_designed",
-              "input_hash": "f75b973019a59a6031a24de2ebbd3bb21c91d01bcde809c16ddd78dc6b1222f5",
+              "input_hash": "3eb30ea4da6cf14d301968f5ee728d60b3b43cb30ce0134ec206cbd66f8ff485",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -4957,7 +5013,7 @@
             {
               "element_id": "C2",
               "status": "not_designed",
-              "input_hash": "9b09c23ab66fb542f1a436eb9584f251c98b2563c5195967ec670deba6cd726f",
+              "input_hash": "e8b3bc514e2698c4e19c9885c608437d3e6788bd780f186017c48aefddc05cb7",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -4996,7 +5052,7 @@
             {
               "element_id": "B1",
               "status": "not_designed",
-              "input_hash": "ccb013dd322574dffe954626267c3479d505a991800872c0b59c225abb3d38b4",
+              "input_hash": "a7f6ed6d2738e36f3b1de323a62dc4acfa8a809fec755a017f5e97f73e16b74a",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",
@@ -5737,8 +5793,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "f75b973019a59a6031a24de2ebbd3bb21c91d01bcde809c16ddd78dc6b1222f5",
-        "current_hash": "f75b973019a59a6031a24de2ebbd3bb21c91d01bcde809c16ddd78dc6b1222f5",
+        "input_hash": "3eb30ea4da6cf14d301968f5ee728d60b3b43cb30ce0134ec206cbd66f8ff485",
+        "current_hash": "3eb30ea4da6cf14d301968f5ee728d60b3b43cb30ce0134ec206cbd66f8ff485",
         "out_of_date": false,
         "steps": [
           {
@@ -5878,8 +5934,8 @@
       "status": 200,
       "response": {
         "element_id": "B1",
-        "input_hash": "ccb013dd322574dffe954626267c3479d505a991800872c0b59c225abb3d38b4",
-        "current_hash": "ccb013dd322574dffe954626267c3479d505a991800872c0b59c225abb3d38b4",
+        "input_hash": "a7f6ed6d2738e36f3b1de323a62dc4acfa8a809fec755a017f5e97f73e16b74a",
+        "current_hash": "a7f6ed6d2738e36f3b1de323a62dc4acfa8a809fec755a017f5e97f73e16b74a",
         "out_of_date": false,
         "steps": [
           {
@@ -6277,7 +6333,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -6398,7 +6462,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "f75b973019a59a6031a24de2ebbd3bb21c91d01bcde809c16ddd78dc6b1222f5",
+              "input_hash": "3eb30ea4da6cf14d301968f5ee728d60b3b43cb30ce0134ec206cbd66f8ff485",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -6437,7 +6501,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "9b09c23ab66fb542f1a436eb9584f251c98b2563c5195967ec670deba6cd726f",
+              "input_hash": "e8b3bc514e2698c4e19c9885c608437d3e6788bd780f186017c48aefddc05cb7",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -6476,7 +6540,7 @@
             {
               "element_id": "B1",
               "status": "out_of_date",
-              "input_hash": "ccb013dd322574dffe954626267c3479d505a991800872c0b59c225abb3d38b4",
+              "input_hash": "a7f6ed6d2738e36f3b1de323a62dc4acfa8a809fec755a017f5e97f73e16b74a",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",
@@ -7221,8 +7285,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "f75b973019a59a6031a24de2ebbd3bb21c91d01bcde809c16ddd78dc6b1222f5",
-        "current_hash": "d5ae692198f6e9b497e55e97dce597087de995e9ab2df3bdefca6cf3ade20bd7",
+        "input_hash": "3eb30ea4da6cf14d301968f5ee728d60b3b43cb30ce0134ec206cbd66f8ff485",
+        "current_hash": "3ebb0811752e0b17edc234c2456b8c3654111a5a0a640eed64b0d9562adfd450",
         "out_of_date": true,
         "steps": [
           {
@@ -7576,7 +7640,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -7697,7 +7769,7 @@
             {
               "element_id": "C1",
               "status": "not_designed",
-              "input_hash": "d5ae692198f6e9b497e55e97dce597087de995e9ab2df3bdefca6cf3ade20bd7",
+              "input_hash": "3ebb0811752e0b17edc234c2456b8c3654111a5a0a640eed64b0d9562adfd450",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -7736,7 +7808,7 @@
             {
               "element_id": "C2",
               "status": "not_designed",
-              "input_hash": "cd0dee6b7ed01f74d99c1d1c5163817d4af8c9608c998bdf8d739a2f8d6d23de",
+              "input_hash": "bcfaeb9573485fed4153a8e087e4eb66d27365ba5950282f83e48ef75559fe1c",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -7775,7 +7847,7 @@
             {
               "element_id": "B1",
               "status": "not_designed",
-              "input_hash": "58c900d33a4c034d04bf1cd1b36cfd536d24d1180981aa4851d0c650481820f6",
+              "input_hash": "ac26777270ddbe3ce37174eb80301497779b9b94c13f8ca2df18891f591a31d9",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",
@@ -8516,8 +8588,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "d5ae692198f6e9b497e55e97dce597087de995e9ab2df3bdefca6cf3ade20bd7",
-        "current_hash": "d5ae692198f6e9b497e55e97dce597087de995e9ab2df3bdefca6cf3ade20bd7",
+        "input_hash": "3ebb0811752e0b17edc234c2456b8c3654111a5a0a640eed64b0d9562adfd450",
+        "current_hash": "3ebb0811752e0b17edc234c2456b8c3654111a5a0a640eed64b0d9562adfd450",
         "out_of_date": false,
         "steps": [
           {
@@ -8781,7 +8853,15 @@
             "wall_thickness_mm": 200.0
           },
           "concrete_unit_weight_kN_per_m3": 24.5,
-          "imposed_load_reduction": true
+          "imposed_load_reduction": true,
+          "beam_detailing": {
+            "link_diameter_mm": 10.0,
+            "link_legs": 2,
+            "aggregate_mm": 20.0,
+            "assumed_main_bar_mm": 20.0,
+            "min_main_bar_mm": 12.0,
+            "supports_brittle_partitions": true
+          }
         }
       },
       "status": 200,
@@ -8835,7 +8915,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": 24.5,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -8956,7 +9044,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "d5ae692198f6e9b497e55e97dce597087de995e9ab2df3bdefca6cf3ade20bd7",
+              "input_hash": "3ebb0811752e0b17edc234c2456b8c3654111a5a0a640eed64b0d9562adfd450",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -8995,7 +9083,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "cd0dee6b7ed01f74d99c1d1c5163817d4af8c9608c998bdf8d739a2f8d6d23de",
+              "input_hash": "bcfaeb9573485fed4153a8e087e4eb66d27365ba5950282f83e48ef75559fe1c",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9034,7 +9122,7 @@
             {
               "element_id": "B1",
               "status": "out_of_date",
-              "input_hash": "58c900d33a4c034d04bf1cd1b36cfd536d24d1180981aa4851d0c650481820f6",
+              "input_hash": "ac26777270ddbe3ce37174eb80301497779b9b94c13f8ca2df18891f591a31d9",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",
@@ -9136,7 +9224,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": 24.5,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -9257,7 +9353,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "d5ae692198f6e9b497e55e97dce597087de995e9ab2df3bdefca6cf3ade20bd7",
+              "input_hash": "3ebb0811752e0b17edc234c2456b8c3654111a5a0a640eed64b0d9562adfd450",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9296,7 +9392,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "cd0dee6b7ed01f74d99c1d1c5163817d4af8c9608c998bdf8d739a2f8d6d23de",
+              "input_hash": "bcfaeb9573485fed4153a8e087e4eb66d27365ba5950282f83e48ef75559fe1c",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9335,7 +9431,7 @@
             {
               "element_id": "B1",
               "status": "out_of_date",
-              "input_hash": "58c900d33a4c034d04bf1cd1b36cfd536d24d1180981aa4851d0c650481820f6",
+              "input_hash": "ac26777270ddbe3ce37174eb80301497779b9b94c13f8ca2df18891f591a31d9",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",

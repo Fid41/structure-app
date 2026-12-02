@@ -17,7 +17,12 @@ from engine.codes import (
     UnknownEditionError,
     UnsupportedSettingError,
 )
-from engine.codes.base import require_floors, require_span_count
+from engine.codes.base import (
+    FlangeWidth,
+    FlangeWidthInput,
+    require_floors,
+    require_span_count,
+)
 
 
 class FakeCode(DesignCode):
@@ -90,6 +95,9 @@ class FakeCode(DesignCode):
             redistribution="Fake code cl. 6",
             column_loads="Fake code cl. 7",
         )
+
+    def beam_flange_width(self, flange: FlangeWidthInput) -> FlangeWidth:
+        return FlangeWidth(flange.bw_mm + sum(flange.outstands_mm), ())  # fake: actual width
 
     def imposed_reduction(self, floors: int) -> ImposedReduction:
         require_floors(floors)

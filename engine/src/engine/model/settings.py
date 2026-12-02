@@ -32,7 +32,7 @@ from engine.codes.ec2.settings import (
     EC2NationalAnnex,
 )
 from engine.codes.ec2.settings import SHORT_LABEL as EC2_SHORT_LABEL
-from engine.detailing.bars import DEFAULT_BAR_MARK, BarMark
+from engine.detailing.bars import BAR_DIAMETERS_MM, DEFAULT_BAR_MARK, BarMark
 from engine.model.base import Finite, Frozen, Positive, Text, WholeMm
 
 DesignCodeName = Literal["BS8110", "EC2"]
@@ -203,6 +203,32 @@ class DefaultSizes(Frozen):
     wall_thickness_mm: WholeMm = 200.0
 
 
+# Link sizes offered for beams (practice range, not a code value)
+LINK_DIAMETERS_MM = (6.0, 8.0, 10.0, 12.0, 16.0)
+MAX_LINK_LEGS = 8  # practice limit
+AGGREGATE_MIN_MM, AGGREGATE_MAX_MM = 10.0, 40.0  # practice range
+
+
+class BeamDetailing(Frozen):
+    """Beam detailing inputs for the building design (founder, spec 18; the quick beam form's
+    defaults). Practice values, editable; part of the design basis."""
+
+    link_diameter_mm: Annotated[float, _one_of("link size", LINK_DIAMETERS_MM, "mm", PRACTICE)] = (
+        10.0
+    )
+    link_legs: Annotated[int, Field(ge=2, le=MAX_LINK_LEGS)] = 2
+    aggregate_mm: Annotated[float, Field(ge=AGGREGATE_MIN_MM, le=AGGREGATE_MAX_MM)] = 20.0
+    # bar size assumed for d before bars are chosen; d is recomputed with the bars chosen
+    assumed_main_bar_mm: Annotated[
+        float, _one_of("assumed main bar", BAR_DIAMETERS_MM, "mm", PRACTICE)
+    ] = 20.0
+    min_main_bar_mm: Annotated[
+        float, _one_of("smallest main bar", BAR_DIAMETERS_MM, "mm", PRACTICE)
+    ] = 12.0
+    # EC2 Expr. (7.16) 7/l factor for spans over 7 m with partitions liable to damage
+    supports_brittle_partitions: bool = True
+
+
 class ProjectSettings(Frozen):
     name: Text = "Untitled project"
     client: Text = ""
@@ -226,6 +252,7 @@ class ProjectSettings(Frozen):
     # Reduce floor imposed load on columns, walls and foundations by the number of floors
     # carried (`DesignCode.imposed_reduction`, spec 15 step 3); the engineer may turn it off.
     imposed_load_reduction: bool = True
+    beam_detailing: BeamDetailing = BeamDetailing()
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""
@@ -252,9 +279,9 @@ class ProjectSettings(Frozen):
 
     def design_basis(self) -> tuple[object, ...]:
         """The settings a design depends on: the chosen code with its edition and materials,
-        covers, bar mark (labels), the concrete unit weight (self-weight) and imposed load
-        reduction. Name, client, engineer, display units, base level, grid label style, length
-        unit and the other code's values are not part of it."""
+        covers, bar mark (labels), the concrete unit weight (self-weight), imposed load
+        reduction and beam detailing. Name, client, engineer, display units, base level, grid
+        label style, length unit and the other code's values are not part of it."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
         return (
             self.code,
@@ -263,6 +290,7 @@ class ProjectSettings(Frozen):
             self.bar_mark,
             self.concrete_unit_weight_kN_per_m3,
             self.imposed_load_reduction,
+            self.beam_detailing,
         )
 
 

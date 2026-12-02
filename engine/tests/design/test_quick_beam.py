@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-import engine.design.quick_beam as qb
+import engine.design.beam_sections as beam_sections
 from engine.analysis.beam_model import SupportType
 from engine.calc_trace import CalcStep
 from engine.codes.bs8110.code import BS8110
@@ -127,7 +127,7 @@ def test_d_is_recomputed_when_y25_is_chosen_against_assumed_y20() -> None:
 def test_unconverged_bar_size_fails_the_consistency_check(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(qb, "MAX_DEPTH_PASSES", 1)
+    monkeypatch.setattr(beam_sections, "MAX_DEPTH_PASSES", 1)  # moved from quick_beam
     steps = design_quick_beam(textbook(main_bar_diameter_mm=20.0)).design.steps
     assert num(by_id(steps, "beam.B1.geometry.span1.d")) == pytest.approx(552.5)
     check = by_id(steps, "beam.B1.geometry.span1.bar_size").check

@@ -1300,6 +1300,43 @@ export interface components {
             /** Storey Id */
             storey_id: string;
         };
+        /**
+         * BeamDetailing
+         * @description Beam detailing inputs for the building design (founder, spec 18; the quick beam form's
+         *     defaults). Practice values, editable; part of the design basis.
+         */
+        BeamDetailing: {
+            /**
+             * Aggregate Mm
+             * @default 20
+             */
+            aggregate_mm: number;
+            /**
+             * Assumed Main Bar Mm
+             * @default 20
+             */
+            assumed_main_bar_mm: number;
+            /**
+             * Link Diameter Mm
+             * @default 10
+             */
+            link_diameter_mm: number;
+            /**
+             * Link Legs
+             * @default 2
+             */
+            link_legs: number;
+            /**
+             * Min Main Bar Mm
+             * @default 12
+             */
+            min_main_bar_mm: number;
+            /**
+             * Supports Brittle Partitions
+             * @default true
+             */
+            supports_brittle_partitions: boolean;
+        };
         /** BeamFlange */
         BeamFlange: {
             /** Bf Mm */
@@ -1657,6 +1694,14 @@ export interface components {
              * @default {
              *       "bar_mark": "Y",
              *       "base_level_mm": 0,
+             *       "beam_detailing": {
+             *         "aggregate_mm": 20,
+             *         "assumed_main_bar_mm": 20,
+             *         "link_diameter_mm": 10,
+             *         "link_legs": 2,
+             *         "min_main_bar_mm": 12,
+             *         "supports_brittle_partitions": true
+             *       },
              *       "bs8110": {
              *         "edition": "1997 + Amd 3 (2007)",
              *         "exposure": "mild",
@@ -3141,6 +3186,14 @@ export interface components {
              * @default {
              *       "bar_mark": "Y",
              *       "base_level_mm": 0,
+             *       "beam_detailing": {
+             *         "aggregate_mm": 20,
+             *         "assumed_main_bar_mm": 20,
+             *         "link_diameter_mm": 10,
+             *         "link_legs": 2,
+             *         "min_main_bar_mm": 12,
+             *         "supports_brittle_partitions": true
+             *       },
              *       "bs8110": {
              *         "edition": "1997 + Amd 3 (2007)",
              *         "exposure": "mild",
@@ -3250,6 +3303,17 @@ export interface components {
              * @default 0
              */
             base_level_mm: number;
+            /**
+             * @default {
+             *       "aggregate_mm": 20,
+             *       "assumed_main_bar_mm": 20,
+             *       "link_diameter_mm": 10,
+             *       "link_legs": 2,
+             *       "min_main_bar_mm": 12,
+             *       "supports_brittle_partitions": true
+             *     }
+             */
+            beam_detailing: components["schemas"]["BeamDetailing"];
             /**
              * @default {
              *       "edition": "1997 + Amd 3 (2007)",

@@ -13,6 +13,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from engine.calc_trace.format import format_number
+from engine.calc_trace.types import CalcStep
 from engine.codes.errors import DesignCodeError
 
 LoadType = Literal["dead", "imposed", "wind"]
@@ -247,6 +248,35 @@ class ImposedReduction:
             raise DesignCodeError("imposed reduction texts must not be empty")
 
 
+SpanType = Literal["simply_supported", "end", "interior"]
+
+
+@dataclass(frozen=True)
+class FlangeWidthInput:
+    """A span of a beam with slab on one side (L) or both sides (T), for its effective flange
+    width (spec 18). `outstands_mm` holds, per flanged side, the actual width available: half
+    the clear distance to the next beam (BS 8110 "actual flange width", EC2 bi)."""
+
+    element_id: str
+    location: str  # "span1"
+    bw_mm: float
+    span_mm: float
+    span_type: SpanType
+    outstands_mm: tuple[float, ...]
+
+    def __post_init__(self) -> None:
+        if len(self.outstands_mm) not in (1, 2):
+            raise DesignCodeError("a flange has one (L) or two (T) outstands")
+        if min(self.bw_mm, self.span_mm, *self.outstands_mm) <= 0:
+            raise DesignCodeError("web width, span and outstands must be > 0")
+
+
+@dataclass(frozen=True)
+class FlangeWidth:
+    bf_mm: float
+    steps: tuple[CalcStep, ...]
+
+
 def require_floors(floors: int) -> None:
     """Raise `DesignCodeError` unless at least one floor is carried."""
     if floors < 1:
@@ -301,6 +331,10 @@ class DesignCode(ABC):
     def imposed_reduction(self, floors: int) -> ImposedReduction:
         """Reduction of floor imposed load on a column, wall or foundation carrying `floors`
         floors (at least 1)."""
+
+    @abstractmethod
+    def beam_flange_width(self, flange: FlangeWidthInput) -> FlangeWidth:
+        """Effective flange width of a beam span in sagging, with its calc steps."""
 
     @property
     @abstractmethod

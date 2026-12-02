@@ -88,7 +88,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -770,7 +778,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -1538,7 +1554,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -2386,7 +2410,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -3241,7 +3273,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -4180,7 +4220,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -5205,7 +5253,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -6303,7 +6359,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -7487,7 +7551,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -8740,7 +8812,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -10077,7 +10157,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -11508,7 +11596,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -13045,7 +13141,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -14625,7 +14729,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -16198,7 +16310,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -17767,7 +17887,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -19343,7 +19471,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -20924,7 +21060,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -22504,7 +22648,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -24084,7 +24236,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -25654,7 +25814,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -27234,7 +27402,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -28804,7 +28980,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -30457,7 +30641,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -32218,7 +32410,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -34049,7 +34249,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -35887,7 +36095,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -37529,7 +37745,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -39355,7 +39579,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -40930,7 +41162,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -42601,7 +42841,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -44247,7 +44495,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -45821,7 +46077,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -47543,7 +47807,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -49332,7 +49604,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -51137,7 +51417,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -52924,7 +53212,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -54704,7 +55000,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -56504,7 +56808,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -58360,7 +58672,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -60212,7 +60532,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -62062,7 +62390,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -63921,7 +64257,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
@@ -65775,7 +66119,15 @@
               "wall_thickness_mm": 200.0
             },
             "concrete_unit_weight_kN_per_m3": null,
-            "imposed_load_reduction": true
+            "imposed_load_reduction": true,
+            "beam_detailing": {
+              "link_diameter_mm": 10.0,
+              "link_legs": 2,
+              "aggregate_mm": 20.0,
+              "assumed_main_bar_mm": 20.0,
+              "min_main_bar_mm": 12.0,
+              "supports_brittle_partitions": true
+            }
           },
           "grids": [
             {
