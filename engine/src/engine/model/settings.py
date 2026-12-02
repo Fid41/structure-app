@@ -213,17 +213,23 @@ class BeamDetailing(Frozen):
     """Beam detailing inputs for the building design (founder, spec 18; the quick beam form's
     defaults). Practice values, editable; part of the design basis."""
 
-    link_diameter_mm: Annotated[float, _one_of("link size", LINK_DIAMETERS_MM, "mm", PRACTICE)] = (
-        10.0
-    )
+    link_diameter_mm: Annotated[
+        float,
+        _schema_enum(LINK_DIAMETERS_MM),
+        _one_of("link size", LINK_DIAMETERS_MM, "mm", PRACTICE),
+    ] = 10.0
     link_legs: Annotated[int, Field(ge=2, le=MAX_LINK_LEGS)] = 2
     aggregate_mm: Annotated[float, Field(ge=AGGREGATE_MIN_MM, le=AGGREGATE_MAX_MM)] = 20.0
     # bar size assumed for d before bars are chosen; d is recomputed with the bars chosen
     assumed_main_bar_mm: Annotated[
-        float, _one_of("assumed main bar", BAR_DIAMETERS_MM, "mm", PRACTICE)
+        float,
+        _schema_enum(BAR_DIAMETERS_MM),
+        _one_of("assumed main bar", BAR_DIAMETERS_MM, "mm", PRACTICE),
     ] = 20.0
     min_main_bar_mm: Annotated[
-        float, _one_of("smallest main bar", BAR_DIAMETERS_MM, "mm", PRACTICE)
+        float,
+        _schema_enum(BAR_DIAMETERS_MM),
+        _one_of("smallest main bar", BAR_DIAMETERS_MM, "mm", PRACTICE),
     ] = 12.0
     # EC2 Expr. (7.16) 7/l factor for spans over 7 m with partitions liable to damage
     supports_brittle_partitions: bool = True

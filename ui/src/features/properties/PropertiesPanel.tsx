@@ -4,6 +4,7 @@
 // until a value is entered. Only fields every selected element has are shown. The engine
 // checks every value (whole millimetres, storeys, flange); a refused value shows the saved
 // one again and the engine's message goes to the Errors panel.
+import { BeamChoices } from "./BeamChoices";
 import { RotateCw, Trash2 } from "lucide-react";
 import { ElementLoads } from "../loads/ElementLoads";
 import { useState, type KeyboardEvent } from "react";
@@ -20,12 +21,13 @@ import type { components } from "../../api/generated/schema";
 type Project = components["schemas"]["Project"];
 type Element = Project["elements"][number];
 type Flange = components["schemas"]["BeamFlange"];
+type Bars = components["schemas"]["BeamBars"];
 type Cantilever = components["schemas"]["SlabCantilever"];
 
 /** Fields per kind, in panel order (the engine's editable fields, spec 10 steps 2c, 3b). */
 const FIELDS: Record<string, readonly string[]> = {
   column: ["b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"],
-  beam: ["b_mm", "h_mm", "flange"],
+  beam: ["b_mm", "h_mm", "flange", "bars", "link_legs"],
   slab: ["slab_type", "thickness_mm"],
   wall: ["thickness_mm", "is_core", "storey_from", "storey_to"],
   foundation: ["foundation_type", "soil_ref"],
@@ -226,6 +228,14 @@ export function PropertiesPanel() {
         <FlangeFields
           value={common(elements, "flange") as Flange | null | undefined}
           onCommit={(v) => set("flange", v)}
+        />
+      )}
+      {fields.includes("bars") && (
+        <BeamChoices
+          bars={common(elements, "bars") as Bars | null | undefined}
+          legs={common(elements, "link_legs") as number | null | undefined}
+          onBars={(v) => set("bars", v)}
+          onLegs={(v) => set("link_legs", v)}
         />
       )}
       <ElementLoads ids={elements.map((e) => e.id)} />

@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
 import { RECORDED_PATH, installDesignReplay } from "../../test/fakeGridsEngine";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
+import { openTab } from "../../test/tabs";
+import { useAppSettingsStore } from "../settings/appSettings";
 import { useAnalysisStore } from "../analysis/analysisStore";
-import { resetErrorStore } from "../errors/errorStore";
+import { resetErrorStore, useErrorStore } from "../errors/errorStore";
 import type { FilesBridge } from "../files/bridge";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { resetProjectStore, useProjectStore } from "../project/projectStore";
@@ -129,3 +131,97 @@ describe("a designed beam in the Calculations panel", () => {
     expect(pdfBodies[0]).toMatchObject({ detail: "standard" });
   });
 });
+
+describe("the Beams table", () => {
+  it("lists the designed beams with the engine's texts, selects and exports CSV", async () => {
+    await openAt("view-after-design");
+    const csv = new Uint8Array([0xef, 0xbb, 0xbf, 66]);
+    const saveCsv = vi.fn<FilesBridge["saveCsv"]>(() =>
+      Promise.resolve({ saved: true, path: "D:/beams.csv" }),
+    );
+    window.files = { savePdf, saveCsv };
+    const replay = globalThis.fetch;
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
+      new URL(String(input)).pathname.endsWith("/beams.csv")
+        ? Promise.resolve(new Response(csv))
+        : replay(input, init),
+    );
+    openTab("Results");
+    fireEvent.click(screen.getByRole("button", { name: "Beams" }));
+    const table = await screen.findByRole("region", { name: "Beams" }, WAIT);
+    const rows = await within(table).findAllByRole("row", {}, WAIT);
+    const b1 = rows.find((r) => r.textContent?.startsWith("B1")) as HTMLElement;
+    expect(b1).toHaveTextContent("B1+B2");
+    expect(b1).toHaveTextContent("230×250");
+    expect(b1).toHaveTextContent("✗ Fail");
+    fireEvent.click(b1);
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:B1"]);
+    expect(b1).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(within(table).getByRole("button", { name: "Export CSV" }));
+    await waitFor(() => expect(saveCsv).toHaveBeenCalled(), WAIT);
+    expect(saveCsv.mock.calls[0]?.[0]).toBe("Untitled project-beams.csv");
+  });
+});
+
+describe("the engineer's choices", () => {
+  it("bars and link legs in Properties send the recorded edits; Auto clears them", async () => {
+    await openAt("view-after-rerun");
+    act(() => useLayoutStore.setState({ dockTab: "properties", calcChosen: false }));
+    select("B2");
+    const props = await screen.findByRole("region", { name: "Properties" });
+    fireEvent.change(within(props).getByLabelText("Bottom bars: number"), {
+      target: { value: "3" },
+    });
+    fireEvent.change(within(props).getByLabelText("Bottom bars: size"), {
+      target: { value: "20" },
+    });
+    await waitFor(() => expect(lastCommand()).toMatchObject({ field: "bars" }), WAIT);
+    expect(lastCommand()).toEqual({
+      type: "set_property",
+      ids: ["B2"],
+      field: "bars",
+      value: { bottom: { count: 3, diameter_mm: 20 }, top_start: null, top_end: null },
+    });
+    fireEvent.change(within(props).getByLabelText("Link legs"), { target: { value: "3" } });
+    await waitFor(
+      () => expect(lastCommand()).toMatchObject({ field: "link_legs", value: 3 }),
+      WAIT,
+    );
+    await waitFor(() =>
+      expect(within(props).getByLabelText("Bottom bars: number")).toHaveValue("3"),
+    );
+    fireEvent.change(within(props).getByLabelText("Bottom bars: number"), {
+      target: { value: "" },
+    });
+    await waitFor(
+      () =>
+        expect(lastCommand()).toEqual({
+          type: "set_property",
+          ids: ["B2"],
+          field: "bars",
+          value: { bottom: null, top_start: null, top_end: null },
+        }),
+      WAIT,
+    );
+  });
+
+  it("beam detailing in Settings → This project goes through the project settings", async () => {
+    await openAt("bars-b2-auto");
+    act(() => useAppSettingsStore.getState().setOpen(true));
+    const settings = await screen.findByRole("dialog", { name: "Settings" });
+    fireEvent.change(within(settings).getByLabelText("Link size"), { target: { value: "8" } });
+    await waitFor(() => {
+      const sent = engine.edits().filter((c) => c.path === "/api/v1/project/settings");
+      expect(sent.at(-1)?.body).toMatchObject({
+        settings: { beam_detailing: { link_diameter_mm: 8 } },
+      });
+    }, WAIT);
+    expect(useErrorStore.getState().errors).toEqual([]);
+  });
+});
+
+const lastCommand = () =>
+  engine
+    .edits()
+    .filter((c) => c.path === "/api/v1/commands")
+    .at(-1)?.body;

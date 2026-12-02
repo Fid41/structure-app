@@ -38,7 +38,10 @@ export interface NumberLimits {
 }
 
 /** The engine's minimum and maximum for a numeric setting. */
-export function numberLimits(model: "BS8110Settings" | "EC2Settings" | "Covers", field: string) {
+export function numberLimits(
+  model: "BS8110Settings" | "EC2Settings" | "Covers" | "BeamDetailing" | "BarChoice",
+  field: string,
+) {
   const { minimum, maximum } = property(model, field);
   if (minimum === undefined || maximum === undefined) {
     throw new Error(`engine schema gives no range for ${model}.${field}`);

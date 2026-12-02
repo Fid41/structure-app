@@ -17,6 +17,7 @@ import { ConfirmCodeChange, DesignCodeFields } from "../project/ProjectSetup";
 import { useProjectStore } from "../project/projectStore";
 import { choices, type DesignCode, type ProjectSettings } from "../project/settingsSchema";
 import { useAppSettingsStore } from "./appSettings";
+import { BeamDetailingFields } from "./BeamDetailingFields";
 
 const THEMES: { value: ThemeMode; label: string }[] = [
   { value: "light", label: "Light" },
@@ -175,6 +176,11 @@ function ProjectSection() {
           const on = e.target.checked;
           void commit((s) => ({ ...s, imposed_load_reduction: on }));
         }}
+      />
+      <BeamDetailingFields
+        value={settings.beam_detailing}
+        bar_mark={settings.bar_mark}
+        onCommit={(beam_detailing) => commit((s) => ({ ...s, beam_detailing }))}
       />
       <ConfirmCodeChange
         from={settings.code}

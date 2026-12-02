@@ -14,7 +14,8 @@ export type ErrorSource =
   | "Model check"
   | "Loads"
   | "Analysis"
-  | "Column loads";
+  | "Column loads"
+  | "Beams";
 
 export interface AppError {
   id: number;

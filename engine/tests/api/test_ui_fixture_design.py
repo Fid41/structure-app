@@ -68,6 +68,20 @@ def _apply_h(by_name: dict[str, Any]) -> Any:
     }
 
 
+_BARS_B2 = {
+    "type": "set_property",
+    "ids": ["B2"],
+    "field": "bars",
+    "value": {"bottom": {"count": 3, "diameter_mm": 20}, "top_start": None, "top_end": None},
+}
+_LEGS_B2 = {"type": "set_property", "ids": ["B2"], "field": "link_legs", "value": 3}
+_AUTO_B2 = {
+    "type": "set_property",
+    "ids": ["B2"],
+    "field": "bars",
+    "value": {"bottom": None, "top_start": None, "top_end": None},
+}
+
 STEPS: list[tuple[str, str, str, Body, int]] = [
     ("add-ground", "POST", "project/storeys", {"name": "Ground", "height": 3500}, 200),
     ("c1", "POST", "commands", _column(0), 200),
@@ -91,6 +105,7 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
     ("#join J1", "", "", None, 0),
     ("design-done", "GET", "jobs/J1", None, 200),
     ("view-after-design", "GET", "project/grids-storeys", None, 200),
+    ("beams", "GET", "results/beams", None, 200),
     ("design-b1", "GET", "results/B1/design", None, 200),
     ("design-b2", "GET", "results/B2/design", None, 200),
     ("apply-h", "POST", "commands", _apply_h, 200),
@@ -101,6 +116,20 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
     ("rerun-done", "GET", "jobs/J2", None, 200),
     ("view-after-rerun", "GET", "project/grids-storeys", None, 200),
     ("design-b1-rerun", "GET", "results/B1/design", None, 200),
+    ("beams-after-rerun", "GET", "results/beams", None, 200),
+    # 2b-2: an engineer's bar choice and a beam detailing setting mark beams out of date
+    ("bars-b2", "POST", "commands", _BARS_B2, 200),
+    ("beams-stale", "GET", "results/beams", None, 200),
+    ("legs-b2", "POST", "commands", _LEGS_B2, 200),
+    ("bars-b2-auto", "POST", "commands", _AUTO_B2, 200),
+    (
+        "settings-detailing",
+        "POST",
+        "project/settings",
+        {"beam_detailing": {"link_diameter_mm": 8}},
+        200,
+    ),
+    ("view-after-settings", "GET", "project/grids-storeys", None, 200),
 ]
 
 
@@ -120,6 +149,11 @@ def _record(tmp_path: Path) -> list[dict[str, Any]]:
             assert finished is not None and finished.state != "running"
             continue
         sent = body(by_name) if callable(body) else body
+        if route == "project/settings":  # as the UI sends it: the current settings, changed
+            current = client.get("/api/v1/project/current", headers=headers).json()
+            settings = current["project"]["settings"]
+            changed = {**settings["beam_detailing"], **sent["beam_detailing"]}
+            sent = {"settings": {**settings, "beam_detailing": changed}}
         response = client.request(method, f"/api/v1/{route}", json=sent, headers=headers)
         assert response.status_code == status, (name, response.text)
         by_name[name] = response.json()
@@ -152,6 +186,16 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     assert by_name["design-b1-stale"]["out_of_date"]
     assert by_name["rerun-done"]["message"].startswith("Designed ")
     assert by_name["design-b1-rerun"]["design"]["status"] == "pass"
+    rows = by_name["beams"]["rows"]
+    assert [r["element_id"] for r in rows] == ["B1", "B2"] and rows[0]["status"] == "fail"
+    stale = {r["element_id"]: r["out_of_date"] for r in by_name["beams-stale"]["rows"]}
+    assert stale == {"B1": True, "B2": True}  # a choice on B2 marks its whole line
+    detailing = by_name["settings-detailing"]["project"]["settings"]["beam_detailing"]
+    assert detailing["link_diameter_mm"] == 8
+    after = {
+        r["element_id"]: r["status"] for r in by_name["view-after-settings"]["project"]["results"]
+    }
+    assert set(after.values()) == {"out_of_date"}  # a design-basis change marks everything
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

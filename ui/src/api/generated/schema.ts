@@ -1364,8 +1364,11 @@ export interface components {
         BarChoice: {
             /** Count */
             count: number;
-            /** Diameter Mm */
-            diameter_mm: number;
+            /**
+             * Diameter Mm
+             * @enum {number}
+             */
+            diameter_mm: 10 | 12 | 16 | 20 | 25 | 32 | 40;
         };
         /** BaseLevelRequest */
         BaseLevelRequest: {
@@ -1445,13 +1448,15 @@ export interface components {
             /**
              * Assumed Main Bar Mm
              * @default 20
+             * @enum {number}
              */
-            assumed_main_bar_mm: number;
+            assumed_main_bar_mm: 10 | 12 | 16 | 20 | 25 | 32 | 40;
             /**
              * Link Diameter Mm
              * @default 10
+             * @enum {number}
              */
-            link_diameter_mm: number;
+            link_diameter_mm: 6 | 8 | 10 | 12 | 16;
             /**
              * Link Legs
              * @default 2
@@ -1460,8 +1465,9 @@ export interface components {
             /**
              * Min Main Bar Mm
              * @default 12
+             * @enum {number}
              */
-            min_main_bar_mm: number;
+            min_main_bar_mm: 10 | 12 | 16 | 20 | 25 | 32 | 40;
             /**
              * Supports Brittle Partitions
              * @default true

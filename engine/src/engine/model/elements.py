@@ -67,7 +67,11 @@ class BarChoice(Frozen):
     project's bar mark (spec 18 step 2). Checked by the design, never replaced."""
 
     count: Annotated[int, Field(ge=2, le=MAX_BARS_IN_LAYER)]
-    diameter_mm: Annotated[float, AfterValidator(_bar_size)]
+    diameter_mm: Annotated[
+        float,
+        Field(json_schema_extra={"enum": list(BAR_DIAMETERS_MM)}),
+        AfterValidator(_bar_size),
+    ]
 
 
 class BeamBars(Frozen):
