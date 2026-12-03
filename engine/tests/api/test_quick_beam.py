@@ -1,5 +1,6 @@
 """POST /api/v1/quick/beam (spec 05 step 1): boundary units, errors, token."""
 
+import math
 from typing import Any
 
 import pytest
@@ -172,6 +173,19 @@ def test_given_tension_bars_are_used_and_checked() -> None:
     assert bars["formula"] == "engineer's arrangement, checked below"
     # d follows the given bar size: 600 - 30 - 10 - 25/2
     assert steps["beam.B1.geometry.span1.d"]["value"] == pytest.approx(547.5)
+
+
+def test_given_two_layers_are_used_with_d_to_their_centroid() -> None:
+    # 3Y25 / 2Y16, c 30, link 10, gap 25: y1 = 52.5, y2 = 40 + 25 + 25 + 8 = 98;
+    # ȳ = (1472.6 × 52.5 + 402.1 × 98) / 1874.7 = 62.26, d = 600 - 62.26 = 537.74
+    result = post(body(tension_bars={"span1": "3Y25/2Y16"})).json()
+    sections = {s["location"]: s for s in result["sections"]}
+    assert sections["span1"]["reinforcement"] == "3Y25 / 2Y16 (2 layers)"
+    steps = {s["id"]: s for s in result["design"]["steps"]}
+    a1, a2 = 3 * math.pi * 25**2 / 4, 2 * math.pi * 16**2 / 4
+    y = (a1 * 52.5 + a2 * 98.0) / (a1 + a2)
+    assert steps["beam.B1.geometry.span1.d"]["value"] == pytest.approx(600 - y)
+    assert steps["beam.B1.detailing.span1.layer_gap"]["check"]["status"] == "pass"
 
 
 def failing(design: dict[str, Any]) -> set[str]:

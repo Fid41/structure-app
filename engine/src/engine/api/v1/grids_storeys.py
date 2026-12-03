@@ -28,7 +28,7 @@ from engine.model.element_geometry import (
     element_plans,
     wall_plans,
 )
-from engine.model.elements import Beam, Foundation, Slab, SlabType, SoilProfile
+from engine.model.elements import BarChoice, Beam, Foundation, Slab, SlabType, SoilProfile
 from engine.model.foundation_geometry import FoundationPlan, foundation_plans
 from engine.model.geometry import Grid, GridAxis, GridLine, Storey, stack_storeys
 from engine.model.grid_entry import (
@@ -63,6 +63,7 @@ from engine.validation.slabs import slab_issues
 from .grids_storeys_schemas import (
     AddLinesRequest,
     BaseLevelRequest,
+    BeamBarsTextOut,
     BeamPlanOut,
     ColumnPlanOut,
     CursorFormat,
@@ -246,7 +247,10 @@ def model_view(project: Project) -> ModelView:
         tree=_tree_out(tree),
         tree_expanded=list(expanded_keys(project, tree)),
         columns=[_column_out(c, status) for c in columns],
-        beams=[_beam_out(b, status, is_cantilever(project, b.beam)) for b in beams],
+        beams=[
+            _beam_out(b, status, is_cantilever(project, b.beam), project.settings.bar_prefix())
+            for b in beams
+        ],
         walls=[_wall_out(w, status) for w in wall_plans(project)],
         slabs=_slabs_out(project, panels, status),
         panels=_panels_out(project, panels),
@@ -285,7 +289,9 @@ def _column_out(plan: ColumnPlan, status: dict[str, ElementStatus]) -> ColumnPla
     )
 
 
-def _beam_out(plan: BeamPlan, status: dict[str, ElementStatus], cantilever: bool) -> BeamPlanOut:
+def _beam_out(
+    plan: BeamPlan, status: dict[str, ElementStatus], cantilever: bool, prefix: str
+) -> BeamPlanOut:
     b = plan.beam
     return BeamPlanOut(
         id=b.id,
@@ -306,7 +312,16 @@ def _beam_out(plan: BeamPlan, status: dict[str, ElementStatus], cantilever: bool
         is_cantilever=cantilever,
         free_end=_point(plan.end) if cantilever else None,
         note_text=CANTILEVER_NOTE if cantilever else None,
+        bars_text=BeamBarsTextOut(
+            bottom=_bars_text(b.bars.bottom if b.bars else None, prefix),
+            top_start=_bars_text(b.bars.top_start if b.bars else None, prefix),
+            top_end=_bars_text(b.bars.top_end if b.bars else None, prefix),
+        ),
     )
+
+
+def _bars_text(choice: BarChoice | None, prefix: str) -> str | None:
+    return None if choice is None else choice.arrangement().label(prefix)
 
 
 CORE_NOTE = "(core)"

@@ -30,6 +30,8 @@ from dataclasses import dataclass
 
 from pydantic import JsonValue, ValidationError
 
+from engine.design.errors import DesignInputError
+from engine.detailing.bars import parse_bars
 from engine.model.cantilever_slabs import (
     CantileverSlabError,
     back_slab,
@@ -37,6 +39,7 @@ from engine.model.cantilever_slabs import (
     side_toward,
 )
 from engine.model.elements import (
+    BarChoice,
     Beam,
     BeamFlange,
     Column,
@@ -537,7 +540,11 @@ def set_property(
             raise CommandError(
                 f"{element_id}: only a cantilever slab's projection and side can be edited"
             )
-        data = {**element.model_dump(), field: value}
+        try:
+            given = _bar_labels(project, value) if field == "bars" else value
+        except DesignInputError as error:
+            raise CommandError(f"{element_id}: {error}") from error
+        data = {**element.model_dump(), field: given}
         try:
             edited = type(element).model_validate(data)
         except ValidationError as error:
@@ -556,6 +563,18 @@ def set_property(
             if found:
                 raise CommandError(found[0])
     return Applied(result, f"Edit {who}: {field}")
+
+
+def _bar_labels(project: Project, value: JsonValue) -> JsonValue:
+    """Beam bars may be typed: a label per place ("3Y25 / 2Y16"), read with the project's
+    bar letter (spec 18 step 4b); a place given as a BarChoice or None is left as it is."""
+    if not isinstance(value, dict):
+        return value
+    letter = project.settings.bar_prefix()
+    return {
+        place: BarChoice.of(parse_bars(x, letter)).model_dump() if isinstance(x, str) else x
+        for place, x in value.items()
+    }
 
 
 def preview_delete(project: Project, element_ids: Sequence[str]) -> DeletePreview:

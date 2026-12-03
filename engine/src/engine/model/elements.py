@@ -89,6 +89,16 @@ class BarChoice(Frozen):
             raise ValueError(str(error)) from error
         return self
 
+    @classmethod
+    def of(cls, bars: BarArrangement) -> "BarChoice":
+        return cls(
+            count=bars.count,
+            diameter_mm=bars.diameter_mm,
+            extra_count=bars.extra_count,
+            extra_diameter_mm=bars.extra_mm or None,
+            layer2=None if bars.layer2 is None else cls.of(bars.layer2),
+        )
+
     def arrangement(self) -> BarArrangement:
         return BarArrangement(
             self.count,

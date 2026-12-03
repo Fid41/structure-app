@@ -2298,7 +2298,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -2930,7 +2935,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -2976,7 +2986,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -3603,7 +3618,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -3649,7 +3669,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -4290,7 +4315,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -4336,7 +4366,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -4993,7 +5028,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -5039,7 +5079,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -5705,7 +5750,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -5751,7 +5801,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -6410,7 +6465,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -6456,7 +6516,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -8177,7 +8242,12 @@
               "status": "fail",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -8223,7 +8293,12 @@
               "status": "fail",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -15609,7 +15684,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -15655,7 +15735,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -20224,7 +20309,12 @@
               "status": "pass",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -20270,7 +20360,12 @@
               "status": "pass",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -23222,6 +23317,27 @@
       }
     },
     {
+      "name": "bars-b2-bad",
+      "method": "POST",
+      "route": "/api/v1/commands",
+      "body": {
+        "type": "set_property",
+        "ids": [
+          "B2"
+        ],
+        "field": "bars",
+        "value": {
+          "bottom": "3Y14",
+          "top_start": null,
+          "top_end": null
+        }
+      },
+      "status": 422,
+      "response": {
+        "detail": "B2: '3Y14': bar size 14 is not one of 10, 12, 16, 20, 25, 32, 40"
+      }
+    },
+    {
       "name": "bars-b2",
       "method": "POST",
       "route": "/api/v1/commands",
@@ -23232,11 +23348,7 @@
         ],
         "field": "bars",
         "value": {
-          "bottom": {
-            "count": 3,
-            "diameter_mm": 20,
-            "extra_count": 0
-          },
+          "bottom": "3Y25/2Y16",
           "top_start": null,
           "top_end": null
         }
@@ -23390,10 +23502,16 @@
               "bars": {
                 "bottom": {
                   "count": 3,
-                  "diameter_mm": 20.0,
+                  "diameter_mm": 25.0,
                   "extra_count": 0,
                   "extra_diameter_mm": null,
-                  "layer2": null
+                  "layer2": {
+                    "count": 2,
+                    "diameter_mm": 16.0,
+                    "extra_count": 0,
+                    "extra_diameter_mm": null,
+                    "layer2": null
+                  }
                 },
                 "top_start": null,
                 "top_end": null
@@ -24755,7 +24873,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -24801,7 +24924,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": "3Y25 / 2Y16 (2 layers)",
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -25023,10 +25151,16 @@
               "bars": {
                 "bottom": {
                   "count": 3,
-                  "diameter_mm": 20.0,
+                  "diameter_mm": 25.0,
                   "extra_count": 0,
                   "extra_diameter_mm": null,
-                  "layer2": null
+                  "layer2": {
+                    "count": 2,
+                    "diameter_mm": 16.0,
+                    "extra_count": 0,
+                    "extra_diameter_mm": null,
+                    "layer2": null
+                  }
                 },
                 "top_start": null,
                 "top_end": null
@@ -26388,7 +26522,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -26434,7 +26573,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": "3Y25 / 2Y16 (2 layers)",
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -27979,7 +28123,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -28025,7 +28174,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -30720,7 +30874,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             },
             {
               "id": "B2",
@@ -30766,7 +30925,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],

@@ -233,6 +233,11 @@ export function PropertiesPanel() {
       {fields.includes("bars") && (
         <BeamChoices
           bars={common(elements, "bars") as Bars | null | undefined}
+          texts={
+            common(elements, "bars") === undefined
+              ? undefined
+              : beamPlans?.find((p) => p.id === elements[0]?.id)?.bars_text
+          }
           legs={common(elements, "link_legs") as number | null | undefined}
           onBars={(v) => set("bars", v)}
           onLegs={(v) => set("link_legs", v)}

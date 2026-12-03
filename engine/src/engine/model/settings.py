@@ -23,6 +23,7 @@ from engine.codes.bs8110.edition import (
     BS8110Edition,
 )
 from engine.codes.bs8110.factors import STEEL_CLASS_BY_FY
+from engine.codes.bs8110.grades import HIGH_YIELD_MIN_FY_MPa
 from engine.codes.ec2.factors import FCK_MAX_MPa, FYK_MAX_MPa, FYK_MIN_MPa
 from engine.codes.ec2.settings import (
     DEFAULT_COMBINATION_RULE,
@@ -287,6 +288,11 @@ class ProjectSettings(Frozen):
                 combination_rule=self.ec2.combination_rule.value,
             )
         return CodeSettings(edition=self.bs8110.edition.value)
+
+    def bar_prefix(self) -> str:
+        """Bar label letter: "R" for BS 8110 mild steel, else the bar mark (as the designers)."""
+        mild = self.code == "BS8110" and self.bs8110.fy_MPa < HIGH_YIELD_MIN_FY_MPa
+        return "R" if mild else self.bar_mark
 
     def code_label(self) -> str:
         """Short code name as on every calc sheet page ("BS 8110 Amd 3", "EC2 UK NA")."""

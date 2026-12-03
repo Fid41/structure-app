@@ -3774,7 +3774,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -4675,7 +4680,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -5788,7 +5798,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -7280,7 +7295,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -8591,7 +8611,12 @@
               "status": "not_designed",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],
@@ -10185,7 +10210,12 @@
               "status": "out_of_date",
               "is_cantilever": false,
               "free_end": null,
-              "note_text": null
+              "note_text": null,
+              "bars_text": {
+                "bottom": null,
+                "top_start": null,
+                "top_end": null
+              }
             }
           ],
           "walls": [],

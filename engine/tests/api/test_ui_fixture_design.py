@@ -73,11 +73,12 @@ _BARS_B2 = {
     "ids": ["B2"],
     "field": "bars",
     "value": {
-        "bottom": {"count": 3, "diameter_mm": 20, "extra_count": 0},
+        "bottom": "3Y25/2Y16",  # typed as the engineer types it (spec 18 step 4b)
         "top_start": None,
         "top_end": None,
     },
 }
+_BAD_BARS_B2 = {**_BARS_B2, "value": {"bottom": "3Y14", "top_start": None, "top_end": None}}
 _LEGS_B2 = {"type": "set_property", "ids": ["B2"], "field": "link_legs", "value": 3}
 _AUTO_B2 = {
     "type": "set_property",
@@ -122,6 +123,7 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
     ("design-b1-rerun", "GET", "results/B1/design", None, 200),
     ("beams-after-rerun", "GET", "results/beams", None, 200),
     # 2b-2: an engineer's bar choice and a beam detailing setting mark beams out of date
+    ("bars-b2-bad", "POST", "commands", _BAD_BARS_B2, 422),
     ("bars-b2", "POST", "commands", _BARS_B2, 200),
     ("beams-stale", "GET", "results/beams", None, 200),
     ("legs-b2", "POST", "commands", _LEGS_B2, 200),
@@ -194,6 +196,10 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     assert [r["element_id"] for r in rows] == ["B1", "B2"] and rows[0]["status"] == "fail"
     stale = {r["element_id"]: r["out_of_date"] for r in by_name["beams-stale"]["rows"]}
     assert stale == {"B1": True, "B2": True}  # a choice on B2 marks its whole line
+    assert "bar size 14" in by_name["bars-b2-bad"]["detail"]
+    beams = by_name["bars-b2"]["view"]["beams"]
+    typed = next(b for b in beams if b["id"] == "B2")["bars_text"]
+    assert typed == {"bottom": "3Y25 / 2Y16 (2 layers)", "top_start": None, "top_end": None}
     detailing = by_name["settings-detailing"]["project"]["settings"]["beam_detailing"]
     assert detailing["link_diameter_mm"] == 8
     after = {

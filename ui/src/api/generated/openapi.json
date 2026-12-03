@@ -1166,6 +1166,50 @@
         "title": "BeamBars",
         "type": "object"
       },
+      "BeamBarsTextOut": {
+        "properties": {
+          "bottom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bottom"
+          },
+          "top_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top End"
+          },
+          "top_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Start"
+          }
+        },
+        "required": [
+          "bottom",
+          "top_start",
+          "top_end"
+        ],
+        "title": "BeamBarsTextOut",
+        "type": "object"
+      },
       "BeamDesignOut": {
         "properties": {
           "analysis": {
@@ -1411,6 +1455,9 @@
             "title": "B Mm",
             "type": "number"
           },
+          "bars_text": {
+            "$ref": "#/components/schemas/BeamBarsTextOut"
+          },
           "end": {
             "$ref": "#/components/schemas/PointOut"
           },
@@ -1518,7 +1565,8 @@
           "status",
           "is_cantilever",
           "free_end",
-          "note_text"
+          "note_text",
+          "bars_text"
         ],
         "title": "BeamPlanOut",
         "type": "object"
@@ -6744,7 +6792,7 @@
             "default": {},
             "patternProperties": {
               "^(span[1-9][0-9]*|support[A-Z]+[0-9]*)$": {
-                "pattern": "^[1-9][0-9]*[RYHT][1-9][0-9]*$",
+                "pattern": "^[0-9RYHT +/()a-z]{3,60}$",
                 "type": "string"
               }
             },

@@ -164,39 +164,49 @@ describe("the Beams table", () => {
 });
 
 describe("the engineer's choices", () => {
-  it("bars and link legs in Properties send the recorded edits; Auto clears them", async () => {
+  it("typed bars and link legs in Properties send the recorded edits; empty is Auto", async () => {
     await openAt("view-after-rerun");
     act(() => useLayoutStore.setState({ dockTab: "properties", calcChosen: false }));
     select("B2");
     const props = await screen.findByRole("region", { name: "Properties" });
-    fireEvent.change(within(props).getByLabelText("Bottom bars: number"), {
-      target: { value: "3" },
-    });
-    fireEvent.change(within(props).getByLabelText("Bottom bars: size"), {
-      target: { value: "20" },
-    });
-    await waitFor(() => expect(lastCommand()).toMatchObject({ field: "bars" }), WAIT);
-    expect(lastCommand()).toEqual({
-      type: "set_property",
-      ids: ["B2"],
-      field: "bars",
-      value: {
-        bottom: { count: 3, diameter_mm: 20, extra_count: 0 },
-        top_start: null,
-        top_end: null,
-      },
-    });
+    const bottom = () => within(props).getByLabelText("Bottom bars");
+    expect(bottom()).toHaveValue(""); // Auto
+    const type = (text: string) => {
+      fireEvent.change(bottom(), { target: { value: text } });
+      fireEvent.blur(bottom());
+    };
+    // a label the engine refuses: its message goes to Messages, the field shows Auto again
+    type("3Y14");
+    await waitFor(
+      () =>
+        expect(
+          useErrorStore
+            .getState()
+            .errors.map((e) => e.message)
+            .join(),
+        ).toContain("bar size 14"),
+      WAIT,
+    );
+    await waitFor(() => expect(bottom()).toHaveValue(""), WAIT);
+    // two layers typed without spaces; the field then shows the engine's text
+    type("3Y25/2Y16");
+    await waitFor(
+      () =>
+        expect(lastCommand()).toEqual({
+          type: "set_property",
+          ids: ["B2"],
+          field: "bars",
+          value: { bottom: "3Y25/2Y16", top_start: null, top_end: null },
+        }),
+      WAIT,
+    );
+    await waitFor(() => expect(bottom()).toHaveValue("3Y25 / 2Y16 (2 layers)"), WAIT);
     fireEvent.change(within(props).getByLabelText("Link legs"), { target: { value: "3" } });
     await waitFor(
       () => expect(lastCommand()).toMatchObject({ field: "link_legs", value: 3 }),
       WAIT,
     );
-    await waitFor(() =>
-      expect(within(props).getByLabelText("Bottom bars: number")).toHaveValue("3"),
-    );
-    fireEvent.change(within(props).getByLabelText("Bottom bars: number"), {
-      target: { value: "" },
-    });
+    type("");
     await waitFor(
       () =>
         expect(lastCommand()).toEqual({

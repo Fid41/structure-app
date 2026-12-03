@@ -18,7 +18,8 @@ _LOCATION_PATTERN = r"^(span[1-9][0-9]*|support[A-Z]+[0-9]*)$"
 SectionLocation = Annotated[str, StringConstraints(pattern=_LOCATION_PATTERN)]
 # One layer, one size, e.g. "3Y25": the letter is the bar mark (Y, H or T), "R" for BS 8110
 # mild steel (fy < 460).
-BarLabel = Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]*[RYHT][1-9][0-9]*$")]
+# "3Y25", "2Y25 + 1Y20", "3Y25 / 2Y16 (2 layers)"; read by `detailing.bars.parse_bars`
+BarLabel = Annotated[str, StringConstraints(pattern=r"^[0-9RYHT +/()a-z]{3,60}$")]
 
 # Material and setting fields that belong to one design code only (spec 07 step 4).
 BS8110_FIELDS = ("fcu_MPa", "fy_MPa", "fyv_MPa", "exposure")

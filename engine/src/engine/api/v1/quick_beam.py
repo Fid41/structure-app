@@ -3,7 +3,6 @@
 Display units (kN, kN·m, m) are converted to N and mm here and nowhere else.
 """
 
-import re
 from dataclasses import replace
 
 from fastapi import APIRouter, HTTPException
@@ -27,7 +26,7 @@ from engine.design.quick_beam import (
     design_quick_beam,
 )
 from engine.design.quick_beam_codes import BS8110BeamInputs, EC2BeamInputs, QuickBeamCode
-from engine.detailing.bars import BAR_DIAMETERS_MM, BarArrangement
+from engine.detailing.bars import BarArrangement, parse_bars
 from engine.units import kn_per_m_to_n_per_mm, kn_to_n, m_to_mm, mm_to_m, n_to_kn, nmm_to_knm
 
 from . import quick_beam_diagram as diagram
@@ -42,8 +41,6 @@ from .quick_beam_schemas import (
 )
 
 router = APIRouter(prefix="/quick")
-
-_BAR_LABEL = re.compile(r"([1-9][0-9]*)([RYHT])([1-9][0-9]*)")
 
 
 @router.post("/beam", response_model=QuickBeamResponse)
@@ -143,21 +140,14 @@ def to_input(request: QuickBeamRequest, code: DesignCode) -> QuickBeamInput:
 
 
 def _bars(location: str, label: str, expected_prefix: str) -> BarArrangement:
-    """Parse "3Y25" into 3 bars of 25 mm; the letter must be the beam's bar label letter
-    (the bar mark, or "R" for BS 8110 mild steel), the size a stock size."""
-    match = _BAR_LABEL.fullmatch(label)
-    if match is None:
-        raise DesignInputError(f"tension_bars.{location}: {label!r} is not like '3Y25'")
-    count, prefix, diameter = match.groups()
-    if prefix != expected_prefix:
+    """Parse a bars label ("3Y25", "2Y25 + 1Y20", "3Y25 / 2Y16"); the letter must be the beam's
+    bar label letter (the bar mark, or "R" for BS 8110 mild steel), sizes stock sizes."""
+    try:
+        return parse_bars(label, expected_prefix)
+    except DesignInputError as error:
         raise DesignInputError(
-            f"tension_bars.{location}: {label!r} must use {expected_prefix} "
-            "(the bar mark; R only for BS 8110 mild steel)"
-        )
-    if float(diameter) not in BAR_DIAMETERS_MM:
-        sizes = ", ".join(f"{d:g}" for d in BAR_DIAMETERS_MM)
-        raise DesignInputError(f"tension_bars.{location}: bar size {diameter} not in {sizes}")
-    return BarArrangement(int(count), float(diameter))
+            f"tension_bars.{location}: {error} (the bar mark; R only for BS 8110 mild steel)"
+        ) from error
 
 
 def _analysis(result: PatternResult, spans_m: list[float]) -> AnalysisSummary:

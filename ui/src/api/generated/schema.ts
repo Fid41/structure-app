@@ -1426,6 +1426,15 @@ export interface components {
             top_end?: components["schemas"]["BarChoice"] | null;
             top_start?: components["schemas"]["BarChoice"] | null;
         };
+        /** BeamBarsTextOut */
+        BeamBarsTextOut: {
+            /** Bottom */
+            bottom: string | null;
+            /** Top End */
+            top_end: string | null;
+            /** Top Start */
+            top_start: string | null;
+        };
         /** BeamDesignOut */
         BeamDesignOut: {
             analysis: components["schemas"]["BeamDiagramOut"];
@@ -1538,6 +1547,7 @@ export interface components {
         BeamPlanOut: {
             /** B Mm */
             b_mm: number;
+            bars_text: components["schemas"]["BeamBarsTextOut"];
             end: components["schemas"]["PointOut"];
             /** End Node */
             end_node: string;

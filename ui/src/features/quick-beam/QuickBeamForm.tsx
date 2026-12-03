@@ -259,7 +259,9 @@ export function QuickBeamForm() {
             </div>
           )}
           <p className="text-xs text-text-muted">
-            Empty = Auto. Format e.g. 3{values.bar_mark}20
+            Empty = Auto. Format e.g. 3{values.bar_mark}20, 2{values.bar_mark}25 + 1
+            {values.bar_mark}20 (two sizes) or 3{values.bar_mark}25 / 2{values.bar_mark}16 (two
+            layers)
             {ec2 ? "" : " (R for mild steel)"}.
           </p>
         </Fieldset>

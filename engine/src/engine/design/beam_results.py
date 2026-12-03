@@ -19,8 +19,8 @@ from engine.analysis.diagram import moment_plot, peaks, shear_plot, span_starts_
 from engine.calc_trace import Suggestion
 from engine.design.beam_sections import SectionSummary
 from engine.design.errors import DesignInputError
-from engine.detailing.bars import BarArrangement, parse_bars
-from engine.model.elements import Beam
+from engine.detailing.bars import parse_bars
+from engine.model.elements import BarChoice, Beam
 
 BAR_LETTERS = "RYHT"  # bar marks and mild steel
 GRADE_FIELDS = {"fcu_MPa": "bs8110.fcu_MPa", "fck_MPa": "ec2.fck_MPa"}
@@ -111,18 +111,8 @@ def _action(
     except DesignInputError:
         return None
     current = beam.bars.model_dump() if beam.bars is not None else {}
-    return _set(beam, "bars", {**current, key: _choice(bars)})
-
-
-def _choice(bars: BarArrangement) -> JsonValue:
-    """The arrangement as a `BarChoice` value."""
-    return {
-        "count": bars.count,
-        "diameter_mm": bars.diameter_mm,
-        "extra_count": bars.extra_count,
-        "extra_diameter_mm": bars.extra_mm or None,
-        "layer2": None if bars.layer2 is None else _choice(bars.layer2),
-    }
+    choice: JsonValue = BarChoice.of(bars).model_dump()
+    return _set(beam, "bars", {**current, key: choice})
 
 
 def _size(beam: Beam, field: str) -> float:

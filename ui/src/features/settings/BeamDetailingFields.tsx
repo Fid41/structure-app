@@ -5,7 +5,8 @@ import { choices, numberLimits, type ProjectSettings } from "../project/settings
 type Detailing = ProjectSettings["beam_detailing"];
 
 /** Beam detailing inputs of the building design (spec 18): link size and legs, aggregate,
- * the bar size assumed for d, the smallest and largest main bar, and (EC2) partitions liable to
+ * the bar size assumed for d, the smallest and largest main bar, the gap between two layers of
+ * tension bars (checked against each code's minimum), and (EC2) partitions liable to
  * damage. Choices and limits from the engine schema; a change marks results out of date. */
 export function BeamDetailingFields({
   value,
@@ -21,6 +22,7 @@ export function BeamDetailingFields({
     choices("BeamDetailing", field).map((d) => ({ value: Number(d) as T, label: `${prefix}${d}` }));
   const legs = numberLimits("BeamDetailing", "link_legs");
   const aggregate = numberLimits("BeamDetailing", "aggregate_mm");
+  const gap = numberLimits("BeamDetailing", "layer_gap_mm");
   const set = (change: Partial<Detailing>) => onCommit({ ...value, ...change });
   return (
     <fieldset className="col-span-2 grid grid-cols-2 gap-3 border-t border-border pt-3">
@@ -65,6 +67,14 @@ export function BeamDetailingFields({
         value={value.max_main_bar_mm}
         options={sizes<Detailing["max_main_bar_mm"]>("max_main_bar_mm", bar_mark)}
         onCommit={(v) => void set({ max_main_bar_mm: v })}
+      />
+      <CommitNumber
+        label="Gap between bar layers"
+        unit="mm"
+        value={value.layer_gap_mm}
+        min={gap.min}
+        max={gap.max}
+        onCommit={(v) => set({ layer_gap_mm: v })}
       />
       <Checkbox
         label="Supports partitions liable to damage (EC2 span/depth)"

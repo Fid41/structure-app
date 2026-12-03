@@ -252,6 +252,12 @@ class ColumnPlanOut(BaseModel):
     status: ElementStatus
 
 
+class BeamBarsTextOut(BaseModel):
+    bottom: str | None
+    top_start: str | None
+    top_end: str | None
+
+
 class BeamPlanOut(BaseModel):
     """A beam on the plan (world mm), drawn on its own storey."""
 
@@ -273,6 +279,8 @@ class BeamPlanOut(BaseModel):
     is_cantilever: bool  # free end not held by a column or wall (spec 10 step 2d)
     free_end: PointOut | None  # the cantilever tip, for the open-end marker
     note_text: str | None  # "(cant.)": printed after the label and size
+    # the engineer's bars as typed labels ("3Y25 / 2Y16 (2 layers)"); None = automatic
+    bars_text: BeamBarsTextOut
 
 
 class WallPlanOut(BaseModel):

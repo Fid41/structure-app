@@ -21,7 +21,9 @@ from engine.analysis.run_results import output_of, with_designs
 from engine.analysis.takedown import takedown
 from engine.api import create_app
 from engine.api.v1.beam_results import beams_csv
+from engine.api.v1.grids_storeys import model_view
 from engine.design.beam_designer import design_beams
+from engine.detailing.bars import BarArrangement
 from engine.io.session import ProjectSession
 from engine.jobs.runner import design_warnings
 from engine.model import commands as cmd
@@ -351,3 +353,80 @@ def test_beams_are_listed_in_natural_element_order() -> None:
     lines = beams_csv(moved, date(2026, 12, 2)).decode("utf-8-sig").split("\r\n")
     ids = [line.split(",")[0] for line in lines[7:] if line]
     assert ids == [f"B{i}" for i in range(1, 49)]
+
+
+# --- typed bar labels (spec 18 step 4b) ----------------------------------------------------
+
+
+def test_a_typed_label_is_stored_designed_and_shown() -> None:
+    project = ok(cmd.set_property(line_frame("BS8110"), ["B1"], "bars", {"bottom": "3Y25/2Y16"}))
+    choice = beam_of(project, "B1").bars
+    assert choice is not None and choice.bottom is not None
+    assert choice.bottom.arrangement() == BarArrangement(3, 25.0, layer2=BarArrangement(2, 16.0))
+    view = next(b for b in model_view(project).beams if b.id == "B1")
+    assert view.bars_text.bottom == "3Y25 / 2Y16 (2 layers)"
+    assert (view.bars_text.top_start, view.bars_text.top_end) == (None, None)
+    design = designed(project)["B1"]
+    span = next(x for x in design.sections if x.location == "span1")
+    assert span.reinforcement == "3Y25 / 2Y16 (2 layers)"
+    bars_step = next(s for s in design.result.steps if s.id.endswith("detailing.span1.bars"))
+    assert "engineer's arrangement" in bars_step.formula
+    # mixed sizes in one layer, spaces optional
+    mixed = ok(cmd.set_property(project, ["B1"], "bars", {"bottom": "2Y25+1Y20"}))
+    mixed_view = next(b for b in model_view(mixed).beams if b.id == "B1")
+    assert mixed_view.bars_text.bottom == "2Y25 + 1Y20"
+
+
+@pytest.mark.parametrize(
+    ("label", "message"),
+    [
+        ("3Y14", "bar size 14"),
+        ("3H20", "must use Y"),
+        ("2Y25 / 3Y20", "no more bars than the first"),
+        ("3Y25 +", "not a bars label"),
+    ],
+)
+def test_a_bad_label_is_refused_with_its_reason(label: str, message: str) -> None:
+    with pytest.raises(cmd.CommandError, match=message):
+        cmd.set_property(line_frame("BS8110"), ["B1"], "bars", {"bottom": label})
+
+
+def test_labels_use_the_project_bar_letter() -> None:
+    data = line_frame("BS8110").settings.model_dump()
+    data["bs8110"]["fy_MPa"] = 250.0
+    mild = line_frame("BS8110").model_copy(
+        update={"settings": ProjectSettings.model_validate(data)}
+    )
+    project = ok(cmd.set_property(mild, ["B1"], "bars", {"top_end": "3R20"}))
+    view = next(b for b in model_view(project).beams if b.id == "B1")
+    assert view.bars_text.top_end == "3R20"
+    with pytest.raises(cmd.CommandError, match="must use R"):
+        cmd.set_property(mild, ["B1"], "bars", {"top_end": "3Y20"})
+
+
+def test_a_typed_two_layer_choice_shows_in_the_table_csv_panel_and_pdf(tmp_path: Path) -> None:
+    typed = ok(cmd.set_property(line_frame("BS8110"), ["B1"], "bars", {"bottom": "3Y25/2Y16"}))
+    c = TestClient(create_app(TOKEN))
+    path = saved(tmp_path, typed)
+    assert c.post("/api/v1/project/open", json={"path": str(path)}, headers=HEADERS).is_success
+    session: ProjectSession = c.app.state.project_session  # type: ignore[attr-defined]
+    project, code = session.current().project, code_of(typed)
+    result = takedown(project, code)
+    session.apply_run(
+        with_designs(
+            output_of(project, result, input_hashes(project)),
+            design_beams(project, code, result),
+        )
+    )
+    label = "3Y25 / 2Y16 (2 layers)"
+    rows = c.get("/api/v1/results/beams", headers=HEADERS).json()["rows"]
+    assert next(r for r in rows if r["element_id"] == "B1")["bottom"] == label
+    csv_text = c.get("/api/v1/results/beams.csv", headers=HEADERS).content.decode("utf-8-sig")
+    assert label in csv_text
+    panel = c.get("/api/v1/results/B1/design", headers=HEADERS).json()
+    span = next(x for x in panel["sections"] if x["location"] == "span1")
+    assert span["reinforcement"] == label
+    pdf = c.post("/api/v1/results/B1/calc-sheet", json={"detail": "full"}, headers=HEADERS)
+    text = "".join(p.extract_text() for p in PdfReader(BytesIO(pdf.content)).pages)
+    assert squash(label) in squash(text)
+    c.post("/api/v1/project/close", headers=HEADERS)

@@ -187,7 +187,7 @@ def parse_bars(text: str, letters: str) -> BarArrangement:
     g = match.groups()
     marks = {x for x in g[1::3] if x is not None}
     if not marks <= set(letters):
-        raise DesignInputError(f"{text!r}: use {' or '.join(letters)} for the bars")
+        raise DesignInputError(f"{text!r}: must use {' or '.join(letters)}")
     sizes = [float(x) for x in g[2::3] if x is not None]
     unknown = [x for x in sizes if x not in BAR_DIAMETERS_MM]
     if unknown:
