@@ -3,8 +3,10 @@ BMD/SFD (the line's envelopes over its spans, at the analysis stations, with the
 locations), its sections, its suggestions each with the edit that applies it, and warnings.
 
 Suggestion actions (founder): h, b, the engineer's bars and link legs are one undoable
-`set_property` on the beam whose section failed; a concrete grade opens the project
-settings at that field (it changes every element).
+`set_property`; a concrete grade opens the project settings at that field (it changes every
+element). Bars and link legs go on the beam whose section failed; h and b on every beam that
+makes the section and is below the proposed size (at a support the smaller beam is used, so
+raising one beam alone may change nothing).
 """
 
 import re
@@ -59,9 +61,14 @@ def diagram_data(line: LineAnalysis, spans: Sequence[int], locations: frozenset[
 
 
 def suggestion_data(
-    line: LineAnalysis, beams: dict[str, Beam], location: str, s: Suggestion
+    line: LineAnalysis,
+    beams: dict[str, Beam],
+    location: str,
+    s: Suggestion,
+    sized_by: Sequence[str] = (),
 ) -> JsonValue:
-    """The suggestion as stored, with the edit that applies it (None: nothing to apply)."""
+    """The suggestion as stored, with the edit that applies it (None: nothing to apply).
+    `sized_by`: the beams whose b and h make the location's section."""
     owner = s.check_ids[0].split(".")[1] if s.check_ids else ""
     return {
         "message": s.message,
@@ -69,18 +76,32 @@ def suggestion_data(
         "proposed_value": s.proposed_value,
         "check_ids": list(s.check_ids),
         "location": location,
-        "action": _action(line, beams.get(owner), location, s),
+        "action": _action(line, beams, beams.get(owner), location, s, sized_by),
     }
 
 
-def _action(line: LineAnalysis, beam: Beam | None, location: str, s: Suggestion) -> JsonValue:
+def _action(
+    line: LineAnalysis,
+    beams: dict[str, Beam],
+    beam: Beam | None,
+    location: str,
+    s: Suggestion,
+    sized_by: Sequence[str],
+) -> JsonValue:
     if s.field in GRADE_FIELDS:
         return {"kind": "settings", "field": GRADE_FIELDS[s.field], "value": s.proposed_value}
+    if s.field in ("h_mm", "b_mm") and isinstance(s.proposed_value, float | int):
+        value = float(s.proposed_value)
+        ids: list[JsonValue] = [
+            i for i in sized_by or ([beam.id] if beam else []) if _size(beams[i], s.field) < value
+        ]
+        if not ids:
+            return None
+        return {"kind": "set_property", "element_ids": ids, "field": s.field, "value": value}
     if beam is None:
         return None
-    if s.field in ("h_mm", "b_mm", "links.legs"):
-        field = "link_legs" if s.field == "links.legs" else s.field
-        return _set(beam, field, s.proposed_value)
+    if s.field == "links.legs":
+        return _set(beam, "link_legs", s.proposed_value)
     match = BAR_LABEL.match(str(s.proposed_value))
     key = _bar_key(line, beam.id, location)
     if s.field != "tension_bars" or match is None or key is None:
@@ -88,6 +109,10 @@ def _action(line: LineAnalysis, beam: Beam | None, location: str, s: Suggestion)
     current = beam.bars.model_dump() if beam.bars is not None else {}
     choice: JsonValue = {"count": int(match[1]), "diameter_mm": float(match[2])}
     return _set(beam, "bars", {**current, key: choice})
+
+
+def _size(beam: Beam, field: str) -> float:
+    return beam.h_mm if field == "h_mm" else beam.b_mm
 
 
 def _set(beam: Beam, field: str, value: JsonValue) -> JsonValue:

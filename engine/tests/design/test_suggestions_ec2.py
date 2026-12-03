@@ -7,9 +7,11 @@ functions and passes. Documented exception: EC2 link cover (cover is never sugge
 """
 
 from dataclasses import replace
+from typing import Any
 
 import pytest
 
+from design.settle import settled_status
 from engine.analysis.beam_model import BeamModel, LoadCase, SupportType
 from engine.calc_trace import Suggestion
 from engine.codes.bs8110 import BS8110
@@ -160,23 +162,29 @@ def _apply_shear(case: ShearCase, s: Suggestion) -> ShearCase:
 
 
 def _redesign_section(case: SectionCase, ratio: float) -> str:
-    """Independent re-run with the EC2 function (not through `case.design`)."""
+    """Independent re-run with the EC2 function (not through `case.design`), d and d'
+    settled on the bars chosen (as the real design)."""
     assert isinstance(case.materials, EC2BeamMaterials)
     assert isinstance(case.inputs, EC2DetailingInputs)
-    return design_section(
-        element_id=case.element_id,
-        location=case.location,
-        face=case.face,
-        support=case.support,  # type: ignore[arg-type]
-        span_mm=case.span_mm,
-        section=case.section,
-        materials=case.materials,
-        inputs=case.inputs,
-        moment_Nmm=case.moment_Nmm,
-        quasi_permanent_ratio=ratio,
-        code=UK,
-        tension_bars=case.tension_bars,
-    ).status
+    materials, inputs = case.materials, case.inputs
+
+    def design(section: BeamSection) -> Any:
+        return design_section(
+            element_id=case.element_id,
+            location=case.location,
+            face=case.face,
+            support=case.support,  # type: ignore[arg-type]
+            span_mm=case.span_mm,
+            section=section,
+            materials=materials,
+            inputs=inputs,
+            moment_Nmm=case.moment_Nmm,
+            quasi_permanent_ratio=ratio,
+            code=UK,
+            tension_bars=case.tension_bars,
+        )
+
+    return settled_status(case.section, inputs.cover_mm, inputs.link_diameter_mm, design)
 
 
 def _redesign_shear(case: ShearCase) -> str:

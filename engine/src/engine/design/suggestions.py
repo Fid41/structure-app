@@ -51,6 +51,10 @@ SIZE_STEP_MM = 25.0
 MAX_SUGGESTED_H_MM = 1500.0
 MAX_SUGGESTED_B_MM = 1000.0
 REANALYSE_NOTE = "verified for current loads; re-analyse after applying"
+# d and d' are recomputed for the bars the check chooses, as the design does
+# (`beam_sections.MAX_DEPTH_PASSES`), so an offered size passes on re-run.
+SETTLE_PASSES = 3
+D_TOLERANCE_MM = 1e-9
 _MIN_LINK_LEGS = 2
 
 SpanEnd = Literal["left", "right"]
@@ -174,7 +178,7 @@ def suggest_section_fixes(case: SectionCase) -> tuple[Suggestion, ...]:
         _size_candidates(case, "b_mm", _with_section_moment),
         _grade_candidates(case),
     )
-    return _verified(case, case.design, families)
+    return _verified(case, _settled, families, as_shown=case.design)
 
 
 def suggest_shear_fixes(case: ShearCase) -> tuple[Suggestion, ...]:
@@ -193,9 +197,11 @@ def _verified[T](
     case: T,
     design: Callable[[T], Designed],
     families: tuple[Iterable[_Candidate[T]], ...],
+    as_shown: Callable[[T], Designed] | None = None,
 ) -> tuple[Suggestion, ...]:
-    """First passing candidate of each family, in family order."""
-    original = design(case)
+    """First passing candidate of each family, in family order. `as_shown` judges the
+    original as it is displayed (default `design`); candidates are judged by `design`."""
+    original = (as_shown or design)(case)
     if original.status == "pass":
         return ()
     failing = tuple(s.id for s in original.steps if s.check and s.check.status == "fail")
@@ -203,10 +209,54 @@ def _verified[T](
     for family in families:
         passing = next((c for c in family if design(c.case).status == "pass"), None)
         if passing is not None:
-            found.append(
-                Suggestion(passing.message, passing.field, passing.proposed_value, failing)
-            )
+            message = _settled_message(passing)
+            found.append(Suggestion(message, passing.field, passing.proposed_value, failing))
     return tuple(found)
+
+
+def _settled(case: SectionCase) -> Designed:
+    """The design of `case` with d and d' recomputed for the bars it chooses (at most
+    `SETTLE_PASSES` designs), as `beam_sections` designs a section."""
+    return _settle(case)[1]
+
+
+def _settle(case: SectionCase) -> tuple[SectionCase, Designed]:
+    current, design = case, case.design(case)
+    for _ in range(SETTLE_PASSES - 1):
+        section = _on_chosen_bars(current, design)
+        if section is None:
+            break
+        current = replace(current, section=section)
+        design = current.design(current)
+    return current, design
+
+
+def _on_chosen_bars(case: SectionCase, design: Designed) -> BeamSection | None:
+    """The section with d, d' for the bars chosen, or None when they already match."""
+    detailing = getattr(design, "detailing", None)
+    if detailing is None:
+        return None
+    to_bars = case.inputs.cover_mm + case.inputs.link_diameter_mm
+    section = case.section
+    d_mm, d2_mm = section.d_mm, section.d2_mm
+    tension = getattr(detailing, "tension_bars", None)
+    compression = getattr(detailing, "compression_bars", None)
+    if tension is not None:
+        d_mm = section.h_mm - to_bars - tension.diameter_mm / 2
+    if compression is not None:
+        d2_mm = to_bars + compression.diameter_mm / 2
+    if abs(d_mm - section.d_mm) <= D_TOLERANCE_MM and abs(d2_mm - section.d2_mm) <= D_TOLERANCE_MM:
+        return None
+    return replace(section, d_mm=d_mm, d2_mm=d2_mm)
+
+
+def _settled_message[T](candidate: _Candidate[T]) -> str:
+    """An h suggestion states the d of the bars it settled on."""
+    case = candidate.case
+    if candidate.field != "h_mm" or not isinstance(case, SectionCase):
+        return candidate.message
+    settled = _settle(case)[0].section.d_mm
+    return candidate.message.replace(f"(d {case.section.d_mm:g} mm)", f"(d {settled:g} mm)", 1)
 
 
 def _check_loading(loading: BeamLoading | None, *, for_shear: bool, face: Face | None) -> None:

@@ -13,7 +13,9 @@ Per beam line (founder, spec 18 step 1):
 - hogging sections are rectangular (bw): the smaller of the two beams where sizes differ;
 - materials and covers from the project settings, links and bars from `beam_detailing`;
 - size suggestions re-analyse the whole line with the added self-weight on every span
-  (conservative for a line of several beams) and are stored as messages.
+  (conservative for a line of several beams) and are stored as messages; each is then
+  checked on the line with its edit applied and labelled partial where a targeted check
+  still fails (`beam_suggestion_check.py`).
 
 Each beam's result holds the line's load and analysis steps and the design steps of its own
 spans, its supports and its span ends.
@@ -41,6 +43,7 @@ from engine.design.beam_sections import (
     design_sections,
     top_bar_assumption,
 )
+from engine.design.beam_suggestion_check import checked_line
 from engine.design.errors import DesignInputError
 from engine.design.quick_beam import span_total_N
 from engine.design.quick_beam_codes import (
@@ -87,7 +90,18 @@ def code_inputs(project: Project) -> QuickBeamCode:
 
 def design_beams(project: Project, code: DesignCode, result: Takedown) -> tuple[BeamDesign, ...]:
     panels = {s.id: detect_panels(project, s.id) for s in project.storeys}
-    return tuple(d for line in result.lines for d in _design_line(project, code, line, panels))
+    gamma = unit_weight_kN_per_m3(project.settings, code)
+
+    def redesign(changed: Project, line: LineAnalysis) -> tuple[BeamDesign, ...]:
+        return _design_line(changed, code, line, panels)
+
+    return tuple(
+        d
+        for line in result.lines
+        for d in checked_line(
+            project, code, gamma, line, _design_line(project, code, line, panels), redesign
+        )
+    )
 
 
 def _design_line(
@@ -159,6 +173,7 @@ def _design_line(
         local.append(_unused_bars(owner, location))
     if any(sec.case.face == "hogging" for sec in designed.sections):
         shared.append(top_bar_assumption(line.line.id))
+    sized = _sized_by(covering, len(supports), done)
     out = []
     for b in line.line.beams:
         mine = _locations(line, b.beam_id, covering, xs)
@@ -171,7 +186,9 @@ def _design_line(
         warnings = tuple(text for beam_ids, text in chosen.warnings if b.beam_id in beam_ids)
         spans_of = [s for s, ids in enumerate(covering) if b.beam_id in ids]
         stored = tuple(
-            suggestion_data(line, beams, loc, x) for loc, x in designed.suggestions if loc in mine
+            suggestion_data(line, beams, loc, x, sized.get(loc, ()))
+            for loc, x in designed.suggestions
+            if loc in mine
         )
         diagram = diagram_data(line, spans_of, mine)
         summary = bar_summary(line, b.beam_id, sections)
@@ -310,6 +327,27 @@ def _locations(
         if low - OVERLAP_TOLERANCE_mm <= x <= high + OVERLAP_TOLERANCE_mm
     }
     return frozenset(places)
+
+
+def _sized_by(
+    covering: list[list[str]], support_count: int, done: set[str]
+) -> dict[str, tuple[str, ...]]:
+    """The beams whose b and h make each location's section: a span's beams; at a support the
+    beams either side (the smaller one is used); a span end takes its support's when a
+    hogging section is designed there (its shear uses that section), else its span's."""
+
+    def at_support(i: int) -> tuple[str, ...]:
+        return tuple(b for s in (i - 1, i) if 0 <= s < len(covering) for b in covering[s])
+
+    out: dict[str, tuple[str, ...]] = {}
+    for s, ids in enumerate(covering):
+        out[f"span{s + 1}"] = tuple(ids)
+        for end, i in (("left", s), ("right", s + 1)):
+            hogging = f"support{support_label(i)}" in done
+            out[f"span{s + 1}-{end}"] = at_support(i) if hogging else tuple(ids)
+    for i in range(support_count):
+        out[f"support{support_label(i)}"] = at_support(i)
+    return out
 
 
 def _at(step: CalcStep) -> str:

@@ -142,7 +142,9 @@ def test_every_suggestion_has_an_action_and_applying_it_marks_the_beam() -> None
                 "value": s["proposed_value"],
             }
             continue
-        assert action["kind"] == "set_property" and action["element_ids"] == ["B1"]
+        # size edits raise every beam that makes the section and is below the proposed size
+        # (at support B the smaller of B1 230 × 250 and B2 300 × 600 is used)
+        assert action["kind"] == "set_property" and action["element_ids"][0] == "B1"
         applied = ok(
             cmd.set_property(project, action["element_ids"], action["field"], action["value"])
         )

@@ -12,9 +12,11 @@ h 500: added 0.3 × 0.100 × 24 = 0.72 kN/m → M = (1.4 × 7.72 + 4.8) × 81/8 
 """
 
 from dataclasses import replace
+from typing import Any
 
 import pytest
 
+from design.settle import settled_status
 from engine.analysis.beam_model import BeamModel, LoadCase, SupportType
 from engine.calc_trace import CalcStep, Suggestion
 from engine.calc_trace.schemas import SuggestionModel
@@ -123,23 +125,29 @@ def _apply_shear(case: ShearCase, s: Suggestion) -> ShearCase:
 
 
 def _redesign_section(case: SectionCase) -> str:
+    """Independent re-run, d and d' settled on the bars chosen (as the real design)."""
     assert isinstance(case.materials, BeamMaterials)
     assert isinstance(case.inputs, DetailingInputs)
     assert isinstance(case.code, BS8110)
     assert case.support in ("simply_supported", "continuous", "cantilever")
-    return design_section(
-        element_id=case.element_id,
-        location=case.location,
-        face=case.face,
-        support=case.support,  # type: ignore[arg-type]
-        span_mm=case.span_mm,
-        section=case.section,
-        materials=case.materials,
-        inputs=case.inputs,
-        moment_Nmm=case.moment_Nmm,
-        code=case.code,
-        tension_bars=case.tension_bars,
-    ).status
+    materials, inputs, code = case.materials, case.inputs, case.code
+
+    def design(section: BeamSection) -> Any:
+        return design_section(
+            element_id=case.element_id,
+            location=case.location,
+            face=case.face,
+            support=case.support,  # type: ignore[arg-type]
+            span_mm=case.span_mm,
+            section=section,
+            materials=materials,
+            inputs=inputs,
+            moment_Nmm=case.moment_Nmm,
+            code=code,
+            tension_bars=case.tension_bars,
+        )
+
+    return settled_status(case.section, inputs.cover_mm, inputs.link_diameter_mm, design)
 
 
 def _redesign_shear(case: ShearCase) -> str:
@@ -243,11 +251,12 @@ def test_expected_fixes_for_known_cases() -> None:
     def fields(name: str) -> dict[str, float | str]:
         return {s.field: s.proposed_value for s in suggest_section_fixes(FAILING_SECTIONS[name])}
 
-    # h 500 as before, with the scenario's 4Y20 kept. (The earlier b 1000 suggestion came
-    # from automatic Y12 bars in the wider section; with 4Y20 pinned no width up to 1000
-    # passes.) Every suggestion is verified by re-running the design
+    # h 475 since d is settled on the bars chosen (founder 2026-12-02: smallest passing size;
+    # was 500 with d kept from the original bars), with the scenario's 4Y20 kept. (The
+    # earlier b 1000 suggestion came from automatic Y12 bars in the wider section; with 4Y20
+    # pinned no width up to 1000 passes.) Every suggestion is verified by re-running the design
     # (test_every_failing_section_gets_a_verified_suggestion).
-    assert fields("deflection fail") == {"h_mm": 500.0}
+    assert fields("deflection fail") == {"h_mm": 475.0}
     assert fields("deflection fail, more bars fix it")["tension_bars"] == "3Y25"
     assert fields("flanged hf >= 0.45d")["h_mm"] == 450.0  # d 400: 0.45d = 180 > hf 150
     assert fields("grade not permitted (original edition)")["fcu_MPa"] == 30.0
@@ -316,14 +325,18 @@ def test_added_self_weight_changes_the_depth_suggestion() -> None:
     loaded = replace(case, loading=LOADING)
     with_sw = {s.field: s for s in suggest_section_fixes(loaded)}
     s = with_sw["h_mm"]
-    assert s.proposed_value == 500.0
-    assert "added self-weight 0.72 kN/m: M = 158.0 kN·m" in s.message
+    # 475 since d is settled on the bars chosen (founder 2026-12-02; was 500 with d kept
+    # from the original bars). Hand calc, 9 m simply supported, gk 7 + added self-weight
+    # 0.3 × (h - 0.4) × 24, qk 3: h 475 → 0.54 kN/m, w = 1.4 × 7.54 + 1.6 × 3 = 15.356 kN/m,
+    # M = 15.356 × 9² / 8 = 155.48 kN·m; h 450 → 0.36 kN/m, M = 152.93 kN·m.
+    assert s.proposed_value == 475.0
+    assert "added self-weight 0.54 kN/m: M = 155.5 kN·m" in s.message
     assert REANALYSE_NOTE not in s.message
-    # Independent check: h 475 with its own self-weight fails, h 500 passes.
-    at_475 = replace(case, section=_grown(SHALLOW, replace(s, proposed_value=475.0)))
-    assert _redesign_section(replace(at_475, moment_Nmm=155.4806e6)) == "fail"
-    at_500 = replace(case, section=_grown(SHALLOW, s), moment_Nmm=158.0315e6)
-    assert _redesign_section(at_500) == "pass"
+    # Independent check: h 450 with its own self-weight fails, h 475 passes.
+    at_450 = replace(case, section=_grown(SHALLOW, replace(s, proposed_value=450.0)))
+    assert _redesign_section(replace(at_450, moment_Nmm=152.928e6)) == "fail"
+    at_475 = replace(case, section=_grown(SHALLOW, s), moment_Nmm=155.4806e6)
+    assert _redesign_section(at_475) == "pass"
 
 
 def test_shear_is_reanalysed_with_added_self_weight() -> None:
