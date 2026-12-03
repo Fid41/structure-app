@@ -43,7 +43,7 @@ from engine.design.suggestions import (
     suggest_section_fixes,
     suggest_shear_fixes,
 )
-from engine.detailing.bars import BarArrangement, BarMark
+from engine.detailing.bars import BAR_DIAMETERS_MM, BarArrangement, BarMark
 
 MAX_DEPTH_PASSES = 3
 GEOMETRY_GROUP = "geometry"
@@ -71,6 +71,7 @@ class Detailing:
     main_bar_diameter_mm: float  # assumed first, for d
     min_main_bar_mm: float
     bar_mark: BarMark
+    max_main_bar_mm: float = BAR_DIAMETERS_MM[-1]
 
 
 @dataclass(frozen=True)
@@ -257,7 +258,12 @@ def _design(
     codes = line.code_inputs
     materials = codes.section_materials()
     inputs = codes.detailing_inputs(
-        d.cover_mm, d.link_diameter_mm, d.aggregate_mm, d.min_main_bar_mm, d.bar_mark
+        d.cover_mm,
+        d.link_diameter_mm,
+        d.aggregate_mm,
+        d.min_main_bar_mm,
+        d.bar_mark,
+        d.max_main_bar_mm,
     )
     designer = codes.section_designer(ratio)
     given = line.tension_bars.get(location)

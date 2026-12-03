@@ -98,7 +98,7 @@ describe("a designed beam in the Calculations panel", () => {
     select("B1");
     const failures = await within(panel()).findByRole("region", { name: "Failures" }, WAIT);
     const increase = within(failures).getAllByRole("button", {
-      name: /^Increase h from 250 to 275/,
+      name: /^Increase h from 250 to 325/,
     });
     fireEvent.click(increase[0] as HTMLElement);
     await waitFor(() => expect(panel()).toHaveTextContent("Out of date: inputs changed"), WAIT);
@@ -107,9 +107,9 @@ describe("a designed beam in the Calculations panel", () => {
       type: "set_property",
       ids: ["B1"],
       field: "h_mm",
-      value: 275,
+      value: 325,
     });
-    expect(await screen.findByText(/Applied: Increase h from 250 to 275/)).toBeInTheDocument();
+    expect(await screen.findByText(/Applied: Increase h from 250 to 325/)).toBeInTheDocument();
     fireEvent.click(action("Validate"));
     await waitFor(() => expect(action("Re-run out-of-date")).toBeEnabled(), WAIT);
     fireEvent.click(action("Re-run out-of-date"));

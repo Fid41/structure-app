@@ -1,5 +1,5 @@
 """Building-beam suggestions work (spec 18 follow-up, founder): for failing beams of every
-kind (deflection, flexure, shear, bar spacing; both codes), each offered
+kind (deflection, flexure, shear, bar spacing, no bars fit; both codes), each offered
 suggestion is applied to the model as the app applies it, the building is analysed and
 designed again, and the checks the suggestion targets pass. A suggestion that cannot
 promise that says so: its message carries "Partial:", and then a targeted check does
@@ -46,6 +46,7 @@ CASES: dict[str, Callable[[], Project]] = {
     "EC2 heavy": lambda: heavy("EC2"),
     "BS8110 crowded": lambda: crowded("BS8110"),
     "EC2 crowded": lambda: crowded("EC2"),
+    "BS8110 no bars fit": build,  # support B of B3+B4 etc.: As,req 1479 > 3Y25
 }
 
 

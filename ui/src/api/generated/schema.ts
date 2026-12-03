@@ -1463,6 +1463,12 @@ export interface components {
              */
             link_legs: number;
             /**
+             * Max Main Bar Mm
+             * @default 25
+             * @enum {number}
+             */
+            max_main_bar_mm: 10 | 12 | 16 | 20 | 25 | 32 | 40;
+            /**
              * Min Main Bar Mm
              * @default 12
              * @enum {number}
@@ -1901,6 +1907,7 @@ export interface components {
              *         "assumed_main_bar_mm": 20,
              *         "link_diameter_mm": 10,
              *         "link_legs": 2,
+             *         "max_main_bar_mm": 25,
              *         "min_main_bar_mm": 12,
              *         "supports_brittle_partitions": true
              *       },
@@ -3400,6 +3407,7 @@ export interface components {
              *         "assumed_main_bar_mm": 20,
              *         "link_diameter_mm": 10,
              *         "link_legs": 2,
+             *         "max_main_bar_mm": 25,
              *         "min_main_bar_mm": 12,
              *         "supports_brittle_partitions": true
              *       },
@@ -3518,6 +3526,7 @@ export interface components {
              *       "assumed_main_bar_mm": 20,
              *       "link_diameter_mm": 10,
              *       "link_legs": 2,
+             *       "max_main_bar_mm": 25,
              *       "min_main_bar_mm": 12,
              *       "supports_brittle_partitions": true
              *     }

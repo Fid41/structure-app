@@ -31,7 +31,7 @@ export async function saveCsv(
 ): Promise<SaveFileResult> {
   if (!isCsv(bytes)) throw new Error("Refused to save: the data is not a CSV file");
   const choice = await deps.showSaveDialog({
-    title: "Save column loads",
+    title: "Save table as CSV",
     defaultPath: path.join(deps.defaultDir, safeCsvName(name)),
     filters: [{ name: "CSV", extensions: ["csv"] }],
   });

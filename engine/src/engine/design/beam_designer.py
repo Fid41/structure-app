@@ -159,6 +159,7 @@ def _design_line(
                 d.assumed_main_bar_mm,
                 d.min_main_bar_mm,
                 project.settings.bar_mark,
+                d.max_main_bar_mm,
             ),
             span_shapes=tuple(span_shapes),
             support_shapes=tuple(support_shapes),

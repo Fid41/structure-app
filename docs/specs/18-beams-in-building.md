@@ -33,6 +33,13 @@ Design all beams of the 4-storey fixture in both codes; compare 3 chosen beams
 to hand calcs within 2%. Save evidence to /docs/verification/beams.md.
 ```
 
+### Step 4: Two layers and mixed sizes (founder, 2026-12-02; after step 3)
+```
+Tension bars in two layers and mixed sizes in a layer (e.g. 3Y25 + 2Y16), with the
+clear spacing between layers per each code (VERIFY), d from the centroid of the bars.
+Bar selection, engineer overrides and the calc sheet follow.
+```
+
 ## 4. Dependencies
 - Specs: 04, 07, 15, 17
 
@@ -41,7 +48,7 @@ to hand calcs within 2%. Save evidence to /docs/verification/beams.md.
 - No automatic resizing
 
 ## 6. Check when done
-- [ ] All beams in the fixture design without errors in both codes
+- [ ] Every beam in the fixture designs without errors in both codes; fails are reported with working suggestions (founder, 2026-12-02)
 - [ ] 3 beams match hand calcs within 2%
 - [ ] Clicking any beam in 2D or 3D opens its calc
 - [ ] Flange widths are shown as CalcSteps with clauses

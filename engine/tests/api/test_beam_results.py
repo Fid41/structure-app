@@ -27,6 +27,8 @@ from engine.model import commands as cmd
 from engine.model.commands import PlanPoint
 from engine.model.elements import Beam
 from engine.model.project import Project
+from engine.model.settings import ProjectSettings
+from fixtures.building_4storey import build
 from loads.test_self_weight import empty, ok
 
 FOUR_Y20 = {"count": 4, "diameter_mm": 20}
@@ -295,3 +297,55 @@ def test_autosave_with_15_storeys_designed_is_under_1_s(
     assert beams == len(designs) > 1000
     assert min(times) < 1.0  # best of 3, as the other timing tests
     session.close()
+
+
+def bar_sizes(text: str) -> list[float]:
+    """Bar sizes in a bars text: "3Y20, 2Y16" → [20, 16]."""
+    return [float(part.split("Y")[1]) for part in text.split(", ") if "Y" in part]
+
+
+def designs_of(project: Project) -> list[Any]:
+    return [r.data["design"] for r in project.results if "design" in r.data]
+
+
+def shallow_b1(max_bar_mm: float) -> Project:
+    """The real-app case: B1 of the 4-storey building at 230 × 250 (it fails)."""
+    project = ok(cmd.set_property(build(), ["B1"], "h_mm", 250))
+    data = project.settings.model_dump()
+    data["beam_detailing"]["max_main_bar_mm"] = max_bar_mm
+    return stored(project.model_copy(update={"settings": ProjectSettings.model_validate(data)}))
+
+
+def test_the_largest_main_bar_setting_limits_selection_and_suggestions() -> None:
+    project = shallow_b1(25)
+    designs = designs_of(project)
+    for design in designs:
+        for x in design["sections"]:
+            if x["kind"] != "shear":
+                assert all(d <= 25 for d in bar_sizes(x["reinforcement"])), x
+        for s in design["suggestions"]:
+            if s["field"] == "tension_bars":
+                assert all(d <= 25 for d in bar_sizes(s["proposed_value"])), s
+    b1 = next(r for r in project.results if r.element_id == "B1")
+    assert b1.status == "fail"
+    messages = [s["message"] for d in designs for s in d["suggestions"]]
+    assert messages and not any("Y40" in m or "Y32" in m for m in messages)
+    # With the limit at 40, support B of B3 (As,req 1479 mm² > 3Y25 in one layer) takes 2Y32
+    # and passes. (B1 is no longer offered 2Y40 at 40: with d settled on Y40 bars, d 190 mm,
+    # the arrangement does not pass; founder 2026-12-02.)
+    data = build().settings.model_dump()
+    data["beam_detailing"]["max_main_bar_mm"] = 40
+    raised = build().model_copy(update={"settings": ProjectSettings.model_validate(data)})
+    b3 = designed(raised)["B3"]
+    assert b3.result.status == "pass"
+    support = next(x for x in b3.sections if x.location == "supportB")
+    assert support.reinforcement == "2Y32"
+
+
+def test_beams_are_listed_in_natural_element_order() -> None:
+    # the real-app check: a re-designed beam moved to the end; now B1, B2, …, B10, B11
+    project = shallow_b1(25)
+    moved = project.model_copy(update={"results": (*project.results[1:], project.results[0])})
+    lines = beams_csv(moved, date(2026, 12, 2)).decode("utf-8-sig").split("\r\n")
+    ids = [line.split(",")[0] for line in lines[7:] if line]
+    assert ids == [f"B{i}" for i in range(1, 49)]

@@ -20,7 +20,7 @@ describe("saveCsv", () => {
       path: "D:/jobs/loads.csv",
     });
     expect(d.showSaveDialog).toHaveBeenCalledWith({
-      title: "Save column loads",
+      title: "Save table as CSV",
       defaultPath: path.join(d.defaultDir, "Block A-column-loads.csv"),
       filters: [{ name: "CSV", extensions: ["csv"] }],
     });

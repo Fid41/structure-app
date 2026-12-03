@@ -58,6 +58,8 @@ class DetailingInputs:
     exposure: Exposure
     min_main_bar_mm: float = DEFAULT_MIN_MAIN_BAR_MM
     bar_mark: BarMark = DEFAULT_BAR_MARK
+    # bar selection and bar suggestions never pick a larger main bar (spec 18 setting)
+    max_main_bar_mm: float = BAR_DIAMETERS_MM[-1]
 
     def __post_init__(self) -> None:
         require_bar_mark(self.bar_mark)
@@ -282,7 +284,8 @@ def _face_bars(
     def limits(diameter_mm: float) -> SpacingLimits:
         return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear_mm)
 
-    max_bar = inputs.cover_mm + inputs.link_diameter_mm  # cover to main bars ≥ φ
+    cover_bar = inputs.cover_mm + inputs.link_diameter_mm  # cover to main bars ≥ φ
+    max_bar = min(cover_bar, inputs.max_main_bar_mm)
     bars = chosen or select_bars(
         as_req_mm2=as_design_mm2,
         available_width_mm=width,
@@ -296,7 +299,11 @@ def _face_bars(
         f"{ctx.bar_prefix}{sizes[0]:g}-{ctx.bar_prefix}{sizes[-1]:g}" if sizes else "no stock size"
     )
     cover_limit = (
-        f" and ≤ c + φlink = {max_bar:g} mm (cover)" if max_bar < BAR_DIAMETERS_MM[-1] else ""
+        f" and ≤ c + φlink = {max_bar:g} mm (cover)"
+        if cover_bar == max_bar < BAR_DIAMETERS_MM[-1]
+        else f" and ≤ {ctx.bar_prefix}{max_bar:g} (largest main bar setting)"
+        if max_bar < BAR_DIAMETERS_MM[-1]
+        else ""
     )
     rule = (
         "engineer's arrangement, checked below"

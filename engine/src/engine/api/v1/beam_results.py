@@ -168,7 +168,7 @@ def _rows(project: Project) -> list[BeamRowOut]:
     beams = {e.id: e for e in project.elements if isinstance(e, Beam)}
     nodes = {n.id: n for n in project.nodes}
     rows = []
-    for r in project.results:
+    for r in sorted(project.results, key=lambda x: natural_key(x.element_id)):
         design, beam = _design(r.data), beams.get(r.element_id)
         if design is None or beam is None:
             continue
@@ -192,6 +192,14 @@ def _rows(project: Project) -> list[BeamRowOut]:
             )
         )
     return rows
+
+
+def natural_key(element_id: str) -> tuple[str, int, str]:
+    """B1, B2, …, B10 (not B1, B10, B2)."""
+    match = re.match(r"^(\D*)(\d+)(.*)$", element_id)
+    if match is None:
+        return (element_id, 0, "")
+    return (match[1], int(match[2]), match[3])
 
 
 def _project(request: Request) -> Project:

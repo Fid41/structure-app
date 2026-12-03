@@ -5,7 +5,7 @@ import { choices, numberLimits, type ProjectSettings } from "../project/settings
 type Detailing = ProjectSettings["beam_detailing"];
 
 /** Beam detailing inputs of the building design (spec 18): link size and legs, aggregate,
- * the bar size assumed for d and the smallest main bar, and (EC2) partitions liable to
+ * the bar size assumed for d, the smallest and largest main bar, and (EC2) partitions liable to
  * damage. Choices and limits from the engine schema; a change marks results out of date. */
 export function BeamDetailingFields({
   value,
@@ -59,6 +59,12 @@ export function BeamDetailingFields({
         value={value.min_main_bar_mm}
         options={sizes<Detailing["min_main_bar_mm"]>("min_main_bar_mm", bar_mark)}
         onCommit={(v) => void set({ min_main_bar_mm: v })}
+      />
+      <CommitSelect
+        label="Largest main bar"
+        value={value.max_main_bar_mm}
+        options={sizes<Detailing["max_main_bar_mm"]>("max_main_bar_mm", bar_mark)}
+        onCommit={(v) => void set({ max_main_bar_mm: v })}
       />
       <Checkbox
         label="Supports partitions liable to damage (EC2 span/depth)"

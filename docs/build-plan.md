@@ -162,6 +162,8 @@ For each unit: CalcSteps, suggested fixes and verification tests within 2% **for
 **5.1 Beams in the building model**
 Done when: every beam in the model is designed using its envelope from the takedown, and clicking a beam on the canvas opens its calc panel.
 
+> Spec 18 step 4 (founder, 2026-12-02), after the step 3 verification: two-layer tension bars and mixed sizes in a layer (e.g. 3Y25 + 2Y16), spacing between layers per code (VERIFY), d from the bar centroid. With one layer and the Y25 largest main bar, support B of the 4-storey fixture's internal x lines fails under BS 8110 (As,req 1479 > 3Y25 = 1473 mm²).
+
 **5.2 One-way and two-way slabs**
 Done when: slab flexure, shear, deflection and detailing pass the verification tests, and slabs show their status on the canvas.
 

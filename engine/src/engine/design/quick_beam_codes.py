@@ -38,7 +38,7 @@ from engine.design.suggestions import (
     SectionCase,
     ShearCase,
 )
-from engine.detailing.bars import BarArrangement, BarMark
+from engine.detailing.bars import BAR_DIAMETERS_MM, BarArrangement, BarMark
 from engine.units import n_to_kn
 
 Row = tuple[str, str]
@@ -98,6 +98,7 @@ class QuickBeamCode(Protocol):
         aggregate_mm: float,
         min_main_bar_mm: float,
         bar_mark: BarMark,
+        max_main_bar_mm: float = BAR_DIAMETERS_MM[-1],
     ) -> DetailingSettings: ...
 
     def section_designer(
@@ -166,9 +167,16 @@ class BS8110BeamInputs:
         aggregate_mm: float,
         min_main_bar_mm: float,
         bar_mark: BarMark,
+        max_main_bar_mm: float = BAR_DIAMETERS_MM[-1],
     ) -> DetailingInputs:
         return DetailingInputs(
-            cover_mm, link_diameter_mm, aggregate_mm, self.exposure, min_main_bar_mm, bar_mark
+            cover_mm,
+            link_diameter_mm,
+            aggregate_mm,
+            self.exposure,
+            min_main_bar_mm,
+            bar_mark,
+            max_main_bar_mm,
         )
 
     def section_designer(
@@ -241,6 +249,7 @@ class EC2BeamInputs:
         aggregate_mm: float,
         min_main_bar_mm: float,
         bar_mark: BarMark,
+        max_main_bar_mm: float = BAR_DIAMETERS_MM[-1],
     ) -> EC2DetailingInputs:
         return EC2DetailingInputs(
             cover_mm,
@@ -249,6 +258,7 @@ class EC2BeamInputs:
             min_main_bar_mm,
             self.delta_c_dev_mm,
             bar_mark,
+            max_main_bar_mm,
         )
 
     def section_designer(

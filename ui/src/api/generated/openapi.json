@@ -1233,6 +1233,20 @@
             "title": "Link Legs",
             "type": "integer"
           },
+          "max_main_bar_mm": {
+            "default": 25.0,
+            "enum": [
+              10.0,
+              12.0,
+              16.0,
+              20.0,
+              25.0,
+              32.0,
+              40.0
+            ],
+            "title": "Max Main Bar Mm",
+            "type": "number"
+          },
           "min_main_bar_mm": {
             "default": 12.0,
             "enum": [
@@ -2276,6 +2290,7 @@
                 "assumed_main_bar_mm": 20.0,
                 "link_diameter_mm": 10.0,
                 "link_legs": 2,
+                "max_main_bar_mm": 25.0,
                 "min_main_bar_mm": 12.0,
                 "supports_brittle_partitions": true
               },
@@ -6111,6 +6126,7 @@
                 "assumed_main_bar_mm": 20.0,
                 "link_diameter_mm": 10.0,
                 "link_legs": 2,
+                "max_main_bar_mm": 25.0,
                 "min_main_bar_mm": 12.0,
                 "supports_brittle_partitions": true
               },
@@ -6290,6 +6306,7 @@
               "assumed_main_bar_mm": 20.0,
               "link_diameter_mm": 10.0,
               "link_legs": 2,
+              "max_main_bar_mm": 25.0,
               "min_main_bar_mm": 12.0,
               "supports_brittle_partitions": true
             }

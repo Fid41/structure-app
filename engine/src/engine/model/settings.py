@@ -11,9 +11,9 @@ code values (fcu 20-50, fyv 250 or 460, fck ≥ 16, fywk 400-600, Δcdev 0-15 mm
 setup screen reads; the engine stays the authority (422 with the message below).
 """
 
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, Field, model_validator
 
 from engine.codes.base import CodeSettings
 from engine.codes.bs8110.edition import (
@@ -231,8 +231,23 @@ class BeamDetailing(Frozen):
         _schema_enum(BAR_DIAMETERS_MM),
         _one_of("smallest main bar", BAR_DIAMETERS_MM, "mm", PRACTICE),
     ] = 12.0
+    # bar selection and bar suggestions never pick a larger main bar (founder, spec 18)
+    max_main_bar_mm: Annotated[
+        float,
+        _schema_enum(BAR_DIAMETERS_MM),
+        _one_of("largest main bar", BAR_DIAMETERS_MM, "mm", PRACTICE),
+    ] = 25.0
     # EC2 Expr. (7.16) 7/l factor for spans over 7 m with partitions liable to damage
     supports_brittle_partitions: bool = True
+
+    @model_validator(mode="after")
+    def _bar_range(self) -> Self:
+        if self.max_main_bar_mm < self.min_main_bar_mm:
+            raise ValueError(
+                f"largest main bar ({self.max_main_bar_mm:g} mm) must not be smaller than the "
+                f"smallest ({self.min_main_bar_mm:g} mm)"
+            )
+        return self
 
 
 class ProjectSettings(Frozen):

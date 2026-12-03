@@ -267,8 +267,26 @@ def test_every_beam_of_the_4_storey_building_designs(code: str) -> None:
     b = designed(project)
     beams = [e.id for e in project.elements if e.kind == "beam"]
     assert sorted(b) == sorted(beams) and len(beams) == 48
-    assert {d.result.status for d in b.values()} == {"pass"}
-    for d in b.values():
-        assert d.sections and all(x.status == "pass" for x in d.sections)
+    # Founder (2026-12-02): with the largest main bar Y25 (default), support B of the internal
+    # x lines B3+B4 on L1-L3 needs As,req 1479 mm² > 3Y25 = 1473 mm², the most one layer fits
+    # in a 230 web (inside width 150 mm). An honest failure with suggestions; two layers come
+    # in spec 18 step 4. Everything else passes; EC2 passes everywhere.
+    failing = {"B3", "B4", "B15", "B16", "B27", "B28"} if code == "BS8110" else set()
+    assert {i for i, d in b.items() if d.result.status == "fail"} == failing
+    for beam_id in failing:
+        d = b[beam_id]
+        fails = [s for s in d.result.steps if s.check is not None and s.check.status == "fail"]
+        # support B is designed with one beam's id and shows in both beams' traces
+        assert [s.id.split(".", 2)[2] for s in fails] == ["detailing.supportB.as_prov"]
+        check = fails[0].check
+        assert check is not None and check.limit is not None
+        limit = check.limit
+        assert limit == pytest.approx(1479.2, abs=0.1)
+        assert 3 * math.pi * 25**2 / 4 < limit  # 3Y25 = 1472.6 mm²
+        assert d.result.suggestions
+    for beam_id, d in b.items():
+        assert d.sections
+        if beam_id not in failing:
+            assert all(x.status == "pass" for x in d.sections)
         assert any(s.group == "loads" for s in d.result.steps)  # its line's load sources
         assert any(s.id.endswith(".bf") for s in d.result.steps)  # every beam has a slab

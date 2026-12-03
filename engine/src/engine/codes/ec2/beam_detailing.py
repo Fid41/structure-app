@@ -59,6 +59,8 @@ class EC2DetailingInputs:
     min_main_bar_mm: float = DEFAULT_MIN_MAIN_BAR_MM
     delta_c_dev_mm: float = f.DELTA_C_DEV_DEFAULT_MM
     bar_mark: BarMark = DEFAULT_BAR_MARK
+    # bar selection and bar suggestions never pick a larger main bar (spec 18 setting)
+    max_main_bar_mm: float = BAR_DIAMETERS_MM[-1]
 
     def __post_init__(self) -> None:
         require_bar_mark(self.bar_mark)
@@ -297,7 +299,8 @@ def _face_bars(
             max_clear = -1.0 if spacing is None else spacing - diameter_mm
         return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear)
 
-    max_bar = inputs.cover_mm + inputs.link_diameter_mm - inputs.delta_c_dev_mm  # bond cover
+    cover_bar = inputs.cover_mm + inputs.link_diameter_mm - inputs.delta_c_dev_mm  # bond cover
+    max_bar = min(cover_bar, inputs.max_main_bar_mm)
     bars = chosen or select_bars(
         as_req_mm2=as_design_mm2,
         available_width_mm=width,
@@ -326,6 +329,8 @@ def _face_bars(
         return None
     cover_limit = (
         f" and ≤ c + φlink - Δcdev = {max_bar:g} mm (bond cover)"
+        if cover_bar == max_bar < BAR_DIAMETERS_MM[-1]
+        else f" and ≤ {mark}{max_bar:g} (largest main bar setting)"
         if max_bar < BAR_DIAMETERS_MM[-1]
         else ""
     )
