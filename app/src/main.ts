@@ -13,6 +13,7 @@ import { saveCsv } from "./files/saveCsv.js";
 import { savePdf } from "./files/savePdf.js";
 import { chooseUnderlayDrawing } from "./files/underlayDialog.js";
 import { appSettingsFrom, createAppSettingsStore, createSerial } from "./settings/appSettings.js";
+import { autoSaveDialog, devSaveFolder } from "./files/devSaveDialog.js";
 import { devUserDataFolder } from "./settings/devUserData.js";
 import { nodeSettingsFs } from "./settings/nodeSettingsFs.js";
 import { createRecentStore } from "./settings/recent.js";
@@ -31,6 +32,8 @@ const repoRoot = path.join(__dirname, "..", "..");
 // Development only: a separate userData folder for test runs (settings/devUserData.ts).
 const devUserData = devUserDataFolder(process.env, app.isPackaged);
 if (devUserData) app.setPath("userData", devUserData);
+// Development only: save dialogs answer with a path in this folder (files/devSaveDialog.ts).
+const devSaves = devSaveFolder(process.env, app.isPackaged);
 
 let engine: RunningEngine | null = null;
 
@@ -47,8 +50,10 @@ function dialogDeps(window: BrowserWindow | null): ProjectDialogDeps {
   return {
     showOpenDialog: (options) =>
       window ? dialog.showOpenDialog(window, options) : dialog.showOpenDialog(options),
-    showSaveDialog: (options) =>
-      window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options),
+    showSaveDialog: devSaves
+      ? autoSaveDialog(devSaves, exists)
+      : (options) =>
+          window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options),
     exists,
     defaultDir: app.getPath("documents"),
   };
@@ -138,8 +143,10 @@ void app.whenReady().then(() => {
   const saveDeps = (sender: Electron.WebContents) => {
     const window = BrowserWindow.fromWebContents(sender);
     return {
-      showSaveDialog: (options: Electron.SaveDialogOptions) =>
-        window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options),
+      showSaveDialog: devSaves
+        ? autoSaveDialog(devSaves, exists)
+        : (options: Electron.SaveDialogOptions) =>
+            window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options),
       writeFile: (filePath: string, data: Uint8Array) => writeFile(filePath, data),
       defaultDir: app.getPath("documents"),
     };
