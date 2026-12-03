@@ -1,5 +1,6 @@
 """Building-beam suggestions work (spec 18 follow-up, founder): for failing beams of every
-kind (deflection, flexure, shear, bar spacing, no bars fit; both codes), each offered
+kind (deflection, flexure, shear, bar spacing, too little steel in one layer; both codes),
+each offered
 suggestion is applied to the model as the app applies it, the building is analysed and
 designed again, and the checks the suggestion targets pass. A suggestion that cannot
 promise that says so: its message carries "Partial:", and then a targeted check does
@@ -39,6 +40,17 @@ def crowded(code: str) -> Project:
     return ok(cmd.set_property(with_code(build(), code), ["B1"], "bars", five_y25))
 
 
+def one_layer_at_b3(code: str, count: int, phi: float, largest_mm: float) -> Project:
+    """The engineer's one layer at B3's support B, too little steel (BS 8110 needs 1537 mm²
+    there, EC2 1232 mm²), with the largest bar `largest_mm`: the fix is a second layer."""
+    project = with_code(build(), code)
+    data = project.settings.model_dump()
+    data["beam_detailing"]["max_main_bar_mm"] = largest_mm
+    project = project.model_copy(update={"settings": ProjectSettings.model_validate(data)})
+    top: JsonValue = {"top_end": {"count": count, "diameter_mm": phi}}
+    return ok(cmd.set_property(project, ["B3"], "bars", top))
+
+
 CASES: dict[str, Callable[[], Project]] = {
     "BS8110 shallow": lambda: shallow("BS8110"),
     "EC2 shallow": lambda: shallow("EC2"),
@@ -46,7 +58,8 @@ CASES: dict[str, Callable[[], Project]] = {
     "EC2 heavy": lambda: heavy("EC2"),
     "BS8110 crowded": lambda: crowded("BS8110"),
     "EC2 crowded": lambda: crowded("EC2"),
-    "BS8110 no bars fit": build,  # support B of B3+B4 etc.: As,req 1479 > 3Y25
+    "BS8110 two layers": lambda: one_layer_at_b3("BS8110", 3, 25.0, 25.0),
+    "EC2 two layers": lambda: one_layer_at_b3("EC2", 3, 20.0, 20.0),
 }
 
 

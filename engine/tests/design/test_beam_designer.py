@@ -267,26 +267,41 @@ def test_every_beam_of_the_4_storey_building_designs(code: str) -> None:
     b = designed(project)
     beams = [e.id for e in project.elements if e.kind == "beam"]
     assert sorted(b) == sorted(beams) and len(beams) == 48
-    # Founder (2026-12-02): with the largest main bar Y25 (default), support B of the internal
-    # x lines B3+B4 on L1-L3 needs As,req 1479 mm² > 3Y25 = 1473 mm², the most one layer fits
-    # in a 230 web (inside width 150 mm). An honest failure with suggestions; two layers come
-    # in spec 18 step 4. Everything else passes; EC2 passes everywhere.
-    failing = {"B3", "B4", "B15", "B16", "B27", "B28"} if code == "BS8110" else set()
-    assert {i for i, d in b.items() if d.result.status == "fail"} == failing
-    for beam_id in failing:
-        d = b[beam_id]
-        fails = [s for s in d.result.steps if s.check is not None and s.check.status == "fail"]
-        # support B is designed with one beam's id and shows in both beams' traces
-        assert [s.id.split(".", 2)[2] for s in fails] == ["detailing.supportB.as_prov"]
-        check = fails[0].check
-        assert check is not None and check.limit is not None
-        limit = check.limit
-        assert limit == pytest.approx(1479.2, abs=0.1)
-        assert 3 * math.pi * 25**2 / 4 < limit  # 3Y25 = 1472.6 mm²
-        assert d.result.suggestions
-    for beam_id, d in b.items():
-        assert d.sections
-        if beam_id not in failing:
-            assert all(x.status == "pass" for x in d.sections)
+    # Every beam passes (spec 18 step 4): support B of the internal x lines B3+B4 on L1-L3
+    # needs more than 3Y25, the most one layer of Y25 fits in a 230 web; two layers do.
+    assert {i for i, d in b.items() if d.result.status != "pass"} == set()
+    for d in b.values():
+        assert d.sections and all(x.status == "pass" for x in d.sections)
         assert any(s.group == "loads" for s in d.result.steps)  # its line's load sources
         assert any(s.id.endswith(".bf") for s in d.result.steps)  # every beam has a slab
+
+
+def test_two_layers_at_b3_support_b_hand_calc() -> None:
+    """BS 8110, L1 B3+B4 support B (M 184.47 kN·m, b 230, h 450, c 30, link 10, gap 25):
+    2Y25 at y = 40 + 12.5 = 52.5, 2Y20 at y = 40 + 25 + 25 + 10 = 100;
+    ȳ = (981.75 × 52.5 + 628.32 × 100) / 1610.07 = 71.04, d = 378.96;
+    K = 184.47e6 / (230 × 378.96² × 30) = 0.1862 > 0.156 (compression steel);
+    z = d(0.5 + √(0.25 - 0.156/0.9)) = 294.41; d' = 30 + 10 + 6 = 46 (Y12);
+    As' = (K - 0.156) 30 × 230 × d² / (400 (d - 46)) = 224.4;
+    As = 0.156 × 30 × 230 × d² / (400 z) + As' = 1312.6 + 224.4 = 1537.0 ≤ 1610.1."""
+    d = designed(build())["B3"]
+    st = {s.id.split(".", 2)[2]: s for s in d.result.steps}
+
+    def value(key: str) -> float:
+        found = st[key].value
+        assert isinstance(found, float)
+        return found
+
+    support = next(x for x in d.sections if x.location == "supportB")
+    assert support.reinforcement == "2Y25 / 2Y20 (2 layers)"
+    a1, a2 = 2 * math.pi * 25**2 / 4, 2 * math.pi * 20**2 / 4
+    y = (a1 * 52.5 + a2 * 100.0) / (a1 + a2)
+    assert y == pytest.approx(71.04, abs=0.01)
+    assert value("geometry.supportB.d") == pytest.approx(450 - y)
+    assert value("flexure.supportB.K") == pytest.approx(0.18616, rel=1e-4)
+    assert value("flexure.supportB.z") == pytest.approx(294.41, rel=1e-4)
+    assert value("flexure.supportB.As") == pytest.approx(1537.0, rel=1e-4)
+    assert value("detailing.supportB.as_prov") == pytest.approx(a1 + a2)
+    layer_gap = st["detailing.supportB.layer_gap"].check
+    assert layer_gap is not None and layer_gap.status == "pass"
+    assert layer_gap.limit == pytest.approx(2 * 20 / 3)

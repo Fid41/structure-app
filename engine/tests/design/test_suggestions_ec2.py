@@ -112,7 +112,8 @@ FAILING_SECTIONS: dict[str, tuple[SectionCase, float]] = {
         _section_case(900.0, BeamSection(300.0, 600.0, 550.0, 50.0, Flange(600.0, 100.0))),
         RATIO,
     ),
-    "no bars fit": (_section_case(1200.0), RATIO),
+    # layer gap 10 mm < max(φ, dg + 5, 20): no second layer, so nothing fits (spec 18 step 4)
+    "no bars fit": (_section_case(1200.0, inputs=replace(INPUTS, layer_gap_mm=10.0)), RATIO),
     "crack control": (
         _section_case(
             250.0, BeamSection(600.0, 600.0, 550.0, 50.0), ratio=0.65, bars=BarArrangement(3, 25.0)
@@ -184,7 +185,9 @@ def _redesign_section(case: SectionCase, ratio: float) -> str:
             tension_bars=case.tension_bars,
         )
 
-    return settled_status(case.section, inputs.cover_mm, inputs.link_diameter_mm, design)
+    return settled_status(
+        case.section, inputs.cover_mm, inputs.link_diameter_mm, design, inputs.layer_gap_mm
+    )
 
 
 def _redesign_shear(case: ShearCase) -> str:

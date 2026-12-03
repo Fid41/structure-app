@@ -2,6 +2,7 @@
 where two beams' choices meet, suggestion actions, the stored design through the API, the
 Beams table and CSV, and the calc sheet with its OUT OF DATE banner."""
 
+import re
 import time
 from datetime import date
 from io import BytesIO
@@ -161,7 +162,8 @@ def test_a_bar_suggestion_sets_that_place_and_keeps_the_other_choices() -> None:
     design: Any = next(r for r in project.results if r.element_id == "B1").data["design"]
     bars: Any = next(s for s in design["suggestions"] if s["field"] == "tension_bars")
     value = bars["action"]["value"]
-    assert value["top_end"] == {"count": 4, "diameter_mm": 20.0}  # kept
+    kept = value["top_end"]  # kept (with the step 4 fields at their defaults)
+    assert (kept["count"], kept["diameter_mm"], kept["layer2"]) == (4, 20.0, None)
     assert value["bottom"]["diameter_mm"] >= 12 and value["bottom"] != {
         "count": 2,
         "diameter_mm": 12,
@@ -300,8 +302,8 @@ def test_autosave_with_15_storeys_designed_is_under_1_s(
 
 
 def bar_sizes(text: str) -> list[float]:
-    """Bar sizes in a bars text: "3Y20, 2Y16" → [20, 16]."""
-    return [float(part.split("Y")[1]) for part in text.split(", ") if "Y" in part]
+    """Bar sizes in a bars text: "2Y25 / 2Y20 (2 layers)" → [25, 20]."""
+    return [float(x) for x in re.findall(r"\d+Y(\d+)", text)]
 
 
 def designs_of(project: Project) -> list[Any]:

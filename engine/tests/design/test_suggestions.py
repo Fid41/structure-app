@@ -147,7 +147,9 @@ def _redesign_section(case: SectionCase) -> str:
             tension_bars=case.tension_bars,
         )
 
-    return settled_status(case.section, inputs.cover_mm, inputs.link_diameter_mm, design)
+    return settled_status(
+        case.section, inputs.cover_mm, inputs.link_diameter_mm, design, inputs.layer_gap_mm
+    )
 
 
 def _redesign_shear(case: ShearCase) -> str:
@@ -183,7 +185,8 @@ FAILING_SECTIONS = {
     "flanged hf >= 0.45d": _section_case(
         300.0, section=BeamSection(200.0, 350.0, 300.0, 40.0, Flange(bf_mm=600.0, hf_mm=150.0))
     ),
-    "no bars fit": _section_case(1200.0),
+    # layer gap 10 mm < 2 hagg / 3 = 13.3 mm: no second layer, so nothing fits (spec 18 step 4)
+    "no bars fit": _section_case(1200.0, inputs=replace(INPUTS, layer_gap_mm=10.0)),
     "deflection fail, more bars fix it": _section_case(
         150.0,
         section=BeamSection(300.0, 450.0, 390.0, 50.0),

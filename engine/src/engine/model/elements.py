@@ -8,7 +8,8 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AfterValidator, Field, model_validator
 
-from engine.detailing.bars import BAR_DIAMETERS_MM
+from engine.design.errors import DesignInputError
+from engine.detailing.bars import BAR_DIAMETERS_MM, BarArrangement
 from engine.model.base import Frozen, Id, Positive, Text, WholeMm, WholeMmOrZero
 
 # "irregular": a non-rectangular panel (unit 3.7); design refuses it (spec 19).
@@ -62,16 +63,40 @@ class BeamFlange(Frozen):
     flange_kind: FlangeKind = "T"
 
 
+BarSize = Annotated[
+    float, Field(json_schema_extra={"enum": list(BAR_DIAMETERS_MM)}), AfterValidator(_bar_size)
+]
+
+
 class BarChoice(Frozen):
-    """The engineer's tension bars for one place: one layer of one size, labelled with the
-    project's bar mark (spec 18 step 2). Checked by the design, never replaced."""
+    """The engineer's tension bars for one place (spec 18 step 2; step 4): `count` corner
+    bars of `diameter_mm` in the layer at the tension face, optionally `extra_count` smaller
+    bars of `extra_diameter_mm` between them, and optionally a second layer. Labelled with the
+    project's bar mark; checked by the design, never replaced. Files from before step 4
+    (count and size only) read unchanged."""
 
     count: Annotated[int, Field(ge=2, le=MAX_BARS_IN_LAYER)]
-    diameter_mm: Annotated[
-        float,
-        Field(json_schema_extra={"enum": list(BAR_DIAMETERS_MM)}),
-        AfterValidator(_bar_size),
-    ]
+    diameter_mm: BarSize
+    extra_count: Annotated[int, Field(ge=0, le=MAX_BARS_IN_LAYER)] = 0
+    extra_diameter_mm: BarSize | None = None
+    layer2: "BarChoice | None" = None
+
+    @model_validator(mode="after")
+    def _layout(self) -> Self:
+        try:
+            self.arrangement()
+        except DesignInputError as error:
+            raise ValueError(str(error)) from error
+        return self
+
+    def arrangement(self) -> BarArrangement:
+        return BarArrangement(
+            self.count,
+            self.diameter_mm,
+            self.extra_count,
+            self.extra_diameter_mm or 0.0,
+            None if self.layer2 is None else self.layer2.arrangement(),
+        )
 
 
 class BeamBars(Frozen):

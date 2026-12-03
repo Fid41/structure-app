@@ -241,6 +241,9 @@ MIN_COMPRESSION_PCT_WEB = 0.2  # BS 8110-1:1997 Table 3.25, web in compression, 
 MAX_STEEL_PCT = 4.0  # BS 8110-1:1997 cl. 3.12.6.1
 # Minimum clear distance between bars: hagg + 5 mm, and not less than the bar size.
 MIN_CLEAR_AGGREGATE_EXTRA_MM = 5.0  # BS 8110-1:1997 cl. 3.12.11.1
+# VERIFY: two or more rows of bars: bars vertically in line, vertical clear gap between
+# rows ≥ 2 hagg / 3 (founder, 2026-12-03).
+LAYER_GAP_AGGREGATE_FACTOR = 2.0 / 3.0  # BS 8110-1:1997 cl. 3.12.11.1
 # Maximum clear distance between tension bars, 0 % redistribution. fy 500 not
 # tabulated here (founder: do not reuse 160; VERIFY).
 MAX_CLEAR_MM_BY_STEEL_CLASS = MappingProxyType(

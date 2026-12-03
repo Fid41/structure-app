@@ -214,6 +214,9 @@ AS_MAX_RATIO = 0.04
 MIN_CLEAR_K1 = 1.0
 MIN_CLEAR_K2_MM = 5.0
 MIN_CLEAR_ABS_MM = 20.0
+# VERIFY: the same minimum, max(k1 φ, dg + k2, 20 mm), applies to the vertical clear gap
+# between layers, bars of the layers vertically above each other (cl. 8.2(2), (3);
+# founder, 2026-12-03).
 # VERIFY: Table 7.3N maximum bar spacing (centre to centre) for wk = 0.3 mm (Table 7.1N,
 # XC2-XC4, UK NA same), σs (N/mm²) → spacing (mm); linear between rows, 300 mm below
 # 160 N/mm², none above 360 N/mm².

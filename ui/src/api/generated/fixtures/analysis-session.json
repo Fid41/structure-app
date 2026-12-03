@@ -91,6 +91,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -679,6 +680,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -1357,6 +1359,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -2118,6 +2121,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -2956,6 +2960,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -3856,6 +3861,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -4863,6 +4869,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -4987,7 +4994,7 @@
             {
               "element_id": "C1",
               "status": "not_designed",
-              "input_hash": "bee43ab5ae868575ad04a63904fb89469a67381a4a4af29512ea4e1ee522b7d6",
+              "input_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -5026,7 +5033,7 @@
             {
               "element_id": "C2",
               "status": "not_designed",
-              "input_hash": "f515f46261a5941432b9ddd3da3657a8890443f09d675b6cf001db38e2dfc86c",
+              "input_hash": "4233adc04e8438dda68568a113d853827f986241fa129b088485d301c1d252cf",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -5065,7 +5072,7 @@
             {
               "element_id": "B1",
               "status": "not_designed",
-              "input_hash": "6ac0ff064b45a986b33f927c219a9af34bef1357c34557e43b18c33a054e725b",
+              "input_hash": "7b71146ddd28db5a77897cc15afae9c65a0deab753bc276ca3bbb18dec2c7f52",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",
@@ -5806,8 +5813,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "bee43ab5ae868575ad04a63904fb89469a67381a4a4af29512ea4e1ee522b7d6",
-        "current_hash": "bee43ab5ae868575ad04a63904fb89469a67381a4a4af29512ea4e1ee522b7d6",
+        "input_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
+        "current_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
         "out_of_date": false,
         "steps": [
           {
@@ -5947,8 +5954,8 @@
       "status": 200,
       "response": {
         "element_id": "B1",
-        "input_hash": "6ac0ff064b45a986b33f927c219a9af34bef1357c34557e43b18c33a054e725b",
-        "current_hash": "6ac0ff064b45a986b33f927c219a9af34bef1357c34557e43b18c33a054e725b",
+        "input_hash": "7b71146ddd28db5a77897cc15afae9c65a0deab753bc276ca3bbb18dec2c7f52",
+        "current_hash": "7b71146ddd28db5a77897cc15afae9c65a0deab753bc276ca3bbb18dec2c7f52",
         "out_of_date": false,
         "steps": [
           {
@@ -6354,6 +6361,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -6478,7 +6486,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "bee43ab5ae868575ad04a63904fb89469a67381a4a4af29512ea4e1ee522b7d6",
+              "input_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -6517,7 +6525,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "f515f46261a5941432b9ddd3da3657a8890443f09d675b6cf001db38e2dfc86c",
+              "input_hash": "4233adc04e8438dda68568a113d853827f986241fa129b088485d301c1d252cf",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -6556,7 +6564,7 @@
             {
               "element_id": "B1",
               "status": "out_of_date",
-              "input_hash": "6ac0ff064b45a986b33f927c219a9af34bef1357c34557e43b18c33a054e725b",
+              "input_hash": "7b71146ddd28db5a77897cc15afae9c65a0deab753bc276ca3bbb18dec2c7f52",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",
@@ -7301,8 +7309,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "bee43ab5ae868575ad04a63904fb89469a67381a4a4af29512ea4e1ee522b7d6",
-        "current_hash": "a9b75486758326686201d1ce05b9d42328876f8ccd777f6d97d3a93d498f5ae7",
+        "input_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
+        "current_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
         "out_of_date": true,
         "steps": [
           {
@@ -7664,6 +7672,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -7788,7 +7797,7 @@
             {
               "element_id": "C1",
               "status": "not_designed",
-              "input_hash": "a9b75486758326686201d1ce05b9d42328876f8ccd777f6d97d3a93d498f5ae7",
+              "input_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -7827,7 +7836,7 @@
             {
               "element_id": "C2",
               "status": "not_designed",
-              "input_hash": "665ad0a84c21f5538d61879fe8d9fc0600dab0c155800c7c7d8e0e437736b627",
+              "input_hash": "17f0c8c3d36bbebf9e0d1cea1ecc5031b33d5ff6ee65f7c479f919d5e64f2171",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -7866,7 +7875,7 @@
             {
               "element_id": "B1",
               "status": "not_designed",
-              "input_hash": "82a8e4f199c3879a5fc3abef51801776d9bbc9b83f48e4381af2f7f7bb925178",
+              "input_hash": "5b55836ec59ce2c3d2b38537d03c6872c5eb1068d36c877b51a1724408092c7d",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",
@@ -8607,8 +8616,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "a9b75486758326686201d1ce05b9d42328876f8ccd777f6d97d3a93d498f5ae7",
-        "current_hash": "a9b75486758326686201d1ce05b9d42328876f8ccd777f6d97d3a93d498f5ae7",
+        "input_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
+        "current_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
         "out_of_date": false,
         "steps": [
           {
@@ -8880,6 +8889,7 @@
             "assumed_main_bar_mm": 20.0,
             "min_main_bar_mm": 12.0,
             "max_main_bar_mm": 25.0,
+            "layer_gap_mm": 25.0,
             "supports_brittle_partitions": true
           }
         }
@@ -8943,6 +8953,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -9067,7 +9078,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "a9b75486758326686201d1ce05b9d42328876f8ccd777f6d97d3a93d498f5ae7",
+              "input_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9106,7 +9117,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "665ad0a84c21f5538d61879fe8d9fc0600dab0c155800c7c7d8e0e437736b627",
+              "input_hash": "17f0c8c3d36bbebf9e0d1cea1ecc5031b33d5ff6ee65f7c479f919d5e64f2171",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9145,7 +9156,7 @@
             {
               "element_id": "B1",
               "status": "out_of_date",
-              "input_hash": "82a8e4f199c3879a5fc3abef51801776d9bbc9b83f48e4381af2f7f7bb925178",
+              "input_hash": "5b55836ec59ce2c3d2b38537d03c6872c5eb1068d36c877b51a1724408092c7d",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",
@@ -9255,6 +9266,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -9379,7 +9391,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "a9b75486758326686201d1ce05b9d42328876f8ccd777f6d97d3a93d498f5ae7",
+              "input_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9418,7 +9430,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "665ad0a84c21f5538d61879fe8d9fc0600dab0c155800c7c7d8e0e437736b627",
+              "input_hash": "17f0c8c3d36bbebf9e0d1cea1ecc5031b33d5ff6ee65f7c479f919d5e64f2171",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9457,7 +9469,7 @@
             {
               "element_id": "B1",
               "status": "out_of_date",
-              "input_hash": "82a8e4f199c3879a5fc3abef51801776d9bbc9b83f48e4381af2f7f7bb925178",
+              "input_hash": "5b55836ec59ce2c3d2b38537d03c6872c5eb1068d36c877b51a1724408092c7d",
               "run_status": "not_designed",
               "data": {
                 "kind": "beam",

@@ -91,6 +91,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -679,6 +680,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -1353,6 +1355,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -2110,6 +2113,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -2954,6 +2958,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -3881,6 +3886,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -4881,6 +4887,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -5954,6 +5961,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -7102,6 +7110,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -8323,6 +8332,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -9615,6 +9625,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -10978,6 +10989,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -12450,6 +12462,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -13994,6 +14007,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -15611,6 +15625,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -17229,6 +17244,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -18912,6 +18928,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -20650,6 +20667,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -23458,6 +23476,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },
@@ -26203,6 +26222,7 @@
               "assumed_main_bar_mm": 20.0,
               "min_main_bar_mm": 12.0,
               "max_main_bar_mm": 25.0,
+              "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
             }
           },

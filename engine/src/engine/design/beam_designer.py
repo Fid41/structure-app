@@ -160,6 +160,7 @@ def _design_line(
                 d.min_main_bar_mm,
                 project.settings.bar_mark,
                 d.max_main_bar_mm,
+                d.layer_gap_mm,
             ),
             span_shapes=tuple(span_shapes),
             support_shapes=tuple(support_shapes),
@@ -225,7 +226,7 @@ class _Choices:
             if pick := self._pick(
                 given, sagging_shapes[s].element_id, "Bottom bars", where, f"span{s + 1}"
             ):
-                bars[f"span{s + 1}"] = BarArrangement(pick.count, pick.diameter_mm)
+                bars[f"span{s + 1}"] = pick.arrangement()
             counts = {b: self.beams[b].link_legs for b in ids}
             if n := self._pick(
                 counts, sagging_shapes[s].element_id, "Link legs", where, f"span{s + 1}"
@@ -243,7 +244,7 @@ class _Choices:
             if pick := self._pick(
                 tops, hogging_shapes[i].element_id, "Top bars", where, f"support{support_label(i)}"
             ):
-                bars[f"support{support_label(i)}"] = BarArrangement(pick.count, pick.diameter_mm)
+                bars[f"support{support_label(i)}"] = pick.arrangement()
         return bars, legs
 
     def _bars(self, beam_id: str) -> BeamBars:
@@ -281,7 +282,7 @@ class _Choices:
     def _text(self, choice: BarChoice | int) -> str:
         if isinstance(choice, int):
             return f"{choice} legs"
-        return BarArrangement(choice.count, choice.diameter_mm).label(self.prefix)
+        return choice.arrangement().label(self.prefix)
 
 
 def _support_index(location: str) -> int:

@@ -14,6 +14,7 @@ Sources:
 """
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -383,11 +384,13 @@ def test_invalid_detailing_inputs_raise(kwargs: dict[str, object]) -> None:
 def test_bar_selection_keeps_bars_within_bond_cover() -> None:
     # Founder (2026-11-15): φ ≤ c + φlink - Δcdev. As 2400:
     # cover 30 → φ ≤ 30: 3Y32 excluded; 5Y25 clear (220 - 125)/4 = 23.75 < 25, 4Y25 too
-    # small, 8Y20 clear 8.6 → no single layer fits.
+    # small, 8Y20 clear 8.6 → no single layer fits; mixed sizes give less than 2400; two
+    # layers (spec 18 step 4): fewest bars 3Y25 / 2Y25 = 5 × 490.9 = 2454.4 mm², all ≤ Y25.
     # cover 40 → φ ≤ 40: 3Y32 = 2412.7 (clear (200 - 96)/2 = 52), bond 50 ≥ 42 ✓.
     tight = _detail(as_req=2400.0)
-    assert tight.tension_bars is None
-    assert "Y12-Y25" in _steps(tight)["as_prov"].formula
+    assert tight.tension_bars == BarArrangement(3, 25.0, layer2=BarArrangement(2, 25.0))
+    assert tight.tension_bars.largest_mm <= 30.0
+    assert _status(tight, "layer_gap") == "pass"  # 25 ≥ max(25, 20 + 5, 20)
     cover_40 = EC2DetailingInputs(cover_mm=40.0, link_diameter_mm=10.0, aggregate_mm=20.0)
     roomy = _detail(as_req=2400.0, inputs=cover_40)
     assert roomy.tension_bars == BarArrangement(3, 32.0)
@@ -399,11 +402,17 @@ def test_bond_cover_limit_is_stated_in_the_bars_step() -> None:
 
 
 def test_thin_cover_leaves_no_size_that_fits() -> None:
-    # c 15 + φlink 8 - Δcdev 10 = 13: only Y12 allowed; 1147 mm² needs 11Y12, too tight
-    inputs = EC2DetailingInputs(cover_mm=15.0, link_diameter_mm=8.0, aggregate_mm=20.0)
+    # c 15 + φlink 8 - Δcdev 10 = 13: only Y12 allowed; 1147 mm² needs 11Y12, too tight in
+    # one layer; with the layer gap 20 mm < max(12, 20 + 5, 20) = 25 no second layer either.
+    inputs = EC2DetailingInputs(
+        cover_mm=15.0, link_diameter_mm=8.0, aggregate_mm=20.0, layer_gap_mm=20.0
+    )
     r = _detail(inputs=inputs)
     assert r.tension_bars is None
-    assert "no single layer of Y12-Y12" in _steps(r)["as_prov"].formula
+    assert "no arrangement of Y12-Y12" in _steps(r)["as_prov"].formula
+    # with the default 25 mm gap two layers fit: 6Y12 / 5Y12 = 11 × 113.1 = 1244.1 mm²
+    roomy = _detail(inputs=replace(inputs, layer_gap_mm=25.0))
+    assert roomy.tension_bars == BarArrangement(6, 12.0, layer2=BarArrangement(5, 12.0))
 
 
 def test_no_stock_size_within_the_cover() -> None:
@@ -414,3 +423,17 @@ def test_no_stock_size_within_the_cover() -> None:
     r = _detail(inputs=inputs)
     assert r.tension_bars is None
     assert "no stock size" in _steps(r)["as_prov"].formula
+
+
+# --- two layers (spec 18 step 4) ------------------------------------------------------
+
+
+def test_two_layers_gap_against_max_phi_dg_plus_5_20() -> None:
+    # 3Y25 / 2Y16: minimum gap max(25, 20 + 5, 20) = 25; the 25 mm setting passes, 24 fails
+    bars = BarArrangement(3, 25.0, layer2=BarArrangement(2, 16.0))
+    r = _detail(as_req=1800.0, tension_bars=bars)
+    assert _value(r, "layer_gap") == 25.0 and _status(r, "layer_gap") == "pass"
+    tight = _detail(as_req=1800.0, tension_bars=bars, inputs=replace(INPUTS, layer_gap_mm=24.0))
+    assert _status(tight, "layer_gap") == "fail"
+    # the cover/bond check uses the largest bar
+    assert _steps(r)["cover_bond"].check is not None

@@ -1358,8 +1358,11 @@ export interface components {
         };
         /**
          * BarChoice
-         * @description The engineer's tension bars for one place: one layer of one size, labelled with the
-         *     project's bar mark (spec 18 step 2). Checked by the design, never replaced.
+         * @description The engineer's tension bars for one place (spec 18 step 2; step 4): `count` corner
+         *     bars of `diameter_mm` in the layer at the tension face, optionally `extra_count` smaller
+         *     bars of `extra_diameter_mm` between them, and optionally a second layer. Labelled with the
+         *     project's bar mark; checked by the design, never replaced. Files from before step 4
+         *     (count and size only) read unchanged.
          */
         BarChoice: {
             /** Count */
@@ -1369,6 +1372,14 @@ export interface components {
              * @enum {number}
              */
             diameter_mm: 10 | 12 | 16 | 20 | 25 | 32 | 40;
+            /**
+             * Extra Count
+             * @default 0
+             */
+            extra_count: number;
+            /** Extra Diameter Mm */
+            extra_diameter_mm?: (10 | 12 | 16 | 20 | 25 | 32 | 40) | null;
+            layer2?: components["schemas"]["BarChoice"] | null;
         };
         /** BaseLevelRequest */
         BaseLevelRequest: {
@@ -1451,6 +1462,11 @@ export interface components {
              * @enum {number}
              */
             assumed_main_bar_mm: 10 | 12 | 16 | 20 | 25 | 32 | 40;
+            /**
+             * Layer Gap Mm
+             * @default 25
+             */
+            layer_gap_mm: number;
             /**
              * Link Diameter Mm
              * @default 10
@@ -1905,6 +1921,7 @@ export interface components {
              *       "beam_detailing": {
              *         "aggregate_mm": 20,
              *         "assumed_main_bar_mm": 20,
+             *         "layer_gap_mm": 25,
              *         "link_diameter_mm": 10,
              *         "link_legs": 2,
              *         "max_main_bar_mm": 25,
@@ -3405,6 +3422,7 @@ export interface components {
              *       "beam_detailing": {
              *         "aggregate_mm": 20,
              *         "assumed_main_bar_mm": 20,
+             *         "layer_gap_mm": 25,
              *         "link_diameter_mm": 10,
              *         "link_legs": 2,
              *         "max_main_bar_mm": 25,
@@ -3524,6 +3542,7 @@ export interface components {
              * @default {
              *       "aggregate_mm": 20,
              *       "assumed_main_bar_mm": 20,
+             *       "layer_gap_mm": 25,
              *       "link_diameter_mm": 10,
              *       "link_legs": 2,
              *       "max_main_bar_mm": 25,

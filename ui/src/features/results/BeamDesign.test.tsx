@@ -180,7 +180,11 @@ describe("the engineer's choices", () => {
       type: "set_property",
       ids: ["B2"],
       field: "bars",
-      value: { bottom: { count: 3, diameter_mm: 20 }, top_start: null, top_end: null },
+      value: {
+        bottom: { count: 3, diameter_mm: 20, extra_count: 0 },
+        top_start: null,
+        top_end: null,
+      },
     });
     fireEvent.change(within(props).getByLabelText("Link legs"), { target: { value: "3" } });
     await waitFor(

@@ -43,7 +43,7 @@ from engine.design.suggestions import (
     suggest_section_fixes,
     suggest_shear_fixes,
 )
-from engine.detailing.bars import BAR_DIAMETERS_MM, BarArrangement, BarMark
+from engine.detailing.bars import BAR_DIAMETERS_MM, DEFAULT_LAYER_GAP_MM, BarArrangement, BarMark
 
 MAX_DEPTH_PASSES = 3
 GEOMETRY_GROUP = "geometry"
@@ -72,6 +72,11 @@ class Detailing:
     min_main_bar_mm: float
     bar_mark: BarMark
     max_main_bar_mm: float = BAR_DIAMETERS_MM[-1]
+    layer_gap_mm: float = DEFAULT_LAYER_GAP_MM
+
+
+# The tension steel d is worked out for: the assumed bar size first, then the bars chosen.
+Tension = float | BarArrangement
 
 
 @dataclass(frozen=True)
@@ -216,16 +221,26 @@ def design_sections(line: LineSections) -> LineDesign:
 
 
 def section_of(
-    shape: Shape, rules: Detailing, tension_mm: float, compression_mm: float
+    shape: Shape, rules: Detailing, tension: Tension, compression_mm: float
 ) -> BeamSection:
+    """d to the centroid of the tension steel (a bar size, or the bars chosen), d' to the
+    compression bars (one layer)."""
     to_bars = rules.cover_mm + rules.link_diameter_mm
     return BeamSection(
         b_mm=shape.b_mm,
         h_mm=shape.h_mm,
-        d_mm=shape.h_mm - to_bars - tension_mm / 2,
+        d_mm=shape.h_mm - steel_depth(rules, tension),
         d2_mm=to_bars + compression_mm / 2,
         flange=shape.flange,
     )
+
+
+def steel_depth(rules: Detailing, tension: Tension) -> float:
+    """Depth of the tension steel centroid from the tension face."""
+    to_bars = rules.cover_mm + rules.link_diameter_mm
+    if isinstance(tension, BarArrangement):
+        return tension.centroid_mm(to_bars, rules.layer_gap_mm)
+    return to_bars + tension / 2
 
 
 def support_moment(result: PatternResult, i: int) -> tuple[float, int, SpanEnd, str]:
@@ -254,7 +269,7 @@ def _design(
     ratio: float | None,
 ) -> DesignedSection:
     d = line.detailing
-    used = (d.main_bar_diameter_mm, d.main_bar_diameter_mm)
+    used: tuple[Tension, float] = (d.main_bar_diameter_mm, d.main_bar_diameter_mm)
     codes = line.code_inputs
     materials = codes.section_materials()
     inputs = codes.detailing_inputs(
@@ -264,6 +279,7 @@ def _design(
         d.min_main_bar_mm,
         d.bar_mark,
         d.max_main_bar_mm,
+        d.layer_gap_mm,
     )
     designer = codes.section_designer(ratio)
     given = line.tension_bars.get(location)
@@ -286,23 +302,35 @@ def _design(
             governing_case=governing_case,
         )
         design = designer(case)
-        chosen = _chosen_sizes(design, *used)
-        if chosen == used or n == MAX_DEPTH_PASSES - 1:
+        chosen = _chosen(design, *used)
+        if _same(d, chosen, used) or n == MAX_DEPTH_PASSES - 1:
             break
         used = chosen
     geometry = _geometry_steps(shape, d, location, section, used, design)
     return DesignedSection(location, design, section, case, geometry)
 
 
-def _chosen_sizes(
-    design: SectionDesignLike, tension_mm: float, compression_mm: float
-) -> tuple[float, float]:
+def _chosen(
+    design: SectionDesignLike, tension: Tension, compression_mm: float
+) -> tuple[Tension, float]:
     detailing = design.detailing
     if detailing is None:
-        return tension_mm, compression_mm
-    t = detailing.tension_bars.diameter_mm if detailing.tension_bars else tension_mm
+        return tension, compression_mm
+    t = detailing.tension_bars or tension
     c = detailing.compression_bars.diameter_mm if detailing.compression_bars else compression_mm
     return t, c
+
+
+def _same(rules: Detailing, chosen: tuple[Tension, float], used: tuple[Tension, float]) -> bool:
+    same_tension = steel_depth(rules, chosen[0]) == steel_depth(rules, used[0])
+    return same_tension and chosen[1] == used[1]
+
+
+def _simple_size(tension: Tension) -> float | None:
+    """The bar size of one layer of one size (or the assumed size), else None."""
+    if isinstance(tension, BarArrangement):
+        return tension.diameter_mm if tension.is_simple else None
+    return tension
 
 
 def _geometry_steps(
@@ -310,23 +338,35 @@ def _geometry_steps(
     rules: Detailing,
     location: str,
     section: BeamSection,
-    used: tuple[float, float],
+    used: tuple[Tension, float],
     design: SectionDesignLike,
 ) -> tuple[CalcStep, ...]:
-    """d, d' and the check that the tension bar size used for d is the size chosen.
+    """d, d' and the check that the tension steel used for d is the steel chosen.
     `section` and `used` are the last pass's."""
     prefix = f"beam.{shape.element_id}.{GEOMETRY_GROUP}.{location}"
-    used_mm, used_c_mm = used
+    used_t, used_c_mm = used
+    used_mm = _simple_size(used_t)
     common = {"c": rules.cover_mm, "l": rules.link_diameter_mm}
+    if used_mm is not None:
+        formula, template = "d = h - c - φlink - φ/2", "d = {h} - {c} - {l} - {p}/2"
+        values = {"h": shape.h_mm, **common, "p": used_mm}
+    else:
+        formula = (
+            "d = h - ȳ, ȳ = Σ A y / Σ A: centroid of the tension bars from the face, each bar "
+            "on the links, a second layer at the layer gap g above the first"
+        )
+        template = "d = {h} - {y} (c {c}, φlink {l}, g {g})"
+        y = steel_depth(rules, used_t)
+        values = {"h": shape.h_mm, "y": y, **common, "g": rules.layer_gap_mm}
     steps = [
         trace.step(
             id=f"{prefix}.d",
             group=GEOMETRY_GROUP,
             title="Effective depth d",
             clause=GEOMETRY_CLAUSE,
-            formula="d = h - c - φlink - φ/2",
-            template="d = {h} - {c} - {l} - {p}/2",
-            values={"h": shape.h_mm, **common, "p": used_mm},
+            formula=formula,
+            template=template,
+            values=values,
             value=section.d_mm,
             unit="mm",
         ),
@@ -343,7 +383,8 @@ def _geometry_steps(
         ),
     ]
     detailing = design.detailing
-    if detailing is not None and detailing.tension_bars is not None:
+    chosen = detailing.tension_bars if detailing is not None else None
+    if chosen is not None and used_mm is not None and chosen.is_simple:
         steps.append(
             trace.step(
                 id=f"{prefix}.bar_size",
@@ -353,9 +394,26 @@ def _geometry_steps(
                 formula="φ (in d) = φ (bars chosen)",
                 template="φ = {p}",
                 values={"p": used_mm},
-                value=detailing.tension_bars.diameter_mm,
+                value=chosen.diameter_mm,
                 unit="mm",
                 limit=used_mm,
+                comparator="==",
+            )
+        )
+    elif chosen is not None:
+        used_y, chosen_y = steel_depth(rules, used_t), steel_depth(rules, chosen)
+        steps.append(
+            trace.step(
+                id=f"{prefix}.bar_size",
+                group=GEOMETRY_GROUP,
+                title="Steel centroid used for d = centroid of the bars chosen",
+                clause=GEOMETRY_CLAUSE,
+                formula="ȳ (in d) = ȳ (bars chosen)",
+                template="ȳ = {y}",
+                values={"y": used_y},
+                value=chosen_y,
+                unit="mm",
+                limit=used_y,
                 comparator="==",
             )
         )

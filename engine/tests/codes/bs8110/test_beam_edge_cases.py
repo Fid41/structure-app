@@ -140,8 +140,9 @@ def test_flexure_failure_stops_detailing() -> None:
 
 
 def test_no_bars_fit_skips_deflection() -> None:
-    # b 300, d 540, M 1200 kN·m: As far beyond one layer → as_prov fails, no deflection.
-    r = _design(1200.0)
+    # b 300, d 540, M 1200 kN·m: As far beyond one layer, and the layer gap 10 mm is below
+    # 2 hagg / 3 = 13.3 mm, so no second layer either → as_prov fails, no deflection.
+    r = _design(1200.0, inputs=replace(INPUTS, layer_gap_mm=10.0))
     assert r.detailing is not None and r.detailing.tension_bars is None
     assert r.deflection is None
     assert "as_prov" in _failing(r.steps)

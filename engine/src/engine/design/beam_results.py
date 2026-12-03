@@ -9,7 +9,6 @@ makes the section and is below the proposed size (at a support the smaller beam 
 raising one beam alone may change nothing).
 """
 
-import re
 from collections.abc import Sequence
 
 from pydantic import JsonValue
@@ -19,9 +18,11 @@ from engine.analysis.calc_steps import support_label
 from engine.analysis.diagram import moment_plot, peaks, shear_plot, span_starts_mm
 from engine.calc_trace import Suggestion
 from engine.design.beam_sections import SectionSummary
+from engine.design.errors import DesignInputError
+from engine.detailing.bars import BarArrangement, parse_bars
 from engine.model.elements import Beam
 
-BAR_LABEL = re.compile(r"^(\d+)\D+(\d+)$")  # "3Y25" → 3, 25
+BAR_LETTERS = "RYHT"  # bar marks and mild steel
 GRADE_FIELDS = {"fcu_MPa": "bs8110.fcu_MPa", "fck_MPa": "ec2.fck_MPa"}
 TOLERANCE_mm = 1.0
 
@@ -102,13 +103,26 @@ def _action(
         return None
     if s.field == "links.legs":
         return _set(beam, "link_legs", s.proposed_value)
-    match = BAR_LABEL.match(str(s.proposed_value))
     key = _bar_key(line, beam.id, location)
-    if s.field != "tension_bars" or match is None or key is None:
+    if s.field != "tension_bars" or key is None:
+        return None
+    try:
+        bars = parse_bars(str(s.proposed_value), BAR_LETTERS)
+    except DesignInputError:
         return None
     current = beam.bars.model_dump() if beam.bars is not None else {}
-    choice: JsonValue = {"count": int(match[1]), "diameter_mm": float(match[2])}
-    return _set(beam, "bars", {**current, key: choice})
+    return _set(beam, "bars", {**current, key: _choice(bars)})
+
+
+def _choice(bars: BarArrangement) -> JsonValue:
+    """The arrangement as a `BarChoice` value."""
+    return {
+        "count": bars.count,
+        "diameter_mm": bars.diameter_mm,
+        "extra_count": bars.extra_count,
+        "extra_diameter_mm": bars.extra_mm or None,
+        "layer2": None if bars.layer2 is None else _choice(bars.layer2),
+    }
 
 
 def _size(beam: Beam, field: str) -> float:

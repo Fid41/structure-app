@@ -947,7 +947,7 @@
       },
       "BarChoice": {
         "additionalProperties": false,
-        "description": "The engineer's tension bars for one place: one layer of one size, labelled with the\nproject's bar mark (spec 18 step 2). Checked by the design, never replaced.",
+        "description": "The engineer's tension bars for one place (spec 18 step 2; step 4): `count` corner\nbars of `diameter_mm` in the layer at the tension face, optionally `extra_count` smaller\nbars of `extra_diameter_mm` between them, and optionally a second layer. Labelled with the\nproject's bar mark; checked by the design, never replaced. Files from before step 4\n(count and size only) read unchanged.",
         "properties": {
           "count": {
             "maximum": 12.0,
@@ -967,6 +967,43 @@
             ],
             "title": "Diameter Mm",
             "type": "number"
+          },
+          "extra_count": {
+            "default": 0,
+            "maximum": 12.0,
+            "minimum": 0.0,
+            "title": "Extra Count",
+            "type": "integer"
+          },
+          "extra_diameter_mm": {
+            "anyOf": [
+              {
+                "enum": [
+                  10.0,
+                  12.0,
+                  16.0,
+                  20.0,
+                  25.0,
+                  32.0,
+                  40.0
+                ],
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Diameter Mm"
+          },
+          "layer2": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BarChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1212,6 +1249,13 @@
               40.0
             ],
             "title": "Assumed Main Bar Mm",
+            "type": "number"
+          },
+          "layer_gap_mm": {
+            "default": 25.0,
+            "maximum": 60.0,
+            "minimum": 10.0,
+            "title": "Layer Gap Mm",
             "type": "number"
           },
           "link_diameter_mm": {
@@ -2288,6 +2332,7 @@
               "beam_detailing": {
                 "aggregate_mm": 20.0,
                 "assumed_main_bar_mm": 20.0,
+                "layer_gap_mm": 25.0,
                 "link_diameter_mm": 10.0,
                 "link_legs": 2,
                 "max_main_bar_mm": 25.0,
@@ -6124,6 +6169,7 @@
               "beam_detailing": {
                 "aggregate_mm": 20.0,
                 "assumed_main_bar_mm": 20.0,
+                "layer_gap_mm": 25.0,
                 "link_diameter_mm": 10.0,
                 "link_legs": 2,
                 "max_main_bar_mm": 25.0,
@@ -6304,6 +6350,7 @@
             "default": {
               "aggregate_mm": 20.0,
               "assumed_main_bar_mm": 20.0,
+              "layer_gap_mm": 25.0,
               "link_diameter_mm": 10.0,
               "link_legs": 2,
               "max_main_bar_mm": 25.0,

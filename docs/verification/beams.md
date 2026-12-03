@@ -1,22 +1,23 @@
 # Beam verification: 4-storey building (spec 18 step 3)
 
-> Date: 2026-12-03 · Engine at commit 8975cfd · Test: `engine/tests/verification/test_beams_4storey.py`
+> Date: 2026-12-03 · Engine at commit 8975cfd; B3 support B updated for spec 18 step 4 (two layers) · Test: `engine/tests/verification/test_beams_4storey.py`
 > (hand calculation in `engine/tests/verification/hand_calc.py`). Re-run and print these tables with
 > `python -m verification.test_beams_4storey` from `engine/tests`.
 
 ## 1. Result
 
-Three beams, both codes, 44 values per code: **every engine value matches the independent
+Three beams, both codes, 46 values per code: **every engine value matches the independent
 hand calculation within 0.00001 %** (largest difference 3.1 × 10⁻⁶ % BS 8110, 7.9 × 10⁻⁶ % EC2,
 both from numerical integration in the hand calculation). Nothing is over 1 %, so nothing is
 flagged (⚑) for the founder. The test fails if any value is more than 2 % off
 (code-standards §3).
 
 One design result to note (not a mismatch): under BS 8110, support B of B3 is **doubly
-reinforced** (K 0.169 > K′ 0.156) and needs As 1479 mm², more than 3Y25 (1473 mm²), the most
-that fits in one layer of the 230 mm web with the Y25 largest-bar setting. B3 is reported
-failing with suggestions (h 475, b 255, C35). Two layers come in spec 18 step 4 (founder,
-2026-12-02).
+reinforced** and needs more steel than one layer of Y25 holds in the 230 mm web (3Y25 =
+1473 mm²). Since spec 18 step 4 the engine uses **two layers, 2Y25 / 2Y20**, with d to their
+centroid: ȳ = (981.7 × 52.5 + 628.3 × 100) / 1610.1 = 71.04 mm, d = 378.96 mm, so K = 0.1862,
+As′ = 224.4 mm² and As = 1537.0 mm² ≤ 1610.1 mm² (the hand calculation repeats this with
+its own centroid; the layer gap is the 25 mm setting).
 
 ## 2. What was checked
 
@@ -48,9 +49,8 @@ y = 0, with a 10 kN/m superimposed dead and a 5 kN/m imposed line load (a claddi
 edge line). No slab sits on it, so its self-weight is the bare 0.23 × 0.45 × 24 = 2.484 kN/m.
 
 **Taken from the engine** (detailing choices, not checked here): the bars it chose in each
-section, which set d = 450 − 30 − 10 − φ/2 and As,prov; d′ of the compression bars at B3's
-support (BS 8110). Where no arrangement fits (B3 BS 8110 support B) d uses φ 25 (the largest
-bar setting) and the shear check uses As required, as the engine does.
+section, which set d (to the centroid of the bars, with the 25 mm layer gap where there are
+two layers) and As,prov; d′ of the compression bars at B3's support (BS 8110).
 
 ## 4. How the hand calculation works
 
@@ -102,12 +102,13 @@ Engine values are the calc trace values (full precision); "Diff." = (engine − 
 | B3 | K, span 1 | - | 0.02577 | 0.02577 | -0.000 % |
 | B3 | z, span 1 | mm | 377.6 | 377.6 | +0.000 % |
 | B3 | As req, span 1 | mm² | 865.3 | 865.3 | -0.000 % |
-| B3 | K, support B | - | 0.1692 | 0.1692 | -0.000 % |
-| B3 | z, support B | mm | 308.8 | 308.8 | +0.000 % |
-| B3 | As req, support B | mm² | 1479 | 1479 | -0.000 % |
-| B3 | v at B | N/mm² | 1.44 | 1.44 | -0.000 % |
-| B3 | vc at B | N/mm² | 0.7897 | 0.7897 | -0.000 % |
-| B3 | Asv/sv required at B | mm²/mm | 0.3742 | 0.3742 | -0.000 % |
+| B3 | d, support B | mm | 379 | 379 | +0.000 % |
+| B3 | K, support B | - | 0.1862 | 0.1862 | -0.000 % |
+| B3 | z, support B | mm | 294.4 | 294.4 | +0.000 % |
+| B3 | As req, support B | mm² | 1537 | 1537 | -0.000 % |
+| B3 | v at B | N/mm² | 1.511 | 1.511 | -0.000 % |
+| B3 | vc at B | N/mm² | 0.8352 | 0.8352 | +0.000 % |
+| B3 | Asv/sv required at B | mm²/mm | 0.3885 | 0.3885 | -0.000 % |
 | B3 | Link spacing at B | mm | 275 | 275 | +0.000 % |
 | B3 | MF tension steel | - | 1.664 | 1.664 | +0.000 % |
 | B3 | Allowable span/d, span 1 | - | 34.6 | 34.6 | +0.000 % |
@@ -119,6 +120,7 @@ Engine values are the calc trace values (full precision); "Diff." = (engine − 
 | B1 | K, span 1 | - | 0.02248 | 0.02248 | -0.000 % |
 | B1 | z, span 1 | mm | 380 | 380 | +0.000 % |
 | B1 | As req, span 1 | mm² | 461.5 | 461.5 | -0.000 % |
+| B1 | d, support B | mm | 400 | 400 | +0.000 % |
 | B1 | K, support B | - | 0.09063 | 0.09063 | -0.000 % |
 | B1 | z, support B | mm | 354.6 | 354.6 | +0.000 % |
 | B1 | As req, support B | mm² | 705.5 | 705.5 | -0.000 % |
@@ -151,6 +153,7 @@ Engine values are the calc trace values (full precision); "Diff." = (engine − 
 | B3 | K, span 1 | - | 0.01164 | 0.01164 | -0.000 % |
 | B3 | z, span 1 | mm | 380 | 380 | +0.000 % |
 | B3 | As req, span 1 | mm² | 711.6 | 711.6 | -0.000 % |
+| B3 | d, support B | mm | 397.5 | 397.5 | +0.000 % |
 | B3 | K, support B | - | 0.1616 | 0.1616 | -0.000 % |
 | B3 | z, support B | mm | 329 | 329 | +0.000 % |
 | B3 | As req, support B | mm² | 1232 | 1232 | -0.000 % |
@@ -168,6 +171,7 @@ Engine values are the calc trace values (full precision); "Diff." = (engine − 
 | B1 | K, span 1 | - | 0.01113 | 0.01113 | -0.000 % |
 | B1 | z, span 1 | mm | 381.9 | 381.9 | +0.000 % |
 | B1 | As req, span 1 | mm² | 379.3 | 379.3 | -0.000 % |
+| B1 | d, support B | mm | 400 | 400 | +0.000 % |
 | B1 | K, support B | - | 0.08664 | 0.08664 | -0.000 % |
 | B1 | z, support B | mm | 366.6 | 366.6 | +0.000 % |
 | B1 | As req, support B | mm² | 600 | 600 | -0.000 % |

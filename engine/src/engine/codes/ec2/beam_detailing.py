@@ -4,8 +4,11 @@ Checks one face of one section. Every quantity is a CalcStep in group "detailing
 
 - As,min = max(0.26 fctm/fyk, 0.0013) bt d, fctm = 0.30 fck^(2/3) (cl. 9.2.1.1(1),
   Table 3.1). bt: b; bw for a flanged section in sagging; bf in hogging (founder, VERIFY).
-- Bars: one layer, one size (`engine.detailing.bars`), for max(As, As,min); compression bars
-  for As2 (EC2 sets no minimum compression steel for beams).
+- Bars (`engine.detailing.bars`) for max(As, As,min): one layer of one size, then one
+  layer of two sizes, then two layers (tension only; spec 18 step 4), the vertical gap (the
+  layer gap setting) ≥ max(φ, dg + 5, 20 mm) (cl. 8.2(2), VERIFY); compression bars for
+  As2, one layer (EC2 sets no minimum compression steel for beams).
+- Crack control and the maximum spacing use the layer nearest the tension face.
 - Clear spacing ≥ max(φ, dg + 5, 20 mm) (cl. 8.2(2)).
 - Crack control (tension bars, cl. 7.3.3(2), Table 7.3N, wk 0.3 mm): σs = fyd × ratio ×
   As,req/As,prov, ratio = (Gk + ψ2 Qk)/(γG Gk + γQ Qk) from the caller; centre spacing ≤
@@ -34,6 +37,7 @@ from engine.design.errors import DesignInputError
 from engine.detailing.bars import (
     BAR_DIAMETERS_MM,
     DEFAULT_BAR_MARK,
+    DEFAULT_LAYER_GAP_MM,
     DEFAULT_MIN_MAIN_BAR_MM,
     SELECTION_RULE_TEXT,
     BarArrangement,
@@ -61,10 +65,13 @@ class EC2DetailingInputs:
     bar_mark: BarMark = DEFAULT_BAR_MARK
     # bar selection and bar suggestions never pick a larger main bar (spec 18 setting)
     max_main_bar_mm: float = BAR_DIAMETERS_MM[-1]
+    # clear gap between two layers of tension bars (Beam detailing setting, spec 18 step 4)
+    layer_gap_mm: float = DEFAULT_LAYER_GAP_MM
 
     def __post_init__(self) -> None:
         require_bar_mark(self.bar_mark)
-        for name in ("cover_mm", "link_diameter_mm", "aggregate_mm", "min_main_bar_mm"):
+        names = ("cover_mm", "link_diameter_mm", "aggregate_mm", "min_main_bar_mm", "layer_gap_mm")
+        for name in names:
             value = getattr(self, name)
             if not math.isfinite(value) or value <= 0:
                 raise DesignInputError(f"{name} must be a positive finite number, got {value!r}")
@@ -75,7 +82,7 @@ class EC2DetailingInputs:
 @dataclass(frozen=True)
 class EC2DetailingResult:
     """Chosen bars. `as_design_mm2` = max(As from flexure, As,min). `tension_bars` is None
-    when no single layer fits; `compression_bars` is None when no compression steel is
+    when no arrangement fits; `compression_bars` is None when no compression steel is
     required (or none fits)."""
 
     steps: tuple[CalcStep, ...]
@@ -299,6 +306,9 @@ def _face_bars(
             max_clear = -1.0 if spacing is None else spacing - diameter_mm
         return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear)
 
+    def gap_min(diameter_mm: float) -> float:
+        return _min_clear_mm(diameter_mm, inputs.aggregate_mm)
+
     cover_bar = inputs.cover_mm + inputs.link_diameter_mm - inputs.delta_c_dev_mm  # bond cover
     max_bar = min(cover_bar, inputs.max_main_bar_mm)
     bars = chosen or select_bars(
@@ -308,6 +318,8 @@ def _face_bars(
         limits=limits,
         min_diameter_mm=inputs.min_main_bar_mm,
         max_diameter_mm=max_bar,
+        mixed=not tag,
+        second_layer=None if tag else lambda phi: inputs.layer_gap_mm >= gap_min(phi),
     )
     if bars is None:
         sizes = [d for d in BAR_DIAMETERS_MM if inputs.min_main_bar_mm <= d <= max_bar]
@@ -317,7 +329,7 @@ def _face_bars(
                 f"as{tag}_prov",
                 f"{role.capitalize()} steel provided",
                 ctx.en1992(f.CL_8_2),
-                f"no single layer of {size_range} fits within bw; {symbol},prov ≥ {symbol},req",
+                f"no arrangement of {size_range} fits within bw; {symbol},prov ≥ {symbol},req",
                 "inside width {w} mm: none fits",
                 {"w": width},
                 0.0,
@@ -340,8 +352,8 @@ def _face_bars(
         else f"one layer, one size ≥ {inputs.min_main_bar_mm:g} mm{cover_limit}, "
         f"{SELECTION_RULE_TEXT}"
     )
-    clear = bars.clear_spacing_mm(width)
-    min_clear = _min_clear_mm(bars.diameter_mm, inputs.aggregate_mm)
+    if not chosen and not bars.is_simple:
+        rule += "; one layer of one size does not fit: two sizes in a layer, then two layers"
     steps += [
         ctx.step(
             f"bars{tag}",
@@ -357,35 +369,62 @@ def _face_bars(
             f"as{tag}_prov",
             f"{role.capitalize()} steel provided",
             ctx.en1992(f.CL_9_2_1_1_MIN),
-            f"{symbol},prov = n π φ² / 4 ≥ {symbol},req",
-            "{n} × π × {phi}² / 4",
-            {"n": bars.count, "phi": bars.diameter_mm},
+            f"{symbol},prov = {'n' if bars.is_simple else 'Σ n'} π φ² / 4 ≥ {symbol},req",
+            bars.area_text(),
+            {},
             bars.area_mm2,
             "mm²",
             limit=as_design_mm2,
             comparator=">=",
         ),
-        ctx.step(
-            f"spacing{tag}_min",
-            f"Clear spacing of {role} bars (minimum)",
-            ctx.en1992(f.CL_8_2),
-            "s = (bw - 2c - 2φlink - nφ) / (n - 1) ≥ max(φ, dg + 5, 20)",
-            "({b} - 2 × {c} - 2 × {pl} - {n} × {phi}) / ({n} - 1), min {smin}",
-            {
-                "b": ctx.section.b_mm,
-                "c": inputs.cover_mm,
-                "pl": inputs.link_diameter_mm,
-                "n": bars.count,
-                "phi": bars.diameter_mm,
-                "smin": min_clear,
-            },
-            clear,
-            "mm",
-            limit=min_clear,
-            comparator=">=",
-        ),
+        _spacing_step(ctx, f"spacing{tag}_min", role, bars),
     ]
+    if bars.layer2 is not None:
+        gap = gap_min(bars.largest_mm)
+        steps += [
+            _spacing_step(ctx, "spacing_min_layer2", "second-layer", bars.layer2),
+            ctx.step(
+                "layer_gap",
+                "Clear gap between layers",
+                ctx.en1992(f.CL_8_2),
+                "gap (layer gap setting) ≥ max(φ, dg + 5, 20), bars vertically in line",
+                "gap {g}, min max({phi}, {a} + 5, 20)",
+                {"g": inputs.layer_gap_mm, "phi": bars.largest_mm, "a": inputs.aggregate_mm},
+                inputs.layer_gap_mm,
+                "mm",
+                limit=gap,
+                comparator=">=",
+            ),
+        ]
     return bars
+
+
+def _spacing_step(ctx: _Ctx, key: str, role: str, bars: BarArrangement) -> CalcStep:
+    """Clear spacing of one layer, the larger bar setting the minimum (VERIFY with mixed
+    sizes)."""
+    inputs = ctx.inputs
+    min_clear = _min_clear_mm(bars.diameter_mm, inputs.aggregate_mm)
+    common = {"b": ctx.section.b_mm, "c": inputs.cover_mm, "pl": inputs.link_diameter_mm}
+    if bars.extra_count:
+        formula = "s = (bw - 2c - 2φlink - Σφ) / (n - 1) ≥ max(φ, dg + 5, 20)"
+        template = "({b} - 2 × {c} - 2 × {pl} - {sum}) / ({n} - 1), min {smin}"
+        values = {**common, "sum": bars.count * bars.diameter_mm + bars.extra_count * bars.extra_mm}
+    else:
+        formula = "s = (bw - 2c - 2φlink - nφ) / (n - 1) ≥ max(φ, dg + 5, 20)"
+        template = "({b} - 2 × {c} - 2 × {pl} - {n} × {phi}) / ({n} - 1), min {smin}"
+        values = {**common, "phi": bars.diameter_mm}
+    return ctx.step(
+        key,
+        f"Clear spacing of {role} bars (minimum)",
+        ctx.en1992(f.CL_8_2),
+        formula,
+        template,
+        {**values, "n": bars.bars, "smin": min_clear},
+        bars.clear_spacing_mm(ctx.inside_width_mm),
+        "mm",
+        limit=min_clear,
+        comparator=">=",
+    )
 
 
 def _crack_control(
@@ -472,7 +511,7 @@ def _cover(
 ) -> None:
     inputs = ctx.inputs
     c, link, dev = inputs.cover_mm, inputs.link_diameter_mm, inputs.delta_c_dev_mm
-    sizes = [b.diameter_mm for b in (tension, compression) if b is not None]
+    sizes = [b.largest_mm for b in (tension, compression) if b is not None]
     if sizes:
         phi = max(sizes)
         steps.append(

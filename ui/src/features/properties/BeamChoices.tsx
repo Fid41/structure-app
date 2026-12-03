@@ -109,7 +109,8 @@ function BarRow({
     }
     const diameter = sizes.find((x) => String(x) === d);
     if (diameter === undefined) return;
-    const choice: Choice = { count: Number(c), diameter_mm: diameter };
+    // one layer of one size here; two layers and mixed sizes come in spec 18 step 4b
+    const choice: Choice = { count: Number(c), diameter_mm: diameter, extra_count: 0 };
     if (choice.count !== value?.count || choice.diameter_mm !== value.diameter_mm)
       void onCommit(choice);
   };

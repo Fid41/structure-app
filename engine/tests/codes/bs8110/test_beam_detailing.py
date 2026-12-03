@@ -509,3 +509,32 @@ def test_cover_30_with_10_mm_links_allows_every_stock_size() -> None:
     # 30 + 10 = 40 ≥ Y40: the reference beams are unaffected and the rule text unchanged.
     r = _detail(as_req_mm2=3000.0)
     assert "(cover)" not in _steps(r)["bars"].formula
+
+
+# --- two layers and mixed sizes (spec 18 step 4) ---------------------------------------
+
+
+def test_two_layers_check_the_gap_and_each_layer() -> None:
+    # b 300, c 30, link 10: inside 220. 3Y25 / 2Y16 (engineer's): As,prov 1472.6 + 402.1;
+    # layer 2 clear (220 - 32) / 1 = 188; gap 25 ≥ 2 × 20 / 3 = 13.3.
+    bars = BarArrangement(3, 25.0, layer2=BarArrangement(2, 16.0))
+    st = _steps(_detail(as_req_mm2=1800.0, tension_bars=bars))
+    assert st["bars"].value == "3Y25 / 2Y16 (2 layers)"
+    assert _num(st["as_prov"]) == pytest.approx(3 * math.pi * 625 / 4 + 2 * math.pi * 256 / 4)
+    assert st["as_prov"].substituted == "3 × π × 25² / 4 + 2 × π × 16² / 4"
+    assert _num(st["spacing_min_layer2"]) == pytest.approx(188.0)
+    assert _num(st["layer_gap"]) == 25.0
+    assert _limit(st["layer_gap"]) == pytest.approx(40 / 3)
+    assert _status(st["layer_gap"]) == "pass"
+    # a gap below 2 hagg / 3 (aggregate 40 → 26.7) fails the check
+    deep = _steps(
+        _detail(as_req_mm2=1800.0, tension_bars=bars, inputs=replace(INPUTS, aggregate_mm=40.0))
+    )
+    assert _status(deep["layer_gap"]) == "fail"
+
+
+def test_mixed_layer_spacing_uses_the_sum_of_bar_sizes() -> None:
+    # 3Y20 + 2Y16: clear (220 - 60 - 32) / 4 = 32 ≥ max(25, 20)
+    st = _steps(_detail(tension_bars=BarArrangement(3, 20.0, 2, 16.0)))
+    assert st["spacing_min"].substituted == "(300 - 2 × 30 - 2 × 10 - 92) / (5 - 1), min 25"
+    assert _num(st["spacing_min"]) == pytest.approx(32.0)

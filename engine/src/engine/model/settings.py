@@ -207,6 +207,7 @@ class DefaultSizes(Frozen):
 # Link sizes offered for beams (practice range, not a code value)
 LINK_DIAMETERS_MM = (6.0, 8.0, 10.0, 12.0, 16.0)
 AGGREGATE_MIN_MM, AGGREGATE_MAX_MM = 10.0, 40.0  # practice range
+LAYER_GAP_MIN_MM, LAYER_GAP_MAX_MM = 10.0, 60.0  # practice range (spacer bars)
 
 
 class BeamDetailing(Frozen):
@@ -237,6 +238,9 @@ class BeamDetailing(Frozen):
         _schema_enum(BAR_DIAMETERS_MM),
         _one_of("largest main bar", BAR_DIAMETERS_MM, "mm", PRACTICE),
     ] = 25.0
+    # clear gap between two layers of tension bars, for d (founder, spec 18 step 4: spacer bar
+    # practice); each code checks it against its minimum
+    layer_gap_mm: Annotated[float, Field(ge=LAYER_GAP_MIN_MM, le=LAYER_GAP_MAX_MM)] = 25.0
     # EC2 Expr. (7.16) 7/l factor for spans over 7 m with partitions liable to damage
     supports_brittle_partitions: bool = True
 

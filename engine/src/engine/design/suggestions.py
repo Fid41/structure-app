@@ -44,7 +44,7 @@ from engine.calc_trace.types import ResultStatus
 from engine.codes.base import DesignCode
 from engine.design.beam_geometry import BeamSection, Face, Links, gross_area_mm2
 from engine.design.errors import DesignInputError
-from engine.detailing.bars import BAR_DIAMETERS_MM, MIN_BARS, BarArrangement
+from engine.detailing.bars import BAR_DIAMETERS_MM, MIN_BARS, BarArrangement, layered_arrangements
 from engine.units import kn_per_m_to_n_per_mm, mm_to_m, n_to_kn, nmm_to_knm
 
 SIZE_STEP_MM = 25.0
@@ -56,6 +56,7 @@ REANALYSE_NOTE = "verified for current loads; re-analyse after applying"
 SETTLE_PASSES = 3
 D_TOLERANCE_MM = 1e-9
 _MIN_LINK_LEGS = 2
+MAX_LAYERED_CANDIDATES = 24
 
 SpanEnd = Literal["left", "right"]
 
@@ -103,6 +104,9 @@ class DetailingSettings(Protocol):
 
     @property
     def max_main_bar_mm(self) -> float: ...
+
+    @property
+    def layer_gap_mm(self) -> float: ...
 
     @property
     def bar_mark(self) -> str: ...
@@ -245,7 +249,7 @@ def _on_chosen_bars(case: SectionCase, design: Designed) -> BeamSection | None:
     tension = getattr(detailing, "tension_bars", None)
     compression = getattr(detailing, "compression_bars", None)
     if tension is not None:
-        d_mm = section.h_mm - to_bars - tension.diameter_mm / 2
+        d_mm = section.h_mm - tension.centroid_mm(to_bars, case.inputs.layer_gap_mm)
     if compression is not None:
         d2_mm = to_bars + compression.diameter_mm / 2
     if abs(d_mm - section.d_mm) <= D_TOLERANCE_MM and abs(d2_mm - section.d2_mm) <= D_TOLERANCE_MM:
@@ -287,7 +291,23 @@ def _bar_candidates(case: SectionCase) -> Iterator[_Candidate[SectionCase]]:
         for n in range(MIN_BARS, int(width // phi) + 1)
         if BarArrangement(n, phi) != case.tension_bars
     ]
-    for bars in sorted(options, key=lambda o: (o.area_mm2, o.count)):
+    sizes = [
+        x
+        for x in BAR_DIAMETERS_MM
+        if case.inputs.min_main_bar_mm <= x <= case.inputs.max_main_bar_mm
+    ]
+    # Two sizes or two layers: the smallest arrangements giving the steel the section needs,
+    # at most a few (engine choice, spec 18 step 4: every candidate costs a design).
+    detailing = getattr(case.design(case), "detailing", None)
+    need_mm2 = float(getattr(detailing, "as_design_mm2", 0.0))
+    layered = sorted(
+        (x for x in layered_arrangements(width, sizes) if x.area_mm2 >= need_mm2),
+        key=lambda o: (o.area_mm2, o.bars),
+    )[:MAX_LAYERED_CANDIDATES]
+    for bars in (
+        *sorted(options, key=lambda o: (o.area_mm2, o.count)),
+        *layered,
+    ):
         label = bars.label(case.materials.bar_prefix(case.inputs.bar_mark))
         message = f"Use {label} tension bars (As,prov {bars.area_mm2:.0f} mm²)"
         yield _Candidate(replace(case, tension_bars=bars), "tension_bars", label, message)

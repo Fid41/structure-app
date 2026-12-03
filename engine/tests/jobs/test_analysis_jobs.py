@@ -106,11 +106,8 @@ def test_design_job_designs_the_beams_and_stores_the_analysis(
     assert status.message.startswith("Designed ")
     results = {r.element_id: r for r in session.current().project.results}
     beams = [e.id for e in building.elements if e.kind == "beam"]
-    # with the largest main bar Y25 (founder 2026-12-02) support B of the internal x lines on
-    # L1-L3 fails (As,req 1479 > 3Y25 = 1473 mm²); see test_every_beam_of_the_4_storey_…
-    fails = {"B3", "B4", "B15", "B16", "B27", "B28"}
-    assert {b for b in beams if results[b].status == "fail"} == fails
-    assert {results[b].run_status for b in beams if b not in fails} == {"pass"}
+    assert {results[b].status for b in beams} == {"pass"}  # two layers at B3's support B
+    assert {results[b].run_status for b in beams} == {"pass"}
     design = results[beams[0]].data["design"]
     assert isinstance(design, dict) and design["sections"]
     trace = session.trace(beams[0])
@@ -123,7 +120,7 @@ def test_design_job_designs_the_beams_and_stores_the_analysis(
     rerun = finished(session.analysis_jobs, session.start_analysis("rerun_stale"))
     assert rerun.message.startswith("Designed ")
     after = {r.element_id: r.status for r in session.current().project.results}
-    assert {b for b in beams if after[b] == "fail"} == fails
+    assert {after[b] for b in beams} == {"pass"}
     session.close()
 
 

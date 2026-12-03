@@ -72,7 +72,11 @@ _BARS_B2 = {
     "type": "set_property",
     "ids": ["B2"],
     "field": "bars",
-    "value": {"bottom": {"count": 3, "diameter_mm": 20}, "top_start": None, "top_end": None},
+    "value": {
+        "bottom": {"count": 3, "diameter_mm": 20, "extra_count": 0},
+        "top_start": None,
+        "top_end": None,
+    },
 }
 _LEGS_B2 = {"type": "set_property", "ids": ["B2"], "field": "link_legs", "value": 3}
 _AUTO_B2 = {

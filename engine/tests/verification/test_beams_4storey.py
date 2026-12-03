@@ -49,7 +49,6 @@ def _bars(label: str) -> tuple[int, float] | None:
 
 BS = {"patterns": hc.BS_PATTERNS, "flex": hc.bs_flexure, "shear": hc.bs_shear}
 EC2 = {"patterns": hc.EC2_PATTERNS, "flex": hc.ec2_flexure, "shear": hc.ec2_shear}
-LARGEST_BAR_mm = 25.0  # the setting; d where no arrangement fits uses it (engine rule)
 
 
 def continuous_rows(code: str, beam: str, sides: int) -> list[Row]:
@@ -69,10 +68,10 @@ def continuous_rows(code: str, beam: str, sides: int) -> list[Row]:
     add("V at B (span 1)", "kN", "analysis.span1.V_right", env["V_right"])
 
     span_bars = _bars(sections["span1"])
-    support_bars = _bars(sections["supportB"])
-    assert span_bars is not None
+    support_label = sections["supportB"]
+    assert span_bars is not None and support_label
     d_span = hc.depth(span_bars[1])
-    d_sup = hc.depth(support_bars[1] if support_bars else LARGEST_BAR_mm)
+    d_sup = hc.layered_depth(support_label)  # one layer or two (spec 18 step 4)
     as_span_prov = hc.bar_area(*span_bars)
     if code == "BS8110":
         lz = 0.7 * hc.SPAN_m * 1000
@@ -92,11 +91,12 @@ def continuous_rows(code: str, beam: str, sides: int) -> list[Row]:
     add("K, span 1", "-", "flexure.span1.K", k)
     add("z, span 1", "mm", "flexure.span1.z", z)
     add("As req, span 1", "mm²", "flexure.span1.As", as_span)
+    add("d, support B", "mm", "geometry.supportB.d", d_sup)
     add("K, support B", "-", "flexure.supportB.K", ks)
     add("z, support B", "mm", "flexure.supportB.z", zs)
     add("As req, support B", "mm²", "flexure.supportB.As", as_sup)
 
-    as_sup_used = hc.bar_area(*support_bars) if support_bars else as_sup  # none fits: As,req
+    as_sup_used = hc.layered_area(support_label)
     if code == "BS8110":
         v, vc, asv_sv, s = hc.bs_shear(env["V_right"], d_sup, as_sup_used)
         add("v at B", "N/mm²", "shear.span1-right.v", v)

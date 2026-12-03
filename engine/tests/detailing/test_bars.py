@@ -6,11 +6,19 @@ As,prov ≥ As,req among valid options.
 
 import math
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 
 from engine.design import DesignInputError
-from engine.detailing.bars import BarArrangement, SpacingLimits, bar_area_mm2, select_bars
+from engine.detailing.bars import (
+    BarArrangement,
+    SpacingLimits,
+    bar_area_mm2,
+    layered_arrangements,
+    parse_bars,
+    select_bars,
+)
 
 
 def _limits(
@@ -106,7 +114,11 @@ def test_selected_area_is_never_less_than_required() -> None:
     ],
 )
 def test_invalid_inputs_are_rejected(kwargs: dict[str, float]) -> None:
-    args = {"as_req_mm2": 900.0, "available_width_mm": 220.0, "web_width_mm": 300.0} | kwargs
+    args: dict[str, Any] = {
+        "as_req_mm2": 900.0,
+        "available_width_mm": 220.0,
+        "web_width_mm": 300.0,
+    } | kwargs
     with pytest.raises(DesignInputError):
         select_bars(limits=_limits(), **args)
 
@@ -183,3 +195,116 @@ def test_fewer_bars_above_1_2_are_not_taken() -> None:
     assert select_bars(
         as_req_mm2=1300.0, available_width_mm=220.0, web_width_mm=300.0, limits=wide
     ) == BarArrangement(3, 25.0)
+
+
+# --- two layers and mixed sizes (spec 18 step 4) ---------------------------------------
+
+
+def test_centroid_of_two_layers_founder_example() -> None:
+    # 3Y25 / 2Y12, c 30, link 10, gap 25: y1 = 40 + 12.5 = 52.5, y2 = 40 + 25 + 25 + 6 = 96;
+    # ȳ = (1472.6 × 52.5 + 226.2 × 96) / 1698.8 = 58.29 mm, d = 450 - 58.29 = 391.7 mm.
+    bars = BarArrangement(3, 25.0, layer2=BarArrangement(2, 12.0))
+    a1, a2 = 3 * bar_area_mm2(25.0), 2 * bar_area_mm2(12.0)
+    assert bars.area_mm2 == pytest.approx(a1 + a2)
+    assert bars.centroid_mm(40.0, 25.0) == pytest.approx((a1 * 52.5 + a2 * 96.0) / (a1 + a2))
+    assert bars.centroid_mm(40.0, 25.0) == pytest.approx(58.29, abs=0.01)
+    assert 450.0 - bars.centroid_mm(40.0, 25.0) == pytest.approx(391.7, abs=0.01)
+
+
+def test_mixed_layer_sits_on_the_links() -> None:
+    # 2Y25 + 1Y20: each bar on the links; ȳ = 40 + (981.7 × 12.5 + 314.2 × 10) / 1295.9
+    bars = BarArrangement(2, 25.0, 1, 20.0)
+    expected = 40 + (2 * bar_area_mm2(25) * 12.5 + bar_area_mm2(20) * 10) / bars.area_mm2
+    assert bars.centroid_mm(40.0, 25.0) == pytest.approx(expected)
+    assert bars.bars == 3 and bars.largest_mm == 25.0
+    assert bars.clear_spacing_mm(150.0) == pytest.approx((150 - 50 - 20) / 2)
+
+
+@pytest.mark.parametrize(
+    ("text", "label"),
+    [
+        ("3Y20", "3Y20"),
+        ("2Y25 + 1Y20", "2Y25 + 1Y20"),
+        ("2Y25+1Y20", "2Y25 + 1Y20"),
+        ("3Y25 / 2Y16 (2 layers)", "3Y25 / 2Y16 (2 layers)"),
+        ("3Y25/2Y16", "3Y25 / 2Y16 (2 layers)"),
+        ("2Y25+1Y20/2Y16(2 layers)", "2Y25 + 1Y20 / 2Y16 (2 layers)"),
+    ],
+)
+def test_labels_parse_back(text: str, label: str) -> None:
+    assert parse_bars(text, "Y").label("Y") == label
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("3Y14", "bar size 14"),
+        ("3H20", "use Y"),
+        ("3Y20 / 4Y16", "no more bars than the first"),
+        ("2Y25 + 1Y12", "at most 2 sizes down"),
+        ("2Y20 + 1Y25", "smaller"),
+        ("Y20", "not a bars label"),
+        ("1Y20", "≥ 2"),
+    ],
+)
+def test_bad_labels_are_refused(text: str, message: str) -> None:
+    with pytest.raises(DesignInputError, match=message):
+        parse_bars(text, "Y")
+
+
+def _pick(
+    as_req: float,
+    min_clear_mm: float = 25.0,
+    *,
+    mixed: bool = True,
+    second_layer: Callable[[float], bool] | None = lambda _: True,
+) -> str | None:
+    bars = select_bars(
+        as_req_mm2=as_req,
+        available_width_mm=150.0,
+        web_width_mm=230.0,
+        limits=_limits(min_clear_mm),
+        min_diameter_mm=12.0,
+        max_diameter_mm=25.0,
+        mixed=mixed,
+        second_layer=second_layer,
+    )
+    return None if bars is None else bars.label("Y")
+
+
+def test_selection_tries_one_size_then_two_sizes_then_two_layers() -> None:
+    assert _pick(1400.0) == "3Y25"  # one layer of one size
+    # minimum clear 38: 3Y25 (clear 37.5) does not fit, 2Y25 = 982 and 3Y20 = 942 are short;
+    # two sizes: 2Y25 + 1Y16 = 981.7 + 201.1 = 1182.8, clear (150 - 50 - 16) / 2 = 42 ≥ 38
+    # (2Y25 + 1Y20 = 1295.9 also fits but has more steel)
+    assert _pick(1100.0, 38.0) == "2Y25 + 1Y16"
+    # beyond 3Y25 = 1472.6 in 150 mm: two layers, fewest bars 2Y25 / 2Y20 = 1610.1
+    assert _pick(1479.0) == "2Y25 / 2Y20 (2 layers)"
+
+
+def test_no_second_layer_without_the_gap_or_for_compression() -> None:
+    assert _pick(1479.0, second_layer=lambda _: False) is None
+    assert _pick(1479.0, mixed=False, second_layer=None) is None
+
+
+def test_layered_arrangements_keep_layer_two_in_line() -> None:
+    for bars in layered_arrangements(150.0, [12.0, 16.0, 20.0, 25.0]):
+        if bars.layer2 is not None:
+            assert bars.layer2.bars <= bars.bars and bars.layer2.diameter_mm <= bars.diameter_mm
+
+
+def test_second_layer_may_be_a_mixed_pair() -> None:
+    # 3Y25 / 2Y20 + 1Y16: layer 2 on the Y25 bars + 25: base 40 + 25 + 25 = 90
+    bars = parse_bars("3Y25/2Y20+1Y16", "Y")
+    assert bars.label("Y") == "3Y25 / 2Y20 + 1Y16 (2 layers)"
+    assert bars.layer2 == BarArrangement(2, 20.0, 1, 16.0)
+    a1, a2, a3 = 3 * bar_area_mm2(25), 2 * bar_area_mm2(20), bar_area_mm2(16)
+    expected = (a1 * 52.5 + a2 * 100.0 + a3 * 98.0) / (a1 + a2 + a3)
+    assert bars.centroid_mm(40.0, 25.0) == pytest.approx(expected)
+
+
+def test_a_second_layer_that_breaks_the_rules_is_refused_with_its_reason() -> None:
+    with pytest.raises(DesignInputError, match="at most 2 sizes down"):
+        parse_bars("3Y25/2Y25+1Y12", "Y")
+    with pytest.raises(DesignInputError, match="no more bars than the first"):
+        parse_bars("2Y25/2Y20+1Y16", "Y")

@@ -156,6 +156,37 @@ def depth(phi: float) -> float:
     return H_mm - COVER_mm - LINK_mm - phi / 2
 
 
+LAYER_GAP_mm = 25.0  # the Beam detailing setting (spec 18 step 4)
+
+
+def layers(label: str) -> list[list[tuple[int, float]]]:
+    """ "2Y25 / 2Y20 (2 layers)" → [[(2, 25)], [(2, 20)]]; "2Y25 + 1Y20" → [[(2, 25), (1, 20)]]."""
+    out = []
+    for layer in label.split(" (")[0].split(" / "):
+        groups = []
+        for group in layer.split(" + "):
+            count, phi = group.split("Y")
+            groups.append((int(count), float(phi)))
+        out.append(groups)
+    return out
+
+
+def layered_area(label: str) -> float:
+    return sum(bar_area(n, phi) for layer in layers(label) for n, phi in layer)
+
+
+def layered_depth(label: str) -> float:
+    """d to the centroid: each bar on the links; layer 2 on layer 1's corner bars + the gap."""
+    first, *rest = layers(label)
+    to_bars = COVER_mm + LINK_mm
+    terms = [(n, phi, to_bars) for n, phi in first]
+    for layer in rest:
+        base = to_bars + first[0][1] + LAYER_GAP_mm
+        terms += [(n, phi, base) for n, phi in layer]
+    area = sum(bar_area(n, phi) for n, phi, _ in terms)
+    return H_mm - sum(bar_area(n, phi) * (at + phi / 2) for n, phi, at in terms) / area
+
+
 def bs_flexure(
     m_kNm: float, b: float, d: float, d2: float, fcu: float = 30, fy: float = 460
 ) -> tuple[float, float, float]:
