@@ -7,6 +7,7 @@ Code rules (coefficients, flexure, bars, shear, deflection, distribution and nom
 steel) come from a `SlabRules` of the design code. Inputs in N, mm, N/mm².
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Literal, Protocol, Self
 
@@ -161,28 +162,44 @@ def design_strip(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
     designed = _design(strip, rules)
     if designed.result.status == "pass":
         return designed
-    failing = tuple(s.id for s in designed.result.steps if s.check and s.check.status == "fail")
+
+    def passes(thickness_mm: float, grade_MPa: float) -> bool:
+        trial = replace(strip, thickness_mm=thickness_mm)
+        return _design(trial, rules.with_grade(grade_MPa)).result.status == "pass"
+
+    found = suggestions(designed.result, strip.thickness_mm, rules, passes)
+    return replace(designed, result=replace(designed.result, suggestions=found))
+
+
+def suggestions(
+    result: DesignResult,
+    thickness_mm: float,
+    rules: SlabRules,
+    passes: Callable[[float, float], bool],
+) -> tuple[Suggestion, ...]:
+    """The smallest thicker slab (25 mm steps) and the lowest higher grade that pass;
+    `passes(thickness, grade)` designs the slab again with them."""
+    failing = tuple(s.id for s in result.steps if s.check and s.check.status == "fail")
     found: list[Suggestion] = []
-    h = strip.thickness_mm + THICKNESS_STEP_MM
+    h = thickness_mm + THICKNESS_STEP_MM
     while h <= MAX_SUGGESTED_THICKNESS_MM:
-        if _design(replace(strip, thickness_mm=h), rules).result.status == "pass":
-            text = f"Increase thickness from {strip.thickness_mm:g} to {h:g} mm"
+        if passes(h, rules.grade_MPa):
+            text = f"Increase thickness from {thickness_mm:g} to {h:g} mm"
             found.append(Suggestion(f"{text} (with its self-weight)", "thickness_mm", h, failing))
             break
         h += THICKNESS_STEP_MM
     for grade in (g for g in rules.suggested_grades_MPa if g > rules.grade_MPa):
-        if _design(strip, rules.with_grade(grade)).result.status == "pass":
+        if passes(thickness_mm, grade):
             new, old = rules.grade_label(grade), rules.grade_label(rules.grade_MPa)
             message = f"Use concrete grade {new} (from {old})"
             found.append(Suggestion(message, rules.grade_field, grade, failing))
             break
-    result = replace(designed.result, suggestions=tuple(found))
-    return replace(designed, result=result)
+    return tuple(found)
 
 
 def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
-    gk = strip.gk_N_per_mm2 + _self_weight_N_per_mm2(strip)
-    steps = [*_load_steps(strip, gk)]
+    gk = strip.gk_N_per_mm2 + self_weight_N_per_mm2(strip)
+    steps = [*load_steps(strip, gk)]
     d_min = strip.thickness_mm - strip.cover_mm - max(strip.bar_sizes_mm) / 2
     method_steps, actions = rules.coefficient_actions(strip, gk, d_min)
     steps += method_steps
@@ -190,7 +207,7 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
         actions = _solver_actions(strip, gk, rules.code)
     steps += actions.steps
     sections = {
-        a.location: _section(strip, rules, a, actions.redistribution_percent)
+        a.location: settle_section(strip, rules, a, actions.redistribution_percent)
         for a in actions.moments
     }
     for section in sections.values():
@@ -229,13 +246,13 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
     return SlabStripDesign(result, tuple(sections.values()))
 
 
-def _self_weight_N_per_mm2(strip: SlabStrip) -> float:
+def self_weight_N_per_mm2(strip: SlabStrip) -> float:
     return strip.thickness_mm * kn_per_m3_to_n_per_mm3(strip.concrete_unit_weight_kN_per_m3)
 
 
-def _load_steps(strip: SlabStrip, gk_N_per_mm2: float) -> Steps:
+def load_steps(strip: SlabStrip, gk_N_per_mm2: float) -> Steps:
     prefix = f"slab.{strip.element_id}.loads"
-    sw, extra = _self_weight_N_per_mm2(strip), strip.gk_N_per_mm2
+    sw, extra = self_weight_N_per_mm2(strip), strip.gk_N_per_mm2
 
     def step(key: str, title: str, formula: str, template: str, v: dict[str, float]) -> CalcStep:
         value = n_per_mm2_to_kn_per_m2(v.pop("value"))
@@ -325,15 +342,20 @@ def _solver_actions(strip: SlabStrip, gk_N_per_mm2: float, code: DesignCode) -> 
     return Actions(steps, tuple(moments), shears)
 
 
-def _section(
-    strip: SlabStrip, rules: SlabRules, a: MomentAction, redistribution_percent: float
+def settle_section(
+    strip: SlabStrip,
+    rules: SlabRules,
+    a: MomentAction,
+    redistribution_percent: float,
+    outer_bar_mm: float = 0.0,
 ) -> SlabSection:
     """Flexure and bars, with d recomputed for the bar chosen (as beams, spec 05). Where
     the choice flips between two sizes, the pass with the larger bar is kept: its d is the
-    smaller, so the bars chosen at it are conservative."""
-    phi, tried = strip.assumed_bar_mm, set[float]()
+    smaller, so the bars chosen at it are conservative. `outer_bar_mm`: the bars of a layer
+    nearer the face (two-way slabs: the short-span bars), 0 for the outer layer."""
+    phi, tried, c = strip.assumed_bar_mm, set[float](), strip.cover_mm + outer_bar_mm
     for _ in range(MAX_DEPTH_PASSES):
-        d = strip.thickness_mm - strip.cover_mm - phi / 2
+        d = strip.thickness_mm - c - phi / 2
         flexure, as_req = rules.flexure(strip, a, d)
         bar_steps, bars = (
             ((), None)
@@ -353,9 +375,9 @@ def _section(
             group="geometry",
             title="Effective depth",
             clause=GEOMETRY_CLAUSE,
-            formula="d = h - c - φ/2",
-            template="{h} - {c} - {phi} / 2",
-            values={"h": strip.thickness_mm, "c": strip.cover_mm, "phi": phi},
+            formula="d = h - c - φx - φ/2" if outer_bar_mm else "d = h - c - φ/2",
+            template=("{h} - {c} - {o} - {phi} / 2" if outer_bar_mm else "{h} - {c} - {phi} / 2"),
+            values={"h": strip.thickness_mm, "c": strip.cover_mm, "o": outer_bar_mm, "phi": phi},
             value=d,
             unit="mm",
         )

@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from engine.codes.shared.two_way_coefficients import panel_case_name
 from engine.model.elements import Beam, EdgeCondition, Slab, Wall
 from engine.model.grid_geometry import Point
 from engine.model.panels import Panel, detect_panels, slab_panel
@@ -71,24 +72,11 @@ def _member_segments(project: Project, storey_id: str) -> dict[str, list[tuple[P
     return found
 
 
-_CASES = {
-    (0, 0): "interior panel",
-    (1, 0): "one short edge discontinuous",
-    (0, 1): "one long edge discontinuous",
-    (1, 1): "two adjacent edges discontinuous",
-    (2, 0): "two short edges discontinuous",
-    (0, 2): "two long edges discontinuous",
-    (2, 1): "three edges discontinuous (one long edge continuous)",
-    (1, 2): "three edges discontinuous (one short edge continuous)",
-    (2, 2): "four edges discontinuous",
-}
-
-
 def panel_case(edges: Sequence[SlabEdge]) -> str:
     """The Table 3.14 type of panel from the conditions the design uses."""
     short = sum(e.condition == "discontinuous" for e in edges if e.is_short)
     long_ = sum(e.condition == "discontinuous" for e in edges if not e.is_short)
-    return _CASES[(short, long_)]
+    return panel_case_name(short, long_)
 
 
 def storey_slab_edges(project: Project, storey_id: str) -> dict[str, tuple[SlabEdge, ...]]:
