@@ -10,7 +10,7 @@ Design one-way and two-way solid slabs to both codes, with traceable calcs and p
 - **Two-way restrained:** BS 8110 Table 3.14 moment coefficients by edge condition (the 9 cases), corner torsion steel (cl. 3.5.3.5). EC2: method per decision D3 (e.g. coefficient tables from Concrete Centre guidance), # VERIFY.
 - Edge condition (continuous/discontinuous) is detected from neighbouring panels and editable.
 - **Checks:** flexure both directions (top and bottom), shear (usually no links; fail if it can't be avoided), span/depth deflection, minimum steel, maximum spacing, cover.
-- **Reinforcement:** bar size + spacing (e.g. Y12 @ 200) chosen from practical spacings (75–300 mm in 25 mm steps).
+- **Reinforcement:** bar size + spacing (e.g. Y12 @ 200): Y10–Y16 at practical spacings of 100–300 mm in 25 mm steps (founder, 2026-12-04), within each code's maximum spacing.
 - **Suggestions:** increase thickness, change bar or spacing, change type (one-way to two-way where valid).
 
 ## 3. Implementation

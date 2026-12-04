@@ -314,3 +314,44 @@ GAMMA_M_ACCIDENTAL = MappingProxyType(
         GammaMPurpose.STEEL: 1.0,  # BS 8110-1:1997 cl. 2.4.4.2
     }
 )
+
+# --- One-way slabs: BS 8110-1:1997 cl. 3.5 (spec 19 step 1, founder) ------------------
+
+# VERIFY: every value and clause number in this block.
+SLAB_COEFF_TABLE = "Table 3.12"
+SLAB_COEFF_CONDITIONS_CLAUSE = "cl. 3.5.2.4"
+SLAB_SHEAR_CLAUSE = "cl. 3.5.5.2"
+SLAB_SPACING_CLAUSE = "cl. 3.12.11.2.7"
+SLAB_NOMINAL_TOP_CLAUSE = "cl. 3.12.10.3.2"
+# Table 3.12 applies where: at least 3 approximately equal spans (within 15 % of the
+# longest, founder), bay area over 30 m², Qk ≤ 1.25 Gk, Qk ≤ 5 kN/m² (cl. 3.5.2.4).
+SLAB_COEFF_MIN_SPANS = 3  # BS 8110-1:1997 cl. 3.5.2.4
+SLAB_COEFF_SPAN_DIFFERENCE = 0.15  # BS 8110-1:1997 cl. 3.5.2.4 (founder: within 15 %)
+SLAB_COEFF_MIN_BAY_AREA_m2 = 30.0  # BS 8110-1:1997 cl. 3.5.2.4
+SLAB_COEFF_QK_GK_MAX = 1.25  # BS 8110-1:1997 cl. 3.5.2.4
+SLAB_COEFF_QK_MAX_kN_per_m2 = 5.0  # BS 8110-1:1997 cl. 3.5.2.4
+# Table 3.12 includes 20 % redistribution (βb 0.8): K' = 0.402(βb - 0.4) - 0.18(βb - 0.4)²
+SLAB_COEFF_K_MAX = 0.132  # BS 8110-1:1997 cl. 3.4.4.4, βb 0.8 (founder)
+# Table 3.12 coefficients, simple end supports (founder): × F l for moments, × F for shear.
+SLAB_M_END_SPAN = 0.086  # BS 8110-1:1997 Table 3.12, near middle of end span
+SLAB_M_FIRST_INTERIOR_SUPPORT = 0.086  # Table 3.12, at first interior support (hogging)
+SLAB_M_INTERIOR_SPAN = 0.063  # Table 3.12, middle of interior spans
+SLAB_M_INTERIOR_SUPPORT = 0.063  # Table 3.12, interior supports (hogging)
+SLAB_V_OUTER_SUPPORT = 0.4  # Table 3.12, outer support (simple end)
+SLAB_V_FIRST_INTERIOR = 0.6  # Table 3.12, first interior support
+SLAB_V_INTERIOR = 0.5  # Table 3.12, interior supports
+# Maximum clear spacing of slab bars: 3d and 750 mm in every case; no further check where
+# h ≤ 250 mm (fy 250) / 200 mm (fy 460) or 100As/bd < 0.3 %; otherwise Table 3.28, divided
+# by 100As/bd where it is below 1 % (cl. 3.12.11.2.7).
+SLAB_MAX_CLEAR_D_RATIO = 3.0  # BS 8110-1:1997 cl. 3.12.11.2.7
+SLAB_MAX_CLEAR_MM = 750.0  # BS 8110-1:1997 cl. 3.12.11.2.7
+SLAB_SPACING_FREE_H_MM = MappingProxyType(
+    {"mild": 250.0, "high_yield": 200.0}  # BS 8110-1:1997 cl. 3.12.11.2.7
+)
+SLAB_SPACING_FREE_PCT = 0.3  # BS 8110-1:1997 cl. 3.12.11.2.7
+SLAB_SPACING_FULL_TABLE_PCT = 1.0  # BS 8110-1:1997 cl. 3.12.11.2.7
+# Simply supported edge built into a beam: top steel half the mid-span bottom steel (not
+# below the minimum), extending 0.1 l or 45 bar diameters into the span.
+SLAB_NOMINAL_TOP_RATIO = 0.5  # BS 8110-1:1997 cl. 3.12.10.3.2
+SLAB_NOMINAL_TOP_SPAN_RATIO = 0.1  # BS 8110-1:1997 cl. 3.12.10.3.2
+SLAB_NOMINAL_TOP_BAR_DIAMETERS = 45.0  # BS 8110-1:1997 cl. 3.12.10.3.2
