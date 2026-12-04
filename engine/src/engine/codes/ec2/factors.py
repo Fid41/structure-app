@@ -283,3 +283,49 @@ VALUES = MappingProxyType(
         ),
     }
 )
+
+# --- One-way slabs (spec 19 step 1, founder) ------------------------------------------
+
+# VERIFY: every value and clause in this block.
+# One-way coefficients as given for EC2 design by the Concrete Centre (from BS 8110-1
+# Table 3.12, simple end supports), where: at least 3 approximately equal spans (within
+# 15 %, founder), bay area over 30 m², qk ≤ 1.25 gk, qk ≤ 5 kN/m².
+SLAB_COEFF_REF = "Concrete Centre, How to: Slabs (one-way coefficients)"
+SLAB_COEFF_MIN_SPANS = 3
+SLAB_COEFF_SPAN_DIFFERENCE = 0.15
+SLAB_COEFF_MIN_BAY_AREA_m2 = 30.0
+SLAB_COEFF_QK_GK_MAX = 1.25
+SLAB_COEFF_QK_MAX_kN_per_m2 = 5.0
+SLAB_M_END_SPAN = 0.086  # × F l, near middle of end span
+SLAB_M_FIRST_INTERIOR_SUPPORT = 0.086  # × F l, at first interior support (hogging)
+SLAB_M_INTERIOR_SPAN = 0.063  # × F l, middle of interior spans
+SLAB_M_INTERIOR_SUPPORT = 0.063  # × F l, interior supports (hogging)
+SLAB_V_OUTER_SUPPORT = 0.4  # × F, outer support
+SLAB_V_FIRST_INTERIOR = 0.6  # × F, first interior support
+SLAB_V_INTERIOR = 0.5  # × F, interior supports
+# The coefficients include 20 % redistribution (δ = 0.8): used only where xu/d at every
+# section is within cl. 5.5(4) δ ≥ k1 + k2 xu/d, i.e. xu/d ≤ (δ - k1)/k2 (founder).
+CL_5_5_4 = "cl. 5.5(4)"
+SLAB_COEFF_DELTA = 0.8
+REDISTRIBUTION_K1_K2 = MappingProxyType(
+    {
+        EC2NationalAnnex.UK_NA: (0.4, 1.0),  # UK NA: k1 0.4, k2 0.6 + 0.0014/εcu2. VERIFY
+        EC2NationalAnnex.CEN: (0.44, 1.25),  # recommended: k1 0.44, k2 1.25(0.6 + 0.0014/εcu2)
+    }
+)
+# Slab detailing (cl. 9.3.1.1, 9.3.1.2): secondary steel ≥ 20 % of the main steel; bar
+# spacing: main 2h ≤ 250 mm and secondary 3h ≤ 400 mm in areas of maximum moment (the
+# designed sections), elsewhere main 3h ≤ 400 mm (top bars at simple edges); top steel at
+# a simple edge ≥ 25 % of the span steel, extending 0.2 l from the face of the support.
+CL_9_3_1_1 = "cl. 9.3.1.1"
+CL_9_3_1_2 = "cl. 9.3.1.2(2)"
+CL_6_2_1_SLAB = "cl. 6.2.1(4) and 6.2.2(1)"  # slabs: VEd ≤ VRd,c without shear links
+SLAB_SECONDARY_RATIO = 0.2
+SLAB_SPACING_MAX_MOMENT = ((2.0, 250.0), (3.0, 400.0))  # (× h, mm cap): main, secondary
+SLAB_SPACING_ELSEWHERE_MAIN = (3.0, 400.0)
+SLAB_EDGE_TOP_RATIO = 0.25
+SLAB_EDGE_TOP_SPAN_RATIO = 0.2
+# Crack control: slabs up to 200 mm thick that meet cl. 9.3 need no further measures
+# (cl. 7.3.3(1)); thicker slabs get the Table 7.3N spacing check.
+CL_7_3_3_1 = "cl. 7.3.3(1)"
+SLAB_CRACK_FREE_H_MM = 200.0

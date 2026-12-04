@@ -273,7 +273,7 @@ def _min_clear_mm(diameter_mm: float, aggregate_mm: float) -> float:
     return max(f.MIN_CLEAR_K1 * diameter_mm, aggregate_mm + f.MIN_CLEAR_K2_MM, f.MIN_CLEAR_ABS_MM)
 
 
-def _crack_spacing_mm(sigma_s_MPa: float) -> float | None:
+def crack_spacing_mm(sigma_s_MPa: float) -> float | None:
     """Table 7.3N (wk 0.3 mm) maximum centre spacing, linear between rows; None above
     the last row."""
     table = f.CRACK_SPACING_WK_0_3
@@ -302,7 +302,7 @@ def _face_bars(
     def limits(diameter_mm: float) -> SpacingLimits:
         max_clear = None
         if selection_sigma_MPa is not None:
-            spacing = _crack_spacing_mm(selection_sigma_MPa)
+            spacing = crack_spacing_mm(selection_sigma_MPa)
             max_clear = -1.0 if spacing is None else spacing - diameter_mm
         return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear)
 
@@ -435,7 +435,7 @@ def _crack_control(
     ratio: float,
 ) -> None:
     sigma = ctx.fyd_MPa * ratio * as_req_mm2 / bars.area_mm2
-    spacing = _crack_spacing_mm(sigma)
+    spacing = crack_spacing_mm(sigma)
     centre = bars.clear_spacing_mm(ctx.inside_width_mm) + bars.diameter_mm
     table = ctx.en1992(f.CL_7_3_3)
     if spacing is None:

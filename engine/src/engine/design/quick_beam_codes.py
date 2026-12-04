@@ -338,7 +338,12 @@ def _combination(
 
 
 def quasi_permanent_ratio(
-    code: DesignCode, element_id: str, span_index: int, dead_N: float, imposed_N: float
+    code: DesignCode,
+    element_id: str,
+    span_index: int,
+    dead_N: float,
+    imposed_N: float,
+    element_kind: str = "beam",
 ) -> tuple[float, CalcStep]:
     """(Gk + ψ2 Qk)/(γG Gk + γQ Qk) for one span's characteristic loads, with ψ2 from the
     code's quasi-permanent combination and γG, γQ from its ULS dead + imposed combination
@@ -367,7 +372,7 @@ def quasi_permanent_ratio(
     else:
         ratio, template = 1.0, "no load on the span: 1.0 (conservative)"
     step = trace.step(
-        id=f"beam.{element_id}.analysis.span{span_index + 1}.quasi_permanent_ratio",
+        id=f"{element_kind}.{element_id}.analysis.span{span_index + 1}.quasi_permanent_ratio",
         group="analysis",
         title="Quasi-permanent / ULS load ratio (steel stress for crack control)",
         clause=f"{quasi[0].clause}; {governing.clause}; {QUASI_PERMANENT_REF}",

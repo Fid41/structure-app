@@ -112,11 +112,12 @@ def check_deflection(
     as2_req_mm2: float = 0.0,
     supports_brittle_partitions: bool = True,
     code: EC2,
+    element_kind: str = "beam",
 ) -> EC2DeflectionResult:
     """Span/effective depth check of one span. Step ids are
     `beam.{element_id}.deflection.{location}.…`."""
     _validate(element_id, location, support, span_mm, as_req_mm2, as_prov_mm2, as2_req_mm2)
-    ctx = _Ctx(prefix=f"beam.{element_id}.{GROUP}.{location}", code=code)
+    ctx = _Ctx(prefix=f"{element_kind}.{element_id}.{GROUP}.{location}", code=code)
     d, fck = section.d_mm, materials.fck_MPa
     steps: list[CalcStep] = []
     k = f.DEFLECTION_K[support]

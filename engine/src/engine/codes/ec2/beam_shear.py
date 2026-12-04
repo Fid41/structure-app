@@ -188,6 +188,16 @@ def _validate(
         raise DesignInputError("links do not fit: bw - 2 × cover - link diameter must be > 0")
 
 
+def concrete_resistance_steps(
+    *, prefix: str, code: EC2, section: BeamSection, fck_MPa: float, as_mm2: float
+) -> tuple[tuple[CalcStep, ...], float]:
+    """The VRd,c steps (ids `{prefix}.k`, …, `.v_rd_c`) and VRd,c in N, for a member
+    without shear reinforcement (a slab, spec 19)."""
+    steps: list[CalcStep] = []
+    v_rd_c = _concrete_resistance(_Ctx(prefix=prefix, code=code), steps, section, fck_MPa, as_mm2)
+    return tuple(steps), v_rd_c
+
+
 def _concrete_resistance(
     ctx: _Ctx, steps: list[CalcStep], section: BeamSection, fck_MPa: float, as_mm2: float
 ) -> float:

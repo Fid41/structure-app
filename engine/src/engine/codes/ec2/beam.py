@@ -142,6 +142,7 @@ def design_flexure(
     moment_Nmm: float,
     code: EC2,
     governing_case: str = "",
+    element_kind: str = "beam",
 ) -> EC2FlexureResult:
     """Flexural design of one beam section for a design moment magnitude `moment_Nmm` ≥ 0.
 
@@ -159,7 +160,7 @@ def design_flexure(
     gamma_s = code.gamma_m(GammaMPurpose.STEEL)
     gamma_c = code.gamma_m(GammaMPurpose.CONCRETE_FLEXURE_AXIAL)
     ctx = _Ctx(
-        prefix=f"beam.{element_id}.{GROUP}.{location}",
+        prefix=f"{element_kind}.{element_id}.{GROUP}.{location}",
         code=code,
         section=section,
         fck_MPa=materials.fck_MPa,
