@@ -22,6 +22,7 @@ from engine.design.slab_strip import (
     SlabSection,
     SlabStrip,
     SpanKind,
+    SpanLoad,
     Steps,
     design_strip,
 )
@@ -336,3 +337,18 @@ def test_passing_design_has_no_suggestions() -> None:
 def test_bad_inputs_are_refused(changes: dict[str, object]) -> None:
     with pytest.raises(DesignInputError):
         _strip(**changes)
+
+
+def test_span_loads_per_span_support_and_thickened() -> None:
+    loads = (SpanLoad(150.0, 1.5e-3, 2.5e-3), SpanLoad(200.0, 3.5e-3, 2.5e-3))
+    strip = _strip(span_loads=loads)
+    assert not strip.uniform and _strip().uniform
+    assert strip.span(1).thickness_mm == 200.0 and strip.span(1).gk_N_per_mm2 == 3.5e-3
+    assert strip.support(1).thickness_mm == 150.0  # the thinner span beside support B
+    assert strip.support(2).thickness_mm == 200.0
+    thick = strip.thickened(175.0)  # never thins a span
+    assert [x.thickness_mm for x in thick.span_loads] == [175.0, 200.0]
+    with pytest.raises(DesignInputError):
+        _strip(span_loads=loads[:1])
+    with pytest.raises(DesignInputError):
+        _strip(span_loads=(loads[0], SpanLoad(0.0, 0.0, 0.0)))

@@ -37,7 +37,7 @@ from engine.design.slab_panel import (
     SlabPanel,
     design_panel,
 )
-from engine.design.slab_strip import SlabRules, SlabSection, SlabStrip, design_strip
+from engine.design.slab_strip import SlabRules, SlabSection, SlabStrip, SpanLoad, design_strip
 from engine.loads.self_weight import unit_weight_kN_per_m3
 from engine.model.elements import Slab
 from engine.model.loads import CODE_ACTION, AreaLoad
@@ -298,19 +298,15 @@ def _whole(edge: SlabEdge) -> bool:
 
 def _link(a: _Inputs, edge: SlabEdge, inputs: dict[str, _Inputs]) -> _Inputs | None:
     """The one-way slab that continues `a`'s strip across `edge`: it covers the whole long
-    edge, its own facing edge is a whole long edge, and it has the same thickness and loads."""
+    edge and its own facing edge is a whole long edge (founder: thickness and loads may
+    differ; the strip is then analysed with each span's own)."""
     if edge.is_short or edge.condition != "continuous" or not _whole(edge):
         return None
     b = inputs.get(edge.across[0][0])
     facing = _facing(b, a.slab.id) if b and b.one_way else None
     if b is None or facing is None or facing.is_short or facing.condition != "continuous":
         return None
-    same = (a.slab.thickness_mm, a.gk_N_per_mm2, a.qk_N_per_mm2) == (
-        b.slab.thickness_mm,
-        b.gk_N_per_mm2,
-        b.qk_N_per_mm2,
-    )
-    return b if same and _whole(facing) else None
+    return b if _whole(facing) else None
 
 
 def _chain(i: _Inputs, inputs: dict[str, _Inputs]) -> list[tuple[_Inputs, SlabEdge, SlabEdge]]:
@@ -361,6 +357,9 @@ def _one_way(
 ) -> dict[str, _Designed]:
     ids = tuple(c.slab.id for c, _, _ in chain)
     first = chain[0][0]
+    loads = tuple(
+        SpanLoad(c.slab.thickness_mm, c.gk_N_per_mm2, c.qk_N_per_mm2) for c, _, _ in chain
+    )
     strip = SlabStrip(
         "+".join(ids),
         tuple(c.lx_mm for c, _, _ in chain),
@@ -375,6 +374,7 @@ def _one_way(
         common.bar_sizes_mm,
         assumed_bar_mm=common.assumed_bar_mm,
         bar_mark=common.bar_mark,
+        span_loads=loads if len(set(loads)) > 1 else (),
     )
     design = design_strip(strip, rules)
     method = f"one-way strip {strip.element_id}" if len(ids) > 1 else "one-way strip"
@@ -416,7 +416,7 @@ def _one_way_notes(
             across = ", ".join(s for s, _ in edge.across)
             text = (
                 f"slab {across} across {edge_key(edge)} does not continue this strip (not a "
-                "one-way slab spanning the same way with the same thickness and loads): "
+                "one-way slab spanning the same way across the whole edge): "
                 "designed as a simple support; top steel from the larger of the slabs"
             )
             notes.append(_info(c.slab.id, f"end_{edge_key(edge)}", "Strip end", text))
@@ -496,8 +496,16 @@ def _finish(
         )
         for s in designed.sections
     )
-    data = tuple(_suggestion(s, designed.owners) for s in result.suggestions)
+    data = tuple(_suggestion(s, _thinner(s, designed.owners, inputs)) for s in result.suggestions)
     return SlabDesign(designed.slab_id, designed.method, result, sections, designed.warnings, data)
+
+
+def _thinner(s: Suggestion, owners: Iterable[str], inputs: dict[str, _Inputs]) -> list[str]:
+    """The owners a thickness suggestion raises: those thinner than it (never thinned)."""
+    value = s.proposed_value
+    if not isinstance(value, int | float):
+        return list(owners)
+    return [o for o in owners if inputs[o].slab.thickness_mm < value]
 
 
 def _suggestion(s: Suggestion, owners: Iterable[str]) -> JsonValue:

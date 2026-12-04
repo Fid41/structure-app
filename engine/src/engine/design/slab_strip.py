@@ -33,6 +33,18 @@ MAX_SUGGESTED_THICKNESS_MM = 400.0
 _SUPPORT = {"discontinuous": SupportType.PINNED, "continuous": SupportType.FIXED}
 SELF_WEIGHT_CLAUSE = "Dead load: slab self-weight (unit weight γc)"  # VERIFY: source
 GEOMETRY_CLAUSE = "Section geometry (definition of d)"
+METHOD_CLAUSE = "Strip analysis method (engine rule)"
+# VERIFY: constant EI along a strip whose slabs differ in thickness (as beam lines)
+CONSTANT_EI_CLAUSE = "Linear elastic analysis with constant EI (as beam lines)"
+
+
+@dataclass(frozen=True)
+class SpanLoad:
+    """One span's thickness and loads, where the strip's spans differ."""
+
+    thickness_mm: float
+    gk_N_per_mm2: float
+    qk_N_per_mm2: float
 
 
 @dataclass(frozen=True)
@@ -54,13 +66,58 @@ class SlabStrip:
     spacings_mm: tuple[float, ...] = SLAB_SPACINGS_MM
     assumed_bar_mm: float = 12.0
     bar_mark: str = "Y"
+    # per-span thickness and loads where they differ (one per span); () = the strip's own
+    span_loads: tuple[SpanLoad, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.element_id.strip() or not self.spans_mm:
             raise DesignInputError("a slab strip needs an id and at least one span")
-        positive = (*self.spans_mm, self.thickness_mm, self.concrete_unit_weight_kN_per_m3)
-        if min(positive) <= 0 or min(self.gk_N_per_mm2, self.qk_N_per_mm2, self.cover_mm) < 0:
+        if self.span_loads and len(self.span_loads) != len(self.spans_mm):
+            raise DesignInputError("give one span load per span, or none")
+        loads = (
+            SpanLoad(self.thickness_mm, self.gk_N_per_mm2, self.qk_N_per_mm2),
+            *self.span_loads,
+        )
+        positive = (*self.spans_mm, self.concrete_unit_weight_kN_per_m3)
+        loads_ok = all(
+            min(x.gk_N_per_mm2, x.qk_N_per_mm2) >= 0 and x.thickness_mm > 0 for x in loads
+        )
+        if min(positive) <= 0 or not loads_ok or self.cover_mm < 0:
             raise DesignInputError("spans, thickness and unit weight > 0; loads and cover ≥ 0")
+
+    def load(self, i: int) -> SpanLoad:
+        if self.span_loads:
+            return self.span_loads[i]
+        return SpanLoad(self.thickness_mm, self.gk_N_per_mm2, self.qk_N_per_mm2)
+
+    @property
+    def uniform(self) -> bool:
+        """Every span has the same thickness and loads."""
+        return len({self.load(i) for i in range(len(self.spans_mm))}) == 1
+
+    def span(self, i: int) -> "SlabStrip":
+        """The strip with span i's thickness and loads (for that span's checks)."""
+        x = self.load(i)
+        return replace(
+            self,
+            thickness_mm=x.thickness_mm,
+            gk_N_per_mm2=x.gk_N_per_mm2,
+            qk_N_per_mm2=x.qk_N_per_mm2,
+            span_loads=(),
+        )
+
+    def support(self, j: int) -> "SlabStrip":
+        """The strip for support j: the thinner of the spans beside it."""
+        beside = [i for i in (j - 1, j) if 0 <= i < len(self.spans_mm)]
+        return self.span(min(beside, key=lambda i: self.load(i).thickness_mm))
+
+    def thickened(self, thickness_mm: float) -> "SlabStrip":
+        """Every span at least `thickness_mm` thick (a thickness suggestion)."""
+        loads = tuple(
+            replace(x, thickness_mm=max(x.thickness_mm, thickness_mm)) for x in self.span_loads
+        )
+        h = max(self.thickness_mm, thickness_mm)
+        return replace(self, thickness_mm=h, span_loads=loads)
 
 
 @dataclass(frozen=True)
@@ -164,10 +221,11 @@ def design_strip(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
         return designed
 
     def passes(thickness_mm: float, grade_MPa: float) -> bool:
-        trial = replace(strip, thickness_mm=thickness_mm)
+        trial = strip.thickened(thickness_mm)
         return _design(trial, rules.with_grade(grade_MPa)).result.status == "pass"
 
-    found = suggestions(designed.result, strip.thickness_mm, rules, passes)
+    thinnest = min(strip.load(i).thickness_mm for i in range(len(strip.spans_mm)))
+    found = suggestions(designed.result, thinnest, rules, passes)
     return replace(designed, result=replace(designed.result, suggestions=found))
 
 
@@ -198,16 +256,33 @@ def suggestions(
 
 
 def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
-    gk = strip.gk_N_per_mm2 + self_weight_N_per_mm2(strip)
-    steps = [*load_steps(strip, gk)]
-    d_min = strip.thickness_mm - strip.cover_mm - max(strip.bar_sizes_mm) / 2
-    method_steps, actions = rules.coefficient_actions(strip, gk, d_min)
-    steps += method_steps
+    n = len(strip.spans_mm)
+    if strip.uniform:
+        strip = strip.span(0)
+        gk = strip.gk_N_per_mm2 + self_weight_N_per_mm2(strip)
+        steps = [*load_steps(strip, gk)]
+        d_min = strip.thickness_mm - strip.cover_mm - max(strip.bar_sizes_mm) / 2
+        method_steps, actions = rules.coefficient_actions(strip, gk, d_min)
+        steps += method_steps
+        gks = (gk,) * n
+    else:
+        gks = tuple(
+            strip.span(i).gk_N_per_mm2 + self_weight_N_per_mm2(strip.span(i)) for i in range(n)
+        )
+        steps = [s for i in range(n) for s in load_steps(strip.span(i), gks[i], f"span{i + 1}")]
+        steps += _varying_steps(strip)
+        actions = None
     if actions is None:
-        actions = _solver_actions(strip, gk, rules.code)
+        actions = _solver_actions(strip, gks, rules.code)
     steps += actions.steps
+
+    def at(a: MomentAction) -> SlabStrip:
+        return (
+            strip.span(a.span_index) if a.face == "sagging" else strip.support(a.support_index or 0)
+        )
+
     sections = {
-        a.location: settle_section(strip, rules, a, _redistribution(actions, a))
+        a.location: settle_section(at(a), rules, a, _redistribution(actions, a))
         for a in actions.moments
     }
     for section in sections.values():
@@ -218,26 +293,29 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
         source = hog.get(v.support_index) or sag[v.span_index]
         area = source.bars.area_mm2_per_m if source.bars else source.as_req_mm2
         if area:
-            steps += rules.shear(strip, v.location, source.d_mm, v.shear_N, area)
+            here = strip.span(v.span_index)
+            steps += rules.shear(here, v.location, source.d_mm, v.shear_N, area)
     for i, span_mm in enumerate(strip.spans_mm):
         kind = _span_kind(strip, i)
         section = hog.get(_root(strip, i), sag[i]) if kind == "cantilever" else sag[i]
         if section.bars and section.as_req_mm2:
-            steps += rules.deflection(strip, f"span{i + 1}", kind, span_mm, section)
+            steps += rules.deflection(strip.span(i), f"span{i + 1}", kind, span_mm, section)
     bottom = [s for s in sag.values() if s.bars]
     if bottom:
         main = max(bottom, key=lambda s: s.bars.area_mm2_per_m if s.bars else 0.0)
         bar = main.bars.diameter_mm if main.bars else 0.0
         d_dist = main.d_mm - bar / 2 - min(strip.bar_sizes_mm) / 2
         main_as = main.bars.area_mm2_per_m if main.bars else 0.0
-        steps += rules.distribution(strip, d_dist, main_as, 0.0)  # span steel
+        here = strip.span(main.action.span_index)
+        steps += rules.distribution(here, d_dist, main_as, 0.0)  # span steel
     last = len(strip.spans_mm)
     for support, span, condition in ((0, 0, strip.start), (last, last - 1, strip.end)):
         bars = sag[span].bars
         if condition == "discontinuous" and bars:
             location = f"support{support_label(support)}"
             area, redistribution = bars.area_mm2_per_m, actions.redistribution_percent
-            steps += rules.nominal_top(strip, location, strip.spans_mm[span], area, redistribution)
+            here = strip.span(span)
+            steps += rules.nominal_top(here, location, strip.spans_mm[span], area, redistribution)
     prefix = rules.bar_prefix(strip.bar_mark)
     labels: dict[str, float | str] = {
         loc: s.bars.label(prefix) for loc, s in sections.items() if s.bars
@@ -256,8 +334,49 @@ def self_weight_N_per_mm2(strip: SlabStrip) -> float:
     return strip.thickness_mm * kn_per_m3_to_n_per_mm3(strip.concrete_unit_weight_kN_per_m3)
 
 
-def load_steps(strip: SlabStrip, gk_N_per_mm2: float) -> Steps:
-    prefix = f"slab.{strip.element_id}.loads"
+def _varying_steps(strip: SlabStrip) -> Steps:
+    """Why the solver is used where the spans differ, and the constant-EI assumption where
+    their thicknesses differ."""
+    prefix = f"slab.{strip.element_id}.analysis"
+    loads = [strip.load(i) for i in range(len(strip.spans_mm))]
+
+    def info(key: str, title: str, clause: str, text: str) -> CalcStep:
+        return trace.step(
+            id=f"{prefix}.{key}",
+            group="analysis",
+            title=title,
+            clause=clause,
+            formula=title,
+            template="",
+            values={},
+            value=text,
+            unit="-",
+        )
+
+    steps = [
+        info(
+            "method",
+            "Analysis method",
+            METHOD_CLAUSE,
+            "spans carry different loads or thicknesses: moment coefficients need equal "
+            "loads, so the strip is analysed by the beam solver with each span's own loads",
+        )
+    ]
+    if len({x.thickness_mm for x in loads}) > 1:
+        text = ", ".join(f"span {i + 1} {x.thickness_mm:g} mm" for i, x in enumerate(loads))
+        steps.append(
+            info(
+                "assumption.constant_ei",
+                "Constant EI along the strip",
+                CONSTANT_EI_CLAUSE,
+                f"thicknesses differ ({text}): moments from a constant EI",
+            )
+        )
+    return tuple(steps)
+
+
+def load_steps(strip: SlabStrip, gk_N_per_mm2: float, location: str = "") -> Steps:
+    prefix = f"slab.{strip.element_id}.loads" + (f".{location}" if location else "")
     sw, extra = self_weight_N_per_mm2(strip), strip.gk_N_per_mm2
 
     def step(key: str, title: str, formula: str, template: str, v: dict[str, float]) -> CalcStep:
@@ -316,17 +435,22 @@ def _root(strip: SlabStrip, i: int) -> int:
     return 1 if i == 0 and strip.start == "free" else i
 
 
-def _solver_actions(strip: SlabStrip, gk_N_per_mm2: float, code: DesignCode) -> Actions:
+def _solver_actions(
+    strip: SlabStrip, gks_N_per_mm2: tuple[float, ...], code: DesignCode
+) -> Actions:
+    """Pattern-loaded strip, each span with its own dead (incl. self-weight) and imposed load."""
     n = len(strip.spans_mm)
     ends = {**_SUPPORT, "free": SupportType.FREE}
     supports = (ends[strip.start], *([SupportType.PINNED] * (n - 1)), ends[strip.end])
     model = BeamModel(strip.spans_mm, supports, RELATIVE_EI_N_MM2)
 
-    def case(name: str, pressure_N_per_mm2: float) -> LoadCase:
-        w = pressure_N_per_mm2 * STRIP_WIDTH_MM
-        return LoadCase(name, tuple(model.udl(i, w) for i in range(n)))
+    def case(name: str, pressures_N_per_mm2: tuple[float, ...]) -> LoadCase:
+        return LoadCase(
+            name, tuple(model.udl(i, p * STRIP_WIDTH_MM) for i, p in enumerate(pressures_N_per_mm2))
+        )
 
-    dead, imposed = case("dead", gk_N_per_mm2), case("imposed", strip.qk_N_per_mm2)
+    qks = tuple(strip.load(i).qk_N_per_mm2 for i in range(n))
+    dead, imposed = case("dead", gks_N_per_mm2), case("imposed", qks)
     result = analyse_patterns(model, dead, imposed, code)
     steps = analysis_steps(strip.element_id, model, dead, imposed, result, code, "slab")
     moments: list[MomentAction] = []

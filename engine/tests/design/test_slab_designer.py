@@ -183,15 +183,44 @@ def test_chain_supports_belong_to_both_slabs_beside_them() -> None:
     assert not any(s.id.endswith("shared_top") for d in found.values() for s in d.result.steps)
 
 
-def test_a_different_thickness_breaks_the_chain() -> None:
+def test_a_different_thickness_still_chains_with_constant_ei() -> None:
+    """Founder rule change: one-way slabs spanning the same way chain whatever their
+    thickness; the strip is solved with each span's own self-weight and constant EI."""
     found = designs(floor(bays=3, thickness=(175, 175, 200)))
     a, b, c = (found[k] for k in sorted(found))
+    chain = f"one-way strip {a.slab_id}+{b.slab_id}+{c.slab_id}"
+    assert a.method == b.method == c.method == chain
+    steps = ids(c)
+    assert not any(k.startswith("analysis.end_") for k in steps)
+    assert "beam solver" in str(steps["analysis.method"])
+    assert "span 3 200 mm" in str(steps["analysis.assumption.constant_ei"])
+    assert steps["loads.span3.sw"] == pytest.approx(0.2 * 24)  # its own self-weight
+    assert ids(a)["loads.span1.sw"] == pytest.approx(0.175 * 24)
+    hogging = {s.location for s in c.sections if s.face == "hogging"}
+    assert hogging == {"supportC"}  # continuous over the beam between b and c
+
+
+def test_different_finishes_give_continuous_top_steel_over_the_shared_beam() -> None:
+    """Two 4 m one-way bays, S2 with 2.0 kN/m² more finishes. Hand calc (BS 8110, two
+    equal spans, all spans loaded governs the support): gk1 = 0.175 × 24 + 1.5 = 5.7,
+    gk2 = 7.7 kN/m²; w = 1.4 gk + 1.6 × 2.5: w1 11.98, w2 14.78 kN/m²;
+    M_B = (w1 + w2) L² / 16 = 26.76 × 16 / 16 = 26.76 kN·m/m (three-moment equation)."""
+    project = floor(bays=2)
+    s2 = sorted(e.id for e in project.elements if isinstance(e, Slab))[1]
+    extra = kn_per_m2_to_n_per_mm2(2.0)
+    project = ok(load_cmd.add_area_loads(project, [s2], "superimposed_dead", extra))
+    found = designs(project)
+    a, b = (found[k] for k in sorted(found))
     assert a.method == b.method == f"one-way strip {a.slab_id}+{b.slab_id}"
-    assert c.method == "one-way strip"
-    ends = [v for k, v in ids(c).items() if k.startswith("analysis.end_")]
-    assert len(ends) == 1 and "designed as a simple support" in str(ends[0])
-    shared = [v for k, v in ids(c).items() if k.endswith("shared_top")]
-    assert len(shared) == 1  # top steel over the beam between b and c
+    assert ids(b)["loads.span2.gk"] == pytest.approx(7.7)
+    assert ids(a)["loads.span1.gk"] == pytest.approx(5.7)
+    support = next(s for s in a.sections if s.location == "supportB")
+    assert support.face == "hogging"
+    assert support.moment_kNm == pytest.approx(26.76, rel=1e-3)
+    for d in (a, b):
+        steps = ids(d)
+        assert "detailing.supportB.as_req" in steps  # designed top steel at B
+        assert not any(k.startswith("detailing.supportB_top") for k in steps)  # not nominal
 
 
 def test_a_long_two_way_slab_is_designed_one_way_with_a_note() -> None:
