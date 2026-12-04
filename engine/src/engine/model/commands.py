@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from pydantic import JsonValue, ValidationError
 
 from engine.design.errors import DesignInputError
+from engine.design.slab_edges import override_conflicts
 from engine.detailing.bars import parse_bars
 from engine.model.cantilever_slabs import (
     CantileverSlabError,
@@ -71,7 +72,7 @@ NODE_PREFIX = "N"
 EDITABLE_FIELDS: dict[str, frozenset[str]] = {
     "column": frozenset({"b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"}),
     "beam": frozenset({"b_mm", "h_mm", "flange", "bars", "link_legs"}),
-    "slab": frozenset({"slab_type", "thickness_mm", "cantilever"}),
+    "slab": frozenset({"slab_type", "thickness_mm", "cantilever", "edge_overrides"}),
     "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
     "foundation": frozenset({"foundation_type", "soil_ref"}),
 }
@@ -553,6 +554,10 @@ def set_property(
             problem = type_problem(element_id, edited.slab_type, slab_panel(project, edited))
             if problem:
                 raise CommandError(problem)
+        if isinstance(edited, Slab) and field == "edge_overrides":
+            changed_project = _replaced(project, {element_id: edited})
+            if conflict := override_conflicts(changed_project, edited):
+                raise CommandError(conflict)
         changed[element_id] = edited
     who = element_ids[0] if len(element_ids) == 1 else f"{len(element_ids)} elements"
     result = _replaced(project, changed)

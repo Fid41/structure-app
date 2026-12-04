@@ -2221,6 +2221,20 @@ export interface components {
             /** @default UK NA */
             national_annex: components["schemas"]["EC2NationalAnnex"];
         };
+        /**
+         * EdgeOverride
+         * @description The engineer's edge condition for the panel side a boundary member lies on (spec 19
+         *     step 2, founder); it replaces the detected condition of that side.
+         */
+        EdgeOverride: {
+            /**
+             * Condition
+             * @enum {string}
+             */
+            condition: "continuous" | "discontinuous";
+            /** Member Id */
+            member_id: string;
+        };
         /** EditLoads */
         EditLoads: {
             /** Description */
@@ -3973,6 +3987,11 @@ export interface components {
             /** Boundary */
             boundary: string[];
             cantilever?: components["schemas"]["SlabCantilever"] | null;
+            /**
+             * Edge Overrides
+             * @default []
+             */
+            edge_overrides: components["schemas"]["EdgeOverride"][];
             /** Id */
             id: string;
             /**
@@ -4006,6 +4025,32 @@ export interface components {
              */
             side: "left" | "right";
         };
+        /**
+         * SlabEdgeOut
+         * @description One side of a slab's rectangular panel and its condition (spec 19 step 2).
+         */
+        SlabEdgeOut: {
+            /**
+             * Condition
+             * @enum {string}
+             */
+            condition: "continuous" | "discontinuous";
+            /**
+             * Detected
+             * @enum {string}
+             */
+            detected: "continuous" | "partly continuous" | "discontinuous";
+            end: components["schemas"]["PointOut"];
+            /** Is Short */
+            is_short: boolean;
+            /** Members */
+            members: string[];
+            /** Overridden */
+            overridden: boolean;
+            /** Reason */
+            reason: string;
+            start: components["schemas"]["PointOut"];
+        };
         /** SlabLoadsOut */
         SlabLoadsOut: {
             /** Has Imposed */
@@ -4024,6 +4069,8 @@ export interface components {
         SlabPlanOut: {
             /** Boundary */
             boundary: string[];
+            /** Edges */
+            edges?: components["schemas"]["SlabEdgeOut"][] | null;
             /** Id */
             id: string;
             /** Is Cantilever */
@@ -4035,6 +4082,8 @@ export interface components {
             label_text: string;
             /** Note Text */
             note_text: string | null;
+            /** Panel Case Text */
+            panel_case_text?: string | null;
             /** Polygon */
             polygon: components["schemas"]["PointOut"][] | null;
             /** Size Text */

@@ -2936,6 +2936,33 @@
         "title": "EC2Settings",
         "type": "object"
       },
+      "EdgeOverride": {
+        "additionalProperties": false,
+        "description": "The engineer's edge condition for the panel side a boundary member lies on (spec 19\nstep 2, founder); it replaces the detected condition of that side.",
+        "properties": {
+          "condition": {
+            "enum": [
+              "continuous",
+              "discontinuous"
+            ],
+            "title": "Condition",
+            "type": "string"
+          },
+          "member_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Member Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id",
+          "condition"
+        ],
+        "title": "EdgeOverride",
+        "type": "object"
+      },
       "EditLoads": {
         "additionalProperties": false,
         "properties": {
@@ -7341,6 +7368,14 @@
               }
             ]
           },
+          "edge_overrides": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EdgeOverride"
+            },
+            "title": "Edge Overrides",
+            "type": "array"
+          },
           "id": {
             "maxLength": 64,
             "minLength": 1,
@@ -7411,6 +7446,65 @@
         "title": "SlabCantilever",
         "type": "object"
       },
+      "SlabEdgeOut": {
+        "description": "One side of a slab's rectangular panel and its condition (spec 19 step 2).",
+        "properties": {
+          "condition": {
+            "enum": [
+              "continuous",
+              "discontinuous"
+            ],
+            "title": "Condition",
+            "type": "string"
+          },
+          "detected": {
+            "enum": [
+              "continuous",
+              "partly continuous",
+              "discontinuous"
+            ],
+            "title": "Detected",
+            "type": "string"
+          },
+          "end": {
+            "$ref": "#/components/schemas/PointOut"
+          },
+          "is_short": {
+            "title": "Is Short",
+            "type": "boolean"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "overridden": {
+            "title": "Overridden",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "start": {
+            "$ref": "#/components/schemas/PointOut"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "is_short",
+          "members",
+          "detected",
+          "condition",
+          "overridden",
+          "reason"
+        ],
+        "title": "SlabEdgeOut",
+        "type": "object"
+      },
       "SlabLoadsOut": {
         "properties": {
           "has_imposed": {
@@ -7451,6 +7545,20 @@
             },
             "title": "Boundary",
             "type": "array"
+          },
+          "edges": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SlabEdgeOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edges"
           },
           "id": {
             "title": "Id",
@@ -7495,6 +7603,17 @@
               }
             ],
             "title": "Note Text"
+          },
+          "panel_case_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Panel Case Text"
           },
           "polygon": {
             "anyOf": [

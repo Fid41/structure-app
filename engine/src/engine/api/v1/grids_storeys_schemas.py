@@ -7,7 +7,7 @@ project in internal units plus an engine-made view in the length unit, with disp
 and the unit label, so the UI never converts or formats.
 """
 
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -301,6 +301,19 @@ class WallPlanOut(BaseModel):
     status: ElementStatus
 
 
+class SlabEdgeOut(BaseModel):
+    """One side of a slab's rectangular panel and its condition (spec 19 step 2)."""
+
+    start: PointOut
+    end: PointOut
+    is_short: bool
+    members: list[str]
+    detected: Literal["continuous", "partly continuous", "discontinuous"]
+    condition: Literal["continuous", "discontinuous"]  # what the design uses
+    overridden: bool
+    reason: str  # "slab S2 across", "no slab across; set continuous by the engineer"
+
+
 class SlabPlanOut(BaseModel):
     """A slab on the plan, drawn as its panel (unit 3.7)."""
 
@@ -319,6 +332,9 @@ class SlabPlanOut(BaseModel):
     label_point: PointOut | None
     issue: str | None  # broken panel, or a type that no longer fits the panel's shape
     status: ElementStatus
+    # rectangular panels only (None: cantilever, broken or irregular); Table 3.14 type
+    edges: list[SlabEdgeOut] | None = None
+    panel_case_text: str | None = None
 
 
 class PanelOut(BaseModel):

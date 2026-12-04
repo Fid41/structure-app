@@ -19,6 +19,7 @@ from engine.calc_trace.display import (
     length_text,
     level_text_m,
 )
+from engine.design.slab_edges import SlabEdge, panel_case, storey_slab_edges
 from engine.model.cantilever_slabs import outline as cantilever_outline
 from engine.model.commands import next_id, without_missing_grid_refs
 from engine.model.element_geometry import (
@@ -80,6 +81,7 @@ from .grids_storeys_schemas import (
     ModelView,
     NextLabels,
     PanelOut,
+    SlabEdgeOut,
     SlabPlanOut,
     SoilOut,
     StoreyIn,
@@ -358,9 +360,13 @@ def _slabs_out(
     for slab_id, message in slab_issues(project):  # one line per problem, joined
         issues[slab_id] = f"{issues[slab_id]}; {message}" if slab_id in issues else message
     slabs: list[SlabPlanOut] = []
+    edges = {
+        k: v for storey in project.storeys for k, v in storey_slab_edges(project, storey.id).items()
+    }
     for e in project.elements:
         if not isinstance(e, Slab):
             continue
+        own = edges.get(e.id)
         polygon = _slab_polygon(project, e, panels[e.storey_id])
         slabs.append(
             SlabPlanOut(
@@ -378,9 +384,24 @@ def _slabs_out(
                 label_point=None if polygon is None else _point(label_point(polygon)),
                 issue=issues.get(e.id),
                 status=status.get(e.id, "not_designed"),
+                edges=None if own is None else [_edge_out(x) for x in own],
+                panel_case_text=None if own is None else panel_case(own),
             )
         )
     return slabs
+
+
+def _edge_out(edge: SlabEdge) -> SlabEdgeOut:
+    return SlabEdgeOut(
+        start=_point(edge.start),
+        end=_point(edge.end),
+        is_short=edge.is_short,
+        members=list(edge.members),
+        detected=edge.detected,
+        condition=edge.condition,
+        overridden=edge.overridden,
+        reason=edge.reason,
+    )
 
 
 CANTILEVER_TEXT = "cantilever"

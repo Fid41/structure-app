@@ -257,7 +257,10 @@ def test_set_property_single_label_and_flange() -> None:
 def test_set_property_refuses_a_field_not_editable_on_one_element() -> None:
     with pytest.raises(
         cmd.CommandError,
-        match=r"S1: b_mm cannot be edited here \(allowed: cantilever, slab_type, thickness_mm\)",
+        match=(
+            r"S1: b_mm cannot be edited here "
+            r"\(allowed: cantilever, edge_overrides, slab_type, thickness_mm\)"
+        ),
     ):
         cmd.set_property(full_project(), ["C1", "S1"], "b_mm", 300)
     with pytest.raises(cmd.CommandError, match="C1: id cannot be edited"):

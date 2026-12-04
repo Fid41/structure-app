@@ -30,6 +30,17 @@ class SlabCantilever(Frozen):
     side: CantileverSide
 
 
+EdgeCondition = Literal["continuous", "discontinuous"]
+
+
+class EdgeOverride(Frozen):
+    """The engineer's edge condition for the panel side a boundary member lies on (spec 19
+    step 2, founder); it replaces the detected condition of that side."""
+
+    member_id: Id
+    condition: EdgeCondition
+
+
 class Slab(Frozen):
     kind: Literal["slab"] = "slab"
     id: Id
@@ -38,11 +49,19 @@ class Slab(Frozen):
     slab_type: SlabType = "two_way"
     thickness_mm: WholeMm
     cantilever: SlabCantilever | None = None
+    edge_overrides: tuple[EdgeOverride, ...] = ()
 
     @model_validator(mode="after")
     def _cantilever(self) -> Self:
         if self.cantilever is not None and (len(self.boundary) != 1 or self.slab_type != "one_way"):
             raise ValueError("a cantilever slab is one-way and spans from one beam")
+        members = [o.member_id for o in self.edge_overrides]
+        if self.cantilever is not None and members:
+            raise ValueError("a cantilever slab has no edge overrides")
+        if len(set(members)) != len(members):
+            raise ValueError("an edge override is given twice for one member")
+        if outside := [m for m in members if m not in self.boundary]:
+            raise ValueError(f"edge override for {', '.join(outside)}: not on the slab boundary")
         return self
 
 

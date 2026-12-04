@@ -12734,7 +12734,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -13942,7 +13943,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [
@@ -14310,7 +14386,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "beam",
@@ -15595,7 +15672,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [
@@ -15953,7 +16105,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "beam",
@@ -17238,7 +17391,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [
@@ -17597,7 +17825,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "beam",
@@ -18882,7 +19111,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [
@@ -19306,7 +19610,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "beam",
@@ -20591,7 +20896,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [
@@ -21070,7 +21450,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "beam",
@@ -21189,7 +21570,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "column",
@@ -23381,7 +23763,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             },
             {
               "id": "S2",
@@ -23422,7 +23879,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B8"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B9"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [
@@ -23939,7 +24471,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "beam",
@@ -24058,7 +24591,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "column",
@@ -26250,7 +26784,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             },
             {
               "id": "S2",
@@ -26291,7 +26900,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B8"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B9"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [
@@ -26745,7 +27429,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "beam",
@@ -28030,7 +28715,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [

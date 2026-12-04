@@ -13152,7 +13152,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -14376,7 +14377,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "four edges discontinuous"
             }
           ],
           "panels": [
@@ -14804,7 +14880,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -14818,7 +14895,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -16054,7 +16132,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -16095,7 +16248,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -16516,7 +16744,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -16530,7 +16759,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -17766,7 +17996,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -17807,7 +18112,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -18378,7 +18758,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -18392,7 +18773,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -19629,7 +20011,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -19670,7 +20127,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -20262,7 +20794,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -20276,7 +20809,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -21538,7 +22072,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -21579,7 +22188,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -22226,7 +22910,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -22240,7 +22925,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -23523,7 +24209,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -23564,7 +24325,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -24236,7 +25072,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -24250,7 +25087,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -25542,7 +26380,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -25583,7 +26496,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -26285,7 +27273,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -26299,7 +27288,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -27600,7 +28590,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -27641,7 +28706,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -28377,7 +29517,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -28391,7 +29532,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -29703,7 +30845,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -29744,7 +30961,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -30524,7 +31816,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -30538,7 +31831,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -31866,7 +33160,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -31907,7 +33276,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -32695,7 +34139,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -32709,7 +34154,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -34037,7 +35483,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -34078,7 +35599,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -34864,7 +36460,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -34878,7 +36475,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -36206,7 +37804,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -36247,7 +37920,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -37032,7 +38780,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -37046,7 +38795,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -38363,7 +40113,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -38404,7 +40229,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -39158,7 +41058,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -39172,7 +41073,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -40500,7 +42402,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -40541,7 +42518,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -41372,7 +43424,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -41386,7 +43439,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -42252,7 +44306,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -42266,7 +44321,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -43132,7 +45188,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -43146,7 +45203,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -44012,7 +46070,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -44026,7 +46085,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -44850,7 +46910,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -44864,7 +46925,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -46207,7 +48269,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -46248,7 +48385,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -47057,7 +49269,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -47071,7 +49284,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -48450,7 +50664,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -48491,7 +50780,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -49373,7 +51737,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -49387,7 +51752,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -50766,7 +53132,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -50807,7 +53248,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -51674,7 +54190,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -51688,7 +54205,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -53067,7 +55585,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -53108,7 +55701,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -53988,7 +56656,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -54002,7 +56671,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -55381,7 +58051,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -55422,7 +58167,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -56293,7 +59113,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             },
             {
               "kind": "slab",
@@ -56307,7 +59128,8 @@
               ],
               "slab_type": "two_way",
               "thickness_mm": 150.0,
-              "cantilever": null
+              "cantilever": null,
+              "edge_overrides": []
             }
           ],
           "loads": {
@@ -57671,7 +60493,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B1"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S2 across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B4"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 0.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 0.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B3"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -57712,7 +60609,82 @@
                 "y_mm": 2250.0
               },
               "issue": null,
-              "status": "not_designed"
+              "status": "not_designed",
+              "edges": [
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B5"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 0.0
+                  },
+                  "end": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B6"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 12000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "is_short": false,
+                  "members": [
+                    "B7"
+                  ],
+                  "detected": "discontinuous",
+                  "condition": "discontinuous",
+                  "overridden": false,
+                  "reason": "no slab across"
+                },
+                {
+                  "start": {
+                    "x_mm": 6000.0,
+                    "y_mm": 4500.0
+                  },
+                  "end": {
+                    "x_mm": 6000.0,
+                    "y_mm": 0.0
+                  },
+                  "is_short": true,
+                  "members": [
+                    "B2"
+                  ],
+                  "detected": "continuous",
+                  "condition": "continuous",
+                  "overridden": false,
+                  "reason": "slab S1 across"
+                }
+              ],
+              "panel_case_text": "three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [

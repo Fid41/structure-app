@@ -4071,7 +4071,82 @@
           "y_mm": 2250.106
         },
         "issue": null,
-        "status": "not_designed"
+        "status": "not_designed",
+        "edges": [
+          {
+            "start": {
+              "x_mm": 0.0,
+              "y_mm": 0.0
+            },
+            "end": {
+              "x_mm": 6000.0,
+              "y_mm": 0.0
+            },
+            "is_short": false,
+            "members": [
+              "B1"
+            ],
+            "detected": "discontinuous",
+            "condition": "discontinuous",
+            "overridden": false,
+            "reason": "no slab across"
+          },
+          {
+            "start": {
+              "x_mm": 6000.0,
+              "y_mm": 0.0
+            },
+            "end": {
+              "x_mm": 6000.0,
+              "y_mm": 4500.25
+            },
+            "is_short": true,
+            "members": [
+              "B2"
+            ],
+            "detected": "discontinuous",
+            "condition": "discontinuous",
+            "overridden": false,
+            "reason": "no slab across"
+          },
+          {
+            "start": {
+              "x_mm": 6000.0,
+              "y_mm": 4500.25
+            },
+            "end": {
+              "x_mm": 0.3,
+              "y_mm": 4500.25
+            },
+            "is_short": false,
+            "members": [
+              "W1"
+            ],
+            "detected": "discontinuous",
+            "condition": "discontinuous",
+            "overridden": false,
+            "reason": "no slab across"
+          },
+          {
+            "start": {
+              "x_mm": 0.3,
+              "y_mm": 4500.25
+            },
+            "end": {
+              "x_mm": 0.0,
+              "y_mm": 0.0
+            },
+            "is_short": true,
+            "members": [
+              "W1"
+            ],
+            "detected": "discontinuous",
+            "condition": "discontinuous",
+            "overridden": false,
+            "reason": "no slab across"
+          }
+        ],
+        "panel_case_text": "four edges discontinuous"
       },
       {
         "id": "S2",
@@ -4089,7 +4164,9 @@
         "polygon": null,
         "label_point": null,
         "issue": "S2: its beams and walls no longer close exactly one panel",
-        "status": "not_designed"
+        "status": "not_designed",
+        "edges": null,
+        "panel_case_text": null
       }
     ],
     "panels": [
