@@ -127,9 +127,10 @@ V_MAX_MPa = 5.0  # BS 8110-1:1997 cl. 3.4.5.2
 VC_COEFF = 0.79  # BS 8110-1:1997 Table 3.8
 VC_STEEL_RATIO_MAX = 3.0  # BS 8110-1:1997 Table 3.8 note: 100As/(bv d) ≤ 3
 VC_DEPTH_REF_MM = 400.0  # BS 8110-1:1997 Table 3.8: (400/d)^(1/4)
-# Members with shear reinforcement: (400/d)^(1/4) not less than 1. Members without links
-# (slabs) use 0.67 instead; not implemented here (open item, spec 19).
+# Members with shear reinforcement: (400/d)^(1/4) not less than 1; members without links
+# (slabs, spec 19): not less than 0.67 (founder, VERIFY).
 VC_DEPTH_FACTOR_MIN_WITH_LINKS = 1.0  # BS 8110-1:1997 Table 3.8 note
+VC_DEPTH_FACTOR_MIN_NO_LINKS = 0.67  # BS 8110-1:1997 Table 3.8 note, VERIFY
 VC_FCU_REF_MPa = 25.0  # BS 8110-1:1997 Table 3.8 note: (fcu/25)^(1/3)
 VC_FCU_MAX_MPa = 40.0  # BS 8110-1:1997 Table 3.8 note: fcu not greater than 40
 # Table 3.7 bands: v < 0.5vc; 0.5vc ≤ v < vc + 0.4; vc + 0.4 ≤ v < vmax.

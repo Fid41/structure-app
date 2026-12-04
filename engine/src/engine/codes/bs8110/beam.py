@@ -126,12 +126,14 @@ def design_flexure(
     moment_Nmm: float,
     code: BS8110,
     governing_case: str = "",
+    element_kind: str = "beam",
 ) -> FlexureResult:
     """Flexural design of one beam section for a design moment magnitude `moment_Nmm` ≥ 0.
 
     `face` says which face is in tension. `location` labels the step ids
     (`beam.{element_id}.flexure.{location}.…`), e.g. "span1" or "supportB".
     `governing_case` (e.g. "alternate spans 1, 3 loaded") is printed with the design moment.
+    `element_kind` is the step-id root ("slab" for a 1 m slab strip, spec 19).
     """
     if not element_id.strip():
         raise DesignInputError("element_id must not be empty")
@@ -144,7 +146,7 @@ def design_flexure(
 
     gamma_ms = code.gamma_m(GammaMPurpose.STEEL)
     ctx = _Ctx(
-        prefix=f"beam.{element_id}.{GROUP}.{location}",
+        prefix=f"{element_kind}.{element_id}.{GROUP}.{location}",
         code=code,
         section=section,
         fcu_MPa=materials.fcu_MPa,

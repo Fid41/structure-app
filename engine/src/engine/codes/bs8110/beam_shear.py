@@ -200,12 +200,37 @@ def _validate(
         raise DesignInputError("links do not fit: b - 2 × cover - link diameter must be > 0")
 
 
+def concrete_shear_steps(
+    *,
+    prefix: str,
+    code: BS8110,
+    section: BeamSection,
+    fcu_MPa: float,
+    as_mm2: float,
+    with_links: bool,
+) -> tuple[tuple[CalcStep, ...], float]:
+    """The Table 3.8 vc steps (ids `{prefix}.rho`, …, `.vc`) and vc. A member without links
+    (a slab, spec 19) uses the lower depth-factor floor."""
+    steps: list[CalcStep] = []
+    vc = _concrete_shear(
+        _Ctx(prefix=prefix, code=code), steps, section, fcu_MPa, as_mm2, with_links
+    )
+    return tuple(steps), vc
+
+
 def _concrete_shear(
-    ctx: _Ctx, steps: list[CalcStep], section: BeamSection, fcu_MPa: float, as_mm2: float
+    ctx: _Ctx,
+    steps: list[CalcStep],
+    section: BeamSection,
+    fcu_MPa: float,
+    as_mm2: float,
+    with_links: bool = True,
 ) -> float:
     b, d = section.b_mm, section.d_mm
     rho = min(100 * as_mm2 / (b * d), f.VC_STEEL_RATIO_MAX)
-    depth_factor: float = max((f.VC_DEPTH_REF_MM / d) ** 0.25, f.VC_DEPTH_FACTOR_MIN_WITH_LINKS)
+    floor = f.VC_DEPTH_FACTOR_MIN_WITH_LINKS if with_links else f.VC_DEPTH_FACTOR_MIN_NO_LINKS
+    member = "member with links" if with_links else "member without links"
+    depth_factor: float = max((f.VC_DEPTH_REF_MM / d) ** 0.25, floor)
     fcu_factor: float = (min(fcu_MPa, f.VC_FCU_MAX_MPa) / f.VC_FCU_REF_MPa) ** (1 / 3)
     gamma_mv = ctx.code.gamma_m(GammaMPurpose.CONCRETE_SHEAR)
     vc: float = f.VC_COEFF * rho ** (1 / 3) * depth_factor / gamma_mv * fcu_factor
@@ -224,8 +249,8 @@ def _concrete_shear(
             "depth_factor",
             "Depth factor",
             f.SHEAR_VC_TABLE,
-            "(400/d)^(1/4), not less than 1 (member with links)",
-            "max((400 / {d})^0.25, 1)",
+            f"(400/d)^(1/4), not less than {floor:g} ({member})",
+            f"max((400 / {{d}})^0.25, {floor:g})",
             {"d": d},
             depth_factor,
             "-",

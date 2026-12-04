@@ -110,13 +110,14 @@ def check_deflection(
     as_prov_mm2: float,
     as2_prov_mm2: float,
     code: BS8110,
+    element_kind: str = "beam",
 ) -> DeflectionResult:
     """Span/effective depth check of one span. Step ids are
     `beam.{element_id}.deflection.{location}.…`."""
     _validate(element_id, location, support, span_mm, moment_Nmm, as_req_mm2, as_prov_mm2)
     if not math.isfinite(as2_prov_mm2) or as2_prov_mm2 < 0:
         raise DesignInputError(f"as2_prov_mm2 must be finite and ≥ 0, got {as2_prov_mm2!r}")
-    ctx = _Ctx(prefix=f"beam.{element_id}.{GROUP}.{location}", code=code)
+    ctx = _Ctx(prefix=f"{element_kind}.{element_id}.{GROUP}.{location}", code=code)
     d = section.d_mm
     actual = span_mm / d
     steps: list[CalcStep] = []

@@ -43,6 +43,7 @@ def analysis_steps(
     imposed: LoadCase,
     result: PatternResult,
     code: DesignCode,
+    element_kind: str = "beam",
 ) -> tuple[CalcStep, ...]:
     """Calc steps for one beam's analysis. `dead` and `imposed` are the characteristic
     load cases that `result` was analysed with (`analyse_patterns`)."""
@@ -50,7 +51,7 @@ def analysis_steps(
         raise AnalysisInputError("element_id must not be empty")
     if len(result.spans) != model.span_count or len(result.reactions) != len(model.supports):
         raise AnalysisInputError("pattern result does not match the beam model")
-    prefix = f"beam.{element_id}.{GROUP}"
+    prefix = f"{element_kind}.{element_id}.{GROUP}"
     clauses = {a.name: a.clause for a in result.arrangements}
     return (
         *_assumption_steps(prefix, model, code),
