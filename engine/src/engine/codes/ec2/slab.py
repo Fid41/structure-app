@@ -171,7 +171,7 @@ class EC2SlabRules:
             ),
             (
                 "spans",
-                "At least 3 spans",
+                "At least 3 spans (practice: two equal spans give 0.100 F l > 0.086 F l)",
                 f"n = {len(spans)} ≥ 3",
                 {},
                 len(spans) >= f.SLAB_COEFF_MIN_SPANS,

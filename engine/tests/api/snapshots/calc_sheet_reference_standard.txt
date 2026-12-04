@@ -564,9 +564,9 @@ BS 8110-1:1997 + Amd
 3 (2007) Table 3.28
 Clear spacing of tension bars (maximum)
 s ≤ Table 3.28 value (0 % redistribution)
-s = 80, max 160
+s = 80, max 155
 = 80 mm
-80 ≤ 160 mm
+80 ≤ 155 mm
 ✓ OK
 BS 8110-1:1997 + Amd
 3 (2007) cl. 3.12.6.1

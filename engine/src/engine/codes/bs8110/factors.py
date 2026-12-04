@@ -245,10 +245,10 @@ MIN_CLEAR_AGGREGATE_EXTRA_MM = 5.0  # BS 8110-1:1997 cl. 3.12.11.1
 # VERIFY: two or more rows of bars: bars vertically in line, vertical clear gap between
 # rows ≥ 2 hagg / 3 (founder, 2026-12-03).
 LAYER_GAP_AGGREGATE_FACTOR = 2.0 / 3.0  # BS 8110-1:1997 cl. 3.12.11.1
-# Maximum clear distance between tension bars, 0 % redistribution. fy 500 not
-# tabulated here (founder: do not reuse 160; VERIFY).
+# Maximum clear distance between tension bars, 0 % redistribution (beams: elastic moments,
+# no redistribution). fy 500 not tabulated here. Values: docs/verification/bs8110-tables.md.
 MAX_CLEAR_MM_BY_STEEL_CLASS = MappingProxyType(
-    {"mild": 300.0, "high_yield": 160.0}  # BS 8110-1:1997 Table 3.28, 0 % redistribution
+    {"mild": 280.0, "high_yield": 155.0}  # BS 8110-1:1997 Table 3.28, 0 % redistribution
 )
 # Nominal cover (mm) to all reinforcement for 20 mm aggregate, by exposure and grade.
 # Applied for the "1997 original" edition only. VERIFY: no C25 column.
@@ -317,15 +317,17 @@ GAMMA_M_ACCIDENTAL = MappingProxyType(
 
 # --- One-way slabs: BS 8110-1:1997 cl. 3.5 (spec 19 step 1, founder) ------------------
 
-# VERIFY: every value and clause number in this block.
+# Values and clauses checked against docs/verification/bs8110-tables.md (founder's copy).
 SLAB_COEFF_TABLE = "Table 3.12"
-SLAB_COEFF_CONDITIONS_CLAUSE = "cl. 3.5.2.4"
+SLAB_COEFF_CONDITIONS_CLAUSE = "cl. 3.5.2.3 and 3.5.2.4"
 SLAB_SHEAR_CLAUSE = "cl. 3.5.5.2"
 SLAB_SPACING_CLAUSE = "cl. 3.12.11.2.7"
 SLAB_NOMINAL_TOP_CLAUSE = "cl. 3.12.10.3.2"
-# Table 3.12 applies where: at least 3 approximately equal spans (within 15 % of the
-# longest, founder), bay area over 30 m², Qk ≤ 1.25 Gk, Qk ≤ 5 kN/m² (cl. 3.5.2.4).
-SLAB_COEFF_MIN_SPANS = 3  # BS 8110-1:1997 cl. 3.5.2.4
+# Table 3.12 applies where: approximately equal spans (within 15 % of the longest,
+# founder; cl. 3.5.2.4), bay area over 30 m², Qk ≤ 1.25 Gk, Qk ≤ 5 kN/m² excluding
+# partitions (cl. 3.5.2.3). At least 3 spans is PRACTICE (founder), not a code rule: two
+# equal spans give 0.125 F l × 0.8 = 0.100 F l at the support, more than 0.086 F l.
+SLAB_COEFF_MIN_SPANS = 3  # practice (founder)
 SLAB_COEFF_SPAN_DIFFERENCE = 0.15  # BS 8110-1:1997 cl. 3.5.2.4 (founder: within 15 %)
 SLAB_COEFF_MIN_BAY_AREA_m2 = 30.0  # BS 8110-1:1997 cl. 3.5.2.4
 SLAB_COEFF_QK_GK_MAX = 1.25  # BS 8110-1:1997 cl. 3.5.2.4
@@ -351,36 +353,37 @@ SLAB_SPACING_FREE_H_MM = MappingProxyType(
 SLAB_SPACING_FREE_PCT = 0.3  # BS 8110-1:1997 cl. 3.12.11.2.7
 SLAB_SPACING_FULL_TABLE_PCT = 1.0  # BS 8110-1:1997 cl. 3.12.11.2.7
 # Table 3.28 at the redistribution the strip's moments include (founder): Table 3.12
-# coefficients include 20 % redistribution (supports reduced): the -20 % column for every
-# bar of the strip; solver strips use the 0 % column (`MAX_CLEAR_MM_BY_STEEL_CLASS`).
-# VERIFY: both -20 % values (not confirmed against the table).
+# coefficients include 20 % redistribution at the supports: the -20 % column for support
+# (hogging) bars, 0 % for span bars; solver strips and two-way panels (no redistribution,
+# cl. 3.5.3.5) use the 0 % column (`MAX_CLEAR_MM_BY_STEEL_CLASS`).
 SLAB_COEFF_REDISTRIBUTION_PERCENT = -20.0  # BS 8110-1:1997 Table 3.12 (20 % redistribution)
 MAX_CLEAR_MM_MINUS_20_PERCENT = MappingProxyType(
-    {"mild": 200.0, "high_yield": 115.0}  # BS 8110-1:1997 Table 3.28, -20 %, VERIFY
+    {"mild": 225.0, "high_yield": 125.0}  # BS 8110-1:1997 Table 3.28, -20 %
 )
 # Simply supported edge built into a beam: top steel half the mid-span bottom steel (not
-# below the minimum), extending 0.1 l or 45 bar diameters into the span.
+# below the minimum), extending 0.15 l or 45 bar diameters into the span, the greater.
 SLAB_NOMINAL_TOP_RATIO = 0.5  # BS 8110-1:1997 cl. 3.12.10.3.2
-SLAB_NOMINAL_TOP_SPAN_RATIO = 0.1  # BS 8110-1:1997 cl. 3.12.10.3.2
+SLAB_NOMINAL_TOP_SPAN_RATIO = 0.15  # BS 8110-1:1997 cl. 3.12.10.3.2
 SLAB_NOMINAL_TOP_BAR_DIAMETERS = 45.0  # BS 8110-1:1997 cl. 3.12.10.3.2
 
-# --- Two-way slabs (spec 19 step 2b), all VERIFY ---------------------------------------
+# --- Two-way slabs (spec 19 step 2b) ---------------------------------------------------
 # Coefficients: Tables 3.13 / 3.14 / 3.15 (data in `codes/shared/two_way_coefficients.py`,
-# entered by the founder). Restrained panels (Table 3.14) where every cl. 3.5.3.4
-# condition holds; otherwise span moments from Table 3.13 (founder, no refusal).
+# from docs/verification/bs8110-tables.md). Restrained panels (Table 3.14) where every
+# cl. 3.5.3.5 condition holds; otherwise span moments from Table 3.13 (founder, no
+# refusal). Table 3.14 moments are not redistributed (cl. 3.5.3.5): 0 % Table 3.28 column.
 SLAB_TWO_WAY_SIMPLE_TABLE = "Table 3.13"
 SLAB_TWO_WAY_MOMENT_TABLE = "Table 3.14"
 SLAB_TWO_WAY_SHEAR_TABLE = "Table 3.15"
-SLAB_TWO_WAY_CONDITIONS_CLAUSE = "cl. 3.5.3.4"
+SLAB_TWO_WAY_CONDITIONS_CLAUSE = "cl. 3.5.3.5"
 SLAB_TORSION_CLAUSE = "cl. 3.5.3.5"
 # Bar spacing of two-way panels: the Table 3.28 -20 % column, as one-way coefficient
 # strips (founder, VERIFY).
 # Adjacent panels: spans perpendicular to the common edge within 15 % (founder) and
 # characteristic loads (gk + qk) within 15 % ("approximately equal", founder practice).
-SLAB_TWO_WAY_SPAN_DIFFERENCE = 0.15  # BS 8110-1:1997 cl. 3.5.3.4, VERIFY
-SLAB_TWO_WAY_LOAD_DIFFERENCE = 0.15  # BS 8110-1:1997 cl. 3.5.3.4, practice, VERIFY
+SLAB_TWO_WAY_SPAN_DIFFERENCE = 0.15  # cl. 3.5.3.5 "approximately the same" (founder: 15 %)
+SLAB_TWO_WAY_LOAD_DIFFERENCE = 0.15  # cl. 3.5.3.5 "approximately the same", practice
 # Corner torsion steel in each of four layers (top and bottom, both ways) over lx/5:
 # 3/4 of the maximum mid-span steel where both edges are discontinuous, 1/2 where one is.
-SLAB_TORSION_BOTH_DISCONTINUOUS = 0.75  # BS 8110-1:1997 cl. 3.5.3.5, VERIFY
-SLAB_TORSION_ONE_DISCONTINUOUS = 0.5  # BS 8110-1:1997 cl. 3.5.3.5, VERIFY
-SLAB_TORSION_EXTENT_RATIO = 0.2  # BS 8110-1:1997 cl. 3.5.3.5 (lx / 5), VERIFY
+SLAB_TORSION_BOTH_DISCONTINUOUS = 0.75  # BS 8110-1:1997 cl. 3.5.3.5
+SLAB_TORSION_ONE_DISCONTINUOUS = 0.5  # BS 8110-1:1997 cl. 3.5.3.5
+SLAB_TORSION_EXTENT_RATIO = 0.2  # BS 8110-1:1997 cl. 3.5.3.5 (lx / 5)

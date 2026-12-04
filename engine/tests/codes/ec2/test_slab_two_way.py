@@ -7,9 +7,9 @@ kN/m², 25 kN/m³: gk = 0.175 × 25 + 1.5 = 5.875 kN/m²;
   1.5 × 2.5 = 11.086 → the worse, 6.10b, governs.
 Edges round it B1 (long), B2 (short), B3 (long), B4 (short); B1 and B4 discontinuous.
 
-Coefficients are PLACEHOLDER values (tests/fixtures/two_way_placeholder.py): these tests
+Most tests run on PLACEHOLDER coefficients (tests/fixtures/two_way_placeholder.py) to
 check citations, n, conditions, method, EC2 shear, spacing, crack check, Table 7.4N support
-condition and torsion steel, never coefficient values. All rules VERIFY.
+condition and torsion steel; the hand check uses the entered tables.
 """
 
 from dataclasses import replace
@@ -66,7 +66,7 @@ def text(step: CalcStep) -> str:
 
 def test_two_way_slabs_are_refused_until_the_tables_are_entered() -> None:
     with pytest.raises(DesignInputError, match=r"Tables 3\.13-3\.15 \(Concrete Centre practice\)"):
-        design_panel(panel(), EC2PanelRules(EC2SlabRules(EC2(), MATERIALS)))
+        design_panel(panel(), EC2PanelRules(EC2SlabRules(EC2(), MATERIALS), None))
 
 
 def test_citations_conditions_and_design_load() -> None:
@@ -76,7 +76,7 @@ def test_citations_conditions_and_design_load() -> None:
     assert s["analysis.method"].clause == f"{CC} Table 3.14"
     assert s["analysis.x_span.M"].clause == f"{CC} Table 3.14"
     assert s["analysis.edge_B2.V"].clause == f"{CC} Table 3.15"
-    assert s["analysis.two_way.B2.load"].clause == f"{CC} cl. 3.5.3.4"
+    assert s["analysis.two_way.B2.load"].clause == f"{CC} cl. 3.5.3.5"
     assert text(s["analysis.two_way.B2.load"]) == "8.38 vs 8.38 kN/m²: met"  # 5.875 + 2.5
     assert "15 %, practice value" in s["analysis.two_way.B2.load"].title
     n = s["analysis.n"]
@@ -170,16 +170,34 @@ def test_steps_have_unique_ids_and_clauses() -> None:
     assert len(ids) == len(set(ids)) and all(s.clause for s in design.result.steps)
 
 
-@pytest.mark.skip(reason="pending: the founder's Tables 3.13-3.15 and a published EC2 example")
+def test_hand_check_with_the_entered_tables() -> None:
+    """The same corner panel on the entered tables with EC2 n 11.681 kN/m² (Expr. 6.10):
+    n lx² = 186.9 kN·m, n lx = 46.725 kN: βsx+ 0.049 → 9.158; βsx- 0.066 → 12.336;
+    βsy+ 0.034 → 6.355; βsy- 0.045 → 8.411 kN·m; βvx cont 0.485 → 22.662 kN."""
+    s = steps(design_panel(panel(), EC2PanelRules(EC2SlabRules(EC2(), MATERIALS))))
+    n_lx2, n_lx = 11.68125 * 16, 11.68125 * 4
+    expected = {
+        "analysis.x_span.M": 0.049 * n_lx2,
+        "analysis.edge_B3.M": 0.066 * n_lx2,
+        "analysis.y_span.M": 0.034 * n_lx2,
+        "analysis.edge_B2.M": 0.045 * n_lx2,
+        "analysis.edge_B3.V": 0.485 * n_lx,
+        "analysis.edge_B1.V": 0.32 * n_lx,
+    }
+    for key, value in expected.items():
+        assert s[key].value == pytest.approx(value, rel=1e-6), key
+
+
+@pytest.mark.skip(reason="pending: a published EC2 two-way example (book, page) from the founder")
 def test_published_two_way_example_interior_panel() -> None:
     """Two published EC2 examples (different edge cases) within 2 %, plus the founder's Excel."""
 
 
-@pytest.mark.skip(reason="pending: the founder's Tables 3.13-3.15 and a published EC2 example")
+@pytest.mark.skip(reason="pending: a published EC2 two-way example (book, page) from the founder")
 def test_published_two_way_example_corner_panel() -> None:
     """Second published example: a corner panel (two adjacent edges discontinuous)."""
 
 
-@pytest.mark.skip(reason="pending: the founder's Tables 3.13-3.15 and Excel slab sheet")
+@pytest.mark.skip(reason="pending: the founder's Excel slab sheet (two-way)")
 def test_founder_excel_two_way_panel() -> None:
     """Second source for both examples: the founder's Excel slab sheet."""

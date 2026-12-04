@@ -338,7 +338,7 @@ SLAB_CRACK_FREE_H_MM = 200.0
 SLAB_TWO_WAY_MOMENT_REF = "Concrete Centre, after BS 8110 Table 3.14"
 SLAB_TWO_WAY_SIMPLE_REF = "Concrete Centre, after BS 8110 Table 3.13"
 SLAB_TWO_WAY_SHEAR_REF = "Concrete Centre, after BS 8110 Table 3.15"
-SLAB_TWO_WAY_CONDITIONS_REF = "Concrete Centre, after BS 8110 cl. 3.5.3.4"
+SLAB_TWO_WAY_CONDITIONS_REF = "Concrete Centre, after BS 8110 cl. 3.5.3.5"
 SLAB_TWO_WAY_LOAD_DIFFERENCE = 0.15  # practice value (founder)
 SLAB_TWO_WAY_SPAN_DIFFERENCE = 0.15  # founder
 # Corner torsion steel per Concrete Centre practice: 3/4 (both edges discontinuous) or 1/2

@@ -148,10 +148,11 @@ def test_three_span_deflection_hand_calc() -> None:
 
 def test_nominal_top_and_distribution_steel() -> None:
     design = design_strip(_strip(), RULES)
-    # 0.5 × 314.2 = 157.1 < As,min 227.5 → 227.5 → Y10 @ 300; extent max(400, 450) = 450
+    # 0.5 × 314.2 = 157.1 < As,min 227.5 → 227.5 → Y10 @ 300; extent max(0.15 × 4000, 45 × 10)
+    # = max(600, 450) = 600 (cl. 3.12.10.3.2, founder's hand check; was 0.1 l → 450)
     assert _value(design, "slab.S1.detailing.supportA_top.as_req") == pytest.approx(227.5, rel=REL)
     assert _steps(design)["slab.S1.detailing.supportA_top.bars"].value == "Y10 @ 300"
-    assert _value(design, "slab.S1.detailing.supportA_top.extent") == pytest.approx(450.0)
+    assert _value(design, "slab.S1.detailing.supportA_top.extent") == pytest.approx(600.0)
     assert "slab.S1.detailing.supportD_top.as_req" in _steps(design)
     assert _steps(design)["slab.S1.detailing.distribution.bars"].value == "Y10 @ 300"
 
@@ -204,15 +205,17 @@ def test_spacing_table_3_28_over_the_steel_ratio_for_deep_slabs() -> None:
     assert span.bars is not None
     pct = 100 * span.bars.area_mm2_per_m / (1000 * span.d_mm)
     assert 0.3 <= pct < 1.0  # h 250 > 200 and 0.3 % ≤ 100As/bd < 1 %: Table 3.28 / ratio
-    assert _spacing_limit(design, "span1") == pytest.approx(160 / pct, rel=REL)
+    assert _spacing_limit(design, "span1") == pytest.approx(155 / pct, rel=REL)  # Table 3.28, 0 %
     # nominal top steel: half the span steel governs here
     top = _value(design, "slab.S1.detailing.supportA_top.as_req")
     assert top == pytest.approx(0.5 * span.bars.area_mm2_per_m, rel=REL)
 
 
-def test_coefficient_strip_uses_the_minus_20_percent_column() -> None:
+def test_coefficient_strip_uses_minus_20_percent_at_supports_and_0_at_spans() -> None:
     # Three 6.0 m spans, h 210, SDL 1.5, qk 5.0 (≤ 1.25 × 6.54): every condition met, and
-    # 0.3 % ≤ 100As/bd < 1 % in the end spans, so Table 3.28 at -20 % (115 mm, VERIFY) / ratio.
+    # 0.3 % ≤ 100As/bd < 1 %: Table 3.28 / ratio, at -20 % (125 mm) for the support bars and
+    # 0 % (155 mm) for the span bars (founder: Table 3.12 redistributes the supports only;
+    # was -20 % (115 mm) for every bar).
     strip = _strip(spans_mm=(6000.0,) * 3, thickness_mm=210.0, qk_N_per_mm2=5e-3)
     design = design_strip(strip, RULES)
     steps = _steps(design)
@@ -222,12 +225,18 @@ def test_coefficient_strip_uses_the_minus_20_percent_column() -> None:
     assert span.bars is not None
     pct = 100 * span.bars.area_mm2_per_m / (1000 * span.d_mm)
     assert 0.3 <= pct < 1.0
-    assert _spacing_limit(design, "span1") == pytest.approx(115 / pct, rel=REL)
-    assert "-20 %" in steps["slab.S1.detailing.span1.spacing_max"].formula
+    assert _spacing_limit(design, "span1") == pytest.approx(155 / pct, rel=REL)
+    assert "at 0 %" in steps["slab.S1.detailing.span1.spacing_max"].formula
+    support = next(s for s in design.sections if s.action.location == "supportB")
+    assert support.bars is not None
+    pct = 100 * support.bars.area_mm2_per_m / (1000 * support.d_mm)
+    assert 0.3 <= pct < 1.0
+    assert _spacing_limit(design, "supportB") == pytest.approx(125 / pct, rel=REL)
+    assert "-20 %" in steps["slab.S1.detailing.supportB.spacing_max"].formula
 
 
 def test_solver_strip_uses_the_0_percent_column() -> None:
-    # Same slab on two spans: solver, Table 3.28 at 0 % (160 mm) / ratio
+    # Same slab on two spans: solver, Table 3.28 at 0 % (155 mm; was 160) / ratio
     strip = _strip(spans_mm=(6000.0,) * 2, thickness_mm=210.0, qk_N_per_mm2=5e-3)
     design = design_strip(strip, RULES)
     assert "slab.S1.analysis.redistribution" not in _steps(design)
@@ -235,7 +244,7 @@ def test_solver_strip_uses_the_0_percent_column() -> None:
     assert span.bars is not None
     pct = 100 * span.bars.area_mm2_per_m / (1000 * span.d_mm)
     assert 0.3 <= pct < 1.0
-    assert _spacing_limit(design, "supportB") == pytest.approx(160 / pct, rel=REL)
+    assert _spacing_limit(design, "supportB") == pytest.approx(155 / pct, rel=REL)
     assert "0 %" in _steps(design)["slab.S1.detailing.supportB.spacing_max"].formula
 
 

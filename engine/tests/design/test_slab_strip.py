@@ -38,6 +38,7 @@ class Calls:
     distribution: list[tuple[float, float]] = field(default_factory=list)
     nominal: list[tuple[str, float, float]] = field(default_factory=list)
     redistribution: set[float] = field(default_factory=set)
+    redistribution_at: dict[str, float] = field(default_factory=dict)
 
 
 def _info(key: str, value: float | str = "-", **check: float) -> CalcStep:
@@ -101,6 +102,7 @@ class FakeRules:
         redistribution_percent: float,
     ) -> tuple[Steps, BarSpacing | None]:
         self.calls.redistribution.add(redistribution_percent)
+        self.calls.redistribution_at[location] = redistribution_percent
         bars = select_bar_spacing(as_mm2, strip.bar_sizes_mm, strip.spacings_mm, lambda _: 300.0)
         return (_info(f"{location}.bars"),), bars
 
@@ -120,6 +122,7 @@ class FakeRules:
         self, strip: SlabStrip, d_mm: float, main_as_mm2: float, redistribution_percent: float
     ) -> Steps:
         self.calls.redistribution.add(redistribution_percent)
+        self.calls.redistribution_at["distribution"] = redistribution_percent
         self.calls.distribution.append((d_mm, main_as_mm2))
         return (_info("distribution"),)
 
@@ -132,6 +135,7 @@ class FakeRules:
         redistribution_percent: float,
     ) -> Steps:
         self.calls.redistribution.add(redistribution_percent)
+        self.calls.redistribution_at[f"{location}_top"] = redistribution_percent
         self.calls.nominal.append((location, span_mm, bottom_as_mm2))
         return (_info(f"{location}.top"),)
 
@@ -266,7 +270,7 @@ def test_coefficient_actions_replace_the_solver() -> None:
     assert [(loc, v) for loc, _, v, _ in rules.calls.shear] == [("span1-left", 12 * KN)]
 
 
-def test_every_bar_check_gets_the_redistribution_of_the_actions() -> None:
+def test_support_bars_get_the_redistribution_and_span_bars_none() -> None:
     solver = FakeRules()
     design_strip(_strip(), solver)
     assert solver.calls.redistribution == {0.0}
@@ -275,13 +279,22 @@ def test_every_bar_check_gets_the_redistribution_of_the_actions() -> None:
         (
             MomentAction("span1", "sagging", 0, None, 10 * KNM, "Table"),
             MomentAction("span2", "sagging", 1, None, 10 * KNM, "Table"),
+            MomentAction("supportB", "hogging", -1, 1, 10 * KNM, "Table"),
         ),
         (),
         -20.0,
     )
     coefficients = FakeRules(coefficients=actions)
     design_strip(_strip(), coefficients)
-    assert coefficients.calls.redistribution == {-20.0}  # main, distribution and top bars
+    # founder: Table 3.12 redistributes the support moments only (was -20 % for every bar)
+    assert coefficients.calls.redistribution_at == {
+        "span1": 0.0,
+        "span2": 0.0,
+        "supportB": -20.0,
+        "distribution": 0.0,
+        "supportA_top": -20.0,
+        "supportC_top": -20.0,
+    }
 
 
 def test_thickness_suggestion_is_the_smallest_passing_step() -> None:

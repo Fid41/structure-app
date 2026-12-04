@@ -4,10 +4,9 @@ Panel 4.0 m × 5.0 m (ly/lx 1.25), h 175, cover 25, C30, fy 460, SDL 1.5, qk 2.5
 24 kN/m³: gk = 0.175 × 24 + 1.5 = 5.7, n = 1.4 × 5.7 + 1.6 × 2.5 = 11.98 kN/m². Edges round
 it B1 (long), B2 (short), B3 (long), B4 (short); B1 and B4 discontinuous.
 
-The coefficients are PLACEHOLDER values (tests/fixtures/two_way_placeholder.py), so these
-tests check conditions, method choice, citations, spacing column and torsion steel, never
-BS 8110 coefficient values. Tests that need the real Tables 3.13-3.15 are skipped until the
-founder enters them. All rules VERIFY.
+Most tests run on PLACEHOLDER coefficients (tests/fixtures/two_way_placeholder.py) to
+check conditions, method choice, citations, spacing column and torsion steel; the hand
+checks use the entered BS 8110-1 Tables 3.13-3.15 (docs/verification/bs8110-tables.md).
 """
 
 from dataclasses import replace
@@ -67,7 +66,7 @@ def with_b2(gk: float = GK, span: float | None = None) -> SlabPanel:
 
 def test_two_way_slabs_are_refused_until_the_tables_are_entered() -> None:
     with pytest.raises(DesignInputError, match=r"Tables 3\.13-3\.15, which are not entered"):
-        design_panel(panel(), BS8110PanelRules(SLAB))
+        design_panel(panel(), BS8110PanelRules(SLAB, None))
 
 
 def test_conditions_are_printed_and_a_restrained_panel_uses_table_3_14() -> None:
@@ -82,7 +81,7 @@ def test_conditions_are_printed_and_a_restrained_panel_uses_table_3_14() -> None
     conditions = [
         k for k in s if k.startswith("analysis.two_way.") and k != "analysis.two_way.ratio"
     ]
-    assert len(conditions) == 5 and all("cl. 3.5.3.4" in s[k].clause for k in conditions)
+    assert len(conditions) == 5 and all("cl. 3.5.3.5" in s[k].clause for k in conditions)
     method = s["analysis.method"].value
     assert method == "Table 3.14 restrained panel: two adjacent edges discontinuous"
     assert s["analysis.n"].value == pytest.approx(11.98)
@@ -113,7 +112,7 @@ def test_each_condition_decides_the_method(b2: dict[str, float], met: bool) -> N
     else:
         assert text(s["analysis.method"]).startswith("Table 3.13 simply supported")
         assert design.warnings == (
-            "S1: a cl. 3.5.3.4 condition is not met: span moments from Table 3.13 (simply "
+            "S1: a cl. 3.5.3.5 condition is not met: span moments from Table 3.13 (simply "
             "supported), nominal top steel at every edge",
         )
         assert {sec.action.location for sec in design.sections} == {"x_span", "y_span"}
@@ -140,10 +139,11 @@ def test_a_continuous_edge_needs_the_adjacent_panel() -> None:
         design_panel(panel(edges=edges), RULES)
 
 
-def test_spacing_uses_the_table_3_28_minus_20_percent_column() -> None:
+def test_spacing_uses_the_table_3_28_0_percent_column() -> None:
+    # no redistribution of Table 3.14 moments (cl. 3.5.3.5 rule 2; was the -20 % column)
     s = steps(design_panel(panel(), RULES))
     spacing = [v for k, v in s.items() if k.endswith(".spacing_max")]
-    assert spacing and all("Table 3.28 at -20 % redistribution" in v.formula for v in spacing)
+    assert spacing and all("Table 3.28 at 0 % redistribution" in v.formula for v in spacing)
 
 
 def test_corner_torsion_steel() -> None:
@@ -169,16 +169,54 @@ def test_steps_have_unique_ids_and_clauses() -> None:
     assert all(s.clause for s in design.result.steps)
 
 
-@pytest.mark.skip(reason="pending: the founder's BS 8110 Tables 3.13-3.15 and a published example")
+def test_hand_check_with_the_entered_tables() -> None:
+    """Founder-style hand check on BS 8110-1 Tables 3.14 / 3.15 (docs/verification/
+    bs8110-tables.md), worked here, not by an engineer: corner panel (case 4), ly/lx 1.25
+    (midway between the 1.2 and 1.3 columns), n 11.98 kN/m², lx 4 m, n lx² = 191.68 kN·m:
+      βsx+ (0.047 + 0.051)/2 = 0.049 → 9.392; βsx- (0.063 + 0.069)/2 = 0.066 → 12.651;
+      βsy+ 0.034 → 6.517; βsy- 0.045 → 8.626 kN·m;
+      n lx = 47.92 kN: βvx cont (0.47 + 0.50)/2 = 0.485 → 23.241; βvx disc (0.31 + 0.33)/2
+      = 0.32 → 15.334; βvy cont 0.40 → 19.168; βvy disc 0.26 → 12.459 kN."""
+    s = steps(design_panel(panel(), BS8110PanelRules(SLAB)))
+    expected = {
+        "analysis.x_span.M": 9.39232,
+        "analysis.edge_B3.M": 12.65088,
+        "analysis.y_span.M": 6.51712,
+        "analysis.edge_B2.M": 8.6256,
+        "analysis.edge_B1.V": 15.3344,
+        "analysis.edge_B3.V": 23.2412,
+        "analysis.edge_B2.V": 19.168,
+        "analysis.edge_B4.V": 12.4592,
+    }
+    for key, value in expected.items():
+        assert s[key].value == pytest.approx(value, rel=1e-6), key
+
+
+def test_hand_check_table_3_13_fallback() -> None:
+    """A failed condition: Table 3.13 at ly/lx 1.25: αsx (0.084 + 0.093)/2 = 0.0885 →
+    16.964, αsy (0.059 + 0.055)/2 = 0.057 → 10.926 kN·m; shears as case 9: βvx (0.39 +
+    0.41)/2 = 0.40 → 19.168, βvy 0.33 → 15.814 kN."""
+    s = steps(design_panel(with_b2(span=5000.0 * 1.2), BS8110PanelRules(SLAB)))
+    assert s["analysis.x_span.M"].value == pytest.approx(16.96368, rel=1e-6)
+    assert s["analysis.y_span.M"].value == pytest.approx(10.92576, rel=1e-6)
+    assert s["analysis.edge_B1.V"].value == pytest.approx(19.168, rel=1e-6)
+    assert s["analysis.edge_B2.V"].value == pytest.approx(15.8136, rel=1e-6)
+
+
+@pytest.mark.skip(
+    reason="pending: a published BS 8110 two-way example (book, page) from the founder"
+)
 def test_published_two_way_example_interior_panel() -> None:
     """Two published examples (different edge cases) within 2 %, plus the founder's Excel."""
 
 
-@pytest.mark.skip(reason="pending: the founder's BS 8110 Tables 3.13-3.15 and a published example")
+@pytest.mark.skip(
+    reason="pending: a published BS 8110 two-way example (book, page) from the founder"
+)
 def test_published_two_way_example_corner_panel() -> None:
     """Second published example: a corner panel (two adjacent edges discontinuous)."""
 
 
-@pytest.mark.skip(reason="pending: the founder's Tables 3.13-3.15 and Excel slab sheet")
+@pytest.mark.skip(reason="pending: the founder's Excel slab sheet (two-way)")
 def test_founder_excel_two_way_panel() -> None:
     """Second source for both examples: the founder's Excel slab sheet."""

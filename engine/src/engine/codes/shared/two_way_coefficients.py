@@ -3,7 +3,7 @@
 BS 8110-1 Tables 3.13 (simply supported, corners free to lift), 3.14 (restrained panels,
 moments) and 3.15 (restrained panels, shear) are used by BS 8110 projects and, per UK
 practice (Concrete Centre), by EC2 projects; each code cites them its own way. The values
-are entered by the founder from the code: none are written here from memory.
+are the founder's transcription (docs/verification/bs8110-tables.md), never recalled ones.
 """
 
 from collections.abc import Mapping, Sequence
@@ -140,6 +140,110 @@ def simply_supported(tables: TwoWayTables, ratio: float) -> PanelCoefficients:
     )
 
 
-# VERIFY: the founder enters BS 8110-1 Tables 3.13, 3.14 and 3.15 here; until then two-way
-# slabs are refused with a message (never designed with recalled values).
-ENTERED_TABLES: TwoWayTables | None = None
+# BS 8110-1:1997 Tables 3.13, 3.14 and 3.15 as transcribed in docs/verification/
+# bs8110-tables.md (founder's copy, cross-checked against equations 12, 13 and 16).
+_RATIOS = (1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2.0)
+_CASES = {
+    "interior panel": RestrainedCase(
+        (0.031, 0.037, 0.042, 0.046, 0.050, 0.053, 0.059, 0.063),
+        (0.024, 0.028, 0.032, 0.035, 0.037, 0.040, 0.044, 0.048),
+        0.032,
+        0.024,
+        (0.33, 0.36, 0.39, 0.41, 0.43, 0.45, 0.48, 0.50),
+        None,
+        0.33,
+        None,
+    ),
+    "one short edge discontinuous": RestrainedCase(
+        (0.039, 0.044, 0.048, 0.052, 0.055, 0.058, 0.063, 0.067),
+        (0.029, 0.033, 0.036, 0.039, 0.041, 0.043, 0.047, 0.050),
+        0.037,
+        0.028,
+        (0.36, 0.39, 0.42, 0.44, 0.45, 0.47, 0.50, 0.52),
+        None,
+        0.36,
+        0.24,
+    ),
+    "one long edge discontinuous": RestrainedCase(
+        (0.039, 0.049, 0.056, 0.062, 0.068, 0.073, 0.082, 0.089),
+        (0.030, 0.036, 0.042, 0.047, 0.051, 0.055, 0.062, 0.067),
+        0.037,
+        0.028,
+        (0.36, 0.40, 0.44, 0.47, 0.49, 0.51, 0.55, 0.59),
+        (0.24, 0.27, 0.29, 0.31, 0.32, 0.34, 0.36, 0.38),
+        0.36,
+        None,
+    ),
+    "two adjacent edges discontinuous": RestrainedCase(
+        (0.047, 0.056, 0.063, 0.069, 0.074, 0.078, 0.087, 0.093),
+        (0.036, 0.042, 0.047, 0.051, 0.055, 0.059, 0.065, 0.070),
+        0.045,
+        0.034,
+        (0.40, 0.44, 0.47, 0.50, 0.52, 0.54, 0.57, 0.60),
+        (0.26, 0.29, 0.31, 0.33, 0.34, 0.35, 0.38, 0.40),
+        0.40,
+        0.26,
+    ),
+    "two short edges discontinuous": RestrainedCase(
+        (0.046, 0.050, 0.054, 0.057, 0.060, 0.062, 0.067, 0.070),
+        (0.034, 0.038, 0.040, 0.043, 0.045, 0.047, 0.050, 0.053),
+        None,
+        0.034,
+        (0.40, 0.43, 0.45, 0.47, 0.48, 0.49, 0.52, 0.54),
+        None,
+        None,
+        0.26,
+    ),
+    "two long edges discontinuous": RestrainedCase(
+        None,
+        (0.034, 0.046, 0.056, 0.065, 0.072, 0.078, 0.091, 0.100),
+        0.045,
+        0.034,
+        None,
+        (0.26, 0.30, 0.33, 0.36, 0.38, 0.40, 0.44, 0.47),
+        0.40,
+        None,
+    ),
+    # Table 3.15 prints rows 7 and 8 as "(one long / short edge discontinuous)"; their
+    # values (βvx continuous on a long edge, βvy continuous on a short edge) are cases 7
+    # and 8 of Table 3.14, mapped here by the edge conditions (founder).
+    "three edges discontinuous (one long edge continuous)": RestrainedCase(
+        (0.057, 0.065, 0.071, 0.076, 0.081, 0.084, 0.092, 0.098),
+        (0.043, 0.048, 0.053, 0.057, 0.060, 0.063, 0.069, 0.074),
+        None,
+        0.044,
+        (0.45, 0.48, 0.51, 0.53, 0.55, 0.57, 0.60, 0.63),
+        (0.30, 0.32, 0.34, 0.35, 0.36, 0.37, 0.39, 0.41),
+        None,
+        0.29,
+    ),
+    "three edges discontinuous (one short edge continuous)": RestrainedCase(
+        None,
+        (0.042, 0.054, 0.063, 0.071, 0.078, 0.084, 0.096, 0.105),
+        0.058,
+        0.044,
+        None,
+        (0.29, 0.33, 0.36, 0.38, 0.40, 0.42, 0.45, 0.48),
+        0.45,
+        0.30,
+    ),
+    "four edges discontinuous": RestrainedCase(
+        None,
+        (0.055, 0.065, 0.074, 0.081, 0.087, 0.092, 0.103, 0.111),
+        None,
+        0.056,
+        None,
+        (0.33, 0.36, 0.39, 0.41, 0.43, 0.45, 0.48, 0.50),
+        None,
+        0.33,
+    ),
+}
+ENTERED_TABLES: TwoWayTables | None = TwoWayTables(
+    source="BS 8110-1:1997 Tables 3.13-3.15 (docs/verification/bs8110-tables.md)",
+    moment_ratios=_RATIOS,
+    shear_ratios=_RATIOS,
+    cases=_CASES,
+    simple_ratios=_RATIOS,
+    alpha_sx=(0.062, 0.074, 0.084, 0.093, 0.099, 0.104, 0.113, 0.118),
+    alpha_sy=(0.062, 0.061, 0.059, 0.055, 0.051, 0.046, 0.037, 0.029),
+)

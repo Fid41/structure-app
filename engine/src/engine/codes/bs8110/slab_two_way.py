@@ -1,6 +1,6 @@
 """BS 8110-1 two-way slab rules (spec 19 step 2b, unit 5.2).
 
-Restrained panels: Table 3.14 moments and Table 3.15 shears where every cl. 3.5.3.4
+Restrained panels: Table 3.14 moments and Table 3.15 shears where every cl. 3.5.3.5
 condition holds (printed met / not met); otherwise Table 3.13 span moments with nominal
 top steel at every edge and a warning (founder). Corner torsion steel to cl. 3.5.3.5.
 Sections, bars, shear, span/depth and nominal top steel are the one-way slab rules.
@@ -58,9 +58,9 @@ class BS8110PanelRules:
         if restrained:
             method = f"Table 3.14 restrained panel: {case}"
         else:
-            method = "Table 3.13 simply supported (cl. 3.5.3.4 condition not met)"
+            method = "Table 3.13 simply supported (cl. 3.5.3.5 condition not met)"
             warnings = (
-                f"{panel.element_id}: a cl. 3.5.3.4 condition is not met: span moments from "
+                f"{panel.element_id}: a cl. 3.5.3.5 condition is not met: span moments from "
                 "Table 3.13 (simply supported), nominal top steel at every edge",
             )
         ratio_step = self.slab._step(
@@ -101,7 +101,6 @@ class BS8110PanelRules:
             self.slab.code.clause(method_ref),
             self.slab.code.clause(f.SLAB_TWO_WAY_SHEAR_TABLE),
             warnings,
-            f.SLAB_COEFF_REDISTRIBUTION_PERCENT,  # Table 3.28 -20 % column (founder)
         )
 
     def torsion(

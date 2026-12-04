@@ -12,9 +12,64 @@ from engine.codes.shared import two_way_coefficients as tw
 from engine.design.errors import DesignInputError
 from fixtures.two_way_placeholder import PLACEHOLDER_TABLES
 
+# Number of discontinuous edges of each Table 3.14 case (for equation 16).
+HALF_UNIT = 5e-4 + 1e-9  # values printed to 3 decimal places
+_DISCONTINUOUS = dict(zip(tw.PANEL_CASES, (0, 1, 1, 2, 2, 2, 3, 3, 4), strict=True))
 
-def test_production_holds_no_table_values() -> None:
-    assert tw.ENTERED_TABLES is None
+
+def _entered() -> tw.TwoWayTables:
+    assert tw.ENTERED_TABLES is not None
+    return tw.ENTERED_TABLES
+
+
+def test_entered_table_3_13_follows_equations_12_and_13() -> None:
+    """αsx = r⁴ / (8(1 + r⁴)), αsy = r² / (8(1 + r⁴)) with r = ly/lx, printed to 3 places
+    (docs/verification/bs8110-tables.md; the table rounds 1/16 = 0.0625 down to 0.062)."""
+    tables = _entered()
+    for r, sx, sy in zip(tables.simple_ratios, tables.alpha_sx, tables.alpha_sy, strict=True):
+        assert sx == pytest.approx(r**4 / (8 * (1 + r**4)), abs=6e-4)
+        assert sy == pytest.approx(r**2 / (8 * (1 + r**4)), abs=6e-4)
+
+
+def test_entered_table_3_14_long_span_follows_equation_16_and_the_4_3_rule() -> None:
+    """βsy (mid-span) = (24 + 2Nd + 1.5Nd²)/1000; support βsy = 4/3 × that (unrounded)."""
+    for name, case in _entered().cases.items():
+        nd = _DISCONTINUOUS[name]
+        equation_16 = (24 + 2 * nd + 1.5 * nd**2) / 1000
+        assert case.bsy_positive == pytest.approx(equation_16, abs=HALF_UNIT)
+        if case.bsy_negative is not None:
+            assert case.bsy_negative == pytest.approx(4 / 3 * equation_16, abs=HALF_UNIT)
+
+
+def test_entered_values_from_the_transcription() -> None:
+    tables, ratios = _entered(), _entered().moment_ratios
+    assert ratios == (1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2.0)
+    corner = tables.cases["two adjacent edges discontinuous"]
+    assert corner.bsx_positive[3] == 0.051 and corner.bsx_negative == (
+        0.047,
+        0.056,
+        0.063,
+        0.069,
+        0.074,
+        0.078,
+        0.087,
+        0.093,
+    )
+    assert tables.cases["four edges discontinuous"].bsx_positive[-1] == 0.111
+    assert (tables.alpha_sx[0], tables.alpha_sy[-1]) == (0.062, 0.029)
+
+
+def test_table_3_15_rows_7_and_8_follow_the_edge_conditions() -> None:
+    """The printed labels of rows 7 and 8 are swapped; the engine names the case from the
+    edges, so one continuous long edge carries βvx continuous (row 7) and one continuous
+    short edge βvy continuous (row 8)."""
+    cases = _entered().cases
+    long_cont = cases[tw.panel_case_name(2, 1)]
+    assert tw.panel_case_name(2, 1) == "three edges discontinuous (one long edge continuous)"
+    assert long_cont.bvx_continuous is not None and long_cont.bvx_continuous[0] == 0.45
+    assert long_cont.bvy_continuous is None
+    short_cont = cases[tw.panel_case_name(1, 2)]
+    assert short_cont.bvy_continuous == 0.45 and short_cont.bvx_continuous is None
 
 
 @pytest.mark.parametrize(

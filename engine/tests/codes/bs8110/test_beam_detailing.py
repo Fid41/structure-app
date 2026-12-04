@@ -3,7 +3,8 @@
 Sources:
 - Founder's hand check (2026-11-12): fy 460, b 300, h 600, cover 30, Y10 links, hagg 20,
   As,req 936 → As,min 234, As,max 7200, 3Y20 (942), clear spacing 80 mm (min 25,
-  max 160) ✓.
+  max 160) ✓. Table 3.28 corrected from the founder's copy (docs/verification/
+  bs8110-tables.md, 2026-12-04): fy 460 at 0 % is 155 (was 160), fy 250 is 280 (was 300).
 - Durability is edition-aware (founder, 2026-11-12): Table 3.3 under "1997 original";
   an info step (BS 8500, not automated) under "Amd 3 (2007)".
 - Other cases: hand calculations from Tables 3.3, 3.25, 3.28 and cl. 3.12.6.1, 3.12.11.1,
@@ -102,7 +103,7 @@ def test_founder_hand_check() -> None:
     assert _limit(s["as_max"]) == pytest.approx(7200.0, rel=REL)
     assert _num(s["spacing_min"]) == pytest.approx(80.0, rel=REL)
     assert _limit(s["spacing_min"]) == 25.0
-    assert _limit(s["spacing_max"]) == 160.0
+    assert _limit(s["spacing_max"]) == 155.0
     assert r.compression_bars is None and r.as2_prov_mm2 == 0.0
     assert r.status == "pass"
 
@@ -137,12 +138,12 @@ def test_flanged_minimum_tension_steel(bf_mm: float, face: Face, kind: str, as_m
 
 
 def test_mild_steel_columns() -> None:
-    # fy 250: 0.24 % × 300 × 600 = 432; max clear 300; bars labelled R.
+    # fy 250: 0.24 % × 300 × 600 = 432; max clear 280 (Table 3.28, 0 %); bars labelled R.
     # 4R12 452 (gap (220 - 48)/3 = 57) beats 6R10 471 and 3R16 603.
     r = _detail(as_req_mm2=100.0, materials=BeamMaterials(30.0, 250.0))
     s = _steps(r)
     assert _num(s["as_min"]) == pytest.approx(432.0, rel=REL)
-    assert _limit(s["spacing_max"]) == 300.0
+    assert _limit(s["spacing_max"]) == 280.0
     assert s["bars"].value == "4R12"
 
 
@@ -207,7 +208,7 @@ def test_no_arrangement_fits() -> None:
 
 def test_maximum_spacing_is_checked_on_a_wide_beam() -> None:
     # b 600, As,req 500: smallest 7Y10 (549.8); 5Y12 (565.5 ≤ 659.7) has fewer bars → 5Y12,
-    # gap (520 - 60)/4 = 115 ≤ 160.
+    # gap (520 - 60)/4 = 115 ≤ 155.
     section = BeamSection(b_mm=600.0, h_mm=600.0, d_mm=540.0, d2_mm=50.0)
     r = _detail(as_req_mm2=500.0, section=section, inputs=Y10_INPUTS)
     s = _steps(r)
@@ -538,3 +539,14 @@ def test_mixed_layer_spacing_uses_the_sum_of_bar_sizes() -> None:
     st = _steps(_detail(tension_bars=BarArrangement(3, 20.0, 2, 16.0)))
     assert st["spacing_min"].substituted == "(300 - 2 × 30 - 2 × 10 - 92) / (5 - 1), min 25"
     assert _num(st["spacing_min"]) == pytest.approx(32.0)
+
+
+def test_mixed_layers_never_hold_bars_the_spacing_rules_would_ignore() -> None:
+    """Cl. 3.12.11.2.2 ignores bars smaller than 0.45 × the largest bar in the spacing rules
+    (docs/verification/bs8110-tables.md). The practice rule (at most two sizes down) keeps
+    every bar a mixed layer may hold at ≥ 0.6 × its corner bars, so counting every bar in
+    the clear spacing is right; this guards that the rule is not widened unnoticed."""
+    from engine.detailing.bars import BAR_DIAMETERS_MM, _mixable
+
+    pairs = [(a, b) for a in BAR_DIAMETERS_MM for b in BAR_DIAMETERS_MM if _mixable(a, b)]
+    assert pairs and min(small / large for large, small in pairs) >= 0.45

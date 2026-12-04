@@ -86,8 +86,8 @@ class Actions:
     steps: tuple[CalcStep, ...]
     moments: tuple[MomentAction, ...]
     shears: tuple[ShearAction, ...]
-    # moment redistribution the actions include (negative: reduced at supports); every
-    # bar spacing of the strip is checked for it
+    # moment redistribution at the supports (negative: reduced); support bars (hogging and
+    # top steel at simple ends) are checked for it, span bars for 0 %
     redistribution_percent: float = 0.0
 
 
@@ -207,7 +207,7 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
         actions = _solver_actions(strip, gk, rules.code)
     steps += actions.steps
     sections = {
-        a.location: settle_section(strip, rules, a, actions.redistribution_percent)
+        a.location: settle_section(strip, rules, a, _redistribution(actions, a))
         for a in actions.moments
     }
     for section in sections.values():
@@ -230,7 +230,7 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
         bar = main.bars.diameter_mm if main.bars else 0.0
         d_dist = main.d_mm - bar / 2 - min(strip.bar_sizes_mm) / 2
         main_as = main.bars.area_mm2_per_m if main.bars else 0.0
-        steps += rules.distribution(strip, d_dist, main_as, actions.redistribution_percent)
+        steps += rules.distribution(strip, d_dist, main_as, 0.0)  # span steel
     last = len(strip.spans_mm)
     for support, span, condition in ((0, 0, strip.start), (last, last - 1, strip.end)):
         bars = sag[span].bars
@@ -244,6 +244,12 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
     }
     result = DesignResult.from_steps(tuple(steps), (), labels)
     return SlabStripDesign(result, tuple(sections.values()))
+
+
+def _redistribution(actions: Actions, a: MomentAction) -> float:
+    """Support (hogging) moments carry the strip's redistribution; span moments none
+    (founder, Table 3.12: redistribution at the supports)."""
+    return actions.redistribution_percent if a.face == "hogging" else 0.0
 
 
 def self_weight_N_per_mm2(strip: SlabStrip) -> float:
