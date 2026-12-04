@@ -363,3 +363,24 @@ MAX_CLEAR_MM_MINUS_20_PERCENT = MappingProxyType(
 SLAB_NOMINAL_TOP_RATIO = 0.5  # BS 8110-1:1997 cl. 3.12.10.3.2
 SLAB_NOMINAL_TOP_SPAN_RATIO = 0.1  # BS 8110-1:1997 cl. 3.12.10.3.2
 SLAB_NOMINAL_TOP_BAR_DIAMETERS = 45.0  # BS 8110-1:1997 cl. 3.12.10.3.2
+
+# --- Two-way slabs (spec 19 step 2b), all VERIFY ---------------------------------------
+# Coefficients: Tables 3.13 / 3.14 / 3.15 (data in `codes/shared/two_way_coefficients.py`,
+# entered by the founder). Restrained panels (Table 3.14) where every cl. 3.5.3.4
+# condition holds; otherwise span moments from Table 3.13 (founder, no refusal).
+SLAB_TWO_WAY_SIMPLE_TABLE = "Table 3.13"
+SLAB_TWO_WAY_MOMENT_TABLE = "Table 3.14"
+SLAB_TWO_WAY_SHEAR_TABLE = "Table 3.15"
+SLAB_TWO_WAY_CONDITIONS_CLAUSE = "cl. 3.5.3.4"
+SLAB_TORSION_CLAUSE = "cl. 3.5.3.5"
+# Bar spacing of two-way panels: the Table 3.28 -20 % column, as one-way coefficient
+# strips (founder, VERIFY).
+# Adjacent panels: spans perpendicular to the common edge within 15 % (founder) and
+# characteristic loads (gk + qk) within 15 % ("approximately equal", founder practice).
+SLAB_TWO_WAY_SPAN_DIFFERENCE = 0.15  # BS 8110-1:1997 cl. 3.5.3.4, VERIFY
+SLAB_TWO_WAY_LOAD_DIFFERENCE = 0.15  # BS 8110-1:1997 cl. 3.5.3.4, practice, VERIFY
+# Corner torsion steel in each of four layers (top and bottom, both ways) over lx/5:
+# 3/4 of the maximum mid-span steel where both edges are discontinuous, 1/2 where one is.
+SLAB_TORSION_BOTH_DISCONTINUOUS = 0.75  # BS 8110-1:1997 cl. 3.5.3.5, VERIFY
+SLAB_TORSION_ONE_DISCONTINUOUS = 0.5  # BS 8110-1:1997 cl. 3.5.3.5, VERIFY
+SLAB_TORSION_EXTENT_RATIO = 0.2  # BS 8110-1:1997 cl. 3.5.3.5 (lx / 5), VERIFY

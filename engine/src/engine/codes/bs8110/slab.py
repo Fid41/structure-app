@@ -376,7 +376,7 @@ class BS8110SlabRules:
             clear = min(clear, table if pct >= f.SLAB_SPACING_FULL_TABLE_PCT else table / pct)
         return clear + bars.diameter_mm  # centre-to-centre spacing
 
-    def _bars(
+    def bar_steps(
         self,
         strip: SlabStrip,
         key: str,
@@ -470,7 +470,7 @@ class BS8110SlabRules:
             as_req,
             "mm²",
         )
-        bar_steps, bars = self._bars(
+        bar_steps, bars = self.bar_steps(
             strip,
             location,
             d_mm,
@@ -616,7 +616,7 @@ class BS8110SlabRules:
         self, strip: SlabStrip, d_mm: float, main_as_mm2: float, redistribution_percent: float
     ) -> Steps:
         min_step, as_min = self._as_min(strip, "distribution")
-        bar_steps, _ = self._bars(
+        bar_steps, _ = self.bar_steps(
             strip,
             "distribution",
             d_mm,
@@ -652,7 +652,7 @@ class BS8110SlabRules:
             "mm²",
         )
         d_mm = strip.thickness_mm - strip.cover_mm - max(strip.bar_sizes_mm) / 2
-        bar_steps, bars = self._bars(
+        bar_steps, bars = self.bar_steps(
             strip, key, d_mm, area, "Top bars per metre", "as main bars", redistribution_percent
         )
         steps = [min_step, req, *bar_steps]
