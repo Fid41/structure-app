@@ -32,6 +32,8 @@ class SlabEdge:
     condition: EdgeCondition  # what the design uses
     overridden: bool
     reason: str
+    # slabs across the side and the length of it each covers (mm), for the design (step 3)
+    across: tuple[tuple[str, float], ...] = ()
 
 
 def _interval(p: Point, q: Point, seg_start: Point, seg_end: Point) -> tuple[float, float] | None:
@@ -115,7 +117,7 @@ def _edges(
         members = tuple(
             m for m in panel.members if any(_interval(p, q, a, b) for a, b in segments.get(m, []))
         )
-        across: list[str] = []
+        across: list[tuple[str, float]] = []
         spans: list[tuple[float, float]] = []
         for other_id, other in placed.items():
             if other_id == slab.id:
@@ -127,16 +129,17 @@ def _edges(
                 if (x := _interval(p, q, ring[k], ring[(k + 1) % len(ring)]))
             ]
             if found:
-                across.append(other_id)
+                across.append((other_id, _covered_mm(found)))
                 spans += found
         covered = _covered_mm(spans)
         if covered >= lengths[i] - NODE_MERGE_TOLERANCE_mm:
             detected: Detected = "continuous"
-            reason = f"slab {', '.join(across)} across"
+            reason = f"slab {', '.join(a for a, _ in across)} across"
         elif covered > 0:
             detected = "partly continuous"
+            names = ", ".join(a for a, _ in across)
             reason = (
-                f"slab {', '.join(across)} covers {covered:.0f} of {lengths[i]:.0f} mm: "
+                f"slab {names} covers {covered:.0f} of {lengths[i]:.0f} mm: "
                 "designed as discontinuous"
             )
         else:
@@ -164,6 +167,7 @@ def _edges(
                 condition,
                 chosen is not None,
                 reason,
+                tuple(across),
             )
         )
     return tuple(edges)

@@ -32,6 +32,7 @@ from engine.analysis.beam_model import LoadCase, SupportType
 from engine.analysis.calc_steps import support_label
 from engine.analysis.takedown import Takedown
 from engine.calc_trace import CalcStep, DesignResult, Suggestion, trace
+from engine.calc_trace.schemas import DesignResultModel
 from engine.codes.base import DesignCode, FlangeWidthInput, SpanType
 from engine.design.beam_geometry import Flange
 from engine.design.beam_results import bar_summary, diagram_data, suggestion_data
@@ -74,6 +75,34 @@ class BeamDesign:
     diagram: JsonValue = None  # its spans' BMD/SFD and peaks (`beam_results.diagram_data`)
     suggestions_data: tuple[JsonValue, ...] = ()  # with the edit that applies each
     bars: JsonValue = None  # bottom, top_start, top_end, links (`beam_results.bar_summary`)
+
+    @property
+    def element_id(self) -> str:
+        return self.beam_id
+
+    def stored(self) -> dict[str, JsonValue]:
+        """What the beam stores as `data.design` (spec 18 step 2a)."""
+        return {
+            "line": self.line_id,
+            "max_utilisation": DesignResultModel.from_domain(self.result).max_utilisation,
+            "sections": [
+                {
+                    "location": x.location,
+                    "kind": x.kind,
+                    "design_value": x.design_value,
+                    "d_mm": x.d_mm,
+                    "reinforcement": x.reinforcement,
+                    "status": x.status,
+                    "nominal": x.nominal,
+                    "element_id": x.element_id,
+                }
+                for x in self.sections
+            ],
+            "suggestions": list(self.suggestions_data),
+            "warnings": list(self.warnings),
+            "diagram": self.diagram,
+            "bars": self.bars,
+        }
 
 
 def code_inputs(project: Project) -> QuickBeamCode:

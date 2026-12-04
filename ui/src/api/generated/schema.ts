@@ -1976,7 +1976,12 @@ export interface components {
              *       "imposed_load_reduction": true,
              *       "length_unit": "mm",
              *       "name": "Untitled project",
-             *       "skip_io_labels": true
+             *       "skip_io_labels": true,
+             *       "slab_detailing": {
+             *         "assumed_bar_mm": 12,
+             *         "max_bar_mm": 16,
+             *         "min_bar_mm": 10
+             *       }
              *     }
              */
             settings: components["schemas"]["ProjectSettings"];
@@ -3491,7 +3496,12 @@ export interface components {
              *       "imposed_load_reduction": true,
              *       "length_unit": "mm",
              *       "name": "Untitled project",
-             *       "skip_io_labels": true
+             *       "skip_io_labels": true,
+             *       "slab_detailing": {
+             *         "assumed_bar_mm": 12,
+             *         "max_bar_mm": 16,
+             *         "min_bar_mm": 10
+             *       }
              *     }
              */
             settings: components["schemas"]["ProjectSettings"];
@@ -3663,6 +3673,14 @@ export interface components {
              * @default true
              */
             skip_io_labels: boolean;
+            /**
+             * @default {
+             *       "assumed_bar_mm": 12,
+             *       "max_bar_mm": 16,
+             *       "min_bar_mm": 10
+             *     }
+             */
+            slab_detailing: components["schemas"]["SlabDetailing"];
         };
         /**
          * QuickBeamRequest
@@ -4024,6 +4042,31 @@ export interface components {
              * @enum {string}
              */
             side: "left" | "right";
+        };
+        /**
+         * SlabDetailing
+         * @description Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 offered (founder);
+         *     practice values, editable; part of the design basis.
+         */
+        SlabDetailing: {
+            /**
+             * Assumed Bar Mm
+             * @default 12
+             * @enum {number}
+             */
+            assumed_bar_mm: 10 | 12 | 16;
+            /**
+             * Max Bar Mm
+             * @default 16
+             * @enum {number}
+             */
+            max_bar_mm: 10 | 12 | 16;
+            /**
+             * Min Bar Mm
+             * @default 10
+             * @enum {number}
+             */
+            min_bar_mm: 10 | 12 | 16;
         };
         /**
          * SlabEdgeOut

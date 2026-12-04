@@ -2425,7 +2425,12 @@
               "imposed_load_reduction": true,
               "length_unit": "mm",
               "name": "Untitled project",
-              "skip_io_labels": true
+              "skip_io_labels": true,
+              "slab_detailing": {
+                "assumed_bar_mm": 12.0,
+                "max_bar_mm": 16.0,
+                "min_bar_mm": 10.0
+              }
             }
           }
         },
@@ -6289,7 +6294,12 @@
               "imposed_load_reduction": true,
               "length_unit": "mm",
               "name": "Untitled project",
-              "skip_io_labels": true
+              "skip_io_labels": true,
+              "slab_detailing": {
+                "assumed_bar_mm": 12.0,
+                "max_bar_mm": 16.0,
+                "min_bar_mm": 10.0
+              }
             }
           },
           "soils": {
@@ -6539,6 +6549,14 @@
             "default": true,
             "title": "Skip Io Labels",
             "type": "boolean"
+          },
+          "slab_detailing": {
+            "$ref": "#/components/schemas/SlabDetailing",
+            "default": {
+              "assumed_bar_mm": 12.0,
+              "max_bar_mm": 16.0,
+              "min_bar_mm": 10.0
+            }
           }
         },
         "title": "ProjectSettings",
@@ -7444,6 +7462,44 @@
           "side"
         ],
         "title": "SlabCantilever",
+        "type": "object"
+      },
+      "SlabDetailing": {
+        "additionalProperties": false,
+        "description": "Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 offered (founder);\npractice values, editable; part of the design basis.",
+        "properties": {
+          "assumed_bar_mm": {
+            "default": 12.0,
+            "enum": [
+              10.0,
+              12.0,
+              16.0
+            ],
+            "title": "Assumed Bar Mm",
+            "type": "number"
+          },
+          "max_bar_mm": {
+            "default": 16.0,
+            "enum": [
+              10.0,
+              12.0,
+              16.0
+            ],
+            "title": "Max Bar Mm",
+            "type": "number"
+          },
+          "min_bar_mm": {
+            "default": 10.0,
+            "enum": [
+              10.0,
+              12.0,
+              16.0
+            ],
+            "title": "Min Bar Mm",
+            "type": "number"
+          }
+        },
+        "title": "SlabDetailing",
         "type": "object"
       },
       "SlabEdgeOut": {

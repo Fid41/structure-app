@@ -132,8 +132,11 @@ def test_one_slab_load_marks_its_lines_their_columns_and_pads(start: Project) ->
     edited = ok(load_cmd.edit_loads(start, [load.id], value=3.0e-3))
     expected = {bl} | lines(start, "L2", "y=0", "y=4500", "x=0", "x=6000")
     expected |= columns_and_pads(start, ALL_BUT_TOP_RIGHT)
+    # spec 19 step 3: the slabs sharing a beam with BL read its loads (edge conditions,
+    # shared top steel); their own status only, nothing below them
+    expected |= {slab(start, "L2", 9000, 2250), slab(start, "L2", 3000, 6750)}
     assert len(lines(start, "L2", "y=0", "y=4500", "x=0", "x=6000")) == 8
-    assert stale_after(edited) == expected  # 1 slab, 8 beams, 8 columns, 8 pads
+    assert stale_after(edited) == expected  # 3 slabs, 8 beams, 8 columns, 8 pads
 
 
 def test_edge_beam_size_marks_its_line_columns_pads_and_the_slab_it_bounds(
@@ -149,6 +152,7 @@ def test_edge_beam_size_marks_its_line_columns_pads_and_the_slab_it_bounds(
     expected = {slab(start, "L2", 3000, 2250)}
     expected |= lines(start, "L2", "y=0", "y=4500", "x=0", "x=6000")
     expected |= columns_and_pads(start, ALL_BUT_TOP_RIGHT)
+    expected |= {slab(start, "L2", 9000, 2250), slab(start, "L2", 3000, 6750)}  # BL's neighbours
     assert stale_after(edited) == expected
 
 
@@ -160,7 +164,7 @@ def test_internal_beam_size_marks_both_slabs_it_bounds(start: Project) -> None:
         if isinstance(e, Beam) and node(start, 6000, 0) in (e.start_node, e.end_node)
     }
     edited = ok(cmd.set_property(start, [b], "b_mm", 250))
-    expected = {slab(start, "L2", 3000, 2250), slab(start, "L2", 9000, 2250)}
+    expected = {slab(start, "L2", x, y) for x in (3000, 9000) for y in (2250, 6750)}  # + TL, TR
     expected |= lines(start, "L2", "y=0", "y=4500", "x=0", "x=6000", "x=12000")
     expected |= columns_and_pads(start, [(x, y) for x in XS for y in YS])
     assert stale_after(edited) == expected

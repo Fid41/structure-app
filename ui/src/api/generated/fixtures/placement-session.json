@@ -98,6 +98,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -790,6 +795,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -1568,6 +1578,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -2426,6 +2441,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -3291,6 +3311,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -4240,6 +4265,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -5275,6 +5305,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -6383,6 +6418,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -7584,6 +7624,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -8861,6 +8906,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -10229,6 +10279,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -11698,6 +11753,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -13280,6 +13340,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -14912,6 +14977,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -16537,6 +16607,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -18158,6 +18233,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -19786,6 +19866,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -21419,6 +21504,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -23051,6 +23141,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -24683,6 +24778,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -26305,6 +26405,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -27937,6 +28042,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -29559,6 +29669,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -31264,6 +31379,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -33077,6 +33197,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -35037,6 +35162,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -37004,6 +37134,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -38691,6 +38826,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -40646,6 +40786,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -42273,6 +42418,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -44003,6 +44153,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -45708,6 +45863,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -47334,6 +47494,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -49108,6 +49273,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -51025,6 +51195,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -52958,6 +53133,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -54873,6 +55053,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -56781,6 +56966,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -58709,6 +58899,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -60696,6 +60891,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -62679,6 +62879,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -64660,6 +64865,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -66650,6 +66860,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [
@@ -68635,6 +68850,11 @@
               "max_main_bar_mm": 25.0,
               "layer_gap_mm": 25.0,
               "supports_brittle_partitions": true
+            },
+            "slab_detailing": {
+              "assumed_bar_mm": 12.0,
+              "min_bar_mm": 10.0,
+              "max_bar_mm": 16.0
             }
           },
           "grids": [

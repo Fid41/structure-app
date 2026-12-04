@@ -34,6 +34,7 @@ from engine.codes.ec2.settings import (
 )
 from engine.codes.ec2.settings import SHORT_LABEL as EC2_SHORT_LABEL
 from engine.detailing.bars import BAR_DIAMETERS_MM, DEFAULT_BAR_MARK, BarMark
+from engine.detailing.slab_bars import SLAB_BAR_DIAMETERS_MM
 from engine.model.base import Finite, Frozen, Positive, Text, WholeMm
 from engine.model.elements import MAX_LINK_LEGS
 
@@ -255,6 +256,36 @@ class BeamDetailing(Frozen):
         return self
 
 
+_SLAB = SLAB_BAR_DIAMETERS_MM
+
+
+class SlabDetailing(Frozen):
+    """Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 offered (founder);
+    practice values, editable; part of the design basis."""
+
+    assumed_bar_mm: Annotated[
+        float, _schema_enum(_SLAB), _one_of("assumed slab bar", _SLAB, "mm", PRACTICE)
+    ] = 12.0
+    min_bar_mm: Annotated[
+        float, _schema_enum(_SLAB), _one_of("smallest slab bar", _SLAB, "mm", PRACTICE)
+    ] = 10.0
+    max_bar_mm: Annotated[
+        float, _schema_enum(_SLAB), _one_of("largest slab bar", _SLAB, "mm", PRACTICE)
+    ] = 16.0
+
+    @model_validator(mode="after")
+    def _bar_range(self) -> Self:
+        if self.max_bar_mm < self.min_bar_mm:
+            raise ValueError(
+                f"largest slab bar ({self.max_bar_mm:g} mm) must not be smaller than the "
+                f"smallest ({self.min_bar_mm:g} mm)"
+            )
+        return self
+
+    def bar_sizes_mm(self) -> tuple[float, ...]:
+        return tuple(d for d in SLAB_BAR_DIAMETERS_MM if self.min_bar_mm <= d <= self.max_bar_mm)
+
+
 class ProjectSettings(Frozen):
     name: Text = "Untitled project"
     client: Text = ""
@@ -279,6 +310,7 @@ class ProjectSettings(Frozen):
     # carried (`DesignCode.imposed_reduction`, spec 15 step 3); the engineer may turn it off.
     imposed_load_reduction: bool = True
     beam_detailing: BeamDetailing = BeamDetailing()
+    slab_detailing: SlabDetailing = SlabDetailing()
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""
@@ -311,7 +343,7 @@ class ProjectSettings(Frozen):
     def design_basis(self) -> tuple[object, ...]:
         """The settings a design depends on: the chosen code with its edition and materials,
         covers, bar mark (labels), the concrete unit weight (self-weight), imposed load
-        reduction and beam detailing. Name, client, engineer, display units, base level, grid
+        reduction, beam and slab detailing. Name, client, engineer, display units, base level, grid
         label style, length unit and the other code's values are not part of it."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
         return (
@@ -322,6 +354,7 @@ class ProjectSettings(Frozen):
             self.concrete_unit_weight_kN_per_m3,
             self.imposed_load_reduction,
             self.beam_detailing,
+            self.slab_detailing,
         )
 
 

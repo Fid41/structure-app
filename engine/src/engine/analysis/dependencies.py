@@ -21,7 +21,7 @@ import hashlib
 import json
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from graphlib import TopologicalSorter
 
 from engine.analysis.beam_lines import beam_lines, line_position
@@ -41,6 +41,8 @@ class DependencyGraph:
     members: Mapping[str, tuple[str, ...]]  # node → the element ids it stands for
     upstream: Mapping[str, frozenset[str]]  # node → nodes whose loads reach it
     own: Mapping[str, JsonObject]  # node → own inputs (with design geometry)
+    # node → inputs of its own design only, not passed to what it loads (a slab's neighbours)
+    local: Mapping[str, JsonObject] = field(default_factory=dict)
 
     def order(self) -> tuple[str, ...]:
         """Nodes upstream first (load order), for re-running out-of-date elements."""
@@ -127,6 +129,21 @@ def dependency_graph(project: Project) -> DependencyGraph:
             }
 
     holders = _holders_at(elements, order)
+    slab_by_id = {e.id: e for e in elements.values() if isinstance(e, Slab)}
+    local: dict[str, JsonObject] = {}
+    for slab_id, related in _slab_neighbours(elements, nodes).items():
+        local[slab_id] = {}
+        local[slab_id]["neighbours"] = sorted(
+            _canonical(
+                {
+                    "own": own(slab_by_id[s]),
+                    "supports": [
+                        geometry(elements[b]) for b in slab_by_id[s].boundary if b in elements
+                    ],
+                }
+            )
+            for s in related
+        )
     for e in elements.values():
         if isinstance(e, Slab):
             owns[e.id]["supports"] = [geometry(elements[b]) for b in e.boundary if b in elements]
@@ -140,7 +157,8 @@ def dependency_graph(project: Project) -> DependencyGraph:
             for target in _landing(project, e, order, holders, failed, line_keys):
                 upstream[target].add(e.id)
     all_nodes = set(members) | set(upstream)
-    return DependencyGraph(members, {k: frozenset(upstream.get(k, ())) for k in all_nodes}, owns)
+    upstream_of = {k: frozenset(upstream.get(k, ())) for k in all_nodes}
+    return DependencyGraph(members, upstream_of, owns, local)
 
 
 def input_hashes(project: Project) -> dict[str, str]:
@@ -158,7 +176,11 @@ def input_hashes(project: Project) -> dict[str, str]:
     except Exception:  # a cycle (CycleError) or anything unexpected: mark everything stale
         whole = hashlib.sha256((basis + _canonical(project.model_dump(mode="json"))).encode())
         return {e.id: whole.hexdigest() for e in project.elements}
-    return {e: done[node] for node, ids in graph.members.items() for e in ids}
+    hashes = {e: done[node] for node, ids in graph.members.items() for e in ids}
+    for node, extra in graph.local.items():  # the element's own design, not passed down
+        text = done[node] + "|" + _canonical(extra)
+        hashes[node] = hashlib.sha256(text.encode()).hexdigest()
+    return hashes
 
 
 def refresh_status(project: Project) -> tuple[Project, tuple[str, ...]]:
@@ -253,3 +275,51 @@ def _landing(
             yield line_keys[below][found[0]]
         else:
             yield f"storey:{below}"
+
+
+# A slab whose plan box is longer than this may be designed one-way (ly/lx > 2, spec 19),
+# with margin for skewed panels: when in doubt it is followed (founder: when in doubt, stale).
+ONE_WAY_LIKE_RATIO = 1.5
+
+
+def _slab_neighbours(
+    elements: Mapping[str, Element], nodes: Mapping[str, tuple[float, float]]
+) -> dict[str, set[str]]:
+    """The slabs a slab's design reads (spec 19 step 3): slabs sharing a supporting beam or
+    wall with it (edge conditions, shared top steel), through one-way slabs transitively (a
+    continuous one-way strip) and the direct neighbours of every slab in that strip."""
+    slabs = [e for e in elements.values() if isinstance(e, Slab)]
+    by_member: dict[str, list[str]] = defaultdict(list)
+    for s in slabs:
+        for m in s.boundary:
+            by_member[m].append(s.id)
+    near = {s.id: {o for m in s.boundary for o in by_member[m] if o != s.id} for s in slabs}
+    chained = {s.id for s in slabs if _one_way_like(s, elements, nodes)}
+    found: dict[str, set[str]] = {}
+    for s in slabs:
+        strip, todo = {s.id}, [s.id] if s.id in chained else []
+        while todo:
+            for o in near[todo.pop()] & chained:
+                if o not in strip:
+                    strip.add(o)
+                    todo.append(o)
+        found[s.id] = (strip | {o for x in strip for o in near[x]}) - {s.id}
+    return found
+
+
+def _one_way_like(
+    s: Slab, elements: Mapping[str, Element], nodes: Mapping[str, tuple[float, float]]
+) -> bool:
+    if s.slab_type == "one_way":
+        return True
+    points = [
+        nodes[n]
+        for b in s.boundary
+        if isinstance(m := elements.get(b), Beam | Wall)
+        for n in _element_nodes(m)
+    ]
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    if not xs:
+        return True
+    sides = sorted((max(xs) - min(xs), max(ys) - min(ys)))
+    return sides[0] <= 0 or sides[1] / sides[0] > ONE_WAY_LIKE_RATIO

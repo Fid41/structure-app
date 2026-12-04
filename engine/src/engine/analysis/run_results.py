@@ -9,22 +9,18 @@ and comes back like a designed one.
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import Protocol
 
 from pydantic import JsonValue
 
 from engine.analysis.calc_steps import support_label
 from engine.analysis.dependencies import input_hashes
 from engine.analysis.takedown import Section, Takedown, takedown
-from engine.calc_trace import CalcStep
-from engine.calc_trace.schemas import DesignResultModel
+from engine.calc_trace import CalcStep, DesignResult
 from engine.codes.base import DesignCode
 from engine.model.elements import Foundation
 from engine.model.project import ElementResult, ElementStatus, Project
 from engine.units import mm2_to_m2, n_to_kn
-
-if TYPE_CHECKING:  # design builds on analysis, not the other way round
-    from engine.design.beam_designer import BeamDesign
 
 RUN_STATUS: ElementStatus = "not_designed"
 
@@ -40,37 +36,28 @@ def analysis_output(project: Project, code: DesignCode) -> RunOutput:
     return output_of(project, takedown(project, code), input_hashes(project))
 
 
-def with_designs(output: RunOutput, designs: Iterable["BeamDesign"]) -> RunOutput:
-    """The analysis output with each designed beam's status, design summary and calc trace
-    (spec 18): the design trace holds the line's load and analysis steps too."""
-    by_beam = {d.beam_id: d for d in designs}
+class Designed(Protocol):
+    """A designed element (beam, slab): its id, result and what it stores as `data.design`."""
+
+    @property
+    def element_id(self) -> str: ...
+    @property
+    def result(self) -> DesignResult: ...
+    def stored(self) -> dict[str, JsonValue]: ...
+
+
+def with_designs(output: RunOutput, designs: Iterable[Designed]) -> RunOutput:
+    """The analysis output with each designed element's status, design summary and calc
+    trace (spec 18 beams, spec 19 slabs): a beam's trace holds its line's load and analysis
+    steps too."""
+    by_id = {d.element_id: d for d in designs}
     results = []
     for r in output.results:
-        d = by_beam.get(r.element_id)
+        d = by_id.get(r.element_id)
         if d is None:
             results.append(r)
             continue
-        design: dict[str, JsonValue] = {
-            "line": d.line_id,
-            "max_utilisation": DesignResultModel.from_domain(d.result).max_utilisation,
-            "sections": [
-                {
-                    "location": x.location,
-                    "kind": x.kind,
-                    "design_value": x.design_value,
-                    "d_mm": x.d_mm,
-                    "reinforcement": x.reinforcement,
-                    "status": x.status,
-                    "nominal": x.nominal,
-                    "element_id": x.element_id,
-                }
-                for x in d.sections
-            ],
-            "suggestions": list(d.suggestions_data),
-            "warnings": list(d.warnings),
-            "diagram": d.diagram,
-            "bars": d.bars,
-        }
+        design = d.stored()
         status = d.result.status
         results.append(
             r.model_copy(
@@ -83,7 +70,7 @@ def with_designs(output: RunOutput, designs: Iterable["BeamDesign"]) -> RunOutpu
         )
     steps = {
         **output.steps,
-        **{k: d.result.steps for k, d in by_beam.items() if k in output.hashes},
+        **{k: d.result.steps for k, d in by_id.items() if k in output.hashes},
     }
     return RunOutput(tuple(results), steps, output.hashes)
 
