@@ -350,6 +350,14 @@ SLAB_SPACING_FREE_H_MM = MappingProxyType(
 )
 SLAB_SPACING_FREE_PCT = 0.3  # BS 8110-1:1997 cl. 3.12.11.2.7
 SLAB_SPACING_FULL_TABLE_PCT = 1.0  # BS 8110-1:1997 cl. 3.12.11.2.7
+# Table 3.28 at the redistribution the strip's moments include (founder): Table 3.12
+# coefficients include 20 % redistribution (supports reduced): the -20 % column for every
+# bar of the strip; solver strips use the 0 % column (`MAX_CLEAR_MM_BY_STEEL_CLASS`).
+# VERIFY: both -20 % values (not confirmed against the table).
+SLAB_COEFF_REDISTRIBUTION_PERCENT = -20.0  # BS 8110-1:1997 Table 3.12 (20 % redistribution)
+MAX_CLEAR_MM_MINUS_20_PERCENT = MappingProxyType(
+    {"mild": 200.0, "high_yield": 115.0}  # BS 8110-1:1997 Table 3.28, -20 %, VERIFY
+)
 # Simply supported edge built into a beam: top steel half the mid-span bottom steel (not
 # below the minimum), extending 0.1 l or 45 bar diameters into the span.
 SLAB_NOMINAL_TOP_RATIO = 0.5  # BS 8110-1:1997 cl. 3.12.10.3.2

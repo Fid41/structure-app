@@ -259,7 +259,21 @@ class BS8110SlabRules:
                     )
                 )
                 shears.append(ShearAction(loc, i, s, v))
-        return Actions((), tuple(moments), tuple(shears))
+        steps.append(
+            self._step(
+                strip,
+                "analysis",
+                "redistribution",
+                "Moment redistribution in the coefficients",
+                f.SLAB_COEFF_TABLE,
+                "20 % (supports reduced): Table 3.28 -20 % column for every bar spacing",
+                "",
+                {},
+                f.SLAB_COEFF_REDISTRIBUTION_PERCENT,
+                "%",
+            )
+        )
+        return Actions((), tuple(moments), tuple(shears), f.SLAB_COEFF_REDISTRIBUTION_PERCENT)
 
     def _moment(
         self,
@@ -342,25 +356,44 @@ class BS8110SlabRules:
             "mm²",
         ), area
 
-    def _max_spacing(self, strip: SlabStrip, d_mm: float, bars: BarSpacing) -> float:
+    def _table_3_28_mm(self, redistribution_percent: float) -> float:
+        if redistribution_percent == f.SLAB_COEFF_REDISTRIBUTION_PERCENT:
+            return f.MAX_CLEAR_MM_MINUS_20_PERCENT[self._steel]
+        if redistribution_percent == 0.0:
+            return f.MAX_CLEAR_MM_BY_STEEL_CLASS[self._steel]
+        raise DesignInputError(f"no Table 3.28 column for {redistribution_percent:g} %")
+
+    def _max_spacing(
+        self, strip: SlabStrip, d_mm: float, bars: BarSpacing, redistribution_percent: float
+    ) -> float:
         clear = min(f.SLAB_MAX_CLEAR_D_RATIO * d_mm, f.SLAB_MAX_CLEAR_MM)
         pct = 100 * bars.area_mm2_per_m / (STRIP_WIDTH_MM * d_mm)
         if (
             strip.thickness_mm > f.SLAB_SPACING_FREE_H_MM[self._steel]
             and pct >= f.SLAB_SPACING_FREE_PCT
         ):
-            table = f.MAX_CLEAR_MM_BY_STEEL_CLASS[self._steel]
+            table = self._table_3_28_mm(redistribution_percent)
             clear = min(clear, table if pct >= f.SLAB_SPACING_FULL_TABLE_PCT else table / pct)
         return clear + bars.diameter_mm  # centre-to-centre spacing
 
     def _bars(
-        self, strip: SlabStrip, key: str, d_mm: float, as_req: float, title: str, formula: str
+        self,
+        strip: SlabStrip,
+        key: str,
+        d_mm: float,
+        as_req: float,
+        title: str,
+        formula: str,
+        redistribution_percent: float,
     ) -> tuple[Steps, BarSpacing | None]:
+        def max_spacing(bars: BarSpacing) -> float:
+            return self._max_spacing(strip, d_mm, bars, redistribution_percent)
+
         bars = select_bar_spacing(
             as_req,
             strip.bar_sizes_mm,
             strip.spacings_mm,
-            lambda bars: self._max_spacing(strip, d_mm, bars),
+            max_spacing,
         )
         prefix = self.bar_prefix(strip.bar_mark)
         provided = bars.area_mm2_per_m if bars else 0.0
@@ -394,7 +427,7 @@ class BS8110SlabRules:
             ),
         ]
         if bars:
-            limit = self._max_spacing(strip, d_mm, bars) - bars.diameter_mm
+            limit = max_spacing(bars) - bars.diameter_mm
             clear = bars.spacing_mm - bars.diameter_mm
             steps.append(
                 self._step(
@@ -403,7 +436,8 @@ class BS8110SlabRules:
                     f"{key}.spacing_max",
                     "Maximum clear spacing",
                     f.SLAB_SPACING_CLAUSE,
-                    "s - φ ≤ min(3d, 750) (and Table 3.28 where h and 100As/bd require)",
+                    f"s - φ ≤ min(3d, 750) (and Table 3.28 at {redistribution_percent:g} % "
+                    "redistribution, where h and 100As/bd require)",
                     "{s} - {p}",
                     {"s": bars.spacing_mm, "p": bars.diameter_mm},
                     clear,
@@ -415,7 +449,12 @@ class BS8110SlabRules:
         return tuple(steps), bars
 
     def main_bars(
-        self, strip: SlabStrip, location: str, d_mm: float, as_mm2: float
+        self,
+        strip: SlabStrip,
+        location: str,
+        d_mm: float,
+        as_mm2: float,
+        redistribution_percent: float,
     ) -> tuple[Steps, BarSpacing | None]:
         min_step, as_min = self._as_min(strip, location)
         as_req = max(as_mm2, as_min)
@@ -438,6 +477,7 @@ class BS8110SlabRules:
             as_req,
             "Main bars per metre",
             "smallest area of Y10-Y16 at 100-300 mm (25 mm steps)",
+            redistribution_percent,
         )
         gross = STRIP_WIDTH_MM * strip.thickness_mm
         extra = (
@@ -572,7 +612,9 @@ class BS8110SlabRules:
             element_kind="slab",
         ).steps
 
-    def distribution(self, strip: SlabStrip, d_mm: float, main_as_mm2: float) -> Steps:
+    def distribution(
+        self, strip: SlabStrip, d_mm: float, main_as_mm2: float, redistribution_percent: float
+    ) -> Steps:
         min_step, as_min = self._as_min(strip, "distribution")
         bar_steps, _ = self._bars(
             strip,
@@ -581,11 +623,17 @@ class BS8110SlabRules:
             as_min,
             "Distribution bars per metre",
             "minimum steel across the span, inside the main bars",
+            redistribution_percent,
         )
         return (min_step, *bar_steps)
 
     def nominal_top(
-        self, strip: SlabStrip, location: str, span_mm: float, bottom_as_mm2: float
+        self,
+        strip: SlabStrip,
+        location: str,
+        span_mm: float,
+        bottom_as_mm2: float,
+        redistribution_percent: float,
     ) -> Steps:
         key = f"{location}_top"
         min_step, as_min = self._as_min(strip, key)
@@ -604,7 +652,9 @@ class BS8110SlabRules:
             "mm²",
         )
         d_mm = strip.thickness_mm - strip.cover_mm - max(strip.bar_sizes_mm) / 2
-        bar_steps, bars = self._bars(strip, key, d_mm, area, "Top bars per metre", "as main bars")
+        bar_steps, bars = self._bars(
+            strip, key, d_mm, area, "Top bars per metre", "as main bars", redistribution_percent
+        )
         steps = [min_step, req, *bar_steps]
         if bars:
             extent = max(

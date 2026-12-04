@@ -210,6 +210,35 @@ def test_spacing_table_3_28_over_the_steel_ratio_for_deep_slabs() -> None:
     assert top == pytest.approx(0.5 * span.bars.area_mm2_per_m, rel=REL)
 
 
+def test_coefficient_strip_uses_the_minus_20_percent_column() -> None:
+    # Three 6.0 m spans, h 210, SDL 1.5, qk 5.0 (≤ 1.25 × 6.54): every condition met, and
+    # 0.3 % ≤ 100As/bd < 1 % in the end spans, so Table 3.28 at -20 % (115 mm, VERIFY) / ratio.
+    strip = _strip(spans_mm=(6000.0,) * 3, thickness_mm=210.0, qk_N_per_mm2=5e-3)
+    design = design_strip(strip, RULES)
+    steps = _steps(design)
+    assert steps["slab.S1.analysis.method"].value == "Table 3.12 moment and shear coefficients"
+    assert _value(design, "slab.S1.analysis.redistribution") == -20.0
+    span = next(s for s in design.sections if s.action.location == "span1")
+    assert span.bars is not None
+    pct = 100 * span.bars.area_mm2_per_m / (1000 * span.d_mm)
+    assert 0.3 <= pct < 1.0
+    assert _spacing_limit(design, "span1") == pytest.approx(115 / pct, rel=REL)
+    assert "-20 %" in steps["slab.S1.detailing.span1.spacing_max"].formula
+
+
+def test_solver_strip_uses_the_0_percent_column() -> None:
+    # Same slab on two spans: solver, Table 3.28 at 0 % (160 mm) / ratio
+    strip = _strip(spans_mm=(6000.0,) * 2, thickness_mm=210.0, qk_N_per_mm2=5e-3)
+    design = design_strip(strip, RULES)
+    assert "slab.S1.analysis.redistribution" not in _steps(design)
+    span = next(s for s in design.sections if s.action.location == "supportB")
+    assert span.bars is not None
+    pct = 100 * span.bars.area_mm2_per_m / (1000 * span.d_mm)
+    assert 0.3 <= pct < 1.0
+    assert _spacing_limit(design, "supportB") == pytest.approx(160 / pct, rel=REL)
+    assert "0 %" in _steps(design)["slab.S1.detailing.supportB.spacing_max"].formula
+
+
 def test_spacing_3d_for_deep_slabs_below_0_3_percent() -> None:
     light = _strip(spans_mm=(3000.0,), thickness_mm=250.0)
     design = design_strip(light, RULES)

@@ -37,6 +37,7 @@ class Calls:
     deflection: list[tuple[str, SpanKind, str]] = field(default_factory=list)
     distribution: list[tuple[float, float]] = field(default_factory=list)
     nominal: list[tuple[str, float, float]] = field(default_factory=list)
+    redistribution: set[float] = field(default_factory=set)
 
 
 def _info(key: str, value: float | str = "-", **check: float) -> CalcStep:
@@ -92,8 +93,14 @@ class FakeRules:
         return tuple(steps), a.moment_Nmm / (360 * d_mm)
 
     def main_bars(
-        self, strip: SlabStrip, location: str, d_mm: float, as_mm2: float
+        self,
+        strip: SlabStrip,
+        location: str,
+        d_mm: float,
+        as_mm2: float,
+        redistribution_percent: float,
     ) -> tuple[Steps, BarSpacing | None]:
+        self.calls.redistribution.add(redistribution_percent)
         bars = select_bar_spacing(as_mm2, strip.bar_sizes_mm, strip.spacings_mm, lambda _: 300.0)
         return (_info(f"{location}.bars"),), bars
 
@@ -109,13 +116,22 @@ class FakeRules:
         self.calls.deflection.append((location, kind, s.action.location))
         return (_info(f"{location}.deflection"),)
 
-    def distribution(self, strip: SlabStrip, d_mm: float, main_as_mm2: float) -> Steps:
+    def distribution(
+        self, strip: SlabStrip, d_mm: float, main_as_mm2: float, redistribution_percent: float
+    ) -> Steps:
+        self.calls.redistribution.add(redistribution_percent)
         self.calls.distribution.append((d_mm, main_as_mm2))
         return (_info("distribution"),)
 
     def nominal_top(
-        self, strip: SlabStrip, location: str, span_mm: float, bottom_as_mm2: float
+        self,
+        strip: SlabStrip,
+        location: str,
+        span_mm: float,
+        bottom_as_mm2: float,
+        redistribution_percent: float,
     ) -> Steps:
+        self.calls.redistribution.add(redistribution_percent)
         self.calls.nominal.append((location, span_mm, bottom_as_mm2))
         return (_info(f"{location}.top"),)
 
@@ -248,6 +264,24 @@ def test_coefficient_actions_replace_the_solver() -> None:
     steps = design_strip(_strip(), rules).result.steps
     assert not any(s.id.startswith("slab.S1.analysis.") for s in steps)
     assert [(loc, v) for loc, _, v, _ in rules.calls.shear] == [("span1-left", 12 * KN)]
+
+
+def test_every_bar_check_gets_the_redistribution_of_the_actions() -> None:
+    solver = FakeRules()
+    design_strip(_strip(), solver)
+    assert solver.calls.redistribution == {0.0}
+    actions = Actions(
+        (),
+        (
+            MomentAction("span1", "sagging", 0, None, 10 * KNM, "Table"),
+            MomentAction("span2", "sagging", 1, None, 10 * KNM, "Table"),
+        ),
+        (),
+        -20.0,
+    )
+    coefficients = FakeRules(coefficients=actions)
+    design_strip(_strip(), coefficients)
+    assert coefficients.calls.redistribution == {-20.0}  # main, distribution and top bars
 
 
 def test_thickness_suggestion_is_the_smallest_passing_step() -> None:

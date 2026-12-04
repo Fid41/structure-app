@@ -85,6 +85,9 @@ class Actions:
     steps: tuple[CalcStep, ...]
     moments: tuple[MomentAction, ...]
     shears: tuple[ShearAction, ...]
+    # moment redistribution the actions include (negative: reduced at supports); every
+    # bar spacing of the strip is checked for it
+    redistribution_percent: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -126,7 +129,12 @@ class SlabRules(Protocol):
         self, strip: SlabStrip, a: MomentAction, d_mm: float
     ) -> tuple[Steps, float | None]: ...
     def main_bars(
-        self, strip: SlabStrip, location: str, d_mm: float, as_mm2: float
+        self,
+        strip: SlabStrip,
+        location: str,
+        d_mm: float,
+        as_mm2: float,
+        redistribution_percent: float,
     ) -> tuple[Steps, BarSpacing | None]: ...
     def shear(
         self, strip: SlabStrip, location: str, d_mm: float, shear_N: float, as_mm2: float
@@ -134,9 +142,16 @@ class SlabRules(Protocol):
     def deflection(
         self, strip: SlabStrip, location: str, kind: SpanKind, span_mm: float, s: SlabSection
     ) -> Steps: ...
-    def distribution(self, strip: SlabStrip, d_mm: float, main_as_mm2: float) -> Steps: ...
+    def distribution(
+        self, strip: SlabStrip, d_mm: float, main_as_mm2: float, redistribution_percent: float
+    ) -> Steps: ...
     def nominal_top(
-        self, strip: SlabStrip, location: str, span_mm: float, bottom_as_mm2: float
+        self,
+        strip: SlabStrip,
+        location: str,
+        span_mm: float,
+        bottom_as_mm2: float,
+        redistribution_percent: float,
     ) -> Steps: ...
 
 
@@ -174,7 +189,10 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
     if actions is None:
         actions = _solver_actions(strip, gk, rules.code)
     steps += actions.steps
-    sections = {a.location: _section(strip, rules, a) for a in actions.moments}
+    sections = {
+        a.location: _section(strip, rules, a, actions.redistribution_percent)
+        for a in actions.moments
+    }
     for section in sections.values():
         steps += section.steps
     hog = {s.action.support_index: s for s in sections.values() if s.action.face == "hogging"}
@@ -194,13 +212,15 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
         main = max(bottom, key=lambda s: s.bars.area_mm2_per_m if s.bars else 0.0)
         bar = main.bars.diameter_mm if main.bars else 0.0
         d_dist = main.d_mm - bar / 2 - min(strip.bar_sizes_mm) / 2
-        steps += rules.distribution(strip, d_dist, main.bars.area_mm2_per_m if main.bars else 0.0)
+        main_as = main.bars.area_mm2_per_m if main.bars else 0.0
+        steps += rules.distribution(strip, d_dist, main_as, actions.redistribution_percent)
     last = len(strip.spans_mm)
     for support, span, condition in ((0, 0, strip.start), (last, last - 1, strip.end)):
         bars = sag[span].bars
         if condition == "discontinuous" and bars:
             location = f"support{support_label(support)}"
-            steps += rules.nominal_top(strip, location, strip.spans_mm[span], bars.area_mm2_per_m)
+            area, redistribution = bars.area_mm2_per_m, actions.redistribution_percent
+            steps += rules.nominal_top(strip, location, strip.spans_mm[span], area, redistribution)
     prefix = rules.bar_prefix(strip.bar_mark)
     labels: dict[str, float | str] = {
         loc: s.bars.label(prefix) for loc, s in sections.items() if s.bars
@@ -305,7 +325,9 @@ def _solver_actions(strip: SlabStrip, gk_N_per_mm2: float, code: DesignCode) -> 
     return Actions(steps, tuple(moments), shears)
 
 
-def _section(strip: SlabStrip, rules: SlabRules, a: MomentAction) -> SlabSection:
+def _section(
+    strip: SlabStrip, rules: SlabRules, a: MomentAction, redistribution_percent: float
+) -> SlabSection:
     """Flexure and bars, with d recomputed for the bar chosen (as beams, spec 05). Where
     the choice flips between two sizes, the pass with the larger bar is kept: its d is the
     smaller, so the bars chosen at it are conservative."""
@@ -314,7 +336,9 @@ def _section(strip: SlabStrip, rules: SlabRules, a: MomentAction) -> SlabSection
         d = strip.thickness_mm - strip.cover_mm - phi / 2
         flexure, as_req = rules.flexure(strip, a, d)
         bar_steps, bars = (
-            ((), None) if as_req is None else rules.main_bars(strip, a.location, d, as_req)
+            ((), None)
+            if as_req is None
+            else rules.main_bars(strip, a.location, d, as_req, redistribution_percent)
         )
         if bars is None or bars.diameter_mm == phi:
             break
