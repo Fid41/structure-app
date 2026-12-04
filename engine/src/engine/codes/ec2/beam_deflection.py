@@ -9,7 +9,8 @@ Checks one span. Every quantity is a CalcStep in group "deflection" (cl. 7.4.2(2
 - Basic l/d: Expr. (7.16a) for ρ ≤ ρ0, Expr. (7.16b) for ρ > ρ0 (K included); where
   ρ' ≥ ρ, ρ' is taken as 0 in Expr. (7.16b) (conservative, founder to confirm).
 - 310/σs = 500 / (fyk As,req/As,prov) (Expr. 7.17) ≤ 1.5 (UK NA).
-- Flanged: × (1 - 0.1(bf/bw - 1)) ≥ 0.8 (Concrete Centre).
+- Flanged spans: × (1 - 0.1(bf/bw - 1)) ≥ 0.8 (Concrete Centre); none for a cantilever
+  (its flange is in tension, founder).
 - Span over 7 m with partitions liable to damage: × 7/L.
 - Allowable = basic × 310/σs × flange factor × span factor ≤ 40K (UK NA), ≥ actual L/d.
 - A cantilever over 7 m gets an info step: calculate deflection (cl. 7.4.3).
@@ -138,7 +139,8 @@ def check_deflection(
     rho, rho2 = _ratios(ctx, steps, support, section, rho0, fck, as_req_mm2, as2_req_mm2)
     basic = _basic_ratio(ctx, steps, k, fck, rho0, rho, rho2)
     steel = _steel_factor(ctx, steps, materials.fyk_MPa, as_req_mm2, as_prov_mm2)
-    flange = _flange_factor(ctx, steps, section)
+    # a cantilever's flange (the slab on top) is in tension: no flange factor (founder)
+    flange = 1.0 if support == "cantilever" else _flange_factor(ctx, steps, section)
     span_factor = _span_factor(ctx, steps, span_mm, supports_brittle_partitions)
     if support == "cantilever" and mm_to_m(span_mm) > f.LONG_SPAN_LIMIT_M:
         steps.append(_long_cantilever_note(ctx, span_mm))

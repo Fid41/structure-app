@@ -158,11 +158,13 @@ def test_minimum_steel_governs_bar_selection() -> None:
     assert r.as_prov_mm2 >= r.as_design_mm2
 
 
-def test_hogging_flanged_uses_flange_width() -> None:
-    # bt = bf = 1200: 0.26 × 2.8965 / 500 × 1200 × 550 = 994.07
+def test_hogging_flanged_uses_web_width_until_bt_is_settled() -> None:
+    # Founder (2026-12-04): bt = bw with the flange in tension too, until EC2 cl. 9.2.1.1 bt
+    # is settled against a source (literal bt = bf = 1200 gave 994.07; open item):
+    # 0.26 × 2.8965 / 500 × 300 × 550 = 248.517
     r = _detail(section=T_BEAM, face="hogging")
-    assert _value(r, "as_min") == pytest.approx(994.07, rel=REL)
-    assert "bf (flange in tension)" in _steps(r)["as_min"].formula
+    assert _value(r, "as_min") == pytest.approx(248.517, rel=REL)
+    assert "bw (flange in tension" in _steps(r)["as_min"].formula
 
 
 def test_sagging_flanged_uses_web_width() -> None:

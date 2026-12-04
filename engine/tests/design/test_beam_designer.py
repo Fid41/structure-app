@@ -305,3 +305,26 @@ def test_two_layers_at_b3_support_b_hand_calc() -> None:
     layer_gap = st["detailing.supportB.layer_gap"].check
     assert layer_gap is not None and layer_gap.status == "pass"
     assert layer_gap.limit == pytest.approx(2 * 20 / 3)
+
+
+def test_building_minimum_steel_follows_table_3_25_where_the_tension_is() -> None:
+    """Founder (2026-12-04), BS 8110-1 Table 3.25 (docs/verification/bs8110-tables.md), fy
+    460, beams 230 × 450 (bw h = 103 500 mm²), L1 of the 4-storey building:
+      over supports the slab flange is in tension (designed as bw): edge L-beam B1+B2
+      0.20 % → 207.0, internal T-beam B3+B4 0.26 % → 269.1 mm² (was rectangular 0.13 %:
+      134.55); at mid-span the web is in tension, bw/b < 0.4 (230/650 and 230/1070):
+      0.18 % → 186.3 mm². EC2 keeps bt = bw over supports (open item)."""
+    bs = designed(build())
+
+    def as_min(beam: str, location: str, designs: dict[str, BeamDesign]) -> float:
+        step = next(s for s in designs[beam].result.steps if s.id.endswith(f"{location}.as_min"))
+        assert isinstance(step.value, float)
+        return step.value
+
+    assert as_min("B1", "supportB", bs) == pytest.approx(207.0)
+    assert as_min("B3", "supportB", bs) == pytest.approx(269.1)
+    assert as_min("B1", "span1", bs) == pytest.approx(186.3)
+    assert as_min("B3", "span1", bs) == pytest.approx(186.3)
+    ec2 = designed(with_code(build(), "EC2"))
+    formula = next(s.formula for s in ec2["B3"].result.steps if s.id.endswith("supportB.as_min"))
+    assert "bt = bw (flange in tension" in formula

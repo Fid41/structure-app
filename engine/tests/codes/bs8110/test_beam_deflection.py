@@ -153,18 +153,21 @@ def test_flanged_basic_ratio_is_interpolated() -> None:
     assert r.allowable_ratio == pytest.approx(23.392629, rel=REL)
 
 
-@pytest.mark.parametrize(("support", "flanged"), [("continuous", 20.8), ("cantilever", 5.6)])
+# A cantilever's flange (the slab on top) is in tension: rectangular 7 (founder,
+# 2026-12-04; was the flanged 5.6).
+@pytest.mark.parametrize(("support", "flanged"), [("continuous", 20.8), ("cantilever", 7.0)])
 def test_flanged_basic_ratios(support: SupportCondition, flanged: float) -> None:
     section = BeamSection(300.0, 600.0, 540.0, 50.0, Flange(bf_mm=1500.0, hf_mm=150.0))
     assert _check(support=support, span_mm=3000.0, section=section).basic_ratio == flanged
 
 
-def test_flanged_cantilever_basic_ratio_is_interpolated() -> None:
-    # Founder decision: flanged ratio also for a cantilever (conservative).
-    # bw/b = 300/600 = 0.5 → 5.6 + (7 - 5.6) × 0.2/0.7 = 6.0.
+def test_flanged_cantilever_uses_the_rectangular_ratio() -> None:
+    # Founder (2026-12-04): the slab on top of a cantilever is in tension, so the
+    # rectangular ratio 7 applies (was the flanged ratio interpolated in bw/b: 6.0 here).
     section = BeamSection(300.0, 600.0, 540.0, 50.0, Flange(bf_mm=600.0, hf_mm=150.0))
     r = _check(support="cantilever", span_mm=3000.0, section=section)
-    assert r.basic_ratio == pytest.approx(6.0, rel=1e-12)
+    assert r.basic_ratio == 7.0
+    assert _steps(r)["basic"].formula == "rectangular, cantilever, flange in tension"
 
 
 def test_flanged_web_ratio_equal_to_one_gives_rectangular_value() -> None:
@@ -176,13 +179,14 @@ def test_flanged_web_ratio_equal_to_one_gives_rectangular_value() -> None:
 
 
 def test_cantilever_uses_web_width_with_flange_in_tension() -> None:
-    # Cantilever 3 m, bw/b = 0.25 → 5.6. b = bw = 300 in M/bd² (2.114769), so MFt = 1.078872
-    # as in the founder check; allowable 5.6 × 1.078872 = 6.041683; actual 3000/540 = 5.5556.
+    # Cantilever 3 m, flange in tension → rectangular 7 (founder; was 5.6 for bw/b 0.25).
+    # b = bw = 300 in M/bd² (2.114769), so MFt = 1.078872 as in the founder check;
+    # allowable 7 × 1.078872 = 7.552104 (was 6.041683); actual 3000/540 = 5.5556.
     section = BeamSection(300.0, 600.0, 540.0, 50.0, Flange(bf_mm=1200.0, hf_mm=150.0))
     r = _check(support="cantilever", span_mm=3000.0, section=section)
     s = _steps(r)
     assert _num(s["m_bd2"]) == pytest.approx(2.114769, rel=REL)
-    assert r.allowable_ratio == pytest.approx(6.041683, rel=REL)
+    assert r.allowable_ratio == pytest.approx(7.552104, rel=REL)
     assert s["span_limit"].check is not None and s["span_limit"].check.status == "pass"
     assert "span_factor" not in s
     assert r.status == "pass"

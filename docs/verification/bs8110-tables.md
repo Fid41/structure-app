@@ -124,4 +124,30 @@ Derived from clear spacing ≤ 70 000·βb/fy ≤ 300 (βb = moment after / mome
   100As/bvd ≤ 3; fcu factor (fcu/25)^⅓ with fcu ≤ 40.
 - Cl. 3.4.1.5: T: bw + lz/5, L: bw + lz/10, or actual flange width if less; lz = 0.7 × effective span for continuous beams.
 - Cl. 3.8.2.3: column axial force may be calculated assuming beams and slabs are simply supported.
-- Table 3.25: minimum tension steel in slabs 100As/Ac ≥ 0.24 (fy 250), 0.13 (fy 460).
+- Table 3.25: minimum tension steel in slabs 100As/Ac ≥ 0.24 (fy 250), 0.13 (fy 460) (full table below).
+- Table 3.8 note 2 confirmed: vc = 0.79 {100As/(bv d)}^⅓ (400/d)^¼ / γm, with γm = 1.25 built into the table.
+- Cl. 3.4.1.5: lz is "the distance between points of zero moment"; for a simply supported span that is the
+  effective span itself (the code gives 0.7 × effective span only for continuous beams).
+- Cl. 3.12.6.1: tension or compression steel in beams ≤ 4 % of the concrete area.
+
+## Table 3.25 — minimum percentages of reinforcement (cl. 3.12.5.3)
+
+| Situation | Definition | fy 250 | fy 460 |
+|---|---|---|---|
+| Tension: mainly pure tension | 100As/Ac | 0.8 | 0.45 |
+| Tension, flexure: flanged beam, web in tension, bw/b < 0.4 | 100As/bw·h | 0.32 | 0.18 |
+| Tension, flexure: flanged beam, web in tension, bw/b ≥ 0.4 | 100As/bw·h | 0.24 | 0.13 |
+| Tension, flexure: flanged beam, flange in tension, T-beam | 100As/bw·h | 0.48 | 0.26 |
+| Tension, flexure: flanged beam, flange in tension, L-beam | 100As/bw·h | 0.36 | 0.20 |
+| Tension, flexure: rectangular section (solid slabs: both directions) | 100As/Ac | 0.24 | 0.13 |
+| Compression (where required at ULS): general rule | 100Asc/Acc | 0.4 | 0.4 |
+| Compression: rectangular column or wall | 100Asc/Ac | 0.4 | 0.4 |
+| Compression: flanged beam, flange in compression | 100Asc/b·hf | 0.4 | 0.4 |
+| Compression: flanged beam, web in compression | 100Asc/bw·h | 0.2 | 0.2 |
+| Compression: rectangular beam | 100Asc/Ac | 0.2 | 0.2 |
+| Transverse steel in flanges (full effective width, near top) | 100Ast/hf·l | 0.15 | 0.15 |
+
+Note for the engine: a flanged beam's minimum tension steel depends on where the tension is. Over a support
+(hogging) the FLANGE is in tension, so the minimum is 0.26 % (T) or 0.20 % (L) of bw·h for fy 460, even though
+the section is designed as rectangular bw. At mid-span (sagging) the web is in tension: 0.18 % if bw/b < 0.4,
+else 0.13 %.

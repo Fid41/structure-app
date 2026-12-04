@@ -3,7 +3,8 @@
 Checks one span. Every quantity is a CalcStep in group "deflection".
 
 - Basic span/d from Table 3.9: rectangular 20 / 26 / 7; flanged with bw/b ≤ 0.3
-  16 / 20.8 / 5.6, linear in bw/b up to the rectangular value at bw/b = 1.
+  16 / 20.8, linear in bw/b up to the rectangular value at bw/b = 1. A flanged cantilever
+  has its flange (the slab on top) in tension: rectangular ratio 7 (founder).
 - Spans over 10 m (cl. 3.4.6.4): basic × 10/L. Not for cantilevers: a cantilever over
   10 m fails with "calculate deflection" and the check stops there.
 - Table 3.10: fs = c fy As,req / (As,prov βb), c = 5/8 (Amd 3) or 2/3 (original), βb = 1;
@@ -196,13 +197,14 @@ def _basic_ratio(
 ) -> float:
     label = _SUPPORT_LABEL[support]
     rect = f.BASIC_RATIO_RECTANGULAR[support]
-    if section.flange is None:
+    if section.flange is None or support == "cantilever":
+        tension = ", flange in tension" if section.flange is not None else ""
         steps.append(
             ctx.step(
                 "basic",
                 "Basic span/effective depth ratio",
                 f.DEFLECTION_BASIC_TABLE,
-                f"rectangular, {label}",
+                f"rectangular, {label}{tension}",
                 "basic = {r}",
                 {"r": rect},
                 rect,

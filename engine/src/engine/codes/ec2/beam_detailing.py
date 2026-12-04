@@ -3,7 +3,8 @@
 Checks one face of one section. Every quantity is a CalcStep in group "detailing".
 
 - As,min = max(0.26 fctm/fyk, 0.0013) bt d, fctm = 0.30 fck^(2/3) (cl. 9.2.1.1(1),
-  Table 3.1). bt: b; bw for a flanged section in sagging; bf in hogging (founder, VERIFY).
+  Table 3.1). bt: b; bw for a flanged section in sagging and, for now, in hogging (founder:
+  a literal bt = bf with the flange in tension gives unrealistic minima; VERIFY).
 - Bars (`engine.detailing.bars`) for max(As, As,min): one layer of one size, then one
   layer of two sizes, then two layers (tension only; spec 18 step 4), the vertical gap (the
   layer gap setting) ≥ max(φ, dg + 5, 20 mm) (cl. 8.2(2), VERIFY); compression bars for
@@ -239,7 +240,7 @@ def _min_tension(
     elif face == "sagging":
         bt, width = section.b_mm, "bw (flange in compression)"
     else:
-        bt, width = section.flange.bf_mm, "bf (flange in tension)"
+        bt, width = section.b_mm, "bw (flange in tension; bt = bf open, VERIFY)"
     fck, fyk, d = materials.fck_MPa, materials.fyk_MPa, section.d_mm
     fctm: float = f.FCTM_COEFF * fck ** (2 / 3)
     ratio = max(f.AS_MIN_FCTM_COEFF * fctm / fyk, f.AS_MIN_RATIO)

@@ -173,6 +173,10 @@ def test_flanged_cantilever_uses_web_area() -> None:
     assert _value(r, "ac_ref") == pytest.approx(165000.0)
     assert "PD 6687" not in _steps(r)["rho"].clause
     assert r.basic_ratio == pytest.approx(6.38, rel=REL)
+    # founder (2026-12-04): the flange of a cantilever is in tension, so no flange factor
+    # (bf/bw = 4 would give 0.8); 310/σs = 1.0 (As,req = As,prov): allowable = basic
+    assert "flange_factor" not in _steps(r)
+    assert r.allowable_ratio == pytest.approx(r.basic_ratio, rel=1e-12)
 
 
 def test_rectangular_section_has_no_flange_step() -> None:

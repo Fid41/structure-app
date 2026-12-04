@@ -550,3 +550,29 @@ def test_mixed_layers_never_hold_bars_the_spacing_rules_would_ignore() -> None:
 
     pairs = [(a, b) for a in BAR_DIAMETERS_MM for b in BAR_DIAMETERS_MM if _mixable(a, b)]
     assert pairs and min(small / large for large, small in pairs) >= 0.45
+
+
+@pytest.mark.parametrize(
+    ("fy", "face", "kind", "bf", "pct"),
+    [
+        # Table 3.25 (docs/verification/bs8110-tables.md), b 300, h 600, × bw h = 180 000:
+        (460.0, "hogging", "T", 1200.0, 0.26),  # flange in tension, T: 468.0
+        (460.0, "hogging", "L", 1200.0, 0.20),  # flange in tension, L: 360.0
+        (250.0, "hogging", "T", 1200.0, 0.48),  # 864.0
+        (250.0, "hogging", "L", 1200.0, 0.36),  # 648.0
+        (460.0, "sagging", "T", 1200.0, 0.18),  # web in tension, bw/b 0.25 < 0.4: 324.0
+        (460.0, "sagging", "T", 600.0, 0.13),  # bw/b 0.5 ≥ 0.4: 234.0
+        (250.0, "sagging", "T", 1200.0, 0.32),  # 576.0
+        (250.0, "sagging", "L", 600.0, 0.24),  # 432.0
+    ],
+)
+def test_table_3_25_minimum_steel_hand_checks(
+    fy: float, face: str, kind: str, bf: float, pct: float
+) -> None:
+    r = _detail(
+        as_req_mm2=100.0,
+        face=face,  # type: ignore[arg-type]
+        section=_flanged(bf, kind),
+        materials=BeamMaterials(30.0, fy),
+    )
+    assert _num(_steps(r)["as_min"]) == pytest.approx(pct / 100 * 300 * 600, rel=REL)

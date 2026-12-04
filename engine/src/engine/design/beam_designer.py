@@ -10,7 +10,8 @@ Per beam line (founder, spec 18 step 1):
   cantilever slabs are not flanges in v1), width from the code (`beam_flange_width`) and
   never more than half the clear distance to the next beam each side. Cantilever spans are
   rectangular;
-- hogging sections are rectangular (bw): the smaller of the two beams where sizes differ;
+- hogging sections are designed as bw (the smaller of the two beams where sizes differ)
+  but keep a flange of the spans beside them, for the flange-in-tension minimum steel;
 - materials and covers from the project settings, links and bars from `beam_detailing`;
 - size suggestions re-analyse the whole line with the added self-weight on every span
   (conservative for a line of several beams) and are stored as messages; each is then
@@ -128,7 +129,8 @@ def _design_line(
         span_shapes.append(Shape(beam.id, beam.b_mm, beam.h_mm, flange))
         local.extend(flange_steps)
     support_shapes = [
-        _support_shape(beams, covering, i, line.line.id, local) for i in range(len(supports))
+        _support_shape(beams, covering, span_shapes, i, line.line.id, local)
+        for i in range(len(supports))
     ]
     inputs = code_inputs(project)
     prefix = inputs.section_materials().bar_prefix(project.settings.bar_mark)
@@ -357,10 +359,20 @@ def _at(step: CalcStep) -> str:
 
 
 def _support_shape(
-    beams: dict[str, Beam], covering: list[list[str]], i: int, line_id: str, steps: list[CalcStep]
+    beams: dict[str, Beam],
+    covering: list[list[str]],
+    sagging_shapes: list[Shape],
+    i: int,
+    line_id: str,
+    steps: list[CalcStep],
 ) -> Shape:
-    """Rectangular (bw): the smaller beam where the beams either side differ."""
-    sides = [covering[s][0] for s in (i - 1, i) if 0 <= s < len(covering)]
+    """The smaller beam where the beams either side differ, with the flange of a span next
+    to the support (T before L, then the wider): flexure designs it as bw (hogging), but
+    the flange is in tension, which sets the minimum steel (BS 8110-1 Table 3.25; EC2 bt)."""
+    near = [s for s in (i - 1, i) if 0 <= s < len(covering)]
+    flanges = [f for s in near if (f := sagging_shapes[s].flange) is not None]
+    flange = max(flanges, key=lambda f: (f.kind == "T", f.bf_mm), default=None)
+    sides = [covering[s][0] for s in near]
     candidates = sorted({beams[b].id: beams[b] for b in sides}.values(), key=_area)
     beam = candidates[0]
     if len({(c.b_mm, c.h_mm) for c in candidates}) > 1:
@@ -378,7 +390,7 @@ def _support_shape(
                 unit="-",
             )
         )
-    return Shape(beam.id, beam.b_mm, beam.h_mm, None)
+    return Shape(beam.id, beam.b_mm, beam.h_mm, flange)
 
 
 def _area(beam: Beam) -> float:
