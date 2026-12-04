@@ -105,7 +105,9 @@ class EC2SlabRules:
             id=f"slab.{strip.element_id}.{key}",
             group=key.split(".")[0],
             title=title,
-            clause=ref if ref.startswith(("Concrete", "EN")) else self.code.clause_en1992(ref),
+            clause=ref
+            if ref.startswith(("Concrete", "EN", "BS EN"))
+            else self.code.clause_en1992(ref),
             formula=formula,
             template=template,
             values=values,

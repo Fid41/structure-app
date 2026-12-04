@@ -15,11 +15,9 @@ from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.slab import BS8110SlabRules
 from engine.codes.shared import two_way_coefficients as tw
 from engine.design.errors import DesignInputError
-from engine.design.slab_panel import PanelBasis, SlabPanel
+from engine.design.slab_panel import PanelBasis, SlabPanel, panel_coefficients, panel_conditions
 from engine.design.slab_strip import Steps
 from engine.units import n_per_mm2_to_kn_per_m2
-
-_MET = {True: "met", False: "not met"}
 
 
 @dataclass(frozen=True)
@@ -39,55 +37,12 @@ class BS8110PanelRules:
         return self.slab._step(strip, "analysis", key, title, ref, title, "", {}, value, "-")
 
     def _conditions(self, panel: SlabPanel, gk_N_per_mm2: float) -> tuple[list[CalcStep], bool]:
-        own_load = gk_N_per_mm2 + panel.qk_N_per_mm2
-        steps, ok_all = list[CalcStep](), True
-        for edge in (e for e in panel.edges if e.condition == "continuous"):
-            g, q, span = (
-                edge.neighbour_gk_N_per_mm2,
-                edge.neighbour_qk_N_per_mm2,
-                edge.neighbour_span_mm,
-            )
-            if g is None or q is None or span is None:
-                raise DesignInputError(
-                    f"{panel.element_id}: continuous edge {edge.label} needs the adjacent "
-                    "panel's loads and span"
-                )
-            own_span = panel.ly_mm if edge.is_short else panel.lx_mm
-            for key, title, ok, text in (
-                (
-                    "load",
-                    "adjacent loads approximately equal (gk + qk within 15 %, practice value)",
-                    abs(g + q - own_load) <= f.SLAB_TWO_WAY_LOAD_DIFFERENCE * own_load,
-                    f"{n_per_mm2_to_kn_per_m2(g + q):.2f} vs "
-                    f"{n_per_mm2_to_kn_per_m2(own_load):.2f} kN/m²",
-                ),
-                (
-                    "span",
-                    "adjacent span perpendicular to the edge within 15 %",
-                    abs(span - own_span) <= f.SLAB_TWO_WAY_SPAN_DIFFERENCE * own_span,
-                    f"{span:.0f} vs {own_span:.0f} mm",
-                ),
-            ):
-                ok_all = ok_all and ok
-                steps.append(
-                    self._info(
-                        panel,
-                        f"two_way.{edge.label}.{key}",
-                        f"Condition at edge {edge.label}: {title}",
-                        f.SLAB_TWO_WAY_CONDITIONS_CLAUSE,
-                        f"{text}: {_MET[ok]}",
-                    )
-                )
-        steps.append(
-            self._info(
-                panel,
-                "two_way.corners",
-                "Condition: corners held down, torsion steel provided",
-                f.SLAB_TWO_WAY_CONDITIONS_CLAUSE,
-                "met (torsion steel provided at the corners)",
-            )
+        found = panel_conditions(
+            panel, gk_N_per_mm2, f.SLAB_TWO_WAY_LOAD_DIFFERENCE, f.SLAB_TWO_WAY_SPAN_DIFFERENCE
         )
-        return steps, ok_all
+        ref = f.SLAB_TWO_WAY_CONDITIONS_CLAUSE
+        steps = [self._info(panel, c.key, c.title, ref, c.text) for c in found]
+        return steps, all(c.met for c in found)
 
     def basis(self, panel: SlabPanel, gk_N_per_mm2: float) -> PanelBasis:
         if self.tables is None:
@@ -98,16 +53,11 @@ class BS8110PanelRules:
         qk = panel.qk_N_per_mm2
         n = f.ULS_DI_DEAD.adverse * gk_N_per_mm2 + f.ULS_DI_IMPOSED.adverse * qk
         steps, restrained = self._conditions(panel, gk_N_per_mm2)
-        short = sum(e.condition == "discontinuous" for e in panel.edges if e.is_short)
-        case = tw.panel_case_name(
-            short, sum(e.condition == "discontinuous" for e in panel.edges) - short
-        )
+        case, coefficients = panel_coefficients(panel, self.tables, restrained)
         warnings: tuple[str, ...] = ()
         if restrained:
-            coefficients = tw.restrained(self.tables, case, panel.ratio)
             method = f"Table 3.14 restrained panel: {case}"
         else:
-            coefficients = tw.simply_supported(self.tables, panel.ratio)
             method = "Table 3.13 simply supported (cl. 3.5.3.4 condition not met)"
             warnings = (
                 f"{panel.element_id}: a cl. 3.5.3.4 condition is not met: span moments from "

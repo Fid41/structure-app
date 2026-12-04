@@ -329,3 +329,21 @@ SLAB_EDGE_TOP_SPAN_RATIO = 0.2
 # (cl. 7.3.3(1)); thicker slabs get the Table 7.3N spacing check.
 CL_7_3_3_1 = "cl. 7.3.3(1)"
 SLAB_CRACK_FREE_H_MM = 200.0
+
+# --- Two-way slabs (spec 19 step 2c, founder) -----------------------------------------
+# VERIFY: every value and citation in this block. UK practice (Concrete Centre) designs
+# EC2 two-way slabs with BS 8110-1 Tables 3.13-3.15 and their conditions; the data are in
+# `codes/shared/two_way_coefficients.py` (entered by the founder). Same fallback as BS:
+# a failed condition → Table 3.13 span moments, nominal top at every edge, a warning.
+SLAB_TWO_WAY_MOMENT_REF = "Concrete Centre, after BS 8110 Table 3.14"
+SLAB_TWO_WAY_SIMPLE_REF = "Concrete Centre, after BS 8110 Table 3.13"
+SLAB_TWO_WAY_SHEAR_REF = "Concrete Centre, after BS 8110 Table 3.15"
+SLAB_TWO_WAY_CONDITIONS_REF = "Concrete Centre, after BS 8110 cl. 3.5.3.4"
+SLAB_TWO_WAY_LOAD_DIFFERENCE = 0.15  # practice value (founder)
+SLAB_TWO_WAY_SPAN_DIFFERENCE = 0.15  # founder
+# Corner torsion steel per Concrete Centre practice: 3/4 (both edges discontinuous) or 1/2
+# (one) of the maximum mid-span steel, each of four layers, over lx/5.
+SLAB_TORSION_REF = "Concrete Centre, after BS 8110 cl. 3.5.3.5"
+SLAB_TORSION_BOTH_DISCONTINUOUS = 0.75
+SLAB_TORSION_ONE_DISCONTINUOUS = 0.5
+SLAB_TORSION_EXTENT_RATIO = 0.2

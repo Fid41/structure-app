@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from typing import Literal, Protocol, Self
 
 from engine.calc_trace import CalcStep, DesignResult, trace
+from engine.codes.shared import two_way_coefficients as tw
 from engine.codes.shared.two_way_coefficients import PanelCoefficients
 from engine.design.beam_geometry import Face
 from engine.design.errors import DesignInputError
@@ -31,6 +32,7 @@ from engine.units import mm_to_m, n_per_mm2_to_kn_per_m2, n_to_kn, nmm_to_knm
 
 TWO_WAY_MAX_RATIO = 2.0  # ly/lx above 2: designed as a one-way strip (founder)
 Direction = Literal["x", "y"]
+_MET = {True: "met", False: "not met"}
 _KIND: dict[int, SpanKind] = {0: "simple", 1: "end", 2: "interior"}
 
 
@@ -141,6 +143,76 @@ class PanelRules(Protocol):
         d_mm: float,
         redistribution_percent: float,
     ) -> Steps: ...
+
+
+@dataclass(frozen=True)
+class Condition:
+    """A restrained-panel condition, printed met / not met by the code's rules."""
+
+    key: str
+    title: str
+    met: bool
+    text: str
+
+
+def panel_conditions(
+    panel: SlabPanel,
+    gk_N_per_mm2: float,
+    load_difference_ratio: float,
+    span_difference_ratio: float,
+) -> tuple[Condition, ...]:
+    """Adjacent panels' loads (gk + qk) and spans perpendicular to each continuous edge
+    within the tolerances (fractions of this panel's), and corners held down (met: torsion
+    steel is provided)."""
+    own_load, found = gk_N_per_mm2 + panel.qk_N_per_mm2, list[Condition]()
+    for edge in (e for e in panel.edges if e.condition == "continuous"):
+        g, q, span = (
+            edge.neighbour_gk_N_per_mm2,
+            edge.neighbour_qk_N_per_mm2,
+            edge.neighbour_span_mm,
+        )
+        if g is None or q is None or span is None:
+            raise DesignInputError(
+                f"{panel.element_id}: continuous edge {edge.label} needs the adjacent "
+                "panel's loads and span"
+            )
+        own_span = panel.ly_mm if edge.is_short else panel.lx_mm
+        load_ok = abs(g + q - own_load) <= load_difference_ratio * own_load
+        span_ok = abs(span - own_span) <= span_difference_ratio * own_span
+        loads = f"{n_per_mm2_to_kn_per_m2(g + q):.2f} vs {n_per_mm2_to_kn_per_m2(own_load):.2f}"
+        found += [
+            Condition(
+                f"two_way.{edge.label}.load",
+                f"Condition at edge {edge.label}: adjacent loads approximately equal "
+                f"(gk + qk within {load_difference_ratio * 100:g} %, practice value)",
+                load_ok,
+                f"{loads} kN/m²: {_MET[load_ok]}",
+            ),
+            Condition(
+                f"two_way.{edge.label}.span",
+                f"Condition at edge {edge.label}: adjacent span perpendicular to the edge "
+                f"within {span_difference_ratio * 100:g} %",
+                span_ok,
+                f"{span:.0f} vs {own_span:.0f} mm: {_MET[span_ok]}",
+            ),
+        ]
+    corners = "Condition: corners held down, torsion steel provided"
+    found.append(
+        Condition("two_way.corners", corners, True, "met (torsion steel provided at the corners)")
+    )
+    return tuple(found)
+
+
+def panel_coefficients(
+    panel: SlabPanel, tables: tw.TwoWayTables, restrained: bool
+) -> tuple[str, PanelCoefficients]:
+    """The panel's Table 3.14 case and its coefficients (restrained), or Table 3.13."""
+    short = sum(e.condition == "discontinuous" for e in panel.edges if e.is_short)
+    long_ = sum(e.condition == "discontinuous" for e in panel.edges) - short
+    case = tw.panel_case_name(short, long_)
+    if restrained:
+        return case, tw.restrained(tables, case, panel.ratio)
+    return case, tw.simply_supported(tables, panel.ratio)
 
 
 def design_panel(panel: SlabPanel, rules: PanelRules) -> PanelDesign:
