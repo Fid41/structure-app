@@ -3,11 +3,16 @@
 Every slab in a rectangular panel is designed from the model: two-way slabs as restrained
 panels (`slab_panel`), one-way slabs (and two-way slabs with ly/lx > 2, with a note) as 1 m
 strips across lx. One-way slabs spanning the same way that share a whole continuous long
-edge, with the same thickness and loads, are one continuous strip (a chain); any other end
-is a simple support, its top steel taken from the larger of the slabs either side. Top steel
-over an edge between two slabs is reported in both traces with the slab that governs.
-Cantilever slabs come in step 3a-2. Loads: area loads on the slab (dead and superimposed
-dead as gk, imposed and roof imposed as qk) and its self-weight.
+edge are one continuous strip (a chain; differing loads or thicknesses are analysed span by
+span); any other end is a simple support, its top steel taken from the larger of the slabs
+either side. Top steel over an edge between two slabs is reported in both traces with the
+slab that governs. Loads: area loads on the slab (dead and superimposed dead as gk, imposed
+and roof imposed as qk) and its self-weight.
+
+Cantilever slabs (step 3a-2) are 1 m cantilever strips over the code's effective span, with
+line loads along the free edge (parapet, railing) at the tip; the back slab gets a hogging
+section over the beam for the cantilever's root moment at full ULS, with no relief of its
+span moments (founder; uplift and short back spans are an open item).
 """
 
 import re
@@ -37,16 +42,29 @@ from engine.design.slab_panel import (
     SlabPanel,
     design_panel,
 )
-from engine.design.slab_strip import SlabRules, SlabSection, SlabStrip, SpanLoad, design_strip
+from engine.design.slab_strip import (
+    MomentAction,
+    SlabRules,
+    SlabSection,
+    SlabStrip,
+    SpanLoad,
+    TipLoad,
+    design_strip,
+    settle_section,
+)
 from engine.loads.self_weight import unit_weight_kN_per_m3
-from engine.model.elements import Slab
-from engine.model.loads import CODE_ACTION, AreaLoad
+from engine.model.cantilever_slabs import back_slab
+from engine.model.cantilever_slabs import outline as cantilever_outline
+from engine.model.elements import Beam, Slab
+from engine.model.loads import CODE_ACTION, AreaLoad, LineLoad
+from engine.model.panels import detect_panels, signed_area_mm2
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
 from engine.units import kn_per_m3_to_n_per_mm3, nmm_to_knm
 
 GRADE_FIELDS = {"fcu_MPa": "bs8110.fcu_MPa", "fck_MPa": "ec2.fck_MPa"}
 CHAIN_CLAUSE = "Continuity of one-way slabs (founder rule, spec 19 step 3)"
 SHARED_TOP_CLAUSE = "Top steel over a shared support: the larger of the slabs (founder rule)"
+BACK_SLAB_CLAUSE = "Cantilever moment carried by the back slab (founder rule, spec 19 step 3)"
 # Table 3.12 bay area of a chain: its smallest panel (founder, VERIFY)
 _LOCATION = re.compile(r"(span(\d+)(-\w+)?|support([A-Z]+)(_top)?)")
 
@@ -144,7 +162,8 @@ def edge_key(edge: SlabEdge) -> str:
     return "+".join(edge.members) or "side"
 
 
-def _inputs(project: Project) -> dict[str, _Inputs]:
+def _area_loads(project: Project) -> tuple[dict[str, float], dict[str, float]]:
+    """gk (dead, superimposed dead) and qk (imposed, roof imposed) area loads per slab."""
     types = {c.id: c.load_type for c in project.loads.cases}
     gk: dict[str, float] = {}
     qk: dict[str, float] = {}
@@ -154,6 +173,11 @@ def _inputs(project: Project) -> dict[str, _Inputs]:
             if action in ("dead", "imposed"):
                 into = gk if action == "dead" else qk
                 into[load.target_id] = into.get(load.target_id, 0.0) + load.value_N_per_mm2
+    return gk, qk
+
+
+def _inputs(project: Project) -> dict[str, _Inputs]:
+    gk, qk = _area_loads(project)
     found: dict[str, _Inputs] = {}
     for storey in project.storeys:
         edges = storey_slab_edges(project, storey.id)
@@ -188,7 +212,9 @@ def design_slabs(project: Project, code: DesignCode) -> tuple[SlabDesign, ...]:
             chain = _chain(i, inputs)
             done.update(c.slab.id for c, _, _ in chain)
             designs.update(_one_way(chain, common, rules))
-    return tuple(_finish(designs[k], designs, inputs) for k in sorted(designs))
+    designs.update(_cantilevers(project, common, rules, designs))
+    thickness = {e.id: e.thickness_mm for e in project.elements if isinstance(e, Slab)}
+    return tuple(_finish(designs[k], designs, inputs, thickness) for k in sorted(designs))
 
 
 @dataclass(frozen=True)
@@ -398,6 +424,108 @@ def _one_way(
     return out
 
 
+def _tips(project: Project) -> dict[str, list[TipLoad]]:
+    """Line loads on cantilever slabs: along the free edge (dead or imposed), per slab."""
+    types = {c.id: c.load_type for c in project.loads.cases}
+    found: dict[str, list[TipLoad]] = {}
+    for load in project.loads.applied:
+        action = CODE_ACTION[types[load.case_id]]
+        if isinstance(load, LineLoad) and action in ("dead", "imposed"):
+            tip = TipLoad(load.id, action, load.value_N_per_mm, load.description)
+            found.setdefault(load.target_id, []).append(tip)
+    return found
+
+
+def _cantilevers(
+    project: Project, common: _Common, rules: SlabRules, designs: dict[str, _Designed]
+) -> dict[str, _Designed]:
+    """Each cantilever slab as a cantilever strip over the code's effective span; its root
+    moment also goes to the back slab (a hogging section over the beam, in `designs`)."""
+    gk, qk = _area_loads(project)
+    tips = _tips(project)
+    beams = {e.id: e for e in project.elements if isinstance(e, Beam)}
+    panels = {s.id: detect_panels(project, s.id) for s in project.storeys}
+    out: dict[str, _Designed] = {}
+    for slab in (e for e in project.elements if isinstance(e, Slab) and e.cantilever):
+        assert slab.cantilever is not None
+        beam, projection = beams[slab.boundary[0]], slab.cantilever.projection_mm
+        area = abs(signed_area_mm2(cantilever_outline(project, beam, slab.cantilever)))
+        base = SlabStrip(
+            slab.id,
+            (projection,),
+            "free",
+            "continuous",
+            slab.thickness_mm,
+            gk.get(slab.id, 0.0),
+            qk.get(slab.id, 0.0),
+            common.unit_weight_kN_per_m3,
+            area,
+            common.cover_mm,
+            common.bar_sizes_mm,
+            assumed_bar_mm=common.assumed_bar_mm,
+            bar_mark=common.bar_mark,
+            tip_loads=tuple(tips.get(slab.id, ())),
+        )
+
+        def respan(
+            s: SlabStrip, projection_mm: float = projection, width_mm: float = beam.b_mm
+        ) -> SlabStrip:
+            return replace(s, spans_mm=(rules.cantilever_span(s, projection_mm, width_mm)[1],))
+
+        span_steps, _ = rules.cantilever_span(base, projection, beam.b_mm)
+        strip = respan(base)
+        design = design_strip(strip, rules, respan)
+        result = replace(design.result, steps=(*span_steps, *design.result.steps))
+        out[slab.id] = _Designed(
+            slab.id, "cantilever slab", result, design.sections, {beam.id: "supportB"}, (slab.id,)
+        )
+        back = back_slab(project, beam, slab.cantilever.side, panels[slab.storey_id])
+        root = next((s for s in design.sections if s.action.face == "hogging"), None)
+        if back in designs and root is not None:
+            designs[back] = _back_hogging(
+                designs[back], slab.id, beam.id, strip, root, rules, project
+            )
+    return out
+
+
+def _back_hogging(
+    back: _Designed,
+    cantilever_id: str,
+    beam_id: str,
+    strip: SlabStrip,
+    root: SlabSection,
+    rules: SlabRules,
+    project: Project,
+) -> _Designed:
+    """The back slab's top steel over the beam for the cantilever's root moment at full
+    ULS, designed with the back slab's thickness; its span moments are not relieved."""
+    thickness = next(
+        e.thickness_mm for e in project.elements if isinstance(e, Slab) and e.id == back.slab_id
+    )
+    location = f"edge_{beam_id}_cantilever"
+    action = MomentAction(
+        location, "hogging", -1, None, root.action.moment_Nmm, f"cantilever slab {cantilever_id}"
+    )
+    here = replace(strip, element_id=back.slab_id, thickness_mm=thickness, tip_loads=())
+    section = settle_section(here, rules, action, 0.0)
+    m = nmm_to_knm(root.action.moment_Nmm)
+    note = _info(
+        back.slab_id,
+        f"{location}.note",
+        f"Hogging over {beam_id} from cantilever slab {cantilever_id}",
+        f"M = {m:.1f} kN·m/m ({cantilever_id} root at full ULS), top steel across {beam_id} "
+        f"into {back.slab_id}; no relief of {back.slab_id}'s span moments",
+        "detailing",
+        BACK_SLAB_CLAUSE,
+    )
+    reinforcement = dict(back.result.reinforcement)
+    if section.bars:
+        reinforcement[location] = section.bars.label(rules.bar_prefix(strip.bar_mark))
+    steps = (*back.result.steps, note, *section.steps)
+    result = DesignResult.from_steps(steps, back.result.suggestions, reinforcement)
+    return replace(back, result=result, sections=(*back.sections, section))
+
+
 def _location_of(step_id: str) -> str:
     parts = step_id.split(".")
     return parts[3] if len(parts) > 3 else ""
@@ -442,6 +570,8 @@ def _shared_top(
     designed: _Designed, designs: dict[str, _Designed], inputs: dict[str, _Inputs]
 ) -> list[CalcStep]:
     steps: list[CalcStep] = []
+    if designed.slab_id not in inputs:  # a cantilever slab: its back slab reports it
+        return steps
     for e in inputs[designed.slab_id].edges:
         others = [s for s, _ in e.across if s in designs and s not in designed.owners]
         if not others:
@@ -472,7 +602,10 @@ def _shared_top(
 
 
 def _finish(
-    designed: _Designed, designs: dict[str, _Designed], inputs: dict[str, _Inputs]
+    designed: _Designed,
+    designs: dict[str, _Designed],
+    inputs: dict[str, _Inputs],
+    thickness_mm: dict[str, float],
 ) -> SlabDesign:
     result = replace(
         designed.result, steps=(*designed.result.steps, *_shared_top(designed, designs, inputs))
@@ -496,16 +629,18 @@ def _finish(
         )
         for s in designed.sections
     )
-    data = tuple(_suggestion(s, _thinner(s, designed.owners, inputs)) for s in result.suggestions)
+    data = tuple(
+        _suggestion(s, _thinner(s, designed.owners, thickness_mm)) for s in result.suggestions
+    )
     return SlabDesign(designed.slab_id, designed.method, result, sections, designed.warnings, data)
 
 
-def _thinner(s: Suggestion, owners: Iterable[str], inputs: dict[str, _Inputs]) -> list[str]:
+def _thinner(s: Suggestion, owners: Iterable[str], thickness_mm: dict[str, float]) -> list[str]:
     """The owners a thickness suggestion raises: those thinner than it (never thinned)."""
     value = s.proposed_value
     if not isinstance(value, int | float):
         return list(owners)
-    return [o for o in owners if inputs[o].slab.thickness_mm < value]
+    return [o for o in owners if thickness_mm[o] < value]
 
 
 def _suggestion(s: Suggestion, owners: Iterable[str]) -> JsonValue:

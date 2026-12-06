@@ -1,0 +1,183 @@
+"""Cantilever slabs in the building model (spec 19 step 3a-2, unit 5.2, founder decisions).
+
+Floor: one one-way bay 4 m (x) by 10 m (y), 175 mm, SDL 1.5 / qk 2.5 kN/m², beams 230 wide;
+a cantilever slab off the beam on line x = 0 (10 m long), clear projection 1500 mm, 175 mm,
+SDL 1.5 / qk 2.5, γc 24 kN/m³.
+
+Hand calcs:
+- BS 8110 leff = projection + b/2 = 1500 + 115 = 1615 mm (cl. 3.4.1.4, to the support
+  centre); n = 1.4 × (0.175 × 24 + 1.5) + 1.6 × 2.5 = 11.98 kN/m²;
+  M = n leff²/2 = 11.98 × 1.615² / 2 = 15.623 kN·m/m.
+- EC2 leff = ln + min(h/2, t/2) = 1500 + min(87.5, 115) = 1587.5 mm (VERIFY);
+  n (6.10) = 1.35 × 5.7 + 1.5 × 2.5 = 11.445 kN/m²; M = 11.445 × 1.5875² / 2 = 14.421 kN·m/m.
+- Tip line load 3 kN/m on a 1.5 m cantilever: +3 × 1.5 = 4.5 kN·m/m characteristic at the
+  root (founder); at ULS × 1.4 (BS) = 6.3, × 1.35 (EC2 6.10) = 6.075 kN·m/m.
+"""
+
+from typing import Any, Literal, cast
+
+import pytest
+
+from design.test_slab_designer import designs, floor, ids, ok
+from engine.analysis.slab_distribution import distribute_slabs
+from engine.analysis.takedown import takedown
+from engine.codes.registry import get_code
+from engine.design.slab_designer import SlabDesign, slab_rules
+from engine.design.slab_strip import SlabStrip, SlabStripDesign, TipLoad, design_strip
+from engine.loads import commands as load_cmd
+from engine.model import commands as cmd
+from engine.model.commands import PlanPoint
+from engine.model.elements import Beam, Slab
+from engine.model.project import Project
+from engine.units import kn_per_m2_to_n_per_mm2
+from engine.validation.rules import validate
+
+Code = Literal["BS8110", "EC2"]
+
+
+def with_cantilever(code: Code = "BS8110", projection_mm: float = 1500.0) -> Project:
+    project = floor(bays=1, code=code)
+    beam = next(
+        e
+        for e in project.elements
+        if isinstance(e, Beam) and _x(project, e.start_node) == _x(project, e.end_node) == 0
+    )
+    project = ok(
+        cmd.add_cantilever_slab(
+            project, "L1", beam.id, projection_mm, PlanPoint(-1000, 5000), thickness_mm=175
+        )
+    )
+    cantilever = cantilever_id(project)
+    for load_type, value in (("superimposed_dead", 1.5), ("imposed", 2.5)):
+        project = ok(
+            load_cmd.add_area_loads(
+                project,
+                [cantilever],
+                load_type,  # type: ignore[arg-type]
+                kn_per_m2_to_n_per_mm2(value),
+            )
+        )
+    return project
+
+
+def _x(project: Project, node: str) -> float:
+    return next(n.x_mm for n in project.nodes if n.id == node)
+
+
+def cantilever_id(project: Project) -> str:
+    return next(e.id for e in project.elements if isinstance(e, Slab) and e.cantilever)
+
+
+def back_id(project: Project) -> str:
+    return next(e.id for e in project.elements if isinstance(e, Slab) and not e.cantilever)
+
+
+def root(d: SlabDesign) -> float:
+    return next(s.moment_kNm for s in d.sections if s.face == "hogging")
+
+
+def with_tip(project: Project, value_kN_per_m: float = 3.0) -> Project:
+    # 1 kN/m = 1 N/mm
+    return ok(
+        load_cmd.add_line_loads(
+            project, [cantilever_id(project)], "dead", value_kN_per_m, "Parapet"
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("code", "leff", "moment"), [("BS8110", 1615.0, 15.623), ("EC2", 1587.5, 14.421)]
+)
+def test_cantilever_effective_span_and_root_moment(code: Code, leff: float, moment: float) -> None:
+    project = with_cantilever(code)
+    d = designs(project)[cantilever_id(project)]
+    assert d.method == "cantilever slab"
+    assert ids(d)["geometry.span1.leff"] == pytest.approx(leff)
+    assert root(d) == pytest.approx(moment, rel=1e-3)
+    failing = {
+        x.id.split(".", 2)[2] for x in d.result.steps if x.check and x.check.status == "fail"
+    }
+    # BS: leff/d = 1615 / 145 = 11.14 > 7 × MFt 1.52 = 10.65 (cantilever span/depth)
+    assert failing == ({"deflection.span1.actual"} if code == "BS8110" else set())
+    clause = next(s.clause for s in d.result.steps if s.id.endswith("geometry.span1.leff"))
+    assert ("cl. 3.4.1.4" if code == "BS8110" else "cl. 5.3.2.2(1)") in clause
+
+
+@pytest.mark.parametrize(("code", "factor"), [("BS8110", 1.4), ("EC2", 1.35)])
+def test_tip_load_adds_its_moment_at_the_root(code: Code, factor: float) -> None:
+    """A 1.5 m cantilever strip, 3 kN/m along the free edge: +4.5 kN·m/m characteristic."""
+    rules = slab_rules(floor(bays=1, code=code), get_code(code))
+    base = SlabStrip("S9", (1500.0,), "free", "continuous", 175, 1.5e-3, 2.5e-3, 24, 1.5e7, 25)
+    tip = (TipLoad("L9", "dead", 3.0, "Parapet"),)
+    bare = design_strip(base, rules)
+    loaded = design_strip(SlabStrip(**{**base.__dict__, "tip_loads": tip}), rules)
+
+    def m(d: SlabStripDesign) -> float:
+        return next(s.action.moment_Nmm for s in d.sections if s.action.face == "hogging")
+
+    assert (m(loaded) - m(bare)) / 1e6 == pytest.approx(factor * 4.5, rel=1e-6)
+    step = next(s for s in loaded.result.steps if s.id == "slab.S9.loads.tip.L9")
+    assert step.value == pytest.approx(3.0) and step.unit == "kN/m" and "Parapet" in step.title
+
+
+def test_tip_load_on_a_cantilever_slab_is_carried_through_the_model() -> None:
+    project = with_tip(with_cantilever())
+    cantilever = cantilever_id(project)
+    load = next(a for a in project.loads.applied if a.target_id == cantilever and a.kind == "line")
+    rules = {i.rule_id for i in validate(project).issues}
+    assert "SLAB_LOAD_NOT_DISTRIBUTED" not in rules
+    before = root(designs(with_cantilever())[cantilever])
+    d = designs(project)[cantilever]
+    assert root(d) - before == pytest.approx(1.4 * 3.0 * 1.615, rel=1e-3)  # tip at leff
+    assert f"loads.tip.{load.id}" in ids(d)
+    (dist,) = (x for x in distribute_slabs(project, get_code("BS8110")) if x.slab_id == cantilever)
+    assert any(s.id.endswith(f"tip.{load.id}") for s in dist.steps)
+    # the beam carries 3 kN/m over its 10 m: 30 kN of reactions from that source
+    beam = next(e for e in project.elements if isinstance(e, Slab) and e.id == cantilever)
+    line = next(
+        a for a in takedown(project, get_code("BS8110")).lines if beam.boundary[0] in a.line.id
+    )
+    total = sum(r.design_N for s in line.reactions for r in s.by_source if r.source.key == load.id)
+    assert total == pytest.approx(30e3, rel=1e-6)
+
+
+def test_line_loads_go_only_on_cantilever_slabs_among_slabs() -> None:
+    project = with_cantilever()
+    with pytest.raises(cmd.CommandError, match="not a cantilever slab"):
+        load_cmd.add_line_loads(project, [back_id(project)], "dead", 3.0)
+    applied = load_cmd.add_line_loads(project, [cantilever_id(project)], "dead", 3.0)
+    assert applied.label == "Add dead load to 1 cantilever slab"
+
+
+@pytest.mark.parametrize("code", ["BS8110", "EC2"])
+def test_back_slab_carries_the_cantilever_root_moment(code: Code) -> None:
+    project = with_cantilever(code)
+    found = designs(project)
+    cantilever, back = found[cantilever_id(project)], found[back_id(project)]
+    beam = next(e.boundary[0] for e in project.elements if e.id == cantilever.slab_id)  # type: ignore[union-attr]
+    location = f"edge_{beam}_cantilever"
+    section = next(s for s in back.sections if s.location == location)
+    assert section.face == "hogging"
+    assert section.moment_kNm == pytest.approx(root(cantilever))  # full ULS, no relief
+    steps = ids(back)
+    assert f"detailing.{location}.note" in steps
+    assert "no relief" in str(steps[f"detailing.{location}.note"])
+    assert f"detailing.{location}.as_req" in steps or f"flexure.{location}.As" in steps
+    assert back.result.reinforcement[location]
+
+
+def test_thin_cantilever_gets_a_thickness_that_passes() -> None:
+    project = with_cantilever(projection_mm=2500.0)
+    cantilever = cantilever_id(project)
+    project = ok(cmd.set_property(project, [cantilever], "thickness_mm", 100))
+    d = designs(project)[cantilever]
+    assert d.result.status == "fail"
+    (thick,) = (cast(dict[str, Any], s) for s in d.suggestions_data if _field(s) == "thickness")
+    action = cast(dict[str, Any], thick["action"])
+    assert action["element_ids"] == [cantilever]
+    fixed = ok(cmd.set_property(project, [cantilever], "thickness_mm", action["value"]))
+    assert designs(fixed)[cantilever].result.status == "pass"
+
+
+def _field(data: object) -> str:
+    return "thickness" if isinstance(data, dict) and data.get("field") == "thickness_mm" else ""

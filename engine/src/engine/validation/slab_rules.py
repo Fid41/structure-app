@@ -39,20 +39,27 @@ def slab_rules(ctx: Context) -> list[Issue]:
 
 def slab_loads_not_distributed(ctx: Context) -> list[Issue]:
     """Line and point loads on a slab: the load takedown cannot spread them to the slab's
-    supports yet (spec 15 step 1, founder), so they block analysis."""
+    supports yet (spec 15 step 1, founder), so they block analysis. A line load on a
+    cantilever slab is along its free edge (parapet, railing) and is carried (step 3a-2)."""
     issues: list[Issue] = []
     for slab in ctx.of(Slab):
         assert isinstance(slab, Slab)
-        message = not_distributed_message(ctx.project.loads.applied, slab.id)
+        message = not_distributed_message(ctx.project.loads.applied, slab)
         if message is not None:
             fix = "Move the load onto a beam, or remove it."
             issues.append(_issue(ctx, "SLAB_LOAD_NOT_DISTRIBUTED", slab, message, fix))
     return issues
 
 
-def not_distributed_message(applied: Sequence[AppliedLoad], slab_id: str) -> str | None:
-    """ "S3 has a line load that analysis can't distribute yet: …", or None."""
-    lines = sum(1 for a in applied if isinstance(a, LineLoad) and a.target_id == slab_id)
+def not_distributed_message(applied: Sequence[AppliedLoad], slab: Slab) -> str | None:
+    """ "S3 has a line load that analysis can't distribute yet: …", or None. Line loads on
+    a cantilever slab (along its free edge) are carried, so they are not counted."""
+    slab_id = slab.id
+    lines = sum(
+        1
+        for a in applied
+        if isinstance(a, LineLoad) and a.target_id == slab_id and slab.cantilever is None
+    )
     points = sum(1 for a in applied if isinstance(a, PointLoad) and a.target_id == slab_id)
     parts = [
         f"{'a' if n == 1 else n} {kind} load{'' if n == 1 else 's'}"

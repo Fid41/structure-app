@@ -108,6 +108,25 @@ class BS8110SlabRules:
             is_strength=is_strength,
         )
 
+    def cantilever_span(
+        self, strip: SlabStrip, projection_mm: float, support_width_mm: float
+    ) -> tuple[Steps, float]:
+        """leff of a cantilever slab off a beam with a back slab: to the support centre."""
+        leff = projection_mm + support_width_mm / 2
+        step = self._step(
+            strip,
+            "geometry",
+            "span1.leff",
+            "Effective span of the cantilever (to the centre of the supporting beam)",
+            f.SLAB_CANTILEVER_SPAN_CLAUSE,
+            "leff = projection + b/2",
+            "{p} + {b} / 2",
+            {"p": projection_mm, "b": support_width_mm},
+            leff,
+            "mm",
+        )
+        return (step,), leff
+
     def coefficient_actions(
         self, strip: SlabStrip, gk_N_per_mm2: float, d_min_mm: float
     ) -> tuple[Steps, Actions | None]:

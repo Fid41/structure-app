@@ -80,6 +80,11 @@ class FakeRules:
     def bar_prefix(self, mark: str) -> str:
         return mark
 
+    def cantilever_span(
+        self, strip: SlabStrip, projection_mm: float, support_width_mm: float
+    ) -> tuple[Steps, float]:
+        return (), projection_mm + support_width_mm / 2
+
     def coefficient_actions(
         self, strip: SlabStrip, gk_N_per_mm2: float, d_min_mm: float
     ) -> tuple[Steps, Actions | None]:

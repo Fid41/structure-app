@@ -323,6 +323,9 @@ SLAB_COEFF_CONDITIONS_CLAUSE = "cl. 3.5.2.3 and 3.5.2.4"
 SLAB_SHEAR_CLAUSE = "cl. 3.5.5.2"
 SLAB_SPACING_CLAUSE = "cl. 3.12.11.2.7"
 SLAB_NOMINAL_TOP_CLAUSE = "cl. 3.12.10.3.2"
+# A cantilever forming the end of a continuous member is measured to the centre of the
+# support (founder's copy, spec 19 step 3a-2): leff = clear projection + b/2.
+SLAB_CANTILEVER_SPAN_CLAUSE = "cl. 3.4.1.4"
 # Table 3.12 applies where: approximately equal spans (within 15 % of the longest,
 # founder; cl. 3.5.2.4), bay area over 30 m², Qk ≤ 1.25 Gk, Qk ≤ 5 kN/m² excluding
 # partitions (cl. 3.5.2.3). At least 3 spans is PRACTICE (founder), not a code rule: two

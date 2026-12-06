@@ -194,7 +194,8 @@ def add_line_loads(
     description: str = "",
     wall: WallLoadInputs | None = None,
 ) -> Applied:
-    """A full-length line load on each beam: the value given, or from the wall helper."""
+    """A full-length line load on each beam, or along the free edge of each cantilever slab
+    (parapet, railing): the value given, or from the wall helper."""
     if (value_N_per_mm is None) == (wall is None):
         raise CommandError("give the load value or the wall inputs, not both")
     _check_type(project.loads, load_type)
@@ -204,7 +205,13 @@ def add_line_loads(
     if wall is not None:
         helper = wall_description(wall)
         description = f"{description}: {helper}" if description else helper
-    beams = _targets(project, beam_ids, (Beam,), "beam")
+    beams = _targets(project, beam_ids, (Beam, Slab), "beam or cantilever slab")
+    for target in beams:
+        if isinstance(target, Slab) and target.cantilever is None:
+            raise CommandError(
+                f"{target.id} is not a cantilever slab: line loads go on beams, or along "
+                "the free edge of a cantilever slab"
+            )
     ids = _ids(project.loads, len(beams))
     made = [
         LineLoad(
@@ -216,11 +223,20 @@ def add_line_loads(
         project,
         load_type,
         made,
-        f"Add {_type_name(load_type).lower()} load to {_plural(len(beams), 'beam')}",
+        f"Add {_type_name(load_type).lower()} load to {_line_targets(beams)}",
     )
     if wall is None:
         return applied
     return Applied(_with(applied.project, wall_helper_last=wall), applied.label, applied.created)
+
+
+def _line_targets(targets: Sequence[Element]) -> str:
+    slabs = sum(1 for t in targets if isinstance(t, Slab))
+    if not slabs:
+        return _plural(len(targets), "beam")
+    if slabs == len(targets):
+        return _plural(slabs, "cantilever slab")
+    return f"{_plural(len(targets) - slabs, 'beam')} and {_plural(slabs, 'cantilever slab')}"
 
 
 def add_point_load(

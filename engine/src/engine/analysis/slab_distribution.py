@@ -36,10 +36,10 @@ from engine.loads.self_weight import SelfWeights, self_weights, unit_weight_kN_p
 from engine.model.cantilever_slabs import outline as cantilever_outline
 from engine.model.elements import Beam, Slab, Wall
 from engine.model.grid_geometry import Point
-from engine.model.loads import CODE_ACTION, LOAD_TYPE_NAMES, AreaLoad, ProjectLoadType
+from engine.model.loads import CODE_ACTION, LOAD_TYPE_NAMES, AreaLoad, LineLoad, ProjectLoadType
 from engine.model.panels import Panel, detect_panels, signed_area_mm2, slab_panel
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
-from engine.units import mm2_to_m2, mm_to_m, n_per_mm2_to_kn_per_m2
+from engine.units import mm2_to_m2, mm_to_m, n_per_mm2_to_kn_per_m2, n_per_mm_to_kn_per_m
 from engine.validation.slab_rules import not_distributed_message
 
 GROUP = "distribution"
@@ -146,7 +146,7 @@ def _distribute(
 ) -> SlabDistribution:
     if slab.id not in sw_pressure_N_per_mm2:
         raise AnalysisInputError(f"{slab.id}: its beams and walls no longer close one panel")
-    unspread = not_distributed_message(project.loads.applied, slab.id)
+    unspread = not_distributed_message(project.loads.applied, slab)
     if unspread is not None:
         raise AnalysisInputError(unspread)  # SLAB_LOAD_NOT_DISTRIBUTED blocks analysis
     sources = _sources(project, slab, sw_pressure_N_per_mm2[slab.id])
@@ -174,7 +174,7 @@ def _distribute(
             _length_step(prefix, "projection", "Projection from the beam face", projection),
             _length_step(prefix, "length", f"Length along {beam.member_id}", length),
         )
-        notes: tuple[CalcStep, ...] = ()
+        notes: tuple[CalcStep, ...] = tuple(_tip_note(prefix, project, slab, beam.member_id))
     else:
         panel = slab_panel(project, slab, panels)
         if panel is None or panel.shape != "rectangular" or panel.lx_mm is None:
@@ -325,6 +325,23 @@ def _sources(project: Project, slab: Slab, sw_pressure_N_per_mm2: float) -> tupl
 
 
 # --- calc steps --------------------------------------------------------------------------
+
+
+def _tip_note(prefix: str, project: Project, slab: Slab, beam_id: str) -> list[CalcStep]:
+    """Line loads along a cantilever's free edge go to its beam uniform, full length."""
+    return [
+        _statement(
+            prefix,
+            f"tip.{load.id}",
+            "Line load along the free edge",
+            CANTILEVER_CLAUSE,
+            f"{load.id} ({format_number(n_per_mm_to_kn_per_m(load.value_N_per_mm))} kN/m) "
+            f"along the free edge: to {beam_id} uniform over its length, as an applied line load",
+            f"to {beam_id}",
+        )
+        for load in project.loads.applied
+        if isinstance(load, LineLoad) and load.target_id == slab.id
+    ]
 
 
 def _literal(text: str) -> str:

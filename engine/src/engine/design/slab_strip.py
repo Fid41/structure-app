@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Literal, Protocol, Self
 
-from engine.analysis.beam_model import BeamModel, LoadCase, SupportType
+from engine.analysis.beam_model import BeamModel, LoadCase, PointLoad, SupportType
 from engine.analysis.calc_steps import analysis_steps, support_label
 from engine.analysis.patterns import analyse_patterns
 from engine.analysis.peaks import end_shears, hogging_peaks, moment_scale, sagging_peak
@@ -20,7 +20,12 @@ from engine.codes.base import DesignCode
 from engine.design.beam_geometry import Face
 from engine.design.errors import DesignInputError
 from engine.detailing.slab_bars import SLAB_BAR_DIAMETERS_MM, SLAB_SPACINGS_MM, BarSpacing
-from engine.units import kn_per_m3_to_n_per_mm3, mm_to_m, n_per_mm2_to_kn_per_m2
+from engine.units import (
+    kn_per_m3_to_n_per_mm3,
+    mm_to_m,
+    n_per_mm2_to_kn_per_m2,
+    n_per_mm_to_kn_per_m,
+)
 
 EndCondition = Literal["discontinuous", "continuous", "free"]
 SpanKind = Literal["simple", "end", "interior", "cantilever"]
@@ -36,6 +41,20 @@ GEOMETRY_CLAUSE = "Section geometry (definition of d)"
 METHOD_CLAUSE = "Strip analysis method (engine rule)"
 # VERIFY: constant EI along a strip whose slabs differ in thickness (as beam lines)
 CONSTANT_EI_CLAUSE = "Linear elastic analysis with constant EI (as beam lines)"
+
+
+TIP_CLAUSE = "Line load along the free edge of a cantilever slab (applied load)"
+
+
+@dataclass(frozen=True)
+class TipLoad:
+    """A line load along a cantilever's free edge (parapet, railing), per metre of edge: a
+    point load of value × 1 m at the tip of the strip. One per applied load."""
+
+    key: str
+    action: Literal["dead", "imposed"]
+    value_N_per_mm: float
+    description: str = ""
 
 
 @dataclass(frozen=True)
@@ -68,10 +87,15 @@ class SlabStrip:
     bar_mark: str = "Y"
     # per-span thickness and loads where they differ (one per span); () = the strip's own
     span_loads: tuple[SpanLoad, ...] = ()
+    tip_loads: tuple[TipLoad, ...] = ()  # at the free end (a cantilever strip only)
 
     def __post_init__(self) -> None:
         if not self.element_id.strip() or not self.spans_mm:
             raise DesignInputError("a slab strip needs an id and at least one span")
+        if self.tip_loads and "free" not in (self.start, self.end):
+            raise DesignInputError("tip loads need a free end")
+        if any(t.value_N_per_mm < 0 for t in self.tip_loads):
+            raise DesignInputError("tip loads ≥ 0")
         if self.span_loads and len(self.span_loads) != len(self.spans_mm):
             raise DesignInputError("give one span load per span, or none")
         loads = (
@@ -180,6 +204,9 @@ class SlabRules(Protocol):
     def grade_label(self, grade_MPa: float) -> str: ...
     def with_grade(self, grade_MPa: float) -> Self: ...
     def bar_prefix(self, mark: str) -> str: ...
+    def cantilever_span(
+        self, strip: SlabStrip, projection_mm: float, support_width_mm: float
+    ) -> tuple[Steps, float]: ...
     def coefficient_actions(
         self, strip: SlabStrip, gk_N_per_mm2: float, d_min_mm: float
     ) -> tuple[Steps, Actions | None]: ...
@@ -213,15 +240,21 @@ class SlabRules(Protocol):
     ) -> Steps: ...
 
 
-def design_strip(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
+def design_strip(
+    strip: SlabStrip,
+    rules: SlabRules,
+    respan: Callable[[SlabStrip], SlabStrip] | None = None,
+) -> SlabStripDesign:
     """Design the strip; a failing design gets thickness and grade suggestions, each
-    verified by designing the strip again with it."""
+    verified by designing the strip again with it (`respan`: spans that follow the
+    thickness, e.g. a cantilever's effective span)."""
     designed = _design(strip, rules)
     if designed.result.status == "pass":
         return designed
 
     def passes(thickness_mm: float, grade_MPa: float) -> bool:
         trial = strip.thickened(thickness_mm)
+        trial = respan(trial) if respan else trial
         return _design(trial, rules.with_grade(grade_MPa)).result.status == "pass"
 
     thinnest = min(strip.load(i).thickness_mm for i in range(len(strip.spans_mm)))
@@ -260,17 +293,19 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
     if strip.uniform:
         strip = strip.span(0)
         gk = strip.gk_N_per_mm2 + self_weight_N_per_mm2(strip)
-        steps = [*load_steps(strip, gk)]
-        d_min = strip.thickness_mm - strip.cover_mm - max(strip.bar_sizes_mm) / 2
-        method_steps, actions = rules.coefficient_actions(strip, gk, d_min)
-        steps += method_steps
+        steps = [*load_steps(strip, gk), *_tip_steps(strip)]
+        actions = None
+        if not strip.tip_loads:  # coefficients take uniform loads only
+            d_min = strip.thickness_mm - strip.cover_mm - max(strip.bar_sizes_mm) / 2
+            method_steps, actions = rules.coefficient_actions(strip, gk, d_min)
+            steps += method_steps
         gks = (gk,) * n
     else:
         gks = tuple(
             strip.span(i).gk_N_per_mm2 + self_weight_N_per_mm2(strip.span(i)) for i in range(n)
         )
         steps = [s for i in range(n) for s in load_steps(strip.span(i), gks[i], f"span{i + 1}")]
-        steps += _varying_steps(strip)
+        steps += (*_tip_steps(strip), *_varying_steps(strip))
         actions = None
     if actions is None:
         actions = _solver_actions(strip, gks, rules.code)
@@ -332,6 +367,28 @@ def _redistribution(actions: Actions, a: MomentAction) -> float:
 
 def self_weight_N_per_mm2(strip: SlabStrip) -> float:
     return strip.thickness_mm * kn_per_m3_to_n_per_mm3(strip.concrete_unit_weight_kN_per_m3)
+
+
+def _tip_steps(strip: SlabStrip) -> Steps:
+    """Each line load along the free edge on its own (gk or qk, never added together)."""
+    steps = []
+    for t in strip.tip_loads:
+        symbol = "gk" if t.action == "dead" else "qk"
+        named = f"{t.key}: {t.description}" if t.description else t.key
+        steps.append(
+            trace.step(
+                id=f"slab.{strip.element_id}.loads.tip.{t.key}",
+                group="loads",
+                title=f"Line load along the free edge ({symbol.capitalize()}), {named}",
+                clause=TIP_CLAUSE,
+                formula=f"{symbol},tip at the tip of the strip",
+                template="",
+                values={},
+                value=n_per_mm_to_kn_per_m(t.value_N_per_mm),
+                unit="kN/m",
+            )
+        )
+    return tuple(steps)
 
 
 def _varying_steps(strip: SlabStrip) -> Steps:
@@ -451,6 +508,18 @@ def _solver_actions(
 
     qks = tuple(strip.load(i).qk_N_per_mm2 for i in range(n))
     dead, imposed = case("dead", gks_N_per_mm2), case("imposed", qks)
+    if strip.tip_loads:  # at the free end, value × 1 m of edge
+        span, at = (0, 0.0) if strip.start == "free" else (n - 1, strip.spans_mm[-1])
+
+        def tips(action: str) -> tuple[PointLoad, ...]:
+            return tuple(
+                PointLoad(span, at, t.value_N_per_mm * STRIP_WIDTH_MM)
+                for t in strip.tip_loads
+                if t.action == action
+            )
+
+        dead = LoadCase("dead", (*dead.loads, *tips("dead")))
+        imposed = LoadCase("imposed", (*imposed.loads, *tips("imposed")))
     result = analyse_patterns(model, dead, imposed, code)
     steps = analysis_steps(strip.element_id, model, dead, imposed, result, code, "slab")
     moments: list[MomentAction] = []

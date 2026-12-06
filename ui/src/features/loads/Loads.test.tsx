@@ -139,7 +139,7 @@ describe("assigning loads", () => {
     await openLoads("types-sdl");
     expect(command("Area load…")).toBeDisabled();
     expect(reasonOf(command("Area load…"))).toBe("Select slabs on the plan");
-    expect(reasonOf(command("Line load…"))).toBe("Select beams on the plan");
+    expect(reasonOf(command("Line load…"))).toBe("Select beams or cantilever slabs on the plan");
     expect(reasonOf(command("Point load…"))).toBe("Select one beam or column on the plan");
     select("S1", "B1");
     expect(command("Area load…")).toBeEnabled();

@@ -1,5 +1,6 @@
 // Which selected elements a load command applies to (spec 14 step 2a), from the engine view:
-// area loads on slabs, line loads on beams, point loads on exactly one beam or column (a
+// area loads on slabs, line loads on beams or along the free edge of cantilever slabs
+// (parapet, railing; spec 19 step 3a-2), point loads on exactly one beam or column (a
 // column load is applied at one of the storeys it spans). Selection only; the engine checks.
 import type { components } from "../../api/generated/schema";
 import type { ModelView } from "../grids-storeys/gridsStoreysStore";
@@ -22,13 +23,14 @@ export function targetsFor(
 ): LoadTargets | null {
   const slabs = new Set(view.slabs.map((s) => s.id));
   const beams = new Set(view.beams.map((b) => b.id));
+  const cantilevers = new Set(view.slabs.filter((s) => s.is_cantilever).map((s) => s.id));
   const columns = new Map(view.columns.map((c) => [c.id, c]));
   if (kind === "area") {
     const ids = selected.filter((id) => slabs.has(id));
     return ids.length > 0 ? { ids, pointOnColumn: false, columnStoreys: [] } : null;
   }
   if (kind === "line") {
-    const ids = selected.filter((id) => beams.has(id));
+    const ids = selected.filter((id) => beams.has(id) || cantilevers.has(id));
     return ids.length > 0 ? { ids, pointOnColumn: false, columnStoreys: [] } : null;
   }
   const [only] = selected;
@@ -48,6 +50,6 @@ export function targetsFor(
 /** Why the ribbon command is unavailable, or null when it can run. */
 export const SELECT_REASON: Record<LoadKind, string> = {
   area: "Select slabs on the plan",
-  line: "Select beams on the plan",
+  line: "Select beams or cantilever slabs on the plan",
   point: "Select one beam or column on the plan",
 };

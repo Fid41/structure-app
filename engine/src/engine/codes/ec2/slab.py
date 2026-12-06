@@ -150,6 +150,25 @@ class EC2SlabRules:
             return math.inf
         return 2 * (0.5 - math.sqrt(radicand)) / f.STRESS_BLOCK_DEPTH_FACTOR
 
+    def cantilever_span(
+        self, strip: SlabStrip, projection_mm: float, support_width_mm: float
+    ) -> tuple[Steps, float]:
+        """leff = ln + a with a = min(h/2, t/2) (VERIFY, see factors)."""
+        r = f.SLAB_CANTILEVER_SUPPORT_RATIO
+        a = min(r * strip.thickness_mm, r * support_width_mm)
+        step = self._step(
+            strip,
+            "geometry.span1.leff",
+            "Effective span of the cantilever",
+            f.SLAB_CANTILEVER_SPAN_CLAUSE,
+            "leff = ln + min(h/2, t/2)",
+            "{ln} + min({h} / 2, {t} / 2)",
+            {"ln": projection_mm, "h": strip.thickness_mm, "t": support_width_mm},
+            projection_mm + a,
+            "mm",
+        )
+        return (step,), projection_mm + a
+
     def coefficient_actions(
         self, strip: SlabStrip, gk_N_per_mm2: float, d_min_mm: float
     ) -> tuple[Steps, Actions | None]:

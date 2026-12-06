@@ -30,6 +30,7 @@ from engine.analysis.slab_distribution import SlabDistribution, distribute_slabs
 from engine.calc_trace import CalcStep, trace
 from engine.codes.base import DesignCode
 from engine.loads.self_weight import SelfWeights, self_weights, unit_weight_kN_per_m3
+from engine.model.elements import Slab
 from engine.model.loads import CODE_ACTION, LineLoad, ProjectLoadType
 from engine.model.loads import PointLoad as AppliedPointLoad
 from engine.model.panels import detect_panels
@@ -199,11 +200,18 @@ def _collect(
                         p * piece.width_start_mm,
                         p * piece.width_end_mm,
                     )
+    # a line load on a cantilever slab runs along its free edge: to the slab's beam
+    edge_of = {
+        e.id: e.boundary[0] for e in project.elements if isinstance(e, Slab) and e.cantilever
+    }
     for load in project.loads.applied:
-        target = on_line.get(load.target_id)
+        on_edge = isinstance(load, LineLoad) and load.target_id in edge_of
+        target = on_line.get(edge_of[load.target_id] if on_edge else load.target_id)
         if target is None:
             continue
         text = f"{load.id} on {target.beam_id}"
+        if on_edge:
+            text = f"{load.id} on {load.target_id} free edge, to {target.beam_id}"
         source = Source(load.id, types[load.case_id], text, line.storey_id)
         if isinstance(load, LineLoad):
             w = load.value_N_per_mm

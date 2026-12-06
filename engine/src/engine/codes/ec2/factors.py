@@ -320,6 +320,10 @@ REDISTRIBUTION_K1_K2 = MappingProxyType(
 CL_9_3_1_1 = "cl. 9.3.1.1"
 CL_9_3_1_2 = "cl. 9.3.1.2(2)"
 CL_6_2_1_SLAB = "cl. 6.2.1(4) and 6.2.2(1)"  # slabs: VEd ≤ VRd,c without shear links
+# VERIFY: cantilever effective span leff = ln + a, a = min(h/2, t/2) (cl. 5.3.2.2(1),
+# Expr. (5.8), Fig. 5.4), t the supporting beam's width (founder, spec 19 step 3a-2).
+SLAB_CANTILEVER_SPAN_CLAUSE = "cl. 5.3.2.2(1), Expr. (5.8)"
+SLAB_CANTILEVER_SUPPORT_RATIO = 0.5
 SLAB_SECONDARY_RATIO = 0.2
 SLAB_SPACING_MAX_MOMENT = ((2.0, 250.0), (3.0, 400.0))  # (× h, mm cap): main, secondary
 SLAB_SPACING_ELSEWHERE_MAIN = (3.0, 400.0)
