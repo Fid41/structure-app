@@ -93,7 +93,7 @@ function AssignForm({ kind }: { kind: LoadKind }) {
           ? null
           : {
               type: "add_line_loads" as const,
-              beam_ids: targets.ids,
+              target_ids: targets.ids,
               load_type: loadType,
               value_kN_per_m: value,
               description,
@@ -118,7 +118,7 @@ function AssignForm({ kind }: { kind: LoadKind }) {
         ? null
         : {
             type: "add_line_loads" as const,
-            beam_ids: targets.ids,
+            target_ids: targets.ids,
             load_type: loadType,
             wall,
             description,

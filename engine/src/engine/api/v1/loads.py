@@ -163,7 +163,7 @@ def run_load_command(project: Project, body: LoadCommand) -> Applied:
             )
             wall = None if body.wall is None else _wall(body.wall, project)
             return lc.add_line_loads(
-                project, body.beam_ids, body.load_type, line, body.description, wall
+                project, body.target_ids, body.load_type, line, body.description, wall
             )
         case AddPointLoad():
             position = None if body.position is None else length_to_mm(body.position, unit)

@@ -3736,7 +3736,7 @@
       "route": "/api/v1/commands",
       "body": {
         "type": "add_line_loads",
-        "beam_ids": [
+        "target_ids": [
           "B1"
         ],
         "load_type": "superimposed_dead",
@@ -4440,7 +4440,7 @@
       "route": "/api/v1/commands",
       "body": {
         "type": "add_line_loads",
-        "beam_ids": [
+        "target_ids": [
           "B1"
         ],
         "load_type": "imposed",
@@ -5158,7 +5158,7 @@
       "route": "/api/v1/commands",
       "body": {
         "type": "add_line_loads",
-        "beam_ids": [
+        "target_ids": [
           "B2"
         ],
         "load_type": "superimposed_dead",

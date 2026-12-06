@@ -106,7 +106,7 @@ _EDITS: list[tuple[str, str, str, Any, int]] = [
         "commands",
         {
             "type": "add_line_loads",
-            "beam_ids": ["B1"],
+            "target_ids": ["B1"],
             "load_type": "superimposed_dead",
             "wall": WALL_A,
             "description": "",
@@ -119,7 +119,7 @@ _EDITS: list[tuple[str, str, str, Any, int]] = [
         "commands",
         {
             "type": "add_line_loads",
-            "beam_ids": ["B4"],
+            "target_ids": ["B4"],
             "load_type": "superimposed_dead",
             "wall": WALL_B,
             "description": "Blockwork",
@@ -132,7 +132,7 @@ _EDITS: list[tuple[str, str, str, Any, int]] = [
         "commands",
         {
             "type": "add_line_loads",
-            "beam_ids": ["B2"],
+            "target_ids": ["B2"],
             "load_type": "imposed",
             "value_kN_per_m": 5,
             "description": "Plant",

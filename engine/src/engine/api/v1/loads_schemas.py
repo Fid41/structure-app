@@ -101,7 +101,7 @@ class AddAreaLoads(_LoadRequest):
 
 class AddLineLoads(_LoadRequest):
     type: Literal["add_line_loads"]
-    beam_ids: Ids  # beams, or cantilever slabs (a line load along the free edge)
+    target_ids: Ids  # beams, or cantilever slabs (a line load along the free edge)
     load_type: ProjectLoadType
     value_kN_per_m: float | None = None
     wall: WallLoadIn | None = None

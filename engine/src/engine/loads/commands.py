@@ -188,7 +188,7 @@ def wall_description(wall: WallLoadInputs) -> str:
 
 def add_line_loads(
     project: Project,
-    beam_ids: Sequence[str],
+    target_ids: Sequence[str],
     load_type: ProjectLoadType,
     value_N_per_mm: float | None = None,
     description: str = "",
@@ -205,7 +205,7 @@ def add_line_loads(
     if wall is not None:
         helper = wall_description(wall)
         description = f"{description}: {helper}" if description else helper
-    beams = _targets(project, beam_ids, (Beam, Slab), "beam or cantilever slab")
+    beams = _targets(project, target_ids, (Beam, Slab), "beam or cantilever slab")
     for target in beams:
         if isinstance(target, Slab) and target.cantilever is None:
             raise CommandError(

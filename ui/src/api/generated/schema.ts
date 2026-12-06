@@ -1112,8 +1112,6 @@ export interface components {
         };
         /** AddLineLoads */
         AddLineLoads: {
-            /** Beam Ids */
-            beam_ids: string[];
             /**
              * Description
              * @default
@@ -1124,6 +1122,8 @@ export interface components {
              * @enum {string}
              */
             load_type: "dead" | "superimposed_dead" | "imposed" | "roof_imposed" | "wind";
+            /** Target Ids */
+            target_ids: string[];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}

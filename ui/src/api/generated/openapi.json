@@ -313,14 +313,6 @@
       "AddLineLoads": {
         "additionalProperties": false,
         "properties": {
-          "beam_ids": {
-            "items": {
-              "type": "string"
-            },
-            "minItems": 1,
-            "title": "Beam Ids",
-            "type": "array"
-          },
           "description": {
             "default": "",
             "title": "Description",
@@ -336,6 +328,14 @@
             ],
             "title": "Load Type",
             "type": "string"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Target Ids",
+            "type": "array"
           },
           "type": {
             "const": "add_line_loads",
@@ -366,7 +366,7 @@
         },
         "required": [
           "type",
-          "beam_ids",
+          "target_ids",
           "load_type"
         ],
         "title": "AddLineLoads",

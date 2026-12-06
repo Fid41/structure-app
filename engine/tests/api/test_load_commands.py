@@ -128,7 +128,7 @@ def test_wall_helper_by_unit_weight_and_by_weight_per_m2(
         client,
         {
             "type": "add_line_loads",
-            "beam_ids": [ids["B_bottom_left"]],
+            "target_ids": [ids["B_bottom_left"]],
             "load_type": "superimposed_dead",
             "wall": a,
         },
@@ -142,7 +142,7 @@ def test_wall_helper_by_unit_weight_and_by_weight_per_m2(
         client,
         {
             "type": "add_line_loads",
-            "beam_ids": [ids["B_top_left"]],
+            "target_ids": [ids["B_top_left"]],
             "load_type": "superimposed_dead",
             "wall": b,
             "description": "Blockwork",
@@ -177,7 +177,7 @@ def test_wall_helper_height_in_metres(tmp_path: Path) -> None:
     )["created"][0]
     wall = {"mode": "unit_weight", "height": 3.0, "thickness_mm": 225, "unit_weight_kN_per_m3": 20}
     command(
-        client, {"type": "add_line_loads", "beam_ids": [beam], "load_type": "imposed", "wall": wall}
+        client, {"type": "add_line_loads", "target_ids": [beam], "load_type": "imposed", "wall": wall}
     )
     assert loads(client)["loads"][0]["value"] == pytest.approx(13.5)
     assert loads(client)["wall_helper_last"]["height"] == pytest.approx(3.0)
@@ -248,7 +248,7 @@ def test_refusals_change_nothing(setup: tuple[TestClient, dict[str, str]]) -> No
     refused(
         client, {**area, "load_type": "imposed", "slab_ids": ["S99"]}, 404, "unknown element S99"
     )
-    line = {"type": "add_line_loads", "beam_ids": [ids["B_mid"]], "load_type": "imposed"}
+    line = {"type": "add_line_loads", "target_ids": [ids["B_mid"]], "load_type": "imposed"}
     refused(client, line, 422, "give the load value or the wall inputs")
     refused(
         client,
@@ -302,7 +302,7 @@ def test_edit_and_delete_loads(setup: tuple[TestClient, dict[str, str]]) -> None
         client,
         {
             "type": "add_line_loads",
-            "beam_ids": [ids["B_mid"]],
+            "target_ids": [ids["B_mid"]],
             "load_type": "dead",
             "value_kN_per_m": 5,
         },
@@ -436,7 +436,7 @@ def test_loads_save_and_reopen(setup: tuple[TestClient, dict[str, str]], tmp_pat
         client,
         {
             "type": "add_line_loads",
-            "beam_ids": [ids["B_mid"]],
+            "target_ids": [ids["B_mid"]],
             "load_type": "superimposed_dead",
             "wall": wall,
         },
@@ -484,7 +484,7 @@ def test_loads_plan_texts_and_points(setup: tuple[TestClient, dict[str, str]]) -
         client,
         {
             "type": "add_line_loads",
-            "beam_ids": [ids["B_mid"]],
+            "target_ids": [ids["B_mid"]],
             "load_type": "superimposed_dead",
             "wall": wall,
         },
@@ -493,7 +493,7 @@ def test_loads_plan_texts_and_points(setup: tuple[TestClient, dict[str, str]]) -
         client,
         {
             "type": "add_line_loads",
-            "beam_ids": [ids["B_mid"]],
+            "target_ids": [ids["B_mid"]],
             "load_type": "imposed",
             "value_kN_per_m": 5,
         },

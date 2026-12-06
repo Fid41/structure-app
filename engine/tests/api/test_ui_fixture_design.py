@@ -50,7 +50,7 @@ def _beam(x1: float, x2: float, b: float, h: float) -> dict[str, Any]:
 def _line(beam: str, load_type: str, value: float) -> dict[str, Any]:
     return {
         "type": "add_line_loads",
-        "beam_ids": [beam],
+        "target_ids": [beam],
         "load_type": load_type,
         "value_kN_per_m": value,
     }
