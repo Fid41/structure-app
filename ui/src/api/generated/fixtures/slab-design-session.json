@@ -21326,7 +21326,7 @@
             {
               "element_id": "C1",
               "status": "not_designed",
-              "input_hash": "d83c702d5be08d13b3676ef9b3968f8b379783497ab5fa86d6447d7948dffd2e",
+              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -21389,7 +21389,7 @@
             {
               "element_id": "C2",
               "status": "not_designed",
-              "input_hash": "5dff351dc3672933f286d7fdaabc0683412b4e970b04a871510a839d5d3c90a9",
+              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -21452,7 +21452,7 @@
             {
               "element_id": "C3",
               "status": "not_designed",
-              "input_hash": "eeda93773f7335ade04e0e5a95e00e7277ef3fd7df8941470abbb8e8b4987588",
+              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -21535,7 +21535,7 @@
             {
               "element_id": "C4",
               "status": "not_designed",
-              "input_hash": "559511b226bcecbc07454159a0d005bde89deef3b5a41de3b139955a2b9acc7c",
+              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -21618,7 +21618,7 @@
             {
               "element_id": "C5",
               "status": "not_designed",
-              "input_hash": "90c75788cd4e87254424c1fe5d1c5258d2f22a37f85b161cc069760be0ad60a5",
+              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -21681,7 +21681,7 @@
             {
               "element_id": "C6",
               "status": "not_designed",
-              "input_hash": "c230a4789602df58445667de28229461db9f238d19bb638e429e91fc576029c6",
+              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -21744,7 +21744,7 @@
             {
               "element_id": "B1",
               "status": "pass",
-              "input_hash": "7685245b5201ea576248f83621f3dfa9ed029f5f9a17edd242154222a6897957",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -22100,7 +22100,7 @@
             {
               "element_id": "B2",
               "status": "pass",
-              "input_hash": "7685245b5201ea576248f83621f3dfa9ed029f5f9a17edd242154222a6897957",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -22456,7 +22456,7 @@
             {
               "element_id": "B3",
               "status": "pass",
-              "input_hash": "908dd9319a629063658289611e5dbf5accaf78013380fdd584269a5ecbbf3bdc",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -22812,7 +22812,7 @@
             {
               "element_id": "B4",
               "status": "pass",
-              "input_hash": "908dd9319a629063658289611e5dbf5accaf78013380fdd584269a5ecbbf3bdc",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -23168,7 +23168,7 @@
             {
               "element_id": "B5",
               "status": "pass",
-              "input_hash": "47480e55e50572eb739e566b3384e64770c680d5e23a13d7061416501885dbbb",
+              "input_hash": "9a35b3ce326895c8aeb669d5f0bfe4d92a935e2686fc3463e6afa311b399ed57",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -23489,7 +23489,7 @@
             {
               "element_id": "B6",
               "status": "pass",
-              "input_hash": "ddf706864e4861ade26f4b0912cfecff23687b3090c72c68a6b1aa946672689b",
+              "input_hash": "d8edb7b37aa7b6d8c8a7951744a6e48596d7878d01a615503b0ba12459561c0d",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -23810,7 +23810,7 @@
             {
               "element_id": "B7",
               "status": "pass",
-              "input_hash": "0e4c43c0f490271eafbc2fb387cb6178ef3a6262ad2e08b6f159972ef7913601",
+              "input_hash": "bedd317fb747f626451fcd7975723a6c6f4a20a64a27abbaaac02788afd8e070",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -24131,7 +24131,7 @@
             {
               "element_id": "S1",
               "status": "fail",
-              "input_hash": "c58f91d7c6840636b7154925c96c37cc6765c02f6889609de8275f739bb3e204",
+              "input_hash": "6e9cdb5440979a4e9659442c595a997809a0a56e1aaaf0d116b990f0c8437790",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -24206,7 +24206,7 @@
             {
               "element_id": "S2",
               "status": "fail",
-              "input_hash": "9de4e43a5ba1002bb2959c6b96d70bb56d2807f616b2215145f782998b2ecb4c",
+              "input_hash": "18425a37d7f8eb7e594776bab09ae850a122f005220fb2865e63d90b9c5949e1",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -28456,8 +28456,8 @@
           "results": [
             {
               "element_id": "C1",
-              "status": "out_of_date",
-              "input_hash": "d83c702d5be08d13b3676ef9b3968f8b379783497ab5fa86d6447d7948dffd2e",
+              "status": "not_designed",
+              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -28519,8 +28519,8 @@
             },
             {
               "element_id": "C2",
-              "status": "out_of_date",
-              "input_hash": "5dff351dc3672933f286d7fdaabc0683412b4e970b04a871510a839d5d3c90a9",
+              "status": "not_designed",
+              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -28582,8 +28582,8 @@
             },
             {
               "element_id": "C3",
-              "status": "out_of_date",
-              "input_hash": "eeda93773f7335ade04e0e5a95e00e7277ef3fd7df8941470abbb8e8b4987588",
+              "status": "not_designed",
+              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -28665,8 +28665,8 @@
             },
             {
               "element_id": "C4",
-              "status": "out_of_date",
-              "input_hash": "559511b226bcecbc07454159a0d005bde89deef3b5a41de3b139955a2b9acc7c",
+              "status": "not_designed",
+              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -28748,8 +28748,8 @@
             },
             {
               "element_id": "C5",
-              "status": "out_of_date",
-              "input_hash": "90c75788cd4e87254424c1fe5d1c5258d2f22a37f85b161cc069760be0ad60a5",
+              "status": "not_designed",
+              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -28811,8 +28811,8 @@
             },
             {
               "element_id": "C6",
-              "status": "out_of_date",
-              "input_hash": "c230a4789602df58445667de28229461db9f238d19bb638e429e91fc576029c6",
+              "status": "not_designed",
+              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -28874,8 +28874,8 @@
             },
             {
               "element_id": "B1",
-              "status": "out_of_date",
-              "input_hash": "7685245b5201ea576248f83621f3dfa9ed029f5f9a17edd242154222a6897957",
+              "status": "pass",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -29230,8 +29230,8 @@
             },
             {
               "element_id": "B2",
-              "status": "out_of_date",
-              "input_hash": "7685245b5201ea576248f83621f3dfa9ed029f5f9a17edd242154222a6897957",
+              "status": "pass",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -29586,8 +29586,8 @@
             },
             {
               "element_id": "B3",
-              "status": "out_of_date",
-              "input_hash": "908dd9319a629063658289611e5dbf5accaf78013380fdd584269a5ecbbf3bdc",
+              "status": "pass",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -29942,8 +29942,8 @@
             },
             {
               "element_id": "B4",
-              "status": "out_of_date",
-              "input_hash": "908dd9319a629063658289611e5dbf5accaf78013380fdd584269a5ecbbf3bdc",
+              "status": "pass",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -30298,8 +30298,8 @@
             },
             {
               "element_id": "B5",
-              "status": "out_of_date",
-              "input_hash": "47480e55e50572eb739e566b3384e64770c680d5e23a13d7061416501885dbbb",
+              "status": "pass",
+              "input_hash": "9a35b3ce326895c8aeb669d5f0bfe4d92a935e2686fc3463e6afa311b399ed57",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -30619,8 +30619,8 @@
             },
             {
               "element_id": "B6",
-              "status": "out_of_date",
-              "input_hash": "ddf706864e4861ade26f4b0912cfecff23687b3090c72c68a6b1aa946672689b",
+              "status": "pass",
+              "input_hash": "d8edb7b37aa7b6d8c8a7951744a6e48596d7878d01a615503b0ba12459561c0d",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -30941,7 +30941,7 @@
             {
               "element_id": "B7",
               "status": "pass",
-              "input_hash": "0e4c43c0f490271eafbc2fb387cb6178ef3a6262ad2e08b6f159972ef7913601",
+              "input_hash": "bedd317fb747f626451fcd7975723a6c6f4a20a64a27abbaaac02788afd8e070",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -31262,7 +31262,7 @@
             {
               "element_id": "S1",
               "status": "out_of_date",
-              "input_hash": "c58f91d7c6840636b7154925c96c37cc6765c02f6889609de8275f739bb3e204",
+              "input_hash": "6e9cdb5440979a4e9659442c595a997809a0a56e1aaaf0d116b990f0c8437790",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -31337,7 +31337,7 @@
             {
               "element_id": "S2",
               "status": "out_of_date",
-              "input_hash": "9de4e43a5ba1002bb2959c6b96d70bb56d2807f616b2215145f782998b2ecb4c",
+              "input_hash": "18425a37d7f8eb7e594776bab09ae850a122f005220fb2865e63d90b9c5949e1",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -31840,7 +31840,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C2",
@@ -31876,7 +31876,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C3",
@@ -31912,7 +31912,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C4",
@@ -31948,7 +31948,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C5",
@@ -31984,7 +31984,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C6",
@@ -32020,7 +32020,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             }
           ],
           "beams": [
@@ -32065,7 +32065,7 @@
                 "y_mm": 0.0
               },
               "text_angle_deg": 0.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -32116,7 +32116,7 @@
                 "y_mm": 0.0
               },
               "text_angle_deg": 0.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -32167,7 +32167,7 @@
                 "y_mm": 4500.0
               },
               "text_angle_deg": 0.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -32218,7 +32218,7 @@
                 "y_mm": 4500.0
               },
               "text_angle_deg": 0.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -32269,7 +32269,7 @@
                 "y_mm": 2250.0
               },
               "text_angle_deg": 90.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -32320,7 +32320,7 @@
                 "y_mm": 2250.0
               },
               "text_angle_deg": 90.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -35354,9 +35354,9 @@
         "state": "done",
         "done": 2,
         "total": 2,
-        "message": "Designed 14 elements · 6 warnings",
+        "message": "Designed 2 elements · 6 warnings",
         "error": null,
-        "written": 14
+        "written": 2
       }
     },
     {
@@ -35729,330 +35729,9 @@
           "soils": [],
           "results": [
             {
-              "element_id": "B7",
-              "status": "pass",
-              "input_hash": "0e4c43c0f490271eafbc2fb387cb6178ef3a6262ad2e08b6f159972ef7913601",
-              "run_status": "pass",
-              "data": {
-                "kind": "beam",
-                "line": "B7",
-                "reactions": [
-                  {
-                    "support": "A",
-                    "holder": "column",
-                    "holder_id": "C5",
-                    "gk_kN": 17.566875,
-                    "qk_kN": 6.328125
-                  },
-                  {
-                    "support": "B",
-                    "holder": "column",
-                    "holder_id": "C6",
-                    "gk_kN": 17.566875,
-                    "qk_kN": 6.328125
-                  }
-                ],
-                "design": {
-                  "line": "B7",
-                  "max_utilisation": 0.8079767181511595,
-                  "sections": [
-                    {
-                      "location": "span1",
-                      "kind": "sagging",
-                      "design_value": 49632750.00000681,
-                      "d_mm": 402.0,
-                      "reinforcement": "2Y16",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    },
-                    {
-                      "location": "span1-left",
-                      "kind": "shear",
-                      "design_value": 34718.62499997042,
-                      "d_mm": 402.0,
-                      "reinforcement": "φ10 2 legs @ 300",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    },
-                    {
-                      "location": "span1-right",
-                      "kind": "shear",
-                      "design_value": 34718.625000000226,
-                      "d_mm": 402.0,
-                      "reinforcement": "φ10 2 legs @ 300",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    }
-                  ],
-                  "suggestions": [],
-                  "warnings": [],
-                  "diagram": {
-                    "spans": [
-                      {
-                        "moment_plot": [
-                          [
-                            0.0,
-                            -0.0,
-                            -0.0
-                          ],
-                          [
-                            0.225,
-                            7.717186406243086,
-                            7.717186406243086
-                          ],
-                          [
-                            0.45,
-                            15.160769999985218,
-                            15.160769999985218
-                          ],
-                          [
-                            0.675,
-                            22.20385921874285,
-                            22.20385921874285
-                          ],
-                          [
-                            0.9,
-                            28.71956250000143,
-                            28.71956250000143
-                          ],
-                          [
-                            1.125,
-                            34.580988281259536,
-                            34.580988281259536
-                          ],
-                          [
-                            1.35,
-                            39.661245000011924,
-                            39.661245000011924
-                          ],
-                          [
-                            1.575,
-                            43.83344109376287,
-                            43.83344109376287
-                          ],
-                          [
-                            1.8,
-                            46.97068500000859,
-                            46.97068500000859
-                          ],
-                          [
-                            2.025,
-                            48.946085156255904,
-                            48.946085156255904
-                          ],
-                          [
-                            2.25,
-                            49.63275000000681,
-                            49.63275000000681
-                          ],
-                          [
-                            2.250000000000856,
-                            49.63275000000681,
-                            49.63275000000681
-                          ],
-                          [
-                            2.475,
-                            48.94608515626043,
-                            48.94608515626043
-                          ],
-                          [
-                            2.7,
-                            46.97068500000799,
-                            46.97068500000799
-                          ],
-                          [
-                            2.925,
-                            43.83344109376204,
-                            43.83344109376204
-                          ],
-                          [
-                            3.15,
-                            39.661245000012876,
-                            39.661245000012876
-                          ],
-                          [
-                            3.375,
-                            34.58098828125882,
-                            34.58098828125882
-                          ],
-                          [
-                            3.6,
-                            28.719562500006916,
-                            28.719562500006916
-                          ],
-                          [
-                            3.825,
-                            22.203859218754292,
-                            22.203859218754292
-                          ],
-                          [
-                            4.05,
-                            15.16077000000024,
-                            15.16077000000024
-                          ],
-                          [
-                            4.275,
-                            7.717186406250239,
-                            7.717186406250239
-                          ],
-                          [
-                            4.5,
-                            3.637978807091713e-18,
-                            3.637978807091713e-18
-                          ]
-                        ],
-                        "shear_plot": [
-                          [
-                            0.0,
-                            34.71862499997042,
-                            34.71862499997042
-                          ],
-                          [
-                            0.225,
-                            33.784593749969304,
-                            33.784593749969304
-                          ],
-                          [
-                            0.45,
-                            32.2866000000386,
-                            32.2866000000386
-                          ],
-                          [
-                            0.675,
-                            30.224643750040457,
-                            30.224643750040457
-                          ],
-                          [
-                            0.9,
-                            27.59872500004195,
-                            27.59872500004195
-                          ],
-                          [
-                            1.125,
-                            24.40884375000581,
-                            24.40884375000581
-                          ],
-                          [
-                            1.35,
-                            20.655000000006556,
-                            20.655000000006556
-                          ],
-                          [
-                            1.575,
-                            16.337193749989233,
-                            16.337193749989233
-                          ],
-                          [
-                            1.8,
-                            11.455424999975264,
-                            11.455424999975264
-                          ],
-                          [
-                            2.025,
-                            6.009693750004228,
-                            6.009693750004228
-                          ],
-                          [
-                            2.25,
-                            2.3944267013575883e-11,
-                            2.3944267013575883e-11
-                          ],
-                          [
-                            2.475,
-                            -6.0096937500087915,
-                            -6.0096937500087915
-                          ],
-                          [
-                            2.7,
-                            -11.455424999980853,
-                            -11.455424999980853
-                          ],
-                          [
-                            2.925,
-                            -16.33719374999352,
-                            -16.33719374999352
-                          ],
-                          [
-                            3.15,
-                            -20.655000000035617,
-                            -20.655000000035617
-                          ],
-                          [
-                            3.375,
-                            -24.408843750006557,
-                            -24.408843750006557
-                          ],
-                          [
-                            3.6,
-                            -27.59872500001624,
-                            -27.59872500001624
-                          ],
-                          [
-                            3.825,
-                            -30.22464375002183,
-                            -30.22464375002183
-                          ],
-                          [
-                            4.05,
-                            -32.286600000002835,
-                            -32.286600000002835
-                          ],
-                          [
-                            4.275,
-                            -33.78459375000023,
-                            -33.78459375000023
-                          ],
-                          [
-                            4.5,
-                            -34.71862500000022,
-                            -34.71862500000022
-                          ]
-                        ]
-                      }
-                    ],
-                    "peaks": [
-                      {
-                        "kind": "moment",
-                        "location": "span1",
-                        "x_m": 2.25,
-                        "value": 49.63275000000681,
-                        "unit": "kN·m",
-                        "label": "49.6 kN·m @ 2.25 m"
-                      },
-                      {
-                        "kind": "shear",
-                        "location": "supportA",
-                        "x_m": 0.0,
-                        "value": 34.71862499997042,
-                        "unit": "kN",
-                        "label": "34.7 kN @ 0.00 m"
-                      },
-                      {
-                        "kind": "shear",
-                        "location": "supportB",
-                        "x_m": 4.5,
-                        "value": -34.71862500000022,
-                        "unit": "kN",
-                        "label": "-34.7 kN @ 4.50 m"
-                      }
-                    ]
-                  },
-                  "bars": {
-                    "bottom": "2Y16",
-                    "top_start": "",
-                    "top_end": "",
-                    "links": "φ10 2 legs @ 300"
-                  }
-                }
-              }
-            },
-            {
               "element_id": "C1",
               "status": "not_designed",
-              "input_hash": "aa56c9e518f94fd32576e6beb50a6dfeb7bcad66f4cbedb3cab9bb995c5d4874",
+              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -36115,7 +35794,7 @@
             {
               "element_id": "C2",
               "status": "not_designed",
-              "input_hash": "dafc77620531da2afcb6b688b125c1096b69db6acac8f56cbe3c0fe23d19445a",
+              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -36178,7 +35857,7 @@
             {
               "element_id": "C3",
               "status": "not_designed",
-              "input_hash": "41b444175836123ab6ade41bded5a293183a9a41ea6f200416ba95b709cd7418",
+              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -36261,7 +35940,7 @@
             {
               "element_id": "C4",
               "status": "not_designed",
-              "input_hash": "1a29f1e0f0888dbece436c9243da9df95f3dcac494916d80d1d68181b8d50bf5",
+              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -36344,7 +36023,7 @@
             {
               "element_id": "C5",
               "status": "not_designed",
-              "input_hash": "79fffcb9ba686ec4800ce68944357935fa8484975482e3f755869593cb63b334",
+              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -36407,7 +36086,7 @@
             {
               "element_id": "C6",
               "status": "not_designed",
-              "input_hash": "b8be1ce7e085a4e9c054de66311adb2a8541a7dc40080a7208fdf627b8f52a53",
+              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -36470,7 +36149,7 @@
             {
               "element_id": "B1",
               "status": "pass",
-              "input_hash": "8ecaafe472c5093470e51e41fac01f7ff3d03f97848f9d1fd3c7abc1e33c8ac7",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -36826,7 +36505,7 @@
             {
               "element_id": "B2",
               "status": "pass",
-              "input_hash": "8ecaafe472c5093470e51e41fac01f7ff3d03f97848f9d1fd3c7abc1e33c8ac7",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -37182,7 +36861,7 @@
             {
               "element_id": "B3",
               "status": "pass",
-              "input_hash": "eed736d0fb2074cc59b128a34be0f99e18a556e0cb354794b406259942a75d93",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -37538,7 +37217,7 @@
             {
               "element_id": "B4",
               "status": "pass",
-              "input_hash": "eed736d0fb2074cc59b128a34be0f99e18a556e0cb354794b406259942a75d93",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -37894,7 +37573,7 @@
             {
               "element_id": "B5",
               "status": "pass",
-              "input_hash": "c325e251c497f0cd69d420aec72dadd4f920710648d87ceb53f314cdaf5ec83e",
+              "input_hash": "9a35b3ce326895c8aeb669d5f0bfe4d92a935e2686fc3463e6afa311b399ed57",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -38215,7 +37894,7 @@
             {
               "element_id": "B6",
               "status": "pass",
-              "input_hash": "9eeb30bfedbd62a1ebfa4148470e09b484484e8cab878a0cf2fa952f3e82f51b",
+              "input_hash": "d8edb7b37aa7b6d8c8a7951744a6e48596d7878d01a615503b0ba12459561c0d",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -38534,9 +38213,330 @@
               }
             },
             {
+              "element_id": "B7",
+              "status": "pass",
+              "input_hash": "bedd317fb747f626451fcd7975723a6c6f4a20a64a27abbaaac02788afd8e070",
+              "run_status": "pass",
+              "data": {
+                "kind": "beam",
+                "line": "B7",
+                "reactions": [
+                  {
+                    "support": "A",
+                    "holder": "column",
+                    "holder_id": "C5",
+                    "gk_kN": 17.566875,
+                    "qk_kN": 6.328125
+                  },
+                  {
+                    "support": "B",
+                    "holder": "column",
+                    "holder_id": "C6",
+                    "gk_kN": 17.566875,
+                    "qk_kN": 6.328125
+                  }
+                ],
+                "design": {
+                  "line": "B7",
+                  "max_utilisation": 0.8079767181511595,
+                  "sections": [
+                    {
+                      "location": "span1",
+                      "kind": "sagging",
+                      "design_value": 49632750.00000681,
+                      "d_mm": 402.0,
+                      "reinforcement": "2Y16",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    },
+                    {
+                      "location": "span1-left",
+                      "kind": "shear",
+                      "design_value": 34718.62499997042,
+                      "d_mm": 402.0,
+                      "reinforcement": "φ10 2 legs @ 300",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    },
+                    {
+                      "location": "span1-right",
+                      "kind": "shear",
+                      "design_value": 34718.625000000226,
+                      "d_mm": 402.0,
+                      "reinforcement": "φ10 2 legs @ 300",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    }
+                  ],
+                  "suggestions": [],
+                  "warnings": [],
+                  "diagram": {
+                    "spans": [
+                      {
+                        "moment_plot": [
+                          [
+                            0.0,
+                            -0.0,
+                            -0.0
+                          ],
+                          [
+                            0.225,
+                            7.717186406243086,
+                            7.717186406243086
+                          ],
+                          [
+                            0.45,
+                            15.160769999985218,
+                            15.160769999985218
+                          ],
+                          [
+                            0.675,
+                            22.20385921874285,
+                            22.20385921874285
+                          ],
+                          [
+                            0.9,
+                            28.71956250000143,
+                            28.71956250000143
+                          ],
+                          [
+                            1.125,
+                            34.580988281259536,
+                            34.580988281259536
+                          ],
+                          [
+                            1.35,
+                            39.661245000011924,
+                            39.661245000011924
+                          ],
+                          [
+                            1.575,
+                            43.83344109376287,
+                            43.83344109376287
+                          ],
+                          [
+                            1.8,
+                            46.97068500000859,
+                            46.97068500000859
+                          ],
+                          [
+                            2.025,
+                            48.946085156255904,
+                            48.946085156255904
+                          ],
+                          [
+                            2.25,
+                            49.63275000000681,
+                            49.63275000000681
+                          ],
+                          [
+                            2.250000000000856,
+                            49.63275000000681,
+                            49.63275000000681
+                          ],
+                          [
+                            2.475,
+                            48.94608515626043,
+                            48.94608515626043
+                          ],
+                          [
+                            2.7,
+                            46.97068500000799,
+                            46.97068500000799
+                          ],
+                          [
+                            2.925,
+                            43.83344109376204,
+                            43.83344109376204
+                          ],
+                          [
+                            3.15,
+                            39.661245000012876,
+                            39.661245000012876
+                          ],
+                          [
+                            3.375,
+                            34.58098828125882,
+                            34.58098828125882
+                          ],
+                          [
+                            3.6,
+                            28.719562500006916,
+                            28.719562500006916
+                          ],
+                          [
+                            3.825,
+                            22.203859218754292,
+                            22.203859218754292
+                          ],
+                          [
+                            4.05,
+                            15.16077000000024,
+                            15.16077000000024
+                          ],
+                          [
+                            4.275,
+                            7.717186406250239,
+                            7.717186406250239
+                          ],
+                          [
+                            4.5,
+                            3.637978807091713e-18,
+                            3.637978807091713e-18
+                          ]
+                        ],
+                        "shear_plot": [
+                          [
+                            0.0,
+                            34.71862499997042,
+                            34.71862499997042
+                          ],
+                          [
+                            0.225,
+                            33.784593749969304,
+                            33.784593749969304
+                          ],
+                          [
+                            0.45,
+                            32.2866000000386,
+                            32.2866000000386
+                          ],
+                          [
+                            0.675,
+                            30.224643750040457,
+                            30.224643750040457
+                          ],
+                          [
+                            0.9,
+                            27.59872500004195,
+                            27.59872500004195
+                          ],
+                          [
+                            1.125,
+                            24.40884375000581,
+                            24.40884375000581
+                          ],
+                          [
+                            1.35,
+                            20.655000000006556,
+                            20.655000000006556
+                          ],
+                          [
+                            1.575,
+                            16.337193749989233,
+                            16.337193749989233
+                          ],
+                          [
+                            1.8,
+                            11.455424999975264,
+                            11.455424999975264
+                          ],
+                          [
+                            2.025,
+                            6.009693750004228,
+                            6.009693750004228
+                          ],
+                          [
+                            2.25,
+                            2.3944267013575883e-11,
+                            2.3944267013575883e-11
+                          ],
+                          [
+                            2.475,
+                            -6.0096937500087915,
+                            -6.0096937500087915
+                          ],
+                          [
+                            2.7,
+                            -11.455424999980853,
+                            -11.455424999980853
+                          ],
+                          [
+                            2.925,
+                            -16.33719374999352,
+                            -16.33719374999352
+                          ],
+                          [
+                            3.15,
+                            -20.655000000035617,
+                            -20.655000000035617
+                          ],
+                          [
+                            3.375,
+                            -24.408843750006557,
+                            -24.408843750006557
+                          ],
+                          [
+                            3.6,
+                            -27.59872500001624,
+                            -27.59872500001624
+                          ],
+                          [
+                            3.825,
+                            -30.22464375002183,
+                            -30.22464375002183
+                          ],
+                          [
+                            4.05,
+                            -32.286600000002835,
+                            -32.286600000002835
+                          ],
+                          [
+                            4.275,
+                            -33.78459375000023,
+                            -33.78459375000023
+                          ],
+                          [
+                            4.5,
+                            -34.71862500000022,
+                            -34.71862500000022
+                          ]
+                        ]
+                      }
+                    ],
+                    "peaks": [
+                      {
+                        "kind": "moment",
+                        "location": "span1",
+                        "x_m": 2.25,
+                        "value": 49.63275000000681,
+                        "unit": "kN·m",
+                        "label": "49.6 kN·m @ 2.25 m"
+                      },
+                      {
+                        "kind": "shear",
+                        "location": "supportA",
+                        "x_m": 0.0,
+                        "value": 34.71862499997042,
+                        "unit": "kN",
+                        "label": "34.7 kN @ 0.00 m"
+                      },
+                      {
+                        "kind": "shear",
+                        "location": "supportB",
+                        "x_m": 4.5,
+                        "value": -34.71862500000022,
+                        "unit": "kN",
+                        "label": "-34.7 kN @ 4.50 m"
+                      }
+                    ]
+                  },
+                  "bars": {
+                    "bottom": "2Y16",
+                    "top_start": "",
+                    "top_end": "",
+                    "links": "φ10 2 legs @ 300"
+                  }
+                }
+              }
+            },
+            {
               "element_id": "S1",
               "status": "fail",
-              "input_hash": "3eaa0a5688476533391be34ae42b107a2f50281b514cb8920ef77cb328b3b71d",
+              "input_hash": "8121681eaae326f18b40debcf76b0acd9475c78ae92b348f88e350ea58c7c3f4",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -38600,7 +38600,7 @@
             {
               "element_id": "S2",
               "status": "fail",
-              "input_hash": "562e861b5906d49d6ce0a6ec1351d6fe9e15a5bb4c0f344624121ea8a6ae8c13",
+              "input_hash": "1a50716df38ac239a914a45f7f167ace804b159e60f2b094684cfc7aa25994c6",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -42621,330 +42621,9 @@
           "soils": [],
           "results": [
             {
-              "element_id": "B7",
-              "status": "out_of_date",
-              "input_hash": "0e4c43c0f490271eafbc2fb387cb6178ef3a6262ad2e08b6f159972ef7913601",
-              "run_status": "pass",
-              "data": {
-                "kind": "beam",
-                "line": "B7",
-                "reactions": [
-                  {
-                    "support": "A",
-                    "holder": "column",
-                    "holder_id": "C5",
-                    "gk_kN": 17.566875,
-                    "qk_kN": 6.328125
-                  },
-                  {
-                    "support": "B",
-                    "holder": "column",
-                    "holder_id": "C6",
-                    "gk_kN": 17.566875,
-                    "qk_kN": 6.328125
-                  }
-                ],
-                "design": {
-                  "line": "B7",
-                  "max_utilisation": 0.8079767181511595,
-                  "sections": [
-                    {
-                      "location": "span1",
-                      "kind": "sagging",
-                      "design_value": 49632750.00000681,
-                      "d_mm": 402.0,
-                      "reinforcement": "2Y16",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    },
-                    {
-                      "location": "span1-left",
-                      "kind": "shear",
-                      "design_value": 34718.62499997042,
-                      "d_mm": 402.0,
-                      "reinforcement": "φ10 2 legs @ 300",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    },
-                    {
-                      "location": "span1-right",
-                      "kind": "shear",
-                      "design_value": 34718.625000000226,
-                      "d_mm": 402.0,
-                      "reinforcement": "φ10 2 legs @ 300",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    }
-                  ],
-                  "suggestions": [],
-                  "warnings": [],
-                  "diagram": {
-                    "spans": [
-                      {
-                        "moment_plot": [
-                          [
-                            0.0,
-                            -0.0,
-                            -0.0
-                          ],
-                          [
-                            0.225,
-                            7.717186406243086,
-                            7.717186406243086
-                          ],
-                          [
-                            0.45,
-                            15.160769999985218,
-                            15.160769999985218
-                          ],
-                          [
-                            0.675,
-                            22.20385921874285,
-                            22.20385921874285
-                          ],
-                          [
-                            0.9,
-                            28.71956250000143,
-                            28.71956250000143
-                          ],
-                          [
-                            1.125,
-                            34.580988281259536,
-                            34.580988281259536
-                          ],
-                          [
-                            1.35,
-                            39.661245000011924,
-                            39.661245000011924
-                          ],
-                          [
-                            1.575,
-                            43.83344109376287,
-                            43.83344109376287
-                          ],
-                          [
-                            1.8,
-                            46.97068500000859,
-                            46.97068500000859
-                          ],
-                          [
-                            2.025,
-                            48.946085156255904,
-                            48.946085156255904
-                          ],
-                          [
-                            2.25,
-                            49.63275000000681,
-                            49.63275000000681
-                          ],
-                          [
-                            2.250000000000856,
-                            49.63275000000681,
-                            49.63275000000681
-                          ],
-                          [
-                            2.475,
-                            48.94608515626043,
-                            48.94608515626043
-                          ],
-                          [
-                            2.7,
-                            46.97068500000799,
-                            46.97068500000799
-                          ],
-                          [
-                            2.925,
-                            43.83344109376204,
-                            43.83344109376204
-                          ],
-                          [
-                            3.15,
-                            39.661245000012876,
-                            39.661245000012876
-                          ],
-                          [
-                            3.375,
-                            34.58098828125882,
-                            34.58098828125882
-                          ],
-                          [
-                            3.6,
-                            28.719562500006916,
-                            28.719562500006916
-                          ],
-                          [
-                            3.825,
-                            22.203859218754292,
-                            22.203859218754292
-                          ],
-                          [
-                            4.05,
-                            15.16077000000024,
-                            15.16077000000024
-                          ],
-                          [
-                            4.275,
-                            7.717186406250239,
-                            7.717186406250239
-                          ],
-                          [
-                            4.5,
-                            3.637978807091713e-18,
-                            3.637978807091713e-18
-                          ]
-                        ],
-                        "shear_plot": [
-                          [
-                            0.0,
-                            34.71862499997042,
-                            34.71862499997042
-                          ],
-                          [
-                            0.225,
-                            33.784593749969304,
-                            33.784593749969304
-                          ],
-                          [
-                            0.45,
-                            32.2866000000386,
-                            32.2866000000386
-                          ],
-                          [
-                            0.675,
-                            30.224643750040457,
-                            30.224643750040457
-                          ],
-                          [
-                            0.9,
-                            27.59872500004195,
-                            27.59872500004195
-                          ],
-                          [
-                            1.125,
-                            24.40884375000581,
-                            24.40884375000581
-                          ],
-                          [
-                            1.35,
-                            20.655000000006556,
-                            20.655000000006556
-                          ],
-                          [
-                            1.575,
-                            16.337193749989233,
-                            16.337193749989233
-                          ],
-                          [
-                            1.8,
-                            11.455424999975264,
-                            11.455424999975264
-                          ],
-                          [
-                            2.025,
-                            6.009693750004228,
-                            6.009693750004228
-                          ],
-                          [
-                            2.25,
-                            2.3944267013575883e-11,
-                            2.3944267013575883e-11
-                          ],
-                          [
-                            2.475,
-                            -6.0096937500087915,
-                            -6.0096937500087915
-                          ],
-                          [
-                            2.7,
-                            -11.455424999980853,
-                            -11.455424999980853
-                          ],
-                          [
-                            2.925,
-                            -16.33719374999352,
-                            -16.33719374999352
-                          ],
-                          [
-                            3.15,
-                            -20.655000000035617,
-                            -20.655000000035617
-                          ],
-                          [
-                            3.375,
-                            -24.408843750006557,
-                            -24.408843750006557
-                          ],
-                          [
-                            3.6,
-                            -27.59872500001624,
-                            -27.59872500001624
-                          ],
-                          [
-                            3.825,
-                            -30.22464375002183,
-                            -30.22464375002183
-                          ],
-                          [
-                            4.05,
-                            -32.286600000002835,
-                            -32.286600000002835
-                          ],
-                          [
-                            4.275,
-                            -33.78459375000023,
-                            -33.78459375000023
-                          ],
-                          [
-                            4.5,
-                            -34.71862500000022,
-                            -34.71862500000022
-                          ]
-                        ]
-                      }
-                    ],
-                    "peaks": [
-                      {
-                        "kind": "moment",
-                        "location": "span1",
-                        "x_m": 2.25,
-                        "value": 49.63275000000681,
-                        "unit": "kN·m",
-                        "label": "49.6 kN·m @ 2.25 m"
-                      },
-                      {
-                        "kind": "shear",
-                        "location": "supportA",
-                        "x_m": 0.0,
-                        "value": 34.71862499997042,
-                        "unit": "kN",
-                        "label": "34.7 kN @ 0.00 m"
-                      },
-                      {
-                        "kind": "shear",
-                        "location": "supportB",
-                        "x_m": 4.5,
-                        "value": -34.71862500000022,
-                        "unit": "kN",
-                        "label": "-34.7 kN @ 4.50 m"
-                      }
-                    ]
-                  },
-                  "bars": {
-                    "bottom": "2Y16",
-                    "top_start": "",
-                    "top_end": "",
-                    "links": "φ10 2 legs @ 300"
-                  }
-                }
-              }
-            },
-            {
               "element_id": "C1",
-              "status": "out_of_date",
-              "input_hash": "aa56c9e518f94fd32576e6beb50a6dfeb7bcad66f4cbedb3cab9bb995c5d4874",
+              "status": "not_designed",
+              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -43006,8 +42685,8 @@
             },
             {
               "element_id": "C2",
-              "status": "out_of_date",
-              "input_hash": "dafc77620531da2afcb6b688b125c1096b69db6acac8f56cbe3c0fe23d19445a",
+              "status": "not_designed",
+              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -43069,8 +42748,8 @@
             },
             {
               "element_id": "C3",
-              "status": "out_of_date",
-              "input_hash": "41b444175836123ab6ade41bded5a293183a9a41ea6f200416ba95b709cd7418",
+              "status": "not_designed",
+              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -43152,8 +42831,8 @@
             },
             {
               "element_id": "C4",
-              "status": "out_of_date",
-              "input_hash": "1a29f1e0f0888dbece436c9243da9df95f3dcac494916d80d1d68181b8d50bf5",
+              "status": "not_designed",
+              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -43235,8 +42914,8 @@
             },
             {
               "element_id": "C5",
-              "status": "out_of_date",
-              "input_hash": "79fffcb9ba686ec4800ce68944357935fa8484975482e3f755869593cb63b334",
+              "status": "not_designed",
+              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -43298,8 +42977,8 @@
             },
             {
               "element_id": "C6",
-              "status": "out_of_date",
-              "input_hash": "b8be1ce7e085a4e9c054de66311adb2a8541a7dc40080a7208fdf627b8f52a53",
+              "status": "not_designed",
+              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -43361,8 +43040,8 @@
             },
             {
               "element_id": "B1",
-              "status": "out_of_date",
-              "input_hash": "8ecaafe472c5093470e51e41fac01f7ff3d03f97848f9d1fd3c7abc1e33c8ac7",
+              "status": "pass",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -43717,8 +43396,8 @@
             },
             {
               "element_id": "B2",
-              "status": "out_of_date",
-              "input_hash": "8ecaafe472c5093470e51e41fac01f7ff3d03f97848f9d1fd3c7abc1e33c8ac7",
+              "status": "pass",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -44073,8 +43752,8 @@
             },
             {
               "element_id": "B3",
-              "status": "out_of_date",
-              "input_hash": "eed736d0fb2074cc59b128a34be0f99e18a556e0cb354794b406259942a75d93",
+              "status": "pass",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -44429,8 +44108,8 @@
             },
             {
               "element_id": "B4",
-              "status": "out_of_date",
-              "input_hash": "eed736d0fb2074cc59b128a34be0f99e18a556e0cb354794b406259942a75d93",
+              "status": "pass",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -44785,8 +44464,8 @@
             },
             {
               "element_id": "B5",
-              "status": "out_of_date",
-              "input_hash": "c325e251c497f0cd69d420aec72dadd4f920710648d87ceb53f314cdaf5ec83e",
+              "status": "pass",
+              "input_hash": "9a35b3ce326895c8aeb669d5f0bfe4d92a935e2686fc3463e6afa311b399ed57",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -45106,8 +44785,8 @@
             },
             {
               "element_id": "B6",
-              "status": "out_of_date",
-              "input_hash": "9eeb30bfedbd62a1ebfa4148470e09b484484e8cab878a0cf2fa952f3e82f51b",
+              "status": "pass",
+              "input_hash": "d8edb7b37aa7b6d8c8a7951744a6e48596d7878d01a615503b0ba12459561c0d",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -45426,9 +45105,330 @@
               }
             },
             {
+              "element_id": "B7",
+              "status": "pass",
+              "input_hash": "bedd317fb747f626451fcd7975723a6c6f4a20a64a27abbaaac02788afd8e070",
+              "run_status": "pass",
+              "data": {
+                "kind": "beam",
+                "line": "B7",
+                "reactions": [
+                  {
+                    "support": "A",
+                    "holder": "column",
+                    "holder_id": "C5",
+                    "gk_kN": 17.566875,
+                    "qk_kN": 6.328125
+                  },
+                  {
+                    "support": "B",
+                    "holder": "column",
+                    "holder_id": "C6",
+                    "gk_kN": 17.566875,
+                    "qk_kN": 6.328125
+                  }
+                ],
+                "design": {
+                  "line": "B7",
+                  "max_utilisation": 0.8079767181511595,
+                  "sections": [
+                    {
+                      "location": "span1",
+                      "kind": "sagging",
+                      "design_value": 49632750.00000681,
+                      "d_mm": 402.0,
+                      "reinforcement": "2Y16",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    },
+                    {
+                      "location": "span1-left",
+                      "kind": "shear",
+                      "design_value": 34718.62499997042,
+                      "d_mm": 402.0,
+                      "reinforcement": "φ10 2 legs @ 300",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    },
+                    {
+                      "location": "span1-right",
+                      "kind": "shear",
+                      "design_value": 34718.625000000226,
+                      "d_mm": 402.0,
+                      "reinforcement": "φ10 2 legs @ 300",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    }
+                  ],
+                  "suggestions": [],
+                  "warnings": [],
+                  "diagram": {
+                    "spans": [
+                      {
+                        "moment_plot": [
+                          [
+                            0.0,
+                            -0.0,
+                            -0.0
+                          ],
+                          [
+                            0.225,
+                            7.717186406243086,
+                            7.717186406243086
+                          ],
+                          [
+                            0.45,
+                            15.160769999985218,
+                            15.160769999985218
+                          ],
+                          [
+                            0.675,
+                            22.20385921874285,
+                            22.20385921874285
+                          ],
+                          [
+                            0.9,
+                            28.71956250000143,
+                            28.71956250000143
+                          ],
+                          [
+                            1.125,
+                            34.580988281259536,
+                            34.580988281259536
+                          ],
+                          [
+                            1.35,
+                            39.661245000011924,
+                            39.661245000011924
+                          ],
+                          [
+                            1.575,
+                            43.83344109376287,
+                            43.83344109376287
+                          ],
+                          [
+                            1.8,
+                            46.97068500000859,
+                            46.97068500000859
+                          ],
+                          [
+                            2.025,
+                            48.946085156255904,
+                            48.946085156255904
+                          ],
+                          [
+                            2.25,
+                            49.63275000000681,
+                            49.63275000000681
+                          ],
+                          [
+                            2.250000000000856,
+                            49.63275000000681,
+                            49.63275000000681
+                          ],
+                          [
+                            2.475,
+                            48.94608515626043,
+                            48.94608515626043
+                          ],
+                          [
+                            2.7,
+                            46.97068500000799,
+                            46.97068500000799
+                          ],
+                          [
+                            2.925,
+                            43.83344109376204,
+                            43.83344109376204
+                          ],
+                          [
+                            3.15,
+                            39.661245000012876,
+                            39.661245000012876
+                          ],
+                          [
+                            3.375,
+                            34.58098828125882,
+                            34.58098828125882
+                          ],
+                          [
+                            3.6,
+                            28.719562500006916,
+                            28.719562500006916
+                          ],
+                          [
+                            3.825,
+                            22.203859218754292,
+                            22.203859218754292
+                          ],
+                          [
+                            4.05,
+                            15.16077000000024,
+                            15.16077000000024
+                          ],
+                          [
+                            4.275,
+                            7.717186406250239,
+                            7.717186406250239
+                          ],
+                          [
+                            4.5,
+                            3.637978807091713e-18,
+                            3.637978807091713e-18
+                          ]
+                        ],
+                        "shear_plot": [
+                          [
+                            0.0,
+                            34.71862499997042,
+                            34.71862499997042
+                          ],
+                          [
+                            0.225,
+                            33.784593749969304,
+                            33.784593749969304
+                          ],
+                          [
+                            0.45,
+                            32.2866000000386,
+                            32.2866000000386
+                          ],
+                          [
+                            0.675,
+                            30.224643750040457,
+                            30.224643750040457
+                          ],
+                          [
+                            0.9,
+                            27.59872500004195,
+                            27.59872500004195
+                          ],
+                          [
+                            1.125,
+                            24.40884375000581,
+                            24.40884375000581
+                          ],
+                          [
+                            1.35,
+                            20.655000000006556,
+                            20.655000000006556
+                          ],
+                          [
+                            1.575,
+                            16.337193749989233,
+                            16.337193749989233
+                          ],
+                          [
+                            1.8,
+                            11.455424999975264,
+                            11.455424999975264
+                          ],
+                          [
+                            2.025,
+                            6.009693750004228,
+                            6.009693750004228
+                          ],
+                          [
+                            2.25,
+                            2.3944267013575883e-11,
+                            2.3944267013575883e-11
+                          ],
+                          [
+                            2.475,
+                            -6.0096937500087915,
+                            -6.0096937500087915
+                          ],
+                          [
+                            2.7,
+                            -11.455424999980853,
+                            -11.455424999980853
+                          ],
+                          [
+                            2.925,
+                            -16.33719374999352,
+                            -16.33719374999352
+                          ],
+                          [
+                            3.15,
+                            -20.655000000035617,
+                            -20.655000000035617
+                          ],
+                          [
+                            3.375,
+                            -24.408843750006557,
+                            -24.408843750006557
+                          ],
+                          [
+                            3.6,
+                            -27.59872500001624,
+                            -27.59872500001624
+                          ],
+                          [
+                            3.825,
+                            -30.22464375002183,
+                            -30.22464375002183
+                          ],
+                          [
+                            4.05,
+                            -32.286600000002835,
+                            -32.286600000002835
+                          ],
+                          [
+                            4.275,
+                            -33.78459375000023,
+                            -33.78459375000023
+                          ],
+                          [
+                            4.5,
+                            -34.71862500000022,
+                            -34.71862500000022
+                          ]
+                        ]
+                      }
+                    ],
+                    "peaks": [
+                      {
+                        "kind": "moment",
+                        "location": "span1",
+                        "x_m": 2.25,
+                        "value": 49.63275000000681,
+                        "unit": "kN·m",
+                        "label": "49.6 kN·m @ 2.25 m"
+                      },
+                      {
+                        "kind": "shear",
+                        "location": "supportA",
+                        "x_m": 0.0,
+                        "value": 34.71862499997042,
+                        "unit": "kN",
+                        "label": "34.7 kN @ 0.00 m"
+                      },
+                      {
+                        "kind": "shear",
+                        "location": "supportB",
+                        "x_m": 4.5,
+                        "value": -34.71862500000022,
+                        "unit": "kN",
+                        "label": "-34.7 kN @ 4.50 m"
+                      }
+                    ]
+                  },
+                  "bars": {
+                    "bottom": "2Y16",
+                    "top_start": "",
+                    "top_end": "",
+                    "links": "φ10 2 legs @ 300"
+                  }
+                }
+              }
+            },
+            {
               "element_id": "S1",
               "status": "out_of_date",
-              "input_hash": "3eaa0a5688476533391be34ae42b107a2f50281b514cb8920ef77cb328b3b71d",
+              "input_hash": "8121681eaae326f18b40debcf76b0acd9475c78ae92b348f88e350ea58c7c3f4",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -45492,7 +45492,7 @@
             {
               "element_id": "S2",
               "status": "out_of_date",
-              "input_hash": "562e861b5906d49d6ce0a6ec1351d6fe9e15a5bb4c0f344624121ea8a6ae8c13",
+              "input_hash": "1a50716df38ac239a914a45f7f167ace804b159e60f2b094684cfc7aa25994c6",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -45584,7 +45584,7 @@
           "redo_label": null,
           "model_revision": 22
         },
-        "marked_out_of_date": 15
+        "marked_out_of_date": 2
       }
     },
     {
@@ -45957,330 +45957,9 @@
           "soils": [],
           "results": [
             {
-              "element_id": "B7",
-              "status": "out_of_date",
-              "input_hash": "0e4c43c0f490271eafbc2fb387cb6178ef3a6262ad2e08b6f159972ef7913601",
-              "run_status": "pass",
-              "data": {
-                "kind": "beam",
-                "line": "B7",
-                "reactions": [
-                  {
-                    "support": "A",
-                    "holder": "column",
-                    "holder_id": "C5",
-                    "gk_kN": 17.566875,
-                    "qk_kN": 6.328125
-                  },
-                  {
-                    "support": "B",
-                    "holder": "column",
-                    "holder_id": "C6",
-                    "gk_kN": 17.566875,
-                    "qk_kN": 6.328125
-                  }
-                ],
-                "design": {
-                  "line": "B7",
-                  "max_utilisation": 0.8079767181511595,
-                  "sections": [
-                    {
-                      "location": "span1",
-                      "kind": "sagging",
-                      "design_value": 49632750.00000681,
-                      "d_mm": 402.0,
-                      "reinforcement": "2Y16",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    },
-                    {
-                      "location": "span1-left",
-                      "kind": "shear",
-                      "design_value": 34718.62499997042,
-                      "d_mm": 402.0,
-                      "reinforcement": "φ10 2 legs @ 300",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    },
-                    {
-                      "location": "span1-right",
-                      "kind": "shear",
-                      "design_value": 34718.625000000226,
-                      "d_mm": 402.0,
-                      "reinforcement": "φ10 2 legs @ 300",
-                      "status": "pass",
-                      "nominal": false,
-                      "element_id": "B7"
-                    }
-                  ],
-                  "suggestions": [],
-                  "warnings": [],
-                  "diagram": {
-                    "spans": [
-                      {
-                        "moment_plot": [
-                          [
-                            0.0,
-                            -0.0,
-                            -0.0
-                          ],
-                          [
-                            0.225,
-                            7.717186406243086,
-                            7.717186406243086
-                          ],
-                          [
-                            0.45,
-                            15.160769999985218,
-                            15.160769999985218
-                          ],
-                          [
-                            0.675,
-                            22.20385921874285,
-                            22.20385921874285
-                          ],
-                          [
-                            0.9,
-                            28.71956250000143,
-                            28.71956250000143
-                          ],
-                          [
-                            1.125,
-                            34.580988281259536,
-                            34.580988281259536
-                          ],
-                          [
-                            1.35,
-                            39.661245000011924,
-                            39.661245000011924
-                          ],
-                          [
-                            1.575,
-                            43.83344109376287,
-                            43.83344109376287
-                          ],
-                          [
-                            1.8,
-                            46.97068500000859,
-                            46.97068500000859
-                          ],
-                          [
-                            2.025,
-                            48.946085156255904,
-                            48.946085156255904
-                          ],
-                          [
-                            2.25,
-                            49.63275000000681,
-                            49.63275000000681
-                          ],
-                          [
-                            2.250000000000856,
-                            49.63275000000681,
-                            49.63275000000681
-                          ],
-                          [
-                            2.475,
-                            48.94608515626043,
-                            48.94608515626043
-                          ],
-                          [
-                            2.7,
-                            46.97068500000799,
-                            46.97068500000799
-                          ],
-                          [
-                            2.925,
-                            43.83344109376204,
-                            43.83344109376204
-                          ],
-                          [
-                            3.15,
-                            39.661245000012876,
-                            39.661245000012876
-                          ],
-                          [
-                            3.375,
-                            34.58098828125882,
-                            34.58098828125882
-                          ],
-                          [
-                            3.6,
-                            28.719562500006916,
-                            28.719562500006916
-                          ],
-                          [
-                            3.825,
-                            22.203859218754292,
-                            22.203859218754292
-                          ],
-                          [
-                            4.05,
-                            15.16077000000024,
-                            15.16077000000024
-                          ],
-                          [
-                            4.275,
-                            7.717186406250239,
-                            7.717186406250239
-                          ],
-                          [
-                            4.5,
-                            3.637978807091713e-18,
-                            3.637978807091713e-18
-                          ]
-                        ],
-                        "shear_plot": [
-                          [
-                            0.0,
-                            34.71862499997042,
-                            34.71862499997042
-                          ],
-                          [
-                            0.225,
-                            33.784593749969304,
-                            33.784593749969304
-                          ],
-                          [
-                            0.45,
-                            32.2866000000386,
-                            32.2866000000386
-                          ],
-                          [
-                            0.675,
-                            30.224643750040457,
-                            30.224643750040457
-                          ],
-                          [
-                            0.9,
-                            27.59872500004195,
-                            27.59872500004195
-                          ],
-                          [
-                            1.125,
-                            24.40884375000581,
-                            24.40884375000581
-                          ],
-                          [
-                            1.35,
-                            20.655000000006556,
-                            20.655000000006556
-                          ],
-                          [
-                            1.575,
-                            16.337193749989233,
-                            16.337193749989233
-                          ],
-                          [
-                            1.8,
-                            11.455424999975264,
-                            11.455424999975264
-                          ],
-                          [
-                            2.025,
-                            6.009693750004228,
-                            6.009693750004228
-                          ],
-                          [
-                            2.25,
-                            2.3944267013575883e-11,
-                            2.3944267013575883e-11
-                          ],
-                          [
-                            2.475,
-                            -6.0096937500087915,
-                            -6.0096937500087915
-                          ],
-                          [
-                            2.7,
-                            -11.455424999980853,
-                            -11.455424999980853
-                          ],
-                          [
-                            2.925,
-                            -16.33719374999352,
-                            -16.33719374999352
-                          ],
-                          [
-                            3.15,
-                            -20.655000000035617,
-                            -20.655000000035617
-                          ],
-                          [
-                            3.375,
-                            -24.408843750006557,
-                            -24.408843750006557
-                          ],
-                          [
-                            3.6,
-                            -27.59872500001624,
-                            -27.59872500001624
-                          ],
-                          [
-                            3.825,
-                            -30.22464375002183,
-                            -30.22464375002183
-                          ],
-                          [
-                            4.05,
-                            -32.286600000002835,
-                            -32.286600000002835
-                          ],
-                          [
-                            4.275,
-                            -33.78459375000023,
-                            -33.78459375000023
-                          ],
-                          [
-                            4.5,
-                            -34.71862500000022,
-                            -34.71862500000022
-                          ]
-                        ]
-                      }
-                    ],
-                    "peaks": [
-                      {
-                        "kind": "moment",
-                        "location": "span1",
-                        "x_m": 2.25,
-                        "value": 49.63275000000681,
-                        "unit": "kN·m",
-                        "label": "49.6 kN·m @ 2.25 m"
-                      },
-                      {
-                        "kind": "shear",
-                        "location": "supportA",
-                        "x_m": 0.0,
-                        "value": 34.71862499997042,
-                        "unit": "kN",
-                        "label": "34.7 kN @ 0.00 m"
-                      },
-                      {
-                        "kind": "shear",
-                        "location": "supportB",
-                        "x_m": 4.5,
-                        "value": -34.71862500000022,
-                        "unit": "kN",
-                        "label": "-34.7 kN @ 4.50 m"
-                      }
-                    ]
-                  },
-                  "bars": {
-                    "bottom": "2Y16",
-                    "top_start": "",
-                    "top_end": "",
-                    "links": "φ10 2 legs @ 300"
-                  }
-                }
-              }
-            },
-            {
               "element_id": "C1",
-              "status": "out_of_date",
-              "input_hash": "aa56c9e518f94fd32576e6beb50a6dfeb7bcad66f4cbedb3cab9bb995c5d4874",
+              "status": "not_designed",
+              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -46342,8 +46021,8 @@
             },
             {
               "element_id": "C2",
-              "status": "out_of_date",
-              "input_hash": "dafc77620531da2afcb6b688b125c1096b69db6acac8f56cbe3c0fe23d19445a",
+              "status": "not_designed",
+              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -46405,8 +46084,8 @@
             },
             {
               "element_id": "C3",
-              "status": "out_of_date",
-              "input_hash": "41b444175836123ab6ade41bded5a293183a9a41ea6f200416ba95b709cd7418",
+              "status": "not_designed",
+              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -46488,8 +46167,8 @@
             },
             {
               "element_id": "C4",
-              "status": "out_of_date",
-              "input_hash": "1a29f1e0f0888dbece436c9243da9df95f3dcac494916d80d1d68181b8d50bf5",
+              "status": "not_designed",
+              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -46571,8 +46250,8 @@
             },
             {
               "element_id": "C5",
-              "status": "out_of_date",
-              "input_hash": "79fffcb9ba686ec4800ce68944357935fa8484975482e3f755869593cb63b334",
+              "status": "not_designed",
+              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -46634,8 +46313,8 @@
             },
             {
               "element_id": "C6",
-              "status": "out_of_date",
-              "input_hash": "b8be1ce7e085a4e9c054de66311adb2a8541a7dc40080a7208fdf627b8f52a53",
+              "status": "not_designed",
+              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -46697,8 +46376,8 @@
             },
             {
               "element_id": "B1",
-              "status": "out_of_date",
-              "input_hash": "8ecaafe472c5093470e51e41fac01f7ff3d03f97848f9d1fd3c7abc1e33c8ac7",
+              "status": "pass",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -47053,8 +46732,8 @@
             },
             {
               "element_id": "B2",
-              "status": "out_of_date",
-              "input_hash": "8ecaafe472c5093470e51e41fac01f7ff3d03f97848f9d1fd3c7abc1e33c8ac7",
+              "status": "pass",
+              "input_hash": "2ac3ef3c314fc715b6097cb546dce8f59932a8269970c74459f408e04f6ac898",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -47409,8 +47088,8 @@
             },
             {
               "element_id": "B3",
-              "status": "out_of_date",
-              "input_hash": "eed736d0fb2074cc59b128a34be0f99e18a556e0cb354794b406259942a75d93",
+              "status": "pass",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -47765,8 +47444,8 @@
             },
             {
               "element_id": "B4",
-              "status": "out_of_date",
-              "input_hash": "eed736d0fb2074cc59b128a34be0f99e18a556e0cb354794b406259942a75d93",
+              "status": "pass",
+              "input_hash": "cb791c8cc50a215aa6b1fd241a73492fd2f90f57bad58b958238802abc51d145",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -48121,8 +47800,8 @@
             },
             {
               "element_id": "B5",
-              "status": "out_of_date",
-              "input_hash": "c325e251c497f0cd69d420aec72dadd4f920710648d87ceb53f314cdaf5ec83e",
+              "status": "pass",
+              "input_hash": "9a35b3ce326895c8aeb669d5f0bfe4d92a935e2686fc3463e6afa311b399ed57",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -48442,8 +48121,8 @@
             },
             {
               "element_id": "B6",
-              "status": "out_of_date",
-              "input_hash": "9eeb30bfedbd62a1ebfa4148470e09b484484e8cab878a0cf2fa952f3e82f51b",
+              "status": "pass",
+              "input_hash": "d8edb7b37aa7b6d8c8a7951744a6e48596d7878d01a615503b0ba12459561c0d",
               "run_status": "pass",
               "data": {
                 "kind": "beam",
@@ -48762,9 +48441,330 @@
               }
             },
             {
+              "element_id": "B7",
+              "status": "pass",
+              "input_hash": "bedd317fb747f626451fcd7975723a6c6f4a20a64a27abbaaac02788afd8e070",
+              "run_status": "pass",
+              "data": {
+                "kind": "beam",
+                "line": "B7",
+                "reactions": [
+                  {
+                    "support": "A",
+                    "holder": "column",
+                    "holder_id": "C5",
+                    "gk_kN": 17.566875,
+                    "qk_kN": 6.328125
+                  },
+                  {
+                    "support": "B",
+                    "holder": "column",
+                    "holder_id": "C6",
+                    "gk_kN": 17.566875,
+                    "qk_kN": 6.328125
+                  }
+                ],
+                "design": {
+                  "line": "B7",
+                  "max_utilisation": 0.8079767181511595,
+                  "sections": [
+                    {
+                      "location": "span1",
+                      "kind": "sagging",
+                      "design_value": 49632750.00000681,
+                      "d_mm": 402.0,
+                      "reinforcement": "2Y16",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    },
+                    {
+                      "location": "span1-left",
+                      "kind": "shear",
+                      "design_value": 34718.62499997042,
+                      "d_mm": 402.0,
+                      "reinforcement": "φ10 2 legs @ 300",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    },
+                    {
+                      "location": "span1-right",
+                      "kind": "shear",
+                      "design_value": 34718.625000000226,
+                      "d_mm": 402.0,
+                      "reinforcement": "φ10 2 legs @ 300",
+                      "status": "pass",
+                      "nominal": false,
+                      "element_id": "B7"
+                    }
+                  ],
+                  "suggestions": [],
+                  "warnings": [],
+                  "diagram": {
+                    "spans": [
+                      {
+                        "moment_plot": [
+                          [
+                            0.0,
+                            -0.0,
+                            -0.0
+                          ],
+                          [
+                            0.225,
+                            7.717186406243086,
+                            7.717186406243086
+                          ],
+                          [
+                            0.45,
+                            15.160769999985218,
+                            15.160769999985218
+                          ],
+                          [
+                            0.675,
+                            22.20385921874285,
+                            22.20385921874285
+                          ],
+                          [
+                            0.9,
+                            28.71956250000143,
+                            28.71956250000143
+                          ],
+                          [
+                            1.125,
+                            34.580988281259536,
+                            34.580988281259536
+                          ],
+                          [
+                            1.35,
+                            39.661245000011924,
+                            39.661245000011924
+                          ],
+                          [
+                            1.575,
+                            43.83344109376287,
+                            43.83344109376287
+                          ],
+                          [
+                            1.8,
+                            46.97068500000859,
+                            46.97068500000859
+                          ],
+                          [
+                            2.025,
+                            48.946085156255904,
+                            48.946085156255904
+                          ],
+                          [
+                            2.25,
+                            49.63275000000681,
+                            49.63275000000681
+                          ],
+                          [
+                            2.250000000000856,
+                            49.63275000000681,
+                            49.63275000000681
+                          ],
+                          [
+                            2.475,
+                            48.94608515626043,
+                            48.94608515626043
+                          ],
+                          [
+                            2.7,
+                            46.97068500000799,
+                            46.97068500000799
+                          ],
+                          [
+                            2.925,
+                            43.83344109376204,
+                            43.83344109376204
+                          ],
+                          [
+                            3.15,
+                            39.661245000012876,
+                            39.661245000012876
+                          ],
+                          [
+                            3.375,
+                            34.58098828125882,
+                            34.58098828125882
+                          ],
+                          [
+                            3.6,
+                            28.719562500006916,
+                            28.719562500006916
+                          ],
+                          [
+                            3.825,
+                            22.203859218754292,
+                            22.203859218754292
+                          ],
+                          [
+                            4.05,
+                            15.16077000000024,
+                            15.16077000000024
+                          ],
+                          [
+                            4.275,
+                            7.717186406250239,
+                            7.717186406250239
+                          ],
+                          [
+                            4.5,
+                            3.637978807091713e-18,
+                            3.637978807091713e-18
+                          ]
+                        ],
+                        "shear_plot": [
+                          [
+                            0.0,
+                            34.71862499997042,
+                            34.71862499997042
+                          ],
+                          [
+                            0.225,
+                            33.784593749969304,
+                            33.784593749969304
+                          ],
+                          [
+                            0.45,
+                            32.2866000000386,
+                            32.2866000000386
+                          ],
+                          [
+                            0.675,
+                            30.224643750040457,
+                            30.224643750040457
+                          ],
+                          [
+                            0.9,
+                            27.59872500004195,
+                            27.59872500004195
+                          ],
+                          [
+                            1.125,
+                            24.40884375000581,
+                            24.40884375000581
+                          ],
+                          [
+                            1.35,
+                            20.655000000006556,
+                            20.655000000006556
+                          ],
+                          [
+                            1.575,
+                            16.337193749989233,
+                            16.337193749989233
+                          ],
+                          [
+                            1.8,
+                            11.455424999975264,
+                            11.455424999975264
+                          ],
+                          [
+                            2.025,
+                            6.009693750004228,
+                            6.009693750004228
+                          ],
+                          [
+                            2.25,
+                            2.3944267013575883e-11,
+                            2.3944267013575883e-11
+                          ],
+                          [
+                            2.475,
+                            -6.0096937500087915,
+                            -6.0096937500087915
+                          ],
+                          [
+                            2.7,
+                            -11.455424999980853,
+                            -11.455424999980853
+                          ],
+                          [
+                            2.925,
+                            -16.33719374999352,
+                            -16.33719374999352
+                          ],
+                          [
+                            3.15,
+                            -20.655000000035617,
+                            -20.655000000035617
+                          ],
+                          [
+                            3.375,
+                            -24.408843750006557,
+                            -24.408843750006557
+                          ],
+                          [
+                            3.6,
+                            -27.59872500001624,
+                            -27.59872500001624
+                          ],
+                          [
+                            3.825,
+                            -30.22464375002183,
+                            -30.22464375002183
+                          ],
+                          [
+                            4.05,
+                            -32.286600000002835,
+                            -32.286600000002835
+                          ],
+                          [
+                            4.275,
+                            -33.78459375000023,
+                            -33.78459375000023
+                          ],
+                          [
+                            4.5,
+                            -34.71862500000022,
+                            -34.71862500000022
+                          ]
+                        ]
+                      }
+                    ],
+                    "peaks": [
+                      {
+                        "kind": "moment",
+                        "location": "span1",
+                        "x_m": 2.25,
+                        "value": 49.63275000000681,
+                        "unit": "kN·m",
+                        "label": "49.6 kN·m @ 2.25 m"
+                      },
+                      {
+                        "kind": "shear",
+                        "location": "supportA",
+                        "x_m": 0.0,
+                        "value": 34.71862499997042,
+                        "unit": "kN",
+                        "label": "34.7 kN @ 0.00 m"
+                      },
+                      {
+                        "kind": "shear",
+                        "location": "supportB",
+                        "x_m": 4.5,
+                        "value": -34.71862500000022,
+                        "unit": "kN",
+                        "label": "-34.7 kN @ 4.50 m"
+                      }
+                    ]
+                  },
+                  "bars": {
+                    "bottom": "2Y16",
+                    "top_start": "",
+                    "top_end": "",
+                    "links": "φ10 2 legs @ 300"
+                  }
+                }
+              }
+            },
+            {
               "element_id": "S1",
               "status": "out_of_date",
-              "input_hash": "3eaa0a5688476533391be34ae42b107a2f50281b514cb8920ef77cb328b3b71d",
+              "input_hash": "8121681eaae326f18b40debcf76b0acd9475c78ae92b348f88e350ea58c7c3f4",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -48828,7 +48828,7 @@
             {
               "element_id": "S2",
               "status": "out_of_date",
-              "input_hash": "562e861b5906d49d6ce0a6ec1351d6fe9e15a5bb4c0f344624121ea8a6ae8c13",
+              "input_hash": "1a50716df38ac239a914a45f7f167ace804b159e60f2b094684cfc7aa25994c6",
               "run_status": "fail",
               "data": {
                 "kind": "slab",
@@ -49331,7 +49331,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C2",
@@ -49367,7 +49367,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C3",
@@ -49403,7 +49403,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C4",
@@ -49439,7 +49439,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C5",
@@ -49475,7 +49475,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             },
             {
               "id": "C6",
@@ -49511,7 +49511,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "out_of_date"
+              "status": "not_designed"
             }
           ],
           "beams": [
@@ -49556,7 +49556,7 @@
                 "y_mm": 0.0
               },
               "text_angle_deg": 0.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -49607,7 +49607,7 @@
                 "y_mm": 0.0
               },
               "text_angle_deg": 0.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -49658,7 +49658,7 @@
                 "y_mm": 4500.0
               },
               "text_angle_deg": 0.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -49709,7 +49709,7 @@
                 "y_mm": 4500.0
               },
               "text_angle_deg": 0.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -49760,7 +49760,7 @@
                 "y_mm": 2250.0
               },
               "text_angle_deg": 90.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -49811,7 +49811,7 @@
                 "y_mm": 2250.0
               },
               "text_angle_deg": 90.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,
@@ -49862,7 +49862,7 @@
                 "y_mm": 2250.0
               },
               "text_angle_deg": 90.0,
-              "status": "out_of_date",
+              "status": "pass",
               "is_cantilever": false,
               "free_end": null,
               "note_text": null,

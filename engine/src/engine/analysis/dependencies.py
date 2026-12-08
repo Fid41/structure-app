@@ -30,6 +30,13 @@ from engine.model.elements import Beam, Column, Foundation, Slab, Wall
 from engine.model.project import ElementResult, Project
 
 Element = Beam | Column | Foundation | Slab | Wall
+# Design-only slab inputs (founder, spec 19 step 3b): they change the slab's own design and
+# its slab neighbours' (shared top steel, two-way conditions), never the loads the slab passes
+# down: slab loads reach their supports by the 45° method, which does not depend on edge
+# continuity. If beam loading ever uses BS 8110 Table 3.15 shear coefficients (which depend
+# on the edge conditions), edge overrides become load inputs: drop them from here
+# (test_edge_overrides_do_not_change_the_load_distribution guards this).
+DESIGN_ONLY_SLAB_FIELDS = frozenset({"edge_overrides"})
 JsonObject = dict[str, object]
 
 
@@ -61,7 +68,11 @@ def dependency_graph(project: Project) -> DependencyGraph:
     soils = {s.id: s.model_dump(mode="json") for s in project.soils}
 
     def own(e: Element) -> JsonObject:
-        data: JsonObject = {"record": e.model_dump(mode="json"), "loads": loads_on[e.id]}
+        """What an element passes down the load path (a slab without its design-only inputs)."""
+        record = e.model_dump(
+            mode="json", exclude=set(DESIGN_ONLY_SLAB_FIELDS) if isinstance(e, Slab) else None
+        )
+        data: JsonObject = {"record": record, "loads": loads_on[e.id]}
         if isinstance(e, Beam | Column | Wall):
             data["nodes"] = [nodes[n] for n in _element_nodes(e)]
         if isinstance(e, Column | Wall):
@@ -130,13 +141,21 @@ def dependency_graph(project: Project) -> DependencyGraph:
 
     holders = _holders_at(elements, order)
     slab_by_id = {e.id: e for e in elements.values() if isinstance(e, Slab)}
-    local: dict[str, JsonObject] = {}
+    detailing = project.settings.slab_detailing.model_dump(mode="json")
+
+    def design_only(s: Slab) -> JsonObject:
+        return s.model_dump(mode="json", include=set(DESIGN_ONLY_SLAB_FIELDS))
+
+    # Every slab's own design: its design-only inputs, slab detailing and its neighbours'.
+    local: dict[str, JsonObject] = {
+        s: {"design": design_only(slab), "detailing": detailing} for s, slab in slab_by_id.items()
+    }
     for slab_id, related in _slab_neighbours(elements, nodes).items():
-        local[slab_id] = {}
         local[slab_id]["neighbours"] = sorted(
             _canonical(
                 {
                     "own": own(slab_by_id[s]),
+                    "design": design_only(slab_by_id[s]),
                     "supports": [
                         geometry(elements[b]) for b in slab_by_id[s].boundary if b in elements
                     ],
@@ -165,7 +184,7 @@ def input_hashes(project: Project) -> dict[str, str]:
     """Element id → input hash."""
     graph = dependency_graph(project)
     basis = json.dumps(
-        [repr(project.settings.design_basis()), project.loads.selected_types], sort_keys=True
+        [repr(project.settings.shared_basis()), project.loads.selected_types], sort_keys=True
     )
     done: dict[str, str] = {}
     try:

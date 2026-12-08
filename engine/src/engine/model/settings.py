@@ -345,6 +345,11 @@ class ProjectSettings(Frozen):
         covers, bar mark (labels), the concrete unit weight (self-weight), imposed load
         reduction, beam and slab detailing. Name, client, engineer, display units, base level, grid
         label style, length unit and the other code's values are not part of it."""
+        return (*self.shared_basis(), self.slab_detailing)
+
+    def shared_basis(self) -> tuple[object, ...]:
+        """The design basis every element's inputs include: all of it but slab detailing,
+        which is a design-only slab input (founder): it marks the slabs alone."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
         return (
             self.code,
@@ -354,10 +359,14 @@ class ProjectSettings(Frozen):
             self.concrete_unit_weight_kN_per_m3,
             self.imposed_load_reduction,
             self.beam_detailing,
-            self.slab_detailing,
         )
 
 
 def affects_design(old: ProjectSettings, new: ProjectSettings) -> bool:
     """True when changing `old` to `new` makes existing results out of date."""
     return old.design_basis() != new.design_basis()
+
+
+def affects_slabs_only(old: ProjectSettings, new: ProjectSettings) -> bool:
+    """True when the change touches only slab detailing: it marks the slabs alone."""
+    return old.shared_basis() == new.shared_basis() and old.slab_detailing != new.slab_detailing

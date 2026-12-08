@@ -47,6 +47,7 @@ beforeEach(() => {
   useSelectionStore.getState().clear();
   useSlabDesignStore.getState().reset();
   useResultsView.setState({ view: "columns" });
+  useAppSettingsStore.getState().setOpen(false);
   installFakeProjectEngine().addFile(RECORDED_PATH);
   savePdf = vi.fn<FilesBridge["savePdf"]>(() =>
     Promise.resolve({ saved: true, path: "D:/S1.pdf" }),
@@ -198,5 +199,19 @@ describe("Settings → Slab detailing", () => {
       expect(sent.at(-1)?.body).toEqual(recorded("settings-slab-bars", SLAB_DESIGN_STEPS).body);
     }, WAIT);
     expect(useErrorStore.getState().errors).toEqual([]);
+  });
+});
+
+describe("the slab sections table", () => {
+  it("keeps each value on one line with its unit", async () => {
+    await openAt("view-after-design");
+    select("S1");
+    const sections = await within(panel()).findByRole("table", { name: "Slab sections" }, WAIT);
+    const values = within(sections)
+      .getAllByRole("cell")
+      .filter((c) => /kN·m\/m|mm²\/m|@/.test(c.textContent ?? ""));
+    expect(values.length).toBeGreaterThan(0);
+    for (const c of values) expect(c).toHaveClass("whitespace-nowrap");
+    expect(sections.parentElement).toHaveClass("overflow-x-auto");
   });
 });

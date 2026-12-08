@@ -18,6 +18,8 @@ import pytest
 from pydantic import JsonValue
 
 from engine.analysis.dependencies import dependency_graph, input_hashes, refresh_status
+from engine.analysis.slab_distribution import distribute_slabs
+from engine.codes.registry import get_code
 from engine.io.project_store import create_project, save_project
 from engine.io.session import ProjectSession
 from engine.loads import commands as load_cmd
@@ -369,3 +371,55 @@ def test_a_design_basis_change_marks_analysed_results_too(start: Project) -> Non
     assert count == len(start.results)
     assert {(r.status, r.run_status) for r in marked.results} == {("out_of_date", "not_designed")}
     assert mark_results_out_of_date(marked)[1] == 0  # already out of date: not counted again
+
+
+# --- design-only slab inputs (founder, spec 19 step 3b) ---------------------------------
+
+
+def _internal_beam(project: Project, storey: str) -> str:
+    (b,) = beams_on(project, storey, "x=6000") & {
+        e.id
+        for e in project.elements
+        if isinstance(e, Beam) and node(project, 6000, 0) in (e.start_node, e.end_node)
+    }
+    return b
+
+
+def _override(project: Project, slab_id: str, member: str) -> Project:
+    value: JsonValue = [{"member_id": member, "condition": "discontinuous"}]
+    return ok(cmd.set_property(project, [slab_id], "edge_overrides", value))
+
+
+def test_an_edge_override_marks_only_the_slab_and_its_slab_neighbours(start: Project) -> None:
+    bl = slab(start, "L2", 3000, 2250)
+    edited = _override(start, bl, _internal_beam(start, "L2"))
+    # BL's own design and its neighbours' (shared top steel, two-way conditions); no beam,
+    # column or pad: the loads BL passes down do not change
+    assert stale_after(edited) == {bl, slab(start, "L2", 9000, 2250), slab(start, "L2", 3000, 6750)}
+
+
+def test_edge_overrides_do_not_change_the_load_distribution(start: Project) -> None:
+    """Guard for DESIGN_ONLY_SLAB_FIELDS: slab loads reach the beams by the 45° method, which
+    does not read edge conditions. If beam loading ever uses BS 8110 Table 3.15 (edge-dependent
+    shear coefficients), this fails: edge overrides must then become load inputs."""
+    code = get_code("BS8110")
+    bl = slab(start, "L2", 3000, 2250)
+    edited = _override(start, bl, _internal_beam(start, "L2"))
+    assert distribute_slabs(edited, code) == distribute_slabs(start, code)
+
+
+def test_slab_detailing_marks_only_slabs(start: Project, tmp_path: Path) -> None:
+    detailing = start.settings.slab_detailing.model_copy(update={"max_bar_mm": 20.0})
+    settings = start.settings.model_copy(update={"slab_detailing": detailing})
+    slabs = {e.id for e in start.elements if isinstance(e, Slab)}
+    assert stale_after(start.model_copy(update={"settings": settings})) == slabs
+    # through the session's settings change, too (no edit replay)
+    path = tmp_path / "job.mtsd"
+    create_project(path, start.settings, CREATED)
+    save_project(path, start, CREATED)
+    session = ProjectSession(clock=Clock(), autosave_delay_s=3600, autosave_max_wait_s=3600)
+    session.open(path)
+    assert session.update_settings(settings) == len(slabs)
+    out = {r.element_id for r in session.current().project.results if r.status == "out_of_date"}
+    assert out == slabs
+    session.close()

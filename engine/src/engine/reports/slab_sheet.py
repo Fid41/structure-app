@@ -11,7 +11,7 @@ from typing import Any, cast
 from engine.calc_trace.display import value_text
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.calc_trace.types import DesignResult
-from engine.model.elements import Slab
+from engine.model.elements import Beam, Slab
 from engine.model.project import Project
 from engine.reports.beam_sheet import SectionRow
 from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
@@ -44,19 +44,45 @@ def loads_text(design: dict[str, Any]) -> str:
     return f"gk {gk} kN/m² (incl. self-weight {sw}) · qk {qk} kN/m²"
 
 
-def section_label(location: str) -> str:
+def section_label(location: str, support_beam: str | None = None) -> str:
+    """As the panel and PDF name it; a cantilever slab's root support is named after its beam
+    ("Support B1", not "Support B")."""
+    if support_beam is not None and location.startswith("support"):
+        return f"Support {support_beam}"
     return location_label(location)
 
 
+def support_beam(slab: Slab) -> str | None:
+    """A cantilever slab's supporting beam (its one boundary member), else None."""
+    return slab.boundary[0] if slab.cantilever is not None and slab.boundary else None
+
+
+def size_text(project: Project, slab: Slab, data: dict[str, Any]) -> str:
+    """The slab's size: "4.50 × 6.00" (lx × ly, m) for a panel; for a cantilever slab
+    "1500 projection × 10000 along B1" (mm, founder)."""
+    beam = support_beam(slab)
+    if beam is not None and slab.cantilever is not None:
+        nodes = {n.id: n for n in project.nodes}
+        b = next(e for e in project.elements if e.id == beam and isinstance(e, Beam))
+        assert isinstance(b, Beam)
+        a, c = nodes[b.start_node], nodes[b.end_node]
+        length = ((c.x_mm - a.x_mm) ** 2 + (c.y_mm - a.y_mm) ** 2) ** 0.5
+        return f"{slab.cantilever.projection_mm:g} projection × {length:.0f} along {beam}"
+    lx, ly = data.get("lx_mm"), data.get("ly_mm")
+    if isinstance(lx, int | float) and isinstance(ly, int | float):
+        return f"{value_text(mm_to_m(lx), 'm')} × {value_text(mm_to_m(ly), 'm')}"
+    return ""
+
+
 def slab_section_rows(
-    design: DesignResult, sections: Sequence[dict[str, Any]]
+    design: DesignResult, sections: Sequence[dict[str, Any]], beam: str | None = None
 ) -> tuple[SectionRow, ...]:
     """The section table: one row per designed section, and one per uplift check."""
     steps = DesignResultModel.from_domain(design).steps
-    return tuple(_row(s, steps) for s in sections)
+    return tuple(_row(s, steps, beam) for s in sections)
 
 
-def _row(section: dict[str, Any], steps: list[CalcStepModel]) -> SectionRow:
+def _row(section: dict[str, Any], steps: list[CalcStepModel], beam: str | None) -> SectionRow:
     uplift = section["kind"] == "uplift"
     own = [
         s
@@ -64,7 +90,7 @@ def _row(section: dict[str, Any], steps: list[CalcStepModel]) -> SectionRow:
         if raw_location(s) == section["location"] and (uplift or s.group != "analysis")
     ]
     return SectionRow(
-        location=section_label(section["location"]),
+        location=section_label(section["location"], beam),
         kind=_KIND.get(section["face"], section["face"]),
         design_action=(
             reaction_text(section["reaction_kN_per_m"])
@@ -91,9 +117,9 @@ def slab_element_summary(
     ]
     if "gk_kN_per_m2" in design:
         rows.append(("Loads", loads_text(design)))
-    if "lx_mm" in data and "ly_mm" in data:
-        lx, ly = mm_to_m(data["lx_mm"]), mm_to_m(data["ly_mm"])
-        rows.append(("lx × ly", f"{value_text(lx, 'm')} × {value_text(ly, 'm')} m"))
+    if size := size_text(project, slab, data):
+        panel = slab.cantilever is None
+        rows.append(("lx × ly" if panel else "Size", f"{size} {'m' if panel else 'mm'}"))
     bs = s.code == "BS8110"
     grade = f"fcu {s.bs8110.fcu_MPa:g} N/mm²" if bs else f"fck {s.ec2.fck_MPa:g} N/mm²"
     rows += [("Concrete", grade), ("Cover", f"{s.covers.slab_mm:g} mm")]
@@ -111,6 +137,6 @@ def build_slab_sheet(
         result,
         slab_element_summary(project, slab, data),
         detail=detail,
-        sections=slab_section_rows(result, design["sections"]),
+        sections=slab_section_rows(result, design["sections"], support_beam(slab)),
         required_heading=REQUIRED_HEADING,
     )

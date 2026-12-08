@@ -6,7 +6,7 @@ exists. Engineering checks of the model belong to validation/ (spec 12).
 
 import math
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from datetime import datetime
 from typing import Literal, Self
 
@@ -197,13 +197,18 @@ def new_project(settings: ProjectSettings, now: datetime) -> Project:
     return Project(meta=meta, settings=settings)
 
 
-def mark_results_out_of_date(project: Project) -> tuple[Project, int]:
+def mark_results_out_of_date(
+    project: Project, only: Collection[str] | None = None
+) -> tuple[Project, int]:
     """Every result of a run (designed, or analysed only: `run_status` set) becomes
-    `out_of_date`; returns the project and how many (spec 17 steps 1-2)."""
+    `out_of_date` (only those of the `only` elements when given); returns the project and
+    how many (spec 17 steps 1-2)."""
 
     def run(r: ElementResult) -> bool:
-        return r.status != "out_of_date" and (
-            r.status in DESIGNED_STATUSES or r.run_status is not None
+        return (
+            (only is None or r.element_id in only)
+            and r.status != "out_of_date"
+            and (r.status in DESIGNED_STATUSES or r.run_status is not None)
         )
 
     results = tuple(

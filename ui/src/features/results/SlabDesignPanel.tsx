@@ -8,31 +8,35 @@ import { type SlabDesign, useSlabDesignStore } from "./beamDesignStore";
 import { useApplySuggestion } from "./designActions";
 
 const cell = "px-1.5 py-0.5 align-top";
+// a value stays on one line with its unit ("11.8 kN·m/m"); the table scrolls if too narrow
+const value = `${cell} whitespace-nowrap font-mono tabular-nums`;
 const STATUS = { pass: "✓ OK", fail: "✗ Fails" } as const;
 
 /** The slab's sections as the engine names them, per metre width; the back-span uplift
  * check is a row of its own with its own status (founder). */
 function SlabSections({ design }: { design: SlabDesign }) {
   return (
-    <table aria-label="Slab sections" className="w-full border-collapse text-xs">
-      <tbody>
-        {design.sections.map((s) => (
-          <tr key={s.location} className="border-b border-border">
-            <th scope="row" className={`${cell} text-left font-normal`}>
-              {s.label}
-            </th>
-            <td className={`${cell} font-mono tabular-nums`}>
-              {s.kind === "uplift" ? s.reaction_text : s.moment_text}
-            </td>
-            <td className={`${cell} font-mono tabular-nums`}>{s.as_req_text}</td>
-            <td className={`${cell} font-mono tabular-nums`}>{s.bars}</td>
-            <td className={`${cell} ${s.status === "fail" ? "text-status-fail" : ""}`}>
-              {STATUS[s.status === "fail" ? "fail" : "pass"]}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="overflow-x-auto">
+      <table aria-label="Slab sections" className="w-full border-collapse text-xs">
+        <tbody>
+          {design.sections.map((s) => (
+            <tr key={s.location} className="border-b border-border">
+              <th scope="row" className={`${cell} text-left font-normal`}>
+                {s.label}
+              </th>
+              <td className={value}>{s.kind === "uplift" ? s.reaction_text : s.moment_text}</td>
+              <td className={value}>{s.as_req_text}</td>
+              <td className={value}>{s.bars}</td>
+              <td
+                className={`${cell} whitespace-nowrap ${s.status === "fail" ? "text-status-fail" : ""}`}
+              >
+                {STATUS[s.status === "fail" ? "fail" : "pass"]}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

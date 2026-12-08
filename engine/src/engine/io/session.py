@@ -62,9 +62,10 @@ from engine.io.underlay_inspect import Inspections
 from engine.io.underlay_jobs import InspectJobs
 from engine.jobs.runner import AnalysisJobs, JobKind, JobOutput, JobStatus
 from engine.model.commands import next_id
+from engine.model.elements import Slab
 from engine.model.geometry import stack_storeys
 from engine.model.project import ElementResult, Project, mark_results_out_of_date
-from engine.model.settings import ProjectSettings, affects_design
+from engine.model.settings import ProjectSettings, affects_design, affects_slabs_only
 from engine.model.underlay_commands import ViewMemory, remembered_views, with_remembered_views
 from engine.model.underlays import DRAWING_PREFIX
 from engine.validation.rules import validate
@@ -370,7 +371,10 @@ class ProjectSession:
                 return 0
             marked = 0
             if affects_design(project.settings, settings):
-                project, marked = mark_results_out_of_date(project)
+                # slab detailing is design-only for slabs (founder): it marks the slabs alone
+                slabs = {e.id for e in project.elements if isinstance(e, Slab)}
+                only = slabs if affects_slabs_only(project.settings, settings) else None
+                project, marked = mark_results_out_of_date(project, only)
             # A new base level restacks every storey level (unit 3.4).
             storeys = stack_storeys(settings.base_level_mm, project.storeys)
             changed = project.model_copy(update={"settings": settings, "storeys": storeys})

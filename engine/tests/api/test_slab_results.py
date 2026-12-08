@@ -26,6 +26,7 @@ from engine.codes.registry import get_code
 from engine.design.slab_designer import design_slabs
 from engine.io.session import ProjectSession
 from engine.model import commands as cmd
+from engine.model.elements import Slab
 from engine.model.project import Project
 from fixtures.building_4storey import build
 from loads.test_self_weight import ok
@@ -166,6 +167,15 @@ def test_slabs_table_and_csv(client: TestClient) -> None:
         )
     )
     assert rows[cantilever]["uplift_text"] == "" and rows[cantilever]["uplift_status"] == ""
+    # founder: the cantilever's size and its root support named after its beam
+    beam = next(e for e in project.elements if e.id == cantilever and isinstance(e, Slab))
+    support = beam.boundary[0]
+    c = rows[cantilever]
+    assert c["size_text"] == f"1500 projection × 10000 along {support}"
+    bars = next(s.bars for s in designs(project)[cantilever].sections if s.face == "hogging")
+    assert c["top"] == f"Support {support}: {bars}"
+    sections = get(client, f"/api/v1/results/{cantilever}/slab-design")["sections"]
+    assert f"Support {support}" in [x["label"] for x in sections]
     csv = client.get("/api/v1/results/slabs.csv", headers=HEADERS)
     assert csv.headers["content-type"] == "text/csv; charset=utf-8"
     assert csv.content.startswith(b"\xef\xbb\xbf")

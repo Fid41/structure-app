@@ -25,7 +25,9 @@ from engine.reports.slab_sheet import (
     moment_text,
     reaction_text,
     section_label,
+    size_text,
     steel_text,
+    support_beam,
 )
 
 from .beam_results import CSV, _design, _project, _stored, natural_key
@@ -72,7 +74,7 @@ class SlabRowOut(BaseModel):
     method: str
     edges_text: str
     thickness_text: str  # mm
-    size_text: str  # "4.50 × 6.00" (m)
+    size_text: str  # "4.50 × 6.00" (lx × ly, m); "1500 projection × 10000 along B1" (mm)
     bottom_x: str  # short span (one-way: the span)
     bottom_y: str  # long span (two-way only)
     top: str  # "B3: Y12 @ 300 · B9: Y10 @ 300"
@@ -88,11 +90,11 @@ class SlabsOut(BaseModel):
     rows: list[SlabRowOut]
 
 
-def _section_out(s: dict[str, Any]) -> SlabSectionOut:
+def _section_out(s: dict[str, Any], beam: str | None) -> SlabSectionOut:
     uplift = s["kind"] == "uplift"
     return SlabSectionOut(
         location=s["location"],
-        label=section_label(s["location"]),
+        label=section_label(s["location"], beam),
         kind=s["kind"],
         face=s["face"],
         moment_text=moment_text(s["moment_kNm"]),
@@ -107,8 +109,10 @@ def _section_out(s: dict[str, Any]) -> SlabSectionOut:
 @router.get("/results/{element_id}/slab-design")
 def get_slab_design(request: Request, element_id: str) -> SlabDesignOut:
     project, design, result, stale = _stored(request, element_id)
-    if "edges" not in design:
+    slab = next((e for e in project.elements if e.id == element_id), None)
+    if "edges" not in design or not isinstance(slab, Slab):
         raise HTTPException(404, f"{element_id} has no stored slab design")
+    beam = support_beam(slab)
     return SlabDesignOut(
         element_id=element_id,
         method=design["method"],
@@ -116,7 +120,7 @@ def get_slab_design(request: Request, element_id: str) -> SlabDesignOut:
         code_label=project.settings.code_label(),
         out_of_date=stale,
         design=DesignResultModel.from_domain(result),
-        sections=[_section_out(s) for s in design["sections"]],
+        sections=[_section_out(s, beam) for s in design["sections"]],
         suggestions=[SlabSuggestionOut.model_validate(s) for s in design["suggestions"]],
         warnings=design["warnings"],
     )
@@ -135,24 +139,18 @@ def _row(project: Project, slab: Slab, r: Any, design: dict[str, Any]) -> SlabRo
     two_way = any(s["location"] == "x_span" for s in sagging)
     spans = ("x_span",) if two_way else tuple(s["location"] for s in sagging)
     top = " · ".join(
-        f"{section_label(s['location'])}: {s['bars'] or '—'}"
+        f"{section_label(s['location'], support_beam(slab))}: {s['bars'] or '—'}"
         for s in sections
         if s["face"] == "hogging"
     )
     uplift = [s for s in sections if s["kind"] == "uplift"]
-    lx, ly = r.data.get("lx_mm"), r.data.get("ly_mm")
-    size = (
-        f"{lx / 1000:.2f} × {ly / 1000:.2f}"
-        if isinstance(lx, int | float) and isinstance(ly, int | float)
-        else ""
-    )
     return SlabRowOut(
         element_id=slab.id,
         storey_name=names.get(slab.storey_id, slab.storey_id),
         method=design["method"],
         edges_text=design["edges"],
         thickness_text=f"{slab.thickness_mm:g}",
-        size_text=size,
+        size_text=size_text(project, slab, r.data),
         bottom_x=_bars(sections, spans),
         bottom_y=_bars(sections, ("y_span",)) if two_way else "",
         top=top,
