@@ -7464,6 +7464,67 @@
         "title": "SlabCantilever",
         "type": "object"
       },
+      "SlabDesignOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "design": {
+            "$ref": "#/components/schemas/DesignResultModel"
+          },
+          "edges_text": {
+            "title": "Edges Text",
+            "type": "string"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SlabSectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SlabSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "method",
+          "edges_text",
+          "code_label",
+          "out_of_date",
+          "design",
+          "sections",
+          "suggestions",
+          "warnings"
+        ],
+        "title": "SlabDesignOut",
+        "type": "object"
+      },
       "SlabDetailing": {
         "additionalProperties": false,
         "description": "Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 by default, Y20 may\nbe allowed (founder); practice values, editable; part of the design basis.",
@@ -7742,6 +7803,205 @@
           "status"
         ],
         "title": "SlabPlanOut",
+        "type": "object"
+      },
+      "SlabRowOut": {
+        "properties": {
+          "bottom_x": {
+            "title": "Bottom X",
+            "type": "string"
+          },
+          "bottom_y": {
+            "title": "Bottom Y",
+            "type": "string"
+          },
+          "edges_text": {
+            "title": "Edges Text",
+            "type": "string"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_name": {
+            "title": "Storey Name",
+            "type": "string"
+          },
+          "thickness_text": {
+            "title": "Thickness Text",
+            "type": "string"
+          },
+          "top": {
+            "title": "Top",
+            "type": "string"
+          },
+          "uplift_status": {
+            "title": "Uplift Status",
+            "type": "string"
+          },
+          "uplift_text": {
+            "title": "Uplift Text",
+            "type": "string"
+          },
+          "utilisation_text": {
+            "title": "Utilisation Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "element_id",
+          "storey_name",
+          "method",
+          "edges_text",
+          "thickness_text",
+          "size_text",
+          "bottom_x",
+          "bottom_y",
+          "top",
+          "uplift_text",
+          "uplift_status",
+          "utilisation_text",
+          "status",
+          "out_of_date"
+        ],
+        "title": "SlabRowOut",
+        "type": "object"
+      },
+      "SlabSectionOut": {
+        "properties": {
+          "as_req_text": {
+            "title": "As Req Text",
+            "type": "string"
+          },
+          "bars": {
+            "title": "Bars",
+            "type": "string"
+          },
+          "d_text": {
+            "title": "D Text",
+            "type": "string"
+          },
+          "face": {
+            "title": "Face",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "moment_text": {
+            "title": "Moment Text",
+            "type": "string"
+          },
+          "reaction_text": {
+            "title": "Reaction Text",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "label",
+          "kind",
+          "face",
+          "moment_text",
+          "d_text",
+          "as_req_text",
+          "bars",
+          "reaction_text",
+          "status"
+        ],
+        "title": "SlabSectionOut",
+        "type": "object"
+      },
+      "SlabSuggestionOut": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "check_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Check Ids",
+            "type": "array"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "proposed_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Proposed Value"
+          }
+        },
+        "required": [
+          "message",
+          "field",
+          "proposed_value",
+          "check_ids",
+          "action"
+        ],
+        "title": "SlabSuggestionOut",
+        "type": "object"
+      },
+      "SlabsOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SlabRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code_label",
+          "rows"
+        ],
+        "title": "SlabsOut",
         "type": "object"
       },
       "SoilOut": {
@@ -11504,6 +11764,42 @@
         "summary": "Get Column Loads Csv"
       }
     },
+    "/api/v1/results/slabs": {
+      "get": {
+        "operationId": "get_slabs_api_v1_results_slabs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlabsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Slabs"
+      }
+    },
+    "/api/v1/results/slabs.csv": {
+      "get": {
+        "operationId": "get_slabs_csv_api_v1_results_slabs_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Slabs Csv"
+      }
+    },
     "/api/v1/results/{element_id}/calc-sheet": {
       "post": {
         "operationId": "post_beam_calc_sheet_api_v1_results__element_id__calc_sheet_post",
@@ -11591,6 +11887,45 @@
           }
         },
         "summary": "Get Beam Design"
+      }
+    },
+    "/api/v1/results/{element_id}/slab-design": {
+      "get": {
+        "operationId": "get_slab_design_api_v1_results__element_id__slab_design_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "element_id",
+            "required": true,
+            "schema": {
+              "title": "Element Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlabDesignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Slab Design"
       }
     },
     "/api/v1/results/{element_id}/trace": {

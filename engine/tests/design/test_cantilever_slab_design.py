@@ -230,8 +230,14 @@ def test_uplift_fails_warns_and_suggests_fixes_that_pass() -> None:
     assert back_span(d, ".r_far") == pytest.approx(-1.8374, rel=1e-4)
     assert back_span(d, ".extent") == pytest.approx(2.5)
     assert d.result.status == "fail"
-    location = next(s.location for s in d.sections if s.location.endswith("_cantilever"))
-    assert next(s for s in d.sections if s.location == location).status == "fail"
+    # Uplift has its own row; the top-steel section over the beam keeps its own status
+    # (founder, spec 19 step 3b-1).
+    uplift = next(s for s in d.sections if s.kind == "uplift")
+    assert (uplift.location, uplift.status) == (f"edge_{beam_of(d)}_uplift", "fail")
+    assert uplift.reaction_kN_per_m == pytest.approx(-1.8374, rel=1e-4)
+    assert uplift.moment_kNm == pytest.approx(22.406, rel=1e-4)
+    assert (uplift.d_mm, uplift.bars, uplift.as_req_mm2_per_m) == (None, None, None)
+    assert top_steel(d).status == "pass" and top_steel_passes(d)
     assert any("Uplift at" in w and "takedown" in w for w in d.warnings)
     assert found[cantilever].warnings == d.warnings
     actions = {
@@ -272,6 +278,10 @@ def test_uplift_fails_warns_and_suggests_fixes_that_pass() -> None:
 # Y16 (d 167): K 0.1403, z 134.7, As 2178 > 2011 fails. Y20 (d 165): K 0.14370,
 # z = 165 × (0.5 + √(0.25 - 0.14370/0.9)) = 132.09, As = 117.368e6 / (400 × 132.09)
 # = 2221 mm²/m → Y20 @ 125 (2513; @ 150 gives 2094).
+
+
+def beam_of(d: SlabDesign) -> str:
+    return cast(str, top_steel(d).location).removeprefix("edge_").removesuffix("_cantilever")
 
 
 def top_steel(d: SlabDesign) -> Any:

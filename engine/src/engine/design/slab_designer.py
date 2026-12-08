@@ -35,9 +35,10 @@ from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.code import EC2
 from engine.codes.ec2.slab import EC2SlabRules
 from engine.codes.ec2.slab_two_way import EC2PanelRules
+from engine.codes.shared.two_way_coefficients import PANEL_CASES
 from engine.design.back_span import PROJECTION_STEP_MM, BackSpan, check_back_span
 from engine.design.errors import DesignInputError
-from engine.design.slab_edges import SlabEdge, storey_slab_edges
+from engine.design.slab_edges import SlabEdge, panel_case, storey_slab_edges
 from engine.design.slab_panel import (
     TWO_WAY_MAX_RATIO,
     PanelEdge,
@@ -79,13 +80,19 @@ _LOCATION = re.compile(r"(span(\d+)(-\w+)?|support([A-Z]+)(_top)?)")
 
 @dataclass(frozen=True)
 class SlabSectionSummary:
+    """One row of a slab's results: a designed section (kind "section") or the back-span
+    uplift check of a back slab (kind "uplift": moment = the cantilever root moment,
+    reaction at the far support, no d or bars)."""
+
     location: str
     face: str
     moment_kNm: float  # per metre width
-    d_mm: float
+    d_mm: float | None
     as_req_mm2_per_m: float | None
     bars: str | None
     status: str
+    kind: str = "section"
+    reaction_kN_per_m: float | None = None
 
 
 @dataclass(frozen=True)
@@ -96,6 +103,7 @@ class SlabDesign:
     sections: tuple[SlabSectionSummary, ...]
     warnings: tuple[str, ...] = ()
     suggestions_data: tuple[JsonValue, ...] = ()
+    edges_text: str = ""
 
     @property
     def element_id(self) -> str:
@@ -104,6 +112,7 @@ class SlabDesign:
     def stored(self) -> dict[str, JsonValue]:
         return {
             "method": self.method,
+            "edges": self.edges_text,
             "max_utilisation": DesignResultModel.from_domain(self.result).max_utilisation,
             "sections": [
                 {
@@ -114,6 +123,8 @@ class SlabDesign:
                     "as_req_mm2_per_m": s.as_req_mm2_per_m,
                     "bars": s.bars,
                     "status": s.status,
+                    "kind": s.kind,
+                    "reaction_kN_per_m": s.reaction_kN_per_m,
                 }
                 for s in self.sections
             ],
@@ -247,6 +258,8 @@ class _Designed:
     owners: tuple[str, ...]  # slabs a thickness suggestion changes
     warnings: tuple[str, ...] = ()
     actions: tuple[tuple[Suggestion, JsonValue], ...] = ()  # suggestions with their own edit
+    uplift: tuple[SlabSectionSummary, ...] = ()  # back-span checks, rows of their own
+    edges_text: str = ""  # panel case or end conditions, for the results table
 
 
 def _facing(other: _Inputs, slab_id: str) -> SlabEdge | None:
@@ -303,7 +316,22 @@ def _two_way(
         locations,
         (i.slab.id,),
         design.warnings,
+        edges_text=_case_text(i.edges),
     )
+
+
+def _case_text(edges: Sequence[SlabEdge]) -> str:
+    """The panel case as "Case 4 — two adjacent edges discontinuous" (PANEL_CASES order)."""
+    case = panel_case(edges)
+    return f"Case {PANEL_CASES.index(case) + 1} — {case}"
+
+
+def _ends_text(continuous_ends: int) -> str:
+    return {
+        2: "One-way, continuous both ends",
+        1: "One-way, continuous one end",
+        0: "One-way, simply supported both ends",
+    }[continuous_ends]
 
 
 def _info(
@@ -429,7 +457,10 @@ def _one_way(
             edge_key(forward): f"support{support_label(k + 1)}",
         }
         sections = tuple(s for s in design.sections if _owned(s.action.location, k))
-        out[c.slab.id] = _Designed(c.slab.id, method, result, sections, locations, ids)
+        ends = _ends_text((k > 0) + (k < len(chain) - 1))
+        out[c.slab.id] = _Designed(
+            c.slab.id, method, result, sections, locations, ids, edges_text=ends
+        )
     return out
 
 
@@ -513,6 +544,7 @@ def _cantilevers(
             {beam.id: "supportB"},
             (slab.id,),
             warnings,
+            edges_text=f"Cantilever off {beam.id}",
         )
     return out
 
@@ -549,14 +581,33 @@ def _with_back_span(
     back: _Designed, back_span: BackSpan, code: DesignCode
 ) -> tuple[_Designed, str | None]:
     """The back span check (uplift, hogging length) added to the back slab's design."""
-    check = check_back_span(back_span, code, f"edge_{back_span.beam_id}_cantilever")
+    location = f"edge_{back_span.beam_id}_uplift"
+    check = check_back_span(back_span, code, location)
+    failing = any(s.check is not None and s.check.status == "fail" for s in check.steps)
+    values = {s.id.rsplit(".", 1)[-1]: s.value for s in check.steps}
+    m_root, r_far = values["m_root"], values["r_far"]
+    row = SlabSectionSummary(
+        location,
+        "uplift",
+        float(m_root) if isinstance(m_root, int | float) else 0.0,
+        None,
+        None,
+        None,
+        "fail" if failing else "pass",
+        "uplift",
+        float(r_far) if isinstance(r_far, int | float) else None,
+    )
     steps = (*back.result.steps, *check.steps)
     suggestions = (*back.result.suggestions, *(s for s, _ in check.suggestions))
     result = DesignResult.from_steps(steps, suggestions, back.result.reinforcement)
     warnings = (*back.warnings, check.warning) if check.warning else back.warnings
     return (
         replace(
-            back, result=result, warnings=warnings, actions=(*back.actions, *check.suggestions)
+            back,
+            result=result,
+            warnings=warnings,
+            actions=(*back.actions, *check.suggestions),
+            uplift=(*back.uplift, row),
         ),
         check.warning,
     )
@@ -778,19 +829,22 @@ def _finish(
         for s in result.steps
         if s.check is not None and s.check.status == "fail"
     }
-    sections = tuple(
-        SlabSectionSummary(
-            s.action.location,
-            s.action.face,
-            nmm_to_knm(s.action.moment_Nmm),
-            s.d_mm,
-            s.as_req_mm2,
-            str(result.reinforcement[s.action.location])
-            if s.action.location in result.reinforcement
-            else None,
-            "fail" if s.action.location in failing or s.bars is None else "pass",
+    sections = (
+        tuple(
+            SlabSectionSummary(
+                s.action.location,
+                s.action.face,
+                nmm_to_knm(s.action.moment_Nmm),
+                s.d_mm,
+                s.as_req_mm2,
+                str(result.reinforcement[s.action.location])
+                if s.action.location in result.reinforcement
+                else None,
+                "fail" if s.action.location in failing or s.bars is None else "pass",
+            )
+            for s in designed.sections
         )
-        for s in designed.sections
+        + designed.uplift
     )
     own = dict(designed.actions)
     data = tuple(
@@ -799,7 +853,15 @@ def _finish(
         else _suggestion(s, _thinner(s, designed.owners, thickness_mm))
         for s in result.suggestions
     )
-    return SlabDesign(designed.slab_id, designed.method, result, sections, designed.warnings, data)
+    return SlabDesign(
+        designed.slab_id,
+        designed.method,
+        result,
+        sections,
+        designed.warnings,
+        data,
+        designed.edges_text,
+    )
 
 
 def _thinner(s: Suggestion, owners: Iterable[str], thickness_mm: dict[str, float]) -> list[str]:

@@ -14,6 +14,12 @@ _LOCATION_LABELS: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], 
     (re.compile(r"^support([A-Z0-9]+)$"), lambda m: f"Support {m[1]}"),
     (re.compile(r"^arrangement(\d+)$"), lambda m: f"Arrangement {m[1]}"),
     (re.compile(r"^assumption$"), lambda m: "Assumptions"),
+    # Slabs (spec 19): two-way spans, edges, a cantilever's top steel and back-span uplift.
+    (re.compile(r"^x_span$"), lambda m: "Short span (lx)"),
+    (re.compile(r"^y_span$"), lambda m: "Long span (ly)"),
+    (re.compile(r"^edge_([\w+]+)_cantilever$"), lambda m: f"Edge {m[1]}, cantilever"),
+    (re.compile(r"^edge_([\w+]+)_uplift$"), lambda m: f"Back span uplift ({m[1]})"),
+    (re.compile(r"^edge_([\w+]+)$"), lambda m: f"Edge {m[1]}"),
 )
 
 

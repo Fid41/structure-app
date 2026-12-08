@@ -24,12 +24,13 @@ from engine.codes import get_code
 from engine.design.beam_designer import code_inputs
 from engine.design.beam_sections import SectionSummary
 from engine.io.traces import decode_trace
-from engine.model.elements import Beam
+from engine.model.elements import Beam, Slab
 from engine.model.project import Project
 from engine.reports.beam_sheet import section_rows
 from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
 from engine.reports.diagrams import BeamDiagrams, Envelope, PlotPoint
 from engine.reports.sheet_content import utilisation_text
+from engine.reports.slab_sheet import build_slab_sheet
 
 from .project import run_session_action, session_of
 from .quick_beam import section_out
@@ -131,6 +132,8 @@ def _stored(
 @router.get("/results/{element_id}/design")
 def get_beam_design(request: Request, element_id: str) -> BeamDesignOut:
     project, design, result, stale = _stored(request, element_id)
+    if "line" not in design:  # a slab (spec 19): /results/{id}/slab-design
+        raise HTTPException(404, f"{element_id} has no stored beam design")
     return BeamDesignOut(
         element_id=element_id,
         line=design["line"],
@@ -300,6 +303,7 @@ def post_beam_calc_sheet(request: Request, element_id: str, body: BeamSheetReque
     inputs = code_inputs(project)
     label, short = inputs.header_labels(code)
     h = body.header
+    disposition = {"Content-Disposition": f'attachment; filename="{element_id}-calc-sheet.pdf"'}
     header = SheetHeader(
         job_number=h.job_number,
         project=h.project or project.settings.name,
@@ -313,6 +317,10 @@ def post_beam_calc_sheet(request: Request, element_id: str, body: BeamSheetReque
         company=h.company,
         out_of_date=stale,
     )
+    slab = next((e for e in project.elements if e.id == element_id), None)
+    if isinstance(slab, Slab):  # spec 19 step 3b-1
+        pdf = build_slab_sheet(project, slab, header, result, body.detail)
+        return Response(pdf, media_type=PDF, headers=disposition)
     sections = [SectionSummary(**x) for x in design["sections"]]
     pdf = build_calc_sheet(
         header,
@@ -322,5 +330,4 @@ def post_beam_calc_sheet(request: Request, element_id: str, body: BeamSheetReque
         diagrams=_diagrams(design["diagram"]),
         required_heading=inputs.section_required_heading,
     )
-    disposition = {"Content-Disposition": f'attachment; filename="{element_id}-calc-sheet.pdf"'}
     return Response(pdf, media_type=PDF, headers=disposition)

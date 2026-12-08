@@ -349,6 +349,8 @@ def test_stored_summary() -> None:
         "as_req_mm2_per_m",
         "bars",
         "status",
+        "kind",
+        "reaction_kN_per_m",
     }
     assert replace(d, warnings=("w",)).stored()["warnings"] == ["w"]
 

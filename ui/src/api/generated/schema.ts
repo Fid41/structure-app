@@ -911,6 +911,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/slabs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Slabs */
+        get: operations["get_slabs_api_v1_results_slabs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/slabs.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Slabs Csv */
+        get: operations["get_slabs_csv_api_v1_results_slabs_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/{element_id}/calc-sheet": {
         parameters: {
             query?: never;
@@ -937,6 +971,23 @@ export interface paths {
         };
         /** Get Beam Design */
         get: operations["get_beam_design_api_v1_results__element_id__design_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{element_id}/slab-design": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Slab Design */
+        get: operations["get_slab_design_api_v1_results__element_id__slab_design_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4043,6 +4094,26 @@ export interface components {
              */
             side: "left" | "right";
         };
+        /** SlabDesignOut */
+        SlabDesignOut: {
+            /** Code Label */
+            code_label: string;
+            design: components["schemas"]["DesignResultModel"];
+            /** Edges Text */
+            edges_text: string;
+            /** Element Id */
+            element_id: string;
+            /** Method */
+            method: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Sections */
+            sections: components["schemas"]["SlabSectionOut"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["SlabSuggestionOut"][];
+            /** Warnings */
+            warnings: string[];
+        };
         /**
          * SlabDetailing
          * @description Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 by default, Y20 may
@@ -4147,6 +4218,79 @@ export interface components {
             thickness_mm: number;
             /** Type Text */
             type_text: string;
+        };
+        /** SlabRowOut */
+        SlabRowOut: {
+            /** Bottom X */
+            bottom_x: string;
+            /** Bottom Y */
+            bottom_y: string;
+            /** Edges Text */
+            edges_text: string;
+            /** Element Id */
+            element_id: string;
+            /** Method */
+            method: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Size Text */
+            size_text: string;
+            /** Status */
+            status: string;
+            /** Storey Name */
+            storey_name: string;
+            /** Thickness Text */
+            thickness_text: string;
+            /** Top */
+            top: string;
+            /** Uplift Status */
+            uplift_status: string;
+            /** Uplift Text */
+            uplift_text: string;
+            /** Utilisation Text */
+            utilisation_text: string;
+        };
+        /** SlabSectionOut */
+        SlabSectionOut: {
+            /** As Req Text */
+            as_req_text: string;
+            /** Bars */
+            bars: string;
+            /** D Text */
+            d_text: string;
+            /** Face */
+            face: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Location */
+            location: string;
+            /** Moment Text */
+            moment_text: string;
+            /** Reaction Text */
+            reaction_text: string;
+            /** Status */
+            status: string;
+        };
+        /** SlabSuggestionOut */
+        SlabSuggestionOut: {
+            action: components["schemas"]["JsonValue"];
+            /** Check Ids */
+            check_ids: string[];
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
+            /** Proposed Value */
+            proposed_value: number | string;
+        };
+        /** SlabsOut */
+        SlabsOut: {
+            /** Code Label */
+            code_label: string;
+            /** Rows */
+            rows: components["schemas"]["SlabRowOut"][];
         };
         /**
          * SoilOut
@@ -6197,6 +6341,46 @@ export interface operations {
             };
         };
     };
+    get_slabs_api_v1_results_slabs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlabsOut"];
+                };
+            };
+        };
+    };
+    get_slabs_csv_api_v1_results_slabs_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+        };
+    };
     post_beam_calc_sheet_api_v1_results__element_id__calc_sheet_post: {
         parameters: {
             query?: never;
@@ -6250,6 +6434,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BeamDesignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_slab_design_api_v1_results__element_id__slab_design_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                element_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlabDesignOut"];
                 };
             };
             /** @description Validation Error */
