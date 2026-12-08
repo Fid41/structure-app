@@ -7466,14 +7466,15 @@
       },
       "SlabDetailing": {
         "additionalProperties": false,
-        "description": "Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 offered (founder);\npractice values, editable; part of the design basis.",
+        "description": "Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 by default, Y20 may\nbe allowed (founder); practice values, editable; part of the design basis.",
         "properties": {
           "assumed_bar_mm": {
             "default": 12.0,
             "enum": [
               10.0,
               12.0,
-              16.0
+              16.0,
+              20.0
             ],
             "title": "Assumed Bar Mm",
             "type": "number"
@@ -7483,7 +7484,8 @@
             "enum": [
               10.0,
               12.0,
-              16.0
+              16.0,
+              20.0
             ],
             "title": "Max Bar Mm",
             "type": "number"
@@ -7493,7 +7495,8 @@
             "enum": [
               10.0,
               12.0,
-              16.0
+              16.0,
+              20.0
             ],
             "title": "Min Bar Mm",
             "type": "number"

@@ -34,7 +34,7 @@ from engine.codes.ec2.settings import (
 )
 from engine.codes.ec2.settings import SHORT_LABEL as EC2_SHORT_LABEL
 from engine.detailing.bars import BAR_DIAMETERS_MM, DEFAULT_BAR_MARK, BarMark
-from engine.detailing.slab_bars import SLAB_BAR_DIAMETERS_MM
+from engine.detailing.slab_bars import SLAB_BAR_OPTIONS_MM
 from engine.model.base import Finite, Frozen, Positive, Text, WholeMm
 from engine.model.elements import MAX_LINK_LEGS
 
@@ -256,12 +256,12 @@ class BeamDetailing(Frozen):
         return self
 
 
-_SLAB = SLAB_BAR_DIAMETERS_MM
+_SLAB = SLAB_BAR_OPTIONS_MM
 
 
 class SlabDetailing(Frozen):
-    """Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 offered (founder);
-    practice values, editable; part of the design basis."""
+    """Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 by default, Y20 may
+    be allowed (founder); practice values, editable; part of the design basis."""
 
     assumed_bar_mm: Annotated[
         float, _schema_enum(_SLAB), _one_of("assumed slab bar", _SLAB, "mm", PRACTICE)
@@ -283,7 +283,7 @@ class SlabDetailing(Frozen):
         return self
 
     def bar_sizes_mm(self) -> tuple[float, ...]:
-        return tuple(d for d in SLAB_BAR_DIAMETERS_MM if self.min_bar_mm <= d <= self.max_bar_mm)
+        return tuple(d for d in SLAB_BAR_OPTIONS_MM if self.min_bar_mm <= d <= self.max_bar_mm)
 
 
 class ProjectSettings(Frozen):

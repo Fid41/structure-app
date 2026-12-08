@@ -16,8 +16,9 @@ span moments (founder). Step 3a-3 checks the back span at its favourable dead lo
 (`back_span`): uplift at the far support and the length of top steel into the back slab.
 """
 
+import math
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 
 from pydantic import JsonValue
@@ -34,7 +35,7 @@ from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.code import EC2
 from engine.codes.ec2.slab import EC2SlabRules
 from engine.codes.ec2.slab_two_way import EC2PanelRules
-from engine.design.back_span import BackSpan, check_back_span
+from engine.design.back_span import PROJECTION_STEP_MM, BackSpan, check_back_span
 from engine.design.errors import DesignInputError
 from engine.design.slab_edges import SlabEdge, storey_slab_edges
 from engine.design.slab_panel import (
@@ -45,6 +46,8 @@ from engine.design.slab_panel import (
     design_panel,
 )
 from engine.design.slab_strip import (
+    MAX_SUGGESTED_THICKNESS_MM,
+    THICKNESS_STEP_MM,
     MomentAction,
     SlabRules,
     SlabSection,
@@ -52,8 +55,10 @@ from engine.design.slab_strip import (
     SpanLoad,
     TipLoad,
     design_strip,
+    hogging_moment_Nmm,
     settle_section,
 )
+from engine.detailing.slab_bars import SLAB_BAR_OPTIONS_MM
 from engine.loads.self_weight import unit_weight_kN_per_m3
 from engine.model.cantilever_slabs import back_slab
 from engine.model.cantilever_slabs import outline as cantilever_outline
@@ -64,6 +69,7 @@ from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
 from engine.units import kn_per_m3_to_n_per_mm3, nmm_to_knm
 
 GRADE_FIELDS = {"fcu_MPa": "bs8110.fcu_MPa", "fck_MPa": "ec2.fck_MPa"}
+BAR_SETTING = "slab_detailing.max_bar_mm"
 CHAIN_CLAUSE = "Continuity of one-way slabs (founder rule, spec 19 step 3)"
 SHARED_TOP_CLAUSE = "Top steel over a shared support: the larger of the slabs (founder rule)"
 BACK_SLAB_CLAUSE = "Cantilever moment carried by the back slab (founder rule, spec 19 step 3)"
@@ -487,8 +493,13 @@ def _cantilevers(
         back = back_slab(project, beam, slab.cantilever.side, panels[slab.storey_id])
         root = next((s for s in design.sections if s.action.face == "hogging"), None)
         if back in designs and root is not None:
+
+            def root_at(projection_mm: float, own: SlabStrip = base) -> float:
+                return hogging_moment_Nmm(respan(own, projection_mm), rules.code)
+
+            cantilever = _Cantilever(slab.id, beam.id, projection, slab.cantilever.side, root_at)
             designs[back] = _back_hogging(
-                designs[back], slab.id, beam.id, strip, root, rules, inputs[back].slab.thickness_mm
+                designs[back], cantilever, strip, root, rules, inputs[back].slab.thickness_mm
             )
             span = _back_span(inputs[back], slab, beam, strip, common)
             if span is not None:
@@ -551,17 +562,30 @@ def _with_back_span(
     )
 
 
+@dataclass(frozen=True)
+class _Cantilever:
+    """A cantilever slab as its back slab sees it; `root_at(projection)` re-works its root
+    moment for another projection (effective span recomputed)."""
+
+    slab_id: str
+    beam_id: str
+    projection_mm: float
+    side: str
+    root_at: Callable[[float], float]
+
+
 def _back_hogging(
     back: _Designed,
-    cantilever_id: str,
-    beam_id: str,
+    cantilever: _Cantilever,
     strip: SlabStrip,
     root: SlabSection,
     rules: SlabRules,
     thickness_mm: float,
 ) -> _Designed:
     """The back slab's top steel over the beam for the cantilever's root moment at full
-    ULS, designed with the back slab's thickness; its span moments are not relieved."""
+    ULS, designed with the back slab's thickness; its span moments are not relieved. A
+    failing section gets re-checked fixes (`_hogging_fixes`)."""
+    cantilever_id, beam_id = cantilever.slab_id, cantilever.beam_id
     location = f"edge_{beam_id}_cantilever"
     action = MomentAction(
         location, "hogging", -1, None, root.action.moment_Nmm, f"cantilever slab {cantilever_id}"
@@ -582,8 +606,87 @@ def _back_hogging(
     if section.bars:
         reinforcement[location] = section.bars.label(rules.bar_prefix(strip.bar_mark))
     steps = (*back.result.steps, note, *section.steps)
-    result = DesignResult.from_steps(steps, back.result.suggestions, reinforcement)
-    return replace(back, result=result, sections=(*back.sections, section))
+    fixes = _hogging_fixes(back.slab_id, cantilever, here, section, rules)
+    suggestions = (*back.result.suggestions, *(f for f, _ in fixes))
+    result = DesignResult.from_steps(steps, suggestions, reinforcement)
+    return replace(
+        back,
+        result=result,
+        sections=(*back.sections, section),
+        actions=(*back.actions, *fixes),
+    )
+
+
+def _passes(section: SlabSection) -> bool:
+    checks = [s.check for s in section.steps if s.check is not None]
+    return section.bars is not None and all(c.status != "fail" for c in checks)
+
+
+def _hogging_fixes(
+    back_id: str,
+    cantilever: _Cantilever,
+    here: SlabStrip,
+    section: SlabSection,
+    rules: SlabRules,
+) -> tuple[tuple[Suggestion, JsonValue], ...]:
+    """Fixes for a failing top-steel section of the back slab over the cantilever's beam,
+    each re-checked by designing that section again with it: the thinnest thicker back
+    slab (25 mm steps, ≤ 400 mm), the longest shorter projection (25 mm steps, root moment
+    re-worked) and a larger slab bar allowed in the settings."""
+    if _passes(section):
+        return ()
+    failing = tuple(s.id for s in section.steps if s.check and s.check.status == "fail")
+    action, where = section.action, f"top steel over {cantilever.beam_id}"
+    found: list[tuple[Suggestion, JsonValue]] = []
+
+    def again(strip: SlabStrip, a: MomentAction = action) -> bool:
+        return _passes(settle_section(strip, rules, a, 0.0))
+
+    h = here.thickness_mm + THICKNESS_STEP_MM
+    while h <= MAX_SUGGESTED_THICKNESS_MM and not again(replace(here, thickness_mm=h)):
+        h += THICKNESS_STEP_MM
+    if h <= MAX_SUGGESTED_THICKNESS_MM:
+        message = (
+            f"Increase {back_id} thickness from {here.thickness_mm:g} to {h:g} mm "
+            f"({where} then passes); re-run design"
+        )
+        found.append(
+            (
+                Suggestion(message, "thickness_mm", h, failing),
+                _set([back_id], "thickness_mm", h),
+            )
+        )
+    p = (math.ceil(cantilever.projection_mm / PROJECTION_STEP_MM) - 1) * PROJECTION_STEP_MM
+    while p >= PROJECTION_STEP_MM:
+        if again(here, replace(action, moment_Nmm=cantilever.root_at(p))):
+            message = (
+                f"Reduce {cantilever.slab_id} projection from {cantilever.projection_mm:g} to "
+                f"{p:g} mm ({where} then passes); re-run design"
+            )
+            value: JsonValue = {"projection_mm": p, "side": cantilever.side}
+            found.append(
+                (
+                    Suggestion(message, "cantilever", p, failing),
+                    _set([cantilever.slab_id], "cantilever", value),
+                )
+            )
+            break
+        p -= PROJECTION_STEP_MM
+    smallest, largest = min(here.bar_sizes_mm), max(here.bar_sizes_mm)
+    for size in (d for d in SLAB_BAR_OPTIONS_MM if d > largest):
+        sizes = tuple(d for d in SLAB_BAR_OPTIONS_MM if smallest <= d <= size)
+        if again(replace(here, bar_sizes_mm=sizes)):
+            label = f"{rules.bar_prefix(here.bar_mark)}{size:g}"
+            message = f"Allow {label} slab bars (largest slab bar setting; {where} then passes)"
+            settings: JsonValue = {"kind": "settings", "field": BAR_SETTING, "value": size}
+            found.append((Suggestion(message, "max_bar_mm", size, failing), settings))
+            break
+    return tuple(found)
+
+
+def _set(ids: list[str], field: str, value: JsonValue) -> JsonValue:
+    element_ids: list[JsonValue] = list(ids)
+    return {"kind": "set_property", "element_ids": element_ids, "field": field, "value": value}
 
 
 def _location_of(step_id: str) -> str:

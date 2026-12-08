@@ -4045,8 +4045,8 @@ export interface components {
         };
         /**
          * SlabDetailing
-         * @description Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 offered (founder);
-         *     practice values, editable; part of the design basis.
+         * @description Slab bar sizes for the building design (spec 19 step 3): Y10-Y16 by default, Y20 may
+         *     be allowed (founder); practice values, editable; part of the design basis.
          */
         SlabDetailing: {
             /**
@@ -4054,19 +4054,19 @@ export interface components {
              * @default 12
              * @enum {number}
              */
-            assumed_bar_mm: 10 | 12 | 16;
+            assumed_bar_mm: 10 | 12 | 16 | 20;
             /**
              * Max Bar Mm
              * @default 16
              * @enum {number}
              */
-            max_bar_mm: 10 | 12 | 16;
+            max_bar_mm: 10 | 12 | 16 | 20;
             /**
              * Min Bar Mm
              * @default 10
              * @enum {number}
              */
-            min_bar_mm: 10 | 12 | 16;
+            min_bar_mm: 10 | 12 | 16 | 20;
         };
         /**
          * SlabEdgeOut

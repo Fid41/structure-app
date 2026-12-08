@@ -359,6 +359,19 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
     return SlabStripDesign(result, tuple(sections.values()))
 
 
+def hogging_moment_Nmm(strip: SlabStrip, code: DesignCode) -> float:
+    """The strip's largest hogging moment by the solver (a cantilever: its root moment), as
+    its design finds it; used to re-check a change of span without designing the strip."""
+    gks = tuple(
+        strip.span(i).gk_N_per_mm2 + self_weight_N_per_mm2(strip.span(i))
+        for i in range(len(strip.spans_mm))
+    )
+    hogging = [
+        a.moment_Nmm for a in _solver_actions(strip, gks, code).moments if a.face == "hogging"
+    ]
+    return max(hogging, default=0.0)
+
+
 def _redistribution(actions: Actions, a: MomentAction) -> float:
     """Support (hogging) moments carry the strip's redistribution; span moments none
     (founder, Table 3.12: redistribution at the supports)."""

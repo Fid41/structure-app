@@ -255,3 +255,103 @@ def test_uplift_fails_warns_and_suggests_fixes_that_pass() -> None:
     shorter = {"projection_mm": 1300.0, "side": actions["cantilever"]["value"]["side"]}
     still = designs(ok(cmd.set_property(project, [cantilever], "cantilever", shorter)))[back]
     assert cast(float, back_span(still, ".r_far")) < 0  # one step less fails
+
+
+# --- top steel of the back slab over the beam (founder, after step 3a-3) ---------------
+#
+# BS 8110, 4 m back slab 175 mm, cover 25, a 40 kN/m dead tip load on the 1.5 m cantilever:
+# M = 15.623 + 1.4 × 40 × 1.615 = 106.063 kN·m/m. Y16 (d = 175 - 25 - 8 = 142): the most
+# Y16 gives is Y16 @ 100 = 2011 mm²/m, enough for M ≤ ~90.3 kN·m/m (z from K; at 90.5,
+# K 0.1496, z 112.1, As 2018 > 2011). Y20 alone (d 140): K = 106.063e6 / (30e3 × 140²)
+# = 0.180 > K' 0.156: still fails (compression steel), so Y20 is not offered.
+# Thicker: 200 mm (d 167): K 0.1268, z 138.7, As 1912 ≤ 2011 → Y16 @ 100 passes.
+# Shorter: 5.99 l² + 56 l ≤ 90.3 → l ≤ 1.402 m → projection ≤ 1287 → 1275 mm
+# (1275: M 89.41, As 1985 passes; 1300: M 91.23, As 2040 > 2011 fails).
+#
+# Y20 case: back slab 200 mm, tip 45 kN/m: M = 15.623 + 1.4 × 45 × 1.615 = 117.368.
+# Y16 (d 167): K 0.1403, z 134.7, As 2178 > 2011 fails. Y20 (d 165): K 0.14370,
+# z = 165 × (0.5 + √(0.25 - 0.14370/0.9)) = 132.09, As = 117.368e6 / (400 × 132.09)
+# = 2221 mm²/m → Y20 @ 125 (2513; @ 150 gives 2094).
+
+
+def top_steel(d: SlabDesign) -> Any:
+    return next(s for s in d.sections if s.location.endswith("_cantilever"))
+
+
+def top_steel_passes(d: SlabDesign) -> bool:
+    """The top-steel section's own checks (flexure, bars, d); the uplift check shares its
+    location but is a back-span check (group "analysis")."""
+    location = top_steel(d).location
+    own = [
+        x
+        for x in d.result.steps
+        if x.check and x.id.split(".")[3:4] == [location] and x.group != "analysis"
+    ]
+    return bool(own) and all(x.check and x.check.status == "pass" for x in own)
+
+
+def top_fixes(d: SlabDesign) -> dict[str, dict[str, Any]]:
+    data = [cast(dict[str, Any], s) for s in d.suggestions_data]
+    return {s["field"]: s for s in data if "top steel over" in s["message"]}
+
+
+def with_max_bar(project: Project, max_bar_mm: float) -> Project:
+    detailing = project.settings.slab_detailing.model_copy(update={"max_bar_mm": max_bar_mm})
+    settings = project.settings.model_copy(update={"slab_detailing": detailing})
+    return project.model_copy(update={"settings": settings})
+
+
+def test_back_slab_top_steel_fixes_are_rechecked() -> None:
+    project = with_tip(with_cantilever(), 40.0)
+    back, cantilever = back_id(project), cantilever_id(project)
+    d = designs(project)[back]
+    section = top_steel(d)
+    assert section.moment_kNm == pytest.approx(106.063, rel=1e-4)
+    assert section.status == "fail"
+    fixes = top_fixes(d)
+    assert set(fixes) == {"thickness_mm", "cantilever"}  # no Y20: it does not clear it
+    assert fixes["thickness_mm"]["action"] == {
+        "kind": "set_property",
+        "element_ids": [back],
+        "field": "thickness_mm",
+        "value": 200.0,
+    }
+    assert fixes["cantilever"]["action"]["element_ids"] == [cantilever]
+    assert fixes["cantilever"]["action"]["value"]["projection_mm"] == 1275.0
+    assert fixes["cantilever"]["check_ids"]  # paired with the failing top-steel steps
+    for field, fix in fixes.items():
+        action = fix["action"]
+        fixed = ok(cmd.set_property(project, action["element_ids"], field, action["value"]))
+        assert top_steel_passes(designs(fixed)[back]), field
+    side = fixes["cantilever"]["action"]["value"]["side"]
+    longer = ok(
+        cmd.set_property(
+            project, [cantilever], "cantilever", {"projection_mm": 1300.0, "side": side}
+        )
+    )
+    assert not top_steel_passes(designs(longer)[back])
+    assert not top_steel_passes(designs(with_max_bar(project, 20.0))[back])  # Y20 alone
+
+
+def test_back_slab_top_steel_offers_y20_where_it_clears_it() -> None:
+    base = with_cantilever()
+    base = ok(cmd.set_property(base, [back_id(base)], "thickness_mm", 200.0))
+    project = with_tip(base, 45.0)
+    back = back_id(project)
+    section = top_steel(designs(project)[back])
+    assert section.moment_kNm == pytest.approx(117.368, rel=1e-4)
+    assert section.status == "fail"
+    fix = top_fixes(designs(project)[back])["max_bar_mm"]
+    assert fix["proposed_value"] == 20.0 and "Allow Y20 slab bars" in fix["message"]
+    assert fix["action"] == {
+        "kind": "settings",
+        "field": "slab_detailing.max_bar_mm",
+        "value": 20.0,
+    }
+    assert not top_steel_passes(designs(project)[back])
+    again = designs(with_max_bar(project, 20.0))[back]
+    assert top_steel_passes(again)
+    allowed = top_steel(again)
+    assert allowed.d_mm == pytest.approx(165.0)
+    assert allowed.as_req_mm2_per_m == pytest.approx(2221.4, rel=1e-3)
+    assert allowed.bars == "Y20 @ 125"

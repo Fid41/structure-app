@@ -9,8 +9,10 @@ from dataclasses import dataclass
 from engine.detailing.bars import bar_area_mm2
 from engine.units import m_to_mm
 
-# Practice choices (founder, spec 19): Y10-Y16 at 100-300 mm in 25 mm steps.
+# Practice choices (founder, spec 19): Y10-Y16 at 100-300 mm in 25 mm steps by default;
+# Y20 may be allowed through the slab detailing setting (founder, spec 19 step 3a-3).
 SLAB_BAR_DIAMETERS_MM = (10.0, 12.0, 16.0)
+SLAB_BAR_OPTIONS_MM = (*SLAB_BAR_DIAMETERS_MM, 20.0)
 SLAB_SPACING_STEP_MM = 25.0
 SLAB_SPACINGS_MM = tuple(100.0 + SLAB_SPACING_STEP_MM * i for i in range(9))  # 100 … 300
 

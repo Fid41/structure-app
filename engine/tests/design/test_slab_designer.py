@@ -291,8 +291,10 @@ def test_slab_detailing_setting_rules() -> None:
     assert SlabDetailing().bar_sizes_mm() == (10.0, 12.0, 16.0)
     with pytest.raises(ValueError, match="largest slab bar"):
         SlabDetailing(min_bar_mm=16, max_bar_mm=10)
-    with pytest.raises(ValueError, match="smallest slab bar must be 10 or 12 or 16 mm"):
-        SlabDetailing(min_bar_mm=20)
+    with pytest.raises(ValueError, match="smallest slab bar must be 10 or 12 or 16 or 20 mm"):
+        SlabDetailing(min_bar_mm=14)
+    # Y20 may be allowed (founder, back-slab top steel fixes); Y10-Y16 stay the default
+    assert SlabDetailing(max_bar_mm=20).bar_sizes_mm() == (10.0, 12.0, 16.0, 20.0)
     old, new = ProjectSettings(), ProjectSettings(slab_detailing=SlabDetailing(max_bar_mm=12))
     assert old.design_basis() != new.design_basis()
 
