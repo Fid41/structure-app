@@ -36,6 +36,12 @@ const LOCATION_LABELS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^span(\d+)-(left|right)$/, (m) => `Span ${m[1] ?? ""}, ${m[2] ?? ""} end`],
   [/^span(\d+)$/, (m) => `Span ${m[1] ?? ""}`],
   [/^support([A-Z0-9]+)$/, (m) => `Support ${m[1] ?? ""}`],
+  // slabs (spec 19): as the engine's PDF labels (reports/grouping.py)
+  [/^x_span$/, () => "Short span (lx)"],
+  [/^y_span$/, () => "Long span (ly)"],
+  [/^edge_([\w+]+)_cantilever$/, (m) => `Edge ${m[1] ?? ""}, cantilever`],
+  [/^edge_([\w+]+)_uplift$/, (m) => `Back span uplift (${m[1] ?? ""})`],
+  [/^edge_([\w+]+)$/, (m) => `Edge ${m[1] ?? ""}`],
   [/^arrangement(\d+)$/, (m) => `Arrangement ${m[1] ?? ""}`],
   [/^assumption$/, () => "Assumptions"],
 ];

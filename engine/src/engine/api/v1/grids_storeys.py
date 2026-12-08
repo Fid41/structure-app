@@ -19,7 +19,7 @@ from engine.calc_trace.display import (
     length_text,
     level_text_m,
 )
-from engine.design.slab_edges import SlabEdge, panel_case, storey_slab_edges
+from engine.design.slab_edges import SlabEdge, panel_case_text, storey_slab_edges
 from engine.model.cantilever_slabs import outline as cantilever_outline
 from engine.model.commands import next_id, without_missing_grid_refs
 from engine.model.element_geometry import (
@@ -385,7 +385,7 @@ def _slabs_out(
                 issue=issues.get(e.id),
                 status=status.get(e.id, "not_designed"),
                 edges=None if own is None else [_edge_out(x) for x in own],
-                panel_case_text=None if own is None else panel_case(own),
+                panel_case_text=None if own is None else panel_case_text(own),
             )
         )
     return slabs

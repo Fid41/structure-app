@@ -77,7 +77,7 @@ def test_slab_by_a_point_in_the_view(client: TestClient) -> None:
     edges = slab.pop("edges")
     assert [e["condition"] for e in edges] == ["discontinuous"] * 4
     assert [e["reason"] for e in edges] == ["no slab across"] * 4
-    assert slab.pop("panel_case_text") == "four edges discontinuous"
+    assert slab.pop("panel_case_text") == "Case 9 — four edges discontinuous"
     assert slab == {
         "id": "S1",
         "label_text": "S1",

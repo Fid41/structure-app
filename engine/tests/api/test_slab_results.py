@@ -217,6 +217,8 @@ def test_calc_sheet_prints_the_panel_strings_the_uplift_row_and_the_banner(
         assert squash(section["label"]) in flat, section["label"]
     assert squash("R = -1.8 kN/m") in flat and squash("As,req (mm²/m)") in flat
     assert squash(body["edges_text"]) in flat and "OUT OF DATE" not in text
+    # design basis loads (founder): 175 mm × 24 kN/m³ = 4.20; gk = 1.50 SDL + 4.20 = 5.70
+    assert squash("gk 5.70 kN/m² (incl. self-weight 4.20) · qk 2.50 kN/m²") in flat
     session: ProjectSession = client.app.state.project_session  # type: ignore[attr-defined]
     current = session.current().project
     session.apply("Edit", ok(cmd.set_property(current, [back], "thickness_mm", 250)))

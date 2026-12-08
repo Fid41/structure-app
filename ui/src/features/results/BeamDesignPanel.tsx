@@ -1,41 +1,11 @@
 import { useEffect, useState } from "react";
 import { enginePostPdfAt } from "../../api/client";
-import type { components } from "../../api/generated/schema";
-import { useToast } from "../../components/toastContext";
 import { CalcPanel } from "../calc-panel/CalcPanel";
 import type { Suggestion } from "../calc-panel/types";
-import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { useProjectStore } from "../project/projectStore";
 import { CalcSheetModal } from "../quick-beam/ExportPdfModal";
-import { openField } from "../ribbon/ribbonTabs";
 import { useBeamDesignStore } from "./beamDesignStore";
-
-type JsonValue = components["schemas"]["JsonValue"];
-
-/** The settings field a grade suggestion opens, by its project setup label. */
-const SETTING_LABELS: Record<string, string> = {
-  "bs8110.fcu_MPa": "Concrete fcu",
-  "ec2.fck_MPa": "Concrete fck",
-};
-
-interface SetProperty {
-  kind: "set_property";
-  element_ids: string[];
-  field: string;
-  value: JsonValue;
-}
-interface OpenSetting {
-  kind: "settings";
-  field: string;
-}
-
-function asAction(value: unknown): SetProperty | OpenSetting | null {
-  if (typeof value !== "object" || value === null || !("kind" in value)) return null;
-  if (value.kind === "set_property" || value.kind === "settings") {
-    return value as SetProperty | OpenSetting;
-  }
-  return null;
-}
+import { useApplySuggestion } from "./designActions";
 
 /** A designed beam in the Calculations panel (spec 18 step 2b-1): its stored design in the
  * shared calc panel, failures and warnings first. A suggestion button applies the engine's
@@ -53,8 +23,7 @@ export function BeamDesignPanel({ elementId }: { elementId: string }) {
   ].join("|");
   const load = useBeamDesignStore((s) => s.load);
   const shown = useBeamDesignStore((s) => (s.key === key ? s : null));
-  const command = useGridsStoreysStore((s) => s.command);
-  const toast = useToast();
+  const applyAction = useApplySuggestion(shown?.design?.suggestions ?? []);
   const [exporting, setExporting] = useState(false);
   useEffect(() => load(elementId, key), [load, elementId, key]);
 
@@ -63,19 +32,8 @@ export function BeamDesignPanel({ elementId }: { elementId: string }) {
     return <p className="text-status-fail">Could not read the design: {shown.error}</p>;
   if (!design) return <p className="text-text-muted">Reading the design…</p>;
 
-  const apply = (suggestion: Suggestion) => {
-    const index = design.design.suggestions.indexOf(suggestion);
-    const action = asAction(design.suggestions[index]?.action);
-    if (action?.kind === "settings") {
-      openField("projectSetup", SETTING_LABELS[action.field] ?? action.field);
-      return;
-    }
-    if (action?.kind !== "set_property") return;
-    const { element_ids: ids, field, value } = action;
-    void command({ type: "set_property", ids, field, value }).then((ok) => {
-      if (ok) toast({ tone: "info", message: `Applied: ${suggestion.message} (Ctrl+Z undoes)` });
-    });
-  };
+  const apply = (suggestion: Suggestion) =>
+    applyAction(suggestion, design.design.suggestions.indexOf(suggestion));
 
   return (
     <div className="flex flex-col gap-3">

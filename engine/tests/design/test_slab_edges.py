@@ -204,4 +204,4 @@ def test_plan_view_carries_the_edges() -> None:
         True,
         "slab S2 across",
     )
-    assert s1.panel_case_text == "three edges discontinuous (one short edge continuous)"
+    assert s1.panel_case_text == "Case 8 — three edges discontinuous (one short edge continuous)"

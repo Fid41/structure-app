@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from engine.codes.shared.two_way_coefficients import panel_case_name
+from engine.codes.shared.two_way_coefficients import PANEL_CASES, panel_case_name
 from engine.model.elements import Beam, EdgeCondition, Slab, Wall
 from engine.model.grid_geometry import Point
 from engine.model.panels import Panel, detect_panels, slab_panel
@@ -79,6 +79,13 @@ def panel_case(edges: Sequence[SlabEdge]) -> str:
     short = sum(e.condition == "discontinuous" for e in edges if e.is_short)
     long_ = sum(e.condition == "discontinuous" for e in edges if not e.is_short)
     return panel_case_name(short, long_)
+
+
+def panel_case_text(edges: Sequence[SlabEdge]) -> str:
+    """The panel case as shown: "Case 4 — two adjacent edges discontinuous" (PANEL_CASES
+    order: Table 3.14 rows)."""
+    case = panel_case(edges)
+    return f"Case {PANEL_CASES.index(case) + 1} — {case}"
 
 
 def storey_slab_edges(project: Project, storey_id: str) -> dict[str, tuple[SlabEdge, ...]]:

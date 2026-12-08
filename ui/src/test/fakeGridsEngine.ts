@@ -18,6 +18,7 @@ import validation from "../api/generated/fixtures/validation-session.json";
 import loadsSession from "../api/generated/fixtures/loads-session.json";
 import analysisSession from "../api/generated/fixtures/analysis-session.json";
 import designSession from "../api/generated/fixtures/design-session.json";
+import slabDesignSession from "../api/generated/fixtures/slab-design-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -41,6 +42,7 @@ export const VALIDATION_STEPS = validation.steps as RecordedStep[];
 export const LOADS_STEPS = loadsSession.steps as RecordedStep[];
 export const ANALYSIS_STEPS = analysisSession.steps as RecordedStep[];
 export const DESIGN_STEPS = designSession.steps as RecordedStep[];
+export const SLAB_DESIGN_STEPS = slabDesignSession.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -138,6 +140,17 @@ export function installAnalysisReplay(from = "load") {
  * and reads as the analysis session. */
 export function installDesignReplay(from = "load") {
   return installReplay(DESIGN_STEPS, ANALYSIS_ROUTES, from, ANALYSIS_GETS, ANALYSIS_STATE_GETS);
+}
+
+/** Replay the slab design session (spec 19 step 3b-2) from the state after step `from`. */
+export function installSlabDesignReplay(from = "load") {
+  return installReplay(
+    SLAB_DESIGN_STEPS,
+    ANALYSIS_ROUTES,
+    from,
+    ANALYSIS_GETS,
+    ANALYSIS_STATE_GETS,
+  );
 }
 
 /** The recorded GET of `path` for the state after step `last`: the first one after it,

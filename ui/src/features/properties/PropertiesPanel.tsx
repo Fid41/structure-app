@@ -5,6 +5,7 @@
 // checks every value (whole millimetres, storeys, flange); a refused value shows the saved
 // one again and the engine's message goes to the Errors panel.
 import { BeamChoices } from "./BeamChoices";
+import { SlabEdges } from "./SlabEdges";
 import { RotateCw, Trash2 } from "lucide-react";
 import { ElementLoads } from "../loads/ElementLoads";
 import { useState, type KeyboardEvent } from "react";
@@ -243,6 +244,13 @@ export function PropertiesPanel() {
           onLegs={(v) => set("link_legs", v)}
         />
       )}
+      {elements.length === 1 && elements[0]?.kind === "slab" && (
+        <SlabEdgeFields
+          slab={elements[0]}
+          plans={slabPlans}
+          onCommit={(v) => set("edge_overrides", v)}
+        />
+      )}
       <ElementLoads ids={elements.map((e) => e.id)} />
       <div className="border-t border-border pt-3">
         <Button variant="danger" onClick={() => void requestDelete()}>
@@ -416,5 +424,30 @@ function FlangeFields({
         </>
       )}
     </fieldset>
+  );
+}
+
+type SlabPlan = components["schemas"]["SlabPlanOut"];
+
+/** The edges of one slab in a rectangular panel, from the engine's plan view; none for a
+ * cantilever, broken or irregular slab. */
+function SlabEdgeFields({
+  slab,
+  plans,
+  onCommit,
+}: {
+  slab: Element;
+  plans: readonly SlabPlan[] | undefined;
+  onCommit: (value: components["schemas"]["EdgeOverride"][]) => Promise<boolean>;
+}) {
+  const plan = plans?.find((p) => p.id === slab.id);
+  if (slab.kind !== "slab" || !plan?.edges) return null;
+  return (
+    <SlabEdges
+      edges={plan.edges}
+      overrides={slab.edge_overrides}
+      caseText={plan.panel_case_text}
+      onCommit={onCommit}
+    />
   );
 }

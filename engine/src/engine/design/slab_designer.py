@@ -35,10 +35,9 @@ from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.code import EC2
 from engine.codes.ec2.slab import EC2SlabRules
 from engine.codes.ec2.slab_two_way import EC2PanelRules
-from engine.codes.shared.two_way_coefficients import PANEL_CASES
 from engine.design.back_span import PROJECTION_STEP_MM, BackSpan, check_back_span
 from engine.design.errors import DesignInputError
-from engine.design.slab_edges import SlabEdge, panel_case, storey_slab_edges
+from engine.design.slab_edges import SlabEdge, panel_case_text, storey_slab_edges
 from engine.design.slab_panel import (
     TWO_WAY_MAX_RATIO,
     PanelEdge,
@@ -67,7 +66,7 @@ from engine.model.elements import Beam, Slab
 from engine.model.loads import CODE_ACTION, AreaLoad, LineLoad
 from engine.model.panels import detect_panels, signed_area_mm2
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
-from engine.units import kn_per_m3_to_n_per_mm3, nmm_to_knm
+from engine.units import kn_per_m3_to_n_per_mm3, n_per_mm2_to_kn_per_m2, nmm_to_knm
 
 GRADE_FIELDS = {"fcu_MPa": "bs8110.fcu_MPa", "fck_MPa": "ec2.fck_MPa"}
 BAR_SETTING = "slab_detailing.max_bar_mm"
@@ -104,6 +103,8 @@ class SlabDesign:
     warnings: tuple[str, ...] = ()
     suggestions_data: tuple[JsonValue, ...] = ()
     edges_text: str = ""
+    # characteristic area loads (kN/m²): gk incl. self-weight, the self-weight, qk
+    loads_kN_per_m2: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
     @property
     def element_id(self) -> str:
@@ -113,6 +114,9 @@ class SlabDesign:
         return {
             "method": self.method,
             "edges": self.edges_text,
+            "gk_kN_per_m2": self.loads_kN_per_m2[0],
+            "self_weight_kN_per_m2": self.loads_kN_per_m2[1],
+            "qk_kN_per_m2": self.loads_kN_per_m2[2],
             "max_utilisation": DesignResultModel.from_domain(self.result).max_utilisation,
             "sections": [
                 {
@@ -232,8 +236,20 @@ def design_slabs(project: Project, code: DesignCode) -> tuple[SlabDesign, ...]:
             done.update(c.slab.id for c, _, _ in chain)
             designs.update(_one_way(chain, common, rules))
     designs.update(_cantilevers(project, common, rules, designs, inputs))
-    thickness = {e.id: e.thickness_mm for e in project.elements if isinstance(e, Slab)}
-    return tuple(_finish(designs[k], designs, inputs, thickness) for k in sorted(designs))
+    slabs = [e for e in project.elements if isinstance(e, Slab)]
+    thickness = {e.id: e.thickness_mm for e in slabs}
+    gk, qk = _area_loads(project)
+
+    def loads(e: Slab) -> tuple[float, float, float]:
+        sw = e.thickness_mm * gamma
+        kn = n_per_mm2_to_kn_per_m2
+        return kn(gk.get(e.id, 0.0) + sw), kn(sw), kn(qk.get(e.id, 0.0))
+
+    by_id = {e.id: e for e in slabs}
+    return tuple(
+        replace(_finish(designs[k], designs, inputs, thickness), loads_kN_per_m2=loads(by_id[k]))
+        for k in sorted(designs)
+    )
 
 
 @dataclass(frozen=True)
@@ -316,14 +332,8 @@ def _two_way(
         locations,
         (i.slab.id,),
         design.warnings,
-        edges_text=_case_text(i.edges),
+        edges_text=panel_case_text(i.edges),
     )
-
-
-def _case_text(edges: Sequence[SlabEdge]) -> str:
-    """The panel case as "Case 4 — two adjacent edges discontinuous" (PANEL_CASES order)."""
-    case = panel_case(edges)
-    return f"Case {PANEL_CASES.index(case) + 1} — {case}"
 
 
 def _ends_text(continuous_ends: int) -> str:

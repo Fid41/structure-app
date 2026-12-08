@@ -14517,7 +14517,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "four edges discontinuous"
+              "panel_case_text": "Case 9 — four edges discontinuous"
             }
           ],
           "panels": [
@@ -16277,7 +16277,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -16393,7 +16393,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -18146,7 +18146,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -18262,7 +18262,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -20166,7 +20166,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -20282,7 +20282,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -22232,7 +22232,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -22348,7 +22348,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -24374,7 +24374,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -24490,7 +24490,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -26550,7 +26550,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -26666,7 +26666,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -28765,7 +28765,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -28881,7 +28881,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -31025,7 +31025,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -31141,7 +31141,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -33345,7 +33345,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -33461,7 +33461,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -35673,7 +35673,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -35789,7 +35789,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -37999,7 +37999,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -38115,7 +38115,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -40313,7 +40313,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -40429,7 +40429,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -42607,7 +42607,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -42723,7 +42723,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -48519,7 +48519,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -48635,7 +48635,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -50919,7 +50919,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -51035,7 +51035,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -53392,7 +53392,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -53508,7 +53508,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -55850,7 +55850,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -55966,7 +55966,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -58321,7 +58321,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -58437,7 +58437,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [
@@ -60768,7 +60768,7 @@
                   "reason": "no slab across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             },
             {
               "id": "S2",
@@ -60884,7 +60884,7 @@
                   "reason": "slab S1 across"
                 }
               ],
-              "panel_case_text": "three edges discontinuous (one short edge continuous)"
+              "panel_case_text": "Case 8 — three edges discontinuous (one short edge continuous)"
             }
           ],
           "panels": [

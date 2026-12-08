@@ -9,6 +9,7 @@ import { useProjectStore } from "../project/projectStore";
 import { QuickBeamCalc } from "../quick-beam/QuickBeamCalc";
 import { BeamDesignPanel } from "../results/BeamDesignPanel";
 import { ElementTrace } from "../results/ElementTrace";
+import { SlabDesignPanel } from "../results/SlabDesignPanel";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
 import {
   CALC_PANEL_MAX_WIDTH_PX,
@@ -114,7 +115,7 @@ export function CalcPanelDock() {
   );
 }
 
-/** The Calculations tab: the selected project element's design (a designed beam) or analysis
+/** The Calculations tab: the selected project element's design (a designed beam or slab) or analysis
  * trace (one element selected, not in Quick Design), else the quick beam result. */
 function CalcContent() {
   const projectOpen = useProjectStore((s) => s.opened !== null);
@@ -127,8 +128,13 @@ function CalcContent() {
     const result = s.opened?.project.results.find((r) => r.element_id === only);
     return result?.data !== undefined && "design" in result.data;
   });
-  if (projectOpen && !quickBeam && only !== null)
-    return designed ? <BeamDesignPanel elementId={only} /> : <ElementTrace elementId={only} />;
+  const slab = useProjectStore(
+    (s) => s.opened?.project.elements.find((e) => e.id === only)?.kind === "slab",
+  );
+  if (projectOpen && !quickBeam && only !== null) {
+    if (!designed) return <ElementTrace elementId={only} />;
+    return slab ? <SlabDesignPanel elementId={only} /> : <BeamDesignPanel elementId={only} />;
+  }
   return (
     <QuickBeamCalc
       empty={<p className="text-text-muted">Select an element to see its calculations.</p>}

@@ -18,6 +18,7 @@ import { useProjectStore } from "../project/projectStore";
 import { choices, type DesignCode, type ProjectSettings } from "../project/settingsSchema";
 import { useAppSettingsStore } from "./appSettings";
 import { BeamDetailingFields } from "./BeamDetailingFields";
+import { SlabDetailingFields } from "./SlabDetailingFields";
 
 const THEMES: { value: ThemeMode; label: string }[] = [
   { value: "light", label: "Light" },
@@ -181,6 +182,11 @@ function ProjectSection() {
         value={settings.beam_detailing}
         bar_mark={settings.bar_mark}
         onCommit={(beam_detailing) => commit((s) => ({ ...s, beam_detailing }))}
+      />
+      <SlabDetailingFields
+        value={settings.slab_detailing}
+        bar_mark={settings.bar_mark}
+        onCommit={(slab_detailing) => commit((s) => ({ ...s, slab_detailing }))}
       />
       <ConfirmCodeChange
         from={settings.code}

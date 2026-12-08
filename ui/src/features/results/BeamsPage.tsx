@@ -1,15 +1,14 @@
 import { useEffect } from "react";
 import { Button } from "../../components/Button";
-import { ELEMENT_STATUSES, STATUS_TEXT, type ElementStatus } from "../../components/status";
 import { useToast } from "../../components/toastContext";
 import { useProjectStore } from "../project/projectStore";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
 import { create } from "zustand";
 import { useBeamsStore } from "./beamsStore";
+import { cell, mono, StatusCell, useResultsKey } from "./tableParts";
 import { ColumnLoadsPage } from "./ColumnLoadsPage";
+import { SlabsPage } from "./SlabsPage";
 
-const cell = "border-b border-border px-2 py-1 align-top";
-const mono = `${cell} font-mono tabular-nums`;
 const COLUMNS = [
   "Beam",
   "Line",
@@ -24,20 +23,11 @@ const COLUMNS = [
   "Status",
 ];
 
-function asStatus(value: string): ElementStatus {
-  return ELEMENT_STATUSES.find((s) => s === value) ?? "not_designed";
-}
-
 /** Results tab: the Beams table (spec 18 step 2b-2), one row per designed beam with the
  * engine's texts; a row click selects the beam everywhere. CSV built by the engine. */
 export function BeamsPage() {
   const opened = useProjectStore((s) => s.opened);
-  const results = opened?.project.results ?? [];
-  const key = [
-    opened?.path ?? "",
-    String(opened?.history.model_revision ?? ""),
-    results.map((r) => `${r.element_id}:${r.status}:${r.input_hash}`).join(","),
-  ].join("|");
+  const key = useResultsKey();
   const load = useBeamsStore((s) => s.load);
   const table = useBeamsStore((s) => (s.key === key ? s.table : null));
   const exportCsv = useBeamsStore((s) => s.exportCsv);
@@ -81,7 +71,6 @@ export function BeamsPage() {
           </thead>
           <tbody>
             {table.rows.map((r) => {
-              const status = STATUS_TEXT[asStatus(r.status)];
               return (
                 <tr
                   key={r.element_id}
@@ -99,18 +88,7 @@ export function BeamsPage() {
                   <td className={mono}>{r.top_end}</td>
                   <td className={mono}>{r.links}</td>
                   <td className={mono}>{r.utilisation_text}</td>
-                  <td className={cell}>
-                    <span aria-hidden="true">{status.glyph} </span>
-                    {status.label}
-                    {r.out_of_date && (
-                      <div className="text-xs">
-                        <span aria-hidden="true" className="text-status-out-of-date">
-                          ⟳{" "}
-                        </span>
-                        Out of date
-                      </div>
-                    )}
-                  </td>
+                  <StatusCell status={r.status} outOfDate={r.out_of_date} />
                 </tr>
               );
             })}
@@ -121,7 +99,7 @@ export function BeamsPage() {
   );
 }
 
-type ResultsView = "columns" | "beams";
+type ResultsView = "columns" | "beams" | "slabs";
 
 /** Which Results table is shown (session only). */
 export const useResultsView = create<{
@@ -129,7 +107,7 @@ export const useResultsView = create<{
   setView: (view: ResultsView) => void;
 }>((set) => ({ view: "columns", setView: (view) => set({ view }) }));
 
-/** Results tab: Column loads | Beams (spec 18 step 2b-2). */
+/** Results tab: Column loads | Beams | Slabs (spec 18 step 2b-2, spec 19 step 3b-2). */
 export function ResultsPage() {
   const view = useResultsView((s) => s.view);
   const setView = useResultsView((s) => s.setView);
@@ -140,6 +118,7 @@ export function ResultsPage() {
           [
             ["columns", "Column loads"],
             ["beams", "Beams"],
+            ["slabs", "Slabs"],
           ] as const
         ).map(([value, label]) => (
           <Button
@@ -152,7 +131,7 @@ export function ResultsPage() {
           </Button>
         ))}
       </div>
-      {view === "beams" ? <BeamsPage /> : <ColumnLoadsPage />}
+      {view === "beams" ? <BeamsPage /> : view === "slabs" ? <SlabsPage /> : <ColumnLoadsPage />}
     </div>
   );
 }

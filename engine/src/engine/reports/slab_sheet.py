@@ -35,6 +35,15 @@ def reaction_text(reaction_kN_per_m: float | None) -> str:
     return "" if reaction_kN_per_m is None else f"R = {value_text(reaction_kN_per_m, 'kN/m')} kN/m"
 
 
+def loads_text(design: dict[str, Any]) -> str:
+    """Characteristic area loads, e.g. "gk 5.70 kN/m² (incl. self-weight 4.20) · qk 2.50 kN/m²"."""
+    gk, sw, qk = (
+        value_text(design[k], "kN/m²")
+        for k in ("gk_kN_per_m2", "self_weight_kN_per_m2", "qk_kN_per_m2")
+    )
+    return f"gk {gk} kN/m² (incl. self-weight {sw}) · qk {qk} kN/m²"
+
+
 def section_label(location: str) -> str:
     return location_label(location)
 
@@ -80,6 +89,8 @@ def slab_element_summary(
         ("Method", design["method"]),
         ("Panel case / edges", design["edges"]),
     ]
+    if "gk_kN_per_m2" in design:
+        rows.append(("Loads", loads_text(design)))
     if "lx_mm" in data and "ly_mm" in data:
         lx, ly = mm_to_m(data["lx_mm"]), mm_to_m(data["ly_mm"])
         rows.append(("lx × ly", f"{value_text(lx, 'm')} × {value_text(ly, 'm')} m"))
