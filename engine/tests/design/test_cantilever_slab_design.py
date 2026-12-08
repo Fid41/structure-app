@@ -10,6 +10,13 @@ Hand calcs:
   M = n leff²/2 = 11.98 × 1.615² / 2 = 15.623 kN·m/m.
 - EC2 leff = ln + min(h/2, t/2) = 1500 + min(87.5, 115) = 1587.5 mm (VERIFY);
   n (6.10) = 1.35 × 5.7 + 1.5 × 2.5 = 11.445 kN/m²; M = 11.445 × 1.5875² / 2 = 14.421 kN·m/m.
+- Back span (step 3a-3), 2.5 m back slab at 1.0 Gk = 5.7 kN/m (γG,inf 1.0 both codes):
+  BS: R = 5.7 × 2.5/2 - 15.623/2.5 = 0.876 kN/m, hogging x = 2.5 - 2 × 0.876/5.7 = 2.193 m;
+  EC2: R = 7.125 - 14.421/2.5 = 1.356 kN/m, x = 2.5 - 2 × 1.356/5.7 = 2.024 m;
+  BS with a 3 kN/m dead tip load: M = 15.623 + 1.4 × 3 × 1.615 = 22.406 kN·m/m,
+  R = 7.125 - 22.406/2.5 = -1.837 kN/m (uplift), x = L = 2.5 m. Fixes: back slab
+  w ≥ 2M/L² = 7.170 → h ≥ (7.170 - 1.5)/24 = 0.236 m → 250 mm; projection: 5.99 l² + 4.2 l
+  ≤ 17.8125 → l ≤ 1.409 m → projection ≤ 1294 → 1275 mm (1300 gives 17.94 > 17.81).
 - Tip line load 3 kN/m on a 1.5 m cantilever: +3 × 1.5 = 4.5 kN·m/m characteristic at the
   root (founder); at ULS × 1.4 (BS) = 6.3, × 1.35 (EC2 6.10) = 6.075 kN·m/m.
 """
@@ -35,8 +42,10 @@ from engine.validation.rules import validate
 Code = Literal["BS8110", "EC2"]
 
 
-def with_cantilever(code: Code = "BS8110", projection_mm: float = 1500.0) -> Project:
-    project = floor(bays=1, code=code)
+def with_cantilever(
+    code: Code = "BS8110", projection_mm: float = 1500.0, back_span_mm: float = 4000.0
+) -> Project:
+    project = floor(bays=1, code=code, width_mm=back_span_mm)
     beam = next(
         e
         for e in project.elements
@@ -181,3 +190,68 @@ def test_thin_cantilever_gets_a_thickness_that_passes() -> None:
 
 def _field(data: object) -> str:
     return "thickness" if isinstance(data, dict) and data.get("field") == "thickness_mm" else ""
+
+
+def back_span(d: SlabDesign, key: str) -> object:
+    return next(v for k, v in ids(d).items() if k.startswith("analysis.edge_") and k.endswith(key))
+
+
+def back_steps(d: SlabDesign) -> list[str]:
+    return [s.id for s in d.result.steps if ".analysis.edge_" in s.id]
+
+
+@pytest.mark.parametrize(
+    ("code", "reaction", "extent"), [("BS8110", 0.87575, 2.19272), ("EC2", 1.35644, 2.02406)]
+)
+def test_back_span_hand_check(code: Code, reaction: float, extent: float) -> None:
+    project = with_cantilever(code, back_span_mm=2500.0)
+    found = designs(project)
+    back = found[back_id(project)]
+    assert back_span(back, ".w_back") == pytest.approx(5.7)
+    assert back_span(back, ".r_far") == pytest.approx(reaction, rel=1e-4)
+    assert back_span(back, ".extent") == pytest.approx(extent, rel=1e-4)
+    r_far = next(s for s in back.result.steps if s.id.endswith(".r_far"))
+    assert r_far.check is not None and r_far.check.status == "pass"
+    assert not back.warnings and not found[cantilever_id(project)].warnings
+    far = next(
+        e.id
+        for e in project.elements
+        if isinstance(e, Beam) and _x(project, e.start_node) == _x(project, e.end_node) == 2500
+    )
+    assert far in str(back_span(back, ".assumption"))
+
+
+def test_uplift_fails_warns_and_suggests_fixes_that_pass() -> None:
+    project = with_tip(with_cantilever(back_span_mm=2500.0))
+    back, cantilever = back_id(project), cantilever_id(project)
+    found = designs(project)
+    d = found[back]
+    assert back_span(d, ".m_root") == pytest.approx(22.406, rel=1e-4)
+    assert back_span(d, ".r_far") == pytest.approx(-1.8374, rel=1e-4)
+    assert back_span(d, ".extent") == pytest.approx(2.5)
+    assert d.result.status == "fail"
+    location = next(s.location for s in d.sections if s.location.endswith("_cantilever"))
+    assert next(s for s in d.sections if s.location == location).status == "fail"
+    assert any("Uplift at" in w and "takedown" in w for w in d.warnings)
+    assert found[cantilever].warnings == d.warnings
+    actions = {
+        cast(dict[str, Any], s)["field"]: cast(dict[str, Any], s)["action"]
+        for s in d.suggestions_data
+    }
+    assert actions["thickness_mm"] == {
+        "kind": "set_property",
+        "element_ids": [back],
+        "field": "thickness_mm",
+        "value": 250.0,
+    }
+    assert actions["cantilever"]["element_ids"] == [cantilever]
+    assert actions["cantilever"]["value"]["projection_mm"] == 1275.0
+    for field, action in actions.items():
+        fixed = ok(cmd.set_property(project, action["element_ids"], field, action["value"]))
+        again = designs(fixed)[back]
+        step = next(s for s in again.result.steps if s.id.endswith(".r_far"))
+        assert step.check is not None and step.check.status == "pass", field
+        assert not again.warnings
+    shorter = {"projection_mm": 1300.0, "side": actions["cantilever"]["value"]["side"]}
+    still = designs(ok(cmd.set_property(project, [cantilever], "cantilever", shorter)))[back]
+    assert cast(float, back_span(still, ".r_far")) < 0  # one step less fails

@@ -77,12 +77,19 @@ def current(client: TestClient) -> Any:
     return call(client, "GET", "project/current")
 
 
+def unsaved_state(client: TestClient) -> Any:
+    """The open project without its save time (an autosave may land between two reads)."""
+    state = current(client)
+    del state["project"]["meta"]["modified"]
+    return state
+
+
 def refused(client: TestClient, body: dict[str, Any], status: int, message: str) -> None:
-    before = current(client)
+    before = unsaved_state(client)
     response = client.post(f"{URL}/commands", json=body, headers=HEADERS)
     assert response.status_code == status, response.text
     assert message in response.json()["detail"]
-    assert current(client) == before  # nothing changed, nothing recorded
+    assert unsaved_state(client) == before  # nothing changed, nothing recorded
 
 
 def test_area_loads_on_several_slabs_in_one_step(setup: tuple[TestClient, dict[str, str]]) -> None:
@@ -177,7 +184,8 @@ def test_wall_helper_height_in_metres(tmp_path: Path) -> None:
     )["created"][0]
     wall = {"mode": "unit_weight", "height": 3.0, "thickness_mm": 225, "unit_weight_kN_per_m3": 20}
     command(
-        client, {"type": "add_line_loads", "target_ids": [beam], "load_type": "imposed", "wall": wall}
+        client,
+        {"type": "add_line_loads", "target_ids": [beam], "load_type": "imposed", "wall": wall},
     )
     assert loads(client)["loads"][0]["value"] == pytest.approx(13.5)
     assert loads(client)["wall_helper_last"]["height"] == pytest.approx(3.0)

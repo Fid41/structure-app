@@ -12,7 +12,8 @@ and roof imposed as qk) and its self-weight.
 Cantilever slabs (step 3a-2) are 1 m cantilever strips over the code's effective span, with
 line loads along the free edge (parapet, railing) at the tip; the back slab gets a hogging
 section over the beam for the cantilever's root moment at full ULS, with no relief of its
-span moments (founder; uplift and short back spans are an open item).
+span moments (founder). Step 3a-3 checks the back span at its favourable dead load
+(`back_span`): uplift at the far support and the length of top steel into the back slab.
 """
 
 import re
@@ -33,6 +34,7 @@ from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.code import EC2
 from engine.codes.ec2.slab import EC2SlabRules
 from engine.codes.ec2.slab_two_way import EC2PanelRules
+from engine.design.back_span import BackSpan, check_back_span
 from engine.design.errors import DesignInputError
 from engine.design.slab_edges import SlabEdge, storey_slab_edges
 from engine.design.slab_panel import (
@@ -212,7 +214,7 @@ def design_slabs(project: Project, code: DesignCode) -> tuple[SlabDesign, ...]:
             chain = _chain(i, inputs)
             done.update(c.slab.id for c, _, _ in chain)
             designs.update(_one_way(chain, common, rules))
-    designs.update(_cantilevers(project, common, rules, designs))
+    designs.update(_cantilevers(project, common, rules, designs, inputs))
     thickness = {e.id: e.thickness_mm for e in project.elements if isinstance(e, Slab)}
     return tuple(_finish(designs[k], designs, inputs, thickness) for k in sorted(designs))
 
@@ -238,6 +240,7 @@ class _Designed:
     edge_locations: dict[str, str]
     owners: tuple[str, ...]  # slabs a thickness suggestion changes
     warnings: tuple[str, ...] = ()
+    actions: tuple[tuple[Suggestion, JsonValue], ...] = ()  # suggestions with their own edit
 
 
 def _facing(other: _Inputs, slab_id: str) -> SlabEdge | None:
@@ -437,7 +440,11 @@ def _tips(project: Project) -> dict[str, list[TipLoad]]:
 
 
 def _cantilevers(
-    project: Project, common: _Common, rules: SlabRules, designs: dict[str, _Designed]
+    project: Project,
+    common: _Common,
+    rules: SlabRules,
+    designs: dict[str, _Designed],
+    inputs: dict[str, _Inputs],
 ) -> dict[str, _Designed]:
     """Each cantilever slab as a cantilever strip over the code's effective span; its root
     moment also goes to the back slab (a hogging section over the beam, in `designs`)."""
@@ -476,16 +483,72 @@ def _cantilevers(
         strip = respan(base)
         design = design_strip(strip, rules, respan)
         result = replace(design.result, steps=(*span_steps, *design.result.steps))
-        out[slab.id] = _Designed(
-            slab.id, "cantilever slab", result, design.sections, {beam.id: "supportB"}, (slab.id,)
-        )
+        warnings: tuple[str, ...] = ()
         back = back_slab(project, beam, slab.cantilever.side, panels[slab.storey_id])
         root = next((s for s in design.sections if s.action.face == "hogging"), None)
         if back in designs and root is not None:
             designs[back] = _back_hogging(
-                designs[back], slab.id, beam.id, strip, root, rules, project
+                designs[back], slab.id, beam.id, strip, root, rules, inputs[back].slab.thickness_mm
             )
+            span = _back_span(inputs[back], slab, beam, strip, common)
+            if span is not None:
+                designs[back], warning = _with_back_span(designs[back], span, rules.code)
+                warnings = (warning,) if warning else ()
+        out[slab.id] = _Designed(
+            slab.id,
+            "cantilever slab",
+            result,
+            design.sections,
+            {beam.id: "supportB"},
+            (slab.id,),
+            warnings,
+        )
     return out
+
+
+def _back_span(
+    back: _Inputs, cantilever: Slab, beam: Beam, strip: SlabStrip, common: _Common
+) -> BackSpan | None:
+    """The back slab's strip from the cantilever's beam to the opposite side."""
+    sides = [k for k, e in enumerate(back.edges) if beam.id in e.members]
+    if not sides or cantilever.cantilever is None:
+        return None
+    k = sides[0]
+    gamma = kn_per_m3_to_n_per_mm3(common.unit_weight_kN_per_m3)
+    return BackSpan(
+        back_id=back.slab.id,
+        cantilever_id=cantilever.id,
+        beam_id=beam.id,
+        far_ids=back.edges[(k + 2) % 4].members,
+        span_mm=back.edges[(k + 1) % 4].length_mm,
+        back_thickness_mm=back.slab.thickness_mm,
+        back_gk_N_per_mm2=back.gk_N_per_mm2,
+        back_qk_N_per_mm2=back.qk_N_per_mm2,
+        unit_weight_N_per_mm3=gamma,
+        leff_mm=strip.spans_mm[0],
+        projection_mm=cantilever.cantilever.projection_mm,
+        side=cantilever.cantilever.side,
+        cantilever_gk_N_per_mm2=strip.gk_N_per_mm2 + strip.thickness_mm * gamma,
+        cantilever_qk_N_per_mm2=strip.qk_N_per_mm2,
+        tips=strip.tip_loads,
+    )
+
+
+def _with_back_span(
+    back: _Designed, back_span: BackSpan, code: DesignCode
+) -> tuple[_Designed, str | None]:
+    """The back span check (uplift, hogging length) added to the back slab's design."""
+    check = check_back_span(back_span, code, f"edge_{back_span.beam_id}_cantilever")
+    steps = (*back.result.steps, *check.steps)
+    suggestions = (*back.result.suggestions, *(s for s, _ in check.suggestions))
+    result = DesignResult.from_steps(steps, suggestions, back.result.reinforcement)
+    warnings = (*back.warnings, check.warning) if check.warning else back.warnings
+    return (
+        replace(
+            back, result=result, warnings=warnings, actions=(*back.actions, *check.suggestions)
+        ),
+        check.warning,
+    )
 
 
 def _back_hogging(
@@ -495,18 +558,15 @@ def _back_hogging(
     strip: SlabStrip,
     root: SlabSection,
     rules: SlabRules,
-    project: Project,
+    thickness_mm: float,
 ) -> _Designed:
     """The back slab's top steel over the beam for the cantilever's root moment at full
     ULS, designed with the back slab's thickness; its span moments are not relieved."""
-    thickness = next(
-        e.thickness_mm for e in project.elements if isinstance(e, Slab) and e.id == back.slab_id
-    )
     location = f"edge_{beam_id}_cantilever"
     action = MomentAction(
         location, "hogging", -1, None, root.action.moment_Nmm, f"cantilever slab {cantilever_id}"
     )
-    here = replace(strip, element_id=back.slab_id, thickness_mm=thickness, tip_loads=())
+    here = replace(strip, element_id=back.slab_id, thickness_mm=thickness_mm, tip_loads=())
     section = settle_section(here, rules, action, 0.0)
     m = nmm_to_knm(root.action.moment_Nmm)
     note = _info(
@@ -629,8 +689,12 @@ def _finish(
         )
         for s in designed.sections
     )
+    own = dict(designed.actions)
     data = tuple(
-        _suggestion(s, _thinner(s, designed.owners, thickness_mm)) for s in result.suggestions
+        _with_action(s, own[s])
+        if s in own
+        else _suggestion(s, _thinner(s, designed.owners, thickness_mm))
+        for s in result.suggestions
     )
     return SlabDesign(designed.slab_id, designed.method, result, sections, designed.warnings, data)
 
@@ -641,6 +705,16 @@ def _thinner(s: Suggestion, owners: Iterable[str], thickness_mm: dict[str, float
     if not isinstance(value, int | float):
         return list(owners)
     return [o for o in owners if thickness_mm[o] < value]
+
+
+def _with_action(s: Suggestion, action: JsonValue) -> JsonValue:
+    return {
+        "message": s.message,
+        "field": s.field,
+        "proposed_value": s.proposed_value,
+        "check_ids": list(s.check_ids),
+        "action": action,
+    }
 
 
 def _suggestion(s: Suggestion, owners: Iterable[str]) -> JsonValue:
@@ -655,10 +729,4 @@ def _suggestion(s: Suggestion, owners: Iterable[str]) -> JsonValue:
             "field": s.field,
             "value": s.proposed_value,
         }
-    return {
-        "message": s.message,
-        "field": s.field,
-        "proposed_value": s.proposed_value,
-        "check_ids": list(s.check_ids),
-        "action": action,
-    }
+    return _with_action(s, action)
