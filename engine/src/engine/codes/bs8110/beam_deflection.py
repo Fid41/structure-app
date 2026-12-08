@@ -160,6 +160,13 @@ def check_deflection(
     return DeflectionResult(tuple(steps), basic, actual, allowable, mft, mfc)
 
 
+# BS 8110-1 Table 3.10 (founder's quotation, 2026-12-08).
+AS_REQ_DEFINITION = (
+    "As,req is the tension reinforcement required at mid-span to resist the moment due to design"
+    " ultimate loads"
+)
+
+
 def _validate(
     element_id: str,
     location: str,
@@ -318,7 +325,8 @@ def _tension_factor(
             "fs",
             "Service stress in tension steel",
             f.DEFLECTION_TENSION_TABLE,
-            f"fs = {coeff_label} fy As,req / (As,prov βb), βb = 1 (no redistribution)",
+            f"fs = {coeff_label} fy As,req / (As,prov βb), βb = 1 (no redistribution); "
+            + AS_REQ_DEFINITION,
             f"fs = {coeff_label} × {{fy}} × {{asr}} / ({{asp}} × {{bb}})",
             {"fy": fy_MPa, "asr": as_req_mm2, "asp": as_prov_mm2, "bb": beta_b},
             fs,

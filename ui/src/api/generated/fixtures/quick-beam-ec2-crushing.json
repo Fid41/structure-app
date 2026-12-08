@@ -1132,7 +1132,7 @@
           "group": "deflection",
           "title": "Tension reinforcement ratio required",
           "clause": "BS EN 1992-1-1:2004 + UK NA cl. 7.4.2(2)",
-          "formula": "ρ = As,req / Ac,ref",
+          "formula": "ρ = As,req / Ac,ref; ρ is the required tension reinforcement ratio at mid-span to resist the moment due to the design loads (at support for cantilevers)",
           "substituted": "ρ = 1688 / 157500",
           "value": 0.010717550508207037,
           "unit": "-",

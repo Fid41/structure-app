@@ -1026,7 +1026,7 @@
           "group": "deflection",
           "title": "Service stress in tension steel",
           "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.10",
-          "formula": "fs = 5/8 fy As,req / (As,prov βb), βb = 1 (no redistribution)",
+          "formula": "fs = 5/8 fy As,req / (As,prov βb), βb = 1 (no redistribution); As,req is the tension reinforcement required at mid-span to resist the moment due to design ultimate loads",
           "substituted": "fs = 5/8 × 460 × 591.2 / (226.2 × 1)",
           "value": 751.477881173892,
           "unit": "MPa",

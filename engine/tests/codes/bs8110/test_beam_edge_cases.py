@@ -53,13 +53,14 @@ def _failing(steps: tuple[CalcStep, ...]) -> list[str]:
 
 
 def test_minimum_steel_governs() -> None:
-    # M 20 kN·m: As 97.5 < As,min 234 → 3Y10; deflection uses As,req = 234.
+    # M 20 kN·m: As 97.5 < As,min 234 → 3Y10; deflection uses As,req = As from flexure 97.47
+    # (Table 3.10 definition; founder 2026-12-08, was As,min 234).
     r = _design(20.0, inputs=Y10_INPUTS)
     assert r.flexure.as_req_mm2 == pytest.approx(97.466, rel=1e-3)
     assert r.detailing is not None and r.detailing.tension_bars == BarArrangement(3, 10.0)
     assert r.deflection is not None
     fs = next(s for s in r.deflection.steps if s.id.endswith(".fs"))
-    assert "234" in fs.substituted
+    assert "97.47" in fs.substituted
     assert r.status == "pass"
 
 

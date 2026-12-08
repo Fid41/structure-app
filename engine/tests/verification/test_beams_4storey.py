@@ -103,12 +103,11 @@ def continuous_rows(code: str, beam: str, sides: int) -> list[Row]:
         add("vc at B", "N/mm²", "shear.span1-right.vc", vc)
         add("Asv/sv required at B", "mm²/mm", "shear.span1-right.asv_sv", asv_sv)
         add("Link spacing at B", "mm", "shear.span1-right.sv_prov", s)
-        as_min = 0.0018 * hc.BW_mm * hc.H_mm  # Table 3.25, flanged, web in tension, bw/b < 0.4
         mf, allowable = hc.bs_deflection(
             env["M_sag"],
             bf,
             d_span,
-            max(as_span, as_min),
+            as_span,  # Table 3.10: As from flexure (founder, 2026-12-08)
             as_span_prov,
             hc.bs_flanged_basic(hc.BW_mm / bf),
         )
@@ -118,11 +117,13 @@ def continuous_rows(code: str, beam: str, sides: int) -> list[Row]:
         add("VRd,c at B", "kN", "shear.span1-right.v_rd_c", vrdc)
         add("Asw/s required at B", "mm²/mm", "shear.span1-right.asw_s", asw_s)
         add("Link spacing at B", "mm", "shear.span1-right.s_prov", s)
-        fctm = 0.30 * 30 ** (2 / 3)
-        as_min = max(0.26 * fctm / 500, 0.0013) * hc.BW_mm * d_span  # Expr. 9.1N, bt = bw
         ac_ref = bf * hc.HF_mm + hc.BW_mm * (d_span - hc.HF_mm)
         basic, steel, allowable = hc.ec2_deflection(
-            1.3, max(as_span, as_min), as_span_prov, ac_ref, bf / hc.BW_mm
+            1.3,
+            as_span,
+            as_span_prov,
+            ac_ref,
+            bf / hc.BW_mm,  # cl. 7.4.2: As for the moment
         )
         add("Basic l/d", "-", "deflection.span1.basic", basic)
         add("310/σs factor", "-", "deflection.span1.steel_factor", steel)

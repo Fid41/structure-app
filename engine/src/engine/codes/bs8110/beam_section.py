@@ -90,7 +90,10 @@ def design_section(
     )
     utilisation = _utilisation(element_id, location, flexure.as_req_mm2, detailing, code)
     governs_deflection = (face == "sagging") != (support == "cantilever")
-    if detailing.tension_bars is None or not governs_deflection:
+    # Span/depth uses As,req = As from flexure (the steel required for the design moment),
+    # not max(As, As,min): BS 8110-1 Table 3.10 / EN 1992-1-1 cl. 7.4.2 (founder, 2026-12-08).
+    # A section with no design moment (nominal, As = 0) has no span/depth check, as slabs.
+    if detailing.tension_bars is None or not governs_deflection or flexure.as_req_mm2 <= 0:
         return SectionDesign(flexure, detailing, None, utilisation)
     deflection = check_deflection(
         element_id=element_id,
@@ -100,7 +103,7 @@ def design_section(
         section=section,
         materials=materials,
         moment_Nmm=moment_Nmm,
-        as_req_mm2=detailing.as_design_mm2,
+        as_req_mm2=flexure.as_req_mm2,
         as_prov_mm2=detailing.as_prov_mm2,
         as2_prov_mm2=detailing.as2_prov_mm2,
         code=code,

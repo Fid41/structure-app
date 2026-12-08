@@ -221,6 +221,14 @@ def _long_cantilever_note(ctx: _Ctx, span_mm: float) -> CalcStep:
     )
 
 
+# EN 1992-1-1 cl. 7.4.2(2), definition of ρ.
+# VERIFY: exact wording against the code text.
+RHO_DEFINITION = (
+    "ρ is the required tension reinforcement ratio at mid-span to resist the moment due to the"
+    " design loads (at support for cantilevers)"
+)
+
+
 def _validate(
     element_id: str,
     location: str,
@@ -297,7 +305,7 @@ def _ratios(
             "rho",
             "Tension reinforcement ratio required",
             clause,
-            "ρ = As,req / Ac,ref",
+            "ρ = As,req / Ac,ref; " + RHO_DEFINITION,
             "ρ = {As} / {A}",
             {"As": as_mm2, "A": area},
             rho,
