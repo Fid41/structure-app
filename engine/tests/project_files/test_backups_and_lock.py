@@ -59,17 +59,32 @@ def test_crash_while_writing_leaves_the_old_file_intact(
     assert sorted(p.name for p in tmp_path.iterdir()) == ["job.mtsd"]
 
 
+def other_session_replaces_its_file(folder: Path) -> None:
+    """An autosave of another session in this process (parallel runs) is not touched by the
+    patched rename: it neither fails nor counts as a call."""
+    (folder / "other.tmp").write_text("x")
+    os.replace(folder / "other.tmp", folder / "other.mtsd")
+    assert (folder / "other.mtsd").read_text() == "x"
+    (folder / "other.mtsd").unlink()
+
+
 def test_failed_rename_leaves_the_old_file_intact(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     path = tmp_path / "job.mtsd"
     before = saved_file(path)
 
-    def refuse(src: object, dst: object) -> None:
-        raise PermissionError("file in use")
+    real_replace = os.replace
+
+    def refuse(src: str, dst: str) -> None:
+        # Only this file: autosave timers of other sessions in the process replace theirs.
+        if Path(dst) == path:
+            raise PermissionError("file in use")
+        real_replace(src, dst)
 
     monkeypatch.setattr(os, "replace", refuse)
     monkeypatch.setattr(project_store, "_REPLACE_RETRY_s", 0.0)
+    other_session_replaces_its_file(tmp_path)
     with pytest.raises(ProjectFileError, match=r"job\.mtsd could not be replaced: file in use"):
         save_project(path, before)
     monkeypatch.undo()
@@ -86,13 +101,16 @@ def test_rename_is_retried_while_another_program_holds_the_file(
     calls: list[int] = []
 
     def busy_twice(src: str, dst: str) -> None:
-        calls.append(1)
-        if len(calls) <= 2:
-            raise PermissionError("in use by another process")
+        # Only this file: autosave timers of other sessions in the process replace theirs.
+        if Path(dst) == path:
+            calls.append(1)
+            if len(calls) <= 2:
+                raise PermissionError("in use by another process")
         real_replace(src, dst)
 
     monkeypatch.setattr(os, "replace", busy_twice)
     monkeypatch.setattr(project_store, "_REPLACE_RETRY_s", 0.0)
+    other_session_replaces_its_file(tmp_path)
     saved = save_project(path, before.model_copy(update={"results": ()}))
     monkeypatch.undo()
     assert len(calls) == 3

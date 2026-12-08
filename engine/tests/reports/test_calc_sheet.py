@@ -6,6 +6,8 @@ PDF and the extractor puts a line break where the wrap fell.
 """
 
 import re
+import subprocess
+import sys
 from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
@@ -217,6 +219,17 @@ def test_status_labels_pair_symbol_and_word() -> None:
     assert status_label("pass") == "✓ OK"
     assert status_label("fail") == "✗ FAILS"
     assert status_label("info") == ""
+
+
+def test_status_label_works_before_any_sheet_is_built() -> None:
+    """A fresh interpreter (no font registered by an earlier test or sheet): the glyph
+    lookup registers the fonts itself instead of raising KeyError."""
+    code = (
+        "from engine.reports.styles import status_label\n"
+        "assert status_label('fail') == '\\u2717 FAILS', status_label('fail')\n"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
 
 
 def test_status_label_prints_the_word_alone_without_the_glyph(

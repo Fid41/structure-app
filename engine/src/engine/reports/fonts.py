@@ -42,7 +42,9 @@ def register_fonts(font_dir: Path = FONT_DIR) -> None:
 
 
 def has_glyph(font_name: str, char: str) -> bool:
-    """True if the registered font has a glyph for the character."""
+    """True if the font has a glyph for the character (fonts registered here if not yet)."""
+    if font_name not in pdfmetrics.getRegisteredFontNames():
+        register_fonts()
     font = pdfmetrics.getFont(font_name)
     return ord(char) in font.face.charToGlyph
 
