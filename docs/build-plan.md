@@ -152,6 +152,8 @@ Done when: after analysis, the selected column/wall shows its takedown trace (en
 > Build order (founder, 2026-11-30): 4.6-4.8 (spec 17) before 4.4-4.5 (spec 16).
 >
 > Build order (founder, 2026-12-02): 5.1 (spec 18, beams in the building) next, before 4.4-4.5 (spec 16); beams take gravity loads only in the braced method.
+>
+> Build order (founder, 2026-12-09): after 5.2 (spec 19), 5.3 (spec 20, braced columns) → 5.5-5.6 (spec 22, foundations) → 4.4-4.5 (spec 16, wind) → 5.4 (spec 21, walls). Braced columns carry no wind, so columns and pads complete a braced building end to end first.
 
 ---
 

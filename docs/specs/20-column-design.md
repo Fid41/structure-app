@@ -1,6 +1,6 @@
 # 20 – Column Design (Braced)
 
-> Build units: 5.3 · Depends on: 15, 16, 17
+> Build units: 5.3 · Depends on: 15, 17 (built before 16 by founder decision, 2026-12-09: braced columns carry no wind)
 
 ## 1. Goal
 Design braced RC columns to both codes for axial load with uniaxial or biaxial bending, including slenderness and detailing.
@@ -41,7 +41,7 @@ section, more/larger bars, higher grade).
 ```
 
 ## 4. Dependencies
-- Specs: 15, 16, 17
+- Specs: 15, 17 (16 not needed: no wind on braced columns)
 
 ## 5. Scope limits
 - **Braced columns only.** Sway columns are v2.

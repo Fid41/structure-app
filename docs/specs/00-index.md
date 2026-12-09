@@ -60,6 +60,8 @@ Never paste a whole spec at once. Finish a step, check it, commit, then move on 
 > **Build order change (founder, 2026-11-30):** spec 17 is built before spec 16. In the braced method wind only affects walls and cores, and 17 (with step 17b, the takedown view) makes the analysis visible first.
 >
 > **Build order change (founder, 2026-12-02):** spec 18 (beams in the building) is built next, also before spec 16: wind only affects walls and cores in the braced method, so beam design needs only the gravity analysis already stored. Order: 17 → 18 → 16 → 19 …
+>
+> **Build order change (founder, 2026-12-09):** after spec 19: 20 (columns) → 22 (foundations) → 16 (wind) → 21 (walls). In a braced frame columns carry no wind, so columns and pads complete a braced building end to end before wind and walls.
 
 ## Rules that apply to every spec
 - Engineering numbers come only from the Python engine.
