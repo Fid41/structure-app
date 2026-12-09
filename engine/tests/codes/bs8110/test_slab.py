@@ -13,6 +13,7 @@ C30, fy 460 (Amd 3: fy/γms = 400), SDL 1.5 and qk 2.5 kN/m², 24 kN/m³, bay 40
 All values VERIFY (BS 8110 factors); tolerance 0.1 % (hand formulas, no rounding).
 """
 
+import math
 from dataclasses import replace
 
 import pytest
@@ -334,6 +335,36 @@ def test_published_bs8110_one_way_slab() -> None:
     raise AssertionError("not written")
 
 
-@pytest.mark.skip(reason="pending: second source, the founder's Excel slab sheet")
+# Founder's Excel sheet docs/verification/RC_Design_BS8110.xlsx, sheet "Slab Design", on a
+# copy with E9 = "One-way continuous" (type 2) and E12 (ly) = 8 m so the bay is 32 m² > 30
+# (ly is only used by the sheet's bar schedule), recalculated in Excel: lx 4 m, h 150,
+# c 25, fcu 25, fy 460 (0.95 fy: "1997 original"), gk 1.5 + 3.6, qk 2.0. The sheet takes
+# 0.086 n lx² for span and support (end span, first interior support) and 0.6 n lx.
+EXCEL_CASE_2 = {  # step id: value (cell)
+    "analysis.n": 10.34,  # E28
+    "analysis.span1.M": 14.22784,  # E43 Msx
+    "analysis.supportB.M": 14.22784,  # E44 Msx-
+    "analysis.span1-right.V": 24.816,  # E48
+    "flexure.span1.K": 0.0401888,  # E54, d 119
+    "flexure.span1.As": 287.9963,  # E56
+    "flexure.supportB.K": 0.0401888,  # E76, d 119
+    "flexure.supportB.As": 287.9963,  # E78
+}
+EXCEL_CASE_2_VC = 0.5541463  # E88, at the sheet's T12 @ 350 = 323.1 mm²/m (E62)
+
+
 def test_founder_excel_one_way_slab() -> None:
-    raise AssertionError("not written")
+    """Three 4 m spans by Table 3.12 against the sheet within 2 %; bar choices are not
+    compared. As -0.25 %: fy/1.05 vs 0.95 fy. vc is checked as the sheet's formula at the
+    engine's As,prov (engine Y12 @ 300, sheet T12 @ 350: +5.3 % on vc from the steel)."""
+    original = BS8110(CodeSettings(edition=BS8110Edition.ORIGINAL_1997.value))
+    rules = BS8110SlabRules(original, BeamMaterials(fcu_MPa=25.0, fy_MPa=460.0))
+    strip = _strip(thickness_mm=150.0, qk_N_per_mm2=2.0e-3, bay_area_mm2=32e6, bar_sizes_mm=(12.0,))
+    design = design_strip(strip, rules)
+    assert "Table 3.12" in str(_steps(design)["slab.S1.analysis.method"].value)
+    for key, value in EXCEL_CASE_2.items():
+        assert _value(design, f"slab.S1.{key}") == pytest.approx(value, rel=0.02), key
+    as_prov = _value(design, "slab.S1.detailing.supportB.as_prov")
+    sheet_as_prov = 1000 * math.pi * 12**2 / 4 / 350
+    expected_vc = EXCEL_CASE_2_VC * (as_prov / sheet_as_prov) ** (1 / 3)
+    assert _value(design, "slab.S1.shear.span1-right.vc") == pytest.approx(expected_vc, rel=1e-6)

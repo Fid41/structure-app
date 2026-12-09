@@ -258,3 +258,38 @@ on the unrounded values.
 | Cantilever 1.5 m | R far support | kN/m | 5.951 | 5.951 | +0.00000 % |
 | Cantilever 1.5 m | top steel length into back slab | m | 1.912 | 1.912 | +0.00000 % |
 | Cantilever 1.5 m | As back slab over the beam | mm²/m | 363.9 | 363.9 | +0.00000 % |
+
+## 8. Second source: the founder's Excel sheet (BS 8110)
+
+Sheet "Slab Design" of `docs/verification/RC_Design_BS8110.xlsx` (the founder's own sheet; the file is never edited: values are read from a copy). The sheet uses 0.95 fy, so the engine runs with the "1997 original" edition. Bar choices are not compared: the sheet fixes T12 / T10 and widens the spacing up to 3d; the engine chooses bars at 100-300 mm. The engine is given Y12 bars (`bar_sizes_mm = (12,)`) so its d matches the sheet's where it can. Tests: `tests/codes/bs8110/test_slab_two_way.py::test_founder_excel_two_way_panel`, `tests/codes/bs8110/test_slab.py::test_founder_excel_one_way_slab` (2 %).
+
+**Case 1, the sheet as saved**: two-way restrained, case 4 (corner), lx 4, ly 5 m, h 150, c 25, fcu 25, fy 460, gk 1.5 + self-weight 3.6, qk 2.0 kN/m², n 10.34 kN/m².
+
+| Value | Cell | Sheet | Engine | Difference | Cause |
+|---|---|---|---|---|---|
+| Msx | E43 | 8.107 | 8.107 | 0 | |
+| Msx− | E44 | 10.919 | 10.919 | 0 | |
+| Msy | E45 | 5.625 | 5.625 | 0 | |
+| Msy− | E46 | 7.445 | 7.445 | 0 | |
+| V | E48 | 20.060 | 20.060 | 0 | |
+| K short span | E54 | 0.02290 | 0.02290 | 0 | d 119 both |
+| As short span | E56 | 164.1 | 163.7 | −0.25 % | fy/1.05 vs 0.95 fy |
+| K long span | E65 | 0.01929 | 0.01965 | +1.88 % | d 107 (one bar size per panel, Y12 inner) vs 108 (T10 inner) |
+| As long span | E67 | 125.5 | 126.3 | +0.68 % | d 107 vs 108, and fy/1.05 |
+| K top | E76 | 0.03084 | 0.03084 | 0 | d 119 both |
+| As top | E78 | 221.0 | 220.5 | −0.25 % | fy/1.05 vs 0.95 fy |
+| vc | E88 | 0.554 | 0.583 | +5.3 % | steel provided: sheet T12 @ 350 (323 mm²/m), engine Y12 @ 300 (377 mm²/m); (377/323)^⅓ = 1.053, so the formula agrees exactly |
+
+**Case 2, one-way continuous**: on a copy, E9 = "One-way continuous" (type 2) and E12 (ly) = 8 m so the bay is 32 m² > 30 m² (the sheet uses ly only for its bar schedule); recalculated in Excel (LibreOffice is not installed). The engine designs three 4 m spans by Table 3.12; the sheet's 0.086 n lx² and 0.6 n lx are the end span, the first interior support and its shear.
+
+| Value | Cell | Sheet | Engine | Difference | Cause |
+|---|---|---|---|---|---|
+| n | E28 | 10.34 | 10.34 | 0 | |
+| M span | E43 | 14.228 | 14.228 | 0 | |
+| M support | E44 | 14.228 | 14.228 | 0 | |
+| V | E48 | 24.816 | 24.816 | 0 | |
+| K span and support | E54, E76 | 0.04019 | 0.04019 | 0 | d 119 both |
+| As span and support | E56, E78 | 288.0 | 287.3 | −0.25 % | fy/1.05 vs 0.95 fy |
+| vc | E88 | 0.554 | 0.583 | +5.3 % | steel provided, as Case 1 |
+
+Only vc differs by more than 2 %, and only through the steel provided (a bar choice). Not compared: the sheet's span/depth (E92-E95: fs uses max(As, As,min) and its own As,prov; in Case 1 MF caps at 2 either way, in Case 2 the sheet gives 1.44 at T12 @ 350 and the engine 1.62 at Y12 @ 300 with As from flexure, section 6).

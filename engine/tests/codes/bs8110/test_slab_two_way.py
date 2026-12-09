@@ -9,13 +9,16 @@ check conditions, method choice, citations, spacing column and torsion steel; th
 checks use the entered BS 8110-1 Tables 3.13-3.15 (docs/verification/bs8110-tables.md).
 """
 
+import math
 from dataclasses import replace
 
 import pytest
 
 from engine.calc_trace import CalcStep
+from engine.codes.base import CodeSettings
 from engine.codes.bs8110.beam import BeamMaterials
 from engine.codes.bs8110.code import BS8110
+from engine.codes.bs8110.edition import BS8110Edition
 from engine.codes.bs8110.slab import BS8110SlabRules
 from engine.codes.bs8110.slab_two_way import BS8110PanelRules
 from engine.design.errors import DesignInputError
@@ -217,6 +220,52 @@ def test_published_two_way_example_corner_panel() -> None:
     """Second published example: a corner panel (two adjacent edges discontinuous)."""
 
 
-@pytest.mark.skip(reason="pending: the founder's Excel slab sheet (two-way)")
+# Founder's Excel sheet docs/verification/RC_Design_BS8110.xlsx, sheet "Slab Design", as
+# saved (cells E9-E22): two-way restrained, case 4, lx 4, ly 5 m, h 150, c 25, fcu 25,
+# fy 460, gk 1.5 + self-weight 3.6, qk 2.0; the sheet uses 0.95 fy, so "1997 original".
+EXCEL_CASE_1 = {  # cell: value (cached results of the saved sheet)
+    "analysis.x_span.M": 8.10656,  # E43 Msx
+    "analysis.edge_B3.M": 10.91904,  # E44 Msx-
+    "analysis.y_span.M": 5.62496,  # E45 Msy
+    "analysis.edge_B2.M": 7.4448,  # E46 Msy-
+    "analysis.edge_B3.V": 20.0596,  # E48 V = max(βvx, βvy) n lx
+    "flexure.x_span.K": 0.0228983,  # E54, d 119
+    "flexure.x_span.As": 164.0909,  # E56
+    "flexure.y_span.K": 0.0192900,  # E65, d 108 (Y12 outer + Y10 inner)
+    "flexure.y_span.As": 125.4558,  # E67
+    "flexure.edge_B3.K": 0.0308426,  # E76, d 119
+    "flexure.edge_B3.As": 221.0204,  # E78
+}
+EXCEL_CASE_1_VC = 0.5541463  # E88, at the sheet's adopted T12 @ 350 = 323.1 mm²/m (E62)
+EXCEL_CASE_1_AS_PROV = 1000 * math.pi * 12**2 / 4 / 350
+
+
 def test_founder_excel_two_way_panel() -> None:
-    """Second source for both examples: the founder's Excel slab sheet."""
+    """Moments, V, K and As within 2 % of the sheet; bar choices are not compared (the
+    sheet fixes T12 / T10 and widens the spacing). The engine uses one bar size per panel,
+    so Y12 is given for both layers: the long-span d is 107 (sheet 108 with an inner T10),
+    K +1.9 %, As +0.7 %. As differs by -0.25 % elsewhere: fy/1.05 = 0.9524 fy vs 0.95 fy.
+    vc depends on the steel provided: the engine's Y12 @ 300 (spacing ≤ 300 mm) against the
+    sheet's T12 @ 350, so vc is checked as the sheet's formula at the engine's As,prov."""
+    code = BS8110(CodeSettings(edition=BS8110Edition.ORIGINAL_1997.value))
+    rules = BS8110PanelRules(BS8110SlabRules(code, BeamMaterials(fcu_MPa=25.0, fy_MPa=460.0)))
+    gk, qk = 1.5e-3 + 0.150 * 24 * 1e-3, 2.0e-3
+    edges = (
+        PanelEdge("B1", False, "discontinuous"),
+        PanelEdge("B2", True, "continuous", gk, qk, 5000.0),
+        PanelEdge("B3", False, "continuous", gk, qk, 4000.0),
+        PanelEdge("B4", True, "discontinuous"),
+    )
+    excel = SlabPanel(
+        "S1", 4000.0, 5000.0, edges, 150.0, 1.5e-3, qk, 24.0, 25.0, bar_sizes_mm=(12.0,)
+    )
+    s = steps(design_panel(excel, rules))
+    assert s["analysis.n"].value == pytest.approx(10.34, rel=1e-9)  # E28
+    for key, value in EXCEL_CASE_1.items():
+        assert s[key].value == pytest.approx(value, rel=0.02), key
+    for key in ("x_span", "edge_B3"):
+        assert s[f"geometry.{key}.d"].value == 119.0  # E53, E75
+    as_prov = s["detailing.edge_B3.as_prov"].value
+    assert isinstance(as_prov, float)
+    sheet_vc_at_engine_steel = EXCEL_CASE_1_VC * (as_prov / EXCEL_CASE_1_AS_PROV) ** (1 / 3)
+    assert s["shear.edge_B3.vc"].value == pytest.approx(sheet_vc_at_engine_steel, rel=1e-6)
