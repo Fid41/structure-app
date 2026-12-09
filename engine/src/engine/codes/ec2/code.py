@@ -21,6 +21,7 @@ from engine.codes.base import (
     LoadCombination,
     LoadFactor,
     LoadType,
+    StressBlock,
     adjacent_spans,
     all_spans,
     alternate_spans,
@@ -39,7 +40,11 @@ from engine.codes.ec2.settings import (
     CombinationRule,
     EC2NationalAnnex,
 )
-from engine.codes.errors import UnknownCombinationRuleError, UnknownEditionError
+from engine.codes.errors import (
+    DesignCodeError,
+    UnknownCombinationRuleError,
+    UnknownEditionError,
+)
 
 
 def _valid(options: type[EC2NationalAnnex] | type[CombinationRule]) -> str:
@@ -129,6 +134,32 @@ class EC2(DesignCode):
     def clause_en1992(self, ref: str) -> str:
         """EN 1992-1-1 clause text with the NA, e.g. "BS EN 1992-1-1:2004 + UK NA cl. 3.1.6(1)P"."""
         return f"{EN_1992_LABEL[self._na]} {ref}"
+
+    def column_stress_block(
+        self, concrete_strength_MPa: float, steel_strength_MPa: float
+    ) -> StressBlock:
+        """η αcc fck/γc over λx, εcu3, Es, fyd = fyk/γs; a section wholly in compression
+        pivots about εc2 (cl. 6.1(5)). fck ≤ 50 MPa only."""
+        if min(concrete_strength_MPa, steel_strength_MPa) <= 0:
+            raise DesignCodeError("fck and fyk must be > 0")
+        if concrete_strength_MPa > f.FCK_MAX_MPa:
+            raise DesignCodeError(
+                f"fck {concrete_strength_MPa:g} MPa is above C50/60: the stress block values"
+                " for higher grades are not implemented yet"
+            )
+        concrete = GammaMPurpose.CONCRETE_FLEXURE_AXIAL
+        return StressBlock(
+            concrete_stress_MPa=f.STRESS_BLOCK_STRENGTH_FACTOR
+            * self.alpha_cc
+            * concrete_strength_MPa
+            / self.gamma_m(concrete),
+            depth_ratio=f.STRESS_BLOCK_DEPTH_FACTOR,
+            ultimate_strain=f.CONCRETE_ULTIMATE_STRAIN,
+            es_MPa=f.ES_MPa,
+            fyd_MPa=steel_strength_MPa / self.gamma_m(GammaMPurpose.STEEL),
+            pivot_strain=f.CONCRETE_PIVOT_STRAIN,
+            clause=self.clause_en1992(f.COLUMN_SECTION_CLAUSE),
+        )
 
     def gamma_m(self, purpose: GammaMPurpose, situation: DesignSituation = "persistent") -> float:
         # EC2 uses γc for every concrete purpose (founder decision, unit 1.3).

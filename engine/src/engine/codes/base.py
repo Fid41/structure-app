@@ -277,6 +277,36 @@ class FlangeWidth:
     steps: tuple[CalcStep, ...]
 
 
+@dataclass(frozen=True)
+class StressBlock:
+    """A code's section model for columns (spec 20 step 1a): rectangular concrete block of
+    `concrete_stress_MPa` over `depth_ratio` × x, ultimate strain `ultimate_strain` at the
+    compression face, steel elastic-perfectly plastic (`es_MPa`, `fyd_MPa`). With
+    `pivot_strain` set, a section wholly in compression pivots about the strain at
+    (1 - pivot_strain / ultimate_strain) × h (EC2 cl. 6.1(5)); None: no pivot."""
+
+    concrete_stress_MPa: float
+    depth_ratio: float
+    ultimate_strain: float
+    es_MPa: float
+    fyd_MPa: float
+    pivot_strain: float | None
+    clause: str
+
+    def __post_init__(self) -> None:
+        positive = (
+            self.concrete_stress_MPa,
+            self.depth_ratio,
+            self.ultimate_strain,
+            self.es_MPa,
+            self.fyd_MPa,
+        )
+        if min(positive) <= 0 or self.depth_ratio > 1:
+            raise DesignCodeError("stress block values must be > 0 and depth ratio ≤ 1")
+        if self.pivot_strain is not None and not 0 < self.pivot_strain < self.ultimate_strain:
+            raise DesignCodeError("pivot strain must lie between 0 and the ultimate strain")
+
+
 def require_floors(floors: int) -> None:
     """Raise `DesignCodeError` unless at least one floor is carried."""
     if floors < 1:
@@ -335,6 +365,13 @@ class DesignCode(ABC):
     @abstractmethod
     def beam_flange_width(self, flange: FlangeWidthInput) -> FlangeWidth:
         """Effective flange width of a beam span in sagging, with its calc steps."""
+
+    @abstractmethod
+    def column_stress_block(
+        self, concrete_strength_MPa: float, steel_strength_MPa: float
+    ) -> StressBlock:
+        """Section model for column design from the characteristic strengths (fcu and fy
+        for BS 8110, fck and fyk for EC2)."""
 
     @property
     @abstractmethod

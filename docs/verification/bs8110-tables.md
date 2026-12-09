@@ -151,3 +151,87 @@ Note for the engine: a flanged beam's minimum tension steel depends on where the
 (hogging) the FLANGE is in tension, so the minimum is 0.26 % (T) or 0.20 % (L) of bw·h for fy 460, even though
 the section is designed as rectangular bw. At mid-span (sagging) the web is in tension: 0.18 % if bw/b < 0.4,
 else 0.13 %.
+
+# Columns (added for spec 20, transcribed from the same copy, pages 66–74 and 88)
+
+## Table 3.19 — β for braced columns (le = β·lo, cl. 3.8.1.6.1)
+
+| Top \ Bottom | 1 | 2 | 3 |
+|---|---|---|---|
+| 1 | 0.75 | 0.80 | 0.90 |
+| 2 | 0.80 | 0.85 | 0.95 |
+| 3 | 0.90 | 0.95 | 1.00 |
+
+## Table 3.20 — β for unbraced columns (for reference; v1 designs braced columns)
+
+| Top \ Bottom | 1 | 2 | 3 |
+|---|---|---|---|
+| 1 | 1.2 | 1.3 | 1.6 |
+| 2 | 1.3 | 1.5 | 1.8 |
+| 3 | 1.6 | 1.8 | — |
+| 4 | 2.2 | — | — |
+
+## Cl. 3.8.1.6.2 — end conditions
+
+1. Monolithic with beams on either side at least as deep as the column dimension in the plane considered.
+   Where the column is connected to a foundation, the foundation must be of a form specifically designed to
+   carry moment.
+2. Monolithic with beams or slabs on either side shallower than the column dimension in that plane.
+3. Connected to members giving only nominal restraint to rotation.
+4. Unrestrained against both lateral movement and rotation (unbraced cantilever columns only).
+
+## Table 3.21 — βa (au = βa·K·h, cl. 3.8.3.1)
+
+| le/b′ | 12 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| βa | 0.07 | 0.11 | 0.20 | 0.31 | 0.45 | 0.61 | 0.80 | 1.01 | 1.25 | 1.51 | 1.80 |
+
+From equation 34: βa = (1/2000)(le/b′)². b′ is generally the smaller dimension; for biaxial bending
+(cl. 3.8.3.6) b′ is taken as h, the dimension in the plane of bending.
+
+## Table 3.22 — β for biaxial bending (cl. 3.8.4.5)
+
+| N/(b·h·fcu) | 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | ≥ 0.6 |
+|---|---|---|---|---|---|---|---|
+| β | 1.00 | 0.88 | 0.77 | 0.65 | 0.53 | 0.42 | 0.30 |
+
+Equations 40/41: if Mx/h′ ≥ My/b′, Mx′ = Mx + β(h′/b′)My; otherwise My′ = My + β(b′/h′)Mx
+(symmetrically reinforced rectangular sections).
+
+## Column clauses confirmed from the text
+
+- Cl. 3.8.1.3: short when both lex/h and ley/b < 15 (braced) or < 10 (unbraced); otherwise slender.
+- Cl. 3.8.1.5: braced in a plane if walls/bracing resist all lateral forces in that plane.
+- Cl. 3.8.1.7: lo ≤ 60 × the minimum column thickness.
+- Cl. 3.8.2.3: braced frames — axial force may be taken with beams/slabs simply supported; a column with no
+  significant applied moment (symmetrical, approximately equally loaded beams) may be designed for N plus the
+  nominal eccentricity of 3.8.2.4.
+- Cl. 3.8.2.4: emin = 0.05 × dimension in the plane of bending, ≤ 20 mm; with biaxial bending only one axis at a time.
+- Cl. 3.2.1.2.3: column moments may come from the simplified sub-frame whose CENTRAL beam is the LONGER of the
+  two spans framing into the column; remote ends fixed (unless pinned is clearly more reasonable); beams on either
+  side at half stiffness if fixed at their outer ends; load arrangements per 3.2.1.2.2.
+- Cl. 3.2.1.2.2: load arrangements a) all spans 1.4Gk + 1.6Qk; b) alternate spans 1.4Gk + 1.6Qk, others 1.0Gk.
+- Cl. 3.2.1.2.5: where beams were analysed as continuous on pinned supports (3.2.1.2.4), column moments in
+  asymmetrically loaded columns may be found by simple moment distribution.
+- Cl. 3.8.3.1: au = βa·K·h; K = (Nuz − N)/(Nuz − Nbal) ≤ 1, iterate from K = 1 (K = 1 always conservative);
+  Nuz = 0.45fcuAc + 0.95fyAsc (γm included); Nbal may be taken as 0.25fcu·b·d (symmetrical rectangular).
+  Madd = N·au (equation 35).
+- Cl. 3.8.3.2: Mi = 0.4M1 + 0.6M2 ≥ 0.4M2 (M1 negative in double curvature); design moment = greatest of
+  M2, Mi + Madd, M1 + Madd/2, emin·N.
+- Cl. 3.8.3.3–3.8.3.5: uniaxial additional moment valid if longer/shorter side < 3 and (major axis) le/h ≤ 20;
+  otherwise design biaxially with zero initial minor-axis moment.
+- Cl. 3.8.3.6: significant bending about both axes — additional moments in both directions (b′ = h in Table 3.21).
+- Cl. 3.8.3.9: if le/h > 20, members framing in (bases, beams, slabs) should also resist the additional moments.
+- Cl. 3.8.4.3: column that cannot take significant moments: N ≤ 0.4fcuAc + 0.8Ascfy.
+- Cl. 3.8.4.4: short braced column, approximately symmetrical beams (UDL imposed, spans within 15 %):
+  N ≤ 0.35fcuAc + 0.7Ascfy.
+- Cl. 3.8.4.6: no shear check if M/N ≤ 0.6h and v ≤ the 3.4.5.12 maximum.
+- Cl. 3.8.5: braced columns within the slenderness limits need no deflection check.
+- Cl. 3.8.6: no crack check if N > 0.2fcuAc; otherwise treat as a beam for crack control.
+- Cl. 3.12.5.3: at least 4 bars (rectangular), 6 (circular), bar size ≥ 12 mm; Table 3.25 minimum 0.4 % Asc/Ac.
+- Cl. 3.12.6.2: maximum 6 % vertically cast, 8 % horizontally cast, 10 % at laps.
+- Cl. 3.12.7.1: links ≥ max(¼ largest compression bar, 6 mm) at ≤ 12 × smallest compression bar.
+- Cl. 3.12.7.2: every corner bar and each alternate bar restrained by a link (included angle ≤ 135°); no bar more
+  than 150 mm from a restrained bar.
+- Footnote to cl. 3.8.4.2: BS 8110-3 design charts use γm = 1.15 for reinforcement (conservative for the 1997
+  original, γs 1.05).

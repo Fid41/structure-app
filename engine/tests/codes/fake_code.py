@@ -20,6 +20,7 @@ from engine.codes import (
 from engine.codes.base import (
     FlangeWidth,
     FlangeWidthInput,
+    StressBlock,
     require_floors,
     require_span_count,
 )
@@ -113,3 +114,17 @@ class FakeCode(DesignCode):
     @property
     def concrete_unit_weight_kN_per_m3(self) -> float:
         return 20.0  # placeholder, not a code value
+
+    def column_stress_block(
+        self, concrete_strength_MPa: float, steel_strength_MPa: float
+    ) -> StressBlock:
+        # Placeholders, not code values.
+        return StressBlock(
+            concrete_stress_MPa=0.5 * concrete_strength_MPa,
+            depth_ratio=1.0,
+            ultimate_strain=0.003,
+            es_MPa=200_000.0,
+            fyd_MPa=steel_strength_MPa,
+            pivot_strain=None,
+            clause="Fake code cl. 6",
+        )

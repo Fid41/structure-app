@@ -91,6 +91,10 @@ STRESS_BLOCK_STRENGTH_FACTOR = 1.0
 CONCRETE_ULTIMATE_STRAIN = 0.0035
 # VERIFY: Es = 200 kN/mm² (EN 1992-1-1 cl. 3.2.7(4)).
 ES_MPa = 200_000.0
+# Column sections (spec 20 step 1a). VERIFY: εc2 = 0.002 for fck ≤ 50 MPa (Table 3.1); a
+# section wholly in compression pivots about εc2 (cl. 6.1(5), Figure 6.1).
+CONCRETE_PIVOT_STRAIN = 0.002
+COLUMN_SECTION_CLAUSE = "cl. 6.1, Figure 6.1 (cl. 3.1.7(3) stress block)"
 # VERIFY: λ, η and εcu3 above take these values only up to fck 50 MPa (Expr. (3.19)-(3.22),
 # Table 3.1); higher grades are rejected until their values are implemented.
 FCK_MAX_MPa = 50.0

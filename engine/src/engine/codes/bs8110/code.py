@@ -12,6 +12,7 @@ from engine.codes.base import (
     ImposedReduction,
     LoadArrangement,
     LoadCombination,
+    StressBlock,
     all_spans,
     alternate_spans,
     loaded_label,
@@ -21,7 +22,7 @@ from engine.codes.base import (
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.edition import DEFAULT_EDITION, PART_1_LABEL, BS8110Edition
 from engine.codes.bs8110.flange_width import flange_width
-from engine.codes.errors import UnknownEditionError, UnsupportedSettingError
+from engine.codes.errors import DesignCodeError, UnknownEditionError, UnsupportedSettingError
 
 
 def _parse_edition(edition: str | None) -> BS8110Edition:
@@ -142,6 +143,22 @@ class BS8110(DesignCode):
             elastic_analysis=self.clause(f.ELASTIC_ANALYSIS_CLAUSE),
             redistribution=self.clause(f.REDISTRIBUTION_CLAUSE),
             column_loads=self.clause(f.COLUMN_LOADS_CLAUSE),
+        )
+
+    def column_stress_block(
+        self, concrete_strength_MPa: float, steel_strength_MPa: float
+    ) -> StressBlock:
+        """0.45 fcu over 0.9x, εcu 0.0035, Es 200 kN/mm², fyd = fy/γms; no pivot."""
+        if min(concrete_strength_MPa, steel_strength_MPa) <= 0:
+            raise DesignCodeError("fcu and fy must be > 0")
+        return StressBlock(
+            concrete_stress_MPa=f.STRESS_BLOCK_STRESS_RATIO * concrete_strength_MPa,
+            depth_ratio=f.STRESS_BLOCK_DEPTH_RATIO,
+            ultimate_strain=f.CONCRETE_ULTIMATE_STRAIN,
+            es_MPa=f.ES_MPa,
+            fyd_MPa=steel_strength_MPa / self.gamma_m(GammaMPurpose.STEEL),
+            pivot_strain=None,
+            clause=self.clause(f.COLUMN_SECTION_CLAUSE),
         )
 
     def beam_flange_width(self, flange: FlangeWidthInput) -> FlangeWidth:

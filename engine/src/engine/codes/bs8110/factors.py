@@ -101,6 +101,9 @@ NEUTRAL_AXIS_LEVER_RATIO = 0.45  # BS 8110-1:1997 cl. 3.4.4.4: x = (d - z) / 0.4
 CONCRETE_ULTIMATE_STRAIN = 0.0035  # BS 8110-1:1997 Figure 2.1
 # Elastic modulus of reinforcement.
 ES_MPa = 200_000.0  # BS 8110-1:1997 Figure 2.2 (200 kN/mm²)
+# Column sections (spec 20 step 1a): cl. 3.8.4.1 uses the cl. 3.4.4.1 assumptions with the
+# simplified block of Figure 3.3. VERIFY: clause text.
+COLUMN_SECTION_CLAUSE = "cl. 3.8.4.1 (cl. 3.4.4.1 assumptions, Figure 3.3)"
 # Lever arm: z = d[0.5 + √(0.25 - K/0.9)].
 LEVER_ARM_K_DIVISOR = 0.9  # BS 8110-1:1997 cl. 3.4.4.4
 # Flanged beams, neutral axis below the flange: equation 1 valid only while hf < 0.45d.
