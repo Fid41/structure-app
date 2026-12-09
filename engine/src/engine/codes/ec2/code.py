@@ -21,6 +21,7 @@ from engine.codes.base import (
     LoadCombination,
     LoadFactor,
     LoadType,
+    MinimumEccentricity,
     StressBlock,
     adjacent_spans,
     all_spans,
@@ -134,6 +135,17 @@ class EC2(DesignCode):
     def clause_en1992(self, ref: str) -> str:
         """EN 1992-1-1 clause text with the NA, e.g. "BS EN 1992-1-1:2004 + UK NA cl. 3.1.6(1)P"."""
         return f"{EN_1992_LABEL[self._na]} {ref}"
+
+    def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
+        """e0 = max(h/30, 20 mm) (cl. 6.1(4))."""
+        if depth_mm <= 0:
+            raise DesignCodeError("column depth must be > 0")
+        divisor, floor = f.COLUMN_E0_DEPTH_DIVISOR, f.COLUMN_E0_MIN_mm
+        return MinimumEccentricity(
+            e_mm=max(depth_mm / divisor, floor),
+            formula=f"e0 = max({format_number(depth_mm)} / {divisor:g}, {floor:g})",
+            clause=self.clause_en1992(f.COLUMN_E0_CLAUSE),
+        )
 
     def column_stress_block(
         self, concrete_strength_MPa: float, steel_strength_MPa: float
@@ -332,6 +344,8 @@ class EC2(DesignCode):
             elastic_analysis=self.clause_en1992(f.CL_5_4),
             redistribution=self.clause_en1992(f.CL_5_5),
             column_loads=f.COLUMN_LOADS_PRACTICE,
+            column_moments=f.COLUMN_MOMENTS_PRACTICE,
+            column_end_restraint=self.clause_en1992(f.COLUMN_END_RESTRAINT_CLAUSE),
         )
 
     def clause_en1991_1_1(self, ref: str) -> str:

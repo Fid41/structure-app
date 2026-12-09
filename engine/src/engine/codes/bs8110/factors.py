@@ -55,6 +55,12 @@ REDISTRIBUTION_CLAUSE = "cl. 3.2.2.1"
 # VERIFY: cl. 3.8.2.3 (column loads may be taken from beams treated as simply supported);
 # founder rule: the larger of that and the continuous all-spans-loaded reaction.
 COLUMN_LOADS_CLAUSE = "cl. 3.8.2.3"
+# VERIFY (founder 2026-12-09): column moments from the simplified sub-frame, the longer span
+# giving the main fixed-end moment, every beam at half stiffness, remote ends fixed, the
+# arrangements of cl. 3.2.1.2.2, carry-over of half to the far column end.
+COLUMN_MOMENTS_CLAUSE = "cl. 3.2.1.2.3 / 3.2.1.2.5 (simplified sub-frame)"
+# End conditions 1-3 and the clear height lo (founder's copy, bs8110-tables.md).
+COLUMN_END_RESTRAINT_CLAUSE = "cl. 3.8.1.6.1, 3.8.1.6.2"
 
 # --- Imposed load reduction (spec 15 step 3, unit 4.3) ------------------------------
 # VERIFY: BS 6399-1:1996 Table 2, reduction in total distributed imposed floor load with the
@@ -104,6 +110,11 @@ ES_MPa = 200_000.0  # BS 8110-1:1997 Figure 2.2 (200 kN/mm²)
 # Column sections (spec 20 step 1a): cl. 3.8.4.1 uses the cl. 3.4.4.1 assumptions with the
 # simplified block of Figure 3.3. VERIFY: clause text.
 COLUMN_SECTION_CLAUSE = "cl. 3.8.4.1 (cl. 3.4.4.1 assumptions, Figure 3.3)"
+# Minimum eccentricity 0.05 × the dimension in the plane of bending, ≤ 20 mm; with biaxial
+# bending one axis at a time (cl. 3.8.2.4, founder's copy: docs/verification/bs8110-tables.md).
+COLUMN_EMIN_DEPTH_RATIO = 0.05
+COLUMN_EMIN_MAX_mm = 20.0
+COLUMN_EMIN_CLAUSE = "cl. 3.8.2.4"
 # Lever arm: z = d[0.5 + √(0.25 - K/0.9)].
 LEVER_ARM_K_DIVISOR = 0.9  # BS 8110-1:1997 cl. 3.4.4.4
 # Flanged beams, neutral axis below the flange: equation 1 valid only while hf < 0.45d.

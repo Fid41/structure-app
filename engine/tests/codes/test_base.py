@@ -135,5 +135,9 @@ def test_analysis_clauses_reject_empty_text(
 ) -> None:
     with pytest.raises(DesignCodeError):
         AnalysisClauses(
-            elastic_analysis=elastic, redistribution=redistribution, column_loads=columns
+            elastic_analysis=elastic,
+            redistribution=redistribution,
+            column_loads=columns,
+            column_moments="cl. 4",
+            column_end_restraint="cl. 5",
         )

@@ -20,6 +20,7 @@ from engine.codes import (
 from engine.codes.base import (
     FlangeWidth,
     FlangeWidthInput,
+    MinimumEccentricity,
     StressBlock,
     require_floors,
     require_span_count,
@@ -95,6 +96,8 @@ class FakeCode(DesignCode):
             elastic_analysis="Fake code cl. 5",
             redistribution="Fake code cl. 6",
             column_loads="Fake code cl. 7",
+            column_moments="Fake code cl. 8",
+            column_end_restraint="Fake code cl. 9",
         )
 
     def beam_flange_width(self, flange: FlangeWidthInput) -> FlangeWidth:
@@ -128,3 +131,7 @@ class FakeCode(DesignCode):
             pivot_strain=None,
             clause="Fake code cl. 6",
         )
+
+    def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
+        # Placeholder, not a code value.
+        return MinimumEccentricity(0.1 * depth_mm, "e = 0.1 h", "Fake code cl. 7")

@@ -193,11 +193,18 @@ class AnalysisClauses:
     elastic_analysis: str  # linear elastic analysis, stiffness basis, support idealisation
     redistribution: str  # moment redistribution (not used in v1)
     column_loads: str  # beam reactions passed to columns (spec 15 step 2)
+    column_moments: str  # column moments from the beams (spec 20 step 1b)
+    column_end_restraint: str  # end conditions and clear height (spec 20 step 1b)
 
     def __post_init__(self) -> None:
-        if not all(
-            c.strip() for c in (self.elastic_analysis, self.redistribution, self.column_loads)
-        ):
+        texts = (
+            self.elastic_analysis,
+            self.redistribution,
+            self.column_loads,
+            self.column_moments,
+            self.column_end_restraint,
+        )
+        if not all(c.strip() for c in texts):
             raise DesignCodeError("analysis clauses must not be empty")
 
 
@@ -275,6 +282,15 @@ class FlangeWidthInput:
 class FlangeWidth:
     bf_mm: float
     steps: tuple[CalcStep, ...]
+
+
+@dataclass(frozen=True)
+class MinimumEccentricity:
+    """A column's minimum (nominal) eccentricity in one plane of bending (spec 20 step 1b)."""
+
+    e_mm: float
+    formula: str  # "emin = min(0.05 × 300, 20)"
+    clause: str
 
 
 @dataclass(frozen=True)
@@ -372,6 +388,10 @@ class DesignCode(ABC):
     ) -> StressBlock:
         """Section model for column design from the characteristic strengths (fcu and fy
         for BS 8110, fck and fyk for EC2)."""
+
+    @abstractmethod
+    def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
+        """Minimum eccentricity of a column's axial load for bending across `depth_mm`."""
 
     @property
     @abstractmethod

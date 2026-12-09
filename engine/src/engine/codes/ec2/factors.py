@@ -56,6 +56,10 @@ CL_5_5 = "cl. 5.5"
 # VERIFY: EC2 has no column-load clause; practice (as BS 8110 cl. 3.8.2.3): the larger of the
 # simply supported and the continuous all-spans-loaded beam reaction (founder).
 COLUMN_LOADS_PRACTICE = "Column loads from beam reactions (practice)"
+# VERIFY (founder 2026-12-09): the BS 8110 simplified sub-frame used for EC2 column moments.
+COLUMN_MOMENTS_PRACTICE = "Simplified sub-frame after BS 8110-1 cl. 3.2.1.2.3 (practice)"
+# VERIFY: end restraint from the members framing in (cl. 5.8.3.2(3), relative flexibilities).
+COLUMN_END_RESTRAINT_CLAUSE = "cl. 5.8.3.2(3)"
 
 # Imposed load reduction with the number of storeys carried (spec 15 step 3, unit 4.3).
 # VERIFY: EN 1991-1-1 cl. 6.3.1.2(11), Expr. (6.2): αn = (2 + (n - 2)ψ0)/n for n > 2
@@ -95,6 +99,10 @@ ES_MPa = 200_000.0
 # section wholly in compression pivots about εc2 (cl. 6.1(5), Figure 6.1).
 CONCRETE_PIVOT_STRAIN = 0.002
 COLUMN_SECTION_CLAUSE = "cl. 6.1, Figure 6.1 (cl. 3.1.7(3) stress block)"
+# VERIFY: minimum eccentricity e0 = max(h/30, 20 mm) of the axial force (cl. 6.1(4)).
+COLUMN_E0_DEPTH_DIVISOR = 30.0
+COLUMN_E0_MIN_mm = 20.0
+COLUMN_E0_CLAUSE = "cl. 6.1(4)"
 # VERIFY: λ, η and εcu3 above take these values only up to fck 50 MPa (Expr. (3.19)-(3.22),
 # Table 3.1); higher grades are rejected until their values are implemented.
 FCK_MAX_MPa = 50.0

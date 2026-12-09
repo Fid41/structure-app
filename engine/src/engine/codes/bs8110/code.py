@@ -12,6 +12,7 @@ from engine.codes.base import (
     ImposedReduction,
     LoadArrangement,
     LoadCombination,
+    MinimumEccentricity,
     StressBlock,
     all_spans,
     alternate_spans,
@@ -143,6 +144,8 @@ class BS8110(DesignCode):
             elastic_analysis=self.clause(f.ELASTIC_ANALYSIS_CLAUSE),
             redistribution=self.clause(f.REDISTRIBUTION_CLAUSE),
             column_loads=self.clause(f.COLUMN_LOADS_CLAUSE),
+            column_moments=self.clause(f.COLUMN_MOMENTS_CLAUSE),
+            column_end_restraint=self.clause(f.COLUMN_END_RESTRAINT_CLAUSE),
         )
 
     def column_stress_block(
@@ -159,6 +162,17 @@ class BS8110(DesignCode):
             fyd_MPa=steel_strength_MPa / self.gamma_m(GammaMPurpose.STEEL),
             pivot_strain=None,
             clause=self.clause(f.COLUMN_SECTION_CLAUSE),
+        )
+
+    def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
+        """emin = 0.05 h ≤ 20 mm (cl. 3.8.2.4)."""
+        if depth_mm <= 0:
+            raise DesignCodeError("column depth must be > 0")
+        ratio, cap = f.COLUMN_EMIN_DEPTH_RATIO, f.COLUMN_EMIN_MAX_mm
+        return MinimumEccentricity(
+            e_mm=min(ratio * depth_mm, cap),
+            formula=f"emin = min({format_number(ratio)} × {format_number(depth_mm)}, {cap:g})",
+            clause=self.clause(f.COLUMN_EMIN_CLAUSE),
         )
 
     def beam_flange_width(self, flange: FlangeWidthInput) -> FlangeWidth:
