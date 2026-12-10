@@ -105,7 +105,7 @@ class EC2DetailingResult:
 
 
 @dataclass(frozen=True)
-class _Ctx:
+class DetailingContext:
     prefix: str
     code: EC2
     inputs: EC2DetailingInputs
@@ -172,7 +172,7 @@ def check_detailing(
             f"quasi_permanent_ratio must be in (0, 1], got {quasi_permanent_ratio!r}"
         )
     fyd = materials.fyk_MPa / code.gamma_m(GammaMPurpose.STEEL)
-    ctx = _Ctx(f"beam.{element_id}.{GROUP}.{location}", code, inputs, section, fyd)
+    ctx = DetailingContext(f"beam.{element_id}.{GROUP}.{location}", code, inputs, section, fyd)
     if ctx.inside_width_mm <= 0:
         raise DesignInputError("bars do not fit: b - 2 × cover - 2 × link diameter must be > 0")
     gross = gross_area_mm2(section)
@@ -204,7 +204,7 @@ def check_detailing(
         if compression is not None:
             _max_steel(ctx, steps, "as2_max", "As2", compression, gross)
 
-    _cover(ctx, steps, tension, compression)
+    cover_steps(ctx, steps, tension, compression)
     return EC2DetailingResult(tuple(steps), as_design, tension, compression)
 
 
@@ -232,7 +232,7 @@ def _validate(
 
 
 def _min_tension(
-    ctx: _Ctx, steps: list[CalcStep], face: Face, materials: EC2BeamMaterials
+    ctx: DetailingContext, steps: list[CalcStep], face: Face, materials: EC2BeamMaterials
 ) -> float:
     section = ctx.section
     if section.flange is None:
@@ -270,7 +270,7 @@ def _min_tension(
     return as_min
 
 
-def _min_clear_mm(diameter_mm: float, aggregate_mm: float) -> float:
+def min_clear_mm(diameter_mm: float, aggregate_mm: float) -> float:
     return max(f.MIN_CLEAR_K1 * diameter_mm, aggregate_mm + f.MIN_CLEAR_K2_MM, f.MIN_CLEAR_ABS_MM)
 
 
@@ -287,7 +287,7 @@ def crack_spacing_mm(sigma_s_MPa: float) -> float | None:
 
 
 def _face_bars(
-    ctx: _Ctx,
+    ctx: DetailingContext,
     steps: list[CalcStep],
     tag: str,
     role: str,
@@ -305,10 +305,10 @@ def _face_bars(
         if selection_sigma_MPa is not None:
             spacing = crack_spacing_mm(selection_sigma_MPa)
             max_clear = -1.0 if spacing is None else spacing - diameter_mm
-        return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear)
+        return SpacingLimits(min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear)
 
     def gap_min(diameter_mm: float) -> float:
-        return _min_clear_mm(diameter_mm, inputs.aggregate_mm)
+        return min_clear_mm(diameter_mm, inputs.aggregate_mm)
 
     cover_bar = inputs.cover_mm + inputs.link_diameter_mm - inputs.delta_c_dev_mm  # bond cover
     max_bar = min(cover_bar, inputs.max_main_bar_mm)
@@ -400,11 +400,11 @@ def _face_bars(
     return bars
 
 
-def _spacing_step(ctx: _Ctx, key: str, role: str, bars: BarArrangement) -> CalcStep:
+def _spacing_step(ctx: DetailingContext, key: str, role: str, bars: BarArrangement) -> CalcStep:
     """Clear spacing of one layer, the larger bar setting the minimum (VERIFY with mixed
     sizes)."""
     inputs = ctx.inputs
-    min_clear = _min_clear_mm(bars.diameter_mm, inputs.aggregate_mm)
+    min_clear = min_clear_mm(bars.diameter_mm, inputs.aggregate_mm)
     common = {"b": ctx.section.b_mm, "c": inputs.cover_mm, "pl": inputs.link_diameter_mm}
     if bars.extra_count:
         formula = "s = (bw - 2c - 2φlink - Σφ) / (n - 1) ≥ max(φ, dg + 5, 20)"
@@ -429,7 +429,7 @@ def _spacing_step(ctx: _Ctx, key: str, role: str, bars: BarArrangement) -> CalcS
 
 
 def _crack_control(
-    ctx: _Ctx,
+    ctx: DetailingContext,
     steps: list[CalcStep],
     bars: BarArrangement,
     as_req_mm2: float,
@@ -480,7 +480,7 @@ def _crack_control(
 
 
 def _max_steel(
-    ctx: _Ctx,
+    ctx: DetailingContext,
     steps: list[CalcStep],
     key: str,
     symbol: str,
@@ -504,8 +504,8 @@ def _max_steel(
     )
 
 
-def _cover(
-    ctx: _Ctx,
+def cover_steps(
+    ctx: DetailingContext,
     steps: list[CalcStep],
     tension: BarArrangement | None,
     compression: BarArrangement | None,

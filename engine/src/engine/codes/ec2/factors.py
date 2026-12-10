@@ -157,6 +157,37 @@ BIAXIAL_ECCENTRICITY_HIGH = 5.0
 BIAXIAL_EXEMPT_CLAUSE = "cl. 5.8.9(3), Expr. (5.38a/b)"
 BIAXIAL_EXPONENT = ((0.1, 1.0), (0.7, 1.5), (1.0, 2.0))
 BIAXIAL_CLAUSE = "cl. 5.8.9(4), Expr. (5.39)"
+# Column detailing (spec 20 step 1d-2). VERIFY every value against EN 1992-1-1 + UK NA.
+# VERIFY: bars φ ≥ 12 mm (cl. 9.5.2(1), UK NA); at least 4 bars in a rectangular column
+# (cl. 9.5.2(4)).
+COLUMN_MIN_BAR_MM = 12.0
+COLUMN_MIN_BARS = 4
+COLUMN_BARS_CLAUSE = "cl. 9.5.2(1), (4)"
+# VERIFY: As,min = max(0.10 NEd/fyd, 0.002 Ac) (cl. 9.5.2(2), Expr. (9.12N)); As,max = 0.04 Ac
+# outside laps (cl. 9.5.2(3), UK NA).
+COLUMN_MIN_STEEL_AXIAL = 0.10
+COLUMN_MIN_STEEL_GROSS = 0.002
+COLUMN_MIN_STEEL_CLAUSE = "cl. 9.5.2(2), Expr. (9.12N)"
+COLUMN_MAX_STEEL_RATIO = 0.04
+COLUMN_MAX_STEEL_CLAUSE = "cl. 9.5.2(3)"
+# VERIFY: links φ ≥ max(6 mm, φmax/4) (cl. 9.5.3(1)).
+COLUMN_LINK_MIN_MM = 6.0
+COLUMN_LINK_BAR_RATIO = 0.25
+COLUMN_LINK_SIZE_CLAUSE = "cl. 9.5.3(1)"
+# VERIFY (HIGH, founder): scl,tmax = min(20 φmin, the smaller column dimension, 400 mm) is the
+# recommended value (cl. 9.5.3(3)); the UK NA may tighten it (founder recalls about 12 φmin /
+# 240 mm, unconfirmed).
+COLUMN_LINK_SPACING_BAR_RATIO = 20.0
+COLUMN_LINK_SPACING_MAX_MM = 400.0
+COLUMN_LINK_SPACING_CLAUSE = "cl. 9.5.3(3) (recommended value; UK NA to confirm)"
+# VERIFY: × 0.6 within the larger column dimension above or below a beam or slab, and at laps
+# (cl. 9.5.3(4)).
+COLUMN_LINK_REDUCTION = 0.6
+COLUMN_LINK_REDUCTION_CLAUSE = "cl. 9.5.3(4)"
+# VERIFY: every corner bar held; no bar in a compression zone more than 150 mm from a
+# restrained bar (cl. 9.5.3(6)), measured centre to centre, every face taken as compression.
+COLUMN_RESTRAINT_MAX_MM = 150.0
+COLUMN_RESTRAINT_CLAUSE = "cl. 9.5.3(6)"
 # VERIFY: λ, η and εcu3 above take these values only up to fck 50 MPa (Expr. (3.19)-(3.22),
 # Table 3.1); higher grades are rejected until their values are implemented.
 FCK_MAX_MPa = 50.0
