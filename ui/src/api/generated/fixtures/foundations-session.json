@@ -103,6 +103,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -800,6 +807,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -1583,6 +1597,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -2454,6 +2475,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -2532,7 +2560,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -3422,6 +3452,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -3515,7 +3552,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3525,7 +3564,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -4476,6 +4517,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -4584,7 +4632,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -4594,7 +4644,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -4604,7 +4656,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -5616,6 +5670,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -5739,7 +5800,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5749,7 +5812,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5759,7 +5824,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5769,7 +5836,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -6836,6 +6905,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -6989,7 +7065,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -6999,7 +7077,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -7009,7 +7089,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -7019,7 +7101,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -8162,6 +8246,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -8315,7 +8406,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -8325,7 +8418,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -8335,7 +8430,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -8345,7 +8442,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -9489,6 +9588,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -9642,7 +9748,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9652,7 +9760,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9662,7 +9772,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9672,7 +9784,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -10860,6 +10974,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -11013,7 +11134,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -11023,7 +11146,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -11033,7 +11158,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -11043,7 +11170,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -12299,6 +12428,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -12452,7 +12588,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -12462,7 +12600,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -12472,7 +12612,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -12482,7 +12624,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -13859,6 +14003,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -14012,7 +14163,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -14022,7 +14175,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -14032,7 +14187,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -14042,7 +14199,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -15284,6 +15443,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -15437,7 +15603,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -15447,7 +15615,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -15457,7 +15627,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -15467,7 +15639,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -16649,6 +16823,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -16802,7 +16983,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -16812,7 +16995,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -16822,7 +17007,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -16832,7 +17019,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -18052,6 +18241,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -18205,7 +18401,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -18215,7 +18413,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -18225,7 +18425,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -18235,7 +18437,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -19453,6 +19657,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -19606,7 +19817,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -19616,7 +19829,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -19626,7 +19841,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -19636,7 +19853,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -20854,6 +21073,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -21007,7 +21233,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -21017,7 +21245,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -21027,7 +21257,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -21037,7 +21269,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -22275,6 +22509,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -22428,7 +22669,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -22438,7 +22681,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -22448,7 +22693,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -22458,7 +22705,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -23712,6 +23961,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -23865,7 +24121,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -23875,7 +24133,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -23885,7 +24145,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -23895,7 +24157,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -25117,6 +25381,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -25270,7 +25541,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -25280,7 +25553,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -25290,7 +25565,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -25300,7 +25577,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -26592,6 +26871,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -26745,7 +27031,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -26755,7 +27043,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -26765,7 +27055,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -26775,7 +27067,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -28132,6 +28426,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -28285,7 +28586,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -28295,7 +28598,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -28305,7 +28610,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -28315,7 +28622,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -29756,6 +30065,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -29909,7 +30225,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -29919,7 +30237,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -29929,7 +30249,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -29939,7 +30261,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -31369,6 +31693,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -31522,7 +31853,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -31532,7 +31865,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -31542,7 +31877,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -31552,7 +31889,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -32981,6 +33320,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -33134,7 +33480,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -33144,7 +33492,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -33154,7 +33504,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -33164,7 +33516,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -34591,6 +34945,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -34744,7 +35105,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -34754,7 +35117,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -34764,7 +35129,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -34774,7 +35141,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",
@@ -36122,6 +36491,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -36275,7 +36651,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -36285,7 +36663,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -36295,7 +36675,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -36305,7 +36687,9 @@
               "storey_to": "S2",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "wall",

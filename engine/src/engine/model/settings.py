@@ -286,6 +286,46 @@ class SlabDetailing(Frozen):
         return tuple(d for d in SLAB_BAR_OPTIONS_MM if self.min_bar_mm <= d <= self.max_bar_mm)
 
 
+# Column bars and links offered (spec 20 step 2a). The code minimum bar is 12 mm (BS 8110
+# cl. 3.12.5.3, EC2 cl. 9.5.2(1)), a hard limit; link sizes are a practice range.
+COLUMN_BAR_OPTIONS_MM = tuple(d for d in BAR_DIAMETERS_MM if d >= 12.0)
+COLUMN_LINK_OPTIONS_MM = (6.0, 8.0, 10.0, 12.0)
+CREEP_RATIO_MAX = 5.0  # practice range for φef (EC2); VERIFY
+
+
+class ColumnDetailing(Frozen):
+    """Column detailing inputs for the building design (founder, spec 20 step 2): smallest bar
+    Y16 and largest Y32 by default (practice), link size, maximum aggregate, and EC2 φef
+    (default 2.0, VERIFY). Part of the design basis; a change marks the columns alone."""
+
+    creep_ratio: Annotated[float, Field(ge=0.0, le=CREEP_RATIO_MAX)] = 2.0
+    min_bar_mm: Annotated[
+        float,
+        _schema_enum(COLUMN_BAR_OPTIONS_MM),
+        _one_of("smallest column bar", COLUMN_BAR_OPTIONS_MM, "mm", "code minimum 12 mm"),
+    ] = 16.0
+    max_bar_mm: Annotated[
+        float,
+        _schema_enum(COLUMN_BAR_OPTIONS_MM),
+        _one_of("largest column bar", COLUMN_BAR_OPTIONS_MM, "mm", PRACTICE),
+    ] = 32.0
+    link_mm: Annotated[
+        float,
+        _schema_enum(COLUMN_LINK_OPTIONS_MM),
+        _one_of("column link size", COLUMN_LINK_OPTIONS_MM, "mm", PRACTICE),
+    ] = 8.0
+    aggregate_mm: Annotated[float, Field(ge=AGGREGATE_MIN_MM, le=AGGREGATE_MAX_MM)] = 20.0
+
+    @model_validator(mode="after")
+    def _bar_range(self) -> Self:
+        if self.max_bar_mm < self.min_bar_mm:
+            raise ValueError(
+                f"largest column bar ({self.max_bar_mm:g} mm) must not be smaller than the "
+                f"smallest ({self.min_bar_mm:g} mm)"
+            )
+        return self
+
+
 class ProjectSettings(Frozen):
     name: Text = "Untitled project"
     client: Text = ""
@@ -311,6 +351,7 @@ class ProjectSettings(Frozen):
     imposed_load_reduction: bool = True
     beam_detailing: BeamDetailing = BeamDetailing()
     slab_detailing: SlabDetailing = SlabDetailing()
+    column_detailing: ColumnDetailing = ColumnDetailing()
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""
@@ -345,11 +386,11 @@ class ProjectSettings(Frozen):
         covers, bar mark (labels), the concrete unit weight (self-weight), imposed load
         reduction, beam and slab detailing. Name, client, engineer, display units, base level, grid
         label style, length unit and the other code's values are not part of it."""
-        return (*self.shared_basis(), self.slab_detailing)
+        return (*self.shared_basis(), self.slab_detailing, self.column_detailing)
 
     def shared_basis(self) -> tuple[object, ...]:
-        """The design basis every element's inputs include: all of it but slab detailing,
-        which is a design-only slab input (founder): it marks the slabs alone."""
+        """The design basis every element's inputs include: all of it but slab and column
+        detailing, design-only inputs of slabs and columns (founder): they mark those alone."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
         return (
             self.code,
@@ -367,6 +408,14 @@ def affects_design(old: ProjectSettings, new: ProjectSettings) -> bool:
     return old.design_basis() != new.design_basis()
 
 
-def affects_slabs_only(old: ProjectSettings, new: ProjectSettings) -> bool:
-    """True when the change touches only slab detailing: it marks the slabs alone."""
-    return old.shared_basis() == new.shared_basis() and old.slab_detailing != new.slab_detailing
+def design_only_kinds(old: ProjectSettings, new: ProjectSettings) -> frozenset[str] | None:
+    """The element kinds a settings change marks out of date when only design-only detailing
+    changed (slabs, columns); None when the shared basis changed (everything)."""
+    if old.shared_basis() != new.shared_basis():
+        return None
+    kinds = set()
+    if old.slab_detailing != new.slab_detailing:
+        kinds.add("slab")
+    if old.column_detailing != new.column_detailing:
+        kinds.add("column")
+    return frozenset(kinds)

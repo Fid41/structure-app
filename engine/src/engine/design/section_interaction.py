@@ -7,6 +7,7 @@ bars inside the stress block is taken off (the founder's sheet keeps it: 12.7 kN
 Pure functions, no calc steps (the code's column design writes them, steps 1c/1d).
 """
 
+import functools
 from dataclasses import dataclass
 
 from engine.codes.base import StressBlock
@@ -17,7 +18,8 @@ from engine.design.errors import DesignInputError
 # section is uniformly strained). Numerical settings, not code values.
 X_MIN_RATIO = 1e-6
 X_MAX_RATIO = 1e6
-BISECTION_STEPS = 200
+BISECTION_STEPS = 200  # upper bound; the search stops once x is known to X_TOLERANCE_RATIO
+X_TOLERANCE_RATIO = 1e-9  # of the section depth (about 50 steps; spec 20 step 2a speed)
 
 
 @dataclass(frozen=True)
@@ -50,7 +52,7 @@ def section_point(
     s = min(block.depth_ratio * x_mm, depth)
     n = block.concrete_stress_MPa * width * s
     m = n * (depth - s) / 2
-    for y in section.bar_depths_mm(axis):
+    for y in _bar_depths(section, axis):
         stress = steel_stress_MPa(strain_at(y, x_mm, depth, block), block)
         if y < s:
             stress -= block.concrete_stress_MPa  # displaced concrete
@@ -58,6 +60,11 @@ def section_point(
         n += force
         m += force * (depth / 2 - y)
     return SectionPoint(x_mm, n, m)
+
+
+@functools.lru_cache(maxsize=4096)
+def _bar_depths(section: ColumnSection, axis: ColumnAxis) -> tuple[float, ...]:
+    return section.bar_depths_mm(axis)
 
 
 def squash_load_N(section: ColumnSection, block: StressBlock) -> float:
@@ -82,6 +89,8 @@ def moment_capacity(
     if not section_point(section, axis, lo, block).N_N <= N_N <= squash_load_N(section, block):
         return None
     for _ in range(BISECTION_STEPS):
+        if hi - lo <= X_TOLERANCE_RATIO * depth:
+            break
         mid = (lo + hi) / 2
         if section_point(section, axis, mid, block).N_N < N_N:
             lo = mid

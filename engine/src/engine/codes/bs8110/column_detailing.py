@@ -92,18 +92,22 @@ def design_column_section(
         ((n, d) for n in BARS_PER_FACE for d in sizes),
         key=lambda nd: (nd[0] * nd[1] ** 2, nd[0]),
     )
-    last: BS8110ColumnSectionDesign | None = None
+    last: ColumnSection | None = None
     for n, d in options:
         section = _section(b_mm, h_mm, inputs, n, d)
         if section is None:
             continue
+        last = section
+        if status_from_steps(_detailing(section, materials, actions, inputs, code, False)[0]) != (
+            "pass"
+        ):
+            continue  # detailing first: it is cheap, and the strength check is not
         result = _design(section, materials, actions, inputs, code, engineer=False)
         if result.status == "pass":
             return result
-        last = result
     if last is None:
         raise DesignInputError(f"no bar arrangement fits a {b_mm:g} × {h_mm:g} column")
-    return last
+    return _design(last, materials, actions, inputs, code, engineer=False)
 
 
 def _section(
@@ -115,6 +119,19 @@ def _section(
         return None
 
 
+def _detailing(
+    section: ColumnSection,
+    materials: ColumnMaterials,
+    actions: ColumnActions,
+    inputs: DetailingInputs,
+    code: BS8110,
+    engineer: bool,
+) -> tuple[tuple[CalcStep, ...], ColumnLinks]:
+    ctx = DetailingContext(f"column.{actions.column_id}.detailing.{actions.storey_id}", code, "")
+    label = bars_label(section, materials, inputs)
+    return check_column_detailing(ctx, section, materials, inputs, label, engineer)
+
+
 def _design(
     section: ColumnSection,
     materials: ColumnMaterials,
@@ -124,10 +141,8 @@ def _design(
     engineer: bool,
 ) -> BS8110ColumnSectionDesign:
     design = design_column(section, materials, actions, code)
-    prefix = f"column.{actions.column_id}.detailing.{actions.storey_id}"
-    ctx = DetailingContext(prefix, code, "")
+    steps, links = _detailing(section, materials, actions, inputs, code, engineer)
     label = bars_label(section, materials, inputs)
-    steps, links = check_column_detailing(ctx, section, materials, inputs, label, engineer)
     return BS8110ColumnSectionDesign(section, design, steps, links, label, engineer)
 
 

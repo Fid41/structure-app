@@ -70,7 +70,9 @@ NODE_PREFIX = "N"
 
 # Fields `set_property` may change, per element kind (multi-select edit, spec 10).
 EDITABLE_FIELDS: dict[str, frozenset[str]] = {
-    "column": frozenset({"b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"}),
+    "column": frozenset(
+        {"b_mm", "h_mm", "angle_deg", "storey_from", "storey_to", "bars", "link_mm"}
+    ),
     "beam": frozenset({"b_mm", "h_mm", "flange", "bars", "link_legs"}),
     "slab": frozenset({"slab_type", "thickness_mm", "cantilever", "edge_overrides"}),
     "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
@@ -542,7 +544,10 @@ def set_property(
                 f"{element_id}: only a cantilever slab's projection and side can be edited"
             )
         try:
-            given = _bar_labels(project, value) if field == "bars" else value
+            if isinstance(element, Column) and field in ("bars", "link_mm"):
+                given = _column_storeys(project, element, field, value)
+            else:
+                given = _bar_labels(project, value) if field == "bars" else value
         except DesignInputError as error:
             raise CommandError(f"{element_id}: {error}") from error
         data = {**element.model_dump(), field: given}
@@ -580,6 +585,34 @@ def _bar_labels(project: Project, value: JsonValue) -> JsonValue:
         place: BarChoice.of(parse_bars(x, letter)).model_dump() if isinstance(x, str) else x
         for place, x in value.items()
     }
+
+
+def _column_storeys(project: Project, column: Column, field: str, value: JsonValue) -> JsonValue:
+    """Column bars and link sizes are per storey (founder, spec 20 step 2): a mapping storey id
+    → bars label ("8Y20", read with the project's bar letter) or link size, None for Auto,
+    merged into the column's stored values."""
+    if not isinstance(value, dict):
+        raise DesignInputError(f"give {field} as storey id → value (null for Auto)")
+    stored = {i.storey_id: i.model_dump() for i in getattr(column, field)}
+    letter = project.settings.bar_prefix()
+    for storey, x in value.items():
+        if x is None:
+            stored.pop(storey, None)
+        elif field == "link_mm":
+            stored[storey] = {"storey_id": storey, "link_mm": x}
+        elif isinstance(x, str):
+            bars = parse_bars(x, letter)
+            if bars.extra_count or bars.layer2 is not None:
+                raise DesignInputError(f"column bars are one size in one ring, got {x!r}")
+            stored[storey] = {
+                "storey_id": storey,
+                "count": bars.count,
+                "diameter_mm": bars.diameter_mm,
+            }
+        else:
+            raise DesignInputError(f'column bars on {storey}: give a label such as "8Y20"')
+    order = [s.id for s in project.storeys]
+    return [stored[k] for k in sorted(stored, key=lambda k: order.index(k) if k in order else -1)]
 
 
 def preview_delete(project: Project, element_ids: Sequence[str]) -> DeletePreview:

@@ -71,6 +71,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -312,6 +319,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -639,6 +653,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -1049,6 +1070,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -1542,6 +1570,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -2035,6 +2070,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -2544,6 +2586,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -3036,6 +3085,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -3526,6 +3582,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -3939,6 +4002,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -4416,6 +4486,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -5203,6 +5280,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -6626,6 +6710,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -8146,6 +8237,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -9890,6 +9988,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -11634,6 +11739,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -13373,6 +13485,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -14929,6 +15048,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -16549,6 +16675,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -18169,6 +18302,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -19786,6 +19926,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -21517,6 +21664,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -23362,6 +23516,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -25090,6 +25251,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -26940,6 +27108,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -28793,6 +28968,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -30636,6 +30818,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [

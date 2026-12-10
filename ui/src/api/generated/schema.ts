@@ -1793,6 +1793,11 @@ export interface components {
             angle_deg: number;
             /** B Mm */
             b_mm: number;
+            /**
+             * Bars
+             * @default []
+             */
+            bars: components["schemas"]["StoreyBars"][];
             /** H Mm */
             h_mm: number;
             /** Id */
@@ -1802,12 +1807,53 @@ export interface components {
              * @enum {string}
              */
             kind: "column";
+            /**
+             * Link Mm
+             * @default []
+             */
+            link_mm: components["schemas"]["StoreyLink"][];
             /** Node */
             node: string;
             /** Storey From */
             storey_from: string;
             /** Storey To */
             storey_to: string;
+        };
+        /**
+         * ColumnDetailing
+         * @description Column detailing inputs for the building design (founder, spec 20 step 2): smallest bar
+         *     Y16 and largest Y32 by default (practice), link size, maximum aggregate, and EC2 φef
+         *     (default 2.0, VERIFY). Part of the design basis; a change marks the columns alone.
+         */
+        ColumnDetailing: {
+            /**
+             * Aggregate Mm
+             * @default 20
+             */
+            aggregate_mm: number;
+            /**
+             * Creep Ratio
+             * @default 2
+             */
+            creep_ratio: number;
+            /**
+             * Link Mm
+             * @default 8
+             * @enum {number}
+             */
+            link_mm: 6 | 8 | 10 | 12;
+            /**
+             * Max Bar Mm
+             * @default 32
+             * @enum {number}
+             */
+            max_bar_mm: 12 | 16 | 20 | 25 | 32 | 40;
+            /**
+             * Min Bar Mm
+             * @default 16
+             * @enum {number}
+             */
+            min_bar_mm: 12 | 16 | 20 | 25 | 32 | 40;
         };
         /** ColumnLoadRowOut */
         ColumnLoadRowOut: {
@@ -1998,6 +2044,13 @@ export interface components {
              *       },
              *       "client": "",
              *       "code": "BS8110",
+             *       "column_detailing": {
+             *         "aggregate_mm": 20,
+             *         "creep_ratio": 2,
+             *         "link_mm": 8,
+             *         "max_bar_mm": 32,
+             *         "min_bar_mm": 16
+             *       },
              *       "covers": {
              *         "beam_mm": 30,
              *         "column_mm": 40,
@@ -3518,6 +3571,13 @@ export interface components {
              *       },
              *       "client": "",
              *       "code": "BS8110",
+             *       "column_detailing": {
+             *         "aggregate_mm": 20,
+             *         "creep_ratio": 2,
+             *         "link_mm": 8,
+             *         "max_bar_mm": 32,
+             *         "min_bar_mm": 16
+             *       },
              *       "covers": {
              *         "beam_mm": 30,
              *         "column_mm": 40,
@@ -3657,6 +3717,16 @@ export interface components {
              * @enum {string}
              */
             code: "BS8110" | "EC2";
+            /**
+             * @default {
+             *       "aggregate_mm": 20,
+             *       "creep_ratio": 2,
+             *       "link_mm": 8,
+             *       "max_bar_mm": 32,
+             *       "min_bar_mm": 16
+             *     }
+             */
+            column_detailing: components["schemas"]["ColumnDetailing"];
             /** Concrete Unit Weight Kn Per M3 */
             concrete_unit_weight_kN_per_m3?: number | null;
             /**
@@ -4384,6 +4454,25 @@ export interface components {
             name: string;
         };
         /**
+         * StoreyBars
+         * @description The engineer's column bars on one storey (founder, spec 20 step 2: steel steps down the
+         *     height): count and size, checked by the design, never replaced.
+         */
+        StoreyBars: {
+            /**
+             * Count
+             * @enum {integer}
+             */
+            count: 4 | 6 | 8 | 12;
+            /**
+             * Diameter Mm
+             * @enum {number}
+             */
+            diameter_mm: 10 | 12 | 16 | 20 | 25 | 32 | 40;
+            /** Storey Id */
+            storey_id: string;
+        };
+        /**
          * StoreyIn
          * @description A storey's name and height (length unit); its level is stacked by the engine.
          */
@@ -4392,6 +4481,16 @@ export interface components {
             height: number;
             /** Name */
             name: string;
+        };
+        /**
+         * StoreyLink
+         * @description The engineer's column link size on one storey (spec 20 step 2).
+         */
+        StoreyLink: {
+            /** Link Mm */
+            link_mm: number;
+            /** Storey Id */
+            storey_id: string;
         };
         /** StoreyOrderRequest */
         StoreyOrderRequest: {

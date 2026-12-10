@@ -74,6 +74,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -405,6 +412,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -433,7 +447,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -810,6 +826,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -844,7 +867,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -854,7 +879,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -1279,6 +1306,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -1319,7 +1353,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -1329,7 +1365,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -1339,7 +1377,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -1812,6 +1852,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -1858,7 +1905,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -1868,7 +1917,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -1878,7 +1929,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -1888,7 +1941,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -2409,6 +2464,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -2461,7 +2523,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -2471,7 +2535,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -2481,7 +2547,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -2491,7 +2559,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -2501,7 +2571,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -3070,6 +3142,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -3128,7 +3207,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3138,7 +3219,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3148,7 +3231,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3158,7 +3243,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3168,7 +3255,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3178,7 +3267,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -3799,6 +3890,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -3857,7 +3955,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3867,7 +3967,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3877,7 +3979,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3887,7 +3991,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3897,7 +4003,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3907,7 +4015,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -4606,6 +4716,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -4664,7 +4781,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -4674,7 +4793,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -4684,7 +4805,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -4694,7 +4817,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -4704,7 +4829,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -4714,7 +4841,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -5489,6 +5618,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -5547,7 +5683,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5557,7 +5695,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5567,7 +5707,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5577,7 +5719,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5587,7 +5731,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5597,7 +5743,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -6448,6 +6596,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -6506,7 +6661,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -6516,7 +6673,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -6526,7 +6685,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -6536,7 +6697,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -6546,7 +6709,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -6556,7 +6721,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -7483,6 +7650,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -7541,7 +7715,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -7551,7 +7727,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -7561,7 +7739,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -7571,7 +7751,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -7581,7 +7763,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -7591,7 +7775,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -8594,6 +8780,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -8652,7 +8845,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -8662,7 +8857,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -8672,7 +8869,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -8682,7 +8881,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -8692,7 +8893,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -8702,7 +8905,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -9821,6 +10026,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -9879,7 +10091,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9889,7 +10103,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9899,7 +10115,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9909,7 +10127,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9919,7 +10139,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9929,7 +10151,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -11159,6 +11383,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -11217,7 +11448,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -11227,7 +11460,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -11237,7 +11472,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -11247,7 +11484,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -11257,7 +11496,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -11267,7 +11508,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -12642,6 +12885,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -12700,7 +12950,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -12710,7 +12962,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -12720,7 +12974,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -12730,7 +12986,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -12740,7 +12998,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -12750,7 +13010,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -14268,6 +14530,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -14326,7 +14595,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -14336,7 +14607,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -14346,7 +14619,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -14356,7 +14631,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -14366,7 +14643,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -14376,7 +14655,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -15894,6 +16175,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -15952,7 +16240,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -15962,7 +16252,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -15972,7 +16264,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -15982,7 +16276,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -15992,7 +16288,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -16002,7 +16300,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -17548,6 +17848,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -17606,7 +17913,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -17616,7 +17925,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -17626,7 +17937,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -17636,7 +17949,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -17646,7 +17961,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -17656,7 +17973,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -19217,6 +19536,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -19275,7 +19601,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -19285,7 +19613,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -19295,7 +19625,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -19305,7 +19637,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -19315,7 +19649,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -19325,7 +19661,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -21030,6 +21368,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -21088,7 +21433,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -21098,7 +21445,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -21108,7 +21457,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -21118,7 +21469,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -21128,7 +21481,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -21138,7 +21493,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -21325,9 +21682,9 @@
           "results": [
             {
               "element_id": "C1",
-              "status": "not_designed",
-              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f02626d4ff23807e4eca714cc8a9293c4eac9de6e2287be89985c6901d242c0c",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -21383,14 +21740,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C2",
-              "status": "not_designed",
-              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f8d11b8caf9a84ab013f7a76d66ec825205ff0a598fbc96cc2d87bce1470e9be",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -21446,14 +21843,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C3",
-              "status": "not_designed",
-              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "c45b959222d1b943a7761630428a4c59ca99cb89b94e7cb7d95aba24cb915eb1",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -21529,14 +21966,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": -7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C4",
-              "status": "not_designed",
-              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "d64a648f8de4d8b373b0c3aecb7c562b7cae07d26ed2a49491755a3e084c737e",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -21612,14 +22089,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": 7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C5",
-              "status": "not_designed",
-              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "a1fc7493c184827c1c4f9188253cd30a306905516c735af7c4b29639d7480be7",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -21675,14 +22192,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C6",
-              "status": "not_designed",
-              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "2f84f2fe330beb5da7969d8d61718ca91c97f76bf1f6a34d0d50129ffeb15e96",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -21738,6 +22295,46 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
@@ -24709,7 +25306,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C2",
@@ -24745,7 +25342,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C3",
@@ -24781,7 +25378,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C4",
@@ -24817,7 +25414,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C5",
@@ -24853,7 +25450,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C6",
@@ -24889,7 +25486,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             }
           ],
           "beams": [
@@ -28156,6 +28753,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -28214,7 +28818,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -28224,7 +28830,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -28234,7 +28842,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -28244,7 +28854,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -28254,7 +28866,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -28264,7 +28878,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -28456,9 +29072,9 @@
           "results": [
             {
               "element_id": "C1",
-              "status": "not_designed",
-              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f02626d4ff23807e4eca714cc8a9293c4eac9de6e2287be89985c6901d242c0c",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -28514,14 +29130,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C2",
-              "status": "not_designed",
-              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f8d11b8caf9a84ab013f7a76d66ec825205ff0a598fbc96cc2d87bce1470e9be",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -28577,14 +29233,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C3",
-              "status": "not_designed",
-              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "c45b959222d1b943a7761630428a4c59ca99cb89b94e7cb7d95aba24cb915eb1",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -28660,14 +29356,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": -7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C4",
-              "status": "not_designed",
-              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "d64a648f8de4d8b373b0c3aecb7c562b7cae07d26ed2a49491755a3e084c737e",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -28743,14 +29479,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": 7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C5",
-              "status": "not_designed",
-              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "a1fc7493c184827c1c4f9188253cd30a306905516c735af7c4b29639d7480be7",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -28806,14 +29582,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C6",
-              "status": "not_designed",
-              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "2f84f2fe330beb5da7969d8d61718ca91c97f76bf1f6a34d0d50129ffeb15e96",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -28869,6 +29685,46 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
@@ -31840,7 +32696,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C2",
@@ -31876,7 +32732,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C3",
@@ -31912,7 +32768,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C4",
@@ -31948,7 +32804,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C5",
@@ -31984,7 +32840,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C6",
@@ -32020,7 +32876,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             }
           ],
           "beams": [
@@ -35430,6 +36286,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -35488,7 +36351,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -35498,7 +36363,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -35508,7 +36375,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -35518,7 +36387,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -35528,7 +36399,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -35538,7 +36411,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -35730,9 +36605,9 @@
           "results": [
             {
               "element_id": "C1",
-              "status": "not_designed",
-              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f02626d4ff23807e4eca714cc8a9293c4eac9de6e2287be89985c6901d242c0c",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -35788,14 +36663,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C2",
-              "status": "not_designed",
-              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f8d11b8caf9a84ab013f7a76d66ec825205ff0a598fbc96cc2d87bce1470e9be",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -35851,14 +36766,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C3",
-              "status": "not_designed",
-              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "c45b959222d1b943a7761630428a4c59ca99cb89b94e7cb7d95aba24cb915eb1",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -35934,14 +36889,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": -7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C4",
-              "status": "not_designed",
-              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "d64a648f8de4d8b373b0c3aecb7c562b7cae07d26ed2a49491755a3e084c737e",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -36017,14 +37012,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": 7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C5",
-              "status": "not_designed",
-              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "a1fc7493c184827c1c4f9188253cd30a306905516c735af7c4b29639d7480be7",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -36080,14 +37115,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C6",
-              "status": "not_designed",
-              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "2f84f2fe330beb5da7969d8d61718ca91c97f76bf1f6a34d0d50129ffeb15e96",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -36143,6 +37218,46 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
@@ -39103,7 +40218,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C2",
@@ -39139,7 +40254,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C3",
@@ -39175,7 +40290,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C4",
@@ -39211,7 +40326,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C5",
@@ -39247,7 +40362,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C6",
@@ -39283,7 +40398,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             }
           ],
           "beams": [
@@ -42253,6 +43368,13 @@
             "assumed_bar_mm": 12.0,
             "min_bar_mm": 10.0,
             "max_bar_mm": 20
+          },
+          "column_detailing": {
+            "creep_ratio": 2.0,
+            "min_bar_mm": 16.0,
+            "max_bar_mm": 32.0,
+            "link_mm": 8.0,
+            "aggregate_mm": 20.0
           }
         }
       },
@@ -42322,6 +43444,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 20.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -42380,7 +43509,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -42390,7 +43521,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -42400,7 +43533,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -42410,7 +43545,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -42420,7 +43557,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -42430,7 +43569,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -42622,9 +43763,9 @@
           "results": [
             {
               "element_id": "C1",
-              "status": "not_designed",
-              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f02626d4ff23807e4eca714cc8a9293c4eac9de6e2287be89985c6901d242c0c",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -42680,14 +43821,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C2",
-              "status": "not_designed",
-              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f8d11b8caf9a84ab013f7a76d66ec825205ff0a598fbc96cc2d87bce1470e9be",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -42743,14 +43924,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C3",
-              "status": "not_designed",
-              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "c45b959222d1b943a7761630428a4c59ca99cb89b94e7cb7d95aba24cb915eb1",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -42826,14 +44047,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": -7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C4",
-              "status": "not_designed",
-              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "d64a648f8de4d8b373b0c3aecb7c562b7cae07d26ed2a49491755a3e084c737e",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -42909,14 +44170,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": 7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C5",
-              "status": "not_designed",
-              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "a1fc7493c184827c1c4f9188253cd30a306905516c735af7c4b29639d7480be7",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -42972,14 +44273,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C6",
-              "status": "not_designed",
-              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "2f84f2fe330beb5da7969d8d61718ca91c97f76bf1f6a34d0d50129ffeb15e96",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -43035,6 +44376,46 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
@@ -45658,6 +47039,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 20.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [],
@@ -45716,7 +47104,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -45726,7 +47116,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -45736,7 +47128,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -45746,7 +47140,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -45756,7 +47152,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -45766,7 +47164,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -45958,9 +47358,9 @@
           "results": [
             {
               "element_id": "C1",
-              "status": "not_designed",
-              "input_hash": "d9571c8bd5f1ae493302c989374c9d8f2dce1369e200643c5c527f1595f3ad58",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f02626d4ff23807e4eca714cc8a9293c4eac9de6e2287be89985c6901d242c0c",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -46016,14 +47416,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C2",
-              "status": "not_designed",
-              "input_hash": "07e93a9c24ad57682e03c205ff5893a73742953df1e2ef448b8c2f4965ba7e1a",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "f8d11b8caf9a84ab013f7a76d66ec825205ff0a598fbc96cc2d87bce1470e9be",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -46079,14 +47519,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": 10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C3",
-              "status": "not_designed",
-              "input_hash": "1162f652e9494d61079fa3782ec1c9c93015147111628ab93af7b9475f8962ea",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "c45b959222d1b943a7761630428a4c59ca99cb89b94e7cb7d95aba24cb915eb1",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -46162,14 +47642,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": -7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C4",
-              "status": "not_designed",
-              "input_hash": "a62ef31e0940222ae2c4bb1688d3e4af1afd768885f2fbb649744433900b2c15",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "d64a648f8de4d8b373b0c3aecb7c562b7cae07d26ed2a49491755a3e084c737e",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -46245,14 +47765,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.6791054095555111,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 105.82377480468757,
+                      "Mx_kNm": 14.51308814273073,
+                      "My_kNm": 6.321127078425847,
+                      "slender": false,
+                      "bars": "4Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.6791054095555111,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 105.82377480468757,
+                    "qk_kN": 40.259399414062486,
+                    "qk_reduced_kN": 40.259399414062486,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 212.56832378906256
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 105.82377480468757
+                      }
+                    ],
+                    "Mx_kNm": 7.256544071365365,
+                    "My_kNm": -3.1605635392129234
+                  }
                 }
               }
             },
             {
               "element_id": "C5",
-              "status": "not_designed",
-              "input_hash": "42edba5a21e014ba7bb1c9fdfa6dc32874b2b24987bcfc0e4fd74a969bb4c3b6",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "a1fc7493c184827c1c4f9188253cd30a306905516c735af7c4b29639d7480be7",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -46308,14 +47868,54 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": -4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
             {
               "element_id": "C6",
-              "status": "not_designed",
-              "input_hash": "f6c5696c25e1afef87d9ebcceb74f23af04f21c96879ce02280382152aab33fb",
-              "run_status": "not_designed",
+              "status": "pass",
+              "input_hash": "2f84f2fe330beb5da7969d8d61718ca91c97f76bf1f6a34d0d50129ffeb15e96",
+              "run_status": "pass",
               "data": {
                 "kind": "column",
                 "sections": [
@@ -46371,6 +47971,46 @@
                       "kN": 4.4436
                     }
                   ]
+                },
+                "design": {
+                  "b_mm": 230.0,
+                  "h_mm": 230.0,
+                  "max_utilisation": 0.8786830243976381,
+                  "storeys": [
+                    {
+                      "storey_id": "S1",
+                      "case": "Nmin, emin about x",
+                      "N_kN": 49.7361,
+                      "Mx_kNm": 8.00648820637361,
+                      "My_kNm": 20.94738561620454,
+                      "slender": false,
+                      "bars": "6Y16",
+                      "links": "φ8 @ 175 (2 × 2 legs)",
+                      "engineer_bars": false,
+                      "utilisation": 0.8786830243976381,
+                      "status": "pass"
+                    }
+                  ],
+                  "base": {
+                    "storey_id": "S1",
+                    "gk_kN": 49.7361,
+                    "qk_kN": 16.875,
+                    "qk_reduced_kN": 16.875,
+                    "axial": [
+                      {
+                        "case": "Nmax",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 96.63054
+                      },
+                      {
+                        "case": "Nmin",
+                        "combination": "ULS 1: dead + imposed",
+                        "N_kN": 49.7361
+                      }
+                    ],
+                    "Mx_kNm": 4.003244103186805,
+                    "My_kNm": -10.47369280810227
+                  }
                 }
               }
             },
@@ -49331,7 +50971,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C2",
@@ -49367,7 +51007,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C3",
@@ -49403,7 +51043,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C4",
@@ -49439,7 +51079,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C5",
@@ -49475,7 +51115,7 @@
                   "y_mm": 115.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             },
             {
               "id": "C6",
@@ -49511,7 +51151,7 @@
                   "y_mm": 4615.0
                 }
               ],
-              "status": "not_designed"
+              "status": "pass"
             }
           ],
           "beams": [

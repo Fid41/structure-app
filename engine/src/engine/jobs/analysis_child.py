@@ -1,5 +1,6 @@
 """The analysis job's child process (spec 17 step 2b-2): it analyses and, for a design job,
-designs the beams from the same takedown (spec 18) and the slabs (spec 19).
+designs the beams from the same takedown (spec 18), the slabs (spec 19) and the columns
+(spec 20).
 
 Receives the project as JSON, runs the takedown (progress per storey), builds the stored
 results and encodes the calc traces, and sends back one message. Imports no session, file
@@ -17,6 +18,7 @@ from engine.analysis.run_results import output_of, with_designs
 from engine.analysis.takedown import takedown
 from engine.codes import get_code
 from engine.design.beam_designer import design_beams
+from engine.design.column_designer import design_columns
 from engine.design.errors import DesignInputError
 from engine.design.slab_designer import design_slabs
 from engine.io.traces import encode_trace
@@ -35,9 +37,12 @@ def child_main(project_json: str, out: Connection, design: bool = False) -> None
         result = takedown(project, code, progress)
         out.send(("progress", total - 1, total, "Storing results"))
         output = output_of(project, result, input_hashes(project))
-        if design:  # spec 18 beams (from this same takedown's envelopes), spec 19 slabs
+        if design:  # spec 18 beams (from this same takedown's envelopes), 19 slabs, 20 columns
             beams = design_beams(project, code, result)
-            output = with_designs(output, (*beams, *design_slabs(project, code)))
+            slabs = design_slabs(project, code)
+            out.send(("progress", total - 1, total, "Designing columns"))
+            columns = design_columns(project, code, result)
+            output = with_designs(output, (*beams, *slabs, *columns))
         traces = {k: encode_trace(output.hashes[k], v) for k, v in output.steps.items()}
         out.send(("done", [r.model_dump_json() for r in output.results], traces))
     except (AnalysisInputError, DesignInputError) as error:

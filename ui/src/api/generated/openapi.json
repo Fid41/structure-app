@@ -1905,6 +1905,14 @@
             "title": "B Mm",
             "type": "number"
           },
+          "bars": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/StoreyBars"
+            },
+            "title": "Bars",
+            "type": "array"
+          },
           "h_mm": {
             "exclusiveMinimum": 0.0,
             "title": "H Mm",
@@ -1922,6 +1930,14 @@
             "default": "column",
             "title": "Kind",
             "type": "string"
+          },
+          "link_mm": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/StoreyLink"
+            },
+            "title": "Link Mm",
+            "type": "array"
           },
           "node": {
             "maxLength": 64,
@@ -1954,6 +1970,65 @@
           "h_mm"
         ],
         "title": "Column",
+        "type": "object"
+      },
+      "ColumnDetailing": {
+        "additionalProperties": false,
+        "description": "Column detailing inputs for the building design (founder, spec 20 step 2): smallest bar\nY16 and largest Y32 by default (practice), link size, maximum aggregate, and EC2 φef\n(default 2.0, VERIFY). Part of the design basis; a change marks the columns alone.",
+        "properties": {
+          "aggregate_mm": {
+            "default": 20.0,
+            "maximum": 40.0,
+            "minimum": 10.0,
+            "title": "Aggregate Mm",
+            "type": "number"
+          },
+          "creep_ratio": {
+            "default": 2.0,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Creep Ratio",
+            "type": "number"
+          },
+          "link_mm": {
+            "default": 8.0,
+            "enum": [
+              6.0,
+              8.0,
+              10.0,
+              12.0
+            ],
+            "title": "Link Mm",
+            "type": "number"
+          },
+          "max_bar_mm": {
+            "default": 32.0,
+            "enum": [
+              12.0,
+              16.0,
+              20.0,
+              25.0,
+              32.0,
+              40.0
+            ],
+            "title": "Max Bar Mm",
+            "type": "number"
+          },
+          "min_bar_mm": {
+            "default": 16.0,
+            "enum": [
+              12.0,
+              16.0,
+              20.0,
+              25.0,
+              32.0,
+              40.0
+            ],
+            "title": "Min Bar Mm",
+            "type": "number"
+          }
+        },
+        "title": "ColumnDetailing",
         "type": "object"
       },
       "ColumnLoadRowOut": {
@@ -2396,6 +2471,13 @@
               },
               "client": "",
               "code": "BS8110",
+              "column_detailing": {
+                "aggregate_mm": 20.0,
+                "creep_ratio": 2.0,
+                "link_mm": 8.0,
+                "max_bar_mm": 32.0,
+                "min_bar_mm": 16.0
+              },
               "covers": {
                 "beam_mm": 30.0,
                 "column_mm": 40.0,
@@ -6265,6 +6347,13 @@
               },
               "client": "",
               "code": "BS8110",
+              "column_detailing": {
+                "aggregate_mm": 20.0,
+                "creep_ratio": 2.0,
+                "link_mm": 8.0,
+                "max_bar_mm": 32.0,
+                "min_bar_mm": 16.0
+              },
               "covers": {
                 "beam_mm": 30.0,
                 "column_mm": 40.0,
@@ -6467,6 +6556,16 @@
             ],
             "title": "Code",
             "type": "string"
+          },
+          "column_detailing": {
+            "$ref": "#/components/schemas/ColumnDetailing",
+            "default": {
+              "aggregate_mm": 20.0,
+              "creep_ratio": 2.0,
+              "link_mm": 8.0,
+              "max_bar_mm": 32.0,
+              "min_bar_mm": 16.0
+            }
           },
           "concrete_unit_weight_kN_per_m3": {
             "anyOf": [
@@ -8307,6 +8406,49 @@
         "title": "Storey",
         "type": "object"
       },
+      "StoreyBars": {
+        "additionalProperties": false,
+        "description": "The engineer's column bars on one storey (founder, spec 20 step 2: steel steps down the\nheight): count and size, checked by the design, never replaced.",
+        "properties": {
+          "count": {
+            "enum": [
+              4,
+              6,
+              8,
+              12
+            ],
+            "title": "Count",
+            "type": "integer"
+          },
+          "diameter_mm": {
+            "enum": [
+              10.0,
+              12.0,
+              16.0,
+              20.0,
+              25.0,
+              32.0,
+              40.0
+            ],
+            "title": "Diameter Mm",
+            "type": "number"
+          },
+          "storey_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "storey_id",
+          "count",
+          "diameter_mm"
+        ],
+        "title": "StoreyBars",
+        "type": "object"
+      },
       "StoreyIn": {
         "additionalProperties": false,
         "description": "A storey's name and height (length unit); its level is stacked by the engine.",
@@ -8327,6 +8469,30 @@
           "height"
         ],
         "title": "StoreyIn",
+        "type": "object"
+      },
+      "StoreyLink": {
+        "additionalProperties": false,
+        "description": "The engineer's column link size on one storey (spec 20 step 2).",
+        "properties": {
+          "link_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Link Mm",
+            "type": "number"
+          },
+          "storey_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Storey Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "storey_id",
+          "link_mm"
+        ],
+        "title": "StoreyLink",
         "type": "object"
       },
       "StoreyOrderRequest": {

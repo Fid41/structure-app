@@ -112,9 +112,11 @@ def test_design_job_designs_the_beams_and_stores_the_analysis(
     assert isinstance(design, dict) and design["sections"]
     trace = session.trace(beams[0])
     assert trace is not None
-    # the columns keep their analysis results from the same run
+    # the columns are designed too (spec 20 step 2a) and keep their analysis data alongside
     c = column(building, 0, 0)
-    assert results[c].status == "not_designed" and "base" in results[c].data
+    assert results[c].status in ("pass", "fail") and "base" in results[c].data
+    column_design = results[c].data["design"]
+    assert isinstance(column_design, dict) and column_design["storeys"]
     # a re-run after a design designs again
     session.apply("Edit", ok(cmd.set_property(session.current().project, [c], "b_mm", 400)))
     rerun = finished(session.analysis_jobs, session.start_analysis("rerun_stale"))

@@ -83,12 +83,16 @@ def design_column_section(
     8 or 12 bars within the bar sizes allowed that passes everything (ties: fewer bars); none
     passing → the arrangement with the most steel that fits, failing."""
 
+    n_max = max(c.N_N for c in actions.axial)
+
+    def detailing(
+        section: ColumnSection, engineer: bool
+    ) -> tuple[tuple[CalcStep, ...], EC2ColumnLinks]:
+        return check_column_detailing(section, materials, inputs, code, actions, n_max, engineer)
+
     def run(section: ColumnSection, engineer: bool) -> EC2ColumnSectionDesign:
         design = design_column(section, materials, actions, code, creep_ratio)
-        n_max = max(c.N_N for c in actions.axial)
-        steps, links = check_column_detailing(
-            section, materials, inputs, code, actions, n_max, engineer
-        )
+        steps, links = detailing(section, engineer)
         label = f"{section.bar_count}{inputs.bar_mark}{section.bar_mm:g}"
         return EC2ColumnSectionDesign(section, design, steps, links, label, engineer)
 
@@ -101,18 +105,20 @@ def design_column_section(
     options = sorted(
         ((n, d) for n in BARS_PER_FACE for d in sizes), key=lambda nd: (nd[0] * nd[1] ** 2, nd[0])
     )
-    last: EC2ColumnSectionDesign | None = None
+    last: ColumnSection | None = None
     for n, d in options:
         section = _section(b_mm, h_mm, inputs, n, d)
         if section is None:
             continue
+        last = section
+        if status_from_steps(detailing(section, False)[0]) != "pass":
+            continue  # detailing first: it is cheap, and the strength check is not
         result = run(section, engineer=False)
         if result.status == "pass":
             return result
-        last = result
     if last is None:
         raise DesignInputError(f"no bar arrangement fits a {b_mm:g} × {h_mm:g} column")
-    return last
+    return run(last, engineer=False)
 
 
 def _section(

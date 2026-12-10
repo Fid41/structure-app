@@ -146,6 +146,7 @@ class Project(Frozen):
 
         # References are known now (checked above).
         _no_duplicate_columns(self.elements, [s.id for s in self.storeys])
+        _column_overrides_spanned(self.elements, [s.id for s in self.storeys])
         node_map = {n.id: n for n in self.nodes}
         _no_overlapping_beams(self.elements, node_map)
         _no_overlapping_walls(self.elements, node_map, [s.id for s in self.storeys])
@@ -266,6 +267,18 @@ def _no_duplicate_columns(elements: Sequence[Element], storey_order: list[str]) 
                     f"{e.id} duplicates {other.id}: same node {e.node} on overlapping storeys"
                 )
         seen.setdefault(e.node, []).append((e, low, high))
+
+
+def _column_overrides_spanned(elements: Sequence[Element], storey_order: list[str]) -> None:
+    """A column's per-storey bars and links name storeys it spans (spec 20 step 2)."""
+    for e in elements:
+        if not isinstance(e, Column):
+            continue
+        low, high = sorted((storey_order.index(e.storey_from), storey_order.index(e.storey_to)))
+        spanned = set(storey_order[low : high + 1])
+        for storey_id in [b.storey_id for b in e.bars] + [k.storey_id for k in e.link_mm]:
+            if storey_id not in spanned:
+                raise ValueError(f"{e.id} does not span storey {storey_id}")
 
 
 def _no_overlapping_beams(elements: Sequence[Element], nodes: dict[str, Node]) -> None:

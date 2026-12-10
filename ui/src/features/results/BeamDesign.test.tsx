@@ -83,7 +83,8 @@ describe("Design", () => {
       () => expect(statusBar()).toHaveTextContent("Designed 5 elements · 3 warnings"),
       WAIT,
     );
-    expect(statusBar()).toHaveTextContent("✗ Fails 2");
+    // B1, B2 and the 230 × 230 column C1 under B1's 78 kN·m (columns designed since 20-2a)
+    expect(statusBar()).toHaveTextContent("✗ Fails 3");
     const jobs = engine.calls.filter((c) => c.path.startsWith("/api/v1/jobs/"));
     expect(jobs.map((c) => `${c.method} ${c.path}`)).toEqual([
       "POST /api/v1/jobs/design",

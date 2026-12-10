@@ -37,6 +37,9 @@ Element = Beam | Column | Foundation | Slab | Wall
 # on the edge conditions), edge overrides become load inputs: drop them from here
 # (test_edge_overrides_do_not_change_the_load_distribution guards this).
 DESIGN_ONLY_SLAB_FIELDS = frozenset({"edge_overrides"})
+# A column's per-storey bars and links are its own design inputs (spec 20 step 2): they mark
+# the column alone, not what it loads.
+DESIGN_ONLY_COLUMN_FIELDS = frozenset({"bars", "link_mm"})
 JsonObject = dict[str, object]
 
 
@@ -69,9 +72,14 @@ def dependency_graph(project: Project) -> DependencyGraph:
 
     def own(e: Element) -> JsonObject:
         """What an element passes down the load path (a slab without its design-only inputs)."""
-        record = e.model_dump(
-            mode="json", exclude=set(DESIGN_ONLY_SLAB_FIELDS) if isinstance(e, Slab) else None
+        design_only = (
+            DESIGN_ONLY_SLAB_FIELDS
+            if isinstance(e, Slab)
+            else DESIGN_ONLY_COLUMN_FIELDS
+            if isinstance(e, Column)
+            else None
         )
+        record = e.model_dump(mode="json", exclude=set(design_only) if design_only else None)
         data: JsonObject = {"record": record, "loads": loads_on[e.id]}
         if isinstance(e, Beam | Column | Wall):
             data["nodes"] = [nodes[n] for n in _element_nodes(e)]
@@ -83,8 +91,10 @@ def dependency_graph(project: Project) -> DependencyGraph:
         return data
 
     def geometry(e: Element) -> JsonObject:
-        """What a supported element's design uses of a support: its record and plan nodes."""
-        data: JsonObject = {"record": e.model_dump(mode="json")}
+        """What a supported element's design uses of a support: its record (without a
+        column's own design-only inputs) and plan nodes."""
+        exclude = set(DESIGN_ONLY_COLUMN_FIELDS) if isinstance(e, Column) else None
+        data: JsonObject = {"record": e.model_dump(mode="json", exclude=exclude)}
         if isinstance(e, Beam | Column | Wall):
             data["nodes"] = [nodes[n] for n in _element_nodes(e)]
         return data
@@ -150,6 +160,13 @@ def dependency_graph(project: Project) -> DependencyGraph:
     local: dict[str, JsonObject] = {
         s: {"design": design_only(slab), "detailing": detailing} for s, slab in slab_by_id.items()
     }
+    column_detailing = project.settings.column_detailing.model_dump(mode="json")
+    for e in elements.values():
+        if isinstance(e, Column):
+            local[e.id] = {
+                "design": e.model_dump(mode="json", include=set(DESIGN_ONLY_COLUMN_FIELDS)),
+                "detailing": column_detailing,
+            }
     for slab_id, related in _slab_neighbours(elements, nodes).items():
         local[slab_id]["neighbours"] = sorted(
             _canonical(

@@ -169,6 +169,32 @@ COLUMN_ANGLE_MIN_deg = -90.0
 COLUMN_ANGLE_MAX_deg = 90.0
 
 
+COLUMN_BAR_COUNTS = (4, 6, 8, 12)  # symmetric layouts (founder, spec 20)
+COLUMN_MIN_BAR_MM = 12.0  # BS 8110 cl. 3.12.5.3 / EC2 cl. 9.5.2(1): the hard minimum
+
+
+class StoreyBars(Frozen):
+    """The engineer's column bars on one storey (founder, spec 20 step 2: steel steps down the
+    height): count and size, checked by the design, never replaced."""
+
+    storey_id: Id
+    count: Literal[4, 6, 8, 12]
+    diameter_mm: BarSize
+
+    @model_validator(mode="after")
+    def _minimum(self) -> Self:
+        if self.diameter_mm < COLUMN_MIN_BAR_MM:
+            raise ValueError(f"column bars must be at least {COLUMN_MIN_BAR_MM:g} mm")
+        return self
+
+
+class StoreyLink(Frozen):
+    """The engineer's column link size on one storey (spec 20 step 2)."""
+
+    storey_id: Id
+    link_mm: Annotated[float, Field(gt=0, allow_inf_nan=False)]
+
+
 class Column(Frozen):
     """`b_mm` runs along the column's own x axis, turned `angle_deg` anticlockwise from plan
     x; `h_mm` across it (spec 10 step 2a, founder)."""
@@ -183,6 +209,23 @@ class Column(Frozen):
     angle_deg: Annotated[
         float, Field(gt=COLUMN_ANGLE_MIN_deg, le=COLUMN_ANGLE_MAX_deg, allow_inf_nan=False)
     ] = 0.0
+    # per storey (founder, spec 20 step 2); a storey not listed is Auto
+    bars: tuple[StoreyBars, ...] = ()
+    link_mm: tuple[StoreyLink, ...] = ()
+
+    @model_validator(mode="after")
+    def _one_per_storey(self) -> Self:
+        for name, items in (("bars", self.bars), ("link_mm", self.link_mm)):
+            storeys = [i.storey_id for i in items]
+            if len(storeys) != len(set(storeys)):
+                raise ValueError(f"{self.id}: {name} given twice for one storey")
+        return self
+
+    def bars_on(self, storey_id: str) -> StoreyBars | None:
+        return next((b for b in self.bars if b.storey_id == storey_id), None)
+
+    def link_on(self, storey_id: str) -> float | None:
+        return next((k.link_mm for k in self.link_mm if k.storey_id == storey_id), None)
 
 
 class Wall(Frozen):

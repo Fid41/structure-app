@@ -98,6 +98,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -692,6 +699,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -1376,6 +1390,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -1443,7 +1464,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -2143,6 +2166,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -2225,7 +2255,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -2235,7 +2267,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             }
           ],
           "loads": {
@@ -2987,6 +3021,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -3069,7 +3110,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3079,7 +3122,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -3898,6 +3943,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -3980,7 +4032,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -3990,7 +4044,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -4916,6 +4972,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -4998,7 +5061,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -5008,7 +5073,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -5039,7 +5106,7 @@
             {
               "element_id": "C1",
               "status": "not_designed",
-              "input_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
+              "input_hash": "776de23ced982086325793dfcd6ffd6dc27e673cec62c44cbecb9cba65d4b0db",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -5078,7 +5145,7 @@
             {
               "element_id": "C2",
               "status": "not_designed",
-              "input_hash": "4233adc04e8438dda68568a113d853827f986241fa129b088485d301c1d252cf",
+              "input_hash": "5447b018e22874c4c83c0d9d5d1aa139d3dc254574c241bda82f18fc6639b868",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -5863,8 +5930,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
-        "current_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
+        "input_hash": "776de23ced982086325793dfcd6ffd6dc27e673cec62c44cbecb9cba65d4b0db",
+        "current_hash": "776de23ced982086325793dfcd6ffd6dc27e673cec62c44cbecb9cba65d4b0db",
         "out_of_date": false,
         "steps": [
           {
@@ -6418,6 +6485,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -6500,7 +6574,9 @@
               "storey_to": "S1",
               "b_mm": 300.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -6510,7 +6586,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -6541,7 +6619,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
+              "input_hash": "776de23ced982086325793dfcd6ffd6dc27e673cec62c44cbecb9cba65d4b0db",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -6580,7 +6658,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "4233adc04e8438dda68568a113d853827f986241fa129b088485d301c1d252cf",
+              "input_hash": "5447b018e22874c4c83c0d9d5d1aa139d3dc254574c241bda82f18fc6639b868",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -7369,8 +7447,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "8b0391adb87942971e3a21396036e04819ffae266d511e0a2a06a6081bb7dc0f",
-        "current_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
+        "input_hash": "776de23ced982086325793dfcd6ffd6dc27e673cec62c44cbecb9cba65d4b0db",
+        "current_hash": "52e88c3559096f57ded9ce1c2ccac7df428a11a09db4d333f8832a370ce3a135",
         "out_of_date": true,
         "steps": [
           {
@@ -7739,6 +7817,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -7821,7 +7906,9 @@
               "storey_to": "S1",
               "b_mm": 300.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -7831,7 +7918,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -7862,7 +7951,7 @@
             {
               "element_id": "C1",
               "status": "not_designed",
-              "input_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
+              "input_hash": "52e88c3559096f57ded9ce1c2ccac7df428a11a09db4d333f8832a370ce3a135",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -7901,7 +7990,7 @@
             {
               "element_id": "C2",
               "status": "not_designed",
-              "input_hash": "17f0c8c3d36bbebf9e0d1cea1ecc5031b33d5ff6ee65f7c479f919d5e64f2171",
+              "input_hash": "421e37d3278097767442138fa0ae4ec8c881bcad89e8e3b4e9dfa3e531bcc1c9",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -8686,8 +8775,8 @@
       "status": 200,
       "response": {
         "element_id": "C1",
-        "input_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
-        "current_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
+        "input_hash": "52e88c3559096f57ded9ce1c2ccac7df428a11a09db4d333f8832a370ce3a135",
+        "current_hash": "52e88c3559096f57ded9ce1c2ccac7df428a11a09db4d333f8832a370ce3a135",
         "out_of_date": false,
         "steps": [
           {
@@ -8966,6 +9055,13 @@
             "assumed_bar_mm": 12.0,
             "min_bar_mm": 10.0,
             "max_bar_mm": 16.0
+          },
+          "column_detailing": {
+            "creep_ratio": 2.0,
+            "min_bar_mm": 16.0,
+            "max_bar_mm": 32.0,
+            "link_mm": 8.0,
+            "aggregate_mm": 20.0
           }
         }
       },
@@ -9035,6 +9131,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -9117,7 +9220,9 @@
               "storey_to": "S1",
               "b_mm": 300.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9127,7 +9232,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -9158,7 +9265,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
+              "input_hash": "52e88c3559096f57ded9ce1c2ccac7df428a11a09db4d333f8832a370ce3a135",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9197,7 +9304,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "17f0c8c3d36bbebf9e0d1cea1ecc5031b33d5ff6ee65f7c479f919d5e64f2171",
+              "input_hash": "421e37d3278097767442138fa0ae4ec8c881bcad89e8e3b4e9dfa3e531bcc1c9",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9353,6 +9460,13 @@
               "assumed_bar_mm": 12.0,
               "min_bar_mm": 10.0,
               "max_bar_mm": 16.0
+            },
+            "column_detailing": {
+              "creep_ratio": 2.0,
+              "min_bar_mm": 16.0,
+              "max_bar_mm": 32.0,
+              "link_mm": 8.0,
+              "aggregate_mm": 20.0
             }
           },
           "grids": [
@@ -9435,7 +9549,9 @@
               "storey_to": "S1",
               "b_mm": 300.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "column",
@@ -9445,7 +9561,9 @@
               "storey_to": "S1",
               "b_mm": 230.0,
               "h_mm": 230.0,
-              "angle_deg": 0.0
+              "angle_deg": 0.0,
+              "bars": [],
+              "link_mm": []
             },
             {
               "kind": "beam",
@@ -9476,7 +9594,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "dbabe0fc0bcc611e8e0376f4d2ba868762e348fae9d8308174acfb473c7bc116",
+              "input_hash": "52e88c3559096f57ded9ce1c2ccac7df428a11a09db4d333f8832a370ce3a135",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",
@@ -9515,7 +9633,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "17f0c8c3d36bbebf9e0d1cea1ecc5031b33d5ff6ee65f7c479f919d5e64f2171",
+              "input_hash": "421e37d3278097767442138fa0ae4ec8c881bcad89e8e3b4e9dfa3e531bcc1c9",
               "run_status": "not_designed",
               "data": {
                 "kind": "column",

@@ -57,6 +57,7 @@ class EC2ColumnDesign:
     steps: tuple[CalcStep, ...]
     axes: tuple[AxisSlenderness, AxisSlenderness]
     cases: tuple[EC2CaseDesign, ...]
+    slender_axes: tuple[ColumnAxis, ...] = ()  # λ ≥ λlim in at least one case
 
     @property
     def status(self) -> ResultStatus:
@@ -129,6 +130,7 @@ class _Design:
         s = section
         self.omega = s.steel_area_mm2 * self.fyd / (s.gross_area_mm2 * self.fcd)
         self.steps: list[CalcStep] = []
+        self.slender: set[ColumnAxis] = set()
 
     def step(
         self,
@@ -177,7 +179,7 @@ class _Design:
         cases = tuple(
             self._case(n.name, n.N_N, floor, axes) for n in self.act.axial for floor in AXES
         )
-        return EC2ColumnDesign(tuple(self.steps), axes, cases)
+        return EC2ColumnDesign(tuple(self.steps), axes, cases, tuple(sorted(self.slender)))
 
     # --- imperfection and slenderness -------------------------------------------------------
 
@@ -295,6 +297,8 @@ class _Design:
         b_f = math.sqrt(1 + 2 * self.omega)
         lam_lim = f.SLENDERNESS_LIMIT_COEFF * a_f * b_f * c / math.sqrt(n) if n > 0 else math.inf
         slender = ax.slenderness >= lam_lim
+        if slender:
+            self.slender.add(ax.axis)
         self.step(
             f"{p}.lambda_lim",
             f"Slenderness limit about {ax.axis}",
