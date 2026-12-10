@@ -911,6 +911,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/columns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Columns */
+        get: operations["get_columns_api_v1_results_columns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/columns.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Columns Csv */
+        get: operations["get_columns_csv_api_v1_results_columns_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/slabs": {
         parameters: {
             query?: never;
@@ -956,6 +990,23 @@ export interface paths {
         put?: never;
         /** Post Beam Calc Sheet */
         post: operations["post_beam_calc_sheet_api_v1_results__element_id__calc_sheet_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{element_id}/column-design": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Column Design */
+        get: operations["get_column_design_api_v1_results__element_id__column_design_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1819,6 +1870,29 @@ export interface components {
             /** Storey To */
             storey_to: string;
         };
+        /** ColumnDesignOut */
+        ColumnDesignOut: {
+            /** Code Label */
+            code_label: string;
+            design: components["schemas"]["DesignResultModel"];
+            /** Element Id */
+            element_id: string;
+            /** Fixes Error */
+            fixes_error: string | null;
+            /**
+             * Fixes State
+             * @enum {string}
+             */
+            fixes_state: "none" | "out_of_date" | "working" | "ready" | "failed";
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Size Text */
+            size_text: string;
+            /** Storeys */
+            storeys: components["schemas"]["ColumnStoreyOut"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["SlabSuggestionOut"][];
+        };
         /**
          * ColumnDetailing
          * @description Column detailing inputs for the building design (founder, spec 20 step 2): smallest bar
@@ -1919,6 +1993,73 @@ export interface components {
             status: "not_designed" | "pass" | "fail" | "out_of_date" | "override_fail";
             /** Storey Ids */
             storey_ids: string[];
+        };
+        /** ColumnRowOut */
+        ColumnRowOut: {
+            /** Bars */
+            bars: string;
+            /** Case */
+            case: string;
+            /** Element Id */
+            element_id: string;
+            /** Engineer Bars */
+            engineer_bars: boolean;
+            /** Links */
+            links: string;
+            /** Mx Text */
+            mx_text: string;
+            /** My Text */
+            my_text: string;
+            /** N Text */
+            n_text: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Size Text */
+            size_text: string;
+            /** Slender */
+            slender: boolean;
+            /** Status */
+            status: string;
+            /** Storey Id */
+            storey_id: string;
+            /** Storey Name */
+            storey_name: string;
+            /** Utilisation Text */
+            utilisation_text: string;
+        };
+        /** ColumnStoreyOut */
+        ColumnStoreyOut: {
+            /** Bars */
+            bars: string;
+            /** Case */
+            case: string;
+            /** Engineer Bars */
+            engineer_bars: boolean;
+            /** Links */
+            links: string;
+            /** Mx Text */
+            mx_text: string;
+            /** My Text */
+            my_text: string;
+            /** N Text */
+            n_text: string;
+            /** Slender */
+            slender: boolean;
+            /** Status */
+            status: string;
+            /** Storey Id */
+            storey_id: string;
+            /** Storey Name */
+            storey_name: string;
+            /** Utilisation Text */
+            utilisation_text: string;
+        };
+        /** ColumnsOut */
+        ColumnsOut: {
+            /** Code Label */
+            code_label: string;
+            /** Rows */
+            rows: components["schemas"]["ColumnRowOut"][];
         };
         /**
          * CombinationRule
@@ -6440,6 +6581,46 @@ export interface operations {
             };
         };
     };
+    get_columns_api_v1_results_columns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColumnsOut"];
+                };
+            };
+        };
+    };
+    get_columns_csv_api_v1_results_columns_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+        };
+    };
     get_slabs_api_v1_results_slabs_get: {
         parameters: {
             query?: never;
@@ -6502,6 +6683,37 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_column_design_api_v1_results__element_id__column_design_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                element_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColumnDesignOut"];
                 };
             };
             /** @description Validation Error */

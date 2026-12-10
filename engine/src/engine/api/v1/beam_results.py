@@ -24,10 +24,11 @@ from engine.codes import get_code
 from engine.design.beam_designer import code_inputs
 from engine.design.beam_sections import SectionSummary
 from engine.io.traces import decode_trace
-from engine.model.elements import Beam, Slab
+from engine.model.elements import Beam, Column, Slab
 from engine.model.project import Project
 from engine.reports.beam_sheet import section_rows
 from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
+from engine.reports.column_sheet import build_column_sheet
 from engine.reports.diagrams import BeamDiagrams, Envelope, PlotPoint
 from engine.reports.sheet_content import utilisation_text
 from engine.reports.slab_sheet import build_slab_sheet
@@ -108,23 +109,34 @@ def _design(data: dict[str, JsonValue]) -> dict[str, Any] | None:
 def _stored(
     request: Request, element_id: str
 ) -> tuple[Project, dict[str, Any], DesignResult, bool]:
+    project, design, result, stale, _ = stored_at(request, element_id)
+    return project, design, result, stale
+
+
+def stored_at(
+    request: Request, element_id: str
+) -> tuple[Project, dict[str, Any], DesignResult, bool, int]:
+    """The element's stored design, its trace, whether it is out of date, and the model
+    revision of the project it was read from."""
     session = session_of(request)
 
-    def run() -> tuple[Project, dict[str, Any], DesignResult, bool]:
+    def run() -> tuple[Project, dict[str, Any], DesignResult, bool, int]:
         with session.lock:
-            project = session.current().project
+            opened = session.current()
             trace = session.trace(element_id)
+        project = opened.project
         result = next((r for r in project.results if r.element_id == element_id), None)
         design = None if result is None else _design(result.data)
         if result is None or design is None or trace is None:
             raise HTTPException(404, f"{element_id} has no stored design")
         steps = tuple(CalcStepModel.model_validate(s).to_domain() for s in decode_trace(trace))
-        suggestions = tuple(
+        suggestions = tuple(  # columns store none: worked out on demand (spec 20 step 2b)
             SuggestionModel.model_validate({k: s[k] for k in SUGGESTION_FIELDS}).to_domain()
-            for s in design["suggestions"]
+            for s in design.get("suggestions", [])
         )
         stale = result.status == "out_of_date"
-        return project, design, DesignResult.from_steps(steps, suggestions), stale
+        found = DesignResult.from_steps(steps, suggestions)
+        return project, design, found, stale, opened.history.model_revision
 
     return run_session_action(run)
 
@@ -320,6 +332,9 @@ def post_beam_calc_sheet(request: Request, element_id: str, body: BeamSheetReque
     slab = next((e for e in project.elements if e.id == element_id), None)
     if isinstance(slab, Slab):  # spec 19 step 3b-1
         pdf = build_slab_sheet(project, slab, header, result, body.detail)
+        return Response(pdf, media_type=PDF, headers=disposition)
+    if isinstance(slab, Column):  # spec 20 step 2c
+        pdf = build_column_sheet(project, slab, header, result, body.detail)
         return Response(pdf, media_type=PDF, headers=disposition)
     sections = [SectionSummary(**x) for x in design["sections"]]
     pdf = build_calc_sheet(

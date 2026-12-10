@@ -11,6 +11,7 @@ from engine.api.cors import add_cors
 from engine.api.v1 import (
     beam_results,
     column_loads,
+    column_results,
     commands,
     dev,
     grids_storeys,
@@ -58,6 +59,7 @@ def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     app.include_router(commands.router, prefix=API_V1_PREFIX)
     app.include_router(underlays.router, prefix=API_V1_PREFIX)
     app.include_router(validation.router, prefix=API_V1_PREFIX)
+    app.include_router(column_results.router, prefix=API_V1_PREFIX)
     app.include_router(loads.router, prefix=API_V1_PREFIX)
     app.include_router(results.router, prefix=API_V1_PREFIX)
     app.include_router(column_loads.router, prefix=API_V1_PREFIX)

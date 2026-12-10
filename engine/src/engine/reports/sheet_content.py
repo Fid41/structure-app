@@ -15,7 +15,7 @@ from typing import Literal
 
 from engine.calc_trace.display import UTILISATION_DECIMALS, format_fixed
 from engine.calc_trace.schemas import CalcStepModel
-from engine.reports.grouping import group_steps, location_label
+from engine.reports.grouping import group_steps, id_part, location_label
 
 Detail = Literal["standard", "full"]
 
@@ -52,7 +52,7 @@ class SheetContent:
 def raw_location(step: CalcStepModel) -> str | None:
     """Location part of `<element>.<id>.<group>.<location>.<key>`, None if there is none."""
     parts = step.id.split(".")
-    if len(parts) < 5 or parts[2] != step.group:
+    if len(parts) < 5 or parts[2] != id_part(step.group):
         return None
     return parts[3]
 

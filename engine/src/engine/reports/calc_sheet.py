@@ -9,7 +9,7 @@ Every number is the engine's display text (`value_text`, `unit_text`, `relation_
 `calc_trace.schemas`), exactly what the calc panel shows: nothing is rounded here.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
@@ -25,6 +25,7 @@ from engine.calc_trace.types import DesignResult
 from engine.reports.beam_sheet import SectionRow
 from engine.reports.diagrams import BeamDiagrams
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
+from engine.reports.grouping import LOCATION_NAMES
 from engine.reports.sheet_body import DEFAULT_REQUIRED_HEADING, body
 from engine.reports.sheet_content import Detail
 from engine.reports.styles import (
@@ -72,7 +73,7 @@ class SheetHeader:
     out_of_date: bool = False
 
 
-def build_calc_sheet(
+def _build_sheet(
     header: SheetHeader,
     result: DesignResult,
     element_summary: Sequence[tuple[str, str]] = (),
@@ -83,9 +84,6 @@ def build_calc_sheet(
     diagrams: BeamDiagrams | None = None,
     required_heading: str = DEFAULT_REQUIRED_HEADING,
 ) -> bytes:
-    """The calc sheet as PDF bytes (byte-identical for identical inputs).
-
-    Raises ReportError if a font file is missing or a character cannot be printed."""
     register_fonts()
     model = DesignResultModel.from_domain(result)
     header_height = _header_height(header)
@@ -248,3 +246,35 @@ def _draw_footer(canvas: Canvas, out_of_date: bool) -> None:
     canvas.setFont(SANS, 7.5)
     canvas.drawString(MARGIN, MARGIN + 2 * mm, DISCLAIMER)
     canvas.restoreState()
+
+
+def build_calc_sheet(
+    header: SheetHeader,
+    result: DesignResult,
+    element_summary: Sequence[tuple[str, str]] = (),
+    reinforcement_summary: Sequence[tuple[str, str]] = (),
+    *,
+    detail: Detail = "standard",
+    sections: Sequence[SectionRow] = (),
+    diagrams: BeamDiagrams | None = None,
+    required_heading: str = DEFAULT_REQUIRED_HEADING,
+    location_names: Mapping[str, str] | None = None,
+) -> bytes:
+    """The calc sheet as PDF bytes (byte-identical for identical inputs). `location_names`
+    names step locations, e.g. storey id → storey name for a column.
+
+    Raises ReportError if a font file is missing or a character cannot be printed."""
+    token = LOCATION_NAMES.set(location_names or {})
+    try:
+        return _build_sheet(
+            header,
+            result,
+            element_summary,
+            reinforcement_summary,
+            detail=detail,
+            sections=sections,
+            diagrams=diagrams,
+            required_heading=required_heading,
+        )
+    finally:
+        LOCATION_NAMES.reset(token)

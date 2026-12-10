@@ -1972,6 +1972,78 @@
         "title": "Column",
         "type": "object"
       },
+      "ColumnDesignOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "design": {
+            "$ref": "#/components/schemas/DesignResultModel"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "fixes_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixes Error"
+          },
+          "fixes_state": {
+            "enum": [
+              "none",
+              "out_of_date",
+              "working",
+              "ready",
+              "failed"
+            ],
+            "title": "Fixes State",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
+          },
+          "storeys": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnStoreyOut"
+            },
+            "title": "Storeys",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SlabSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "size_text",
+          "code_label",
+          "out_of_date",
+          "design",
+          "storeys",
+          "fixes_state",
+          "fixes_error",
+          "suggestions"
+        ],
+        "title": "ColumnDesignOut",
+        "type": "object"
+      },
       "ColumnDetailing": {
         "additionalProperties": false,
         "description": "Column detailing inputs for the building design (founder, spec 20 step 2): smallest bar\nY16 and largest Y32 by default (practice), link size, maximum aggregate, and EC2 φef\n(default 2.0, VERIFY). Part of the design basis; a change marks the columns alone.",
@@ -2214,6 +2286,178 @@
           "status"
         ],
         "title": "ColumnPlanOut",
+        "type": "object"
+      },
+      "ColumnRowOut": {
+        "properties": {
+          "bars": {
+            "title": "Bars",
+            "type": "string"
+          },
+          "case": {
+            "title": "Case",
+            "type": "string"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "engineer_bars": {
+            "title": "Engineer Bars",
+            "type": "boolean"
+          },
+          "links": {
+            "title": "Links",
+            "type": "string"
+          },
+          "mx_text": {
+            "title": "Mx Text",
+            "type": "string"
+          },
+          "my_text": {
+            "title": "My Text",
+            "type": "string"
+          },
+          "n_text": {
+            "title": "N Text",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
+          },
+          "slender": {
+            "title": "Slender",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "storey_name": {
+            "title": "Storey Name",
+            "type": "string"
+          },
+          "utilisation_text": {
+            "title": "Utilisation Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "storey_id",
+          "storey_name",
+          "case",
+          "n_text",
+          "mx_text",
+          "my_text",
+          "slender",
+          "bars",
+          "links",
+          "engineer_bars",
+          "utilisation_text",
+          "status",
+          "element_id",
+          "size_text",
+          "out_of_date"
+        ],
+        "title": "ColumnRowOut",
+        "type": "object"
+      },
+      "ColumnStoreyOut": {
+        "properties": {
+          "bars": {
+            "title": "Bars",
+            "type": "string"
+          },
+          "case": {
+            "title": "Case",
+            "type": "string"
+          },
+          "engineer_bars": {
+            "title": "Engineer Bars",
+            "type": "boolean"
+          },
+          "links": {
+            "title": "Links",
+            "type": "string"
+          },
+          "mx_text": {
+            "title": "Mx Text",
+            "type": "string"
+          },
+          "my_text": {
+            "title": "My Text",
+            "type": "string"
+          },
+          "n_text": {
+            "title": "N Text",
+            "type": "string"
+          },
+          "slender": {
+            "title": "Slender",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "storey_id": {
+            "title": "Storey Id",
+            "type": "string"
+          },
+          "storey_name": {
+            "title": "Storey Name",
+            "type": "string"
+          },
+          "utilisation_text": {
+            "title": "Utilisation Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "storey_id",
+          "storey_name",
+          "case",
+          "n_text",
+          "mx_text",
+          "my_text",
+          "slender",
+          "bars",
+          "links",
+          "engineer_bars",
+          "utilisation_text",
+          "status"
+        ],
+        "title": "ColumnStoreyOut",
+        "type": "object"
+      },
+      "ColumnsOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code_label",
+          "rows"
+        ],
+        "title": "ColumnsOut",
         "type": "object"
       },
       "CombinationRule": {
@@ -11930,6 +12174,42 @@
         "summary": "Get Column Loads Csv"
       }
     },
+    "/api/v1/results/columns": {
+      "get": {
+        "operationId": "get_columns_api_v1_results_columns_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColumnsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Columns"
+      }
+    },
+    "/api/v1/results/columns.csv": {
+      "get": {
+        "operationId": "get_columns_csv_api_v1_results_columns_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Columns Csv"
+      }
+    },
     "/api/v1/results/slabs": {
       "get": {
         "operationId": "get_slabs_api_v1_results_slabs_get",
@@ -12014,6 +12294,45 @@
           }
         },
         "summary": "Post Beam Calc Sheet"
+      }
+    },
+    "/api/v1/results/{element_id}/column-design": {
+      "get": {
+        "operationId": "get_column_design_api_v1_results__element_id__column_design_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "element_id",
+            "required": true,
+            "schema": {
+              "title": "Element Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColumnDesignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Column Design"
       }
     },
     "/api/v1/results/{element_id}/design": {

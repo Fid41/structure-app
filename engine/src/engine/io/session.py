@@ -60,6 +60,7 @@ from engine.io.project_store import (
 from engine.io.traces import StoredTrace, encode_trace
 from engine.io.underlay_inspect import Inspections
 from engine.io.underlay_jobs import InspectJobs
+from engine.jobs.column_fixes import ColumnFixes
 from engine.jobs.runner import AnalysisJobs, JobKind, JobOutput, JobStatus
 from engine.model.commands import next_id
 from engine.model.geometry import stack_storeys
@@ -144,6 +145,7 @@ class ProjectSession:
         # (an undo of the delete finds them) and pruned only on open and close.
         self._traces: dict[str, StoredTrace] = {}
         self.analysis_jobs = AnalysisJobs(self._store_job)
+        self.column_fixes = ColumnFixes()  # spec 20 step 2c: fixes of failing columns
         self.inspections = Inspections()
         self.inspect_jobs = InspectJobs(self.inspections)
         self._view_memory: ViewMemory = {}
@@ -527,6 +529,7 @@ class ProjectSession:
             self._geometry = {}
             self._traces = {}
             self.inspect_jobs.cancel_all()
+            self.column_fixes.stop()
             self.inspections.clear()
             self._view_memory = {}
             self._main_damaged = False
@@ -557,6 +560,7 @@ class ProjectSession:
         self._prune_traces(project)
         self.analysis_jobs.cancel_all()
         self.inspect_jobs.cancel_all()
+        self.column_fixes.stop()
         self.inspections.clear()
         self._view_memory = remembered_views(project)
         self._history.clear()

@@ -35,3 +35,8 @@ def progress_child(project_json: str, out: Connection, design: bool = False) -> 
     """Reports a storey part-way through, then waits until cancelled (the UI progress line)."""
     out.send(("progress", 1, 5, "Analysing L3 (2/4)"))
     time.sleep(HOLD_s)
+
+
+def crashing_fixes_child(project_json: str, out: Connection, orders: Connection) -> None:
+    """A column-fixes child that dies before answering (spec 20 step 2c)."""
+    os._exit(3)

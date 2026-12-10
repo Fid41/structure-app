@@ -2,11 +2,29 @@
 (`ui/src/features/calc-panel/grouping.ts`), so the PDF and the panel read in the same order."""
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from contextvars import ContextVar
+from types import MappingProxyType
 
 from engine.calc_trace.schemas import CalcStepModel
 
 GROUP_ORDER = ("geometry", "analysis", "flexure", "shear", "deflection", "detailing")
+
+# The step-id part of a group where it differs from the group's name: column design steps
+# are `column.C1.design.S1.…` in group "column" (spec 20).
+_ID_PARTS = {"column": "design"}
+
+# Location names for the sheet being built, e.g. storey id → storey name for a column
+# (spec 20 step 2c); set by `build_calc_sheet`.
+LOCATION_NAMES: ContextVar[Mapping[str, str]] = ContextVar(
+    "location_names", default=MappingProxyType({})
+)
+
+
+def id_part(group: str) -> str:
+    """The part of a step id that names its group."""
+    return _ID_PARTS.get(group, group)
+
 
 _LOCATION_LABELS: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] = (
     (re.compile(r"^span(\d+)-(left|right)$"), lambda m: f"Span {m[1]}, {m[2]} end"),
@@ -40,12 +58,15 @@ def group_label(name: str) -> str:
 def step_location(step: CalcStepModel) -> str | None:
     """Section label from the id `<element>.<id>.<group>.<location>.<key>`, e.g. "Span 1"."""
     parts = step.id.split(".")
-    if len(parts) < 5 or parts[2] != step.group:
+    if len(parts) < 5 or parts[2] != id_part(step.group):
         return None
     return location_label(parts[3])
 
 
 def location_label(location: str) -> str:
+    named = LOCATION_NAMES.get().get(location)
+    if named is not None:
+        return named
     for pattern, label in _LOCATION_LABELS:
         match = pattern.match(location)
         if match:
