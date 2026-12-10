@@ -115,6 +115,63 @@ COLUMN_SECTION_CLAUSE = "cl. 3.8.4.1 (cl. 3.4.4.1 assumptions, Figure 3.3)"
 COLUMN_EMIN_DEPTH_RATIO = 0.05
 COLUMN_EMIN_MAX_mm = 20.0
 COLUMN_EMIN_CLAUSE = "cl. 3.8.2.4"
+# Braced column design (spec 20 step 1c): founder's copy, docs/verification/bs8110-tables.md.
+COLUMN_BRACED_CLAUSE = "cl. 3.8.1.5"
+# β for braced columns, keyed (top, bottom) end condition: le = β lo.
+COLUMN_BRACED_BETA = MappingProxyType(
+    {
+        (1, 1): 0.75,
+        (1, 2): 0.80,
+        (1, 3): 0.90,
+        (2, 1): 0.80,
+        (2, 2): 0.85,
+        (2, 3): 0.95,
+        (3, 1): 0.90,
+        (3, 2): 0.95,
+        (3, 3): 1.00,
+    }
+)  # BS 8110-1:1997 Table 3.19
+COLUMN_BETA_TABLE = "Table 3.19"
+COLUMN_SHORT_LIMIT = 15.0  # BS 8110-1:1997 cl. 3.8.1.3: braced, short when le/h < 15
+COLUMN_SLENDERNESS_CLAUSE = "cl. 3.8.1.3"
+COLUMN_HEIGHT_LIMIT_RATIO = 60.0  # BS 8110-1:1997 cl. 3.8.1.7: lo ≤ 60 × minimum thickness
+COLUMN_HEIGHT_CLAUSE = "cl. 3.8.1.7"
+# Additional moment: au = βa K h, βa = (le/b')²/2000 (equation 34), Madd = N au (equation 35);
+# K = (Nuz - N)/(Nuz - Nbal) ≤ 1, Nuz = 0.45 fcu Ac + Asc fy/γms, Nbal = 0.25 fcu b d.
+COLUMN_BETA_A_DIVISOR = 2000.0  # BS 8110-1:1997 cl. 3.8.3.1 equation 34
+COLUMN_NUZ_CONCRETE = 0.45  # BS 8110-1:1997 cl. 3.8.3.1
+COLUMN_NBAL_FACTOR = 0.25  # BS 8110-1:1997 cl. 3.8.3.1
+COLUMN_ADDITIONAL_CLAUSE = "cl. 3.8.3.1"
+# Braced slender design moment: greatest of M2, Mi + Madd, M1 + Madd/2, emin N;
+# Mi = 0.4 M1 + 0.6 M2 ≥ 0.4 M2.
+COLUMN_MI_M1 = 0.4  # BS 8110-1:1997 cl. 3.8.3.2
+COLUMN_MI_M2 = 0.6  # BS 8110-1:1997 cl. 3.8.3.2
+COLUMN_MI_MIN = 0.4  # BS 8110-1:1997 cl. 3.8.3.2
+COLUMN_MADD_HALF = 0.5  # BS 8110-1:1997 cl. 3.8.3.2: M1 + Madd/2
+COLUMN_DESIGN_MOMENT_CLAUSE = "cl. 3.8.3.2"
+# Uniaxial additional moment only while longer/shorter < 3 and the major-axis le/h ≤ 20.
+COLUMN_UNIAXIAL_ASPECT_MAX = 3.0  # BS 8110-1:1997 cl. 3.8.3.3-3.8.3.5
+COLUMN_UNIAXIAL_SLENDERNESS_MAX = 20.0  # BS 8110-1:1997 cl. 3.8.3.3-3.8.3.5
+COLUMN_UNIAXIAL_CLAUSE = "cl. 3.8.3.3-3.8.3.5"
+COLUMN_BIAXIAL_ADDITIONAL_CLAUSE = "cl. 3.8.3.6"
+COLUMN_FRAMING_SLENDERNESS = 20.0  # BS 8110-1:1997 cl. 3.8.3.9
+COLUMN_FRAMING_CLAUSE = "cl. 3.8.3.9"
+# β for biaxial bending against N/(b h fcu), linear between the columns (founder).
+COLUMN_BIAXIAL_BETA = (
+    (0.0, 1.00),
+    (0.1, 0.88),
+    (0.2, 0.77),
+    (0.3, 0.65),
+    (0.4, 0.53),
+    (0.5, 0.42),
+    (0.6, 0.30),
+)  # BS 8110-1:1997 Table 3.22 (0.30 at ≥ 0.6)
+COLUMN_BIAXIAL_CLAUSE = "cl. 3.8.4.5"
+COLUMN_BIAXIAL_TABLE = "Table 3.22"
+COLUMN_SHEAR_ECCENTRICITY_RATIO = 0.6  # BS 8110-1:1997 cl. 3.8.4.6: no check if M/N ≤ 0.6h
+COLUMN_SHEAR_CLAUSE = "cl. 3.8.4.6"
+COLUMN_CRACK_AXIAL_RATIO = 0.2  # BS 8110-1:1997 cl. 3.8.6: no crack check if N > 0.2 fcu Ac
+COLUMN_CRACK_CLAUSE = "cl. 3.8.6"
 # Lever arm: z = d[0.5 + √(0.25 - K/0.9)].
 LEVER_ARM_K_DIVISOR = 0.9  # BS 8110-1:1997 cl. 3.4.4.4
 # Flanged beams, neutral axis below the flange: equation 1 valid only while hf < 0.45d.

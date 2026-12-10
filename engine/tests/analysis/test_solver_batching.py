@@ -111,8 +111,9 @@ def test_pattern_cases_are_bit_identical_to_single_solves() -> None:
 
 
 @pytest.mark.timing
-def test_fifteen_storey_takedown_is_under_15_s(building_15storey: Project) -> None:
-    # bound 15 s (founder); the target stays 10 s (measured 8.5-9.4 s)
+def test_fifteen_storey_takedown_is_under_20_s(building_15storey: Project) -> None:
+    # bound 20 s (founder, 2026-12-10: best of 3 still failed 15 s under load); the target
+    # stays 10 s (measured 8.5-9.4 s)
     # best of 3 (founder): one slow run on a busy machine does not fail the bound
     code = code_of(building_15storey)
     times = []
@@ -121,4 +122,4 @@ def test_fifteen_storey_takedown_is_under_15_s(building_15storey: Project) -> No
         takedown(building_15storey, code)
         times.append(time.perf_counter() - started)
     print(f"takedown, 15 storeys: {', '.join(f'{t:.2f}' for t in times)} s")
-    assert min(times) < 15.0
+    assert min(times) < 20.0
