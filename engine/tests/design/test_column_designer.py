@@ -19,7 +19,7 @@ from engine.codes.ec2.beam_detailing import EC2DetailingInputs
 from engine.codes.ec2.code import EC2 as EC2_CLASS
 from engine.codes.ec2.column_detailing import design_column_section as ec2_design
 from engine.design.column_actions import column_actions
-from engine.design.column_designer import ColumnDesign, design_columns
+from engine.design.column_designer import ColumnDesign, column_fixes, design_columns
 from engine.model import commands as cmd
 from engine.model.commands import CommandError
 from engine.model.project import Project, revalidated
@@ -210,7 +210,8 @@ def _analysed(project: Project) -> Project:
 
 @pytest.mark.timing
 def test_fifteen_storey_columns_design_under_30_s(building_15storey: Project) -> None:
-    """735 column-storeys (15 storeys); bound 30 s best of 3 (founder), measured ~6-11 s."""
+    """735 column-storeys (15 storeys), no suggestions (founder: worked out on demand); bound
+    30 s best of 3, measured 6.7 s idle, 12-14 s with other load on the machine."""
     code = get_code(building_15storey.settings.code, building_15storey.settings.code_settings())
     result = takedown(building_15storey, code)
     times = []
@@ -220,3 +221,19 @@ def test_fifteen_storey_columns_design_under_30_s(building_15storey: Project) ->
         times.append(time.perf_counter() - started)
     print(f"columns, 15 storeys: {', '.join(f'{t:.2f}' for t in times)} s")
     assert min(times) < 30.0
+
+
+@pytest.mark.timing
+def test_on_demand_fixes_of_a_failing_column_under_1_s(building_15storey: Project) -> None:
+    """Fixes worked out when a failing column's calc is opened (founder: ≤ 1 s best of 3).
+    C23 was the slowest of a sample of 30 of the model's 291 failing columns (0.47-0.54 s)."""
+    code = get_code(building_15storey.settings.code, building_15storey.settings.code_settings())
+    result = takedown(building_15storey, code)
+    times = []
+    for _ in range(3):
+        started = time.perf_counter()
+        fixes = column_fixes(building_15storey, code, result, "C23")
+        times.append(time.perf_counter() - started)
+    print(f"C23 fixes on demand: {', '.join(f'{t:.2f}' for t in times)} s")
+    assert fixes
+    assert min(times) < 1.0

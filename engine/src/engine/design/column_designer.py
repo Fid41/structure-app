@@ -18,6 +18,7 @@ from engine.calc_trace.types import DesignResult
 from engine.codes.base import DesignCode
 from engine.design.column_actions import ColumnActions, column_actions
 from engine.design.column_rules import ColumnSectionResult, column_rules
+from engine.design.column_suggestions import Fix, column_suggestions
 from engine.design.errors import DesignInputError
 from engine.model.elements import Column
 from engine.model.project import Project
@@ -71,14 +72,18 @@ class ColumnDesign:
 
 
 def design_columns(
-    project: Project, code: DesignCode, result: Takedown
+    project: Project, code: DesignCode, result: Takedown, only: str | None = None
 ) -> tuple[ColumnDesign, ...]:
+    """Every column (or only `only`), without suggestions: the Design job stores pass/fail and
+    utilisation; `column_fixes` works out a failing column's fixes on demand (founder)."""
     rules = column_rules(project, code)
     by_column: dict[str, list[ColumnActions]] = defaultdict(list)
-    for a in column_actions(project, code, result):
+    for a in column_actions(project, code, result, only=only):
         by_column[a.column_id].append(a)
     designs = []
     for col in (e for e in project.elements if isinstance(e, Column)):
+        if only is not None and col.id != only:
+            continue
         storeys = []
         steps: list[CalcStep] = []
         for a in by_column[col.id]:
@@ -102,6 +107,18 @@ def design_columns(
             )
         )
     return tuple(designs)
+
+
+def column_fixes(
+    project: Project, code: DesignCode, result: Takedown, column_id: str
+) -> tuple[Fix, ...]:
+    """Re-checked fixes for one column, worked out when its calc is opened (spec 20 step 2b,
+    founder: on demand, not in the Design job); () when it passes."""
+    column = next(e for e in project.elements if isinstance(e, Column) and e.id == column_id)
+    (design,) = design_columns(project, code, result, only=column_id)
+    designed = tuple((s.actions, s.section) for s in design.storeys)
+    rules = column_rules(project, code)
+    return column_suggestions(project, code, result, rules, column, designed)
 
 
 def _base(result: Takedown, column_id: str, a: ColumnActions) -> dict[str, JsonValue]:

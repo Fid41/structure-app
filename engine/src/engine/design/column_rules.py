@@ -15,6 +15,7 @@ from engine.codes.bs8110.beam_detailing import DetailingInputs
 from engine.codes.bs8110.code import BS8110
 from engine.codes.bs8110.column import ColumnMaterials
 from engine.codes.bs8110.column_detailing import design_column_section as bs_design
+from engine.codes.bs8110.grades import MAX_SUGGESTED_FCU_MPa, SUGGESTED_GRADES_MPa
 from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.beam_detailing import EC2DetailingInputs
 from engine.codes.ec2.code import EC2
@@ -48,6 +49,24 @@ class ColumnSectionResult:
 
 
 class ColumnRules(Protocol):
+    """A code's column design with the project's settings, and its concrete grades for the
+    grade suggestion (spec 20 step 2b)."""
+
+    @property
+    def grade_setting(self) -> str:
+        """The project setting a grade suggestion changes."""
+        ...
+
+    @property
+    def grade_MPa(self) -> float: ...
+
+    @property
+    def suggested_grades_MPa(self) -> tuple[float, ...]: ...
+
+    def grade_label(self, grade_MPa: float) -> str: ...
+
+    def with_grade(self, grade_MPa: float) -> "ColumnRules": ...
+
     def design(
         self,
         b_mm: float,
@@ -68,6 +87,21 @@ class BS8110ColumnRules:
     code: BS8110
     materials: ColumnMaterials
     inputs: DetailingInputs
+    grade_setting: str = "bs8110.fcu_MPa"
+
+    @property
+    def grade_MPa(self) -> float:
+        return self.materials.fcu_MPa
+
+    @property
+    def suggested_grades_MPa(self) -> tuple[float, ...]:
+        return tuple(g for g in SUGGESTED_GRADES_MPa if g <= MAX_SUGGESTED_FCU_MPa)
+
+    def grade_label(self, grade_MPa: float) -> str:
+        return f"C{grade_MPa:g}"
+
+    def with_grade(self, grade_MPa: float) -> "BS8110ColumnRules":
+        return replace(self, materials=replace(self.materials, fcu_MPa=grade_MPa))
 
     def design(
         self,
@@ -102,6 +136,21 @@ class EC2ColumnRules:
     materials: EC2BeamMaterials
     inputs: EC2DetailingInputs
     creep_ratio: float
+    grade_setting: str = "ec2.fck_MPa"
+
+    @property
+    def grade_MPa(self) -> float:
+        return self.materials.fck_MPa
+
+    @property
+    def suggested_grades_MPa(self) -> tuple[float, ...]:
+        return self.materials.suggested_grades_MPa
+
+    def grade_label(self, grade_MPa: float) -> str:
+        return self.materials.grade_label(grade_MPa)
+
+    def with_grade(self, grade_MPa: float) -> "EC2ColumnRules":
+        return replace(self, materials=self.materials.with_grade(grade_MPa))
 
     def design(
         self,

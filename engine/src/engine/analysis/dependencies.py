@@ -192,6 +192,10 @@ def dependency_graph(project: Project) -> DependencyGraph:
         elif isinstance(e, Column | Wall):
             for target in _landing(project, e, order, holders, failed, line_keys):
                 upstream[target].add(e.id)
+            if isinstance(e, Column):
+                # Its sub-frame and effective length use the stiffness of what it stands on
+                # (spec 20 step 2b); the element above is upstream through the load already.
+                owns[e.id]["below"] = [geometry(elements[i]) for i in _below(e, order, holders)]
     all_nodes = set(members) | set(upstream)
     upstream_of = {k: frozenset(upstream.get(k, ())) for k in all_nodes}
     return DependencyGraph(members, upstream_of, owns, local)
@@ -286,6 +290,15 @@ def _holders_at(
             for node in _element_nodes(x):
                 found.setdefault((index, node), x.id)
     return found
+
+
+def _below(
+    e: Column, order: Mapping[str, int], holders: Mapping[tuple[int, str], str]
+) -> tuple[str, ...]:
+    """The column or wall standing under `e` at its node on the storey below, if any."""
+    low = min(order[e.storey_from], order[e.storey_to])
+    held = holders.get((low - 1, e.node)) if low > 0 else None
+    return (held,) if held is not None and held != e.id else ()
 
 
 def _landing(

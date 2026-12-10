@@ -13,7 +13,7 @@ End moments carry a sign: the same sign at both ends is double curvature.
 """
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -107,15 +107,29 @@ class _Share:
 
 
 def column_actions(
-    project: Project, code: DesignCode, result: Takedown
+    project: Project,
+    code: DesignCode,
+    result: Takedown,
+    only: str | None = None,
+    added_gk_N: Mapping[str, float] | None = None,
 ) -> tuple[ColumnActions, ...]:
-    """Actions for every column at every storey it spans, lowest storey first."""
-    return tuple(_Builder(project, code, result).all())
+    """Actions for every column at every storey it spans, lowest storey first.
+
+    `only` keeps one column; `added_gk_N` (storey id → N) adds dead load to its sections, for
+    re-checking a size suggestion with the column's own added self-weight (spec 20 step 2b)."""
+    return tuple(_Builder(project, code, result, added_gk_N or {}).all(only))
 
 
 class _Builder:
-    def __init__(self, project: Project, code: DesignCode, result: Takedown) -> None:
+    def __init__(
+        self,
+        project: Project,
+        code: DesignCode,
+        result: Takedown,
+        added_gk_N: Mapping[str, float],
+    ) -> None:
         self.project, self.code, self.result = project, code, result
+        self.added_gk_N = added_gk_N
         self.storeys = project.storeys
         self.order = {s.id: i for i, s in enumerate(self.storeys)}
         self.xy = {n.id: (n.x_mm, n.y_mm) for n in project.nodes}
@@ -127,9 +141,9 @@ class _Builder:
         self.moment_clause, self.end_clause = clauses.column_moments, clauses.column_end_restraint
         self.load_clause = clauses.column_loads
 
-    def all(self) -> list[ColumnActions]:
+    def all(self, only: str | None) -> list[ColumnActions]:
         out = []
-        for col in self.columns:
+        for col in (c for c in self.columns if only is None or c.id == only):
             low, high = sorted((self.order[col.storey_from], self.order[col.storey_to]))
             for i in range(low, high + 1):
                 out.append(self._actions(col, i, low))
@@ -416,7 +430,7 @@ class _Builder:
 
     def _axial(self, col: Column, storey_id: str) -> tuple[AxialCase, ...]:
         s = self.result.section(col.id, storey_id)
-        gk, qk, qk_red = s.gk_N, s.qk_N, s.qk_reduced_N
+        gk, qk, qk_red = s.gk_N + self.added_gk_N.get(storey_id, 0.0), s.qk_N, s.qk_reduced_N
         cases = []
         for c in self.combos:
             used = 0.0 if c.qk_used is None else qk if c.qk_used == QK else qk_red
