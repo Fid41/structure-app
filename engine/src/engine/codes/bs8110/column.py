@@ -292,7 +292,13 @@ class _Design:
         )
         bending = self._bending_axis(floor)
         moments = {}
+        # cl. 3.8.2.4: emin one axis at a time; with no real moment on the floored axis the
+        # case is uniaxial about it (founder 2026-12-10, VERIFY).
+        floor_real = _end_moments(self.act.axis(floor))[1] > ZERO_MOMENT_Nmm
         for sl in slender:
+            if sl.axis != floor and not floor_real:
+                moments[sl.axis] = 0.0
+                continue
             m_add = 0.0
             if is_slender and (biaxial or sl.axis == bending):
                 m_add = self._additional(key, sl, axial_N, biaxial)

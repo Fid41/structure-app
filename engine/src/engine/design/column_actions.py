@@ -539,11 +539,16 @@ def _resolved(shares: list[_Share], axis: Vector) -> float:
 
 
 def _floored(n: float, x: AxisActions, y: AxisActions, axis: str) -> tuple[float, float]:
+    """(Mx, My) of the case with the minimum eccentricity about `axis`: that axis takes
+    max(|M2|, N emin); the other axis keeps its real moment only if `axis` has a real moment
+    too, otherwise the case is uniaxial (BS 8110-1 cl. 3.8.2.4: "only necessary to ensure that
+    the eccentricity exceeds the minimum about one axis at a time"; founder 2026-12-10,
+    VERIFY)."""
     m2x = max(abs(x.top_Nmm), abs(x.bottom_Nmm))
     m2y = max(abs(y.top_Nmm), abs(y.bottom_Nmm))
     if axis == "x":
-        return max(m2x, n * x.emin.e_mm), m2y
-    return m2x, max(m2y, n * y.emin.e_mm)
+        return max(m2x, n * x.emin.e_mm), (m2y if m2x > 0 else 0.0)
+    return (m2x if m2y > 0 else 0.0), max(m2y, n * y.emin.e_mm)
 
 
 def _beam_k(beam: Beam, length_mm: float) -> float:

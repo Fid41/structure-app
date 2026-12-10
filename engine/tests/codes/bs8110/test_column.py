@@ -179,6 +179,25 @@ def test_short_column_with_no_moment_takes_emin_one_axis_at_a_time() -> None:
     assert cy.Mx_Nmm == 0.0 and cy.My_Nmm == pytest.approx(21e6)
 
 
+def test_emin_on_the_other_axis_is_uniaxial_when_it_has_no_real_moment() -> None:
+    """Real Mx 60, My 0, N 1400 (cl. 3.8.2.4): case x Mx = max(60, 1400 × 20 mm = 28) = 60,
+    My 0; case y uniaxial: Mx 0, My = 1400 × 15 mm = 21 kN·m."""
+    d = design_column(section(), MAT, acts(1400, mx=(60, -30)), bs(AMD3))
+    cx, cy = case(d, "Nmax, emin about x"), case(d, "Nmax, emin about y")
+    assert (cx.axis, cx.Mx_Nmm, cx.My_Nmm) == ("x", 60e6, 0.0)
+    assert cy.Mx_Nmm == 0.0 and cy.My_Nmm == pytest.approx(21e6)
+    assert cy.axis == "y" and cy.M_Nmm == pytest.approx(21e6)
+    assert not any(s.id.endswith("nmax_y.beta_biaxial") for s in d.steps)
+
+
+def test_real_moments_on_both_axes_stay_biaxial_with_emin_one_axis_at_a_time() -> None:
+    """Real Mx 60, My 10, N 1400: case y My = max(10, 21) = 21 with the real Mx 60."""
+    d = design_column(section(), MAT, acts(1400, mx=(60, -30), my=(10, -5)), bs(AMD3))
+    cy = case(d, "Nmax, emin about y")
+    assert cy.Mx_Nmm == 60e6 and cy.My_Nmm == pytest.approx(21e6)
+    assert any(s.id.endswith("nmax_y.beta_biaxial") for s in d.steps)
+
+
 def test_bending_about_both_axes_adds_moments_both_ways_with_in_plane_b_dash() -> None:
     """Slender 300 × 300 with moments about both axes: βa = (le/h)²/2000 in each plane."""
     d = design_column(

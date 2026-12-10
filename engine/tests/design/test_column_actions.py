@@ -242,14 +242,15 @@ def test_minimum_eccentricity_per_code(code: DesignCode, depth: float, e_mm: flo
 
 
 def test_emin_floor_one_axis_at_a_time() -> None:
-    """C1 on S1 bends about y only: case "about x" gets Mx = N emin (15 mm, 300 column), My
-    as found; case "about y" keeps Mx 0 and My = max(|M2y|, N emin)."""
+    """C1 on S1 bends about y only (cl. 3.8.2.4, founder 2026-12-10): case "about x" has no
+    real Mx, so it is uniaxial: Mx = N emin (15 mm, 300 column), My 0; case "about y" keeps
+    Mx 0 and My = max(|M2y|, N emin)."""
     c1 = actions(frame())[("C1", "S1")]
     n = c1.axial[0].N_N
     m2y = max(abs(c1.y.top_Nmm), abs(c1.y.bottom_Nmm))
     about_x, about_y = c1.cases[0], c1.cases[1]
     assert about_x.name == "Nmax, emin about x"
-    assert (about_x.Mx_Nmm, about_x.My_Nmm) == pytest.approx((n * 15.0, m2y))
+    assert (about_x.Mx_Nmm, about_x.My_Nmm) == pytest.approx((n * 15.0, 0.0))
     assert (about_y.Mx_Nmm, about_y.My_Nmm) == pytest.approx((0.0, max(m2y, n * 15.0)))
     assert {c.name for c in c1.cases} == {
         "Nmax, emin about x",
