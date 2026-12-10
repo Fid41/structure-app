@@ -26,7 +26,7 @@ from engine.calc_trace.trace import step
 from engine.codes.base import DesignCode, MinimumEccentricity
 from engine.design.column_section import ColumnAxis
 from engine.loads.combinations import project_combinations
-from engine.model.elements import Beam, Column, Foundation
+from engine.model.elements import Beam, Column, Foundation, Slab, Wall
 from engine.model.project import Project
 from engine.units import n_to_kn, nmm_to_knm
 
@@ -103,6 +103,7 @@ class _Share:
     working: str
     beams: tuple[Beam, ...]  # beams of the spans at the joint
     direction: Vector
+    restraining: tuple[Beam, ...]  # the same beams less cantilevers (no rotational restraint)
 
 
 def column_actions(
@@ -198,7 +199,12 @@ class _Builder:
                 + "".join(f" + {k:.4g}" for k in k_beams)
                 + f"), {arrangement}"
             )
-            shares.append(_Share(line.line.id, _scale(normal, share), working, beams, d))
+            restraining = tuple(
+                b for b, j in zip(beams, spans, strict=True) if not self._is_cantilever(line, j)
+            )
+            shares.append(
+                _Share(line.line.id, _scale(normal, share), working, beams, d, restraining)
+            )
         return shares
 
     def _unbalanced(self, line: LineAnalysis, at: int, spans: list[int]) -> tuple[float, str]:
@@ -360,9 +366,12 @@ class _Builder:
     def _restraint(
         self, col: Column, index: int, plane: Vector, depth_mm: float, end: str
     ) -> EndRestraint:
+        """BS 8110 cl. 3.8.1.6.2 as worded (VERIFY): 1 = beams on either side in the plane,
+        each at least as deep as the column there; 2 = shallower or one-sided beams, or no
+        beam in the plane but a slab framing in; 3 = neither beam nor slab."""
         lines = self._shares(col.node, index, end == "bottom")
         in_plane = [
-            b for s in lines for b in s.beams if abs(_dot(s.direction, plane)) >= IN_PLANE_COS
+            b for s in lines for b in s.restraining if abs(_dot(s.direction, plane)) >= IN_PLANE_COS
         ]
         k_beams = sum(_beam_k(b, self._length(b)) for b in in_plane)
         k_cols = sum(
@@ -370,11 +379,36 @@ class _Builder:
             for i in (index, index + 1)
             if (c := self._column_at(col.node, i)) is not None
         )
-        if in_plane and min(b.h_mm for b in in_plane) >= depth_mm:
-            return EndRestraint(1, f"beams at least {depth_mm:g} mm deep", k_cols, k_beams)
-        if in_plane or lines:
-            return EndRestraint(2, "beams or slabs shallower than the column", k_cols, k_beams)
-        return EndRestraint(3, "no beam framing in", k_cols, k_beams)
+        sides = {self._side(col.node, b, plane) for b in in_plane}
+        deep = bool(in_plane) and min(b.h_mm for b in in_plane) >= depth_mm
+        if deep and sides == {-1, 1}:
+            reason = f"beams at least {depth_mm:g} mm deep on both sides"
+            return EndRestraint(1, reason, k_cols, k_beams)
+        if in_plane:
+            reason = "beam on one side only" if deep else "beams shallower than the column"
+            return EndRestraint(2, reason, k_cols, k_beams)
+        if self._slab_frames_in(col.node, self.storeys[index].id):
+            return EndRestraint(2, "no beam in this plane; slab frames in", k_cols, k_beams)
+        return EndRestraint(3, "no beam in this plane and no slab framing in", k_cols, k_beams)
+
+    def _side(self, node: str, beam: Beam, plane: Vector) -> int:
+        """+1 or -1: which side of the joint the beam lies on along the plane."""
+        (nx, ny) = self.xy[node]
+        (ax, ay), (bx, by) = self.xy[beam.start_node], self.xy[beam.end_node]
+        return 1 if _dot(((ax + bx) / 2 - nx, (ay + by) / 2 - ny), plane) > 0 else -1
+
+    def _slab_frames_in(self, node: str, storey_id: str) -> bool:
+        """A slab on the storey bounded by a beam or wall through the node."""
+        touching = {
+            e.id
+            for e in self.project.elements
+            if (isinstance(e, Beam) and node in (e.start_node, e.end_node))
+            or (isinstance(e, Wall) and node in e.polyline)
+        }
+        return any(
+            isinstance(e, Slab) and e.storey_id == storey_id and touching & set(e.boundary)
+            for e in self.project.elements
+        )
 
     def _length(self, beam: Beam) -> float:
         (ax, ay), (bx, by) = self.xy[beam.start_node], self.xy[beam.end_node]

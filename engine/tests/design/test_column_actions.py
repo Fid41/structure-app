@@ -259,19 +259,55 @@ def test_emin_floor_one_axis_at_a_time() -> None:
     }
 
 
-def test_end_conditions_and_clear_height() -> None:
-    """300 × 300 column, 450 deep beams along x: about y (plane along x) condition 1 and lo
-    3500 - 450; about x no beam in the plane but beams at the joint: 2, lo 3500."""
+def test_condition_1_needs_deep_beams_on_both_sides() -> None:
+    """Interior C2 of a 6 + 6 m line, 300 × 300, beams 450 deep both sides along x: about y
+    (plane along x) condition 1, lo 3500 - 450 = 3050 (cl. 3.8.1.6.2 "either side")."""
+    c2 = actions(frame(xs=(0.0, L, 2 * L)))[("C2", "S1")]
+    assert (c2.y.top.condition, c2.y.clear_height_mm) == (1, 3050.0)
+    assert "both sides" in c2.y.top.reason
+    equal = actions(frame(xs=(0.0, L, 2 * L), size=(450, 300)))[("C2", "S1")]
+    assert equal.y.top.condition == 1  # b 450 along x, beams 450 ≥ 450
+    deep = actions(frame(xs=(0.0, L, 2 * L), size=(500, 300)))[("C2", "S1")]
+    assert (deep.y.top.condition, deep.y.top.reason) == (2, "beams shallower than the column")
+
+
+def test_edge_column_with_a_beam_on_one_side_is_condition_2() -> None:
+    """Edge C1 at x = 0, one 450 deep beam on its +x side only: 2, lo still 3500 - 450."""
     c1 = actions(frame())[("C1", "S1")]
-    assert (c1.y.top.condition, c1.y.clear_height_mm) == (1, 3050.0)
-    assert (c1.x.top.condition, c1.x.clear_height_mm) == (2, 3500.0)
-    equal = actions(frame(size=(450, 300)))[("C1", "S1")]  # b 450 along x = beam depth
-    assert equal.y.top.condition == 1  # 450 ≥ 450
-    deep = actions(frame(size=(500, 300)))[("C1", "S1")]
-    assert deep.y.top.condition == 2  # beam 450 < column 500 in the plane
+    assert (c1.y.top.condition, c1.y.top.reason) == (2, "beam on one side only")
+    assert c1.y.clear_height_mm == 3050.0
+
+
+def test_a_cantilever_does_not_count_as_a_side() -> None:
+    """C1 with a back span on +x and a 2 m cantilever on -x: the cantilever gives no
+    rotational restraint, so one side only: 2."""
+    c1 = actions(cantilever(back_span=True))[("C1", "S1")]
+    assert (c1.y.top.condition, c1.y.top.reason) == (2, "beam on one side only")
+
+
+def test_no_beam_in_the_plane_and_no_slab_is_condition_3() -> None:
+    """About x (plane along y) the frame has no beam and no slab: 3, lo 3500; a lone column
+    likewise."""
+    c1 = actions(frame())[("C1", "S1")]
+    assert (c1.x.top.condition, c1.x.clear_height_mm) == (3, 3500.0)
+    assert c1.x.top.reason == "no beam in this plane and no slab framing in"
     lone = ok(cmd.add_column(empty(), PlanPoint(0, 0), "S1", "S2", 300, 300, 0.0))
-    alone = actions(lone)[("C1", "S1")]
-    assert alone.y.top.condition == 3
+    assert actions(lone)[("C1", "S1")].y.top.condition == 3
+
+
+def test_no_beam_in_the_plane_but_a_slab_framing_in_is_condition_2() -> None:
+    """Bay closed by walls along y at x = 0 and x = 6 m and beams along x: C1 has no beam in
+    the y plane (a wall there), but slab S1 on the bay frames in through B1: 2, lo 3500."""
+    project = ok(cmd.add_column(empty(), PlanPoint(0, 0), "S1", None, 300, 300, 0.0))
+    project = ok(cmd.add_column(project, PlanPoint(L, 0), "S1", None, 300, 300, 0.0))
+    for y in (0.0, 4500.0):
+        project = ok(cmd.add_beam(project, "S1", PlanPoint(0, y), PlanPoint(L, y), 230, 450))
+    for x in (0.0, L):
+        project = ok(cmd.add_wall(project, "S1", None, [PlanPoint(x, 0), PlanPoint(x, 4500)]))
+    project = ok(cmd.add_slab(project, "S1", at=PlanPoint(L / 2, 2250)))
+    c1 = actions(loaded(project))[("C1", "S1")]
+    assert (c1.x.top.condition, c1.x.clear_height_mm) == (2, 3500.0)
+    assert c1.x.top.reason == "no beam in this plane; slab frames in"
 
 
 # --- axial: the 4-storey building ---------------------------------------------------------
