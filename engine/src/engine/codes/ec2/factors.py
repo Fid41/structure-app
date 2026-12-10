@@ -103,6 +103,60 @@ COLUMN_SECTION_CLAUSE = "cl. 6.1, Figure 6.1 (cl. 3.1.7(3) stress block)"
 COLUMN_E0_DEPTH_DIVISOR = 30.0
 COLUMN_E0_MIN_mm = 20.0
 COLUMN_E0_CLAUSE = "cl. 6.1(4)"
+# Braced column design (spec 20 step 1d-1). Every value below is VERIFY against EN 1992-1-1
+# and the UK NA (founder to confirm; listed in the tracker).
+COLUMN_BRACED_CLAUSE = "cl. 5.8.1 (braced members)"  # VERIFY: clause for the braced definition
+# VERIFY: geometric imperfection θi = θ0 αh αm, αh = 2/√l (2/3 ≤ αh ≤ 1), αm = √(0.5(1 + 1/m)),
+# m = 1 for an isolated member; ei = θi l0/2 (cl. 5.2(5), (7)); one direction at a time
+# (cl. 5.8.9(2)).
+IMPERFECTION_THETA0 = 1.0 / 200.0
+IMPERFECTION_ALPHA_H_COEFF = 2.0
+IMPERFECTION_ALPHA_H_MIN = 2.0 / 3.0
+IMPERFECTION_ALPHA_H_MAX = 1.0
+IMPERFECTION_MEMBERS = 1
+IMPERFECTION_CLAUSE = "cl. 5.2(5), (7)"
+# VERIFY: braced l0 = 0.5 l √((1 + k1/(0.45 + k1))(1 + k2/(0.45 + k2))) (Expr. (5.15)), k ≥ 0.1
+# (cl. 5.8.3.2(3) note); k = Σ(EI/l)col / Σ 2(EI/l)beam for cracked beams with far ends fixed
+# (Concrete Centre, How to: Columns, practice).
+EFFECTIVE_LENGTH_FACTOR = 0.5
+EFFECTIVE_LENGTH_K_OFFSET = 0.45
+EFFECTIVE_LENGTH_K_MIN = 0.1
+BEAM_CRACKED_STIFFNESS_FACTOR = 2.0
+EFFECTIVE_LENGTH_CLAUSE = "cl. 5.8.3.2(3), Expr. (5.15)"
+# VERIFY: λlim = 20 A B C / √n, A = 1/(1 + 0.2 φef), B = √(1 + 2ω), C = 1.7 - rm (rm positive in
+# single curvature), C = 0.7 where the moments come from imperfections only (Expr. (5.13N)).
+SLENDERNESS_LIMIT_COEFF = 20.0
+SLENDERNESS_A_CREEP = 0.2
+SLENDERNESS_C_BASE = 1.7
+SLENDERNESS_C_IMPERFECTION = 0.7
+SLENDERNESS_CLAUSE = "cl. 5.8.3.1, Expr. (5.13N)"
+SLENDERNESS_RATIO_CLAUSE = "cl. 5.8.3.2(1)"
+# VERIFY: M0e = 0.6 M02 + 0.4 M01 ≥ 0.4 M02 (Expr. (5.32)); MEd = max(M02, M0e + M2,
+# M01 + 0.5 M2) (cl. 5.8.8.2, Concrete Centre form); M01, M02 include ei NEd.
+EQUIVALENT_M02 = 0.6
+EQUIVALENT_M01 = 0.4
+EQUIVALENT_MIN = 0.4
+SECOND_ORDER_HALF = 0.5
+DESIGN_MOMENT_CLAUSE = "cl. 5.8.8.2, Expr. (5.32)"
+# VERIFY: nominal curvature e2 = (1/r) l0²/c, c = 10; 1/r = Kr Kφ εyd/(0.45 d), d = h/2 + is;
+# Kr = (1 + ω - n)/(1 + ω - 0.4) ≤ 1; Kφ = 1 + β φef ≥ 1, β = 0.35 + fck/200 - λ/150
+# (cl. 5.8.8.2(4), 5.8.8.3, Expr. (5.33)-(5.37)).
+CURVATURE_C = 10.0
+CURVATURE_DEPTH_FACTOR = 0.45
+CURVATURE_N_BAL = 0.4
+CREEP_BETA_BASE = 0.35
+CREEP_BETA_FCK_DIVISOR = 200.0
+CREEP_BETA_LAMBDA_DIVISOR = 150.0
+CURVATURE_CLAUSE = "cl. 5.8.8.3"
+# VERIFY: biaxial exemption λy/λz ≤ 2, λz/λy ≤ 2 and relative eccentricity ≤ 0.2 or ≥ 5
+# (cl. 5.8.9(3), Expr. (5.38a/b)); otherwise (MEdz/MRdz)^a + (MEdy/MRdy)^a ≤ 1 with a 1.0 / 1.5 /
+# 2.0 at NEd/NRd 0.1 / 0.7 / 1.0, linear between, NRd = Ac fcd + As fyd (Expr. (5.39)).
+BIAXIAL_SLENDERNESS_RATIO_MAX = 2.0
+BIAXIAL_ECCENTRICITY_LOW = 0.2
+BIAXIAL_ECCENTRICITY_HIGH = 5.0
+BIAXIAL_EXEMPT_CLAUSE = "cl. 5.8.9(3), Expr. (5.38a/b)"
+BIAXIAL_EXPONENT = ((0.1, 1.0), (0.7, 1.5), (1.0, 2.0))
+BIAXIAL_CLAUSE = "cl. 5.8.9(4), Expr. (5.39)"
 # VERIFY: λ, η and εcu3 above take these values only up to fck 50 MPa (Expr. (3.19)-(3.22),
 # Table 3.1); higher grades are rejected until their values are implemented.
 FCK_MAX_MPa = 50.0
