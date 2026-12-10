@@ -102,7 +102,7 @@ class DetailingResult:
 
 
 @dataclass(frozen=True)
-class _Ctx:
+class DetailingContext:
     prefix: str
     code: BS8110
     bar_prefix: str
@@ -156,7 +156,7 @@ def check_detailing(
     (used to verify bar suggestions, unit 2.6)."""
     steel_class = _validate(element_id, location, face, materials, as_req_mm2, as2_req_mm2)
     prefix = "R" if steel_class == "mild" else inputs.bar_mark
-    ctx = _Ctx(f"beam.{element_id}.{GROUP}.{location}", code, prefix)
+    ctx = DetailingContext(f"beam.{element_id}.{GROUP}.{location}", code, prefix)
     width = section.b_mm - 2 * inputs.cover_mm - 2 * inputs.link_diameter_mm
     if width <= 0:
         raise DesignInputError("bars do not fit: b - 2 × cover - 2 × link diameter must be > 0")
@@ -178,7 +178,7 @@ def check_detailing(
         )
         _max_steel(ctx, steps, "as2_max", "As'", compression, gross)
 
-    _cover(ctx, steps, materials.fcu_MPa, inputs, tension, compression)
+    cover_steps(ctx, steps, materials.fcu_MPa, inputs, tension, compression)
     return DetailingResult(tuple(steps), max(as_req_mm2, as_min), tension, compression)
 
 
@@ -216,7 +216,7 @@ def _gross_area_mm2(section: BeamSection) -> float:
 
 
 def _min_tension(
-    ctx: _Ctx, steps: list[CalcStep], face: Face, section: BeamSection, steel_class: str
+    ctx: DetailingContext, steps: list[CalcStep], face: Face, section: BeamSection, steel_class: str
 ) -> float:
     b, h, flange = section.b_mm, section.h_mm, section.flange
     if flange is None:
@@ -245,7 +245,9 @@ def _min_tension(
     return as_min
 
 
-def _min_compression(ctx: _Ctx, steps: list[CalcStep], face: Face, section: BeamSection) -> float:
+def _min_compression(
+    ctx: DetailingContext, steps: list[CalcStep], face: Face, section: BeamSection
+) -> float:
     flange = section.flange
     if flange is not None and face == "sagging":
         pct, w, d, case = f.MIN_COMPRESSION_PCT_FLANGE, flange.bf_mm, flange.hf_mm, "bf hf, flange"
@@ -270,7 +272,7 @@ def _min_compression(ctx: _Ctx, steps: list[CalcStep], face: Face, section: Beam
 
 
 def _face_bars(
-    ctx: _Ctx,
+    ctx: DetailingContext,
     steps: list[CalcStep],
     tag: str,
     role: str,
@@ -288,7 +290,7 @@ def _face_bars(
     width = section.b_mm - 2 * inputs.cover_mm - 2 * inputs.link_diameter_mm
 
     def limits(diameter_mm: float) -> SpacingLimits:
-        return SpacingLimits(_min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear_mm)
+        return SpacingLimits(min_clear_mm(diameter_mm, inputs.aggregate_mm), max_clear_mm)
 
     cover_bar = inputs.cover_mm + inputs.link_diameter_mm  # cover to main bars ≥ φ
     max_bar = min(cover_bar, inputs.max_main_bar_mm)
@@ -414,12 +416,12 @@ def _face_bars(
     return bars
 
 
-def _min_clear_mm(diameter_mm: float, aggregate_mm: float) -> float:
+def min_clear_mm(diameter_mm: float, aggregate_mm: float) -> float:
     return max(aggregate_mm + f.MIN_CLEAR_AGGREGATE_EXTRA_MM, diameter_mm)
 
 
 def _spacing_steps(
-    ctx: _Ctx,
+    ctx: DetailingContext,
     key: str,
     role: str,
     section: BeamSection,
@@ -429,7 +431,7 @@ def _spacing_steps(
     """Clear spacing of one layer, the larger bar setting the minimum (VERIFY with mixed
     sizes)."""
     width = section.b_mm - 2 * inputs.cover_mm - 2 * inputs.link_diameter_mm
-    min_clear = _min_clear_mm(bars.diameter_mm, inputs.aggregate_mm)
+    min_clear = min_clear_mm(bars.diameter_mm, inputs.aggregate_mm)
     common = {"b": section.b_mm, "c": inputs.cover_mm, "pl": inputs.link_diameter_mm}
     if bars.extra_count:
         formula = "s = (b - 2c - 2φlink - Σφ) / (n - 1) ≥ max(hagg + 5, φ)"
@@ -456,7 +458,7 @@ def _spacing_steps(
 
 
 def _max_steel(
-    ctx: _Ctx,
+    ctx: DetailingContext,
     steps: list[CalcStep],
     key: str,
     symbol: str,
@@ -482,8 +484,8 @@ def _max_steel(
     )
 
 
-def _cover(
-    ctx: _Ctx,
+def cover_steps(
+    ctx: DetailingContext,
     steps: list[CalcStep],
     fcu_MPa: float,
     inputs: DetailingInputs,
@@ -514,7 +516,7 @@ def _cover(
         )
 
 
-def _durability_bs8500(ctx: _Ctx, steps: list[CalcStep]) -> None:
+def _durability_bs8500(ctx: DetailingContext, steps: list[CalcStep]) -> None:
     """Amd 3 refers durability to BS 8500 (VERIFY); not automated, so an info step."""
     steps.append(
         ctx.step(
@@ -531,7 +533,7 @@ def _durability_bs8500(ctx: _Ctx, steps: list[CalcStep]) -> None:
 
 
 def _durability_table_3_3(
-    ctx: _Ctx, steps: list[CalcStep], fcu_MPa: float, inputs: DetailingInputs
+    ctx: DetailingContext, steps: list[CalcStep], fcu_MPa: float, inputs: DetailingInputs
 ) -> None:
     """Original 1997 printing: grade permitted for the exposure, then cover ≥ Table 3.3."""
     table = f.NOMINAL_COVER_MM[inputs.exposure]

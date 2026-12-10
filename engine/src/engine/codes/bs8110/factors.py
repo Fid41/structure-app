@@ -172,6 +172,22 @@ COLUMN_SHEAR_ECCENTRICITY_RATIO = 0.6  # BS 8110-1:1997 cl. 3.8.4.6: no check if
 COLUMN_SHEAR_CLAUSE = "cl. 3.8.4.6"
 COLUMN_CRACK_AXIAL_RATIO = 0.2  # BS 8110-1:1997 cl. 3.8.6: no crack check if N > 0.2 fcu Ac
 COLUMN_CRACK_CLAUSE = "cl. 3.8.6"
+# Column detailing (spec 20 step 1c-2), founder's copy docs/verification/bs8110-tables.md.
+COLUMN_MIN_BARS = 4  # BS 8110-1:1997 cl. 3.12.5.3: rectangular columns
+COLUMN_MIN_BAR_MM = 12.0  # BS 8110-1:1997 cl. 3.12.5.3
+COLUMN_BARS_CLAUSE = "cl. 3.12.5.3"
+COLUMN_MIN_STEEL_PCT = 0.4  # BS 8110-1:1997 Table 3.25: 100 Asc/Ac
+COLUMN_MIN_STEEL_TABLE = "Table 3.25"
+COLUMN_MAX_STEEL_PCT = 6.0  # BS 8110-1:1997 cl. 3.12.6.2: vertically cast columns
+COLUMN_MAX_STEEL_CLAUSE = "cl. 3.12.6.2"
+COLUMN_LINK_BAR_RATIO = 0.25  # BS 8110-1:1997 cl. 3.12.7.1: links ≥ ¼ largest compression bar
+COLUMN_LINK_MIN_MM = 6.0  # BS 8110-1:1997 cl. 3.12.7.1
+COLUMN_LINK_SPACING_RATIO = 12.0  # BS 8110-1:1997 cl. 3.12.7.1: ≤ 12 × smallest bar
+COLUMN_LINKS_CLAUSE = "cl. 3.12.7.1"
+# Every corner bar and each alternate bar restrained; no bar more than 150 mm from a
+# restrained bar (measured here centre to centre, VERIFY).
+COLUMN_RESTRAINT_MAX_MM = 150.0  # BS 8110-1:1997 cl. 3.12.7.2
+COLUMN_RESTRAINT_CLAUSE = "cl. 3.12.7.2"
 # Lever arm: z = d[0.5 + √(0.25 - K/0.9)].
 LEVER_ARM_K_DIVISOR = 0.9  # BS 8110-1:1997 cl. 3.4.4.4
 # Flanged beams, neutral axis below the flange: equation 1 valid only while hf < 0.45d.
