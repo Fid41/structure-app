@@ -39,7 +39,8 @@ export interface NumberLimits {
 
 /** The engine's minimum and maximum for a numeric setting. */
 export function numberLimits(
-  model: "BS8110Settings" | "EC2Settings" | "Covers" | "BeamDetailing" | "BarChoice",
+  model:
+    "BS8110Settings" | "EC2Settings" | "Covers" | "BeamDetailing" | "BarChoice" | "ColumnDetailing",
   field: string,
 ) {
   const { minimum, maximum } = property(model, field);

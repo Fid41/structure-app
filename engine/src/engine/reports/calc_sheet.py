@@ -26,7 +26,7 @@ from engine.reports.beam_sheet import SectionRow
 from engine.reports.diagrams import BeamDiagrams
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
 from engine.reports.grouping import LOCATION_NAMES
-from engine.reports.sheet_body import DEFAULT_REQUIRED_HEADING, body
+from engine.reports.sheet_body import DEFAULT_ACTION_HEADING, DEFAULT_REQUIRED_HEADING, body
 from engine.reports.sheet_content import Detail
 from engine.reports.styles import (
     CONTENT_WIDTH,
@@ -83,6 +83,7 @@ def _build_sheet(
     sections: Sequence[SectionRow] = (),
     diagrams: BeamDiagrams | None = None,
     required_heading: str = DEFAULT_REQUIRED_HEADING,
+    action_heading: str = DEFAULT_ACTION_HEADING,
 ) -> bytes:
     register_fonts()
     model = DesignResultModel.from_domain(result)
@@ -121,6 +122,7 @@ def _build_sheet(
         reinforcement_summary,
         diagrams,
         required_heading,
+        action_heading,
     )
 
     def canvas_maker(*args: Any, **kwargs: Any) -> Canvas:
@@ -259,6 +261,7 @@ def build_calc_sheet(
     diagrams: BeamDiagrams | None = None,
     required_heading: str = DEFAULT_REQUIRED_HEADING,
     location_names: Mapping[str, str] | None = None,
+    action_heading: str = DEFAULT_ACTION_HEADING,
 ) -> bytes:
     """The calc sheet as PDF bytes (byte-identical for identical inputs). `location_names`
     names step locations, e.g. storey id → storey name for a column.
@@ -275,6 +278,7 @@ def build_calc_sheet(
             sections=sections,
             diagrams=diagrams,
             required_heading=required_heading,
+            action_heading=action_heading,
         )
     finally:
         LOCATION_NAMES.reset(token)

@@ -12,6 +12,7 @@ from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
 from engine.reports.sheet_content import Detail, utilisation_text
 
 REQUIRED_HEADING = "Governing case"
+ACTION_HEADING = "Design N / M"
 
 
 def column_section_rows(design: dict[str, Any], names: dict[str, str]) -> tuple[SectionRow, ...]:
@@ -66,4 +67,5 @@ def build_column_sheet(
         sections=column_section_rows(design, names),
         required_heading=REQUIRED_HEADING,
         location_names=names,
+        action_heading=ACTION_HEADING,
     )

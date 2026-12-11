@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { useBeamsStore } from "./beamsStore";
 import { cell, mono, StatusCell, useResultsKey } from "./tableParts";
 import { ColumnLoadsPage } from "./ColumnLoadsPage";
+import { ColumnsPage } from "./ColumnsPage";
 import { SlabsPage } from "./SlabsPage";
 
 const COLUMNS = [
@@ -99,7 +100,7 @@ export function BeamsPage() {
   );
 }
 
-type ResultsView = "columns" | "beams" | "slabs";
+type ResultsView = "columns" | "beams" | "slabs" | "column_design";
 
 /** Which Results table is shown (session only). */
 export const useResultsView = create<{
@@ -107,7 +108,7 @@ export const useResultsView = create<{
   setView: (view: ResultsView) => void;
 }>((set) => ({ view: "columns", setView: (view) => set({ view }) }));
 
-/** Results tab: Column loads | Beams | Slabs (spec 18 step 2b-2, spec 19 step 3b-2). */
+/** Results tab: Column loads | Beams | Slabs | Columns (specs 18-20). */
 export function ResultsPage() {
   const view = useResultsView((s) => s.view);
   const setView = useResultsView((s) => s.setView);
@@ -119,6 +120,7 @@ export function ResultsPage() {
             ["columns", "Column loads"],
             ["beams", "Beams"],
             ["slabs", "Slabs"],
+            ["column_design", "Columns"],
           ] as const
         ).map(([value, label]) => (
           <Button
@@ -131,7 +133,10 @@ export function ResultsPage() {
           </Button>
         ))}
       </div>
-      {view === "beams" ? <BeamsPage /> : view === "slabs" ? <SlabsPage /> : <ColumnLoadsPage />}
+      {view === "beams" && <BeamsPage />}
+      {view === "slabs" && <SlabsPage />}
+      {view === "column_design" && <ColumnsPage />}
+      {view === "columns" && <ColumnLoadsPage />}
     </div>
   );
 }

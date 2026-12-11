@@ -18,6 +18,7 @@ import { useProjectStore } from "../project/projectStore";
 import { choices, type DesignCode, type ProjectSettings } from "../project/settingsSchema";
 import { useAppSettingsStore } from "./appSettings";
 import { BeamDetailingFields } from "./BeamDetailingFields";
+import { ColumnDetailingFields } from "./ColumnDetailingFields";
 import { SlabDetailingFields } from "./SlabDetailingFields";
 
 const THEMES: { value: ThemeMode; label: string }[] = [
@@ -187,6 +188,12 @@ function ProjectSection() {
         value={settings.slab_detailing}
         bar_mark={settings.bar_mark}
         onCommit={(slab_detailing) => commit((s) => ({ ...s, slab_detailing }))}
+      />
+      <ColumnDetailingFields
+        value={settings.column_detailing}
+        bar_mark={settings.bar_mark}
+        ec2={settings.code === "EC2"}
+        onCommit={(column_detailing) => commit((s) => ({ ...s, column_detailing }))}
       />
       <ConfirmCodeChange
         from={settings.code}

@@ -5,6 +5,7 @@
 // checks every value (whole millimetres, storeys, flange); a refused value shows the saved
 // one again and the engine's message goes to the Errors panel.
 import { BeamChoices } from "./BeamChoices";
+import { ColumnChoices } from "./ColumnChoices";
 import { SlabEdges } from "./SlabEdges";
 import { RotateCw, Trash2 } from "lucide-react";
 import { ElementLoads } from "../loads/ElementLoads";
@@ -244,6 +245,15 @@ export function PropertiesPanel() {
           onLegs={(v) => set("link_legs", v)}
         />
       )}
+      {elements.length === 1 && elements[0]?.kind === "column" && project && (
+        <ColumnChoices
+          column={elements[0]}
+          storeys={storeys}
+          barMark={barPrefix(project.settings)}
+          onBars={(v) => set("bars", v)}
+          onLink={(v) => set("link_mm", v)}
+        />
+      )}
       {elements.length === 1 && elements[0]?.kind === "slab" && (
         <SlabEdgeFields
           slab={elements[0]}
@@ -259,6 +269,11 @@ export function PropertiesPanel() {
       </div>
     </section>
   );
+}
+
+/** The letter of the project's bars: R for BS 8110 mild steel, else the bar mark. */
+function barPrefix(settings: Project["settings"]): string {
+  return settings.code === "BS8110" && settings.bs8110.fy_MPa < 460 ? "R" : settings.bar_mark;
 }
 
 function onEnter(commit: () => void) {

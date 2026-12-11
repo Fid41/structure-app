@@ -205,6 +205,7 @@ def test_calc_sheet_prints_the_storeys_and_every_step(client: TestClient) -> Non
     for step in out["design"]["steps"]:
         assert squash(step["title"]) in text, step["id"]
     assert squash("Governing case") in text and squash("4Y16,") in text
+    assert squash("Design N / M") in text and squash("Design M / V") not in text
     assert "OUT OF DATE" not in text
     edit = {"type": "set_property", "ids": ["C5"], "field": "h_mm", "value": 350}
     assert client.post("/api/v1/commands", json=edit, headers=HEADERS).is_success

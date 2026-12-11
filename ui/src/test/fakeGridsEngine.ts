@@ -19,6 +19,7 @@ import loadsSession from "../api/generated/fixtures/loads-session.json";
 import analysisSession from "../api/generated/fixtures/analysis-session.json";
 import designSession from "../api/generated/fixtures/design-session.json";
 import slabDesignSession from "../api/generated/fixtures/slab-design-session.json";
+import columnDesignSession from "../api/generated/fixtures/column-design-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -43,6 +44,7 @@ export const LOADS_STEPS = loadsSession.steps as RecordedStep[];
 export const ANALYSIS_STEPS = analysisSession.steps as RecordedStep[];
 export const DESIGN_STEPS = designSession.steps as RecordedStep[];
 export const SLAB_DESIGN_STEPS = slabDesignSession.steps as RecordedStep[];
+export const COLUMN_DESIGN_STEPS = columnDesignSession.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -146,6 +148,16 @@ export function installDesignReplay(from = "load") {
 export function installSlabDesignReplay(from = "load") {
   return installReplay(
     SLAB_DESIGN_STEPS,
+    ANALYSIS_ROUTES,
+    from,
+    ANALYSIS_GETS,
+    ANALYSIS_STATE_GETS,
+  );
+}
+
+export function installColumnDesignReplay(from = "load") {
+  return installReplay(
+    COLUMN_DESIGN_STEPS,
     ANALYSIS_ROUTES,
     from,
     ANALYSIS_GETS,
