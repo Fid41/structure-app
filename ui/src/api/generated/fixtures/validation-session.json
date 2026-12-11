@@ -5774,7 +5774,7 @@
               "element:C1"
             ],
             "storey_id": "S1",
-            "message": "C1 reaches the lowest storey with no foundation",
+            "message": "C1 has no foundation: base designed as pinned (condition 3)",
             "fix": "Place a foundation under C1 (Foundation tool, Shift+F).",
             "clause": null,
             "extent": {
@@ -6906,7 +6906,7 @@
               "element:C1"
             ],
             "storey_id": "S1",
-            "message": "C1 reaches the lowest storey with no foundation",
+            "message": "C1 has no foundation: base designed as pinned (condition 3)",
             "fix": "Place a foundation under C1 (Foundation tool, Shift+F).",
             "clause": null,
             "extent": {
@@ -6923,7 +6923,7 @@
               "element:C3"
             ],
             "storey_id": "S1",
-            "message": "C3 reaches the lowest storey with no foundation",
+            "message": "C3 has no foundation: base designed as pinned (condition 3)",
             "fix": "Place a foundation under C3 (Foundation tool, Shift+F).",
             "clause": null,
             "extent": {

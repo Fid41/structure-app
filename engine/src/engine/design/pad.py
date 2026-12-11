@@ -33,7 +33,22 @@ SOIL_NOTE = (
     "settlement limits; settlement is not checked by the engine"
 )
 MOMENT_NOTE = "ULS base moments used with the characteristic loads (conservative)"
+THICKNESS_START_mm = 300.0  # founder (spec 22): thickness from 300 mm in 50 mm steps
+THICKNESS_STEP_mm = 50.0
+THICKNESS_MAX_mm = 2000.0  # search limit (practice)
+# Bottom bar spacings offered (practice range, founder): 75 to 300 mm in 25 mm steps.
+PAD_SPACINGS_MM = tuple(75.0 + 25.0 * i for i in range(10))
 Axis = Literal["x", "y"]
+
+
+def thickness_candidates(given_mm: float | None, founding_depth_mm: float | None) -> list[float]:
+    """The engineer's thickness, else 300, 350, … mm up to the founding depth (the pad
+    cannot be thicker than the depth it is founded at) and the search limit."""
+    if given_mm is not None:
+        return [given_mm]
+    top = min(THICKNESS_MAX_mm, founding_depth_mm or THICKNESS_MAX_mm)
+    count = int((top - THICKNESS_START_mm) // THICKNESS_STEP_mm) + 1
+    return [THICKNESS_START_mm + THICKNESS_STEP_mm * i for i in range(max(count, 1))]
 
 
 @dataclass(frozen=True)

@@ -123,7 +123,9 @@ describe("the model check list", () => {
     expect(within(errors).getAllByText("Error:", { exact: false })).toHaveLength(2);
     expect(errors).toHaveTextContent("✗");
     expect(warnings).toHaveTextContent("⚠");
-    expect(warnings).toHaveTextContent("C1 reaches the lowest storey with no foundation");
+    expect(warnings).toHaveTextContent(
+      "C1 has no foundation: base designed as pinned (condition 3)",
+    );
     expect(useErrorStore.getState().errors).toEqual([]);
   });
 
@@ -149,8 +151,8 @@ describe("the model check list", () => {
     await openBroken();
     act(() => useLayoutStore.getState().openDrawer("check"));
     act(() => useSelectionStore.getState().select(["element:C1"]));
-    expect(row("C1 reaches")).toHaveAttribute("aria-pressed", "true");
-    expect(row("C1 reaches")).toHaveClass("bg-selection");
+    expect(row("C1 has no foundation")).toHaveAttribute("aria-pressed", "true");
+    expect(row("C1 has no foundation")).toHaveClass("bg-selection");
     expect(row("B1: end at")).toHaveAttribute("aria-pressed", "false");
   });
 });

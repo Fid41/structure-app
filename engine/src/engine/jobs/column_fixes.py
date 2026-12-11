@@ -34,6 +34,7 @@ from engine.model.project import Project
 # 1 s (4 storeys, 82 elements: 0.23 s; 15 storeys, 2584: ~9 s), so it is built in the request.
 INLINE_MAX_ELEMENTS = 300
 IDLE_KILL_s = 600.0
+EXIT_WAIT_s = 5.0  # how long a worker that closed its pipe may take to exit
 
 FixesState = Literal["ready", "working", "failed"]
 Key = tuple[str, str]  # column id, input hash
@@ -151,6 +152,10 @@ class ColumnFixes:
             elif self._idle(worker):
                 break
         receive.close()
+        if not worker.stopped:
+            # The pipe can close before the process has exited: wait for it, so its exit
+            # code is known (a crash reads "exit code 3", not "None").
+            worker.process.join(EXIT_WAIT_s)
         code = worker.process.exitcode
         self._fail_pending(worker, f"the fixes worker stopped (exit code {code})")
         self._end(worker)

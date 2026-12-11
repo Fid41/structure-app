@@ -235,3 +235,64 @@ Equations 40/41: if Mx/h′ ≥ My/b′, Mx′ = Mx + β(h′/b′)My; otherwise
   than 150 mm from a restrained bar.
 - Footnote to cl. 3.8.4.2: BS 8110-3 design charts use γm = 1.15 for reinforcement (conservative for the 1997
   original, γs 1.05).
+
+
+# Pad footings (added for spec 22, transcribed from the founder's BS 8110-1:1997 copy, pages 57–64, 81–82, 33)
+
+## Cl. 3.11.1 — symbols used for bases (note: opposite to the slab convention)
+
+- lx = the LONGER side of a base; ly = the SHORTER side (for slabs, lx is the shorter span — do not mix them up).
+- c = column width; cx, cy = column dimensions parallel to lx, ly.
+- lc = half the spacing between column centres (if more than one column) or the distance from the column
+  to the edge of the pad, whichever is greater.
+- av = distance from the column face to the critical shear section; d, h = effective depth and thickness.
+
+## Cl. 3.11.2 — assumptions
+
+- 3.11.2.1: axially loaded base — reactions to design ultimate loads uniformly distributed; eccentrically
+  loaded — reactions vary linearly across the base (unless more accurate methods / soil mechanics are used).
+- 3.11.2.2: the critical section for bending of an isolated pad is at the face of the column (or wall).
+
+## Cl. 3.11.3 — design of pad footings
+
+- 3.11.3.1 Moment: on a vertical section taken completely across the pad, due to all external design ultimate
+  loads and reactions on one side of that section. No redistribution.
+- 3.11.3.2 Distribution of reinforcement (bars at right angles to the section): where lc > (3c/4 + 9d/4),
+  two-thirds of the required reinforcement goes within a zone from the column centre-line to 1.5d from the
+  column face; otherwise distribute uniformly over lc.
+- 3.11.3.3 Design shear: algebraic sum of all design ultimate vertical loads on one side of, or outside the
+  periphery of, the critical section (see 3.5.5 and 3.5.6).
+- 3.11.3.4 Design shear strength near concentrated loads — the more severe of:
+  a) shear on a vertical section across the full width of the base, per the slab rules 3.5.5.2 and 3.5.5.3
+     (v = V/bd, eq. 21; v ≤ 0.8√fcu and ≤ 5 N/mm²);
+  b) punching shear around the loaded area per 3.7.7 (the text says "3.7.6", an old cross-reference),
+     except that no shear reinforcement is needed when v < vc.
+
+Practice note (engine choice, VERIFY): the full-width shear section is taken at d from the column face,
+following the simplified approach of cl. 3.4.5.10 for generally uniform load. Cl. 3.4.5.8 allows vc to be
+enhanced to 2d·vc/av for sections closer than 2d to the face, provided v at the face stays below
+0.8√fcu / 5 N/mm².
+
+## Cl. 3.7.7 — punching (shear under concentrated loads)
+
+- 3.7.7.2 Maximum: vmax = V/(uo·d) at the column perimeter uo, not more than 0.8√fcu or 5 N/mm²
+  (equation 27).
+- 3.7.7.3: v = V/(u·d) on the perimeter u considered (equation 28). V is the load less the reaction within
+  that perimeter (per 3.11.3.3).
+- 3.7.7.4: no shear reinforcement if v < vc (Table 3.8). The 3.4.5.8 enhancement may not be applied to
+  perimeters at 1.5d or more from the loaded face; for perimeters closer than 1.5d, vc may be increased by
+  1.5d/av.
+- 3.7.7.6: check first on the perimeter 1.5d from the face of the loaded area; if v ≤ vc there, no further
+  check. (Rectangular perimeters are acceptable, cl. 3.7.7.1.)
+- 3.7.7.5: links in slabs only where vc < v < 2vc and the slab is over 200 mm deep (not used for pads in v1:
+  the engine increases thickness instead).
+- 3.7.7.8: near a free edge the effective perimeter is the lesser of the two in Figure 3.19 (relevant to pads
+  whose 1.5d perimeter extends past the pad edge — then the perimeter is outside the base and only the
+  full-width shear applies).
+
+## Related values already in this file
+
+- vc: Table 3.8 with (400/d)^¼ ≥ 0.67 (no shear reinforcement), 100As/bd ≤ 3, (fcu/25)^⅓ with fcu ≤ 40.
+- Minimum tension steel in the base (rectangular section, both directions): Table 3.25, 0.13 % (fy 460),
+  0.24 % (fy 250) of b·h.
+- Bar spacing: slab rules, cl. 3.12.11.2.7.

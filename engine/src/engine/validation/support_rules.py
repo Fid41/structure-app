@@ -203,8 +203,8 @@ def _beam_at(ctx: Context, node_id: str, storey_id: str) -> Beam | None:
 
 
 def no_foundation(ctx: Context) -> list[Issue]:
-    """Columns and walls at the lowest storey without a foundation (amber, founder: becomes
-    a blocker for foundation design in spec 22)."""
+    """Columns and walls at the lowest storey without a foundation (amber). A column with no
+    foundation is designed pinned at its base (spec 22 step 1a), and the message says so."""
     founded = {s for f in ctx.of(Foundation) if isinstance(f, Foundation) for s in f.supports}
     lowest = ctx.lowest_storey_id()
     issues: list[Issue] = []
@@ -218,7 +218,9 @@ def no_foundation(ctx: Context) -> list[Issue]:
                 "warning",
                 element_keys(e.id),
                 lowest,
-                f"{e.id} reaches the lowest storey with no foundation",
+                f"{e.id} has no foundation: base designed as pinned (condition 3)"
+                if isinstance(e, Column)
+                else f"{e.id} reaches the lowest storey with no foundation",
                 f"Place a foundation under {e.id} (Foundation tool, Shift+F).",
                 extent=ctx.extent([e.id]),
             )

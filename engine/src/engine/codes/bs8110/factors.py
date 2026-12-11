@@ -477,3 +477,14 @@ SLAB_TWO_WAY_LOAD_DIFFERENCE = 0.15  # cl. 3.5.3.5 "approximately the same", pra
 SLAB_TORSION_BOTH_DISCONTINUOUS = 0.75  # BS 8110-1:1997 cl. 3.5.3.5
 SLAB_TORSION_ONE_DISCONTINUOUS = 0.5  # BS 8110-1:1997 cl. 3.5.3.5
 SLAB_TORSION_EXTENT_RATIO = 0.2  # BS 8110-1:1997 cl. 3.5.3.5 (lx / 5)
+
+
+# --- Pad footings (spec 22 step 1b): docs/verification/bs8110-tables.md, pad clauses -------
+
+PAD_SYMBOLS_CLAUSE = "cl. 3.11.1"  # bases: lx the LONGER side (opposite to slabs)
+PAD_BENDING_CLAUSE = "cl. 3.11.2.2, 3.11.3.1"  # moment at the column face, full width
+PAD_DISTRIBUTION_CLAUSE = "cl. 3.11.3.2"
+PAD_SHEAR_CLAUSE = "cl. 3.11.3.4 a), 3.5.5.2"  # section at d (cl. 3.4.5.10), VERIFY
+PAD_PUNCHING_FACE_CLAUSE = "cl. 3.7.7.2, equation 27"
+PAD_PUNCHING_CLAUSE = "cl. 3.7.7.3, 3.7.7.6"
+PAD_DESIGN_CLAUSE = "cl. 3.11.3"

@@ -259,7 +259,8 @@ def test_no_foundation_is_amber_for_columns_and_walls(frame: Model) -> None:
         ("warning", ("element:C1",), "S1"),
         ("warning", (f"element:{wall}",), "S1"),
     ]
-    assert found[0].message == "C1 reaches the lowest storey with no foundation"
+    assert found[0].message == "C1 has no foundation: base designed as pinned (condition 3)"
+    assert found[1].message == f"{wall} reaches the lowest storey with no foundation"
     assert found[0].fix == "Place a foundation under C1 (Foundation tool, Shift+F)."
     assert validate(frame.project()).can_analyse  # warnings only
     # a column starting above the lowest storey needs no foundation
