@@ -3,7 +3,7 @@
 Independent hand calculations written here from the formulas in the plan (EN 1992-1-1
 cl. 5.2, 5.8.3, 5.8.8, 5.8.9, 6.1(4); all VERIFY, founder to check against the code and the UK
 NA), by Claude, not by an engineer. UK NA: αcc 0.85, γc 1.5, γs 1.15 → fcd 17.0, fyd 434.78
-N/mm² for C30/37, fyk 500. Published examples pending founder references.
+N/mm² for C30/37, fyk 500. Published example: JRC report EUR 26566 EN, column B2 (end of file).
 """
 
 import math
@@ -297,3 +297,63 @@ def test_k_phi_above_its_floor_hand_calc() -> None:
     beta = 0.35 + 30 / 200 - lam / 150
     assert beta > 0
     assert value(d, "nmax_x.x.Kphi") == pytest.approx(1 + beta * 2.0, rel=1e-9)
+
+
+# --- JRC report EUR 26566 EN (2014), "Eurocode 2: Background & Applications - Design of
+# Concrete Buildings - Worked Examples", Ch. 3, pp. 75-82, column B2: 500 × 500, C30/37,
+# B500, l 4 m, k1 = k2 = 0.53 (p. 79), NEd 4384 kN, MEd 42 kN·m (rm 1, C 0.7), φef 0.4,
+# CEN values (fcd 20). Matches within 2 %: l0, n, θi, Kφ, and Kr at the report's assumed 3 %
+# steel. Differences over 2 % (tracker row 5.3): λ 22.5 (report arithmetic: 3.46 × 3.1/0.5 =
+# 21.45), ei 10 mm (report uses l, EN 1992-1-1 Expr. 5.2 uses l0: 7.7 mm), λlim 11.5 (report's
+# default A 0.7, B 1.1; engine from φef and ω), e2 14 mm (report substitutes 0.25d for 0.45d and
+# l0 3.2 m), Mtot 214.8 kN·m (report e0 = b/20 = 25 mm plus ei on top; engine e0 = max(h/30,
+# 20 mm) as a floor, cl. 6.1(4)), As 2299 mm² from a chart for αcc 0.85 (Zilch & Zehetmaier).
+
+JRC_END = EndRestraint(2, "JRC k = 0.53", 43.0, 40.3)  # k = 43.0 / (2 × 40.3) = 0.534
+
+
+def jrc_b2(bars: int, bar_mm: float) -> EC2ColumnDesign:
+    def axis(name: str, m: tuple[float, float]) -> AxisActions:
+        return AxisActions(
+            name,  # type: ignore[arg-type]
+            500.0,
+            m[0] * 1e6,
+            m[1] * 1e6,
+            JRC_END,
+            JRC_END,
+            4000.0,
+            CEN.column_minimum_eccentricity(500.0),
+        )
+
+    actions = ColumnActions(
+        "B2",
+        "L1",
+        4000.0,
+        (AxialCase("Nmax", "ULS", 4384e3, ""),),
+        axis("x", (42.0, -42.0)),
+        axis("y", (0.0, 0.0)),
+        (),
+        False,
+        False,
+        (),
+    )
+    sec = ColumnSection(500.0, 500.0, 30.0, 6.0, bars, bar_mm)
+    return design_column(sec, MAT, actions, CEN, creep_ratio=0.4)
+
+
+def test_published_jrc_column_b2_slenderness_and_curvature_factors() -> None:
+    d = jrc_b2(8, 20.0)
+    assert value(d, ".x.l0") == pytest.approx(3100.0, rel=0.02)  # p. 79: l0 3.1 m
+    assert value(d, "L1.x.lambda") == pytest.approx(21.45, rel=0.02)  # 3.46 × 3.1 / 0.5
+    assert value(d, ".theta_i") == pytest.approx(0.005, rel=1e-9)  # p. 81
+    assert value(d, "nmax_x.x.Kphi") == pytest.approx(1.14, rel=0.02)  # p. 81
+    lim = next(s for s in d.steps if s.id.endswith("nmax_x.x.lambda_lim"))
+    assert "n 0.8768" in lim.substituted  # p. 79: n 0.88
+    assert isinstance(lim.value, float) and lim.value < 21.45  # slender, as the report finds
+
+
+def test_published_jrc_column_b2_kr_at_the_assumed_3_percent_steel() -> None:
+    """p. 81: ρ 3 % → nu = 1 + ω = 1.65, Kr = (1.65 - 0.88)/(1.65 - 0.4) = 0.62. Twelve bars
+    giving 7500 mm² (3 % of 500 × 500)."""
+    d = jrc_b2(12, math.sqrt(7500.0 / 12 * 4 / math.pi))
+    assert value(d, "nmax_x.x.Kr") == pytest.approx(0.62, rel=0.02)

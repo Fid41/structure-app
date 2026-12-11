@@ -327,3 +327,34 @@ def test_materials_validation() -> None:
         EC2ShearMaterials(fck_MPa=30.0, fywk_MPa=0.0)
     with pytest.raises(DesignInputError):
         Links(diameter_mm=10.0, legs=1, cover_mm=30.0)
+
+
+def test_published_jrc_t_beam_support_a() -> None:
+    """JRC report EUR 26566 EN (2014), "Eurocode 2: Background & Applications - Design of
+    Concrete Buildings - Worked Examples", Ch. 3, pp. 59-60, T-beam axis 2 at support A: bw 250,
+    d 372, C25/30, B500, As 565 mm² (5φ12), VEd,red 115.52 kN at d from the support, CEN values.
+    Report: VRd,c 47.90 kN, Asw/s 317 mm²/m at cot θ 2.5, (Asw/s)min 200 mm²/m, sl,max 279 mm,
+    VRd,max 259.8 kN, φ6 double stirrups at 175 mm. All within 2 %."""
+    r = design_shear(
+        element_id="B2",
+        location="span1_start",
+        section=BeamSection(b_mm=250.0, h_mm=400.0, d_mm=372.0, d2_mm=50.0),
+        materials=EC2ShearMaterials(25.0, 500.0),
+        links=Links(6.0, 2, 30.0),
+        shear_N=115.52e3,
+        as_provided_mm2=565.0,
+        code=CEN,
+    )
+
+    def val(key: str) -> float:
+        v = next(s.value for s in r.steps if s.id.endswith(key))
+        assert isinstance(v, float)
+        return v
+
+    assert r.v_rd_c_N / 1e3 == pytest.approx(47.90, rel=PUBLISHED_REL)
+    assert r.cot_theta == 2.5
+    assert r.asw_s_req_mm2_per_mm == pytest.approx(0.317, rel=PUBLISHED_REL)
+    assert val(".asw_s_min") == pytest.approx(0.200, rel=PUBLISHED_REL)
+    assert val(".sl_max") == pytest.approx(279.0, rel=PUBLISHED_REL)
+    assert val(".v_rd_max") == pytest.approx(259.8, rel=PUBLISHED_REL)  # at cot θ 2.5
+    assert r.s_prov_mm == 175.0

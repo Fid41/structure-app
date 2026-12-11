@@ -19,9 +19,11 @@ import pytest
 
 from engine.calc_trace import CalcStep
 from engine.codes.base import CodeSettings
-from engine.codes.ec2.beam import EC2BeamMaterials
+from engine.codes.ec2.beam import EC2BeamMaterials, design_flexure
+from engine.codes.ec2.beam_deflection import check_deflection
 from engine.codes.ec2.code import EC2
 from engine.codes.ec2.slab import EC2SlabRules
+from engine.design.beam_geometry import BeamSection
 from engine.design.slab_strip import SlabSection, SlabStrip, SlabStripDesign, design_strip
 from engine.detailing.slab_bars import BarSpacing
 
@@ -248,14 +250,83 @@ def test_steps_use_ec2_clauses_and_unique_ids() -> None:
             assert "BS 8110" not in s.clause and "fcu" not in s.formula
 
 
-# --- published examples (founder to supply the references) --------------------------
+# --- published examples ---------------------------------------------------------------
+#
+# JRC report EUR 26566 EN (2014), "Eurocode 2: Background & Applications - Design of Concrete
+# Buildings - Worked Examples", Ch. 3 (Walraven, Gmainer), slab on beams: C25/30, B500,
+# d 143 mm, CEN recommended values (αcc 1.0, γc 1.5, γs 1.15). The report takes MEd from its
+# own frame analysis, so the engine designs the sections at the report's moments (the engine's
+# moment method is not compared). The report's strip spans between beams like a one-way strip.
+
+JRC_SLAB = BeamSection(b_mm=1000.0, h_mm=180.0, d_mm=143.0, d2_mm=30.0)
+JRC_C25 = EC2BeamMaterials(fck_MPa=25.0, fyk_MPa=500.0)
+JRC_CEN = EC2(CodeSettings(edition="Recommended (CEN)"))
 
 
-@pytest.mark.skip(
-    reason="pending: founder to supply the published EC2 one-way slab example (book, page)"
+def _jrc_slab_as(location: str, moment_kNm: float) -> tuple[float, float]:
+    r = design_flexure(
+        element_id="S1",
+        location=location,
+        face="sagging",
+        section=JRC_SLAB,
+        materials=JRC_C25,
+        moment_Nmm=moment_kNm * 1e6,
+        code=JRC_CEN,
+        element_kind="slab",
+    )
+    assert r.as_req_mm2 is not None and r.z_mm is not None
+    return r.as_req_mm2, r.z_mm / 143.0
+
+
+@pytest.mark.parametrize(
+    ("location", "moment_kNm", "z_over_d", "as_mm2"),
+    [
+        ("supportX2", 49.18, 0.922, 856.0),  # p. 65-66
+        ("span23", 36.95, 0.942, 630.0),  # p. 66
+        ("supportYB", 68.15, 0.887, 1235.0),  # p. 66-67
+        ("spanY", 52.14, 0.917, 915.0),  # p. 67
+    ],
 )
-def test_published_ec2_one_way_slab() -> None:
-    raise AssertionError("not written")
+def test_published_ec2_one_way_slab(
+    location: str, moment_kNm: float, z_over_d: float, as_mm2: float
+) -> None:
+    """JRC EUR 26566 EN pp. 65-67: As = MEd/(fyd z) within 2 % of the report."""
+    as_req, z = _jrc_slab_as(location, moment_kNm)
+    assert z == pytest.approx(z_over_d, rel=0.02)
+    assert as_req == pytest.approx(as_mm2, rel=0.02)
+
+
+def test_published_ec2_slab_mid_span_lever_arm_cap() -> None:
+    """JRC p. 66, mid-span 1-2 (MEd 18.32 kN·m/m): the report keeps z = 0.972d and gets
+    303 mm²/m; the engine caps z at 0.95d (Concrete Centre practice limit, not in EN 1992-1-1)
+    and gives 310 mm²/m, +2.4 %. The uncapped lever arm matches the report."""
+    as_req, z = _jrc_slab_as("span12", 18.32)
+    assert z == 0.95
+    assert as_req == pytest.approx(18.32e6 / (500 / 1.15 * 0.95 * 143), rel=1e-9)
+    assert as_req / 303.0 - 1 == pytest.approx(0.024, abs=0.002)
+
+
+def test_published_ec2_slab_span_depth_basic_ratio() -> None:
+    """JRC pp. 94-95: end span (K 1.3), fck 25, ρ 0.44 % < ρ0 0.5 % (Expr. 7.16a), As,req =
+    As,prov: basic l/d 26.4; actual 5775/144 = 40.1. The report then raises the limit to 33.9
+    with σs 241 N/mm² estimated from MEk/MEd; the engine uses Expr. (7.17) 500/(fyk As,req/
+    As,prov) = 1.0 (no quasi-permanent σs estimate), so it keeps 26.4. Both fail the check."""
+    d = check_deflection(
+        element_id="S1",
+        location="span1",
+        support="end_span",
+        span_mm=5775.0,
+        section=replace(JRC_SLAB, d_mm=144.0),
+        materials=JRC_C25,
+        as_req_mm2=0.0044 * 1000 * 144,
+        as_prov_mm2=0.0044 * 1000 * 144,
+        supports_brittle_partitions=False,
+        code=JRC_CEN,
+        element_kind="slab",
+    )
+    assert d.basic_ratio == pytest.approx(26.4, rel=0.02)
+    assert d.actual_ratio == pytest.approx(40.1, rel=0.02)
+    assert d.status == "fail"
 
 
 @pytest.mark.skip(reason="pending: second source, the founder's Excel slab sheet")

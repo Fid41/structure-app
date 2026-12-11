@@ -82,3 +82,14 @@ def test_input_is_checked() -> None:
         flange("end", 6000)
     with pytest.raises(DesignCodeError, match="must be > 0"):
         flange("end", 6000, 0.0)
+
+
+def test_ec2_published_jrc_end_span_t_beam() -> None:
+    """JRC report EUR 26566 EN (2014), "Eurocode 2: Background & Applications - Design of
+    Concrete Buildings - Worked Examples", Ch. 3, p. 54: end span 7125 mm, l0 = 0.85 l,
+    bi 2875 mm each side, bw 250: beff,i 1181, beff 2611 mm (CEN, same as UK NA here)."""
+    ec2 = get_code("EC2", CodeSettings(edition="Recommended (CEN)"))
+    width = ec2.beam_flange_width(
+        FlangeWidthInput("B2", "span1", 250.0, 7125.0, "end", (2875.0, 2875.0))
+    )
+    assert width.bf_mm == pytest.approx(2611.0, rel=0.02)

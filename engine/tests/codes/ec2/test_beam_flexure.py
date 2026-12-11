@@ -360,3 +360,49 @@ def test_invalid_labels_are_rejected(element_id: str, location: str) -> None:
             moment_Nmm=1e6,
             code=UK,
         )
+
+
+# --- JRC report EUR 26566 EN (2014), "Eurocode 2: Background & Applications - Design of
+# Concrete Buildings - Worked Examples", Ch. 3, T-beam axis 2: C25/30, B500, bw 250, h 400,
+# d 372, hf 180, CEN recommended values (αcc 1.0). MEd from the report's frame analysis.
+
+JRC_C25 = EC2BeamMaterials(25.0, 500.0)
+
+
+def test_published_jrc_t_beam_support_b() -> None:
+    """JRC p. 58: support B, MEd 132.9 kN·m on bw 250: z = 0.867d, As 947 mm² (within 2 %)."""
+    r = design_flexure(
+        element_id="B2",
+        location="supportB",
+        face="hogging",
+        section=BeamSection(b_mm=250.0, h_mm=400.0, d_mm=372.0, d2_mm=50.0),
+        materials=JRC_C25,
+        moment_Nmm=132.9e6,
+        code=CEN,
+    )
+    assert r.as_req_mm2 == pytest.approx(947.0, rel=PUBLISHED_REL)
+    assert r.z_mm is not None
+    assert r.z_mm / 372.0 == pytest.approx(0.867, rel=PUBLISHED_REL)
+
+
+def test_published_jrc_t_beam_mid_span_lever_arm_cap() -> None:
+    """JRC pp. 57-58: mid-span, MEd 89.3 kN·m, beff 2611 mm: the report keeps z = 0.9925d and
+    gets As 556 mm². The engine's uncapped z (z_calc) matches; the engine then caps z at 0.95d
+    (Concrete Centre practice limit, not in EN 1992-1-1) and gives As 581 mm², +4.5 %."""
+    r = design_flexure(
+        element_id="B2",
+        location="span1",
+        face="sagging",
+        section=BeamSection(
+            b_mm=250.0, h_mm=400.0, d_mm=372.0, d2_mm=50.0, flange=Flange(bf_mm=2611.2, hf_mm=180.0)
+        ),
+        materials=JRC_C25,
+        moment_Nmm=89.3e6,
+        code=CEN,
+    )
+    z_calc = next(s.value for s in r.steps if s.id.endswith(".z_calc"))
+    assert isinstance(z_calc, float)
+    assert z_calc / 372.0 == pytest.approx(0.9925, rel=PUBLISHED_REL)
+    assert r.z_mm == pytest.approx(0.95 * 372.0)
+    assert r.as_req_mm2 == pytest.approx(89.3e6 / (500 / 1.15 * 0.95 * 372.0), rel=1e-9)
+    assert r.as_req_mm2 is not None and r.as_req_mm2 / 556.0 - 1 == pytest.approx(0.045, abs=0.003)
