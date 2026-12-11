@@ -128,6 +128,36 @@ describe("a designed column in the Calculations panel", () => {
   });
 });
 
+describe("the selection across a run", () => {
+  it("is unchanged after a re-run, in every results table and the plan", async () => {
+    await openAt("view-after-bars");
+    select("C1");
+    const before = useSelectionStore.getState().selectedIds;
+    openTab("Results");
+    fireEvent.click(screen.getByRole("button", { name: "Columns" }));
+    await screen.findByRole("region", { name: "Columns" }, WAIT);
+    const run = within(screen.getByRole("toolbar", { name: "Model actions" }));
+    fireEvent.click(run.getByRole("button", { name: "Validate" }));
+    await waitFor(
+      () => expect(run.getByRole("button", { name: "Re-run out-of-date" })).toBeEnabled(),
+      WAIT,
+    );
+    fireEvent.click(run.getByRole("button", { name: "Re-run out-of-date" }));
+    await waitFor(
+      () => expect(useAnalysisStore.getState().summary ?? "").toMatch(/^Designed /),
+      WAIT,
+    );
+    await waitFor(() => expect(storeyRows().length).toBe(12), WAIT);
+    expect(useSelectionStore.getState().selectedIds).toEqual(before);
+    expect(before).toEqual(["element:C1"]);
+  });
+});
+
+const storeyRows = () =>
+  within(screen.getByRole("region", { name: "Columns" }))
+    .getAllByRole("row")
+    .slice(1);
+
 describe("suggestions worked out by the engine", () => {
   it("shows Working… and asks again until ready; failed says so", async () => {
     const ready = recorded("design-c1", COLUMN_DESIGN_STEPS).response as Record<string, unknown>;

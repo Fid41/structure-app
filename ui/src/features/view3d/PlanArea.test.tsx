@@ -158,6 +158,26 @@ describe("view switch", () => {
   });
 });
 
+describe("Esc", () => {
+  it("clears the selection in the 3D view as in 2D; typing in a field keeps it", async () => {
+    await openApp();
+    for (const view of ["3D", "2D Plan", "Split"]) {
+      fireEvent.click(within(corner()).getByRole("button", { name: view }));
+      if (view !== "2D Plan") await screen.findByRole("region", { name: "3D view" });
+      act(() => useSelectionStore.getState().select(["element:C1"]));
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(useSelectionStore.getState().selectedIds, view).toEqual([]);
+    }
+    fireEvent.click(within(corner()).getByRole("button", { name: "3D" }));
+    act(() => useSelectionStore.getState().select(["element:C1"]));
+    const field = document.createElement("input");
+    document.body.append(field);
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(useSelectionStore.getState().selectedIds).toEqual(["element:C1"]);
+    field.remove();
+  });
+});
+
 describe("split view", () => {
   const openSplit = async () => {
     await openApp();

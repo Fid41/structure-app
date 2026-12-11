@@ -9,6 +9,7 @@ import "./index.css";
 import { applySavedTheme, ThemeProvider } from "./theme/ThemeProvider";
 
 applySavedTheme(); // the first paint is in the saved theme
+if (import.meta.env.DEV) void import("./features/dev/selectionTrace");
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

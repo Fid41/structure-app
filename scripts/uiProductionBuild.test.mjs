@@ -43,6 +43,7 @@ test("the production build contains neither dev page nor its route", async () =>
       "Measure redraw",
       "dummyUnderlay",
       "CanvasPerfPage",
+      "__selectionTrace",
     ])
       assert.ok(!text.includes(devOnly), `production bundle contains "${devOnly}"`);
   } finally {

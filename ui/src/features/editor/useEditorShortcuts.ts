@@ -122,6 +122,22 @@ export async function requestDelete(): Promise<void> {
   if (preview !== null) useEditorStore.getState().setPendingDelete(preview);
 }
 
+/** Esc in the 3D view alone (spec 13; the plan's tool keys are not mounted there): the
+ * same as in 2D, so it clears the selection. Off in 2D and Split, where the plan has Esc. */
+export function useEscapeShortcut(enabled: boolean): void {
+  useEffect(() => {
+    if (!enabled) return;
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key !== "Escape" || isTyping(event.target)) return;
+      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      cancel();
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [enabled]);
+}
+
 /** Tool keys, while the plan is shown. */
 export function useToolShortcuts(): void {
   useEffect(() => {

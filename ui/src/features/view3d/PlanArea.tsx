@@ -9,6 +9,7 @@ import { lazy, Suspense, useCallback, useRef } from "react";
 import { ResizeHandle, useResizableWidth } from "../../components/ResizeHandle";
 import { focusRing } from "../../components/styles";
 import { PlanCanvas } from "../canvas/PlanCanvas";
+import { useEscapeShortcut } from "../editor/useEditorShortcuts";
 import { useElementSize } from "../canvas/useElementSize";
 import {
   SPLIT_DEFAULT_RATIO,
@@ -37,6 +38,7 @@ function Lazy3D() {
 export function PlanArea() {
   const planView = useLayoutStore((s) => s.planView);
   const setPlanView = useLayoutStore((s) => s.setPlanView);
+  useEscapeShortcut(planView === "3d");
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1">
       {planView === "split" ? <SplitPanes /> : planView === "3d" ? <Lazy3D /> : <PlanCanvas />}
