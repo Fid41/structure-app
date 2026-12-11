@@ -16,6 +16,7 @@ from engine.model.base import Frozen, Id, Positive, Text, WholeMm, WholeMmOrZero
 SlabType = Literal["one_way", "two_way", "irregular"]
 FlangeKind = Literal["T", "L"]
 FoundationType = Literal["pad", "strip", "combined"]
+AllowableBasis = Literal["gross", "net"]
 
 
 CantileverSide = Literal["left", "right"]
@@ -238,16 +239,44 @@ class Wall(Frozen):
     is_core: bool = False
 
 
+class FoundationSize(Frozen):
+    """The engineer's foundation dimensions (spec 22 step 1a): each one given is checked by
+    the design, never replaced; one left out (None) is chosen by the design. Length runs
+    along the column's own x axis, width along its y axis."""
+
+    length_mm: WholeMm | None = None
+    width_mm: WholeMm | None = None
+    thickness_mm: WholeMm | None = None
+
+
+class SpacedBars(Frozen):
+    """Bars at a spacing ("Y16 @ 200"), checked by the design, never replaced."""
+
+    diameter_mm: BarSize
+    spacing_mm: WholeMm
+
+
+class FoundationBars(Frozen):
+    """The engineer's bottom bars each way (spec 22 step 1a): x bars run along the length,
+    y bars along the width; None is chosen by the design."""
+
+    x: SpacedBars | None = None
+    y: SpacedBars | None = None
+
+
 class Foundation(Frozen):
     """Pad: one column; combined: two columns; strip: one or more walls. Every support
     reaches the lowest storey and sits on one foundation only (`Project` checks, spec 10
-    step 4). Plan size comes from design (spec 22)."""
+    step 4). Plan size and thickness come from design (spec 22) unless the engineer gives
+    them (`size`, `bars`: checked, never replaced)."""
 
     kind: Literal["foundation"] = "foundation"
     id: Id
     foundation_type: FoundationType
     supports: tuple[Id, ...] = Field(min_length=1)  # column / wall ids
     soil_ref: Id
+    size: FoundationSize | None = None
+    bars: FoundationBars | None = None
 
 
 Element = Annotated[Slab | Beam | Column | Wall | Foundation, Field(discriminator="kind")]
@@ -262,3 +291,6 @@ class SoilProfile(Frozen):
     # step 4). One layer for now (layered profiles later).
     founding_depth_mm: WholeMm | None = None
     groundwater_depth_mm: WholeMmOrZero | None = None
+    # Whether the allowable bearing pressure is gross (total pressure under the foundation,
+    # the conservative default) or net (over the overburden removed) (spec 22, founder).
+    allowable_basis: AllowableBasis = "gross"

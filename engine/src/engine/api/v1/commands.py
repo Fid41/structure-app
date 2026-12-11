@@ -88,7 +88,13 @@ def _soil_fields(body: AddSoil | EditSoil, project: Project) -> dict[str, JsonVa
     in the request (an unsent field keeps its value); for an add every field."""
     sent = body.model_fields_set - {"type", "id"} if isinstance(body, EditSoil) else None
     fields: dict[str, JsonValue] = {}
-    for name in ("name", "bearing_capacity_kPa", "unit_weight_kN_per_m3", *_DEPTH_FIELDS):
+    for name in (
+        "name",
+        "bearing_capacity_kPa",
+        "unit_weight_kN_per_m3",
+        "allowable_basis",
+        *_DEPTH_FIELDS,
+    ):
         if sent is not None and name not in sent:
             continue
         value = getattr(body, name)

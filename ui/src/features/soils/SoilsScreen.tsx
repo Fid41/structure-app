@@ -228,6 +228,8 @@ function AddSoil({ unit }: { unit: string }) {
       unit_weight_kN_per_m3: w,
       founding_depth: f,
       groundwater_depth: g,
+      // gross until the Soils page offers the choice (spec 22 step 1e)
+      allowable_basis: "gross",
     });
     if (ok) {
       setName("");

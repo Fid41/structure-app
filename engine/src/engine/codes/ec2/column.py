@@ -214,7 +214,7 @@ class _Design:
     def _axis(self, axis: ColumnAxis, theta: float) -> AxisSlenderness:
         a = self.act.axis(axis)
         k1 = self._k(a.top, False, False)
-        k2 = self._k(a.bottom, self.act.is_base, self.act.is_transfer)
+        k2 = self._k(a.bottom, self.act.is_base and self.act.on_pad, self.act.is_transfer)
         factor = effective_length_factor(k1, k2)
         l0 = factor * a.clear_height_mm
         depth = self.section.depth_mm(axis)

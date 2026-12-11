@@ -110,6 +110,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -814,6 +818,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -1604,6 +1612,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -2482,6 +2494,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -3459,6 +3475,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -4524,6 +4544,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -5677,6 +5701,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -6912,6 +6940,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -8253,6 +8285,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -9520,7 +9556,8 @@
         "bearing_capacity_kPa": 150,
         "unit_weight_kN_per_m3": 19,
         "founding_depth": 1200,
-        "groundwater_depth": null
+        "groundwater_depth": null,
+        "allowable_basis": "gross"
       },
       "status": 200,
       "response": {
@@ -9595,6 +9632,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -9818,7 +9859,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -10878,6 +10920,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -10981,6 +11024,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -11193,7 +11240,9 @@
               "supports": [
                 "C1"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -11213,7 +11262,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -12329,6 +12379,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1"
               ]
@@ -12435,6 +12486,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -12647,7 +12702,9 @@
               "supports": [
                 "C1"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -12656,7 +12713,9 @@
               "supports": [
                 "C2"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -12665,7 +12724,9 @@
               "supports": [
                 "C3"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -12685,7 +12746,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -13909,6 +13971,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1",
                 "F2",
@@ -14010,6 +14073,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -14222,7 +14289,9 @@
               "supports": [
                 "C1"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -14242,7 +14311,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -15358,6 +15428,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1"
               ]
@@ -15450,6 +15521,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -15673,7 +15748,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -16733,6 +16809,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -16755,7 +16832,8 @@
         "bearing_capacity_kPa": 200,
         "unit_weight_kN_per_m3": 18,
         "founding_depth": null,
-        "groundwater_depth": null
+        "groundwater_depth": null,
+        "allowable_basis": "gross"
       },
       "status": 200,
       "response": {
@@ -16830,6 +16908,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -17053,7 +17135,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -17061,7 +17144,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -18133,6 +18217,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             },
             {
@@ -18148,6 +18233,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -18248,6 +18334,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -18471,7 +18561,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": 800.0
+              "groundwater_depth_mm": 800.0,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -18479,7 +18570,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -19551,6 +19643,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": "800",
               "groundwater_level_text": "−0.800",
+              "allowable_basis": "gross",
               "used_by": []
             },
             {
@@ -19566,6 +19659,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -19664,6 +19758,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -19887,7 +19985,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": 800.0
+              "groundwater_depth_mm": 800.0,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -19895,7 +19994,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -20967,6 +21067,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": "800",
               "groundwater_level_text": "−0.800",
+              "allowable_basis": "gross",
               "used_by": []
             },
             {
@@ -20982,6 +21083,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -21080,6 +21182,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -21303,7 +21409,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -21311,7 +21418,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -22383,6 +22491,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             },
             {
@@ -22398,6 +22507,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -22424,7 +22534,8 @@
         "bearing_capacity_kPa": 100,
         "unit_weight_kN_per_m3": 18,
         "founding_depth": 1200.5,
-        "groundwater_depth": null
+        "groundwater_depth": null,
+        "allowable_basis": "gross"
       },
       "status": 422,
       "response": {
@@ -22441,7 +22552,8 @@
         "bearing_capacity_kPa": 100,
         "unit_weight_kN_per_m3": 18,
         "founding_depth": null,
-        "groundwater_depth": null
+        "groundwater_depth": null,
+        "allowable_basis": "gross"
       },
       "status": 200,
       "response": {
@@ -22516,6 +22628,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -22739,7 +22855,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -22747,7 +22864,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP3",
@@ -22755,7 +22873,8 @@
               "bearing_capacity_kPa": 100.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -23839,6 +23958,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             },
             {
@@ -23854,6 +23974,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             },
             {
@@ -23869,6 +23990,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -23968,6 +24090,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -24191,7 +24317,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -24199,7 +24326,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -25271,6 +25399,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             },
             {
@@ -25286,6 +25415,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -25388,6 +25518,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -25601,7 +25735,9 @@
                 "C1",
                 "C2"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -25621,7 +25757,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -25629,7 +25766,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -26758,6 +26896,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1"
               ]
@@ -26775,6 +26914,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -26878,6 +27018,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -27091,7 +27235,9 @@
                 "C1",
                 "C2"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -27100,7 +27246,9 @@
               "supports": [
                 "C3"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -27120,7 +27268,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -27128,7 +27277,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -28312,6 +28462,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1",
                 "F2"
@@ -28330,6 +28481,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -28433,6 +28585,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -28646,7 +28802,9 @@
                 "C1",
                 "C2"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -28655,7 +28813,9 @@
               "supports": [
                 "C3"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -28664,7 +28824,9 @@
               "supports": [
                 "W1"
               ],
-              "soil_ref": "SP2"
+              "soil_ref": "SP2",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -28684,7 +28846,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -28692,7 +28855,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -29931,6 +30095,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1",
                 "F2"
@@ -29949,6 +30114,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F3"
               ]
@@ -30072,6 +30238,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -30285,7 +30455,9 @@
                 "C1",
                 "C2"
               ],
-              "soil_ref": "SP2"
+              "soil_ref": "SP2",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -30294,7 +30466,9 @@
               "supports": [
                 "C3"
               ],
-              "soil_ref": "SP2"
+              "soil_ref": "SP2",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -30303,7 +30477,9 @@
               "supports": [
                 "W1"
               ],
-              "soil_ref": "SP2"
+              "soil_ref": "SP2",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -30323,7 +30499,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -30331,7 +30508,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -31570,6 +31748,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             },
             {
@@ -31585,6 +31764,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1",
                 "F2",
@@ -31700,6 +31880,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -31913,7 +32097,9 @@
                 "C1",
                 "C2"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -31922,7 +32108,9 @@
               "supports": [
                 "C3"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -31931,7 +32119,9 @@
               "supports": [
                 "W1"
               ],
-              "soil_ref": "SP2"
+              "soil_ref": "SP2",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -31951,7 +32141,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -31959,7 +32150,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -33198,6 +33390,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1",
                 "F2"
@@ -33216,6 +33409,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F3"
               ]
@@ -33327,6 +33521,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -33540,7 +33738,9 @@
                 "C1",
                 "C2"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -33549,7 +33749,9 @@
               "supports": [
                 "C3"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -33558,7 +33760,9 @@
               "supports": [
                 "W1"
               ],
-              "soil_ref": "SP2"
+              "soil_ref": "SP2",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -33578,7 +33782,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -33586,7 +33791,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -34825,6 +35031,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1",
                 "F2"
@@ -34843,6 +35050,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F3"
               ]
@@ -34952,6 +35160,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -35165,7 +35377,9 @@
                 "C1",
                 "C2"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -35174,7 +35388,9 @@
               "supports": [
                 "C3"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -35194,7 +35410,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -35202,7 +35419,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -36386,6 +36604,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1",
                 "F2"
@@ -36404,6 +36623,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": []
             }
           ],
@@ -36498,6 +36718,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -36711,7 +36935,9 @@
                 "C1",
                 "C2"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -36720,7 +36946,9 @@
               "supports": [
                 "C3"
               ],
-              "soil_ref": "SP1"
+              "soil_ref": "SP1",
+              "size": null,
+              "bars": null
             },
             {
               "kind": "foundation",
@@ -36729,7 +36957,9 @@
               "supports": [
                 "W1"
               ],
-              "soil_ref": "SP2"
+              "soil_ref": "SP2",
+              "size": null,
+              "bars": null
             }
           ],
           "loads": {
@@ -36749,7 +36979,8 @@
               "bearing_capacity_kPa": 150.0,
               "unit_weight_kN_per_m3": 19.0,
               "founding_depth_mm": 1200.0,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             },
             {
               "id": "SP2",
@@ -36757,7 +36988,8 @@
               "bearing_capacity_kPa": 200.0,
               "unit_weight_kN_per_m3": 18.0,
               "founding_depth_mm": null,
-              "groundwater_depth_mm": null
+              "groundwater_depth_mm": null,
+              "allowable_basis": "gross"
             }
           ],
           "results": [],
@@ -37996,6 +38228,7 @@
               "founding_level_text": "−1.200",
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F1",
                 "F2"
@@ -38014,6 +38247,7 @@
               "founding_level_text": null,
               "groundwater_depth_text": null,
               "groundwater_level_text": null,
+              "allowable_basis": "gross",
               "used_by": [
                 "F3"
               ]

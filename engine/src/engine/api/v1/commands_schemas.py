@@ -10,7 +10,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
-from engine.model.elements import BeamFlange, FoundationType, SlabType
+from engine.model.elements import AllowableBasis, BeamFlange, FoundationType, SlabType
 
 from .grids_storeys_schemas import ModelResponse
 from .loads_schemas import LoadCommand, PresetPreviewOut
@@ -170,6 +170,7 @@ class SoilFields(_Request):
     unit_weight_kN_per_m3: Size
     founding_depth: Size | None = None
     groundwater_depth: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
+    allowable_basis: AllowableBasis = "gross"
 
 
 Depth = Annotated[float, Field(ge=0, allow_inf_nan=False)]
@@ -190,13 +191,19 @@ class EditSoil(_Request):
     unit_weight_kN_per_m3: Size | None = None
     founding_depth: Size | None = None
     groundwater_depth: Depth | None = None
+    allowable_basis: AllowableBasis | None = None
 
     @model_validator(mode="after")
     def _something_to_change(self) -> Self:
         sent = self.model_fields_set - {"type", "id"}
         if not sent:
             raise ValueError("give at least one field to change")
-        for required in ("name", "bearing_capacity_kPa", "unit_weight_kN_per_m3"):
+        for required in (
+            "name",
+            "bearing_capacity_kPa",
+            "unit_weight_kN_per_m3",
+            "allowable_basis",
+        ):
             if required in sent and getattr(self, required) is None:
                 raise ValueError(f"{required} cannot be cleared")
         return self

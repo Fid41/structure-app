@@ -81,6 +81,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -415,6 +419,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -837,6 +845,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -1349,6 +1361,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -1940,6 +1956,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -2610,6 +2630,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -3359,6 +3383,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -4187,6 +4215,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -5097,6 +5129,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -6085,6 +6121,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -7149,6 +7189,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -8289,6 +8333,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -9505,6 +9553,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -10797,6 +10849,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -12205,6 +12261,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -13728,6 +13788,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -15328,6 +15392,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -17004,6 +17072,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -18756,6 +18828,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -20584,6 +20660,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -22488,6 +22568,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -24507,6 +24591,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -26637,6 +26725,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -28912,6 +29004,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -31330,6 +31426,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -33892,6 +33992,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -36597,6 +36701,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -39304,6 +39412,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -42059,6 +42171,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -44854,6 +44970,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -47641,6 +47761,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -50575,6 +50699,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -51052,7 +51180,7 @@
             {
               "element_id": "C1",
               "status": "fail",
-              "input_hash": "1634b60ea729d45a2f52aa0b0a09855eaeca14d2cb63edfc83148c1d26d58ce1",
+              "input_hash": "7fee633bebee3271c524a50585ad31e1b480fc909bf3adf12b1aad58aac10fb5",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -51201,8 +51329,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -51210,7 +51338,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -51359,8 +51487,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -51368,7 +51496,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -51557,8 +51685,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -51566,7 +51694,7 @@
             {
               "element_id": "C4",
               "status": "pass",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -51755,8 +51883,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -51764,7 +51892,7 @@
             {
               "element_id": "C5",
               "status": "pass",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -51913,8 +52041,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -51922,7 +52050,7 @@
             {
               "element_id": "C6",
               "status": "pass",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -52071,8 +52199,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -59980,15 +60108,15 @@
             {
               "id": "column.C1.actions.S1.x.M_bottom",
               "group": "actions",
-              "title": "Moment about x at the bottom (double curvature)",
+              "title": "Moment about x at the bottom (single curvature)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.3 / 3.2.1.2.5 (simplified sub-frame)",
               "formula": "M bottom = own share + ½ top share",
               "substituted": "",
-              "value": -3.0837296072798455,
+              "value": 0.0,
               "unit": "kN·m",
               "check": null,
               "decimals": null,
-              "value_text": "-3.1",
+              "value_text": "0.0",
               "unit_text": "kN·m"
             },
             {
@@ -60010,13 +60138,13 @@
               "group": "actions",
               "title": "End condition at the bottom, about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.6.1, 3.8.1.6.2",
-              "formula": "foundation (pad designed for the base moment)",
+              "formula": "no foundation: base taken as pinned",
               "substituted": "",
-              "value": "condition 1",
+              "value": "condition 3",
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "condition 1",
+              "value_text": "condition 3",
               "unit_text": ""
             },
             {
@@ -60064,15 +60192,15 @@
             {
               "id": "column.C1.actions.S1.y.M_bottom",
               "group": "actions",
-              "title": "Moment about y at the bottom (double curvature)",
+              "title": "Moment about y at the bottom (single curvature)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.3 / 3.2.1.2.5 (simplified sub-frame)",
               "formula": "M bottom = own share + ½ top share",
               "substituted": "",
-              "value": 7.665373185721059,
+              "value": 0.0,
               "unit": "kN·m",
               "check": null,
               "decimals": null,
-              "value_text": "7.7",
+              "value_text": "0.0",
               "unit_text": "kN·m"
             },
             {
@@ -60094,13 +60222,13 @@
               "group": "actions",
               "title": "End condition at the bottom, about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.6.1, 3.8.1.6.2",
-              "formula": "foundation (pad designed for the base moment)",
+              "formula": "no foundation: base taken as pinned",
               "substituted": "",
-              "value": "condition 1",
+              "value": "condition 3",
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "condition 1",
+              "value_text": "condition 3",
               "unit_text": ""
             },
             {
@@ -60226,15 +60354,15 @@
             {
               "id": "column.C1.design.S1.x.beta",
               "group": "column",
-              "title": "Effective length factor about x (top 2, bottom 1)",
+              "title": "Effective length factor about x (top 2, bottom 3)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "β from end conditions (braced)",
-              "substituted": "β = 0.8",
-              "value": 0.8,
+              "substituted": "β = 0.95",
+              "value": 0.95,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "0.800",
+              "value_text": "0.950",
               "unit_text": ""
             },
             {
@@ -60243,12 +60371,12 @@
               "title": "Effective length about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "le = β × lo",
-              "substituted": "le = 0.8 × 3050",
-              "value": 2440.0,
+              "substituted": "le = 0.95 × 3050",
+              "value": 2897.5,
               "unit": "mm",
               "check": null,
               "decimals": null,
-              "value_text": "2440",
+              "value_text": "2898",
               "unit_text": "mm"
             },
             {
@@ -60257,26 +60385,26 @@
               "title": "Slenderness about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.3",
               "formula": "le/h",
-              "substituted": "2440 / 230",
-              "value": 10.608695652173912,
+              "substituted": "2898 / 230",
+              "value": 12.597826086956522,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "10.609",
+              "value_text": "12.598",
               "unit_text": ""
             },
             {
               "id": "column.C1.design.S1.y.beta",
               "group": "column",
-              "title": "Effective length factor about y (top 2, bottom 1)",
+              "title": "Effective length factor about y (top 2, bottom 3)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "β from end conditions (braced)",
-              "substituted": "β = 0.8",
-              "value": 0.8,
+              "substituted": "β = 0.95",
+              "value": 0.95,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "0.800",
+              "value_text": "0.950",
               "unit_text": ""
             },
             {
@@ -60285,12 +60413,12 @@
               "title": "Effective length about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "le = β × lo",
-              "substituted": "le = 0.8 × 3050",
-              "value": 2440.0,
+              "substituted": "le = 0.95 × 3050",
+              "value": 2897.5,
               "unit": "mm",
               "check": null,
               "decimals": null,
-              "value_text": "2440",
+              "value_text": "2898",
               "unit_text": "mm"
             },
             {
@@ -60299,12 +60427,12 @@
               "title": "Slenderness about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.3",
               "formula": "le/b",
-              "substituted": "2440 / 230",
-              "value": 10.608695652173912,
+              "substituted": "2898 / 230",
+              "value": 12.597826086956522,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "10.609",
+              "value_text": "12.598",
               "unit_text": ""
             },
             {
@@ -62684,6 +62812,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -63166,7 +63298,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "1634b60ea729d45a2f52aa0b0a09855eaeca14d2cb63edfc83148c1d26d58ce1",
+              "input_hash": "7fee633bebee3271c524a50585ad31e1b480fc909bf3adf12b1aad58aac10fb5",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -63315,8 +63447,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -63324,7 +63456,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -63473,8 +63605,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -63482,7 +63614,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -63671,8 +63803,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -63680,7 +63812,7 @@
             {
               "element_id": "C4",
               "status": "pass",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -63869,8 +64001,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -63878,7 +64010,7 @@
             {
               "element_id": "C5",
               "status": "pass",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -64027,8 +64159,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -64036,7 +64168,7 @@
             {
               "element_id": "C6",
               "status": "pass",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -64185,8 +64317,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -71608,6 +71740,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -72090,7 +72226,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "1634b60ea729d45a2f52aa0b0a09855eaeca14d2cb63edfc83148c1d26d58ce1",
+              "input_hash": "7fee633bebee3271c524a50585ad31e1b480fc909bf3adf12b1aad58aac10fb5",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -72239,8 +72375,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -72248,7 +72384,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -72397,8 +72533,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -72406,7 +72542,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -72595,8 +72731,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -72604,7 +72740,7 @@
             {
               "element_id": "C4",
               "status": "pass",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -72793,8 +72929,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -72802,7 +72938,7 @@
             {
               "element_id": "C5",
               "status": "pass",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -72951,8 +73087,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -72960,7 +73096,7 @@
             {
               "element_id": "C6",
               "status": "pass",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -73109,8 +73245,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -80512,6 +80648,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -80999,7 +81139,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "1634b60ea729d45a2f52aa0b0a09855eaeca14d2cb63edfc83148c1d26d58ce1",
+              "input_hash": "7fee633bebee3271c524a50585ad31e1b480fc909bf3adf12b1aad58aac10fb5",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -81148,8 +81288,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -81157,7 +81297,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -81306,8 +81446,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -81315,7 +81455,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -81504,8 +81644,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -81513,7 +81653,7 @@
             {
               "element_id": "C4",
               "status": "pass",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -81702,8 +81842,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -81711,7 +81851,7 @@
             {
               "element_id": "C5",
               "status": "pass",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -81860,8 +82000,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -81869,7 +82009,7 @@
             {
               "element_id": "C6",
               "status": "pass",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -82018,8 +82158,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -89412,6 +89552,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -89899,7 +90043,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "1634b60ea729d45a2f52aa0b0a09855eaeca14d2cb63edfc83148c1d26d58ce1",
+              "input_hash": "7fee633bebee3271c524a50585ad31e1b480fc909bf3adf12b1aad58aac10fb5",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -90048,8 +90192,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -90057,7 +90201,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -90206,8 +90350,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -90215,7 +90359,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -90404,8 +90548,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -90413,7 +90557,7 @@
             {
               "element_id": "C4",
               "status": "pass",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -90602,8 +90746,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -90611,7 +90755,7 @@
             {
               "element_id": "C5",
               "status": "pass",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -90760,8 +90904,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -90769,7 +90913,7 @@
             {
               "element_id": "C6",
               "status": "pass",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -90918,8 +91062,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -98611,15 +98755,15 @@
             {
               "id": "column.C1.actions.S1.x.M_bottom",
               "group": "actions",
-              "title": "Moment about x at the bottom (double curvature)",
+              "title": "Moment about x at the bottom (single curvature)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.3 / 3.2.1.2.5 (simplified sub-frame)",
               "formula": "M bottom = own share + ½ top share",
               "substituted": "",
-              "value": -3.0837296072798455,
+              "value": 0.0,
               "unit": "kN·m",
               "check": null,
               "decimals": null,
-              "value_text": "-3.1",
+              "value_text": "0.0",
               "unit_text": "kN·m"
             },
             {
@@ -98641,13 +98785,13 @@
               "group": "actions",
               "title": "End condition at the bottom, about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.6.1, 3.8.1.6.2",
-              "formula": "foundation (pad designed for the base moment)",
+              "formula": "no foundation: base taken as pinned",
               "substituted": "",
-              "value": "condition 1",
+              "value": "condition 3",
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "condition 1",
+              "value_text": "condition 3",
               "unit_text": ""
             },
             {
@@ -98695,15 +98839,15 @@
             {
               "id": "column.C1.actions.S1.y.M_bottom",
               "group": "actions",
-              "title": "Moment about y at the bottom (double curvature)",
+              "title": "Moment about y at the bottom (single curvature)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.3 / 3.2.1.2.5 (simplified sub-frame)",
               "formula": "M bottom = own share + ½ top share",
               "substituted": "",
-              "value": 7.665373185721059,
+              "value": 0.0,
               "unit": "kN·m",
               "check": null,
               "decimals": null,
-              "value_text": "7.7",
+              "value_text": "0.0",
               "unit_text": "kN·m"
             },
             {
@@ -98725,13 +98869,13 @@
               "group": "actions",
               "title": "End condition at the bottom, about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.6.1, 3.8.1.6.2",
-              "formula": "foundation (pad designed for the base moment)",
+              "formula": "no foundation: base taken as pinned",
               "substituted": "",
-              "value": "condition 1",
+              "value": "condition 3",
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "condition 1",
+              "value_text": "condition 3",
               "unit_text": ""
             },
             {
@@ -98857,15 +99001,15 @@
             {
               "id": "column.C1.design.S1.x.beta",
               "group": "column",
-              "title": "Effective length factor about x (top 2, bottom 1)",
+              "title": "Effective length factor about x (top 2, bottom 3)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "β from end conditions (braced)",
-              "substituted": "β = 0.8",
-              "value": 0.8,
+              "substituted": "β = 0.95",
+              "value": 0.95,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "0.800",
+              "value_text": "0.950",
               "unit_text": ""
             },
             {
@@ -98874,12 +99018,12 @@
               "title": "Effective length about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "le = β × lo",
-              "substituted": "le = 0.8 × 3050",
-              "value": 2440.0,
+              "substituted": "le = 0.95 × 3050",
+              "value": 2897.5,
               "unit": "mm",
               "check": null,
               "decimals": null,
-              "value_text": "2440",
+              "value_text": "2898",
               "unit_text": "mm"
             },
             {
@@ -98888,26 +99032,26 @@
               "title": "Slenderness about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.3",
               "formula": "le/h",
-              "substituted": "2440 / 230",
-              "value": 10.608695652173912,
+              "substituted": "2898 / 230",
+              "value": 12.597826086956522,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "10.609",
+              "value_text": "12.598",
               "unit_text": ""
             },
             {
               "id": "column.C1.design.S1.y.beta",
               "group": "column",
-              "title": "Effective length factor about y (top 2, bottom 1)",
+              "title": "Effective length factor about y (top 2, bottom 3)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "β from end conditions (braced)",
-              "substituted": "β = 0.8",
-              "value": 0.8,
+              "substituted": "β = 0.95",
+              "value": 0.95,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "0.800",
+              "value_text": "0.950",
               "unit_text": ""
             },
             {
@@ -98916,12 +99060,12 @@
               "title": "Effective length about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "le = β × lo",
-              "substituted": "le = 0.8 × 3050",
-              "value": 2440.0,
+              "substituted": "le = 0.95 × 3050",
+              "value": 2897.5,
               "unit": "mm",
               "check": null,
               "decimals": null,
-              "value_text": "2440",
+              "value_text": "2898",
               "unit_text": "mm"
             },
             {
@@ -98930,12 +99074,12 @@
               "title": "Slenderness about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.3",
               "formula": "le/b",
-              "substituted": "2440 / 230",
-              "value": 10.608695652173912,
+              "substituted": "2898 / 230",
+              "value": 12.597826086956522,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "10.609",
+              "value_text": "12.598",
               "unit_text": ""
             },
             {
@@ -101651,6 +101795,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -102138,7 +102286,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -102287,8 +102435,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -102296,7 +102444,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -102485,8 +102633,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -102494,7 +102642,7 @@
             {
               "element_id": "C4",
               "status": "pass",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -102683,8 +102831,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -102692,7 +102840,7 @@
             {
               "element_id": "C5",
               "status": "pass",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -102841,8 +102989,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -102850,7 +102998,7 @@
             {
               "element_id": "C6",
               "status": "pass",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -102999,8 +103147,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -108082,7 +108230,7 @@
             {
               "element_id": "C1",
               "status": "fail",
-              "input_hash": "213aadb7cfb957b50953af298c059be55414595c8c3755a7a0c5ea07678f1e04",
+              "input_hash": "f13a370a5bb1b598d8a0cd62091bea887e05ba12f1aaaaa05e5e9823454f24cc",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -108231,8 +108379,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -110850,15 +110998,15 @@
             {
               "id": "column.C1.actions.S1.x.M_bottom",
               "group": "actions",
-              "title": "Moment about x at the bottom (double curvature)",
+              "title": "Moment about x at the bottom (single curvature)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.3 / 3.2.1.2.5 (simplified sub-frame)",
               "formula": "M bottom = own share + ½ top share",
               "substituted": "",
-              "value": -3.0837296072798455,
+              "value": 0.0,
               "unit": "kN·m",
               "check": null,
               "decimals": null,
-              "value_text": "-3.1",
+              "value_text": "0.0",
               "unit_text": "kN·m"
             },
             {
@@ -110880,13 +111028,13 @@
               "group": "actions",
               "title": "End condition at the bottom, about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.6.1, 3.8.1.6.2",
-              "formula": "foundation (pad designed for the base moment)",
+              "formula": "no foundation: base taken as pinned",
               "substituted": "",
-              "value": "condition 1",
+              "value": "condition 3",
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "condition 1",
+              "value_text": "condition 3",
               "unit_text": ""
             },
             {
@@ -110934,15 +111082,15 @@
             {
               "id": "column.C1.actions.S1.y.M_bottom",
               "group": "actions",
-              "title": "Moment about y at the bottom (double curvature)",
+              "title": "Moment about y at the bottom (single curvature)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.2.1.2.3 / 3.2.1.2.5 (simplified sub-frame)",
               "formula": "M bottom = own share + ½ top share",
               "substituted": "",
-              "value": 7.665373185721059,
+              "value": 0.0,
               "unit": "kN·m",
               "check": null,
               "decimals": null,
-              "value_text": "7.7",
+              "value_text": "0.0",
               "unit_text": "kN·m"
             },
             {
@@ -110964,13 +111112,13 @@
               "group": "actions",
               "title": "End condition at the bottom, about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.6.1, 3.8.1.6.2",
-              "formula": "foundation (pad designed for the base moment)",
+              "formula": "no foundation: base taken as pinned",
               "substituted": "",
-              "value": "condition 1",
+              "value": "condition 3",
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "condition 1",
+              "value_text": "condition 3",
               "unit_text": ""
             },
             {
@@ -111096,15 +111244,15 @@
             {
               "id": "column.C1.design.S1.x.beta",
               "group": "column",
-              "title": "Effective length factor about x (top 2, bottom 1)",
+              "title": "Effective length factor about x (top 2, bottom 3)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "β from end conditions (braced)",
-              "substituted": "β = 0.8",
-              "value": 0.8,
+              "substituted": "β = 0.95",
+              "value": 0.95,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "0.800",
+              "value_text": "0.950",
               "unit_text": ""
             },
             {
@@ -111113,12 +111261,12 @@
               "title": "Effective length about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "le = β × lo",
-              "substituted": "le = 0.8 × 3050",
-              "value": 2440.0,
+              "substituted": "le = 0.95 × 3050",
+              "value": 2897.5,
               "unit": "mm",
               "check": null,
               "decimals": null,
-              "value_text": "2440",
+              "value_text": "2898",
               "unit_text": "mm"
             },
             {
@@ -111127,26 +111275,26 @@
               "title": "Slenderness about x",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.3",
               "formula": "le/h",
-              "substituted": "2440 / 230",
-              "value": 10.608695652173912,
+              "substituted": "2898 / 230",
+              "value": 12.597826086956522,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "10.609",
+              "value_text": "12.598",
               "unit_text": ""
             },
             {
               "id": "column.C1.design.S1.y.beta",
               "group": "column",
-              "title": "Effective length factor about y (top 2, bottom 1)",
+              "title": "Effective length factor about y (top 2, bottom 3)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "β from end conditions (braced)",
-              "substituted": "β = 0.8",
-              "value": 0.8,
+              "substituted": "β = 0.95",
+              "value": 0.95,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "0.800",
+              "value_text": "0.950",
               "unit_text": ""
             },
             {
@@ -111155,12 +111303,12 @@
               "title": "Effective length about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) Table 3.19",
               "formula": "le = β × lo",
-              "substituted": "le = 0.8 × 3050",
-              "value": 2440.0,
+              "substituted": "le = 0.95 × 3050",
+              "value": 2897.5,
               "unit": "mm",
               "check": null,
               "decimals": null,
-              "value_text": "2440",
+              "value_text": "2898",
               "unit_text": "mm"
             },
             {
@@ -111169,12 +111317,12 @@
               "title": "Slenderness about y",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.1.3",
               "formula": "le/b",
-              "substituted": "2440 / 230",
-              "value": 10.608695652173912,
+              "substituted": "2898 / 230",
+              "value": 12.597826086956522,
               "unit": "-",
               "check": null,
               "decimals": null,
-              "value_text": "10.609",
+              "value_text": "12.598",
               "unit_text": ""
             },
             {
@@ -113554,6 +113702,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -114041,7 +114193,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -114190,8 +114342,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -114199,7 +114351,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -114388,8 +114540,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -114397,7 +114549,7 @@
             {
               "element_id": "C4",
               "status": "pass",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -114586,8 +114738,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -114595,7 +114747,7 @@
             {
               "element_id": "C5",
               "status": "pass",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -114744,8 +114896,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -114753,7 +114905,7 @@
             {
               "element_id": "C6",
               "status": "pass",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -114902,8 +115054,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -119985,7 +120137,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "213aadb7cfb957b50953af298c059be55414595c8c3755a7a0c5ea07678f1e04",
+              "input_hash": "f13a370a5bb1b598d8a0cd62091bea887e05ba12f1aaaaa05e5e9823454f24cc",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -120134,8 +120286,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -122454,6 +122606,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -122941,7 +123097,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -123090,8 +123246,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -123099,7 +123255,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -123288,8 +123444,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -123297,7 +123453,7 @@
             {
               "element_id": "C4",
               "status": "pass",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -123486,8 +123642,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -123495,7 +123651,7 @@
             {
               "element_id": "C5",
               "status": "pass",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -123644,8 +123800,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -123653,7 +123809,7 @@
             {
               "element_id": "C6",
               "status": "pass",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -123802,8 +123958,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -128885,7 +129041,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "213aadb7cfb957b50953af298c059be55414595c8c3755a7a0c5ea07678f1e04",
+              "input_hash": "f13a370a5bb1b598d8a0cd62091bea887e05ba12f1aaaaa05e5e9823454f24cc",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -129034,8 +129190,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -131341,6 +131497,10 @@
             "max_bar_mm": 32.0,
             "link_mm": 10,
             "aggregate_mm": 20.0
+          },
+          "foundation_detailing": {
+            "min_bar_mm": 12.0,
+            "max_bar_mm": 25.0
           }
         }
       },
@@ -131417,6 +131577,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 10.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -131904,7 +132068,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -132053,8 +132217,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -132062,7 +132226,7 @@
             {
               "element_id": "C3",
               "status": "out_of_date",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -132251,8 +132415,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -132260,7 +132424,7 @@
             {
               "element_id": "C4",
               "status": "out_of_date",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -132449,8 +132613,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -132458,7 +132622,7 @@
             {
               "element_id": "C5",
               "status": "out_of_date",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -132607,8 +132771,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -132616,7 +132780,7 @@
             {
               "element_id": "C6",
               "status": "out_of_date",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -132765,8 +132929,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -137848,7 +138012,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "213aadb7cfb957b50953af298c059be55414595c8c3755a7a0c5ea07678f1e04",
+              "input_hash": "f13a370a5bb1b598d8a0cd62091bea887e05ba12f1aaaaa05e5e9823454f24cc",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -137997,8 +138161,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -138104,6 +138268,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 10.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -138591,7 +138759,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "e6773cbe7f042a56b59decc670b04871cc1685d082350abeaf82897ec9146666",
+              "input_hash": "1d46331f201347cf0d6a735d827947afeb53bb249103baf5ef00bcca59c0fd35",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -138740,8 +138908,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -138749,7 +138917,7 @@
             {
               "element_id": "C3",
               "status": "out_of_date",
-              "input_hash": "f80f8148824811f7a786104c7e6c7d788e069aaeeeba28501f1a9ed264a2f795",
+              "input_hash": "1cd887fef402d93bf50397facfd7ffc3f4cdf9fe146e56e1057da3cded575a98",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -138938,8 +139106,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": -5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -138947,7 +139115,7 @@
             {
               "element_id": "C4",
               "status": "out_of_date",
-              "input_hash": "2054a75c363a5f3561f5dbfdb26222748b355f6dd4919f345e24cdd7437806f0",
+              "input_hash": "c543bd7713c67cdd8bb62b057aa85adb137ac9ac728e47538f15349bbd851c95",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -139136,8 +139304,8 @@
                         "N_kN": 211.01274960937513
                       }
                     ],
-                    "Mx_kNm": 5.589771500965154,
-                    "My_kNm": -2.5963689460098567
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -139145,7 +139313,7 @@
             {
               "element_id": "C5",
               "status": "out_of_date",
-              "input_hash": "e80b855033639e720d9a3f18c213c195244fd7e3f1d84574f70d7b5ecbd93b4e",
+              "input_hash": "14a12978022710b58325cf666fd8c2bec5dd69ba47e3b19ab4d12a4639b308b4",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -139294,8 +139462,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -139303,7 +139471,7 @@
             {
               "element_id": "C6",
               "status": "out_of_date",
-              "input_hash": "c228e5a0485a2e56fda9aa5fa9b45bcead346404a81ced43f53ffb6c50b7b297",
+              "input_hash": "922c93956a480a5b22be81832c211d0ee09cccc5c656290c70d7b86152dcf0d2",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -139452,8 +139620,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": 3.0837296072798455,
-                    "My_kNm": -7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -144535,7 +144703,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "213aadb7cfb957b50953af298c059be55414595c8c3755a7a0c5ea07678f1e04",
+              "input_hash": "f13a370a5bb1b598d8a0cd62091bea887e05ba12f1aaaaa05e5e9823454f24cc",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -144684,8 +144852,8 @@
                         "N_kN": 98.83739999999999
                       }
                     ],
-                    "Mx_kNm": -3.0837296072798455,
-                    "My_kNm": 7.665373185721059
+                    "Mx_kNm": 0.0,
+                    "My_kNm": 0.0
                   }
                 }
               }

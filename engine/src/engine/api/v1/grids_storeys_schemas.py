@@ -12,7 +12,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from engine.model.base import Label, Text
-from engine.model.elements import FoundationType, SlabType
+from engine.model.elements import AllowableBasis, FoundationType, SlabType
 from engine.model.geometry import GridAxis, GridType
 from engine.model.grid_entry import MAX_BAYS
 from engine.model.grid_geometry import DimensionKind
@@ -394,6 +394,7 @@ class SoilOut(BaseModel):
     founding_level_text: str | None  # "-1.200" printed with a true minus (U+2212)
     groundwater_depth_text: str | None
     groundwater_level_text: str | None
+    allowable_basis: AllowableBasis
     used_by: list[str]  # foundation ids linked to it
 
 

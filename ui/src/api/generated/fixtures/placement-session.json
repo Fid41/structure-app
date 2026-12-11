@@ -110,6 +110,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -814,6 +818,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -1604,6 +1612,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -2474,6 +2486,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -3351,6 +3367,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -4314,6 +4334,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -5365,6 +5389,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -6491,6 +6519,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -7710,6 +7742,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -9005,6 +9041,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -10391,6 +10431,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -11878,6 +11922,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -13478,6 +13526,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -15128,6 +15180,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -16771,6 +16827,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -18410,6 +18470,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -20056,6 +20120,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -21707,6 +21775,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -23357,6 +23429,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -25007,6 +25083,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -26647,6 +26727,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -28297,6 +28381,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -29937,6 +30025,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -31660,6 +31752,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -33491,6 +33587,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -35469,6 +35569,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -37454,6 +37558,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -39159,6 +39267,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -41132,6 +41244,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -42777,6 +42893,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -44525,6 +44645,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -46248,6 +46372,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -47892,6 +48020,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -49684,6 +49816,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -51619,6 +51755,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -53570,6 +53710,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -55503,6 +55647,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -57429,6 +57577,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -59375,6 +59527,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -61380,6 +61536,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -63381,6 +63541,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -65380,6 +65544,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -67388,6 +67556,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [
@@ -69391,6 +69563,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [

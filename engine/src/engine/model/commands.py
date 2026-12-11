@@ -24,6 +24,7 @@ for the undo history and the ids it created. Rules:
 
 import itertools
 import math
+import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -76,7 +77,7 @@ EDITABLE_FIELDS: dict[str, frozenset[str]] = {
     "beam": frozenset({"b_mm", "h_mm", "flange", "bars", "link_legs"}),
     "slab": frozenset({"slab_type", "thickness_mm", "cantilever", "edge_overrides"}),
     "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
-    "foundation": frozenset({"foundation_type", "soil_ref"}),
+    "foundation": frozenset({"foundation_type", "soil_ref", "size", "bars"}),
 }
 
 
@@ -546,6 +547,8 @@ def set_property(
         try:
             if isinstance(element, Column) and field in ("bars", "link_mm"):
                 given = _column_storeys(project, element, field, value)
+            elif isinstance(element, Foundation) and field == "bars":
+                given = _spaced_bars(project, value)
             else:
                 given = _bar_labels(project, value) if field == "bars" else value
         except DesignInputError as error:
@@ -585,6 +588,25 @@ def _bar_labels(project: Project, value: JsonValue) -> JsonValue:
         place: BarChoice.of(parse_bars(x, letter)).model_dump() if isinstance(x, str) else x
         for place, x in value.items()
     }
+
+
+def _spaced_bars(project: Project, value: JsonValue) -> JsonValue:
+    """Foundation bars each way (spec 22 step 1a): {"x": "Y16 @ 200" | None, "y": …}, a label
+    read with the project's bar letter, or the stored form; None for the design's choice."""
+    if not isinstance(value, dict):
+        return value
+    letter = project.settings.bar_prefix()
+    pattern = re.compile(rf"\s*{re.escape(letter)}(\d+)\s*@\s*(\d+)\s*")
+    read: dict[str, JsonValue] = {}
+    for way, x in value.items():
+        if isinstance(x, str):
+            match = pattern.fullmatch(x)
+            if match is None:
+                raise DesignInputError(f"{way} bars: give e.g. {letter}16 @ 200, got {x!r}")
+            read[way] = {"diameter_mm": float(match[1]), "spacing_mm": float(match[2])}
+        else:
+            read[way] = x
+    return read
 
 
 def _column_storeys(project: Project, column: Column, field: str, value: JsonValue) -> JsonValue:

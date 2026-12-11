@@ -161,12 +161,24 @@ def dependency_graph(project: Project) -> DependencyGraph:
         s: {"design": design_only(slab), "detailing": detailing} for s, slab in slab_by_id.items()
     }
     column_detailing = project.settings.column_detailing.model_dump(mode="json")
+    foundation_detailing = project.settings.foundation_detailing.model_dump(mode="json")
     for e in elements.values():
         if isinstance(e, Column):
             local[e.id] = {
                 "design": e.model_dump(mode="json", include=set(DESIGN_ONLY_COLUMN_FIELDS)),
                 "detailing": column_detailing,
             }
+        elif isinstance(e, Foundation):
+            local[e.id] = {"detailing": foundation_detailing}
+    # What a column stands on at the base sets its base end condition (spec 22 step 1a,
+    # BS 8110 cl. 3.8.1.6.2): the foundation's type, not its size (no cycle: the foundation
+    # is downstream of the column through the load).
+    base_type = {
+        s: e.foundation_type
+        for e in elements.values()
+        if isinstance(e, Foundation)
+        for s in e.supports
+    }
     for slab_id, related in _slab_neighbours(elements, nodes).items():
         local[slab_id]["neighbours"] = sorted(
             _canonical(
@@ -196,6 +208,7 @@ def dependency_graph(project: Project) -> DependencyGraph:
                 # Its sub-frame and effective length use the stiffness of what it stands on
                 # (spec 20 step 2b); the element above is upstream through the load already.
                 owns[e.id]["below"] = [geometry(elements[i]) for i in _below(e, order, holders)]
+                owns[e.id]["foundation"] = base_type.get(e.id)
     all_nodes = set(members) | set(upstream)
     upstream_of = {k: frozenset(upstream.get(k, ())) for k in all_nodes}
     return DependencyGraph(members, upstream_of, owns, local)

@@ -20,6 +20,7 @@ from engine.design.column_actions import ColumnActions, column_actions
 from engine.loads import commands as load_cmd
 from engine.model import commands as cmd
 from engine.model.commands import FreeEnd, PlanPoint
+from engine.model.elements import Column
 from engine.model.geometry import Grid, GridLine
 from engine.model.project import Project, revalidated
 from fixtures.building_4storey import build as building_4storey
@@ -55,7 +56,24 @@ def loaded(project: Project) -> Project:
     beams = [e.id for e in project.elements if e.kind == "beam"]
     project = ok(load_cmd.set_load_types(project, ["dead", "superimposed_dead", "imposed"]))
     project = ok(load_cmd.add_line_loads(project, beams, "superimposed_dead", SDL))
-    return ok(load_cmd.add_line_loads(project, beams, "imposed", QK))
+    return on_pads(ok(load_cmd.add_line_loads(project, beams, "imposed", QK)))
+
+
+def on_pads(project: Project) -> Project:
+    """A pad under every column at the lowest storey (spec 22 step 1a: a fixed base needs a
+    pad designed for the base moment; without one the base is pinned)."""
+    lowest = project.storeys[0].id
+    columns = [
+        e.id
+        for e in project.elements
+        if isinstance(e, Column) and lowest in (e.storey_from, e.storey_to)
+    ]
+    if not columns:
+        return project
+    soil = cmd.add_soil(
+        project, {"name": "Clay", "bearing_capacity_kPa": 150.0, "unit_weight_kN_per_m3": 19.0}
+    )
+    return ok(cmd.add_foundation(soil.project, "pad", columns, soil.created[0]))
 
 
 def actions(project: Project, code: DesignCode = BS) -> dict[tuple[str, str], ColumnActions]:
@@ -343,3 +361,24 @@ def test_every_storey_and_unique_ids_and_clauses() -> None:
     ids = [s.id for x in a.values() for s in x.steps]
     assert len(ids) == len(set(ids))
     assert all(s.clause for x in a.values() for s in x.steps)
+
+
+# --- base end condition follows the pad (spec 22 step 1a) --------------------------------
+
+
+def without_pads(project: Project) -> Project:
+    pads = [e.id for e in project.elements if e.kind == "foundation"]
+    return ok(cmd.delete_elements(project, pads)) if pads else project
+
+
+def test_a_base_column_on_a_pad_is_fixed_and_without_one_pinned() -> None:
+    """BS 8110 cl. 3.8.1.6.2: condition 1 at a base designed for moment (a pad, spec 22);
+    with no foundation the base is pinned: condition 3 and no base moment."""
+    fixed = actions(frame())[("C1", "S1")]
+    pinned = actions(without_pads(frame()))[("C1", "S1")]
+    assert fixed.on_pad and fixed.y.bottom.condition == 1
+    assert fixed.y.bottom_Nmm == pytest.approx(0.5 * fixed.y.top_Nmm)
+    assert not pinned.on_pad and pinned.y.bottom.condition == 3
+    assert "pinned" in pinned.y.bottom.reason
+    assert pinned.y.bottom_Nmm == 0.0
+    assert pinned.y.top_Nmm == pytest.approx(fixed.y.top_Nmm)  # the top share is unchanged

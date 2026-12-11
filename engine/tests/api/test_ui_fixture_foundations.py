@@ -53,6 +53,7 @@ def _soil(name: str, bearing: float, weight: float, **depths: float | None) -> d
         "unit_weight_kN_per_m3": weight,
         "founding_depth": depths.get("founding_depth"),
         "groundwater_depth": depths.get("groundwater_depth"),
+        "allowable_basis": "gross",
     }
 
 

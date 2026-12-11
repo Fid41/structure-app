@@ -288,3 +288,41 @@ def test_strip_footprint_one_band_per_wall_segment() -> None:
 def test_no_storeys_no_footprints() -> None:
     project = Project(meta=ProjectMeta(created=NOW, modified=NOW, app_version="0.1.0"))
     assert foundation_plans(project) == ()
+
+
+# --- engineer's size and bars (spec 22 step 1a) ------------------------------------------
+
+
+def test_foundation_size_and_bars_are_set_and_read_from_labels() -> None:
+    project = base(pad("F1", "C1"))
+    sized = cmd.set_property(project, ["F1"], "size", {"length_mm": 2000, "thickness_mm": 450})
+    f1 = next(e for e in sized.project.elements if e.id == "F1")
+    assert isinstance(f1, Foundation) and f1.size is not None
+    assert (f1.size.length_mm, f1.size.width_mm, f1.size.thickness_mm) == (2000, None, 450)
+    barred = cmd.set_property(project, ["F1"], "bars", {"x": "Y16 @ 200", "y": None})
+    f1 = next(e for e in barred.project.elements if e.id == "F1")
+    assert isinstance(f1, Foundation) and f1.bars is not None and f1.bars.x is not None
+    assert (f1.bars.x.diameter_mm, f1.bars.x.spacing_mm, f1.bars.y) == (16, 200, None)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("bars", {"x": "16 @ 200"}, "give e.g. Y16 @ 200"),
+        ("bars", {"x": "Y14 @ 200"}, "F1"),
+        ("size", {"length_mm": 2000.5}, "whole millimetres"),
+    ],
+)
+def test_bad_foundation_size_and_bars_are_refused(
+    field: str, value: dict[str, object], message: str
+) -> None:
+    with pytest.raises(cmd.CommandError, match=message):
+        cmd.set_property(base(pad("F1", "C1")), ["F1"], field, value)  # type: ignore[arg-type]
+
+
+def test_soil_allowable_basis_defaults_to_gross() -> None:
+    assert SOIL.allowable_basis == "gross"
+    net = SOIL.model_copy(update={"allowable_basis": "net"})
+    assert SoilProfile.model_validate(net.model_dump()).allowable_basis == "net"
+    with pytest.raises(ValidationError):
+        SoilProfile.model_validate({**SOIL.model_dump(), "allowable_basis": "total"})

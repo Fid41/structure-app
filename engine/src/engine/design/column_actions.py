@@ -89,6 +89,10 @@ class ColumnActions:
     is_base: bool
     is_transfer: bool
     steps: tuple[CalcStep, ...] = field(repr=False)
+    # A base column standing on a pad or combined footing, which is designed for the base
+    # moment (spec 22): base end condition 1 (BS 8110 cl. 3.8.1.6.2), EC2 k 0.1. A base
+    # column with no foundation is pinned at the base.
+    on_pad: bool = True
 
     def axis(self, axis: ColumnAxis) -> AxisActions:
         return self.x if axis == "x" else self.y
@@ -271,6 +275,7 @@ class _Builder:
     def _actions(self, col: Column, index: int, low: int) -> ColumnActions:
         storey = self.storeys[index]
         is_base = index == 0
+        on_pad = is_base and self._on_pad(col.id)
         is_transfer = index == low and not is_base and self._column_at(col.node, index - 1) is None
         top = self._shares(col.node, index, take_above=False)
         bottom = [] if is_transfer or is_base else self._shares(col.node, index - 1, True)
@@ -314,7 +319,7 @@ class _Builder:
         for axis, unit in zip(AXES, self._axes(col), strict=True):
             t, b = _resolved(top, unit), _resolved(bottom, unit)
             m_top = t + (0.0 if is_transfer else CARRY_OVER * b)
-            m_bottom = 0.0 if is_transfer else b + CARRY_OVER * t
+            m_bottom = 0.0 if is_transfer or (is_base and not on_pad) else b + CARRY_OVER * t
             depth = col.h_mm if axis == "x" else col.b_mm
             plane = _rotate(unit)  # beams bending the column about this axis run along it
             restraint_top = self._restraint(col, index, plane, depth, "top")
@@ -322,6 +327,8 @@ class _Builder:
                 EndRestraint(2, "stands on a beam (transfer column)", 0.0, 0.0)
                 if is_transfer
                 else EndRestraint(1, "foundation (pad designed for the base moment)", 0.0, 0.0)
+                if on_pad
+                else EndRestraint(3, "no foundation: base taken as pinned", 0.0, 0.0)
                 if is_base
                 else self._restraint(col, index - 1, plane, depth, "bottom")
             )
@@ -375,6 +382,15 @@ class _Builder:
             is_base,
             is_transfer,
             tuple(steps),
+            on_pad,
+        )
+
+    def _on_pad(self, column_id: str) -> bool:
+        return any(
+            isinstance(e, Foundation)
+            and e.foundation_type in ("pad", "combined")
+            and column_id in e.supports
+            for e in self.project.elements
         )
 
     def _restraint(

@@ -81,6 +81,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -419,6 +423,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -833,6 +841,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -1313,6 +1325,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -1865,6 +1881,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -2495,6 +2515,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -3195,6 +3219,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -3894,6 +3922,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -4611,6 +4643,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -5342,6 +5378,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -6075,6 +6115,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -6902,6 +6946,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -7052,7 +7100,7 @@
             {
               "element_id": "C1",
               "status": "fail",
-              "input_hash": "4cd1c70755e588996098964cf6782590a4b28d8b5c01ec8e4e0ee5de9f724494",
+              "input_hash": "494d6805f45d2539ac72a1c4fb634e0485868d43e9b2e786d37619002c6a8e95",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -7111,7 +7159,7 @@
                       "N_kN": 113.41704,
                       "Mx_kNm": 0.0,
                       "My_kNm": 77.98558874690757,
-                      "slender": false,
+                      "slender": true,
                       "bars": "12Y32",
                       "links": "φ8 @ 375 (3 × 3 legs)",
                       "engineer_bars": false,
@@ -7137,7 +7185,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": 38.99279437345378
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -7145,7 +7193,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "e3a32d9d2dc5dafeb07edf06a23ad50f734e7ca4743a28a8a5fc06b1b07d3b9b",
+              "input_hash": "cf47ec27ffe2ba754785d78d783a7f6edffd215f49a77bb890fd8f1aadae125e",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -7214,7 +7262,7 @@
                       "N_kN": 105.42443333333334,
                       "Mx_kNm": 0.0,
                       "My_kNm": 7.657562672358296,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -7240,7 +7288,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -3.828781336179148
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -7248,7 +7296,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "70eff8b845acbbb445066cb887bb79eed6b3dec60cd4a720b70fe60ff83fadce",
+              "input_hash": "74ffa2997abad1d9406f874bb443abceb2ada2b204ba914bc03cc2d3f1c557d1",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -7298,7 +7346,7 @@
                       "N_kN": 33.0836,
                       "Mx_kNm": 0.0,
                       "My_kNm": 2.4015147131640644,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -7324,7 +7372,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -1.2007573565820322
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -14482,6 +14530,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -14632,7 +14684,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "4cd1c70755e588996098964cf6782590a4b28d8b5c01ec8e4e0ee5de9f724494",
+              "input_hash": "494d6805f45d2539ac72a1c4fb634e0485868d43e9b2e786d37619002c6a8e95",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -14691,7 +14743,7 @@
                       "N_kN": 113.41704,
                       "Mx_kNm": 0.0,
                       "My_kNm": 77.98558874690757,
-                      "slender": false,
+                      "slender": true,
                       "bars": "12Y32",
                       "links": "φ8 @ 375 (3 × 3 legs)",
                       "engineer_bars": false,
@@ -14717,7 +14769,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": 38.99279437345378
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -14725,7 +14777,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "e3a32d9d2dc5dafeb07edf06a23ad50f734e7ca4743a28a8a5fc06b1b07d3b9b",
+              "input_hash": "cf47ec27ffe2ba754785d78d783a7f6edffd215f49a77bb890fd8f1aadae125e",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -14794,7 +14846,7 @@
                       "N_kN": 105.42443333333334,
                       "Mx_kNm": 0.0,
                       "My_kNm": 7.657562672358296,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -14820,7 +14872,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -3.828781336179148
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -14828,7 +14880,7 @@
             {
               "element_id": "C3",
               "status": "out_of_date",
-              "input_hash": "70eff8b845acbbb445066cb887bb79eed6b3dec60cd4a720b70fe60ff83fadce",
+              "input_hash": "74ffa2997abad1d9406f874bb443abceb2ada2b204ba914bc03cc2d3f1c557d1",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -14878,7 +14930,7 @@
                       "N_kN": 33.0836,
                       "Mx_kNm": 0.0,
                       "My_kNm": 2.4015147131640644,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -14904,7 +14956,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -1.2007573565820322
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -19340,6 +19392,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -19490,7 +19546,7 @@
             {
               "element_id": "C1",
               "status": "fail",
-              "input_hash": "54d17e78ef6a2530c65dec6ac9fc554aa620fe16bd9fdd2906da72024de04dee",
+              "input_hash": "69f6266f11c8931215d6e7c256f7533f3b9459a7c361ae1cb4c01d7634dd86e7",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -19549,7 +19605,7 @@
                       "N_kN": 115.15584,
                       "Mx_kNm": 0.0,
                       "My_kNm": 59.75867321974084,
-                      "slender": false,
+                      "slender": true,
                       "bars": "12Y32",
                       "links": "φ8 @ 375 (3 × 3 legs)",
                       "engineer_bars": false,
@@ -19575,7 +19631,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": 29.87933660987042
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -19583,7 +19639,7 @@
             {
               "element_id": "C2",
               "status": "pass",
-              "input_hash": "b879a85fbca4a429b1e51850bc0b5248a4d0140a086e43b263703e74a7bf40d2",
+              "input_hash": "d7657b08603181ca2a21259da643a3c8ae44fc3e64fa4cccba4258372daa99fd",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -19652,7 +19708,7 @@
                       "N_kN": 107.13218333333333,
                       "Mx_kNm": 0.0,
                       "My_kNm": 7.515809447006343,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -19678,7 +19734,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -3.7579047235031715
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -19686,7 +19742,7 @@
             {
               "element_id": "C3",
               "status": "pass",
-              "input_hash": "4de57080231179b258087e28b7e1668f6fd0d2bf768c7fe9ea1fe5984a878ec9",
+              "input_hash": "7f181b464aefff23a86bbbf17bab47dc6c846d4d1586f38cb69cb905bea46561",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -19736,7 +19792,7 @@
                       "N_kN": 33.0836,
                       "Mx_kNm": 0.0,
                       "My_kNm": 2.4015147131640644,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -19762,7 +19818,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -1.2007573565820322
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -24026,6 +24082,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -24192,7 +24252,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "54d17e78ef6a2530c65dec6ac9fc554aa620fe16bd9fdd2906da72024de04dee",
+              "input_hash": "69f6266f11c8931215d6e7c256f7533f3b9459a7c361ae1cb4c01d7634dd86e7",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -24251,7 +24311,7 @@
                       "N_kN": 115.15584,
                       "Mx_kNm": 0.0,
                       "My_kNm": 59.75867321974084,
-                      "slender": false,
+                      "slender": true,
                       "bars": "12Y32",
                       "links": "φ8 @ 375 (3 × 3 legs)",
                       "engineer_bars": false,
@@ -24277,7 +24337,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": 29.87933660987042
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -24285,7 +24345,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "b879a85fbca4a429b1e51850bc0b5248a4d0140a086e43b263703e74a7bf40d2",
+              "input_hash": "d7657b08603181ca2a21259da643a3c8ae44fc3e64fa4cccba4258372daa99fd",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -24354,7 +24414,7 @@
                       "N_kN": 107.13218333333333,
                       "Mx_kNm": 0.0,
                       "My_kNm": 7.515809447006343,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -24380,7 +24440,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -3.7579047235031715
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -24388,7 +24448,7 @@
             {
               "element_id": "C3",
               "status": "out_of_date",
-              "input_hash": "4de57080231179b258087e28b7e1668f6fd0d2bf768c7fe9ea1fe5984a878ec9",
+              "input_hash": "7f181b464aefff23a86bbbf17bab47dc6c846d4d1586f38cb69cb905bea46561",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -24438,7 +24498,7 @@
                       "N_kN": 33.0836,
                       "Mx_kNm": 0.0,
                       "My_kNm": 2.4015147131640644,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -24464,7 +24524,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -1.2007573565820322
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -25813,6 +25873,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -25979,7 +26043,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "54d17e78ef6a2530c65dec6ac9fc554aa620fe16bd9fdd2906da72024de04dee",
+              "input_hash": "69f6266f11c8931215d6e7c256f7533f3b9459a7c361ae1cb4c01d7634dd86e7",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -26038,7 +26102,7 @@
                       "N_kN": 115.15584,
                       "Mx_kNm": 0.0,
                       "My_kNm": 59.75867321974084,
-                      "slender": false,
+                      "slender": true,
                       "bars": "12Y32",
                       "links": "φ8 @ 375 (3 × 3 legs)",
                       "engineer_bars": false,
@@ -26064,7 +26128,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": 29.87933660987042
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -26072,7 +26136,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "b879a85fbca4a429b1e51850bc0b5248a4d0140a086e43b263703e74a7bf40d2",
+              "input_hash": "d7657b08603181ca2a21259da643a3c8ae44fc3e64fa4cccba4258372daa99fd",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -26141,7 +26205,7 @@
                       "N_kN": 107.13218333333333,
                       "Mx_kNm": 0.0,
                       "My_kNm": 7.515809447006343,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -26167,7 +26231,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -3.7579047235031715
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -26175,7 +26239,7 @@
             {
               "element_id": "C3",
               "status": "out_of_date",
-              "input_hash": "4de57080231179b258087e28b7e1668f6fd0d2bf768c7fe9ea1fe5984a878ec9",
+              "input_hash": "7f181b464aefff23a86bbbf17bab47dc6c846d4d1586f38cb69cb905bea46561",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -26225,7 +26289,7 @@
                       "N_kN": 33.0836,
                       "Mx_kNm": 0.0,
                       "My_kNm": 2.4015147131640644,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -26251,7 +26315,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -1.2007573565820322
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -27564,6 +27628,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -27718,7 +27786,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "54d17e78ef6a2530c65dec6ac9fc554aa620fe16bd9fdd2906da72024de04dee",
+              "input_hash": "69f6266f11c8931215d6e7c256f7533f3b9459a7c361ae1cb4c01d7634dd86e7",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -27777,7 +27845,7 @@
                       "N_kN": 115.15584,
                       "Mx_kNm": 0.0,
                       "My_kNm": 59.75867321974084,
-                      "slender": false,
+                      "slender": true,
                       "bars": "12Y32",
                       "links": "φ8 @ 375 (3 × 3 legs)",
                       "engineer_bars": false,
@@ -27803,7 +27871,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": 29.87933660987042
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -27811,7 +27879,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "b879a85fbca4a429b1e51850bc0b5248a4d0140a086e43b263703e74a7bf40d2",
+              "input_hash": "d7657b08603181ca2a21259da643a3c8ae44fc3e64fa4cccba4258372daa99fd",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -27880,7 +27948,7 @@
                       "N_kN": 107.13218333333333,
                       "Mx_kNm": 0.0,
                       "My_kNm": 7.515809447006343,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -27906,7 +27974,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -3.7579047235031715
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -27914,7 +27982,7 @@
             {
               "element_id": "C3",
               "status": "out_of_date",
-              "input_hash": "4de57080231179b258087e28b7e1668f6fd0d2bf768c7fe9ea1fe5984a878ec9",
+              "input_hash": "7f181b464aefff23a86bbbf17bab47dc6c846d4d1586f38cb69cb905bea46561",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -27964,7 +28032,7 @@
                       "N_kN": 33.0836,
                       "Mx_kNm": 0.0,
                       "My_kNm": 2.4015147131640644,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -27990,7 +28058,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -1.2007573565820322
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -29283,6 +29351,10 @@
             "max_bar_mm": 32.0,
             "link_mm": 8.0,
             "aggregate_mm": 20.0
+          },
+          "foundation_detailing": {
+            "min_bar_mm": 12.0,
+            "max_bar_mm": 25.0
           }
         }
       },
@@ -29359,6 +29431,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -29513,7 +29589,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "54d17e78ef6a2530c65dec6ac9fc554aa620fe16bd9fdd2906da72024de04dee",
+              "input_hash": "69f6266f11c8931215d6e7c256f7533f3b9459a7c361ae1cb4c01d7634dd86e7",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -29572,7 +29648,7 @@
                       "N_kN": 115.15584,
                       "Mx_kNm": 0.0,
                       "My_kNm": 59.75867321974084,
-                      "slender": false,
+                      "slender": true,
                       "bars": "12Y32",
                       "links": "φ8 @ 375 (3 × 3 legs)",
                       "engineer_bars": false,
@@ -29598,7 +29674,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": 29.87933660987042
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -29606,7 +29682,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "b879a85fbca4a429b1e51850bc0b5248a4d0140a086e43b263703e74a7bf40d2",
+              "input_hash": "d7657b08603181ca2a21259da643a3c8ae44fc3e64fa4cccba4258372daa99fd",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -29675,7 +29751,7 @@
                       "N_kN": 107.13218333333333,
                       "Mx_kNm": 0.0,
                       "My_kNm": 7.515809447006343,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -29701,7 +29777,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -3.7579047235031715
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -29709,7 +29785,7 @@
             {
               "element_id": "C3",
               "status": "out_of_date",
-              "input_hash": "4de57080231179b258087e28b7e1668f6fd0d2bf768c7fe9ea1fe5984a878ec9",
+              "input_hash": "7f181b464aefff23a86bbbf17bab47dc6c846d4d1586f38cb69cb905bea46561",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -29759,7 +29835,7 @@
                       "N_kN": 33.0836,
                       "Mx_kNm": 0.0,
                       "My_kNm": 2.4015147131640644,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -29785,7 +29861,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -1.2007573565820322
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -30603,6 +30679,10 @@
               "max_bar_mm": 32.0,
               "link_mm": 8.0,
               "aggregate_mm": 20.0
+            },
+            "foundation_detailing": {
+              "min_bar_mm": 12.0,
+              "max_bar_mm": 25.0
             }
           },
           "grids": [],
@@ -30757,7 +30837,7 @@
             {
               "element_id": "C1",
               "status": "out_of_date",
-              "input_hash": "54d17e78ef6a2530c65dec6ac9fc554aa620fe16bd9fdd2906da72024de04dee",
+              "input_hash": "69f6266f11c8931215d6e7c256f7533f3b9459a7c361ae1cb4c01d7634dd86e7",
               "run_status": "fail",
               "data": {
                 "kind": "column",
@@ -30816,7 +30896,7 @@
                       "N_kN": 115.15584,
                       "Mx_kNm": 0.0,
                       "My_kNm": 59.75867321974084,
-                      "slender": false,
+                      "slender": true,
                       "bars": "12Y32",
                       "links": "φ8 @ 375 (3 × 3 legs)",
                       "engineer_bars": false,
@@ -30842,7 +30922,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": 29.87933660987042
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -30850,7 +30930,7 @@
             {
               "element_id": "C2",
               "status": "out_of_date",
-              "input_hash": "b879a85fbca4a429b1e51850bc0b5248a4d0140a086e43b263703e74a7bf40d2",
+              "input_hash": "d7657b08603181ca2a21259da643a3c8ae44fc3e64fa4cccba4258372daa99fd",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -30919,7 +30999,7 @@
                       "N_kN": 107.13218333333333,
                       "Mx_kNm": 0.0,
                       "My_kNm": 7.515809447006343,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -30945,7 +31025,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -3.7579047235031715
+                    "My_kNm": 0.0
                   }
                 }
               }
@@ -30953,7 +31033,7 @@
             {
               "element_id": "C3",
               "status": "out_of_date",
-              "input_hash": "4de57080231179b258087e28b7e1668f6fd0d2bf768c7fe9ea1fe5984a878ec9",
+              "input_hash": "7f181b464aefff23a86bbbf17bab47dc6c846d4d1586f38cb69cb905bea46561",
               "run_status": "pass",
               "data": {
                 "kind": "column",
@@ -31003,7 +31083,7 @@
                       "N_kN": 33.0836,
                       "Mx_kNm": 0.0,
                       "My_kNm": 2.4015147131640644,
-                      "slender": false,
+                      "slender": true,
                       "bars": "4Y16",
                       "links": "φ8 @ 175 (2 × 2 legs)",
                       "engineer_bars": false,
@@ -31029,7 +31109,7 @@
                       }
                     ],
                     "Mx_kNm": 0.0,
-                    "My_kNm": -1.2007573565820322
+                    "My_kNm": 0.0
                   }
                 }
               }

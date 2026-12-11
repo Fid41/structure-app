@@ -326,6 +326,40 @@ class ColumnDetailing(Frozen):
         return self
 
 
+# Foundation bottom bars offered (spec 22 step 1a, practice range, founder).
+FOUNDATION_BAR_OPTIONS_MM = (12.0, 16.0, 20.0, 25.0)
+
+
+class FoundationDetailing(Frozen):
+    """Foundation bar sizes for the building design (spec 22, founder): Y12 to Y25 by
+    default (practice). Part of the design basis; a change marks the foundations alone."""
+
+    min_bar_mm: Annotated[
+        float,
+        _schema_enum(FOUNDATION_BAR_OPTIONS_MM),
+        _one_of("smallest foundation bar", FOUNDATION_BAR_OPTIONS_MM, "mm", PRACTICE),
+    ] = 12.0
+    max_bar_mm: Annotated[
+        float,
+        _schema_enum(FOUNDATION_BAR_OPTIONS_MM),
+        _one_of("largest foundation bar", FOUNDATION_BAR_OPTIONS_MM, "mm", PRACTICE),
+    ] = 25.0
+
+    @model_validator(mode="after")
+    def _bar_range(self) -> Self:
+        if self.max_bar_mm < self.min_bar_mm:
+            raise ValueError(
+                f"largest foundation bar ({self.max_bar_mm:g} mm) must not be smaller than the "
+                f"smallest ({self.min_bar_mm:g} mm)"
+            )
+        return self
+
+    def bar_sizes_mm(self) -> tuple[float, ...]:
+        return tuple(
+            d for d in FOUNDATION_BAR_OPTIONS_MM if self.min_bar_mm <= d <= self.max_bar_mm
+        )
+
+
 class ProjectSettings(Frozen):
     name: Text = "Untitled project"
     client: Text = ""
@@ -352,6 +386,7 @@ class ProjectSettings(Frozen):
     beam_detailing: BeamDetailing = BeamDetailing()
     slab_detailing: SlabDetailing = SlabDetailing()
     column_detailing: ColumnDetailing = ColumnDetailing()
+    foundation_detailing: FoundationDetailing = FoundationDetailing()
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""
@@ -386,11 +421,16 @@ class ProjectSettings(Frozen):
         covers, bar mark (labels), the concrete unit weight (self-weight), imposed load
         reduction, beam and slab detailing. Name, client, engineer, display units, base level, grid
         label style, length unit and the other code's values are not part of it."""
-        return (*self.shared_basis(), self.slab_detailing, self.column_detailing)
+        return (
+            *self.shared_basis(),
+            self.slab_detailing,
+            self.column_detailing,
+            self.foundation_detailing,
+        )
 
     def shared_basis(self) -> tuple[object, ...]:
-        """The design basis every element's inputs include: all of it but slab and column
-        detailing, design-only inputs of slabs and columns (founder): they mark those alone."""
+        """The design basis every element's inputs include: all of it but slab, column and
+        foundation detailing, design-only inputs (founder): they mark those elements alone."""
         active = self.ec2 if self.code == "EC2" else self.bs8110
         return (
             self.code,
@@ -410,7 +450,7 @@ def affects_design(old: ProjectSettings, new: ProjectSettings) -> bool:
 
 def design_only_kinds(old: ProjectSettings, new: ProjectSettings) -> frozenset[str] | None:
     """The element kinds a settings change marks out of date when only design-only detailing
-    changed (slabs, columns); None when the shared basis changed (everything)."""
+    changed (slabs, columns, foundations); None when the shared basis changed (everything)."""
     if old.shared_basis() != new.shared_basis():
         return None
     kinds = set()
@@ -418,4 +458,6 @@ def design_only_kinds(old: ProjectSettings, new: ProjectSettings) -> frozenset[s
         kinds.add("slab")
     if old.column_detailing != new.column_detailing:
         kinds.add("column")
+    if old.foundation_detailing != new.foundation_detailing:
+        kinds.add("foundation")
     return frozenset(kinds)

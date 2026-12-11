@@ -1326,6 +1326,12 @@ export interface components {
         };
         /** AddSoil */
         AddSoil: {
+            /**
+             * Allowable Basis
+             * @default gross
+             * @enum {string}
+             */
+            allowable_basis: "gross" | "net";
             /** Bearing Capacity Kpa */
             bearing_capacity_kPa: number;
             /** Founding Depth */
@@ -2218,6 +2224,10 @@ export interface components {
              *         "national_annex": "UK NA"
              *       },
              *       "engineer": "",
+             *       "foundation_detailing": {
+             *         "max_bar_mm": 25,
+             *         "min_bar_mm": 12
+             *       },
              *       "imposed_load_reduction": true,
              *       "length_unit": "mm",
              *       "name": "Untitled project",
@@ -2519,6 +2529,8 @@ export interface components {
          *     value; null clears a depth. Name, bearing pressure and unit weight cannot be cleared.
          */
         EditSoil: {
+            /** Allowable Basis */
+            allowable_basis?: ("gross" | "net") | null;
             /** Bearing Capacity Kpa */
             bearing_capacity_kPa?: number | null;
             /** Founding Depth */
@@ -2632,9 +2644,11 @@ export interface components {
          * Foundation
          * @description Pad: one column; combined: two columns; strip: one or more walls. Every support
          *     reaches the lowest storey and sits on one foundation only (`Project` checks, spec 10
-         *     step 4). Plan size comes from design (spec 22).
+         *     step 4). Plan size and thickness come from design (spec 22) unless the engineer gives
+         *     them (`size`, `bars`: checked, never replaced).
          */
         Foundation: {
+            bars?: components["schemas"]["FoundationBars"] | null;
             /**
              * Foundation Type
              * @enum {string}
@@ -2647,10 +2661,39 @@ export interface components {
              * @enum {string}
              */
             kind: "foundation";
+            size?: components["schemas"]["FoundationSize"] | null;
             /** Soil Ref */
             soil_ref: string;
             /** Supports */
             supports: string[];
+        };
+        /**
+         * FoundationBars
+         * @description The engineer's bottom bars each way (spec 22 step 1a): x bars run along the length,
+         *     y bars along the width; None is chosen by the design.
+         */
+        FoundationBars: {
+            x?: components["schemas"]["SpacedBars"] | null;
+            y?: components["schemas"]["SpacedBars"] | null;
+        };
+        /**
+         * FoundationDetailing
+         * @description Foundation bar sizes for the building design (spec 22, founder): Y12 to Y25 by
+         *     default (practice). Part of the design basis; a change marks the foundations alone.
+         */
+        FoundationDetailing: {
+            /**
+             * Max Bar Mm
+             * @default 25
+             * @enum {number}
+             */
+            max_bar_mm: 12 | 16 | 20 | 25;
+            /**
+             * Min Bar Mm
+             * @default 12
+             * @enum {number}
+             */
+            min_bar_mm: 12 | 16 | 20 | 25;
         };
         /**
          * FoundationPlanOut
@@ -2695,6 +2738,20 @@ export interface components {
             top_mm: number;
             /** Type Text */
             type_text: string;
+        };
+        /**
+         * FoundationSize
+         * @description The engineer's foundation dimensions (spec 22 step 1a): each one given is checked by
+         *     the design, never replaced; one left out (None) is chosen by the design. Length runs
+         *     along the column's own x axis, width along its y axis.
+         */
+        FoundationSize: {
+            /** Length Mm */
+            length_mm?: number | null;
+            /** Thickness Mm */
+            thickness_mm?: number | null;
+            /** Width Mm */
+            width_mm?: number | null;
         };
         /**
          * FreeEndIn
@@ -3745,6 +3802,10 @@ export interface components {
              *         "national_annex": "UK NA"
              *       },
              *       "engineer": "",
+             *       "foundation_detailing": {
+             *         "max_bar_mm": 25,
+             *         "min_bar_mm": 12
+             *       },
              *       "imposed_load_reduction": true,
              *       "length_unit": "mm",
              *       "name": "Untitled project",
@@ -3914,6 +3975,13 @@ export interface components {
              * @default
              */
             engineer: string;
+            /**
+             * @default {
+             *       "max_bar_mm": 25,
+             *       "min_bar_mm": 12
+             *     }
+             */
+            foundation_detailing: components["schemas"]["FoundationDetailing"];
             /**
              * Imposed Load Reduction
              * @default true
@@ -4509,6 +4577,11 @@ export interface components {
          *     of the lowest storey, in the project length unit; levels in m.
          */
         SoilOut: {
+            /**
+             * Allowable Basis
+             * @enum {string}
+             */
+            allowable_basis: "gross" | "net";
             /** Bearing Capacity Kpa */
             bearing_capacity_kPa: number;
             /** Bearing Text */
@@ -4538,6 +4611,12 @@ export interface components {
         };
         /** SoilProfile */
         SoilProfile: {
+            /**
+             * Allowable Basis
+             * @default gross
+             * @enum {string}
+             */
+            allowable_basis: "gross" | "net";
             /** Bearing Capacity Kpa */
             bearing_capacity_kPa: number;
             /** Founding Depth Mm */
@@ -4550,6 +4629,19 @@ export interface components {
             name: string;
             /** Unit Weight Kn Per M3 */
             unit_weight_kN_per_m3: number;
+        };
+        /**
+         * SpacedBars
+         * @description Bars at a spacing ("Y16 @ 200"), checked by the design, never replaced.
+         */
+        SpacedBars: {
+            /**
+             * Diameter Mm
+             * @enum {number}
+             */
+            diameter_mm: 10 | 12 | 16 | 20 | 25 | 32 | 40;
+            /** Spacing Mm */
+            spacing_mm: number;
         };
         /**
          * SpanEnvelopeOut

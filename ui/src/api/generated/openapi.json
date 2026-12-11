@@ -614,6 +614,15 @@
       "AddSoil": {
         "additionalProperties": false,
         "properties": {
+          "allowable_basis": {
+            "default": "gross",
+            "enum": [
+              "gross",
+              "net"
+            ],
+            "title": "Allowable Basis",
+            "type": "string"
+          },
           "bearing_capacity_kPa": {
             "exclusiveMinimum": 0.0,
             "title": "Bearing Capacity Kpa",
@@ -2748,6 +2757,10 @@
                 "national_annex": "UK NA"
               },
               "engineer": "",
+              "foundation_detailing": {
+                "max_bar_mm": 25.0,
+                "min_bar_mm": 12.0
+              },
               "imposed_load_reduction": true,
               "length_unit": "mm",
               "name": "Untitled project",
@@ -3390,6 +3403,21 @@
         "additionalProperties": false,
         "description": "Change only the fields sent (spec 10 step 4b, founder): a field left out keeps its\nvalue; null clears a depth. Name, bearing pressure and unit weight cannot be cleared.",
         "properties": {
+          "allowable_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gross",
+                  "net"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowable Basis"
+          },
           "bearing_capacity_kPa": {
             "anyOf": [
               {
@@ -3703,8 +3731,18 @@
       },
       "Foundation": {
         "additionalProperties": false,
-        "description": "Pad: one column; combined: two columns; strip: one or more walls. Every support\nreaches the lowest storey and sits on one foundation only (`Project` checks, spec 10\nstep 4). Plan size comes from design (spec 22).",
+        "description": "Pad: one column; combined: two columns; strip: one or more walls. Every support\nreaches the lowest storey and sits on one foundation only (`Project` checks, spec 10\nstep 4). Plan size and thickness come from design (spec 22) unless the engineer gives\nthem (`size`, `bars`: checked, never replaced).",
         "properties": {
+          "bars": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoundationBars"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "foundation_type": {
             "enum": [
               "pad",
@@ -3726,6 +3764,16 @@
             "default": "foundation",
             "title": "Kind",
             "type": "string"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoundationSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "soil_ref": {
             "maxLength": 64,
@@ -3753,6 +3801,64 @@
           "soil_ref"
         ],
         "title": "Foundation",
+        "type": "object"
+      },
+      "FoundationBars": {
+        "additionalProperties": false,
+        "description": "The engineer's bottom bars each way (spec 22 step 1a): x bars run along the length,\ny bars along the width; None is chosen by the design.",
+        "properties": {
+          "x": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpacedBars"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "y": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpacedBars"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "FoundationBars",
+        "type": "object"
+      },
+      "FoundationDetailing": {
+        "additionalProperties": false,
+        "description": "Foundation bar sizes for the building design (spec 22, founder): Y12 to Y25 by\ndefault (practice). Part of the design basis; a change marks the foundations alone.",
+        "properties": {
+          "max_bar_mm": {
+            "default": 25.0,
+            "enum": [
+              12.0,
+              16.0,
+              20.0,
+              25.0
+            ],
+            "title": "Max Bar Mm",
+            "type": "number"
+          },
+          "min_bar_mm": {
+            "default": 12.0,
+            "enum": [
+              12.0,
+              16.0,
+              20.0,
+              25.0
+            ],
+            "title": "Min Bar Mm",
+            "type": "number"
+          }
+        },
+        "title": "FoundationDetailing",
         "type": "object"
       },
       "FoundationPlanOut": {
@@ -3862,6 +3968,50 @@
           "depth_assumed"
         ],
         "title": "FoundationPlanOut",
+        "type": "object"
+      },
+      "FoundationSize": {
+        "additionalProperties": false,
+        "description": "The engineer's foundation dimensions (spec 22 step 1a): each one given is checked by\nthe design, never replaced; one left out (None) is chosen by the design. Length runs\nalong the column's own x axis, width along its y axis.",
+        "properties": {
+          "length_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Mm"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          },
+          "width_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Mm"
+          }
+        },
+        "title": "FoundationSize",
         "type": "object"
       },
       "FreeEndIn": {
@@ -6624,6 +6774,10 @@
                 "national_annex": "UK NA"
               },
               "engineer": "",
+              "foundation_detailing": {
+                "max_bar_mm": 25.0,
+                "min_bar_mm": 12.0
+              },
               "imposed_load_reduction": true,
               "length_unit": "mm",
               "name": "Untitled project",
@@ -6867,6 +7021,13 @@
             "maxLength": 200,
             "title": "Engineer",
             "type": "string"
+          },
+          "foundation_detailing": {
+            "$ref": "#/components/schemas/FoundationDetailing",
+            "default": {
+              "max_bar_mm": 25.0,
+              "min_bar_mm": 12.0
+            }
           },
           "imposed_load_reduction": {
             "default": true,
@@ -8350,6 +8511,14 @@
       "SoilOut": {
         "description": "A soil profile for the Soils page (spec 10 step 4). Depths are below the base level\nof the lowest storey, in the project length unit; levels in m.",
         "properties": {
+          "allowable_basis": {
+            "enum": [
+              "gross",
+              "net"
+            ],
+            "title": "Allowable Basis",
+            "type": "string"
+          },
           "bearing_capacity_kPa": {
             "title": "Bearing Capacity Kpa",
             "type": "number"
@@ -8461,6 +8630,7 @@
           "founding_level_text",
           "groundwater_depth_text",
           "groundwater_level_text",
+          "allowable_basis",
           "used_by"
         ],
         "title": "SoilOut",
@@ -8469,6 +8639,15 @@
       "SoilProfile": {
         "additionalProperties": false,
         "properties": {
+          "allowable_basis": {
+            "default": "gross",
+            "enum": [
+              "gross",
+              "net"
+            ],
+            "title": "Allowable Basis",
+            "type": "string"
+          },
           "bearing_capacity_kPa": {
             "exclusiveMinimum": 0.0,
             "title": "Bearing Capacity Kpa",
@@ -8523,6 +8702,36 @@
           "unit_weight_kN_per_m3"
         ],
         "title": "SoilProfile",
+        "type": "object"
+      },
+      "SpacedBars": {
+        "additionalProperties": false,
+        "description": "Bars at a spacing (\"Y16 @ 200\"), checked by the design, never replaced.",
+        "properties": {
+          "diameter_mm": {
+            "enum": [
+              10.0,
+              12.0,
+              16.0,
+              20.0,
+              25.0,
+              32.0,
+              40.0
+            ],
+            "title": "Diameter Mm",
+            "type": "number"
+          },
+          "spacing_mm": {
+            "exclusiveMinimum": 0.0,
+            "title": "Spacing Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "diameter_mm",
+          "spacing_mm"
+        ],
+        "title": "SpacedBars",
         "type": "object"
       },
       "SpanEnvelopeOut": {

@@ -4369,6 +4369,7 @@
         "founding_level_text": null,
         "groundwater_depth_text": null,
         "groundwater_level_text": null,
+        "allowable_basis": "gross",
         "used_by": [
           "F1",
           "F2"
@@ -4387,6 +4388,7 @@
         "founding_level_text": null,
         "groundwater_depth_text": null,
         "groundwater_level_text": null,
+        "allowable_basis": "gross",
         "used_by": [
           "F3"
         ]

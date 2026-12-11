@@ -506,6 +506,7 @@ def _soil_out(project: Project, soil: SoilProfile) -> SoilOut:
         founding_level_text=level(founding),
         groundwater_depth_text=_length_text(groundwater, unit),
         groundwater_level_text=level(groundwater),
+        allowable_basis=soil.allowable_basis,
         used_by=[
             e.id for e in project.elements if isinstance(e, Foundation) and e.soil_ref == soil.id
         ],

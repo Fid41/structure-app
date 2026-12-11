@@ -113,6 +113,7 @@ def test_soil_view_in_mm(client: TestClient) -> None:
         "founding_level_text": "\N{MINUS SIGN}1.200",
         "groundwater_depth_text": "0",
         "groundwater_level_text": "\N{PLUS-MINUS SIGN}0.000",
+        "allowable_basis": "gross",
         "used_by": [],
     }
 
@@ -309,3 +310,15 @@ def test_bad_partial_edits_are_refused(
     before = call(client, "GET", "project/grids-storeys")["project"]["soils"]
     assert message in str(edit(client, 422, **fields)["detail"])
     assert call(client, "GET", "project/grids-storeys")["project"]["soils"] == before
+
+
+def test_soil_allowable_basis_is_sent_edited_and_shown(client: TestClient) -> None:
+    (soil,) = command(client, {"type": "add_soil", **SOIL, "allowable_basis": "net"})["view"][
+        "soils"
+    ]
+    assert soil["allowable_basis"] == "net"
+    edit = {"type": "edit_soil", "id": "SP1", "allowable_basis": "gross"}
+    (soil,) = command(client, edit)["view"]["soils"]
+    assert soil["allowable_basis"] == "gross" and soil["name"] == "Laterite"
+    cleared = {"type": "edit_soil", "id": "SP1", "allowable_basis": None}
+    assert "cannot be cleared" in str(command(client, cleared, 422)["detail"])

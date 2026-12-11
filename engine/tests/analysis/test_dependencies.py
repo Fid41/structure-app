@@ -423,3 +423,29 @@ def test_slab_detailing_marks_only_slabs(start: Project, tmp_path: Path) -> None
     out = {r.element_id for r in session.current().project.results if r.status == "out_of_date"}
     assert out == slabs
     session.close()
+
+
+# --- foundations (spec 22 step 1a) -------------------------------------------------------
+
+
+def test_pad_size_bars_and_detailing_mark_the_pad_alone(start: Project) -> None:
+    c1 = column(start, 0, 0)
+    p = pad(start, c1)
+    sized = ok(cmd.set_property(start, [p], "size", {"length_mm": 2000, "thickness_mm": 500}))
+    assert stale_after(sized) == {p}
+    barred = ok(cmd.set_property(start, [p], "bars", {"x": "Y16 @ 200"}))
+    assert stale_after(barred) == {p}
+    detailing = start.settings.foundation_detailing.model_copy(update={"max_bar_mm": 20.0})
+    settings = start.settings.model_copy(update={"foundation_detailing": detailing})
+    changed = start.model_copy(update={"settings": settings})
+    pads = {e.id for e in start.elements if isinstance(e, Foundation)}
+    assert stale_after(changed) == pads
+
+
+def test_removing_a_pad_marks_its_column_base_condition() -> None:
+    """A column's base end condition depends on the pad under it (BS 8110 cl. 3.8.1.6.2)."""
+    project = with_pads(build())
+    c1 = column(project, 0, 0)
+    before = input_hashes(project)[c1]
+    removed = ok(cmd.delete_elements(project, [pad(project, c1)]))
+    assert input_hashes(removed)[c1] != before
