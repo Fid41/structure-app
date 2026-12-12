@@ -83,6 +83,16 @@ describe("soils page", () => {
     expect(within(page).getByLabelText("Used by (SP1)")).toHaveTextContent("–");
   });
 
+  it("the table scrolls in its own positioned box, so the window never scrolls sideways", async () => {
+    // jsdom cannot measure: the real app showed the window scrolling when the box was not
+    // positioned (its visually hidden labels escaped it) and columns squeezed without widths.
+    const page = await openSoils("soil-add");
+    const table = within(page).getByRole("table", { name: "Soil profiles" });
+    expect(table).toHaveClass("table-fixed");
+    expect(table.parentElement).toHaveClass("relative", "min-w-0", "overflow-x-auto");
+    expect(page).toHaveClass("min-w-0");
+  });
+
   it("the add row sends every field, null for an empty depth", async () => {
     const page = await openSoils("pad-c1-undo");
     const add = within(page).getByRole("button", { name: "Add soil profile" });

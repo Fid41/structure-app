@@ -42,83 +42,88 @@ export function SoilsScreen() {
     command({ type: "edit_soil", id, ...fields });
 
   return (
-    <section aria-label="Soils" className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
+    <section
+      aria-label="Soils"
+      className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-auto p-4"
+    >
       <header>
         <h2 className="text-base font-semibold">Soil profiles</h2>
         <p className="text-xs text-text-muted">
           Depths are below the base level of the lowest storey ({unit}).
         </p>
       </header>
-      <table className="w-full text-sm">
-        <caption className="sr-only">Soil profiles</caption>
-        <thead className="text-left text-xs text-text-muted">
-          <tr>
-            <th className="w-14 font-normal">ID</th>
-            <th className="font-normal">Name</th>
-            <th className="w-32 font-normal whitespace-nowrap">Allowable bearing (kPa)</th>
-            <th className="w-24 font-normal">Basis</th>
-            <th className="w-28 font-normal whitespace-nowrap">Unit weight (kN/m³)</th>
-            <th className="w-36 font-normal whitespace-nowrap">Founding depth ({unit})</th>
-            <th className="w-36 font-normal whitespace-nowrap">Groundwater depth ({unit})</th>
-            <th className="w-24 font-normal">Used by</th>
-            <th className="w-10 font-normal">
-              <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {soils.map((soil) => (
-            <tr
-              key={soil.id}
-              aria-selected={selected.includes(soil.id)}
-              className={`border-t border-border align-top ${
-                selected.includes(soil.id) ? "bg-selection" : ""
-              }`}
-            >
-              <td className="py-1 pr-2 font-mono">{soil.id}</td>
-              <td className="py-1 pr-2">
-                <CommitText
-                  label={`Name of ${soil.id}`}
-                  hideLabel
-                  value={soil.name}
-                  maxLength={200}
-                  onCommit={(name) =>
-                    name === "" ? Promise.resolve(false) : edit(soil.id, { name })
-                  }
-                />
-              </td>
-              <NumberCell soil={soil} field="bearing_capacity_kPa" onEdit={edit} />
-              <td className="py-1 pr-2">
-                <Select
-                  label={`Allowable basis of ${soil.id}`}
-                  hideLabel
-                  value={soil.allowable_basis}
-                  options={BASES}
-                  onChange={(e) => void edit(soil.id, { allowable_basis: e.target.value })}
-                />
-              </td>
-              <NumberCell soil={soil} field="unit_weight_kN_per_m3" onEdit={edit} />
-              <NumberCell soil={soil} field="founding_depth" onEdit={edit} unit={unit} />
-              <NumberCell soil={soil} field="groundwater_depth" onEdit={edit} unit={unit} />
-              <td className="py-1 pr-2 font-mono" aria-label={`Used by (${soil.id})`}>
-                {soil.used_by.length === 0 ? "–" : soil.used_by.join(", ")}
-              </td>
-              <td className="py-1">
-                <IconButton
-                  icon={Trash2}
-                  label={
-                    soil.used_by.length === 0
-                      ? `Delete ${soil.id}`
-                      : `Delete ${soil.id} (used by ${soil.used_by.join(", ")})`
-                  }
-                  disabled={soil.used_by.length > 0}
-                  onClick={() => setDeleting(soil)}
-                />
-              </td>
+      <div className="relative min-w-0 overflow-x-auto">
+        <table className="w-full min-w-[71rem] table-fixed text-sm">
+          <caption className="sr-only">Soil profiles</caption>
+          <thead className="text-left text-xs text-text-muted">
+            <tr>
+              <th className="w-14 font-normal">ID</th>
+              <th className="w-48 font-normal">Name</th>
+              <th className="w-44 font-normal whitespace-nowrap">Allowable bearing (kPa)</th>
+              <th className="w-28 font-normal">Basis</th>
+              <th className="w-36 font-normal whitespace-nowrap">Unit weight (kN/m³)</th>
+              <th className="w-40 font-normal whitespace-nowrap">Founding depth ({unit})</th>
+              <th className="w-40 font-normal whitespace-nowrap">Groundwater depth ({unit})</th>
+              <th className="w-24 font-normal">Used by</th>
+              <th className="w-10 font-normal">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {soils.map((soil) => (
+              <tr
+                key={soil.id}
+                aria-selected={selected.includes(soil.id)}
+                className={`border-t border-border align-top ${
+                  selected.includes(soil.id) ? "bg-selection" : ""
+                }`}
+              >
+                <td className="py-1 pr-2 font-mono">{soil.id}</td>
+                <td className="py-1 pr-2">
+                  <CommitText
+                    label={`Name of ${soil.id}`}
+                    hideLabel
+                    value={soil.name}
+                    maxLength={200}
+                    onCommit={(name) =>
+                      name === "" ? Promise.resolve(false) : edit(soil.id, { name })
+                    }
+                  />
+                </td>
+                <NumberCell soil={soil} field="bearing_capacity_kPa" onEdit={edit} />
+                <td className="py-1 pr-2">
+                  <Select
+                    label={`Allowable basis of ${soil.id}`}
+                    hideLabel
+                    value={soil.allowable_basis}
+                    options={BASES}
+                    onChange={(e) => void edit(soil.id, { allowable_basis: e.target.value })}
+                  />
+                </td>
+                <NumberCell soil={soil} field="unit_weight_kN_per_m3" onEdit={edit} />
+                <NumberCell soil={soil} field="founding_depth" onEdit={edit} unit={unit} />
+                <NumberCell soil={soil} field="groundwater_depth" onEdit={edit} unit={unit} />
+                <td className="py-1 pr-2 font-mono" aria-label={`Used by (${soil.id})`}>
+                  {soil.used_by.length === 0 ? "–" : soil.used_by.join(", ")}
+                </td>
+                <td className="py-1">
+                  <IconButton
+                    icon={Trash2}
+                    label={
+                      soil.used_by.length === 0
+                        ? `Delete ${soil.id}`
+                        : `Delete ${soil.id} (used by ${soil.used_by.join(", ")})`
+                    }
+                    disabled={soil.used_by.length > 0}
+                    onClick={() => setDeleting(soil)}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {soils.length === 0 && (
         <p className="text-sm text-text-muted">No soil profiles yet. Foundations need one.</p>
       )}
