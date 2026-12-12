@@ -945,6 +945,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/foundations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Foundations */
+        get: operations["get_foundations_api_v1_results_foundations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/foundations.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Foundations Csv */
+        get: operations["get_foundations_csv_api_v1_results_foundations_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/slabs": {
         parameters: {
             query?: never;
@@ -1022,6 +1056,23 @@ export interface paths {
         };
         /** Get Beam Design */
         get: operations["get_beam_design_api_v1_results__element_id__design_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{element_id}/foundation-design": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Foundation Design */
+        get: operations["get_foundation_design_api_v1_results__element_id__foundation_design_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2676,6 +2727,32 @@ export interface components {
             x?: components["schemas"]["SpacedBars"] | null;
             y?: components["schemas"]["SpacedBars"] | null;
         };
+        /** FoundationDesignOut */
+        FoundationDesignOut: {
+            /** Bars X */
+            bars_x: string | null;
+            /** Bars Y */
+            bars_y: string | null;
+            /** Code Label */
+            code_label: string;
+            design: components["schemas"]["DesignResultModel"];
+            /** Element Id */
+            element_id: string;
+            /** Kind */
+            kind: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Size Text */
+            size_text: string;
+            /** Soil Id */
+            soil_id: string;
+            /** Status */
+            status: string;
+            /** Supports */
+            supports: string[];
+            /** Utilisation Text */
+            utilisation_text: string | null;
+        };
         /**
          * FoundationDetailing
          * @description Foundation bar sizes for the building design (spec 22, founder): Y12 to Y25 by
@@ -2739,6 +2816,29 @@ export interface components {
             /** Type Text */
             type_text: string;
         };
+        /** FoundationRowOut */
+        FoundationRowOut: {
+            /** Bars X */
+            bars_x: string | null;
+            /** Bars Y */
+            bars_y: string | null;
+            /** Element Id */
+            element_id: string;
+            /** Kind */
+            kind: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Size Text */
+            size_text: string;
+            /** Soil Id */
+            soil_id: string;
+            /** Status */
+            status: string;
+            /** Supports */
+            supports: string[];
+            /** Utilisation Text */
+            utilisation_text: string | null;
+        };
         /**
          * FoundationSize
          * @description The engineer's foundation dimensions (spec 22 step 1a): each one given is checked by
@@ -2752,6 +2852,13 @@ export interface components {
             thickness_mm?: number | null;
             /** Width Mm */
             width_mm?: number | null;
+        };
+        /** FoundationsOut */
+        FoundationsOut: {
+            /** Code Label */
+            code_label: string;
+            /** Rows */
+            rows: components["schemas"]["FoundationRowOut"][];
         };
         /**
          * FreeEndIn
@@ -6713,6 +6820,46 @@ export interface operations {
             };
         };
     };
+    get_foundations_api_v1_results_foundations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundationsOut"];
+                };
+            };
+        };
+    };
+    get_foundations_csv_api_v1_results_foundations_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+        };
+    };
     get_slabs_api_v1_results_slabs_get: {
         parameters: {
             query?: never;
@@ -6837,6 +6984,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BeamDesignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_foundation_design_api_v1_results__element_id__foundation_design_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                element_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundationDesignOut"];
                 };
             };
             /** @description Validation Error */

@@ -3831,6 +3831,97 @@
         "title": "FoundationBars",
         "type": "object"
       },
+      "FoundationDesignOut": {
+        "properties": {
+          "bars_x": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bars X"
+          },
+          "bars_y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bars Y"
+          },
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "design": {
+            "$ref": "#/components/schemas/DesignResultModel"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
+          },
+          "soil_id": {
+            "title": "Soil Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "supports": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supports",
+            "type": "array"
+          },
+          "utilisation_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisation Text"
+          }
+        },
+        "required": [
+          "element_id",
+          "kind",
+          "supports",
+          "soil_id",
+          "size_text",
+          "bars_x",
+          "bars_y",
+          "utilisation_text",
+          "status",
+          "out_of_date",
+          "code_label",
+          "design"
+        ],
+        "title": "FoundationDesignOut",
+        "type": "object"
+      },
       "FoundationDetailing": {
         "additionalProperties": false,
         "description": "Foundation bar sizes for the building design (spec 22, founder): Y12 to Y25 by\ndefault (practice). Part of the design basis; a change marks the foundations alone.",
@@ -3970,6 +4061,88 @@
         "title": "FoundationPlanOut",
         "type": "object"
       },
+      "FoundationRowOut": {
+        "properties": {
+          "bars_x": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bars X"
+          },
+          "bars_y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bars Y"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "size_text": {
+            "title": "Size Text",
+            "type": "string"
+          },
+          "soil_id": {
+            "title": "Soil Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "supports": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supports",
+            "type": "array"
+          },
+          "utilisation_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisation Text"
+          }
+        },
+        "required": [
+          "element_id",
+          "kind",
+          "supports",
+          "soil_id",
+          "size_text",
+          "bars_x",
+          "bars_y",
+          "utilisation_text",
+          "status",
+          "out_of_date"
+        ],
+        "title": "FoundationRowOut",
+        "type": "object"
+      },
       "FoundationSize": {
         "additionalProperties": false,
         "description": "The engineer's foundation dimensions (spec 22 step 1a): each one given is checked by\nthe design, never replaced; one left out (None) is chosen by the design. Length runs\nalong the column's own x axis, width along its y axis.",
@@ -4012,6 +4185,27 @@
           }
         },
         "title": "FoundationSize",
+        "type": "object"
+      },
+      "FoundationsOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FoundationRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code_label",
+          "rows"
+        ],
+        "title": "FoundationsOut",
         "type": "object"
       },
       "FreeEndIn": {
@@ -12419,6 +12613,42 @@
         "summary": "Get Columns Csv"
       }
     },
+    "/api/v1/results/foundations": {
+      "get": {
+        "operationId": "get_foundations_api_v1_results_foundations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Foundations"
+      }
+    },
+    "/api/v1/results/foundations.csv": {
+      "get": {
+        "operationId": "get_foundations_csv_api_v1_results_foundations_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Foundations Csv"
+      }
+    },
     "/api/v1/results/slabs": {
       "get": {
         "operationId": "get_slabs_api_v1_results_slabs_get",
@@ -12581,6 +12811,45 @@
           }
         },
         "summary": "Get Beam Design"
+      }
+    },
+    "/api/v1/results/{element_id}/foundation-design": {
+      "get": {
+        "operationId": "get_foundation_design_api_v1_results__element_id__foundation_design_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "element_id",
+            "required": true,
+            "schema": {
+              "title": "Element Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationDesignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Foundation Design"
       }
     },
     "/api/v1/results/{element_id}/slab-design": {

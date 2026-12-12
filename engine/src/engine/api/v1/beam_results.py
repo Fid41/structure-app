@@ -24,12 +24,13 @@ from engine.codes import get_code
 from engine.design.beam_designer import code_inputs
 from engine.design.beam_sections import SectionSummary
 from engine.io.traces import decode_trace
-from engine.model.elements import Beam, Column, Slab
+from engine.model.elements import Beam, Column, Foundation, Slab
 from engine.model.project import Project
 from engine.reports.beam_sheet import section_rows
 from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
 from engine.reports.column_sheet import build_column_sheet
 from engine.reports.diagrams import BeamDiagrams, Envelope, PlotPoint
+from engine.reports.foundation_sheet import build_foundation_sheet
 from engine.reports.sheet_content import utilisation_text
 from engine.reports.slab_sheet import build_slab_sheet
 
@@ -335,6 +336,9 @@ def post_beam_calc_sheet(request: Request, element_id: str, body: BeamSheetReque
         return Response(pdf, media_type=PDF, headers=disposition)
     if isinstance(slab, Column):  # spec 20 step 2c
         pdf = build_column_sheet(project, slab, header, result, body.detail)
+        return Response(pdf, media_type=PDF, headers=disposition)
+    if isinstance(slab, Foundation):  # spec 22 step 1d
+        pdf = build_foundation_sheet(project, slab, header, result, body.detail)
         return Response(pdf, media_type=PDF, headers=disposition)
     sections = [SectionSummary(**x) for x in design["sections"]]
     pdf = build_calc_sheet(

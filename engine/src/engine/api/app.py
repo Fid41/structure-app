@@ -14,6 +14,7 @@ from engine.api.v1 import (
     column_results,
     commands,
     dev,
+    foundation_results,
     grids_storeys,
     health,
     history,
@@ -60,6 +61,7 @@ def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     app.include_router(underlays.router, prefix=API_V1_PREFIX)
     app.include_router(validation.router, prefix=API_V1_PREFIX)
     app.include_router(column_results.router, prefix=API_V1_PREFIX)
+    app.include_router(foundation_results.router, prefix=API_V1_PREFIX)
     app.include_router(loads.router, prefix=API_V1_PREFIX)
     app.include_router(results.router, prefix=API_V1_PREFIX)
     app.include_router(column_loads.router, prefix=API_V1_PREFIX)
