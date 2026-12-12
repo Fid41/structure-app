@@ -118,13 +118,14 @@ class _Pad:
         other: Axis = "y" if lx_axis == "x" else "x"
         h, c = s.thickness_mm, self.inputs.cover_mm
         # d from the bars chosen: start from the largest size, design again with the sizes
-        # chosen until they repeat (at most 3 passes, as beams); the last pass is kept.
+        # chosen until they repeat (at most 3 passes, as beams; see below when they do not).
         axes: tuple[Axis, Axis] = ("x", "y")
         phi: dict[Axis, float] = {
             a: self._given_size(a) or max(self.inputs.bar_sizes_mm) for a in axes
         }
         body: list[CalcStep] = []
         labels: dict[Axis, str] = {}
+        kept: tuple[list[CalcStep], dict[Axis, str]] | None = None
         for _ in range(SETTLE_PASSES):
             self.chosen = {}
             depths: dict[Axis, float] = {
@@ -139,9 +140,15 @@ class _Pad:
                 provided[axis], labels[axis] = as_prov, label
             body += self._punching(depths, provided)
             settled = {a: self.chosen.get(a, phi[a]) for a in phi}
+            if all(settled[a] <= phi[a] for a in phi):  # d no deeper than the bars allow
+                kept = (body, dict(labels))
             if settled == phi:
                 break
             phi = settled
+        # Not settled (the size flips between two): keep the last pass whose bars are no
+        # larger than the size d assumed, the conservative d (as slabs, spec 19).
+        if kept is not None:
+            body, labels = kept[0], kept[1]
         result = tuple(steps + body)
         fails = any(x.check is not None and x.check.status == "fail" for x in result)
         ratios = [

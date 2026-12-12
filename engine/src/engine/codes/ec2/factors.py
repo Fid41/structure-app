@@ -448,3 +448,25 @@ SLAB_TORSION_REF = "Concrete Centre, after BS 8110 cl. 3.5.3.5"
 SLAB_TORSION_BOTH_DISCONTINUOUS = 0.75
 SLAB_TORSION_ONE_DISCONTINUOUS = 0.5
 SLAB_TORSION_EXTENT_RATIO = 0.2
+
+# --- Pad footings (spec 22 step 1c). VERIFY: every value and clause in this block. --------
+
+# Bending at the column face across the full width (Concrete Centre "How to: Foundations";
+# EN 1992-1-1 gives no clause for the section: practice).
+PAD_BENDING_CLAUSE = "cl. 9.8.2.1 (moment at the column face: Concrete Centre practice)"
+PAD_MIN_STEEL_CLAUSE = "cl. 9.2.1.1(1), Expr. (9.1N)"
+PAD_SPACING_CLAUSE = "cl. 9.3.1.1(3); cl. 7.3.3, Table 7.3N"
+PAD_SHEAR_CLAUSE = "cl. 6.2.2(1)"  # full width, section at d from the face
+PAD_PUNCHING_CLAUSE = "cl. 6.4.4(2), Expr. (6.50), (6.51)"
+PAD_FACE_CLAUSE = "cl. 6.4.5(3), Expr. (6.53)"
+# Control perimeters searched from 0.5d to 2d from the column face in 0.25d steps (engine
+# choice; cl. 6.4.4(2) asks for perimeters within 2d).
+PAD_PUNCHING_FIRST_A_D = 0.5
+PAD_PUNCHING_LAST_A_D = 2.0
+PAD_PUNCHING_STEP_A_D = 0.25
+# β = 1 + 1.8 √((ey/bz)² + (ez/by)²) for a rectangular column eccentric about both axes
+# (cl. 6.4.3(3), Expr. (6.43)), by, bz the control perimeter dimensions.
+PAD_BETA_COEFF = 1.8
+# vRd,max = 0.4 ν fcd at the column face (cl. 6.4.5(3) as amended, used by JRC EUR 26566 p. 72;
+# the UK NA value to confirm), fcd with αcc 1.0 as the beam strut (founder).
+PAD_VRD_MAX_NU_FACTOR = 0.4
