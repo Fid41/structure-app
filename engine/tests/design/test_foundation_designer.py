@@ -150,3 +150,63 @@ def test_design_results_api_table_csv_and_calc_sheet(tmp_path: Path) -> None:
     assert "settlement is not checked" in text
     assert c.get("/api/v1/results/C1/foundation-design", headers=HEADERS).status_code == 404
     c.post("/api/v1/project/close", headers=HEADERS)
+
+
+# --- designed footprints and pads too close (spec 22 step 1e) ----------------------------
+
+
+def designed_project(project: Project, code_name: str = "BS8110") -> Project:
+    code = get_code(code_name)
+    result = takedown(project, code)
+    columns = design_columns(project, code, result)
+    output = with_designs(
+        output_of(project, result, input_hashes(project)),
+        (*columns, *design_foundations(project, code, columns)),
+    )
+    return project.model_copy(update={"results": output.results})
+
+
+def test_designed_pads_are_drawn_at_their_size_and_thickness() -> None:
+    from engine.model.foundation_geometry import foundation_plans
+
+    project = designed_project(founded())
+    plans = {p.foundation.id: p for p in foundation_plans(project)}
+    corner = plans[next(e.id for e in project.elements if isinstance(e, Foundation))]
+    assert corner.size_mm == (1650.0, 1650.0, 300.0)
+    xs = [p.x_mm for p in corner.outlines[0]]
+    assert max(xs) - min(xs) == pytest.approx(1650.0)
+    assert corner.top_mm - corner.bottom_mm == pytest.approx(300.0)
+    assert corner.bottom_mm == pytest.approx(-1500.0)
+    nominal = {p.foundation.id: p for p in foundation_plans(founded())}[corner.foundation.id]
+    assert nominal.size_mm is None
+
+
+def test_pads_closer_than_the_setting_are_warned() -> None:
+    """Edge pad F4 (2250) and centre pad F5 (3050) on a 4.5 m grid: clear gap
+    4500 - (2250 + 3050) / 2 = 1850 mm; warned with a 2000 mm setting, not with 300."""
+    from engine.validation.rules import validate
+
+    project = designed_project(founded())
+    assert not [i for i in validate(project).issues if i.rule_id.startswith("FOOTING_")]
+    detailing = project.settings.foundation_detailing.model_copy(update={"min_gap_mm": 2000.0})
+    close = project.model_copy(
+        update={"settings": project.settings.model_copy(update={"foundation_detailing": detailing})}
+    )
+    found = [i for i in validate(close).issues if i.rule_id == "FOOTING_TOO_CLOSE"]
+    assert found and all(i.severity == "warning" for i in found)
+    messages = {i.message for i in found}
+    assert "F4 and F5 are 1850 mm apart: consider a combined footing" in messages
+    assert "F5 and F6 are 1850 mm apart: consider a combined footing" in messages
+
+
+def test_overlapping_pads_are_warned() -> None:
+    from engine.validation.rules import validate
+
+    project = founded()
+    f5 = f5_id(project)
+    project = cmd.set_property(project, [f5], "size", {"length_mm": 9000, "width_mm": 9000}).project
+    found = [
+        i for i in validate(designed_project(project)).issues if i.rule_id == "FOOTING_OVERLAP"
+    ]
+    assert any(f"{f5} (9000 × 9000) overlaps" in i.message for i in found)
+    assert all(i.message.endswith("consider a combined footing") for i in found)

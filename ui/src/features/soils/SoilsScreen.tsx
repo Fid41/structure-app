@@ -9,6 +9,7 @@ import { useState, type KeyboardEvent } from "react";
 import { Button } from "../../components/Button";
 import { IconButton } from "../../components/IconButton";
 import { Input } from "../../components/Input";
+import { Select } from "../../components/Select";
 import { ConfirmDelete } from "../grids-storeys/ConfirmDelete";
 import { useGridsStoreysStore, type ModelView } from "../grids-storeys/gridsStoreysStore";
 import { CommitText } from "../project/CommitFields";
@@ -55,6 +56,7 @@ export function SoilsScreen() {
             <th className="w-14 font-normal">ID</th>
             <th className="font-normal">Name</th>
             <th className="w-32 font-normal whitespace-nowrap">Allowable bearing (kPa)</th>
+            <th className="w-24 font-normal">Basis</th>
             <th className="w-28 font-normal whitespace-nowrap">Unit weight (kN/m³)</th>
             <th className="w-36 font-normal whitespace-nowrap">Founding depth ({unit})</th>
             <th className="w-36 font-normal whitespace-nowrap">Groundwater depth ({unit})</th>
@@ -86,6 +88,15 @@ export function SoilsScreen() {
                 />
               </td>
               <NumberCell soil={soil} field="bearing_capacity_kPa" onEdit={edit} />
+              <td className="py-1 pr-2">
+                <Select
+                  label={`Allowable basis of ${soil.id}`}
+                  hideLabel
+                  value={soil.allowable_basis}
+                  options={BASES}
+                  onChange={(e) => void edit(soil.id, { allowable_basis: e.target.value })}
+                />
+              </td>
               <NumberCell soil={soil} field="unit_weight_kN_per_m3" onEdit={edit} />
               <NumberCell soil={soil} field="founding_depth" onEdit={edit} unit={unit} />
               <NumberCell soil={soil} field="groundwater_depth" onEdit={edit} unit={unit} />
@@ -130,6 +141,12 @@ const CELL_LABEL: Record<SoilField, string> = {
   founding_depth: "Founding depth",
   groundwater_depth: "Groundwater depth",
 };
+/** Gross (the default, conservative) or net of the overburden removed (spec 22, founder). */
+const BASES = [
+  { value: "gross", label: "Gross" },
+  { value: "net", label: "Net" },
+];
+
 const DEPTH_FIELDS: readonly SoilField[] = ["founding_depth", "groundwater_depth"];
 
 /** The engine's text for a cell: depths as display text, the others as stored. */
@@ -209,6 +226,7 @@ function AddSoil({ unit }: { unit: string }) {
   const [weight, setWeight] = useState("");
   const [founding, setFounding] = useState("");
   const [groundwater, setGroundwater] = useState("");
+  const [basis, setBasis] = useState<"gross" | "net">("gross");
   const b = typed(bearing);
   const w = typed(weight);
   const f = typed(founding);
@@ -228,8 +246,7 @@ function AddSoil({ unit }: { unit: string }) {
       unit_weight_kN_per_m3: w,
       founding_depth: f,
       groundwater_depth: g,
-      // gross until the Soils page offers the choice (spec 22 step 1e)
-      allowable_basis: "gross",
+      allowable_basis: basis,
     });
     if (ok) {
       setName("");
@@ -261,6 +278,12 @@ function AddSoil({ unit }: { unit: string }) {
         value={bearing}
         onChange={(e) => setBearing(e.target.value)}
         onKeyDown={onEnter}
+      />
+      <Select
+        label="Allowable basis"
+        value={basis}
+        options={BASES}
+        onChange={(e) => setBasis(e.target.value === "net" ? "net" : "gross")}
       />
       <Input
         label="Unit weight"

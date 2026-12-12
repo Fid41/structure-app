@@ -21,7 +21,7 @@ interface TableState<T> {
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 function createTableStore<T>(
-  source: "Slabs" | "Columns",
+  source: "Slabs" | "Columns" | "Foundations",
   read: () => Promise<T>,
   csv: () => Promise<Uint8Array>,
 ) {
@@ -64,4 +64,10 @@ export const useColumnsStore = createTableStore(
   "Columns",
   () => engineGet("/api/v1/results/columns"),
   () => engineGetBytes("/api/v1/results/columns.csv"),
+);
+
+export const useFoundationsStore = createTableStore(
+  "Foundations",
+  () => engineGet("/api/v1/results/foundations"),
+  () => engineGetBytes("/api/v1/results/foundations.csv"),
 );

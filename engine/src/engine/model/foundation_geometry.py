@@ -49,6 +49,7 @@ class FoundationPlan:
     bottom_mm: float  # underside, at the founding depth below the base level
     top_mm: float  # bottom + nominal display thickness
     depth_assumed: bool  # the soil has no founding depth: display default, drawn ghosted
+    size_mm: tuple[float, float, float] | None = None  # designed L × B × h (spec 22), else None
 
 
 def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
@@ -59,6 +60,7 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
     elements = {e.id: e for e in project.elements}
     soils = {s.id: s for s in project.soils}
     base_mm = project.settings.base_level_mm
+    sizes = designed_sizes(project)
     plans: list[FoundationPlan] = []
     for e in project.elements:
         if not isinstance(e, Foundation):
@@ -67,7 +69,7 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
         if e.foundation_type == "pad":
             column = supports[0]
             assert isinstance(column, Column)
-            outlines, label, angle = _pad(column, nodes[column.node])
+            outlines, label, angle = _pad(column, nodes[column.node], sizes.get(e.id))
         elif e.foundation_type == "combined":
             first, second = supports
             assert isinstance(first, Column) and isinstance(second, Column)
@@ -77,8 +79,13 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
             outlines, label, angle = _strip(walls, nodes)
         depth_mm = soils[e.soil_ref].founding_depth_mm
         bottom_mm = base_mm - (DEFAULT_DISPLAY_FOUNDING_DEPTH_mm if depth_mm is None else depth_mm)
+        size = sizes.get(e.id) if e.foundation_type == "pad" else None
         thickness_mm = (
-            STRIP_DISPLAY_THICKNESS_mm if e.foundation_type == "strip" else PAD_DISPLAY_THICKNESS_mm
+            size[2]
+            if size
+            else STRIP_DISPLAY_THICKNESS_mm
+            if e.foundation_type == "strip"
+            else PAD_DISPLAY_THICKNESS_mm
         )
         plans.append(
             FoundationPlan(
@@ -90,19 +97,38 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
                 bottom_mm,
                 bottom_mm + thickness_mm,
                 depth_mm is None,
+                size,
             )
         )
     return tuple(plans)
 
 
+def designed_sizes(project: Project) -> dict[str, tuple[float, float, float]]:
+    """Pads with a stored design (spec 22 step 1d): their L × B × h; the last design's size is
+    drawn while the pad is out of date too."""
+    sizes: dict[str, tuple[float, float, float]] = {}
+    for r in project.results:
+        design = r.data.get("design") if isinstance(r.data, dict) else None
+        if isinstance(design, dict) and design.get("kind") == "pad":
+            dims = (design.get("length_mm"), design.get("width_mm"), design.get("thickness_mm"))
+            if all(isinstance(v, int | float) for v in dims):
+                sizes[r.element_id] = (float(dims[0]), float(dims[1]), float(dims[2]))  # type: ignore[arg-type]
+    return sizes
+
+
 Shape = tuple[tuple[tuple[Point, ...], ...], Point, float]
 
 
-def _pad(column: Column, centre: Point) -> Shape:
-    m = PAD_MARGIN_mm
-    outline = column_outline(centre, column.b_mm + 2 * m, column.h_mm + 2 * m, column.angle_deg)
+def _pad(column: Column, centre: Point, size: tuple[float, float, float] | None) -> Shape:
+    """Nominal, or the designed L (along the column's x axis) × B, centred on the column."""
+    length, width = (
+        (size[0], size[1])
+        if size
+        else (column.b_mm + 2 * PAD_MARGIN_mm, column.h_mm + 2 * PAD_MARGIN_mm)
+    )
+    outline = column_outline(centre, length, width, column.angle_deg)
     angle = math.radians(column.angle_deg)
-    off = column.h_mm / 2 + m / 2  # down the column's own y axis
+    off = column.h_mm / 2 + (width - column.h_mm) / 4  # down the column's own y axis
     label = Point(centre.x_mm + off * math.sin(angle), centre.y_mm - off * math.cos(angle))
     return (outline,), label, column.angle_deg
 

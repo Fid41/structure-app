@@ -7,6 +7,7 @@ import type { components } from "../../api/generated/schema";
 
 export type BeamDesign = components["schemas"]["BeamDesignOut"];
 export type SlabDesign = components["schemas"]["SlabDesignOut"];
+export type FoundationDesign = components["schemas"]["FoundationDesignOut"];
 
 interface DesignState<T> {
   key: string | null;
@@ -45,4 +46,8 @@ export const useBeamDesignStore = createDesignStore((element_id) =>
 
 export const useSlabDesignStore = createDesignStore((element_id) =>
   engineGetAt("/api/v1/results/{element_id}/slab-design", { element_id }),
+);
+
+export const useFoundationDesignStore = createDesignStore((element_id) =>
+  engineGetAt("/api/v1/results/{element_id}/foundation-design", { element_id }),
 );

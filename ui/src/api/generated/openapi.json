@@ -2759,7 +2759,8 @@
               "engineer": "",
               "foundation_detailing": {
                 "max_bar_mm": 25.0,
-                "min_bar_mm": 12.0
+                "min_bar_mm": 12.0,
+                "min_gap_mm": 300.0
               },
               "imposed_load_reduction": true,
               "length_unit": "mm",
@@ -3946,6 +3947,13 @@
               25.0
             ],
             "title": "Min Bar Mm",
+            "type": "number"
+          },
+          "min_gap_mm": {
+            "default": 300.0,
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Min Gap Mm",
             "type": "number"
           }
         },
@@ -6970,7 +6978,8 @@
               "engineer": "",
               "foundation_detailing": {
                 "max_bar_mm": 25.0,
-                "min_bar_mm": 12.0
+                "min_bar_mm": 12.0,
+                "min_gap_mm": 300.0
               },
               "imposed_load_reduction": true,
               "length_unit": "mm",
@@ -7220,7 +7229,8 @@
             "$ref": "#/components/schemas/FoundationDetailing",
             "default": {
               "max_bar_mm": 25.0,
-              "min_bar_mm": 12.0
+              "min_bar_mm": 12.0,
+              "min_gap_mm": 300.0
             }
           },
           "imposed_load_reduction": {

@@ -108,7 +108,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -713,7 +714,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -1408,7 +1410,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -2188,7 +2191,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -3047,7 +3051,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -3973,7 +3978,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -5006,7 +5012,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -6523,7 +6530,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -7859,7 +7867,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -9101,7 +9110,8 @@
           },
           "foundation_detailing": {
             "min_bar_mm": 12.0,
-            "max_bar_mm": 25.0
+            "max_bar_mm": 25.0,
+            "min_gap_mm": 300.0
           }
         }
       },
@@ -9181,7 +9191,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [
@@ -9514,7 +9525,8 @@
             },
             "foundation_detailing": {
               "min_bar_mm": 12.0,
-              "max_bar_mm": 25.0
+              "max_bar_mm": 25.0,
+              "min_gap_mm": 300.0
             }
           },
           "grids": [

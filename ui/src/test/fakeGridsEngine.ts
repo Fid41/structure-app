@@ -20,6 +20,7 @@ import analysisSession from "../api/generated/fixtures/analysis-session.json";
 import designSession from "../api/generated/fixtures/design-session.json";
 import slabDesignSession from "../api/generated/fixtures/slab-design-session.json";
 import columnDesignSession from "../api/generated/fixtures/column-design-session.json";
+import foundationDesignSession from "../api/generated/fixtures/foundation-design-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -45,6 +46,7 @@ export const ANALYSIS_STEPS = analysisSession.steps as RecordedStep[];
 export const DESIGN_STEPS = designSession.steps as RecordedStep[];
 export const SLAB_DESIGN_STEPS = slabDesignSession.steps as RecordedStep[];
 export const COLUMN_DESIGN_STEPS = columnDesignSession.steps as RecordedStep[];
+export const FOUNDATION_DESIGN_STEPS = foundationDesignSession.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -158,6 +160,17 @@ export function installSlabDesignReplay(from = "load") {
 export function installColumnDesignReplay(from = "load") {
   return installReplay(
     COLUMN_DESIGN_STEPS,
+    ANALYSIS_ROUTES,
+    from,
+    ANALYSIS_GETS,
+    ANALYSIS_STATE_GETS,
+  );
+}
+
+/** Replay the pad design session (spec 22 step 1e) from the state after step `from`. */
+export function installFoundationDesignReplay(from = "load") {
+  return installReplay(
+    FOUNDATION_DESIGN_STEPS,
     ANALYSIS_ROUTES,
     from,
     ANALYSIS_GETS,

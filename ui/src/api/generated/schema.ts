@@ -2277,7 +2277,8 @@ export interface components {
              *       "engineer": "",
              *       "foundation_detailing": {
              *         "max_bar_mm": 25,
-             *         "min_bar_mm": 12
+             *         "min_bar_mm": 12,
+             *         "min_gap_mm": 300
              *       },
              *       "imposed_load_reduction": true,
              *       "length_unit": "mm",
@@ -2771,6 +2772,11 @@ export interface components {
              * @enum {number}
              */
             min_bar_mm: 12 | 16 | 20 | 25;
+            /**
+             * Min Gap Mm
+             * @default 300
+             */
+            min_gap_mm: number;
         };
         /**
          * FoundationPlanOut
@@ -3911,7 +3917,8 @@ export interface components {
              *       "engineer": "",
              *       "foundation_detailing": {
              *         "max_bar_mm": 25,
-             *         "min_bar_mm": 12
+             *         "min_bar_mm": 12,
+             *         "min_gap_mm": 300
              *       },
              *       "imposed_load_reduction": true,
              *       "length_unit": "mm",
@@ -4085,7 +4092,8 @@ export interface components {
             /**
              * @default {
              *       "max_bar_mm": 25,
-             *       "min_bar_mm": 12
+             *       "min_bar_mm": 12,
+             *       "min_gap_mm": 300
              *     }
              */
             foundation_detailing: components["schemas"]["FoundationDetailing"];

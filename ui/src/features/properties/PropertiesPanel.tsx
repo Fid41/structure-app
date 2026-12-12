@@ -6,6 +6,7 @@
 // one again and the engine's message goes to the Errors panel.
 import { BeamChoices } from "./BeamChoices";
 import { ColumnChoices } from "./ColumnChoices";
+import { FoundationChoices } from "./FoundationChoices";
 import { SlabEdges } from "./SlabEdges";
 import { RotateCw, Trash2 } from "lucide-react";
 import { ElementLoads } from "../loads/ElementLoads";
@@ -148,10 +149,19 @@ export function PropertiesPanel() {
         />
       )}
       {elements.length === 1 && elements[0]?.kind === "foundation" && (
-        <p className="text-xs text-text-muted">
-          Supports: {elements[0].supports.join(", ")} · footprint not sized until design
-        </p>
+        <p className="text-xs text-text-muted">Supports: {elements[0].supports.join(", ")}</p>
       )}
+      {elements.length === 1 &&
+        elements[0]?.kind === "foundation" &&
+        elements[0].foundation_type === "pad" &&
+        project && (
+          <FoundationChoices
+            pad={elements[0]}
+            barMark={barPrefix(project.settings)}
+            onSize={(v) => set("size", v)}
+            onBars={(v) => set("bars", v)}
+          />
+        )}
       {fields.includes("slab_type") && (
         <PropertyChoice
           label="Slab type"

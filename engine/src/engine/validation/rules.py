@@ -12,6 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from engine.model.project import Project
+from engine.validation.foundation_rules import pads_too_close
 from engine.validation.general_rules import (
     beam_along_wall,
     crossing_beams,
@@ -60,6 +61,7 @@ RULES: tuple[Rule, ...] = (
     Rule(("LARGE_SPAN",), large_spans),
     Rule(("TALL_NO_WALLS",), tall_without_walls),
     Rule(("SOIL_NO_FOUNDING_DEPTH", "GROUNDWATER_ABOVE_FOUNDING"), soil_depths),
+    Rule(("FOOTING_OVERLAP", "FOOTING_TOO_CLOSE"), pads_too_close),
 )
 
 

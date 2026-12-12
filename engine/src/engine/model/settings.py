@@ -328,6 +328,7 @@ class ColumnDetailing(Frozen):
 
 # Foundation bottom bars offered (spec 22 step 1a, practice range, founder).
 FOUNDATION_BAR_OPTIONS_MM = (12.0, 16.0, 20.0, 25.0)
+MIN_GAP_MAX_MM = 2000.0  # practice range for the pad gap warning
 
 
 class FoundationDetailing(Frozen):
@@ -344,6 +345,9 @@ class FoundationDetailing(Frozen):
         _schema_enum(FOUNDATION_BAR_OPTIONS_MM),
         _one_of("largest foundation bar", FOUNDATION_BAR_OPTIONS_MM, "mm", PRACTICE),
     ] = 25.0
+    # Pads closer than this (clear gap) get a "consider a combined footing" warning (practice
+    # value, founder, spec 22 step 1e).
+    min_gap_mm: Annotated[float, Field(ge=0.0, le=MIN_GAP_MAX_MM)] = 300.0
 
     @model_validator(mode="after")
     def _bar_range(self) -> Self:

@@ -8,6 +8,7 @@ import { useBeamsStore } from "./beamsStore";
 import { cell, mono, StatusCell, useResultsKey } from "./tableParts";
 import { ColumnLoadsPage } from "./ColumnLoadsPage";
 import { ColumnsPage } from "./ColumnsPage";
+import { FoundationsPage } from "./FoundationsPage";
 import { SlabsPage } from "./SlabsPage";
 
 const COLUMNS = [
@@ -100,7 +101,7 @@ export function BeamsPage() {
   );
 }
 
-type ResultsView = "columns" | "beams" | "slabs" | "column_design";
+type ResultsView = "columns" | "beams" | "slabs" | "column_design" | "foundations";
 
 /** Which Results table is shown (session only). */
 export const useResultsView = create<{
@@ -121,6 +122,7 @@ export function ResultsPage() {
             ["beams", "Beams"],
             ["slabs", "Slabs"],
             ["column_design", "Columns"],
+            ["foundations", "Foundations"],
           ] as const
         ).map(([value, label]) => (
           <Button
@@ -136,6 +138,7 @@ export function ResultsPage() {
       {view === "beams" && <BeamsPage />}
       {view === "slabs" && <SlabsPage />}
       {view === "column_design" && <ColumnsPage />}
+      {view === "foundations" && <FoundationsPage />}
       {view === "columns" && <ColumnLoadsPage />}
     </div>
   );

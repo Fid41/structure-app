@@ -1,0 +1,77 @@
+import { useEffect, useState } from "react";
+import { enginePostPdfAt } from "../../api/client";
+import { CalcPanel } from "../calc-panel/CalcPanel";
+import { useProjectStore } from "../project/projectStore";
+import { CalcSheetModal } from "../quick-beam/ExportPdfModal";
+import { useFoundationDesignStore } from "./beamDesignStore";
+
+/** A designed pad in the Calculations panel (spec 22 step 1e): size, bars each way and the
+ * soil profile, then the stored design in the shared calc panel (failures first). Export PDF
+ * prints the stored result (OUT OF DATE when stale). */
+export function FoundationDesignPanel({ elementId }: { elementId: string }) {
+  const opened = useProjectStore((s) => s.opened);
+  const result = opened?.project.results.find((r) => r.element_id === elementId);
+  const key = [
+    opened?.path ?? "",
+    elementId,
+    String(opened?.history.model_revision ?? ""),
+    result?.input_hash ?? "",
+    result?.status ?? "",
+  ].join("|");
+  const load = useFoundationDesignStore((s) => s.load);
+  const shown = useFoundationDesignStore((s) => (s.key === key ? s : null));
+  const [exporting, setExporting] = useState(false);
+  useEffect(() => load(elementId, key), [load, elementId, key]);
+
+  const design = shown?.design ?? null;
+  if (shown?.error)
+    return <p className="text-status-fail">Could not read the design: {shown.error}</p>;
+  if (!design) return <p className="text-text-muted">Reading the design…</p>;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {design.out_of_date && (
+        <p role="status" className="border-l-4 border-status-out-of-date pl-2 text-sm">
+          <span aria-hidden="true" className="text-status-out-of-date">
+            ⟳{" "}
+          </span>
+          Out of date: inputs changed since this design. Re-run to update.
+        </p>
+      )}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-sm">
+        <dt className="text-text-muted">Size L × B × h</dt>
+        <dd className="font-mono tabular-nums">{design.size_text}</dd>
+        <dt className="text-text-muted">Bars along x</dt>
+        <dd className="font-mono">{design.bars_x ?? "–"}</dd>
+        <dt className="text-text-muted">Bars along y</dt>
+        <dd className="font-mono">{design.bars_y ?? "–"}</dd>
+        <dt className="text-text-muted">Soil profile</dt>
+        <dd>{design.soil_id}</dd>
+      </dl>
+      <CalcPanel
+        elementId={elementId}
+        codeLabel={design.code_label}
+        result={design.design}
+        onExportPdf={() => setExporting(true)}
+      />
+      <CalcSheetModal
+        open={exporting}
+        onOpenChange={setExporting}
+        description="The stored design of this pad, as shown."
+        warning={
+          design.out_of_date
+            ? "Inputs changed since this design: every page will say OUT OF DATE. Re-run first to issue it."
+            : null
+        }
+        fileName={`${elementId}-calc-sheet.pdf`}
+        makePdf={(sheet) =>
+          enginePostPdfAt(
+            "/api/v1/results/{element_id}/calc-sheet",
+            { element_id: elementId },
+            { header: sheet.header, detail: sheet.detail },
+          )
+        }
+      />
+    </div>
+  );
+}

@@ -19,6 +19,7 @@ import { choices, type DesignCode, type ProjectSettings } from "../project/setti
 import { useAppSettingsStore } from "./appSettings";
 import { BeamDetailingFields } from "./BeamDetailingFields";
 import { ColumnDetailingFields } from "./ColumnDetailingFields";
+import { FoundationDetailingFields } from "./FoundationDetailingFields";
 import { SlabDetailingFields } from "./SlabDetailingFields";
 
 const THEMES: { value: ThemeMode; label: string }[] = [
@@ -194,6 +195,11 @@ function ProjectSection() {
         bar_mark={settings.bar_mark}
         ec2={settings.code === "EC2"}
         onCommit={(column_detailing) => commit((s) => ({ ...s, column_detailing }))}
+      />
+      <FoundationDetailingFields
+        value={settings.foundation_detailing}
+        bar_mark={settings.bar_mark}
+        onCommit={(foundation_detailing) => commit((s) => ({ ...s, foundation_detailing }))}
       />
       <ConfirmCodeChange
         from={settings.code}

@@ -469,7 +469,11 @@ def _foundation_out(
         id=f.id,
         label_text=f.id,
         type_text=f.foundation_type,
-        note_text=NOT_SIZED_NOTE,
+        note_text=(
+            f"{plan.size_mm[0]:g} × {plan.size_mm[1]:g} × {plan.size_mm[2]:g}"
+            if plan.size_mm
+            else NOT_SIZED_NOTE
+        ),
         foundation_type=f.foundation_type,
         supports=list(f.supports),
         soil_ref=f.soil_ref,

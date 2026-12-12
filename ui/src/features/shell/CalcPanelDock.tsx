@@ -9,6 +9,7 @@ import { useProjectStore } from "../project/projectStore";
 import { QuickBeamCalc } from "../quick-beam/QuickBeamCalc";
 import { BeamDesignPanel } from "../results/BeamDesignPanel";
 import { ColumnDesignPanel } from "../results/ColumnDesignPanel";
+import { FoundationDesignPanel } from "../results/FoundationDesignPanel";
 import { ElementTrace } from "../results/ElementTrace";
 import { SlabDesignPanel } from "../results/SlabDesignPanel";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
@@ -134,6 +135,7 @@ function CalcContent() {
     if (!designed) return <ElementTrace elementId={only} />;
     if (kind === "slab") return <SlabDesignPanel elementId={only} />;
     if (kind === "column") return <ColumnDesignPanel elementId={only} />;
+    if (kind === "foundation") return <FoundationDesignPanel elementId={only} />;
     return <BeamDesignPanel elementId={only} />;
   }
   return (
