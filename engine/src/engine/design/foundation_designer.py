@@ -12,6 +12,8 @@ from typing import Protocol
 
 from pydantic import JsonValue
 
+from engine.analysis.column_loads import uls_combinations
+from engine.analysis.takedown import Takedown
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.types import DesignResult, Suggestion
 from engine.codes.base import DesignCode
@@ -23,15 +25,17 @@ from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.code import EC2
 from engine.design.column_designer import ColumnDesign
 from engine.design.errors import DesignInputError
-from engine.design.pad import PadLoads, PadSoil
+from engine.design.pad import PadLoads, PadSoil, STRIP_RUN_mm
 from engine.design.pad_suggestions import pad_fixes
+from engine.design.strip import concentrated_reactions, strip_loads
 from engine.detailing.slab_bars import BarSpacing
+from engine.loads.combinations import project_combinations
 from engine.loads.self_weight import unit_weight_kN_per_m3
-from engine.model.elements import Column, Foundation, SpacedBars
+from engine.model.elements import Column, Foundation, SpacedBars, Wall
 from engine.model.project import Project
 from engine.units import kn_to_n, knm_to_nmm
 
-FOUNDATION_DESIGN_CLAUSE = "Pad footing design (spec 22)"
+FOUNDATION_DESIGN_CLAUSE = "Pad and strip footing design (spec 22)"
 
 
 class PadResult(Protocol):
@@ -51,6 +55,7 @@ class PadRequest:
     column_mm: tuple[float, float]
     given_mm: tuple[float | None, float | None, float | None]
     given_bars: tuple[BarSpacing | None, BarSpacing | None]
+    strip: bool = False  # a 1 m run of a strip footing; column_mm = (1000, wall thickness)
 
 
 class PadRules(Protocol):
@@ -82,6 +87,7 @@ class _BS8110Pads:
             mark,
             request.given_mm,
             request.given_bars,
+            request.strip,
         )
         d = bs_pad.design_pad(inputs, self.materials, self.code)
         return d, (d.sizing.length_mm, d.sizing.width_mm, d.sizing.thickness_mm)
@@ -110,6 +116,7 @@ class _EC2Pads:
             mark,
             request.given_mm,
             request.given_bars,
+            request.strip,
         )
         d = ec2_pad.design_pad(inputs, self.materials, self.code)
         return d, (d.sizing.length_mm, d.sizing.width_mm, d.sizing.thickness_mm)
@@ -140,12 +147,14 @@ class FoundationDesign:
     soil_id: str
     utilisation: float | None
     suggestions_data: tuple[JsonValue, ...] = ()
+    kind: str = "pad"
+    warnings: tuple[str, ...] = ()
 
     def stored(self) -> dict[str, JsonValue]:
         length, width, thickness = self.size_mm or (None, None, None)
         bars_x, bars_y = self.bars or (None, None)
         return {
-            "kind": "pad",
+            "kind": self.kind,
             "length_mm": length,
             "width_mm": width,
             "thickness_mm": thickness,
@@ -154,23 +163,26 @@ class FoundationDesign:
             "soil_id": self.soil_id,
             "max_utilisation": self.utilisation,
             "suggestions": list(self.suggestions_data),
+            "warnings": list(self.warnings),
         }
 
 
 def design_foundations(
-    project: Project, code: DesignCode, columns: Sequence[ColumnDesign]
+    project: Project,
+    code: DesignCode,
+    columns: Sequence[ColumnDesign],
+    takedown: Takedown | None = None,
 ) -> tuple[FoundationDesign, ...]:
-    """Every pad under a designed column, in model order."""
+    """Every pad under a designed column and, with the takedown, every strip footing under
+    its walls (per metre, spec 22 step 2a), in model order."""
     rules = pad_rules(project, code)
     bases = {c.element_id: c.base for c in columns}
-    column_of = {e.id: e for e in project.elements if isinstance(e, Column)}
-    soils = {s.id: s for s in project.soils}
+    walls = {s.element_id: s for s in takedown.bases} if takedown else {}
+    by_id = {e.id: e for e in project.elements}
+    combos = uls_combinations(project_combinations(code, project.loads.selected_types))
     designs = []
     for f in (e for e in project.elements if isinstance(e, Foundation)):
-        base = bases.get(f.supports[0]) if f.foundation_type == "pad" else None
-        if base is None:
-            continue
-        soil = soils[f.soil_ref]
+        soil = next(s for s in project.soils if s.id == f.soil_ref)
         pad_soil = PadSoil(
             soil.id,
             soil.name,
@@ -179,35 +191,80 @@ def design_foundations(
             soil.unit_weight_kN_per_m3,
             soil.founding_depth_mm,
         )
-        column = column_of[f.supports[0]]
-        request = PadRequest(
-            f.id,
-            pad_loads(base),
-            pad_soil,
-            (column.b_mm, column.h_mm),
+        given = (
             _given_size(f),
             (_spaced(f.bars.x if f.bars else None), _spaced(f.bars.y if f.bars else None)),
         )
-        try:
-            pad, size = rules.design(request)
-        except DesignInputError as error:
-            designs.append(
-                FoundationDesign(f.id, _refused(f.id, str(error)), None, None, soil.id, None)
-            )
+        requests: list[PadRequest] = []
+        warnings: tuple[str, ...] = ()
+        if f.foundation_type == "pad" and bases.get(f.supports[0]) is not None:
+            column = by_id[f.supports[0]]
+            assert isinstance(column, Column)
+            loads = pad_loads(bases[f.supports[0]] or {})
+            requests.append(PadRequest(f.id, loads, pad_soil, (column.b_mm, column.h_mm), *given))
+        elif f.foundation_type == "strip" and takedown is not None:
+            for wall_id in f.supports:
+                wall = by_id[wall_id]
+                assert isinstance(wall, Wall)
+                section = (STRIP_RUN_mm, wall.thickness_mm)
+                loads = strip_loads(walls[wall_id], combos)
+                requests.append(PadRequest(f.id, loads, pad_soil, section, *given, strip=True))
+                warnings += concentrated_reactions(project, takedown, wall)
+        if not requests:
             continue
-        fixes = pad_fixes(rules, request, pad)
-        designs.append(
-            FoundationDesign(
-                f.id,
-                DesignResult.from_steps(pad.steps, tuple(s for s, _ in fixes)),
-                size,
-                pad.bars,
-                soil.id,
-                pad.utilisation,
-                tuple(_suggestion_data(s, edit) for s, edit in fixes),
-            )
-        )
+        designs.append(_designed(rules, f, requests, soil.id, warnings))
     return tuple(designs)
+
+
+def _designed(
+    rules: PadRules,
+    f: Foundation,
+    requests: list[PadRequest],
+    soil_id: str,
+    warnings: tuple[str, ...],
+) -> FoundationDesign:
+    """A pad, or a strip designed for each of its walls: the widest, then thickest, then
+    most utilised governs (one calc), with a step naming it."""
+    kind = "strip" if requests[0].strip else "pad"
+    tried = []
+    for request in requests:
+        try:
+            tried.append((request, *rules.design(request)))
+        except DesignInputError as error:
+            return FoundationDesign(
+                f.id, _refused(f.id, str(error)), None, None, soil_id, None, kind=kind
+            )
+    request, pad, size = max(tried, key=lambda t: (t[2][1], t[2][2], t[1].utilisation or 0.0))
+    steps = pad.steps
+    if len(requests) > 1:
+        wall = f.supports[requests.index(request)]
+        steps = (_governing(f.id, wall, f.supports), *steps)
+    fixes = pad_fixes(rules, request, pad) if kind == "pad" else ()
+    return FoundationDesign(
+        f.id,
+        DesignResult.from_steps(steps, tuple(s for s, _ in fixes)),
+        size,
+        pad.bars,
+        soil_id,
+        pad.utilisation,
+        tuple(_suggestion_data(s, edit) for s, edit in fixes),
+        kind,
+        warnings,
+    )
+
+
+def _governing(element_id: str, wall_id: str, walls: tuple[str, ...]) -> CalcStep:
+    return trace.step(
+        id=f"foundation.{element_id}.sizing.governing",
+        group="sizing",
+        title=f"Strip designed for each of {', '.join(walls)}: {wall_id} governs",
+        clause=FOUNDATION_DESIGN_CLAUSE,
+        formula="the widest, then thickest, then most utilised",
+        template="",
+        values={},
+        value=wall_id,
+        unit="-",
+    )
 
 
 def _suggestion_data(s: Suggestion, edit: JsonValue) -> JsonValue:

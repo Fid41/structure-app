@@ -24,10 +24,13 @@ from engine.design.beam_geometry import BeamSection
 from engine.design.errors import DesignInputError
 from engine.design.pad import (
     PAD_SPACINGS_MM,
+    STRIP_TEXT,
     Axis,
     PadLoads,
     PadSizing,
     PadSoil,
+    plan_inputs,
+    plan_text,
     size_pad,
     thickness_candidates,
 )
@@ -62,6 +65,9 @@ class PadInputs:
     bar_mark: str
     given_mm: tuple[float | None, float | None, float | None] = (None, None, None)  # L, B, h
     given_bars: tuple[BarSpacing | None, BarSpacing | None] = (None, None)  # x, y
+    # A strip footing (spec 22 step 2a): a 1 m run along the wall (x), the wall thickness
+    # across it (column_mm = (1000, t)); transverse bars along y, distribution bars along x.
+    strip: bool = False
 
 
 @dataclass(frozen=True)
@@ -78,18 +84,11 @@ def design_pad(inputs: PadInputs, materials: BeamMaterials, code: BS8110) -> Pad
     every check passes; the last tried, failing, when none does."""
     if materials.fy_MPa not in f.STEEL_CLASS_BY_FY:
         raise DesignInputError(f"pad steel fy must be 250 or 460, got {materials.fy_MPa:g}")
-    given_l, given_b, given_h = inputs.given_mm
+    given_h = inputs.given_mm[2]
     design: PadDesign | None = None
     for h in thickness_candidates(given_h, inputs.soil.founding_depth_mm):
         sizing = size_pad(
-            inputs.element_id,
-            inputs.loads,
-            inputs.soil,
-            inputs.column_mm,
-            h,
-            inputs.concrete_unit_weight_kN_per_m3,
-            (given_l, given_b),
-            BEARING_CLAUSE,
+            *plan_inputs(inputs, h), clause=BEARING_CLAUSE, sized_text=plan_text(inputs.strip)
         )
         design = _Pad(inputs, materials, code, sizing).run()
         if design.status == "pass":
@@ -115,11 +114,17 @@ class _Pad:
         s = self.sizing
         lx_axis: Axis = "x" if s.length_mm >= s.width_mm else "y"
         steps = list(s.steps)
-        steps.append(
-            self._note(
-                "lx", "lx (longer side) and ly (shorter side), cl. 3.11.1", self._lx_text(lx_axis)
+        if self.inputs.strip:
+            lx_axis = "y"
+            steps.append(self._note("lx", "Strip footing", STRIP_TEXT))
+        else:
+            steps.append(
+                self._note(
+                    "lx",
+                    "lx (longer side) and ly (shorter side), cl. 3.11.1",
+                    self._lx_text(lx_axis),
+                )
             )
-        )
         other: Axis = "y" if lx_axis == "x" else "x"
         h, c = s.thickness_mm, self.inputs.cover_mm
         # d from the bars chosen: start from the largest size, design again with the sizes
@@ -143,7 +148,8 @@ class _Pad:
                 step_list, as_prov, label = self._direction(axis, depths[axis], axis == lx_axis)
                 body += step_list
                 provided[axis], labels[axis] = as_prov, label
-            body += self._punching(depths, provided)
+            if not self.inputs.strip:
+                body += self._punching(depths, provided)
             settled = {a: self.chosen.get(a, phi[a]) for a in phi}
             if all(settled[a] <= phi[a] for a in phi):  # d no deeper than the bars allow
                 kept = (body, dict(labels))
@@ -183,6 +189,8 @@ class _Pad:
         c_across = i.column_mm[1] if axis == "x" else i.column_mm[0]
         key = f"{self._prefix}.{axis}"
         name = f"bars along {axis} ({'outer' if outer else 'inner'} layer)"
+        if i.strip and axis == "x":
+            return self._distribution(key, d_mm, width_mm)
         case, moment = max(
             ((n, fld.moment_beyond(axis, c_along / 2)) for n, fld in s.uls), key=lambda t: t[1]
         )
@@ -201,7 +209,7 @@ class _Pad:
             trace.step(
                 id=f"{key}.M",
                 group="flexure",
-                title=f"Moment at the column face, {name} ({case})",
+                title=f"Moment at the {self._face} face, {name} ({case})",
                 clause=self.code.clause(f.PAD_BENDING_CLAUSE),
                 formula="M = soil reaction beyond the face × lever arm, full width",
                 template="",
@@ -248,20 +256,21 @@ class _Pad:
         )
         lc = width_mm / 2
         threshold = CONCENTRATION_C_FACTOR * c_across + CONCENTRATION_D_FACTOR * d_mm
-        concentrate = lc > threshold
-        steps.append(
-            trace.step(
-                id=f"{key}.lc",
-                group="detailing",
-                title="Bar distribution, cl. 3.11.3.2",
-                clause=self.code.clause(f.PAD_DISTRIBUTION_CLAUSE),
-                formula="lc > 3c/4 + 9d/4: 2/3 of As within 1.5d of the column face",
-                template="lc = {lc} vs 3 × {c} / 4 + 9 × {d} / 4 = {t}",
-                values={"lc": lc, "c": c_across, "d": d_mm, "t": threshold},
-                value="concentrated" if concentrate else "uniform",
-                unit="-",
+        concentrate = lc > threshold and not i.strip  # cl. 3.11.3.2 is for pads
+        if not i.strip:
+            steps.append(
+                trace.step(
+                    id=f"{key}.lc",
+                    group="detailing",
+                    title="Bar distribution, cl. 3.11.3.2",
+                    clause=self.code.clause(f.PAD_DISTRIBUTION_CLAUSE),
+                    formula="lc > 3c/4 + 9d/4: 2/3 of As within 1.5d of the column face",
+                    template="lc = {lc} vs 3 × {c} / 4 + 9 × {d} / 4 = {t}",
+                    values={"lc": lc, "c": c_across, "d": d_mm, "t": threshold},
+                    value="concentrated" if concentrate else "uniform",
+                    unit="-",
+                )
             )
-        )
         bar_steps, as_prov, label = self._bars(
             key, axis, d_mm, width_mm, c_across, as_req, as_flex, concentrate
         )
@@ -371,6 +380,35 @@ class _Pad:
                 )
             )
         return steps, as_prov, label
+
+    def _distribution(
+        self, key: str, d_mm: float, width_mm: float
+    ) -> tuple[list[CalcStep], float, str]:
+        """Strip: bars along the wall at the minimum steel (Table 3.25, as slab distribution
+        steel), no bending along the wall."""
+        s = self.sizing
+        steel = f.STEEL_CLASS_BY_FY[self.materials.fy_MPa]
+        pct = f.MIN_TENSION_PCT_RECTANGULAR[steel]
+        as_min = pct / 100 * width_mm * s.thickness_mm
+        steps = [
+            trace.step(
+                id=f"{key}.as_min",
+                group="detailing",
+                title="Distribution steel along the wall (minimum steel)",
+                clause=self.code.clause(f.MIN_STEEL_TABLE),
+                formula=f"As,min = {pct:g} % b h",
+                template=f"As,min = {pct:g} / 100 × {{b}} × {{h}}",
+                values={"b": width_mm, "h": s.thickness_mm},
+                value=as_min,
+                unit="mm²",
+            )
+        ]
+        bar_steps, as_prov, label = self._bars(key, "x", d_mm, width_mm, 0.0, as_min, 0.0, False)
+        return steps + [x for x in bar_steps if not x.id.endswith(".utilisation")], as_prov, label
+
+    @property
+    def _face(self) -> str:
+        return "wall" if self.inputs.strip else "column"
 
     def _max_spacing(self, d_mm: float, bars: BarSpacing) -> float:
         """Slab rules, cl. 3.12.11.2.7, Table 3.28 at 0 % (pads: no redistribution)."""
@@ -551,7 +589,8 @@ class _Pad:
 
     @property
     def _prefix(self) -> str:
-        return f"foundation.{self.inputs.element_id}.pad"
+        kind = "strip" if self.inputs.strip else "pad"
+        return f"foundation.{self.inputs.element_id}.{kind}"
 
     def _lx_text(self, lx_axis: Axis) -> str:
         s = self.sizing

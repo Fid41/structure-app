@@ -2755,6 +2755,8 @@ export interface components {
             supports: string[];
             /** Utilisation Text */
             utilisation_text: string | null;
+            /** Warnings */
+            warnings: string[];
         };
         /**
          * FoundationDetailing

@@ -16,20 +16,22 @@ from pydantic import BaseModel
 from engine.calc_trace.schemas import DesignResultModel
 from engine.model.elements import Foundation
 from engine.model.project import Project
+from engine.reports.foundation_sheet import size_text
 from engine.reports.sheet_content import utilisation_text
 
 from .beam_results import CSV, _design, _project, natural_key, stored_at
 from .slab_results import SlabSuggestionOut
 
 router = APIRouter()
+KINDS = ("pad", "strip")  # designed foundation kinds (combined: spec 22 step 2b)
 
 
 class FoundationRowOut(BaseModel):
     element_id: str
-    kind: str  # "pad"
+    kind: str  # "pad" | "strip"
     supports: list[str]
     soil_id: str
-    size_text: str  # "2500 × 2500 × 450" (L × B × h mm), "not sized" when refused
+    size_text: str  # "2500 × 2500 × 450" (L × B × h mm), strip "B 1550 × h 300 per metre"
     bars_x: str | None
     bars_y: str | None
     utilisation_text: str | None
@@ -41,17 +43,12 @@ class FoundationDesignOut(FoundationRowOut):
     code_label: str
     design: DesignResultModel
     suggestions: list[SlabSuggestionOut]  # in the order of design.suggestions, with edits
+    warnings: list[str]  # strips: concentrated wall reactions (spec 22 step 2a)
 
 
 class FoundationsOut(BaseModel):
     code_label: str
     rows: list[FoundationRowOut]
-
-
-def size_text(design: dict[str, Any]) -> str:
-    if design.get("length_mm") is None:
-        return "not sized"
-    return f"{design['length_mm']:g} × {design['width_mm']:g} × {design['thickness_mm']:g}"
 
 
 def _row(project: Project, element_id: str, design: dict[str, Any]) -> FoundationRowOut:
@@ -76,13 +73,14 @@ def _row(project: Project, element_id: str, design: dict[str, Any]) -> Foundatio
 def get_foundation_design(request: Request, element_id: str) -> FoundationDesignOut:
     project, design, result, _stale, _revision = stored_at(request, element_id)
     found = next((e for e in project.elements if e.id == element_id), None)
-    if not isinstance(found, Foundation) or design.get("kind") != "pad":
-        raise HTTPException(404, f"{element_id} has no stored pad design")
+    if not isinstance(found, Foundation) or design.get("kind") not in KINDS:
+        raise HTTPException(404, f"{element_id} has no stored foundation design")
     return FoundationDesignOut(
         **_row(project, element_id, design).model_dump(),
         code_label=project.settings.code_label(),
         design=DesignResultModel.from_domain(result),
         suggestions=[SlabSuggestionOut.model_validate(s) for s in design.get("suggestions", [])],
+        warnings=[str(w) for w in design.get("warnings", [])],
     )
 
 
@@ -91,7 +89,7 @@ def _rows(project: Project) -> list[FoundationRowOut]:
     rows = []
     for r in sorted(project.results, key=lambda r: natural_key(r.element_id)):
         design = _design(r.data)
-        if r.element_id in foundations and design is not None and design.get("kind") == "pad":
+        if r.element_id in foundations and design is not None and design.get("kind") in KINDS:
             rows.append(_row(project, r.element_id, design))
     return rows
 
@@ -111,7 +109,7 @@ def foundations_csv(project: Project, today: date) -> bytes:
             ["Project", project.settings.name],
             ["Design code", project.settings.code_edition_text()],
             ["Date", today.isoformat()],
-            ["Units", "size mm (L × B × h)"],
+            ["Units", "size mm (L × B × h; strips B × h per metre)"],
             [],
             [
                 "Foundation",

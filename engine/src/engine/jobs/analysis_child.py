@@ -40,13 +40,13 @@ def child_main(project_json: str, out: Connection, design: bool = False) -> None
         output = output_of(project, result, input_hashes(project))
         if (
             design
-        ):  # spec 18 beams (from this same takedown's envelopes), 19 slabs, 20 columns, 22 pads
+        ):  # spec 18 beams (this takedown's envelopes), 19 slabs, 20 columns, 22 foundations
             beams = design_beams(project, code, result)
             slabs = design_slabs(project, code)
             out.send(("progress", total - 1, total, "Designing columns"))
             columns = design_columns(project, code, result)
             out.send(("progress", total - 1, total, "Designing foundations"))
-            pads = design_foundations(project, code, columns)
+            pads = design_foundations(project, code, columns, result)
             output = with_designs(output, (*beams, *slabs, *columns, *pads))
         traces = {k: encode_trace(output.hashes[k], v) for k, v in output.steps.items()}
         out.send(("done", [r.model_dump_json() for r in output.results], traces))

@@ -15,7 +15,7 @@ Square pads in 50 mm steps (founder); a size the engineer gives is checked as gi
 
 import math
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Protocol
 
 from engine.calc_trace import CalcStep, trace
 from engine.design.errors import DesignInputError
@@ -157,6 +157,7 @@ def size_pad(
     concrete_unit_weight_kN_per_m3: float,
     given_mm: tuple[float | None, float | None] = (None, None),
     clause: str = SIZING_CLAUSE,
+    sized_text: str = "smallest square in 50 mm steps",
 ) -> PadSizing:
     """Plan size for a pad of `thickness_mm` (smallest square in 50 mm steps passing bearing
     and no tension, each given dimension kept), with its calc steps and ULS pressures."""
@@ -206,7 +207,7 @@ def size_pad(
         cases,
         given_mm,
         concrete_unit_weight_kN_per_m3,
-        clause,
+        (clause, sized_text),
     )
     uls = tuple(
         (name, pressure(length, width, n, loads.Mx_Nmm, loads.My_Nmm)) for name, n in loads.uls
@@ -224,9 +225,10 @@ def _sizing_steps(
     cases: tuple[tuple[str, float], ...],
     given_mm: tuple[float | None, float | None],
     gamma_c: float,
-    clause: str,
+    texts: tuple[str, str],  # clause, how the plan was sized
 ) -> tuple[CalcStep, ...]:
     length, width, h = size_mm
+    clause, sized_text = texts
     prefix = f"foundation.{element_id}.{GROUP}"
     kpa = KPA_PER_MPA
     net = soil.basis == "net"
@@ -274,7 +276,7 @@ def _sizing_steps(
             unit="kN/m²",
         ),
     ]
-    sized = "given" if given_mm == (length, width) else "smallest square in 50 mm steps"
+    sized = "given" if given_mm == (length, width) else sized_text
     steps.append(
         note("plan", "Plan size", f"{length:g} × {width:g} × {h:g} mm ({sized})", "L × B × h")
     )
@@ -346,3 +348,61 @@ def _sizing_steps(
             )
         )
     return tuple(steps)
+
+
+# --- strip footings (spec 22 step 2a): a 1 m run along the wall, sized and designed as a pad
+# whose "column" is the wall (1000 mm long, the wall thickness wide) ---------------------------
+
+STRIP_RUN_mm = 1000.0
+STRIP_TEXT = (
+    "1 m run along the wall: transverse bars along y across the width (bending at the wall "
+    "faces), distribution bars along the wall (x); designed per metre"
+)
+
+
+class PadPlan(Protocol):
+    @property
+    def element_id(self) -> str: ...
+    @property
+    def loads(self) -> PadLoads: ...
+    @property
+    def soil(self) -> PadSoil: ...
+    @property
+    def column_mm(self) -> tuple[float, float]: ...
+    @property
+    def concrete_unit_weight_kN_per_m3(self) -> float: ...
+    @property
+    def given_mm(self) -> tuple[float | None, float | None, float | None]: ...
+    @property
+    def strip(self) -> bool: ...
+
+
+def plan_inputs(
+    inputs: PadPlan, thickness_mm: float
+) -> tuple[
+    str,
+    PadLoads,
+    PadSoil,
+    tuple[float, float],
+    float,
+    float,
+    tuple[float | None, float | None],
+]:
+    """`size_pad`'s first arguments: a strip is a 1 m run whose width starts at the wall."""
+    given_l, given_b, _ = inputs.given_mm
+    t = inputs.column_mm[1]
+    return (
+        inputs.element_id,
+        inputs.loads,
+        inputs.soil,
+        (t, t) if inputs.strip else inputs.column_mm,
+        thickness_mm,
+        inputs.concrete_unit_weight_kN_per_m3,
+        (STRIP_RUN_mm, given_b) if inputs.strip else (given_l, given_b),
+    )
+
+
+def plan_text(strip: bool) -> str:
+    if strip:
+        return "1 m run along the wall, width in 50 mm steps"
+    return "smallest square in 50 mm steps"

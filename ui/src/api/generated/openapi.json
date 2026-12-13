@@ -3911,6 +3911,13 @@
               }
             ],
             "title": "Utilisation Text"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -3926,7 +3933,8 @@
           "out_of_date",
           "code_label",
           "design",
-          "suggestions"
+          "suggestions",
+          "warnings"
         ],
         "title": "FoundationDesignOut",
         "type": "object"
