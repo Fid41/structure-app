@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { enginePostPdfAt } from "../../api/client";
 import { CalcPanel } from "../calc-panel/CalcPanel";
+import type { Suggestion } from "../calc-panel/types";
 import { useProjectStore } from "../project/projectStore";
 import { CalcSheetModal } from "../quick-beam/ExportPdfModal";
 import { useFoundationDesignStore } from "./beamDesignStore";
+import { useApplySuggestion } from "./designActions";
 
 /** A designed pad in the Calculations panel (spec 22 step 1e): size, bars each way and the
- * soil profile, then the stored design in the shared calc panel (failures first). Export PDF
- * prints the stored result (OUT OF DATE when stale). */
+ * soil profile, then the stored design in the shared calc panel (failures first). A failing
+ * pad's fixes (for the engineer's size or bars, each re-checked) apply one undoable edit.
+ * Export PDF prints the stored result (OUT OF DATE when stale). */
 export function FoundationDesignPanel({ elementId }: { elementId: string }) {
   const opened = useProjectStore((s) => s.opened);
   const result = opened?.project.results.find((r) => r.element_id === elementId);
@@ -22,11 +25,14 @@ export function FoundationDesignPanel({ elementId }: { elementId: string }) {
   const shown = useFoundationDesignStore((s) => (s.key === key ? s : null));
   const [exporting, setExporting] = useState(false);
   useEffect(() => load(elementId, key), [load, elementId, key]);
+  const applyAction = useApplySuggestion(shown?.design?.suggestions ?? []);
 
   const design = shown?.design ?? null;
   if (shown?.error)
     return <p className="text-status-fail">Could not read the design: {shown.error}</p>;
   if (!design) return <p className="text-text-muted">Reading the design…</p>;
+  const apply = (suggestion: Suggestion) =>
+    applyAction(suggestion, design.design.suggestions.indexOf(suggestion));
 
   return (
     <div className="flex flex-col gap-3">
@@ -52,6 +58,7 @@ export function FoundationDesignPanel({ elementId }: { elementId: string }) {
         elementId={elementId}
         codeLabel={design.code_label}
         result={design.design}
+        onSuggestion={apply}
         onExportPdf={() => setExporting(true)}
       />
       <CalcSheetModal

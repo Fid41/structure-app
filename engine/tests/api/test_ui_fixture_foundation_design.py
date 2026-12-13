@@ -136,6 +136,8 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
     ("rerun-done", "GET", "jobs/J2", None, 200),
     ("view-after-rerun", "GET", "project/grids-storeys", None, 200),
     ("design-f1-rerun", "GET", "results/F1/foundation-design", None, 200),
+    # the first fix offered, sent as the calc panel sends a suggestion's edit
+    ("fix-f1", "POST", "commands", "#first suggestion of design-f1-rerun", 200),
     ("foundations-rerun", "GET", "results/foundations", None, 200),
     ("bars-f1", "POST", "commands", _set("bars", {"x": "Y16 @ 200", "y": None}), 200),
     (
@@ -164,6 +166,14 @@ def _record(tmp_path: Path) -> list[dict[str, Any]]:
             assert finished is not None and finished.state != "running"
             continue
         sent = body
+        if isinstance(sent, str):  # a suggestion's edit, as the calc panel sends it
+            action = recorded[-1]["response"]["suggestions"][0]["action"]
+            sent = {
+                "type": "set_property",
+                "ids": action["element_ids"],
+                "field": action["field"],
+                "value": action["value"],
+            }
         if route == "project/settings":  # as the UI sends it: the current settings, changed
             assert isinstance(sent, dict)
             current = client.get("/api/v1/project/current", headers=headers).json()
@@ -203,6 +213,14 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     rerun = by_name["design-f1-rerun"]
     assert rerun["status"] == "fail" and not rerun["out_of_date"]
     assert rerun["size_text"] == "800 × 800 × 300"
+    first = rerun["suggestions"][0]
+    assert first["message"].startswith("Increase F1 plan from 800 × 800 to ")
+    assert first["check_ids"] and set(first["check_ids"]) <= {
+        s["id"] for s in rerun["design"]["steps"] if s["check"] and s["check"]["status"] == "fail"
+    }
+    assert [s["message"] for s in rerun["design"]["suggestions"]] == [
+        s["message"] for s in rerun["suggestions"]
+    ]
     soils = by_name["view-after-soil"]["view"]["soils"]
     assert soils[0]["allowable_basis"] == "net"
 

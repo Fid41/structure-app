@@ -169,6 +169,28 @@ describe("a designed pad", () => {
     expect(panel()).toHaveTextContent("✗");
   });
 
+  it("lists Sizing first and applies a re-checked fix as recorded", async () => {
+    await openAt("design-f1-rerun");
+    select("F1");
+    await waitFor(() => expect(panel()).toHaveTextContent("800 × 800 × 300"), WAIT);
+    const groups = within(panel())
+      .getAllByRole("button", { expanded: false })
+      .map((b) => b.textContent?.replace(/\s*\(.*$/, ""))
+      .filter((n) => ["Sizing", "Geometry", "Flexure", "Shear", "Detailing"].includes(n ?? ""));
+    expect(groups[0]).toBe("Sizing");
+    const [fix] = within(panel()).getAllByRole("button", {
+      name: /Increase F1 plan from 800 × 800 to 900 × 900/,
+    });
+    if (fix === undefined) throw new Error("no fix button");
+    fireEvent.click(fix);
+    await waitFor(
+      () =>
+        expect(commands().at(-1)?.body).toEqual(recorded("fix-f1", FOUNDATION_DESIGN_STEPS).body),
+      WAIT,
+    );
+    expect(useErrorStore.getState().errors).toEqual([]);
+  });
+
   it("typed bars are sent as recorded", async () => {
     await openAt("foundations-rerun");
     act(() => useLayoutStore.setState({ dockTab: "properties", calcChosen: false }));

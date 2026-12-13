@@ -13,7 +13,7 @@ from typing import Protocol
 from pydantic import JsonValue
 
 from engine.calc_trace import CalcStep, trace
-from engine.calc_trace.types import DesignResult
+from engine.calc_trace.types import DesignResult, Suggestion
 from engine.codes.base import DesignCode
 from engine.codes.bs8110 import pad as bs_pad
 from engine.codes.bs8110.beam import BeamMaterials
@@ -24,6 +24,7 @@ from engine.codes.ec2.code import EC2
 from engine.design.column_designer import ColumnDesign
 from engine.design.errors import DesignInputError
 from engine.design.pad import PadLoads, PadSoil
+from engine.design.pad_suggestions import pad_fixes
 from engine.detailing.slab_bars import BarSpacing
 from engine.loads.self_weight import unit_weight_kN_per_m3
 from engine.model.elements import Column, Foundation, SpacedBars
@@ -53,6 +54,8 @@ class PadRequest:
 
 
 class PadRules(Protocol):
+    @property
+    def bar_sizes_mm(self) -> tuple[float, ...]: ...
     def design(self, request: PadRequest) -> tuple[PadResult, tuple[float, float, float]]: ...
 
 
@@ -61,6 +64,10 @@ class _BS8110Pads:
     code: BS8110
     materials: BeamMaterials
     common: tuple[float, float, tuple[float, ...], str]  # γc, cover, bar sizes, bar mark
+
+    @property
+    def bar_sizes_mm(self) -> tuple[float, ...]:
+        return self.common[2]
 
     def design(self, request: PadRequest) -> tuple[PadResult, tuple[float, float, float]]:
         gamma, cover, sizes, mark = self.common
@@ -85,6 +92,10 @@ class _EC2Pads:
     code: EC2
     materials: EC2BeamMaterials
     common: tuple[float, float, tuple[float, ...], str]
+
+    @property
+    def bar_sizes_mm(self) -> tuple[float, ...]:
+        return self.common[2]
 
     def design(self, request: PadRequest) -> tuple[PadResult, tuple[float, float, float]]:
         gamma, cover, sizes, mark = self.common
@@ -128,6 +139,7 @@ class FoundationDesign:
     bars: tuple[str, str] | None
     soil_id: str
     utilisation: float | None
+    suggestions_data: tuple[JsonValue, ...] = ()
 
     def stored(self) -> dict[str, JsonValue]:
         length, width, thickness = self.size_mm or (None, None, None)
@@ -141,6 +153,7 @@ class FoundationDesign:
             "bars_y": bars_y,
             "soil_id": self.soil_id,
             "max_utilisation": self.utilisation,
+            "suggestions": list(self.suggestions_data),
         }
 
 
@@ -182,17 +195,30 @@ def design_foundations(
                 FoundationDesign(f.id, _refused(f.id, str(error)), None, None, soil.id, None)
             )
             continue
+        fixes = pad_fixes(rules, request, pad)
         designs.append(
             FoundationDesign(
                 f.id,
-                DesignResult.from_steps(pad.steps),
+                DesignResult.from_steps(pad.steps, tuple(s for s, _ in fixes)),
                 size,
                 pad.bars,
                 soil.id,
                 pad.utilisation,
+                tuple(_suggestion_data(s, edit) for s, edit in fixes),
             )
         )
     return tuple(designs)
+
+
+def _suggestion_data(s: Suggestion, edit: JsonValue) -> JsonValue:
+    check_ids: list[JsonValue] = list(s.check_ids)
+    return {
+        "message": s.message,
+        "field": s.field,
+        "proposed_value": s.proposed_value,
+        "check_ids": check_ids,
+        "action": edit,
+    }
 
 
 def pad_loads(base: dict[str, JsonValue]) -> PadLoads:

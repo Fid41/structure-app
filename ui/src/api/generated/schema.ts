@@ -2749,6 +2749,8 @@ export interface components {
             soil_id: string;
             /** Status */
             status: string;
+            /** Suggestions */
+            suggestions: components["schemas"]["SlabSuggestionOut"][];
             /** Supports */
             supports: string[];
             /** Utilisation Text */

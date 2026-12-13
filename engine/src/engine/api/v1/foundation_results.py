@@ -19,6 +19,7 @@ from engine.model.project import Project
 from engine.reports.sheet_content import utilisation_text
 
 from .beam_results import CSV, _design, _project, natural_key, stored_at
+from .slab_results import SlabSuggestionOut
 
 router = APIRouter()
 
@@ -39,6 +40,7 @@ class FoundationRowOut(BaseModel):
 class FoundationDesignOut(FoundationRowOut):
     code_label: str
     design: DesignResultModel
+    suggestions: list[SlabSuggestionOut]  # in the order of design.suggestions, with edits
 
 
 class FoundationsOut(BaseModel):
@@ -80,6 +82,7 @@ def get_foundation_design(request: Request, element_id: str) -> FoundationDesign
         **_row(project, element_id, design).model_dump(),
         code_label=project.settings.code_label(),
         design=DesignResultModel.from_domain(result),
+        suggestions=[SlabSuggestionOut.model_validate(s) for s in design.get("suggestions", [])],
     )
 
 

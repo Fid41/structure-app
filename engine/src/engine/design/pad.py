@@ -27,6 +27,7 @@ PLAN_STEP_mm = 50.0  # practice (founder, spec 22)
 MAX_PLAN_mm = 10_000.0  # search limit (practice)
 PRESSURE_DECIMALS = 1
 KPA_PER_MPA = 1000.0  # 1 N/mm² = 1000 kN/m²
+# Default bearing note (EC2 projects); each code passes its own to `size_pad` (founder).
 SIZING_CLAUSE = "Allowable bearing pressure method (EN 1997 partial factors not applied in v1)"
 SOIL_NOTE = (
     "Allowable value from the geotechnical report, taken to include groundwater effects and "
@@ -155,6 +156,7 @@ def size_pad(
     thickness_mm: float,
     concrete_unit_weight_kN_per_m3: float,
     given_mm: tuple[float | None, float | None] = (None, None),
+    clause: str = SIZING_CLAUSE,
 ) -> PadSizing:
     """Plan size for a pad of `thickness_mm` (smallest square in 50 mm steps passing bearing
     and no tension, each given dimension kept), with its calc steps and ULS pressures."""
@@ -204,6 +206,7 @@ def size_pad(
         cases,
         given_mm,
         concrete_unit_weight_kN_per_m3,
+        clause,
     )
     uls = tuple(
         (name, pressure(length, width, n, loads.Mx_Nmm, loads.My_Nmm)) for name, n in loads.uls
@@ -221,6 +224,7 @@ def _sizing_steps(
     cases: tuple[tuple[str, float], ...],
     given_mm: tuple[float | None, float | None],
     gamma_c: float,
+    clause: str,
 ) -> tuple[CalcStep, ...]:
     length, width, h = size_mm
     prefix = f"foundation.{element_id}.{GROUP}"
@@ -232,7 +236,7 @@ def _sizing_steps(
             id=f"{prefix}.{key}",
             group=GROUP,
             title=title,
-            clause=SIZING_CLAUSE,
+            clause=clause,
             formula=formula,
             template="",
             values={},
@@ -257,7 +261,7 @@ def _sizing_steps(
             id=f"{prefix}.w",
             group=GROUP,
             title="Pad self-weight and backfill",
-            clause=SIZING_CLAUSE,
+            clause=clause,
             formula="w = h γc + (D - h) γs",
             template="w = {h} × {gc} + ({D} - {h}) × {gs}",
             values={
@@ -284,7 +288,7 @@ def _sizing_steps(
                 id=f"{key}.P",
                 group=GROUP,
                 title=f"Load on the soil, {name}",
-                clause=SIZING_CLAUSE,
+                clause=clause,
                 formula="P = N + w A",
                 template="P = {N} + {w} × {A}",
                 values={"N": n_to_kn(n), "w": w_MPa * kpa, "A": area * 1e-6},
@@ -298,7 +302,7 @@ def _sizing_steps(
                 id=f"{key}.q_max",
                 group=GROUP,
                 title=f"Largest bearing pressure, {name}" + (" (net)" if net else ""),
-                clause=SIZING_CLAUSE,
+                clause=clause,
                 formula="q = P/A + 6|My|/(B L²) + 6|Mx|/(L B²)" + (" - D γs" if net else ""),
                 template="q = {P} / {A} + 6 × {My} / ({B} × {L}²) + 6 × {Mx} / ({L} × {B}²)"
                 + (" - {o}" if net else ""),
@@ -323,7 +327,7 @@ def _sizing_steps(
                 id=f"{key}.q_min",
                 group=GROUP,
                 title=f"Smallest corner pressure, {name} (no tension)",
-                clause=SIZING_CLAUSE,
+                clause=clause,
                 formula="q,min = P/A - 6|My|/(B L²) - 6|Mx|/(L B²)",
                 template="q,min = {P} / {A} - 6 × {My} / ({B} × {L}²) - 6 × {Mx} / ({L} × {B}²)",
                 values={

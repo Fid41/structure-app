@@ -43,6 +43,10 @@ CONCENTRATION_C_FACTOR = 0.75  # BS 8110-1:1997 cl. 3.11.3.2: 3c/4
 CONCENTRATION_D_FACTOR = 2.25  # BS 8110-1:1997 cl. 3.11.3.2: 9d/4
 CONCENTRATION_ZONE_D = 1.5  # BS 8110-1:1997 cl. 3.11.3.2: 1.5d from the column face
 SETTLE_PASSES = 3
+# Founder (spec 22): BS 8110 projects size pads by permissible stress; no EN 1997 factors.
+BEARING_CLAUSE = (
+    "Allowable bearing pressure checked at service loads (permissible stress); EN 1997 not applied"
+)
 PUNCHING_PERIMETER_D = 1.5  # BS 8110-1:1997 cl. 3.7.7.6
 
 
@@ -85,6 +89,7 @@ def design_pad(inputs: PadInputs, materials: BeamMaterials, code: BS8110) -> Pad
             h,
             inputs.concrete_unit_weight_kN_per_m3,
             (given_l, given_b),
+            BEARING_CLAUSE,
         )
         design = _Pad(inputs, materials, code, sizing).run()
         if design.status == "pass":

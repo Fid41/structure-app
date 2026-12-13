@@ -1,8 +1,10 @@
-// Display grouping of calc steps (spec 05 §2, founder review): Geometry · Analysis · Flexure ·
-// Shear · Deflection · Detailing, then any other group in the order it first appears.
+// Display grouping of calc steps (spec 05 §2, founder review): Sizing (foundations, spec 22) ·
+// Geometry · Analysis · Flexure · Shear · Deflection · Detailing, then any other group in the
+// order it first appears.
 import type { CalcStep } from "./types";
 
 export const GROUP_ORDER = [
+  "sizing",
   "geometry",
   "analysis",
   "flexure",

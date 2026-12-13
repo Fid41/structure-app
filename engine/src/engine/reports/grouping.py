@@ -8,7 +8,7 @@ from types import MappingProxyType
 
 from engine.calc_trace.schemas import CalcStepModel
 
-GROUP_ORDER = ("geometry", "analysis", "flexure", "shear", "deflection", "detailing")
+GROUP_ORDER = ("sizing", "geometry", "analysis", "flexure", "shear", "deflection", "detailing")
 
 # The step-id part of a group where it differs from the group's name: column design steps
 # are `column.C1.design.S1.…` in group "column" (spec 20).

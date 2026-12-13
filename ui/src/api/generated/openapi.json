@@ -3887,6 +3887,13 @@
             "title": "Status",
             "type": "string"
           },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SlabSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
           "supports": {
             "items": {
               "type": "string"
@@ -3918,7 +3925,8 @@
           "status",
           "out_of_date",
           "code_label",
-          "design"
+          "design",
+          "suggestions"
         ],
         "title": "FoundationDesignOut",
         "type": "object"
