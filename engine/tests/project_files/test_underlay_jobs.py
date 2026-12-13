@@ -31,6 +31,7 @@ from engine.io.underlay_jobs import (
     UnknownJobError,
 )
 from engine.model.settings import ProjectSettings
+from jobs.broken_pipe import break_pipes_of
 
 from .test_underlay_files import big_drawing, open_with_underlay
 from .underlay_children import (
@@ -341,6 +342,34 @@ def test_parse_errors_and_missing_units_come_back_from_the_child(tmp_path: Path)
     asked = finished(jobs, jobs.start(tmp_path / "nounits.dxf", None).id)
     assert (asked.state, asked.inspection, asked.can_change_units) == ("needs_units", None, True)
     jobs.cancel(asked.id)
+
+
+def test_a_child_killed_while_waiting_for_units_fails_with_its_exit_code(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Killed just before the units order is sent (a broken pipe on Windows): the job ends
+    failed with the reader's exit code; choosing units then neither raises nor hangs."""
+    jobs = InspectJobs(Inspections())
+    break_pipes_of(monkeypatch, jobs)
+    doc = new_drawing("R2010")
+    doc.header["$INSUNITS"] = 0
+    doc.modelspace().add_line((0, 0), (12000, 0))
+    doc.saveas(tmp_path / "nounits.dxf")
+    asked = finished(jobs, jobs.start(tmp_path / "nounits.dxf", None).id)
+    assert asked.state == "needs_units"
+    process = jobs._job(asked.id).process
+    assert process is not None
+    process.kill()
+    process.join(WAIT_s)
+    status = jobs.set_units(asked.id, "mm")
+    expected = (
+        f"nounits.dxf could not be read: the drawing reader stopped unexpectedly (exit code"
+        f" {process.exitcode}); the file may be damaged or too large for the available memory"
+    )
+    assert (status.state, status.error, status.can_change_units) == ("failed", expected, False)
+    wait_for(lambda: jobs.get(asked.id).state == "failed")
+    assert jobs.get(asked.id).error == expected
+    jobs.cancel_all()
 
 
 # --- results ----------------------------------------------------------------------------

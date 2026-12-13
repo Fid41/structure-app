@@ -131,25 +131,33 @@ class InspectJobs:
             return self._job(job_id).status
 
     def set_units(self, job_id: str, units: DxfUnits) -> JobStatus:
-        """Process the held drawing again in `units` (no second read of the file)."""
+        """Process the held drawing again in `units` (no second read of the file). A reader
+        that died meanwhile fails the job with its exit code (returned, not raised)."""
         with self._lock:
             job = self._job(job_id)
+            if job.status.state == "failed":
+                return job.status  # the reader died: its exit code is in the error
             if not job.status.can_change_units or job.commands is None:
                 raise JobStateError(
                     f"{job.status.path.name} is no longer held in memory; inspect the file again"
                 )
+            process = job.process
             try:
                 job.commands.send(("units", units))
             except (OSError, EOFError):
-                raise JobStateError(
-                    f"{job.status.path.name} is no longer held in memory; inspect the file again"
-                ) from None
-            job.units = units
-            job.idle_since = None
-            job.status = replace(
-                job.status, state="running", phase="processing", entities=0, error=None
-            )
-            return job.status
+                sent = False
+            else:
+                sent = True
+            if sent:
+                job.units = units
+                job.idle_since = None
+                job.status = replace(
+                    job.status, state="running", phase="processing", entities=0, error=None
+                )
+                return job.status
+        assert process is not None  # commands exist only once the child started
+        self._died(job, process)
+        return job.status
 
     def cancel(self, job_id: str) -> JobStatus:
         """Stop the job: a running or waiting job is cancelled; a finished one keeps its
@@ -320,8 +328,12 @@ class InspectJobs:
             self._set(job, replace(job.status, can_change_units=False))
 
     def _died(self, job: _Job, process: SpawnProcess) -> None:
-        if job.status.state in _WAITING:
+        """The reader ended. A finished job keeps its result (it only lets the drawing go);
+        a job still running or waiting for units fails with the reader's exit code."""
+        if job.status.state == "done":
             self._set(job, replace(job.status, can_change_units=False))
+            return
+        if job.status.state == "failed":
             return
         process.join(KILL_WAIT_s)
         self._set(

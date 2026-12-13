@@ -6,6 +6,7 @@ Child processes and their timing: run in the serial pass.
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,7 @@ from engine.model.project import Project
 from engine.validation.rules import validate
 from fixtures.building_4storey import build
 from jobs.analysis_children import crashing_child, failing_child, held_child
+from jobs.broken_pipe import break_pipes_of
 from loads.test_self_weight import beam, empty, ok
 
 pytestmark = pytest.mark.timing
@@ -149,6 +151,32 @@ def test_a_failed_child_fails_the_job(
     session.analysis_jobs = AnalysisJobs(session._store_job, child)  # type: ignore[arg-type]
     status = finished(session.analysis_jobs, session.start_analysis("analyse"))
     assert (status.state, status.error) == ("failed", error)
+    assert session.current().project.results == ()
+    session.close()
+
+
+def test_a_child_killed_mid_run_fails_the_job_with_its_exit_code(
+    building: Project, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Killed just before the parent's next poll (a broken pipe on Windows): the job ends
+    failed with the child's exit code, never raises in the monitor or hangs."""
+    session = opened(saved(tmp_path, building))
+    jobs = AnalysisJobs(session._store_job, held_child)
+    break_pipes_of(monkeypatch, jobs)
+    session.analysis_jobs = jobs
+    job = session.start_analysis("analyse")
+    end = time.monotonic() + WAIT_s
+    while (status := jobs.status(job.id)) is None or status.total != 2:
+        assert time.monotonic() < end, "no progress from the child"
+        time.sleep(0.01)
+    process = jobs._jobs[job.id].process
+    process.kill()
+    process.join(WAIT_s)
+    status = finished(jobs, job)
+    assert (status.state, status.error) == (
+        "failed",
+        f"the analysis stopped unexpectedly (exit code {process.exitcode})",
+    )
     assert session.current().project.results == ()
     session.close()
 

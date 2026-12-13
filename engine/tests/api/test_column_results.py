@@ -34,7 +34,8 @@ from engine.jobs.fixes_child import fixes_json
 from engine.model import commands as cmd
 from engine.model.project import Project, revalidated
 from fixtures.building_4storey import build
-from jobs.analysis_children import crashing_fixes_child
+from jobs.analysis_children import crashing_fixes_child, held_fixes_child
+from jobs.broken_pipe import break_pipes_of
 from project_files.test_underlay_jobs import wait_for
 
 AUTOSAVE_BUDGET_s = 1.0  # founder
@@ -172,6 +173,28 @@ def test_a_crashing_child_fails_the_column_without_a_restart() -> None:
     answer = fixes.get(1, key, failing_c5())
     assert answer.error == "the fixes worker stopped (exit code 3)"
     assert fixes.child_pid() is None
+    fixes.stop()
+
+
+def test_a_child_killed_before_an_order_fails_the_column_with_its_exit_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Killed just before the next order is sent (a broken pipe on Windows): no raise, and
+    the column it held fails with the worker's exit code."""
+    fixes = ColumnFixes(target=held_fixes_child, inline_max_elements=0)
+    break_pipes_of(monkeypatch, fixes)
+    first = ("C5", "h")
+    assert fixes.get(1, first, failing_c5()).state == "working"
+    worker = fixes._worker
+    assert worker is not None
+    worker.process.kill()
+    worker.process.join(30.0)
+    monkeypatch.setattr(worker.process, "is_alive", lambda: True)  # not yet seen as dead
+    second = ("C1", "h")
+    assert fixes.get(1, second, failing_c5()).state == "working"  # order to the dead child
+    wait_for(lambda: fixes.get(1, first, failing_c5()).state == "failed", 30.0)
+    code = worker.process.exitcode
+    assert fixes.get(1, first, failing_c5()).error == f"the fixes worker stopped (exit code {code})"
     fixes.stop()
 
 

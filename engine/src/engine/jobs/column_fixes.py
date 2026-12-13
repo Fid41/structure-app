@@ -121,7 +121,9 @@ class ColumnFixes:
         worker.pending[key[0]] = key
         worker.last_order_at = time.monotonic()
         self._cache[key] = FixesAnswer("working")
-        worker.orders.send(("fixes", key[0]))
+        # A child that already ended: the monitor fails the column with its exit code.
+        with contextlib.suppress(OSError):
+            worker.orders.send(("fixes", key[0]))
 
     def _start(self, revision: int, project: Project) -> _Worker:
         receive, send = self._context.Pipe(duplex=False)
@@ -139,7 +141,11 @@ class ColumnFixes:
 
     def _monitor(self, worker: _Worker, receive: Connection) -> None:
         while not worker.stopped:
-            if receive.poll(POLL_s):
+            try:
+                ready = receive.poll(POLL_s)
+            except OSError:  # the child's end of the pipe is gone (Windows: broken pipe)
+                break
+            if ready:
                 try:
                     message = receive.recv()
                 except (EOFError, OSError):

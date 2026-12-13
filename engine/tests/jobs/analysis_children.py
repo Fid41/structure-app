@@ -40,3 +40,8 @@ def progress_child(project_json: str, out: Connection, design: bool = False) -> 
 def crashing_fixes_child(project_json: str, out: Connection, orders: Connection) -> None:
     """A column-fixes child that dies before answering (spec 20 step 2c)."""
     os._exit(3)
+
+
+def held_fixes_child(project_json: str, out: Connection, orders: Connection) -> None:
+    """A column-fixes child that never answers (until killed)."""
+    time.sleep(HOLD_s)

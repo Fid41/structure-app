@@ -145,19 +145,21 @@ class AnalysisJobs:
         while outcome is None:
             if job.cancelled:
                 break
-            if receive.poll(POLL_s):
-                try:
+            try:  # a dead child's pipe can raise on poll as well as recv (Windows)
+                if receive.poll(POLL_s):
                     message = receive.recv()
-                except (EOFError, OSError):
+                elif not job.process.is_alive():
+                    if receive.poll(0):
+                        continue  # the last message arrived as it exited
                     break
-                if message[0] == "progress":
-                    self._update(job, done=message[1], total=message[2], message=message[3])
                 else:
-                    outcome = message
-            elif not job.process.is_alive():
-                if receive.poll(0):
-                    continue  # the last message arrived as it exited
+                    continue
+            except (EOFError, OSError):
                 break
+            if message[0] == "progress":
+                self._update(job, done=message[1], total=message[2], message=message[3])
+            else:
+                outcome = message
         receive.close()
         job.process.join(KILL_WAIT_s)
         if job.cancelled:
