@@ -470,3 +470,6 @@ PAD_BETA_COEFF = 1.8
 # vRd,max = 0.4 ν fcd at the column face (cl. 6.4.5(3) as amended, used by JRC EUR 26566 p. 72;
 # the UK NA value to confirm), fcd with αcc 1.0 as the beam strut (founder).
 PAD_VRD_MAX_NU_FACTOR = 0.4
+# Combined footings (spec 22 step 2b-2): β at a control perimeter open at a footing end, as
+# the edge column value of cl. 6.4.3(6), Fig. 6.21N (VERIFY: recommended 1.4).
+PAD_BETA_OPEN_END = 1.4
