@@ -25,8 +25,8 @@ from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.code import EC2
 from engine.design.beam_sections import Detailing
 from engine.design.combined import CombinedColumn
-from engine.design.foundation_designer import PadRequest, _BS8110Pads, _EC2Pads
 from engine.design.pad import PadLoads, PadSoil
+from engine.design.pad_rules import PadRequest, _BS8110Pads, _EC2Pads
 from engine.design.quick_beam_codes import BS8110BeamInputs, EC2BeamInputs
 from engine.design.strap import StrapInputs, design_strap, forces, hogging, r1, shear
 from engine.model.elements import BoundarySide, Column, Foundation
@@ -152,6 +152,66 @@ def test_ec2_strap_designs_with_its_own_rules() -> None:
     assert d.status == "pass"
     assert not any("BS 8110" in s.clause for s in d.steps)
     assert d.pads[0][0] == d.pads[0][1]  # B1 = L1
+
+
+def given(
+    pad: tuple[float | None, float | None, float | None] = (None, None, None),
+    interior: tuple[float | None, float | None, float | None] = (None, None, None),
+) -> StrapInputs:
+    i = inputs()
+    return StrapInputs(
+        i.element_id,
+        i.boundary,
+        i.interior,
+        i.spacing_mm,
+        i.soil,
+        i.concrete_unit_weight_kN_per_m3,
+        i.dead_factors,
+        i.min_gap_mm,
+        pad,
+        given_interior_mm=interior,
+    )
+
+
+def bearing_passes(d: object) -> bool:
+    steps = d.steps  # type: ignore[attr-defined]
+    return not any(
+        s.check is not None and s.check.status == "fail" and ".boundary.sizing." in s.id
+        for s in steps
+    )
+
+
+def test_given_l1_is_used_as_given() -> None:
+    d = design_strap(given((2600, None, None)), CODE, PADS, BEAMS, DETAILING)
+    assert d.pads[0][0] == 2600 and d.pads[0][1] >= 2600  # B1 ≥ L1
+
+
+def test_given_b1_is_kept_and_l1_is_the_first_passing() -> None:
+    """B1 2600 (was overwritten by max(B, L1) and ended the search at L1 = B1)."""
+    d = design_strap(given((None, 2600, None)), CODE, PADS, BEAMS, DETAILING)
+    l1, b1, _ = d.pads[0]
+    assert b1 == 2600 and l1 < 2450  # a wider pad needs a shorter L1
+    assert d.status == "pass"
+    shorter = design_strap(given((l1 - 50, 2600, None)), CODE, PADS, BEAMS, DETAILING)
+    assert not bearing_passes(shorter)  # one 50 mm step less fails
+
+
+def test_given_b1_smaller_than_l1_is_kept_and_checked() -> None:
+    d = design_strap(given((2450, 2000, None)), CODE, PADS, BEAMS, DETAILING)
+    assert d.pads[0][:2] == (2450, 2000)  # checked, not replaced (B1 ≥ L1 is the design's rule)
+    assert not bearing_passes(d) and d.status == "fail"
+
+
+def test_given_thickness_is_the_boundary_pads() -> None:
+    d = design_strap(given((None, None, 450)), CODE, PADS, BEAMS, DETAILING)
+    assert d.pads[0][2] == 450
+    assert d.beam_mm[1] >= 450  # strap at least the pad thickness
+
+
+def test_interior_pad_overrides_are_checked_not_replaced() -> None:
+    d = design_strap(given(interior=(2000, 2000, 300)), CODE, PADS, BEAMS, DETAILING)
+    assert d.pads[1] == (2000, 2000, 300)
+    assert d.status == "fail"  # 800 + self-weight on 4 m² > 150 kN/m²
 
 
 # --- model -----------------------------------------------------------------------------------

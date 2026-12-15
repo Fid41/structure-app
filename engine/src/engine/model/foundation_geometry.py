@@ -25,6 +25,8 @@ nominal thickness above it (pad and combined `PAD_DISPLAY_THICKNESS_mm`, strip
 import math
 from dataclasses import dataclass
 
+from pydantic import JsonValue
+
 from engine.model.element_geometry import beam_outline, column_outline
 from engine.model.elements import Column, Foundation, Wall
 from engine.model.grid_geometry import Point, readable_angle_deg
@@ -50,6 +52,8 @@ class FoundationPlan:
     top_mm: float  # bottom + nominal display thickness
     depth_assumed: bool  # the soil has no founding depth: display default, drawn ghosted
     size_mm: tuple[float, float, float] | None = None  # designed L × B × h (spec 22), else None
+    roles: tuple[str, ...] = ()  # one per outline: "footing", or a strap's two pads and beam
+    note_text: str | None = None  # designed sizes, else None ("not sized")
 
 
 def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
@@ -61,6 +65,7 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
     soils = {s.id: s for s in project.soils}
     base_mm = project.settings.base_level_mm
     sizes = designed_sizes(project)
+    layouts = designed_layouts(project)
     plans: list[FoundationPlan] = []
     for e in project.elements:
         if not isinstance(e, Foundation):
@@ -74,12 +79,14 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
             first, second = supports
             assert isinstance(first, Column) and isinstance(second, Column)
             outlines, label, angle = _combined(first, second, nodes)
+            if e.id in layouts:
+                outlines, roles, note = _two_column_layout(nodes[first.node], layouts[e.id])
         else:
             walls = [w for w in supports if isinstance(w, Wall)]
             outlines, label, angle = _strip(walls, nodes)
         depth_mm = soils[e.soil_ref].founding_depth_mm
         bottom_mm = base_mm - (DEFAULT_DISPLAY_FOUNDING_DEPTH_mm if depth_mm is None else depth_mm)
-        size = sizes.get(e.id) if e.foundation_type == "pad" else None
+        size = sizes.get(e.id)
         thickness_mm = (
             size[2]
             if size
@@ -98,9 +105,73 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
                 bottom_mm + thickness_mm,
                 depth_mm is None,
                 size,
+                roles if e.id in layouts else ("footing",) * len(outlines),
+                note if e.id in layouts else _note(size),
             )
         )
     return tuple(plans)
+
+
+def _note(size: tuple[float, float, float] | None) -> str | None:
+    return None if size is None else f"{size[0]:g} × {size[1]:g} × {size[2]:g}"
+
+
+def designed_layouts(project: Project) -> dict[str, dict[str, JsonValue]]:
+    """Combined and strap footings with a stored design (spec 22 step 2d)."""
+    found: dict[str, dict[str, JsonValue]] = {}
+    for r in project.results:
+        design = r.data.get("design") if isinstance(r.data, dict) else None
+        if (
+            isinstance(design, dict)
+            and design.get("kind") in ("combined", "strap")
+            and isinstance(design.get("u"), list)
+        ):
+            found[r.element_id] = design
+    return found
+
+
+def _two_column_layout(
+    a: Point, design: dict[str, JsonValue]
+) -> tuple[tuple[tuple[Point, ...], ...], tuple[str, ...], str]:
+    """The designed outlines in footing axes (u from the first column, v across): a combined
+    footing's rectangle, or a strap's boundary pad, interior pad and strap beam."""
+
+    def num(x: JsonValue) -> float:
+        assert isinstance(x, int | float)
+        return float(x)
+
+    def nums(x: JsonValue) -> list[float]:
+        assert isinstance(x, list)
+        return [num(v) for v in x]
+
+    ux, uy = nums(design["u"])
+
+    def box(u0: float, u1: float, half: float) -> tuple[Point, ...]:
+        def world(u: float, v: float) -> Point:
+            return Point(a.x_mm + u * ux - v * uy, a.y_mm + u * uy + v * ux)
+
+        return (world(u0, -half), world(u1, -half), world(u1, half), world(u0, half))
+
+    if design["kind"] == "combined":
+        start, length, width = (
+            num(design["start_mm"]),
+            num(design["length_mm"]),
+            num(design["width_mm"]),
+        )
+        note = f"{length:g} × {width:g} × {num(design['thickness_mm']):g}"
+        return (box(start, start + length, width / 2),), ("footing",), note
+    pads = design["pads"]
+    assert isinstance(pads, list)
+    (l1, b1, h1), (l2, b2, h2) = nums(pads[0]), nums(pads[1])
+    x1, spacing = num(design["x1_mm"]), num(design["spacing_mm"])
+    b, h = nums(design["beam_mm"])
+    outlines = (
+        box(-x1, l1 - x1, b1 / 2),
+        box(spacing - l2 / 2, spacing + l2 / 2, b2 / 2),
+        box(l1 - x1, spacing - l2 / 2, b / 2),
+    )
+    note = f"{l1:g} × {b1:g} × {h1:g} + {l2:g} × {b2:g} × {h2:g}, strap {b:g} × {h:g}"
+    return outlines, ("boundary pad", "interior pad", "strap beam"), note
 
 
 def designed_sizes(project: Project) -> dict[str, tuple[float, float, float]]:
@@ -109,7 +180,7 @@ def designed_sizes(project: Project) -> dict[str, tuple[float, float, float]]:
     sizes: dict[str, tuple[float, float, float]] = {}
     for r in project.results:
         design = r.data.get("design") if isinstance(r.data, dict) else None
-        if isinstance(design, dict) and design.get("kind") == "pad":
+        if isinstance(design, dict) and design.get("kind") in ("pad", "combined", "strap"):
             dims = (design.get("length_mm"), design.get("width_mm"), design.get("thickness_mm"))
             if all(isinstance(v, int | float) for v in dims):
                 sizes[r.element_id] = (float(dims[0]), float(dims[1]), float(dims[2]))  # type: ignore[arg-type]

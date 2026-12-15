@@ -2700,7 +2700,8 @@ export interface components {
          *     interior column; strip: one or more walls. Every support
          *     reaches the lowest storey and sits on one foundation only (`Project` checks, spec 10
          *     step 4). Plan size and thickness come from design (spec 22) unless the engineer gives
-         *     them (`size`, `bars`: checked, never replaced).
+         *     them (`size`, `bars`: checked, never replaced). A strap's `size` and `bars` are its
+         *     boundary pad's; `interior_size` and `interior_bars` its interior pad's (strap only).
          */
         Foundation: {
             bars?: components["schemas"]["FoundationBars"] | null;
@@ -2711,6 +2712,8 @@ export interface components {
             foundation_type: "pad" | "strip" | "combined" | "strap";
             /** Id */
             id: string;
+            interior_bars?: components["schemas"]["FoundationBars"] | null;
+            interior_size?: components["schemas"]["FoundationSize"] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2734,6 +2737,8 @@ export interface components {
         };
         /** FoundationDesignOut */
         FoundationDesignOut: {
+            /** Bars More */
+            bars_more: string;
             /** Bars X */
             bars_x: string | null;
             /** Bars Y */
@@ -2808,6 +2813,8 @@ export interface components {
             label_text: string;
             /** Note Text */
             note_text: string;
+            /** Outline Roles */
+            outline_roles: string[];
             /** Outlines */
             outlines: components["schemas"]["PointOut"][][];
             /** Soil Ref */
@@ -2832,6 +2839,8 @@ export interface components {
         };
         /** FoundationRowOut */
         FoundationRowOut: {
+            /** Bars More */
+            bars_more: string;
             /** Bars X */
             bars_x: string | null;
             /** Bars Y */

@@ -1,6 +1,6 @@
-"""Calc sheet of a designed pad (spec 22 step 1d) or strip footing (step 2a): the stored
-design printed with the shared calc sheet; the design basis names the soil profile and its
-allowable value."""
+"""Calc sheet of a designed pad (spec 22 step 1d), strip (step 2a), combined or strap footing
+(step 2d): the stored design printed with the shared calc sheet; the design basis names the
+soil profile and its allowable value."""
 
 from typing import Any, cast
 
@@ -20,7 +20,30 @@ def size_text(design: dict[str, Any]) -> str:
         return "not sized"
     if design.get("kind") == "strip":
         return f"B {design['width_mm']:g} × h {design['thickness_mm']:g} per metre"
+    if design.get("kind") == "strap":
+        (l1, b1, h1), (l2, b2, h2) = design["pads"]
+        b, h = design["beam_mm"]
+        return f"{l1:g} × {b1:g} × {h1:g} + {l2:g} × {b2:g} × {h2:g}, strap {b:g} × {h:g}"
     return f"{design['length_mm']:g} × {design['width_mm']:g} × {design['thickness_mm']:g}"
+
+
+def bar_rows(design: dict[str, Any], supports: tuple[str, ...]) -> list[tuple[str, str]]:
+    """(place, bars) of a stored foundation design, the first two the table's x and y."""
+    bars = design.get("bars") or {}
+    if design.get("kind") == "combined":
+        places = [("Bottom, along", "x"), ("Bottom, across elsewhere", "y"), ("Top, along", "top")]
+        places += [(f"Bottom, across under {c}", c) for c in supports]
+    elif design.get("kind") == "strap":
+        places = [
+            ("Boundary pad, x", "boundary_x"),
+            ("Boundary pad, y", "boundary_y"),
+            ("Interior pad, x", "interior_x"),
+            ("Interior pad, y", "interior_y"),
+            ("Strap beam, top", "strap_top"),
+        ]
+    else:
+        return [("Bars along x", design["bars_x"] or ""), ("Bars along y", design["bars_y"] or "")]
+    return [(place, str(bars.get(key) or "")) for place, key in places]
 
 
 def pad_element_summary(project: Project, pad: Foundation) -> tuple[tuple[str, str], ...]:
@@ -50,15 +73,15 @@ def build_foundation_sheet(
     size = size_text(design)
     rows = tuple(
         SectionRow(
-            location=f"Bars along {axis}",
-            kind="bottom",
+            location=place,
+            kind="top" if "top" in place.lower() else "bottom",
             design_action=size,
-            required=axis,
-            reinforcement=design[f"bars_{axis}"] or "none",
+            required=place.split(", ")[-1].removeprefix("Bars along "),
+            reinforcement=bars or "none",
             utilisation=utilisation_text(design["max_utilisation"]),
             status=result.status,
         )
-        for axis in ("x", "y")
+        for place, bars in bar_rows(design, pad.supports)
     )
     return build_calc_sheet(
         header,

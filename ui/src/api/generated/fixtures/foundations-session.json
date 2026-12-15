@@ -11400,7 +11400,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -12524,6 +12526,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -365.0
@@ -12880,7 +12885,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -12892,7 +12899,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -12904,7 +12913,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -14052,6 +14063,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -365.0
@@ -14094,6 +14108,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 6000.0,
                 "y_mm": -365.0
@@ -14135,6 +14152,9 @@
                     "y_mm": 615.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 12000.0,
@@ -14487,7 +14507,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -15610,6 +15632,9 @@
                     "y_mm": 615.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -26070,7 +26095,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -27216,6 +27243,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -27588,7 +27618,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -27600,7 +27632,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -28759,6 +28793,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -28800,6 +28837,9 @@
                     "y_mm": 615.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 12000.0,
@@ -29174,7 +29214,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -29186,7 +29228,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -29198,7 +29242,9 @@
               "soil_ref": "SP2",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -30370,6 +30416,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -30412,6 +30461,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -30453,6 +30505,9 @@
                     "y_mm": 4800.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 9000.0,
@@ -30847,7 +30902,9 @@
               "soil_ref": "SP2",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -30859,7 +30916,9 @@
               "soil_ref": "SP2",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -30871,7 +30930,9 @@
               "soil_ref": "SP2",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -32043,6 +32104,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -32085,6 +32149,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -32126,6 +32193,9 @@
                     "y_mm": 4800.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 9000.0,
@@ -32509,7 +32579,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -32521,7 +32593,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -32533,7 +32607,9 @@
               "soil_ref": "SP2",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -33705,6 +33781,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -33747,6 +33826,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -33788,6 +33870,9 @@
                     "y_mm": 4800.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 9000.0,
@@ -34170,7 +34255,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -34182,7 +34269,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -34194,7 +34283,9 @@
               "soil_ref": "SP2",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -35366,6 +35457,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -35408,6 +35502,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -35449,6 +35546,9 @@
                     "y_mm": 4800.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 9000.0,
@@ -35829,7 +35929,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -35841,7 +35943,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -37000,6 +37104,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -37041,6 +37148,9 @@
                     "y_mm": 615.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 12000.0,
@@ -37406,7 +37516,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -37418,7 +37530,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -37430,7 +37544,9 @@
               "soil_ref": "SP2",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -38602,6 +38718,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -38644,6 +38763,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -38685,6 +38807,9 @@
                     "y_mm": 4800.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 9000.0,

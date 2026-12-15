@@ -16,8 +16,8 @@ from engine.design.errors import DesignInputError
 from engine.design.pad import PAD_SPACINGS_MM, MAX_PLAN_mm, PLAN_STEP_mm, THICKNESS_STEP_mm
 from engine.detailing.slab_bars import BarSpacing
 
-if TYPE_CHECKING:  # foundation_designer imports this module
-    from .foundation_designer import PadRequest, PadResult, PadRules
+if TYPE_CHECKING:
+    from .pad_rules import PadRequest, PadResult, PadRules
 
 Size = tuple[float | None, float | None, float | None]
 Bars = tuple[BarSpacing | None, BarSpacing | None]

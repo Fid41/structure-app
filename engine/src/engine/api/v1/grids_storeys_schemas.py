@@ -368,6 +368,8 @@ class FoundationPlanOut(BaseModel):
     soil_text: str  # the soil profile's name
     storey_id: str  # the lowest storey
     outlines: list[list[PointOut]]  # anticlockwise; one band per wall segment for a strip
+    outline_roles: list[str]  # per outline: "footing"; a strap's "boundary pad", "interior pad",
+    # "strap beam" (spec 22 step 2d)
     label_point: PointOut
     text_angle_deg: float  # kept readable, (-90, 90]
     status: ElementStatus

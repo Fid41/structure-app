@@ -17,19 +17,22 @@ VERIFY) and its width the column's width across the strap.
 """
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from engine.analysis.beam_model import SupportType
 from engine.calc_trace import CalcStep, trace
+from engine.calc_trace.display import utilisation
 from engine.codes.base import DesignCode
 from engine.design.beam_geometry import BeamSection, Links
 from engine.design.beam_sections import Detailing
 from engine.design.combined import CombinedColumn
 from engine.design.errors import DesignInputError
-from engine.design.foundation_designer import PadRequest, PadResult, PadRules
 from engine.design.pad import PadLoads, PadSoil, PLAN_STEP_mm, STRIP_RUN_mm
+from engine.design.pad_rules import PadRequest, PadResult, PadRules
 from engine.design.quick_beam_codes import QuickBeamCode
 from engine.design.suggestions import SectionCase, ShearCase
+from engine.detailing.slab_bars import BarSpacing
 from engine.units import mm_to_m, n_to_kn, nmm_to_knm
 
 GROUP = "strap"
@@ -57,6 +60,9 @@ class StrapInputs:
     min_gap_mm: float  # pads closer than this: use a combined footing
     given_pad_mm: tuple[float | None, float | None, float | None] = (None, None, None)
     given_beam_mm: tuple[float | None, float | None] = (None, None)  # b, h
+    given_pad_bars: tuple[BarSpacing | None, BarSpacing | None] = (None, None)
+    given_interior_mm: tuple[float | None, float | None, float | None] = (None, None, None)
+    given_interior_bars: tuple[BarSpacing | None, BarSpacing | None] = (None, None)
 
 
 @dataclass(frozen=True)
@@ -90,6 +96,8 @@ class StrapDesign:
     pads: tuple[tuple[float, float, float], tuple[float, float, float]]  # boundary, interior
     beam_mm: tuple[float, float]
     status: str
+    bars: dict[str, str]  # boundary x/y, interior x/y, strap top
+    utilisation: float | None
 
 
 def r1(i: StrapInputs, l1_mm: float, p1_N: float, g_N_per_mm: float) -> float:
@@ -136,7 +144,7 @@ def design_strap(
             i.soil,
             (STRIP_RUN_mm, b_mm),
             given,
-            (None, None),
+            i.given_pad_bars,
             strip=True,
         )
         return pads.design(request)
@@ -145,13 +153,16 @@ def design_strap(
     start = i.given_pad_mm[0] or math.ceil(i.boundary.along_mm / PLAN_STEP_mm) * PLAN_STEP_mm
     # The most compact boundary pad: the first L1 (50 mm steps) at which the width needed is
     # no more than L1, then B1 = L1 (B1 ≥ L1, practice, VERIFY). A smallest-area rule would
-    # pick L1 = the column (no lever arm, a very long pad along the boundary).
+    # pick L1 = the column (no lever arm, a very long pad along the boundary). The engineer's
+    # L1 is used as given; the engineer's B1 is kept and L1 is the first whose pad passes.
+    given_l1, given_b1 = i.given_pad_mm[0], i.given_pad_mm[1]
     best: tuple[float, float] | None = None  # L1, B1
     l1 = start
     while l1 < i.spacing_mm:
-        _, size = boundary_pad(l1, None, strap_h)
-        best = (l1, max(size[1], l1))
-        if i.given_pad_mm[0] is not None or size[1] <= l1:
+        pad, size = boundary_pad(l1, None, strap_h)
+        best = (l1, given_b1 or max(size[1], l1))
+        found = _passes(pad.steps) if given_b1 is not None else size[1] <= l1
+        if given_l1 is not None or found:
             break
         l1 += PLAN_STEP_mm
     if best is None:
@@ -164,8 +175,8 @@ def design_strap(
             i.interior.loads,
             i.soil,
             (i.interior.along_mm, i.interior.across_mm),
-            (None, None, None),
-            (None, None),
+            i.given_interior_mm,
+            i.given_interior_bars,
         )
     )
     steps = [*_statics(i, l1, b1, b_mm), *pad1.steps, *interior.steps]
@@ -186,15 +197,40 @@ def design_strap(
             comparator=">=",
         )
     )
-    beam_steps, h_mm = _beam(i, code, beams, detailing, l1, b_mm, size1[2])
+    beam_steps, h_mm, top = _beam(i, code, beams, detailing, l1, b_mm, size1[2])
     if h_mm > strap_h:  # the strap is deeper than assumed: its weight raises R1
         pad1, size1 = boundary_pad(l1, b1, h_mm)
-        beam_steps, h_mm = _beam(i, code, beams, detailing, l1, b_mm, size1[2])
+        beam_steps, h_mm, top = _beam(i, code, beams, detailing, l1, b_mm, size1[2])
         steps = [*_statics(i, l1, b1, b_mm), *pad1.steps, *interior.steps, steps[-1]]
     steps += beam_steps
-    fails = any(s.check is not None and s.check.status == "fail" for s in steps)
-    boundary = (l1, b1, size1[2])
-    return StrapDesign(tuple(steps), (boundary, size2), (b_mm, h_mm), "fail" if fails else "pass")
+    ratios = [
+        r
+        for s in steps
+        if s.check is not None
+        and s.check.strength
+        and isinstance(s.value, float)
+        and (r := utilisation(s.value, s.check.comparator, s.check.status, s.check.limit))
+        is not None
+    ]  # demand over capacity, either way round (the strap's VRd,max is a ≥ check)
+    bars = {
+        "boundary_x": pad1.bars[0],
+        "boundary_y": pad1.bars[1],
+        "interior_x": interior.bars[0],
+        "interior_y": interior.bars[1],
+        "strap_top": top,
+    }
+    return StrapDesign(
+        tuple(steps),
+        ((l1, b1, size1[2]), size2),
+        (b_mm, h_mm),
+        "pass" if _passes(steps) else "fail",
+        bars,
+        max(ratios, default=None),
+    )
+
+
+def _passes(steps: Sequence[CalcStep]) -> bool:
+    return not any(s.check is not None and s.check.status == "fail" for s in steps)
 
 
 def forces(i: StrapInputs, l1_mm: float, b_mm: float, h_mm: float) -> tuple[StrapForces, ...]:
@@ -299,7 +335,7 @@ def _beam(
     l1: float,
     b_mm: float,
     pad_h_mm: float,
-) -> tuple[list[CalcStep], float]:
+) -> tuple[list[CalcStep], float, str]:
     """The strap beam: the shallowest depth (from the pad thickness, 50 mm steps) passing."""
     key = f"foundation.{i.element_id}.{GROUP}"
     h_mm = i.given_beam_mm[1] or pad_h_mm
@@ -344,10 +380,10 @@ def _beam(
                 unit="kN",
             ),
         ]
-        steps += _beam_design(i, code, beams, detailing, b_mm, h_mm, m_hog, v_max)
-        failed = any(s.check is not None and s.check.status == "fail" for s in steps)
-        if not failed or i.given_beam_mm[1] is not None or h_mm >= STRAP_H_MAX_mm:
-            return steps, h_mm
+        design, top = _beam_design(i, code, beams, detailing, b_mm, h_mm, m_hog, v_max)
+        steps += design
+        if _passes(steps) or i.given_beam_mm[1] is not None or h_mm >= STRAP_H_MAX_mm:
+            return steps, h_mm, top
         h_mm += STRAP_H_STEP_mm
 
 
@@ -360,7 +396,8 @@ def _beam_design(
     h_mm: float,
     m_Nmm: float,
     v_N: float,
-) -> list[CalcStep]:
+) -> tuple[list[CalcStep], str]:
+    """The strap's section and shear design, and its top bars' label ("" when none fit)."""
     eid = f"{i.element_id}.strap"
     inputs = beams.detailing_inputs(
         detailing.cover_mm,
@@ -408,8 +445,10 @@ def _beam_design(
     # As provided, else As required where no bars fit (as beams): the section fails anyway
     det = design.detailing
     area = (det.as_prov_mm2 or det.as_design_mm2) if det else 0.0
+    chosen = det.tension_bars if det else None
+    top = chosen.label(beams.section_materials().bar_prefix(detailing.bar_mark)) if chosen else ""
     if area <= 0:
-        return list(design.steps)
+        return list(design.steps), top
     shear_case = ShearCase(
         eid,
         "strap",
@@ -421,7 +460,7 @@ def _beam_design(
         code,
         beams.shear_designer(),
     )
-    return [*design.steps, *beams.shear_designer()(shear_case).steps]
+    return [*design.steps, *beams.shear_designer()(shear_case).steps], top
 
 
 def _quasi_permanent(i: StrapInputs, code: DesignCode) -> float:

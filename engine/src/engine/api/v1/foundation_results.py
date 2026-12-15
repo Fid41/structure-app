@@ -16,24 +16,25 @@ from pydantic import BaseModel
 from engine.calc_trace.schemas import DesignResultModel
 from engine.model.elements import Foundation
 from engine.model.project import Project
-from engine.reports.foundation_sheet import size_text
+from engine.reports.foundation_sheet import bar_rows, size_text
 from engine.reports.sheet_content import utilisation_text
 
 from .beam_results import CSV, _design, _project, natural_key, stored_at
 from .slab_results import SlabSuggestionOut
 
 router = APIRouter()
-KINDS = ("pad", "strip")  # designed foundation kinds (combined: spec 22 step 2b)
+KINDS = ("pad", "strip", "combined", "strap")  # designed foundation kinds
 
 
 class FoundationRowOut(BaseModel):
     element_id: str
-    kind: str  # "pad" | "strip"
+    kind: str  # "pad" | "strip" | "combined" | "strap"
     supports: list[str]
     soil_id: str
     size_text: str  # "2500 × 2500 × 450" (L × B × h mm), strip "B 1550 × h 300 per metre"
     bars_x: str | None
     bars_y: str | None
+    bars_more: str  # combined: top and band bars; strap: interior pad and strap beam
     utilisation_text: str | None
     status: str
     out_of_date: bool
@@ -63,6 +64,7 @@ def _row(project: Project, element_id: str, design: dict[str, Any]) -> Foundatio
         size_text=size_text(design),
         bars_x=design["bars_x"],
         bars_y=design["bars_y"],
+        bars_more="; ".join(f"{p} {b}" for p, b in bar_rows(design, found.supports)[2:] if b),
         utilisation_text=utilisation_text(design["max_utilisation"]),
         status=stored.run_status or stored.status,
         out_of_date=stored.status == "out_of_date",
@@ -109,7 +111,7 @@ def foundations_csv(project: Project, today: date) -> bytes:
             ["Project", project.settings.name],
             ["Design code", project.settings.code_edition_text()],
             ["Date", today.isoformat()],
-            ["Units", "size mm (L × B × h; strips B × h per metre)"],
+            ["Units", "size mm (L × B × h; strips B × h per metre; straps both pads and the beam)"],
             [],
             [
                 "Foundation",
@@ -120,6 +122,7 @@ def foundations_csv(project: Project, today: date) -> bytes:
                 "Size (mm)",
                 "Bars along x",
                 "Bars along y",
+                "Other bars",
                 "Utilisation",
                 "Status",
             ],
@@ -136,6 +139,7 @@ def foundations_csv(project: Project, today: date) -> bytes:
                 r.size_text,
                 r.bars_x or "",
                 r.bars_y or "",
+                r.bars_more,
                 r.utilisation_text or "",
                 r.status,
             ]

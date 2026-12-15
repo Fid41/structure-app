@@ -4302,6 +4302,9 @@
             }
           ]
         ],
+        "outline_roles": [
+          "footing"
+        ],
         "label_point": {
           "x_mm": 0.0,
           "y_mm": -400.0
@@ -4343,6 +4346,9 @@
               "y_mm": 725.0
             }
           ]
+        ],
+        "outline_roles": [
+          "footing"
         ],
         "label_point": {
           "x_mm": 6000.0,
@@ -4403,6 +4409,10 @@
               "y_mm": 4700.23
             }
           ]
+        ],
+        "outline_roles": [
+          "footing",
+          "footing"
         ],
         "label_point": {
           "x_mm": 3000.15,

@@ -412,12 +412,20 @@ def _foundation_supports(elements: Sequence[Element], storey_order: list[str]) -
             taken[support_id] = e.id
 
 
+STRAP_ONLY_FIELDS = ("strap_beam", "interior_size", "interior_bars")
+
+
 def _straps_cross_the_boundary(project: "Project") -> None:
     """A strap's first column is on a site boundary and the strap runs from it inward, within
     `STRAP_ANGLE_TOLERANCE_deg` of the boundary normal (spec 22 step 2c)."""
     by_id = {e.id: e for e in project.elements}
     for e in project.elements:
-        if not isinstance(e, Foundation) or e.foundation_type != "strap":
+        if not isinstance(e, Foundation):
+            continue
+        if e.foundation_type != "strap":
+            extra = [n for n in STRAP_ONLY_FIELDS if getattr(e, n) is not None]
+            if extra:
+                raise ValueError(f"{e.id}: {extra[0]} applies to strap footings only")
             continue
         first, second = (by_id[s] for s in e.supports)
         assert isinstance(first, Column) and isinstance(second, Column)

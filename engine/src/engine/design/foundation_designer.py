@@ -7,8 +7,7 @@ with the message as its one step (founder): it is not sized.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
-from typing import Protocol
+from dataclasses import dataclass, field
 
 from pydantic import JsonValue
 
@@ -17,125 +16,25 @@ from engine.analysis.takedown import Takedown
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.types import DesignResult, Suggestion
 from engine.codes.base import DesignCode
-from engine.codes.bs8110 import pad as bs_pad
-from engine.codes.bs8110.beam import BeamMaterials
-from engine.codes.bs8110.code import BS8110
-from engine.codes.ec2 import pad as ec2_pad
-from engine.codes.ec2.beam import EC2BeamMaterials
-from engine.codes.ec2.code import EC2
 from engine.design.column_designer import ColumnDesign
 from engine.design.errors import DesignInputError
 from engine.design.pad import PadLoads, PadSoil, STRIP_RUN_mm
+from engine.design.pad_rules import PadRequest, PadRules, pad_rules
 from engine.design.pad_suggestions import pad_fixes
 from engine.design.strip import concentrated_reactions, strip_loads
+from engine.design.two_column_footings import (
+    design_combined_footing,
+    design_strap_footing,
+    given_bars,
+    given_size,
+)
 from engine.detailing.slab_bars import BarSpacing
 from engine.loads.combinations import project_combinations
-from engine.loads.self_weight import unit_weight_kN_per_m3
 from engine.model.elements import Column, Foundation, SpacedBars, Wall
 from engine.model.project import Project
 from engine.units import kn_to_n, knm_to_nmm
 
 FOUNDATION_DESIGN_CLAUSE = "Pad and strip footing design (spec 22)"
-
-
-class PadResult(Protocol):
-    @property
-    def steps(self) -> tuple[CalcStep, ...]: ...
-    @property
-    def bars(self) -> tuple[str, str]: ...
-    @property
-    def utilisation(self) -> float | None: ...
-
-
-@dataclass(frozen=True)
-class PadRequest:
-    element_id: str
-    loads: PadLoads
-    soil: PadSoil
-    column_mm: tuple[float, float]
-    given_mm: tuple[float | None, float | None, float | None]
-    given_bars: tuple[BarSpacing | None, BarSpacing | None]
-    strip: bool = False  # a 1 m run of a strip footing; column_mm = (1000, wall thickness)
-
-
-class PadRules(Protocol):
-    @property
-    def bar_sizes_mm(self) -> tuple[float, ...]: ...
-    def design(self, request: PadRequest) -> tuple[PadResult, tuple[float, float, float]]: ...
-
-
-@dataclass(frozen=True)
-class _BS8110Pads:
-    code: BS8110
-    materials: BeamMaterials
-    common: tuple[float, float, tuple[float, ...], str]  # γc, cover, bar sizes, bar mark
-
-    @property
-    def bar_sizes_mm(self) -> tuple[float, ...]:
-        return self.common[2]
-
-    def design(self, request: PadRequest) -> tuple[PadResult, tuple[float, float, float]]:
-        gamma, cover, sizes, mark = self.common
-        inputs = bs_pad.PadInputs(
-            request.element_id,
-            request.loads,
-            request.soil,
-            request.column_mm,
-            gamma,
-            cover,
-            sizes,
-            mark,
-            request.given_mm,
-            request.given_bars,
-            request.strip,
-        )
-        d = bs_pad.design_pad(inputs, self.materials, self.code)
-        return d, (d.sizing.length_mm, d.sizing.width_mm, d.sizing.thickness_mm)
-
-
-@dataclass(frozen=True)
-class _EC2Pads:
-    code: EC2
-    materials: EC2BeamMaterials
-    common: tuple[float, float, tuple[float, ...], str]
-
-    @property
-    def bar_sizes_mm(self) -> tuple[float, ...]:
-        return self.common[2]
-
-    def design(self, request: PadRequest) -> tuple[PadResult, tuple[float, float, float]]:
-        gamma, cover, sizes, mark = self.common
-        inputs = ec2_pad.EC2PadInputs(
-            request.element_id,
-            request.loads,
-            request.soil,
-            request.column_mm,
-            gamma,
-            cover,
-            sizes,
-            mark,
-            request.given_mm,
-            request.given_bars,
-            request.strip,
-        )
-        d = ec2_pad.design_pad(inputs, self.materials, self.code)
-        return d, (d.sizing.length_mm, d.sizing.width_mm, d.sizing.thickness_mm)
-
-
-def pad_rules(project: Project, code: DesignCode) -> PadRules:
-    """The design code's pad rules with the project's materials, foundation cover and bars."""
-    s = project.settings
-    common = (
-        unit_weight_kN_per_m3(s, code),
-        s.covers.foundation_mm,
-        s.foundation_detailing.bar_sizes_mm(),
-        s.bar_mark,
-    )
-    if isinstance(code, EC2):
-        return _EC2Pads(code, EC2BeamMaterials(s.ec2.fck_MPa, s.ec2.fyk_MPa), common)
-    if isinstance(code, BS8110):
-        return _BS8110Pads(code, BeamMaterials(s.bs8110.fcu_MPa, s.bs8110.fy_MPa), common)
-    raise DesignInputError(f"no pad rules for {code.name}")
 
 
 @dataclass(frozen=True)
@@ -149,6 +48,7 @@ class FoundationDesign:
     suggestions_data: tuple[JsonValue, ...] = ()
     kind: str = "pad"
     warnings: tuple[str, ...] = ()
+    layout: dict[str, JsonValue] = field(default_factory=dict)  # combined / strap placement
 
     def stored(self) -> dict[str, JsonValue]:
         length, width, thickness = self.size_mm or (None, None, None)
@@ -164,6 +64,7 @@ class FoundationDesign:
             "max_utilisation": self.utilisation,
             "suggestions": list(self.suggestions_data),
             "warnings": list(self.warnings),
+            **self.layout,
         }
 
 
@@ -210,10 +111,49 @@ def design_foundations(
                 loads = strip_loads(walls[wall_id], combos)
                 requests.append(PadRequest(f.id, loads, pad_soil, section, *given, strip=True))
                 warnings += concentrated_reactions(project, takedown, wall)
+        elif f.foundation_type in ("combined", "strap"):
+            column_bases = [bases.get(s) for s in f.supports]
+            if all(b is not None for b in column_bases):
+                pair = (pad_loads(column_bases[0] or {}), pad_loads(column_bases[1] or {}))
+                designs.append(_two_columns(project, code, f, pair, pad_soil, rules))
+            continue
         if not requests:
             continue
         designs.append(_designed(rules, f, requests, soil.id, warnings))
     return tuple(designs)
+
+
+def _two_columns(
+    project: Project,
+    code: DesignCode,
+    f: Foundation,
+    loads: tuple[PadLoads, PadLoads],
+    soil: PadSoil,
+    rules: PadRules,
+) -> FoundationDesign:
+    """A combined or strap footing (spec 22 step 2d); refused with the reason as one step."""
+    given = (given_size(f.size), given_bars(f.bars))
+    try:
+        if f.foundation_type == "strap":
+            interior = (given_size(f.interior_size), given_bars(f.interior_bars))
+            d = design_strap_footing(project, code, f, loads, soil, rules, given, interior)
+        else:
+            d = design_combined_footing(project, f, loads, soil, rules, given)
+    except DesignInputError as error:
+        refused = _refused(f.id, str(error))
+        return FoundationDesign(
+            f.id, refused, None, None, soil.soil_id, None, kind=f.foundation_type
+        )
+    return FoundationDesign(
+        f.id,
+        DesignResult.from_steps(d.steps),
+        d.size_mm,
+        d.bars,
+        soil.soil_id,
+        d.utilisation,
+        kind=f.foundation_type,
+        layout=d.layout,
+    )
 
 
 def _designed(

@@ -280,7 +280,8 @@ class Foundation(Frozen):
     interior column; strip: one or more walls. Every support
     reaches the lowest storey and sits on one foundation only (`Project` checks, spec 10
     step 4). Plan size and thickness come from design (spec 22) unless the engineer gives
-    them (`size`, `bars`: checked, never replaced)."""
+    them (`size`, `bars`: checked, never replaced). A strap's `size` and `bars` are its
+    boundary pad's; `interior_size` and `interior_bars` its interior pad's (strap only)."""
 
     kind: Literal["foundation"] = "foundation"
     id: Id
@@ -290,6 +291,8 @@ class Foundation(Frozen):
     size: FoundationSize | None = None
     bars: FoundationBars | None = None
     strap_beam: StrapBeam | None = None
+    interior_size: FoundationSize | None = None
+    interior_bars: FoundationBars | None = None
 
 
 Element = Annotated[Slab | Beam | Column | Wall | Foundation, Field(discriminator="kind")]

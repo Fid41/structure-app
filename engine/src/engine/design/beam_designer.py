@@ -105,9 +105,10 @@ class BeamDesign:
         }
 
 
-def code_inputs(project: Project) -> QuickBeamCode:
+def code_inputs(project: Project, code: DesignCode | None = None) -> QuickBeamCode:
+    """The beam rules of `code` (default: the project's) with the project's materials."""
     s = project.settings
-    if s.code == "EC2":
+    if (code.name if code else s.code) == "EC2":
         return EC2BeamInputs(
             s.ec2.fck_MPa,
             s.ec2.fyk_MPa,

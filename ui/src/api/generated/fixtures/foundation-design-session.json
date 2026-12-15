@@ -11844,7 +11844,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -11856,7 +11858,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -11868,7 +11872,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -11880,7 +11886,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -12878,6 +12886,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -400.0
@@ -12919,6 +12930,9 @@
                     "y_mm": 650.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -12962,6 +12976,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4100.0
@@ -13003,6 +13020,9 @@
                     "y_mm": 5150.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -13306,7 +13326,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -13318,7 +13340,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -13330,7 +13354,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -13342,7 +13368,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -14340,6 +14368,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -400.0
@@ -14381,6 +14412,9 @@
                     "y_mm": 650.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -14424,6 +14458,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4100.0
@@ -14465,6 +14502,9 @@
                     "y_mm": 5150.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -14807,7 +14847,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -14819,7 +14861,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -14831,7 +14875,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -14843,7 +14889,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -16645,7 +16693,7 @@
             {
               "element_id": "F1",
               "status": "pass",
-              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
+              "input_hash": "09dd84584c632ef5c8f6758888b3de6388d12a277f6baf24e6fc1714f884923c",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -16672,7 +16720,7 @@
             {
               "element_id": "F2",
               "status": "pass",
-              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
+              "input_hash": "9eb812076d6d4be28cd7fa3ad36cb0816204a014f52d0a52df1fdccbebf3f83f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -16699,7 +16747,7 @@
             {
               "element_id": "F3",
               "status": "pass",
-              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
+              "input_hash": "3a3747e1bc2fee2204378f17445c23985903b303c2c57cebb33932da1e54e735",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -16726,7 +16774,7 @@
             {
               "element_id": "F4",
               "status": "pass",
-              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
+              "input_hash": "39f502a439b9041d462bb4d96b453a5b9509bc41cbcd13c2c0f77ed30ba97649",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -17693,6 +17741,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -300.0
@@ -17734,6 +17785,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -17777,6 +17831,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -17818,6 +17875,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -17881,6 +17941,7 @@
             "size_text": "900 × 900 × 300",
             "bars_x": "Y12 @ 275",
             "bars_y": "Y12 @ 275",
+            "bars_more": "",
             "utilisation_text": "0.13",
             "status": "pass",
             "out_of_date": false
@@ -17895,6 +17956,7 @@
             "size_text": "900 × 900 × 300",
             "bars_x": "Y12 @ 275",
             "bars_y": "Y12 @ 275",
+            "bars_more": "",
             "utilisation_text": "0.13",
             "status": "pass",
             "out_of_date": false
@@ -17909,6 +17971,7 @@
             "size_text": "900 × 900 × 300",
             "bars_x": "Y12 @ 275",
             "bars_y": "Y12 @ 275",
+            "bars_more": "",
             "utilisation_text": "0.13",
             "status": "pass",
             "out_of_date": false
@@ -17923,6 +17986,7 @@
             "size_text": "900 × 900 × 300",
             "bars_x": "Y12 @ 275",
             "bars_y": "Y12 @ 275",
+            "bars_more": "",
             "utilisation_text": "0.13",
             "status": "pass",
             "out_of_date": false
@@ -17946,6 +18010,7 @@
         "size_text": "900 × 900 × 300",
         "bars_x": "Y12 @ 275",
         "bars_y": "Y12 @ 275",
+        "bars_more": "",
         "utilisation_text": "0.13",
         "status": "pass",
         "out_of_date": false,
@@ -19216,7 +19281,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -19228,7 +19295,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -19240,7 +19309,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -19252,7 +19323,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -21054,7 +21127,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
+              "input_hash": "09dd84584c632ef5c8f6758888b3de6388d12a277f6baf24e6fc1714f884923c",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -21081,7 +21154,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
+              "input_hash": "9eb812076d6d4be28cd7fa3ad36cb0816204a014f52d0a52df1fdccbebf3f83f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -21108,7 +21181,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
+              "input_hash": "3a3747e1bc2fee2204378f17445c23985903b303c2c57cebb33932da1e54e735",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -21135,7 +21208,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
+              "input_hash": "39f502a439b9041d462bb4d96b453a5b9509bc41cbcd13c2c0f77ed30ba97649",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -21432,7 +21505,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -21444,7 +21519,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -21456,7 +21533,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -21468,7 +21547,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -23270,7 +23351,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
+              "input_hash": "09dd84584c632ef5c8f6758888b3de6388d12a277f6baf24e6fc1714f884923c",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -23297,7 +23378,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
+              "input_hash": "9eb812076d6d4be28cd7fa3ad36cb0816204a014f52d0a52df1fdccbebf3f83f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -23324,7 +23405,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
+              "input_hash": "3a3747e1bc2fee2204378f17445c23985903b303c2c57cebb33932da1e54e735",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -23351,7 +23432,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
+              "input_hash": "39f502a439b9041d462bb4d96b453a5b9509bc41cbcd13c2c0f77ed30ba97649",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -24318,6 +24399,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -300.0
@@ -24359,6 +24443,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -24402,6 +24489,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -24443,6 +24533,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -24803,7 +24896,9 @@
                 "thickness_mm": null
               },
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -24815,7 +24910,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -24827,7 +24924,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -24839,7 +24938,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -26641,7 +26742,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
+              "input_hash": "09dd84584c632ef5c8f6758888b3de6388d12a277f6baf24e6fc1714f884923c",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -26668,7 +26769,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
+              "input_hash": "9eb812076d6d4be28cd7fa3ad36cb0816204a014f52d0a52df1fdccbebf3f83f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -26695,7 +26796,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
+              "input_hash": "3a3747e1bc2fee2204378f17445c23985903b303c2c57cebb33932da1e54e735",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -26722,7 +26823,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
+              "input_hash": "39f502a439b9041d462bb4d96b453a5b9509bc41cbcd13c2c0f77ed30ba97649",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -27689,6 +27790,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -300.0
@@ -27730,6 +27834,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -27773,6 +27880,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -27814,6 +27924,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -28127,7 +28240,9 @@
                 "thickness_mm": null
               },
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -28139,7 +28254,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -28151,7 +28268,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -28163,7 +28282,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -29965,7 +30086,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
+              "input_hash": "09dd84584c632ef5c8f6758888b3de6388d12a277f6baf24e6fc1714f884923c",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -29992,7 +30113,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
+              "input_hash": "9eb812076d6d4be28cd7fa3ad36cb0816204a014f52d0a52df1fdccbebf3f83f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -30019,7 +30140,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
+              "input_hash": "3a3747e1bc2fee2204378f17445c23985903b303c2c57cebb33932da1e54e735",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -30046,7 +30167,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
+              "input_hash": "39f502a439b9041d462bb4d96b453a5b9509bc41cbcd13c2c0f77ed30ba97649",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -31013,6 +31134,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -300.0
@@ -31054,6 +31178,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -31097,6 +31224,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -31138,6 +31268,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -31451,7 +31584,9 @@
                 "thickness_mm": 300.0
               },
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -31463,7 +31598,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -31475,7 +31612,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -31487,7 +31626,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -33289,7 +33430,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
+              "input_hash": "09dd84584c632ef5c8f6758888b3de6388d12a277f6baf24e6fc1714f884923c",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -33316,7 +33457,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
+              "input_hash": "9eb812076d6d4be28cd7fa3ad36cb0816204a014f52d0a52df1fdccbebf3f83f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -33343,7 +33484,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
+              "input_hash": "3a3747e1bc2fee2204378f17445c23985903b303c2c57cebb33932da1e54e735",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -33370,7 +33511,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
+              "input_hash": "39f502a439b9041d462bb4d96b453a5b9509bc41cbcd13c2c0f77ed30ba97649",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -34337,6 +34478,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -300.0
@@ -34378,6 +34522,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -34421,6 +34568,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -34462,6 +34612,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -34764,7 +34917,9 @@
                 "thickness_mm": 300.0
               },
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -34776,7 +34931,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -34788,7 +34945,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -34800,7 +34959,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -36602,7 +36763,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
+              "input_hash": "09dd84584c632ef5c8f6758888b3de6388d12a277f6baf24e6fc1714f884923c",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -36629,7 +36790,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
+              "input_hash": "9eb812076d6d4be28cd7fa3ad36cb0816204a014f52d0a52df1fdccbebf3f83f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -36656,7 +36817,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
+              "input_hash": "3a3747e1bc2fee2204378f17445c23985903b303c2c57cebb33932da1e54e735",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -36683,7 +36844,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
+              "input_hash": "39f502a439b9041d462bb4d96b453a5b9509bc41cbcd13c2c0f77ed30ba97649",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -37650,6 +37811,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -300.0
@@ -37691,6 +37855,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -37734,6 +37901,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -37775,6 +37945,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -38158,7 +38331,9 @@
                 "thickness_mm": 300.0
               },
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -38170,7 +38345,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -38182,7 +38359,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -38194,7 +38373,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -39996,7 +40177,7 @@
             {
               "element_id": "F1",
               "status": "fail",
-              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
+              "input_hash": "b60fa6c7d9b23493593aba93157a6cf462a503a0de474929bcbf6ce352b2a2b8",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -40064,7 +40245,7 @@
             {
               "element_id": "F2",
               "status": "pass",
-              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
+              "input_hash": "f7de4fd99094033b44607c9f1768461132406c7218fcc20f3b99c5c84631fe8e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -40091,7 +40272,7 @@
             {
               "element_id": "F3",
               "status": "pass",
-              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
+              "input_hash": "2794f845fa3238e924100012c40807acc28734a397e4f0f689ad79c802a654ed",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -40118,7 +40299,7 @@
             {
               "element_id": "F4",
               "status": "pass",
-              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
+              "input_hash": "e84709910ca0c11a6db4c909da50c589d7337f39cb35d45450ac83b5dbbd0a2e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -41085,6 +41266,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -275.0
@@ -41126,6 +41310,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -41169,6 +41356,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -41210,6 +41400,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -41270,6 +41463,7 @@
         "size_text": "800 × 800 × 300",
         "bars_x": "Y12 @ 275",
         "bars_y": "Y12 @ 275",
+        "bars_more": "",
         "utilisation_text": "0.12",
         "status": "fail",
         "out_of_date": false,
@@ -42531,7 +42725,9 @@
                 "thickness_mm": 300.0
               },
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -42543,7 +42739,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -42555,7 +42753,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -42567,7 +42767,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -44369,7 +44571,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
+              "input_hash": "b60fa6c7d9b23493593aba93157a6cf462a503a0de474929bcbf6ce352b2a2b8",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -44437,7 +44639,7 @@
             {
               "element_id": "F2",
               "status": "pass",
-              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
+              "input_hash": "f7de4fd99094033b44607c9f1768461132406c7218fcc20f3b99c5c84631fe8e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -44464,7 +44666,7 @@
             {
               "element_id": "F3",
               "status": "pass",
-              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
+              "input_hash": "2794f845fa3238e924100012c40807acc28734a397e4f0f689ad79c802a654ed",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -44491,7 +44693,7 @@
             {
               "element_id": "F4",
               "status": "pass",
-              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
+              "input_hash": "e84709910ca0c11a6db4c909da50c589d7337f39cb35d45450ac83b5dbbd0a2e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -45458,6 +45660,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -275.0
@@ -45499,6 +45704,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -45542,6 +45750,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -45583,6 +45794,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -45650,6 +45864,7 @@
             "size_text": "800 × 800 × 300",
             "bars_x": "Y12 @ 275",
             "bars_y": "Y12 @ 275",
+            "bars_more": "",
             "utilisation_text": "0.12",
             "status": "fail",
             "out_of_date": true
@@ -45664,6 +45879,7 @@
             "size_text": "900 × 900 × 300",
             "bars_x": "Y12 @ 275",
             "bars_y": "Y12 @ 275",
+            "bars_more": "",
             "utilisation_text": "0.13",
             "status": "pass",
             "out_of_date": false
@@ -45678,6 +45894,7 @@
             "size_text": "900 × 900 × 300",
             "bars_x": "Y12 @ 275",
             "bars_y": "Y12 @ 275",
+            "bars_more": "",
             "utilisation_text": "0.13",
             "status": "pass",
             "out_of_date": false
@@ -45692,6 +45909,7 @@
             "size_text": "900 × 900 × 300",
             "bars_x": "Y12 @ 275",
             "bars_y": "Y12 @ 275",
+            "bars_more": "",
             "utilisation_text": "0.13",
             "status": "pass",
             "out_of_date": false
@@ -45969,7 +46187,9 @@
                 },
                 "y": null
               },
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -45981,7 +46201,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -45993,7 +46215,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -46005,7 +46229,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -47807,7 +48033,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
+              "input_hash": "b60fa6c7d9b23493593aba93157a6cf462a503a0de474929bcbf6ce352b2a2b8",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -47875,7 +48101,7 @@
             {
               "element_id": "F2",
               "status": "pass",
-              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
+              "input_hash": "f7de4fd99094033b44607c9f1768461132406c7218fcc20f3b99c5c84631fe8e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -47902,7 +48128,7 @@
             {
               "element_id": "F3",
               "status": "pass",
-              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
+              "input_hash": "2794f845fa3238e924100012c40807acc28734a397e4f0f689ad79c802a654ed",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -47929,7 +48155,7 @@
             {
               "element_id": "F4",
               "status": "pass",
-              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
+              "input_hash": "e84709910ca0c11a6db4c909da50c589d7337f39cb35d45450ac83b5dbbd0a2e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -48896,6 +49122,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -275.0
@@ -48937,6 +49166,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -48980,6 +49212,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -49021,6 +49256,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -49333,7 +49571,9 @@
                 },
                 "y": null
               },
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -49345,7 +49585,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -49357,7 +49599,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -49369,7 +49613,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -51171,7 +51417,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
+              "input_hash": "b60fa6c7d9b23493593aba93157a6cf462a503a0de474929bcbf6ce352b2a2b8",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -51239,7 +51485,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
+              "input_hash": "f7de4fd99094033b44607c9f1768461132406c7218fcc20f3b99c5c84631fe8e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -51266,7 +51512,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
+              "input_hash": "2794f845fa3238e924100012c40807acc28734a397e4f0f689ad79c802a654ed",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -51293,7 +51539,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
+              "input_hash": "e84709910ca0c11a6db4c909da50c589d7337f39cb35d45450ac83b5dbbd0a2e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -52260,6 +52506,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -275.0
@@ -52301,6 +52550,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -52344,6 +52596,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -52385,6 +52640,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -52693,7 +52951,9 @@
                 },
                 "y": null
               },
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -52705,7 +52965,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -52717,7 +52979,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             },
             {
               "kind": "foundation",
@@ -52729,7 +52993,9 @@
               "soil_ref": "SP1",
               "size": null,
               "bars": null,
-              "strap_beam": null
+              "strap_beam": null,
+              "interior_size": null,
+              "interior_bars": null
             }
           ],
           "loads": {
@@ -54531,7 +54797,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
+              "input_hash": "b60fa6c7d9b23493593aba93157a6cf462a503a0de474929bcbf6ce352b2a2b8",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -54599,7 +54865,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
+              "input_hash": "f7de4fd99094033b44607c9f1768461132406c7218fcc20f3b99c5c84631fe8e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -54626,7 +54892,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
+              "input_hash": "2794f845fa3238e924100012c40807acc28734a397e4f0f689ad79c802a654ed",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -54653,7 +54919,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
+              "input_hash": "e84709910ca0c11a6db4c909da50c589d7337f39cb35d45450ac83b5dbbd0a2e",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -55620,6 +55886,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -275.0
@@ -55661,6 +55930,9 @@
                     "y_mm": 450.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 2500.0,
@@ -55704,6 +55976,9 @@
                   }
                 ]
               ],
+              "outline_roles": [
+                "footing"
+              ],
               "label_point": {
                 "x_mm": 2500.0,
                 "y_mm": 4200.0
@@ -55745,6 +56020,9 @@
                     "y_mm": 4950.0
                   }
                 ]
+              ],
+              "outline_roles": [
+                "footing"
               ],
               "label_point": {
                 "x_mm": 0.0,

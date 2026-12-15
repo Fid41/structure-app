@@ -1,6 +1,7 @@
 """Strip footings under walls (spec 22 step 2a): the wall's base reaction spread evenly along
 its length (founder), per metre run, and a warning where one beam reaction is concentrated
-enough that even spreading may not hold (founder: local bearing is spec 21's open item).
+enough that even spreading may not hold (founder: local bearing is spec 21's open item):
+a beam reaction held by the wall, or the base of a column standing on a wall node (step 2d).
 
 A reaction entering the wall at a storey spreads at 45° down to the base: over the height H
 from that floor to the foundation each side of its node, cut at the wall's ends. The warning
@@ -13,7 +14,7 @@ import math
 from engine.analysis.column_loads import QK, Combination
 from engine.analysis.takedown import Section, Takedown
 from engine.design.pad import PadLoads, STRIP_RUN_mm
-from engine.model.elements import Wall
+from engine.model.elements import Column, Wall
 from engine.model.project import Project
 from engine.units import mm_to_m, n_to_kn
 
@@ -48,8 +49,22 @@ def concentrated_reactions(project: Project, takedown: Takedown, wall: Wall) -> 
     length = along[wall.polyline[-1]]
     storeys = {s.id: s for s in project.storeys}
     order = [s.id for s in project.storeys]
-    bottom = storeys[min(wall.storey_from, wall.storey_to, key=order.index)].level_mm
+    low, high = sorted((order.index(wall.storey_from), order.index(wall.storey_to)))
+    bottom = storeys[order[low]].level_mm
     found = []
+
+    def check(force_N: float, node: str, height_mm: float, what: str, storey_name: str) -> None:
+        spread = min(along[node], height_mm) + min(length - along[node], height_mm)
+        if spread <= 0 or force_N / spread <= CONCENTRATION_RATIO * average:
+            return
+        found.append(
+            f"{wall.id}: {what} at {node} on {storey_name} "
+            f"({n_to_kn(force_N):.1f} kN, Gk + Qk) gives {force_N / spread:.1f} kN/m over its "
+            f"45° spread of {mm_to_m(spread):.2f} m, more than {CONCENTRATION_RATIO:g} × "
+            f"the wall's average {average:.1f} kN/m: the strip is designed for the even "
+            "spread; check local bearing in the wall (spec 21)"
+        )
+
     for line in takedown.lines:
         storey = storeys[line.line.storey_id]
         height = storey.level_mm + storey.height_mm - bottom
@@ -58,14 +73,13 @@ def concentrated_reactions(project: Project, takedown: Takedown, wall: Wall) -> 
             if holder.kind != "wall" or holder.element_id != wall.id or node not in along:
                 continue
             force = sum(r.design_N for r in reaction.by_source)
-            spread = min(along[node], height) + min(length - along[node], height)
-            if spread <= 0 or force / spread <= CONCENTRATION_RATIO * average:
-                continue
-            found.append(
-                f"{wall.id}: the reaction of {line.line.id} at {node} on {storey.name} "
-                f"({n_to_kn(force):.1f} kN, Gk + Qk) gives {force / spread:.1f} kN/m over its "
-                f"45° spread of {mm_to_m(spread):.2f} m, more than {CONCENTRATION_RATIO:g} × "
-                f"the wall's average {average:.1f} kN/m: the strip is designed for the even "
-                "spread; check local bearing in the wall (spec 21)"
-            )
+            check(force, node, height, f"the reaction of {line.line.id}", storey.name)
+    for column in (e for e in project.elements if isinstance(e, Column)):
+        start = min(order.index(column.storey_from), order.index(column.storey_to))
+        if column.node not in along or not low < start <= high + 1:
+            continue  # a column standing on the wall: its base enters at its lowest floor
+        storey = storeys[order[start]]
+        section = takedown.section(column.id, storey.id)
+        what = f"column {column.id} standing on it"
+        check(section.gk_N + section.qk_N, column.node, storey.level_mm - bottom, what, storey.name)
     return tuple(found)

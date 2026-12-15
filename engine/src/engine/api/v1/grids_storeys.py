@@ -469,17 +469,14 @@ def _foundation_out(
         id=f.id,
         label_text=f.id,
         type_text=f.foundation_type,
-        note_text=(
-            f"{plan.size_mm[0]:g} × {plan.size_mm[1]:g} × {plan.size_mm[2]:g}"
-            if plan.size_mm
-            else NOT_SIZED_NOTE
-        ),
+        note_text=plan.note_text or NOT_SIZED_NOTE,
         foundation_type=f.foundation_type,
         supports=list(f.supports),
         soil_ref=f.soil_ref,
         soil_text=soil.name,
         storey_id=plan.storey_id,
         outlines=[[_point(p) for p in outline] for outline in plan.outlines],
+        outline_roles=list(plan.roles),
         label_point=_point(plan.label_point),
         text_angle_deg=round(plan.text_angle_deg, DIRECTION_DECIMALS) + 0.0,
         status=status.get(f.id, "not_designed"),

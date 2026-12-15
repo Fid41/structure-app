@@ -85,7 +85,17 @@ EDITABLE_FIELDS: dict[str, frozenset[str]] = {
     "beam": frozenset({"b_mm", "h_mm", "flange", "bars", "link_legs"}),
     "slab": frozenset({"slab_type", "thickness_mm", "cantilever", "edge_overrides"}),
     "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
-    "foundation": frozenset({"foundation_type", "soil_ref", "size", "bars", "strap_beam"}),
+    "foundation": frozenset(
+        {
+            "foundation_type",
+            "soil_ref",
+            "size",
+            "bars",
+            "strap_beam",
+            "interior_size",
+            "interior_bars",
+        }
+    ),
 }
 
 
@@ -549,7 +559,7 @@ def set_property(
         try:
             if isinstance(element, Column) and field in ("bars", "link_mm"):
                 given = _column_storeys(project, element, field, value)
-            elif isinstance(element, Foundation) and field == "bars":
+            elif isinstance(element, Foundation) and field in ("bars", "interior_bars"):
                 given = _spaced_bars(project, value)
             else:
                 given = _bar_labels(project, value) if field == "bars" else value
