@@ -190,6 +190,7 @@ describe("explorer Foundations section (unit 3.5f)", () => {
       "foundations/strips",
       "foundations/strips/F3",
       "foundations/combined",
+      "foundations/straps",
     ]);
     expect(row("foundations")).toHaveTextContent("Foundations3");
     expect(row("foundations/soils")).toHaveTextContent("Soil profiles2");
@@ -198,6 +199,7 @@ describe("explorer Foundations section (unit 3.5f)", () => {
     expect(row("foundations/pads/F1")).toHaveTextContent("F1C1 · SOIL1");
     expect(row("foundations/strips")).toHaveTextContent("Strips1");
     expect(row("foundations/combined")).toHaveTextContent("Combined0");
+    expect(row("foundations/straps")).toHaveTextContent("Straps0");
     expect(row("foundations/pads/F1")).toHaveAttribute("aria-level", "4");
   });
 

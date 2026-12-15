@@ -388,7 +388,7 @@ class _Builder:
     def _on_pad(self, column_id: str) -> bool:
         return any(
             isinstance(e, Foundation)
-            and e.foundation_type in ("pad", "combined")
+            and e.foundation_type in ("pad", "combined", "strap")
             and column_id in e.supports
             for e in self.project.elements
         )

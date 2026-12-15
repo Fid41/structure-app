@@ -313,6 +313,18 @@
                     "storey_id": null,
                     "visible": null,
                     "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
                   }
                 ]
               }
@@ -461,7 +473,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             }
           ],
           "loads": {
@@ -691,6 +704,18 @@
                     "storey_id": null,
                     "visible": null,
                     "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
                   }
                 ]
               }
@@ -888,7 +913,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -900,7 +926,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             }
           ],
           "loads": {
@@ -1136,6 +1163,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -1381,7 +1420,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -1393,7 +1433,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -1405,7 +1446,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             }
           ],
           "loads": {
@@ -1653,6 +1695,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -1940,7 +1994,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -1952,7 +2007,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -1964,7 +2020,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -1976,7 +2033,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             }
           ],
           "loads": {
@@ -2236,6 +2294,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -2561,7 +2631,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -2573,7 +2644,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -2585,7 +2657,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -2597,7 +2670,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -2883,6 +2957,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -3260,7 +3346,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -3272,7 +3359,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -3284,7 +3372,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -3296,7 +3385,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -3607,6 +3697,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -4035,7 +4137,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -4047,7 +4150,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -4059,7 +4163,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -4071,7 +4176,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -4407,6 +4513,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -4886,7 +5004,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -4898,7 +5017,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -4910,7 +5030,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -4922,7 +5043,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -5283,6 +5405,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -5849,7 +5983,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -5861,7 +5996,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -5873,7 +6009,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -5885,7 +6022,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -6274,6 +6412,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -6957,7 +7107,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -6969,7 +7120,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -6981,7 +7133,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -6993,7 +7146,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -7383,6 +7537,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -8064,7 +8230,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -8076,7 +8243,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -8088,7 +8256,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -8100,7 +8269,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -8506,6 +8676,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -9189,7 +9371,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -9201,7 +9384,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -9213,7 +9397,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -9225,7 +9410,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -9645,6 +9831,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -10329,7 +10527,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -10341,7 +10540,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -10353,7 +10553,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -10365,7 +10566,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -10808,6 +11010,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -11511,7 +11725,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -11523,7 +11738,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -11535,7 +11751,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -11547,7 +11764,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -11625,7 +11843,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -11636,7 +11855,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -11647,7 +11867,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -11658,7 +11879,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -12083,6 +12305,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -12953,7 +13187,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -12965,7 +13200,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -12977,7 +13213,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -12989,7 +13226,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -13067,7 +13305,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -13078,7 +13317,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -13089,7 +13329,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -13100,7 +13341,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -13525,6 +13767,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -14434,7 +14688,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -14446,7 +14701,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -14458,7 +14714,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -14470,7 +14727,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -14548,7 +14806,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -14559,7 +14818,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -14570,7 +14830,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -14581,7 +14842,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -16383,7 +16645,7 @@
             {
               "element_id": "F1",
               "status": "pass",
-              "input_hash": "7fb2e18f06bd470ba4e053ab544530a99842f1ea261110e597b3a8f2e960c256",
+              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -16410,7 +16672,7 @@
             {
               "element_id": "F2",
               "status": "pass",
-              "input_hash": "068447b079b0339d8b44b8ce775ffc8b9ef1f7c4ceb08969901781a53a0771e1",
+              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -16437,7 +16699,7 @@
             {
               "element_id": "F3",
               "status": "pass",
-              "input_hash": "25bbf0b4736273603eb80aa3c8c80123d29ab6d92275d86169a4f074ce046ebd",
+              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -16464,7 +16726,7 @@
             {
               "element_id": "F4",
               "status": "pass",
-              "input_hash": "65016ba7a34ed5ba5cfccc214f923c2a06b1a76a648f0a8bd0c917835805855b",
+              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -16858,6 +17120,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -18823,7 +19097,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -18835,7 +19110,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -18847,7 +19123,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -18859,7 +19136,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -18937,7 +19215,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -18948,7 +19227,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -18959,7 +19239,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -18970,7 +19251,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -20772,7 +21054,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fb2e18f06bd470ba4e053ab544530a99842f1ea261110e597b3a8f2e960c256",
+              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -20799,7 +21081,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "068447b079b0339d8b44b8ce775ffc8b9ef1f7c4ceb08969901781a53a0771e1",
+              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -20826,7 +21108,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "25bbf0b4736273603eb80aa3c8c80123d29ab6d92275d86169a4f074ce046ebd",
+              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -20853,7 +21135,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "65016ba7a34ed5ba5cfccc214f923c2a06b1a76a648f0a8bd0c917835805855b",
+              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -21031,7 +21313,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -21043,7 +21326,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -21055,7 +21339,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -21067,7 +21352,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -21145,7 +21431,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -21156,7 +21443,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -21167,7 +21455,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -21178,7 +21467,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -22980,7 +23270,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fb2e18f06bd470ba4e053ab544530a99842f1ea261110e597b3a8f2e960c256",
+              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -23007,7 +23297,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "068447b079b0339d8b44b8ce775ffc8b9ef1f7c4ceb08969901781a53a0771e1",
+              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -23034,7 +23324,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "25bbf0b4736273603eb80aa3c8c80123d29ab6d92275d86169a4f074ce046ebd",
+              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -23061,7 +23351,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "65016ba7a34ed5ba5cfccc214f923c2a06b1a76a648f0a8bd0c917835805855b",
+              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -23455,6 +23745,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -24378,7 +24680,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -24390,7 +24693,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -24402,7 +24706,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -24414,7 +24719,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -24496,7 +24802,8 @@
                 "width_mm": null,
                 "thickness_mm": null
               },
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -24507,7 +24814,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -24518,7 +24826,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -24529,7 +24838,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -26331,7 +26641,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fb2e18f06bd470ba4e053ab544530a99842f1ea261110e597b3a8f2e960c256",
+              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -26358,7 +26668,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "068447b079b0339d8b44b8ce775ffc8b9ef1f7c4ceb08969901781a53a0771e1",
+              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -26385,7 +26695,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "25bbf0b4736273603eb80aa3c8c80123d29ab6d92275d86169a4f074ce046ebd",
+              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -26412,7 +26722,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "65016ba7a34ed5ba5cfccc214f923c2a06b1a76a648f0a8bd0c917835805855b",
+              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -26806,6 +27116,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -27682,7 +28004,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -27694,7 +28017,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -27706,7 +28030,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -27718,7 +28043,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -27800,7 +28126,8 @@
                 "width_mm": 800.0,
                 "thickness_mm": null
               },
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -27811,7 +28138,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -27822,7 +28150,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -27833,7 +28162,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -29635,7 +29965,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fb2e18f06bd470ba4e053ab544530a99842f1ea261110e597b3a8f2e960c256",
+              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -29662,7 +29992,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "068447b079b0339d8b44b8ce775ffc8b9ef1f7c4ceb08969901781a53a0771e1",
+              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -29689,7 +30019,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "25bbf0b4736273603eb80aa3c8c80123d29ab6d92275d86169a4f074ce046ebd",
+              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -29716,7 +30046,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "65016ba7a34ed5ba5cfccc214f923c2a06b1a76a648f0a8bd0c917835805855b",
+              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -30110,6 +30440,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -30986,7 +31328,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -30998,7 +31341,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -31010,7 +31354,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -31022,7 +31367,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -31104,7 +31450,8 @@
                 "width_mm": 800.0,
                 "thickness_mm": 300.0
               },
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -31115,7 +31462,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -31126,7 +31474,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -31137,7 +31486,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -32939,7 +33289,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fb2e18f06bd470ba4e053ab544530a99842f1ea261110e597b3a8f2e960c256",
+              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -32966,7 +33316,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "068447b079b0339d8b44b8ce775ffc8b9ef1f7c4ceb08969901781a53a0771e1",
+              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -32993,7 +33343,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "25bbf0b4736273603eb80aa3c8c80123d29ab6d92275d86169a4f074ce046ebd",
+              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -33020,7 +33370,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "65016ba7a34ed5ba5cfccc214f923c2a06b1a76a648f0a8bd0c917835805855b",
+              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -33414,6 +33764,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -34279,7 +34641,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -34291,7 +34654,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -34303,7 +34667,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -34315,7 +34680,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -34397,7 +34763,8 @@
                 "width_mm": 800.0,
                 "thickness_mm": 300.0
               },
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -34408,7 +34775,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -34419,7 +34787,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -34430,7 +34799,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -36232,7 +36602,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fb2e18f06bd470ba4e053ab544530a99842f1ea261110e597b3a8f2e960c256",
+              "input_hash": "064f20a7e130c681ebb8e28a272d62c17a2e3d3f4875936c68b8f3731f3c3f93",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -36259,7 +36629,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "068447b079b0339d8b44b8ce775ffc8b9ef1f7c4ceb08969901781a53a0771e1",
+              "input_hash": "c7b3e38c6737a2137a8057d827fa60ff9963079824a39b7c573512a91f7fbc61",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -36286,7 +36656,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "25bbf0b4736273603eb80aa3c8c80123d29ab6d92275d86169a4f074ce046ebd",
+              "input_hash": "d1419b576dcac22c15b36e2cea03dfcc38480f3b8f52099662e8c9e5c08d1901",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -36313,7 +36683,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "65016ba7a34ed5ba5cfccc214f923c2a06b1a76a648f0a8bd0c917835805855b",
+              "input_hash": "9259a7c9bb6e85e3a4f580413394c20718fc9bc49f62a3073c9271ecc1c8bcc3",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -36707,6 +37077,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -37653,7 +38035,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -37665,7 +38048,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -37677,7 +38061,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -37689,7 +38074,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -37771,7 +38157,8 @@
                 "width_mm": 800.0,
                 "thickness_mm": 300.0
               },
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -37782,7 +38169,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -37793,7 +38181,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -37804,7 +38193,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -39606,7 +39996,7 @@
             {
               "element_id": "F1",
               "status": "fail",
-              "input_hash": "7fc818b3173e6aea10a459bbfba22020d489783da581c9aca07fbe84370e704f",
+              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -39674,7 +40064,7 @@
             {
               "element_id": "F2",
               "status": "pass",
-              "input_hash": "7712409b94f6d4725dcd787c4c06dd79cd3a323aadb25c4b8c60aa748dc0847b",
+              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -39701,7 +40091,7 @@
             {
               "element_id": "F3",
               "status": "pass",
-              "input_hash": "0a2014df6d94b1ad167b7f5ac91b2ebbebee4f797936c01d688d856bbe6f1c92",
+              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -39728,7 +40118,7 @@
             {
               "element_id": "F4",
               "status": "pass",
-              "input_hash": "029e4cfa1aac4700758abe81657eee661fff28391601775b7c165e04f2b2b4b1",
+              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -40122,6 +40512,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -42006,7 +42408,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -42018,7 +42421,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -42030,7 +42434,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -42042,7 +42447,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -42124,7 +42530,8 @@
                 "width_mm": 900.0,
                 "thickness_mm": 300.0
               },
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -42135,7 +42542,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -42146,7 +42554,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -42157,7 +42566,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -43959,7 +44369,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fc818b3173e6aea10a459bbfba22020d489783da581c9aca07fbe84370e704f",
+              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -44027,7 +44437,7 @@
             {
               "element_id": "F2",
               "status": "pass",
-              "input_hash": "7712409b94f6d4725dcd787c4c06dd79cd3a323aadb25c4b8c60aa748dc0847b",
+              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -44054,7 +44464,7 @@
             {
               "element_id": "F3",
               "status": "pass",
-              "input_hash": "0a2014df6d94b1ad167b7f5ac91b2ebbebee4f797936c01d688d856bbe6f1c92",
+              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -44081,7 +44491,7 @@
             {
               "element_id": "F4",
               "status": "pass",
-              "input_hash": "029e4cfa1aac4700758abe81657eee661fff28391601775b7c165e04f2b2b4b1",
+              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -44475,6 +44885,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -45418,7 +45840,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -45430,7 +45853,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -45442,7 +45866,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -45454,7 +45879,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -45542,7 +45968,8 @@
                   "spacing_mm": 200.0
                 },
                 "y": null
-              }
+              },
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -45553,7 +45980,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -45564,7 +45992,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -45575,7 +46004,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -47377,7 +47807,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fc818b3173e6aea10a459bbfba22020d489783da581c9aca07fbe84370e704f",
+              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -47445,7 +47875,7 @@
             {
               "element_id": "F2",
               "status": "pass",
-              "input_hash": "7712409b94f6d4725dcd787c4c06dd79cd3a323aadb25c4b8c60aa748dc0847b",
+              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -47472,7 +47902,7 @@
             {
               "element_id": "F3",
               "status": "pass",
-              "input_hash": "0a2014df6d94b1ad167b7f5ac91b2ebbebee4f797936c01d688d856bbe6f1c92",
+              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -47499,7 +47929,7 @@
             {
               "element_id": "F4",
               "status": "pass",
-              "input_hash": "029e4cfa1aac4700758abe81657eee661fff28391601775b7c165e04f2b2b4b1",
+              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -47893,6 +48323,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -48762,7 +49204,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -48774,7 +49217,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -48786,7 +49230,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -48798,7 +49243,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -48886,7 +49332,8 @@
                   "spacing_mm": 200.0
                 },
                 "y": null
-              }
+              },
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -48897,7 +49344,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -48908,7 +49356,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -48919,7 +49368,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -50721,7 +51171,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fc818b3173e6aea10a459bbfba22020d489783da581c9aca07fbe84370e704f",
+              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -50789,7 +51239,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "7712409b94f6d4725dcd787c4c06dd79cd3a323aadb25c4b8c60aa748dc0847b",
+              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -50816,7 +51266,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "0a2014df6d94b1ad167b7f5ac91b2ebbebee4f797936c01d688d856bbe6f1c92",
+              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -50843,7 +51293,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "029e4cfa1aac4700758abe81657eee661fff28391601775b7c165e04f2b2b4b1",
+              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -51237,6 +51687,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,
@@ -52102,7 +52564,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -52114,7 +52577,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -52126,7 +52590,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "column",
@@ -52138,7 +52603,8 @@
               "h_mm": 300.0,
               "angle_deg": 0.0,
               "bars": [],
-              "link_mm": []
+              "link_mm": [],
+              "boundary_side": null
             },
             {
               "kind": "beam",
@@ -52226,7 +52692,8 @@
                   "spacing_mm": 200.0
                 },
                 "y": null
-              }
+              },
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -52237,7 +52704,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -52248,7 +52716,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             },
             {
               "kind": "foundation",
@@ -52259,7 +52728,8 @@
               ],
               "soil_ref": "SP1",
               "size": null,
-              "bars": null
+              "bars": null,
+              "strap_beam": null
             }
           ],
           "loads": {
@@ -54061,7 +54531,7 @@
             {
               "element_id": "F1",
               "status": "out_of_date",
-              "input_hash": "7fc818b3173e6aea10a459bbfba22020d489783da581c9aca07fbe84370e704f",
+              "input_hash": "e1b561a67ba5f8e9ab9d47cdd45c895e4b6aea85cb710ca3f8c60eb65d18593c",
               "run_status": "fail",
               "data": {
                 "kind": "foundation",
@@ -54129,7 +54599,7 @@
             {
               "element_id": "F2",
               "status": "out_of_date",
-              "input_hash": "7712409b94f6d4725dcd787c4c06dd79cd3a323aadb25c4b8c60aa748dc0847b",
+              "input_hash": "de54cf8aa3c6144d4741336c3d5e07038d7ee396d9ddb68255b5cffc759f3c30",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -54156,7 +54626,7 @@
             {
               "element_id": "F3",
               "status": "out_of_date",
-              "input_hash": "0a2014df6d94b1ad167b7f5ac91b2ebbebee4f797936c01d688d856bbe6f1c92",
+              "input_hash": "17f74cc0ffd9fc6a366509fcec332028d80b09ebb09bf8f34d9a3cd859187c08",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -54183,7 +54653,7 @@
             {
               "element_id": "F4",
               "status": "out_of_date",
-              "input_hash": "029e4cfa1aac4700758abe81657eee661fff28391601775b7c165e04f2b2b4b1",
+              "input_hash": "10bd9cbbedeaa2a0cd2f371f671ea4dd464f98f1fac907144fc579f39d64d71f",
               "run_status": "pass",
               "data": {
                 "kind": "foundation",
@@ -54577,6 +55047,18 @@
                     "kind": "folder",
                     "icon": "combined_footings",
                     "label": "Combined",
+                    "detail": null,
+                    "count": 0,
+                    "select_key": null,
+                    "storey_id": null,
+                    "visible": null,
+                    "children": []
+                  },
+                  {
+                    "key": "foundations/straps",
+                    "kind": "folder",
+                    "icon": "combined_footings",
+                    "label": "Straps",
                     "detail": null,
                     "count": 0,
                     "select_key": null,

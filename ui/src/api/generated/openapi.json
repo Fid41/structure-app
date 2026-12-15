@@ -278,7 +278,8 @@
             "enum": [
               "pad",
               "strip",
-              "combined"
+              "combined",
+              "strap"
             ],
             "title": "Foundation Type",
             "type": "string"
@@ -1921,6 +1922,23 @@
             },
             "title": "Bars",
             "type": "array"
+          },
+          "boundary_side": {
+            "anyOf": [
+              {
+                "enum": [
+                  "+x",
+                  "-x",
+                  "+y",
+                  "-y"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Side"
           },
           "h_mm": {
             "exclusiveMinimum": 0.0,
@@ -3732,7 +3750,7 @@
       },
       "Foundation": {
         "additionalProperties": false,
-        "description": "Pad: one column; combined: two columns; strip: one or more walls. Every support\nreaches the lowest storey and sits on one foundation only (`Project` checks, spec 10\nstep 4). Plan size and thickness come from design (spec 22) unless the engineer gives\nthem (`size`, `bars`: checked, never replaced).",
+        "description": "Pad: one column; combined: two columns; strap: a boundary column (first) and an\ninterior column; strip: one or more walls. Every support\nreaches the lowest storey and sits on one foundation only (`Project` checks, spec 10\nstep 4). Plan size and thickness come from design (spec 22) unless the engineer gives\nthem (`size`, `bars`: checked, never replaced).",
         "properties": {
           "bars": {
             "anyOf": [
@@ -3748,7 +3766,8 @@
             "enum": [
               "pad",
               "strip",
-              "combined"
+              "combined",
+              "strap"
             ],
             "title": "Foundation Type",
             "type": "string"
@@ -3782,6 +3801,16 @@
             "pattern": "^\\S+$",
             "title": "Soil Ref",
             "type": "string"
+          },
+          "strap_beam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StrapBeam"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "supports": {
             "items": {
@@ -3991,7 +4020,8 @@
             "enum": [
               "pad",
               "strip",
-              "combined"
+              "combined",
+              "strap"
             ],
             "title": "Foundation Type",
             "type": "string"
@@ -9236,6 +9266,38 @@
           "top_mm"
         ],
         "title": "StoreyOut",
+        "type": "object"
+      },
+      "StrapBeam": {
+        "additionalProperties": false,
+        "description": "The engineer's strap beam size (spec 22 step 2c): each one given is checked.",
+        "properties": {
+          "b_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B Mm"
+          },
+          "h_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Mm"
+          }
+        },
+        "title": "StrapBeam",
         "type": "object"
       },
       "SuggestionModel": {

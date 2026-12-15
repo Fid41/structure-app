@@ -15,7 +15,10 @@ from engine.model.base import Frozen, Id, Positive, Text, WholeMm, WholeMmOrZero
 # "irregular": a non-rectangular panel (unit 3.7); design refuses it (spec 19).
 SlabType = Literal["one_way", "two_way", "irregular"]
 FlangeKind = Literal["T", "L"]
-FoundationType = Literal["pad", "strip", "combined"]
+FoundationType = Literal["pad", "strip", "combined", "strap"]
+# Side of a column on a site boundary, in the plan axes of the column's grid (founder, spec 22
+# step 2c): the boundary lies beyond the column on that side.
+BoundarySide = Literal["+x", "-x", "+y", "-y"]
 AllowableBasis = Literal["gross", "net"]
 
 
@@ -213,6 +216,7 @@ class Column(Frozen):
     # per storey (founder, spec 20 step 2); a storey not listed is Auto
     bars: tuple[StoreyBars, ...] = ()
     link_mm: tuple[StoreyLink, ...] = ()
+    boundary_side: BoundarySide | None = None  # at a site boundary (spec 22 step 2c)
 
     @model_validator(mode="after")
     def _one_per_storey(self) -> Self:
@@ -264,8 +268,16 @@ class FoundationBars(Frozen):
     y: SpacedBars | None = None
 
 
+class StrapBeam(Frozen):
+    """The engineer's strap beam size (spec 22 step 2c): each one given is checked."""
+
+    b_mm: WholeMm | None = None
+    h_mm: WholeMm | None = None
+
+
 class Foundation(Frozen):
-    """Pad: one column; combined: two columns; strip: one or more walls. Every support
+    """Pad: one column; combined: two columns; strap: a boundary column (first) and an
+    interior column; strip: one or more walls. Every support
     reaches the lowest storey and sits on one foundation only (`Project` checks, spec 10
     step 4). Plan size and thickness come from design (spec 22) unless the engineer gives
     them (`size`, `bars`: checked, never replaced)."""
@@ -277,6 +289,7 @@ class Foundation(Frozen):
     soil_ref: Id
     size: FoundationSize | None = None
     bars: FoundationBars | None = None
+    strap_beam: StrapBeam | None = None
 
 
 Element = Annotated[Slab | Beam | Column | Wall | Foundation, Field(discriminator="kind")]

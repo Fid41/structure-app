@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from itertools import combinations, pairwise
 
 from engine.model.cantilever_slabs import polygons_overlap
+from engine.model.elements import Column, Foundation
 from engine.model.foundation_geometry import foundation_plans
 from engine.model.grid_geometry import Point
 from engine.validation.issues import Context, Issue, element_keys
@@ -57,5 +58,36 @@ def pads_too_close(ctx: Context) -> list[Issue]:
             rule = "FOOTING_TOO_CLOSE"
         issues.append(
             Issue(rule, "warning", keys, one.storey_id, message, FIX, extent=ctx.extent(ids))
+        )
+    return issues
+
+
+BOUNDARY_FIX = "Use a strap footing (boundary column first) or a combined footing."
+
+
+def boundary_column_on_pad(ctx: Context) -> list[Issue]:
+    """A column at a site boundary on a plain pad (spec 22 step 2c): the pad would be
+    eccentric; eccentric single pads are not designed in v1."""
+    columns = {e.id: e for e in ctx.project.elements if isinstance(e, Column)}
+    lowest = ctx.project.storeys[0].id if ctx.project.storeys else None
+    issues: list[Issue] = []
+    for f in ctx.project.elements:
+        if not isinstance(f, Foundation) or f.foundation_type != "pad":
+            continue
+        column = columns.get(f.supports[0])
+        if column is None or column.boundary_side is None:
+            continue
+        message = f"{column.id} is at the site boundary: use a strap or combined footing"
+        keys = (*element_keys(f.id), *element_keys(column.id))
+        issues.append(
+            Issue(
+                "BOUNDARY_COLUMN_ON_PAD",
+                "warning",
+                keys,
+                lowest,
+                message,
+                BOUNDARY_FIX,
+                extent=ctx.extent((f.id,)),
+            )
         )
     return issues

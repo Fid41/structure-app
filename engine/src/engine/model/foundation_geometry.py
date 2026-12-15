@@ -70,7 +70,7 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
             column = supports[0]
             assert isinstance(column, Column)
             outlines, label, angle = _pad(column, nodes[column.node], sizes.get(e.id))
-        elif e.foundation_type == "combined":
+        elif e.foundation_type in ("combined", "strap"):
             first, second = supports
             assert isinstance(first, Column) and isinstance(second, Column)
             outlines, label, angle = _combined(first, second, nodes)

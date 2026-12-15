@@ -40,6 +40,8 @@ DESIGN_ONLY_SLAB_FIELDS = frozenset({"edge_overrides"})
 # A column's per-storey bars and links are its own design inputs (spec 20 step 2): they mark
 # the column alone, not what it loads.
 DESIGN_ONLY_COLUMN_FIELDS = frozenset({"bars", "link_mm"})
+# A column's site boundary side is read by its foundation's design only (spec 22 step 2c).
+FOUNDATION_ONLY_COLUMN_FIELDS = frozenset({"boundary_side"})
 JsonObject = dict[str, object]
 
 
@@ -75,7 +77,7 @@ def dependency_graph(project: Project) -> DependencyGraph:
         design_only = (
             DESIGN_ONLY_SLAB_FIELDS
             if isinstance(e, Slab)
-            else DESIGN_ONLY_COLUMN_FIELDS
+            else DESIGN_ONLY_COLUMN_FIELDS | FOUNDATION_ONLY_COLUMN_FIELDS
             if isinstance(e, Column)
             else None
         )
@@ -93,7 +95,11 @@ def dependency_graph(project: Project) -> DependencyGraph:
     def geometry(e: Element) -> JsonObject:
         """What a supported element's design uses of a support: its record (without a
         column's own design-only inputs) and plan nodes."""
-        exclude = set(DESIGN_ONLY_COLUMN_FIELDS) if isinstance(e, Column) else None
+        exclude = (
+            set(DESIGN_ONLY_COLUMN_FIELDS | FOUNDATION_ONLY_COLUMN_FIELDS)
+            if isinstance(e, Column)
+            else None
+        )
         data: JsonObject = {"record": e.model_dump(mode="json", exclude=exclude)}
         if isinstance(e, Beam | Column | Wall):
             data["nodes"] = [nodes[n] for n in _element_nodes(e)]
@@ -169,7 +175,10 @@ def dependency_graph(project: Project) -> DependencyGraph:
                 "detailing": column_detailing,
             }
         elif isinstance(e, Foundation):
-            local[e.id] = {"detailing": foundation_detailing}
+            local[e.id] = {
+                "detailing": foundation_detailing,
+                "boundary": [getattr(elements.get(s), "boundary_side", None) for s in e.supports],
+            }
     # What a column stands on at the base sets its base end condition (spec 22 step 1a,
     # BS 8110 cl. 3.8.1.6.2): the foundation's type, not its size (no cycle: the foundation
     # is downstream of the column through the load).

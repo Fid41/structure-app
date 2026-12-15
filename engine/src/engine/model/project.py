@@ -152,6 +152,7 @@ class Project(Frozen):
         _no_overlapping_walls(self.elements, node_map, [s.id for s in self.storeys])
         _no_duplicate_slabs(self.elements)
         _foundation_supports(self.elements, [s.id for s in self.storeys])
+        _straps_cross_the_boundary(self)
         _underlays_known(self, storeys, nodes)
 
         _loads_valid(self, elements, storeys)
@@ -366,11 +367,13 @@ def _no_duplicate_slabs(elements: Sequence[Element]) -> None:
             seen[key] = e.id
 
 
+STRAP_ANGLE_TOLERANCE_deg = 10.0  # practice (founder, spec 22 step 2c), VERIFY
 # Supports each foundation type takes (spec 10 step 4, founder): (kind, how many; None = any).
 FOUNDATION_SUPPORTS: dict[str, tuple[type[Column] | type[Wall], int | None, str]] = {
     "pad": (Column, 1, "a pad sits under one column"),
     "combined": (Column, 2, "a combined footing sits under two columns"),
     "strip": (Wall, None, "a strip footing sits under walls"),
+    "strap": (Column, 2, "a strap footing sits under a boundary column and an interior column"),
 }
 
 
@@ -407,6 +410,56 @@ def _foundation_supports(elements: Sequence[Element], storey_order: list[str]) -
                     " (one foundation per column or wall)"
                 )
             taken[support_id] = e.id
+
+
+def _straps_cross_the_boundary(project: "Project") -> None:
+    """A strap's first column is on a site boundary and the strap runs from it inward, within
+    `STRAP_ANGLE_TOLERANCE_deg` of the boundary normal (spec 22 step 2c)."""
+    by_id = {e.id: e for e in project.elements}
+    for e in project.elements:
+        if not isinstance(e, Foundation) or e.foundation_type != "strap":
+            continue
+        first, second = (by_id[s] for s in e.supports)
+        assert isinstance(first, Column) and isinstance(second, Column)
+        if first.boundary_side is None:
+            raise ValueError(f"{e.id}: a strap footing needs {first.id} at a site boundary")
+        inward = boundary_normal(project, first)
+        a, b = (next(n for n in project.nodes if n.id == c.node) for c in (first, second))
+        dx, dy = b.x_mm - a.x_mm, b.y_mm - a.y_mm
+        angle = math.degrees(
+            math.atan2(dx * inward[1] - dy * inward[0], dx * inward[0] + dy * inward[1])
+        )
+        if abs(angle) > STRAP_ANGLE_TOLERANCE_deg:
+            raise ValueError(
+                f"{e.id}: the strap from {first.id} to {second.id} must run away from the "
+                f"boundary ({first.boundary_side}), within {STRAP_ANGLE_TOLERANCE_deg:g}° of its "
+                f"normal (got {abs(angle):.1f}°)"
+            )
+
+
+def grid_angle_deg(project: "Project", node_id: str) -> float:
+    """The angle of the grid the node lies on: the grid with the most lines through the
+    node (an intersection beats a single line), the first on a tie; 0 off every grid."""
+    node = next(n for n in project.nodes if n.id == node_id)
+    grids = {g.id: g for g in project.grids}
+    counts = Counter(ref.grid_id for ref in node.grid_lines if ref.grid_id in grids)
+    if not counts:
+        return 0.0
+    return grids[max(counts, key=lambda g: counts[g])].angle_deg
+
+
+def boundary_normal(project: "Project", column: Column) -> tuple[float, float]:
+    """Unit plan vector pointing away from the column's site boundary (inward), from its
+    side in the plan axes of the column's grid."""
+    side = column.boundary_side or "+x"
+    angle = math.radians(grid_angle_deg(project, column.node))
+    ux, uy = (
+        (math.cos(angle), math.sin(angle))
+        if side[1] == "x"
+        else (-math.sin(angle), math.cos(angle))
+    )
+    sign = -1.0 if side[0] == "+" else 1.0
+    return sign * ux, sign * uy
 
 
 def _storey_refs(e: Element) -> tuple[str, ...]:

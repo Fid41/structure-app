@@ -91,6 +91,7 @@ _FOUNDATION_FOLDERS: tuple[tuple[FoundationType, str, NodeIcon, str, NodeIcon], 
     ("pad", "pads", "pads", "Pads", "pad"),
     ("strip", "strips", "strips", "Strips", "strip"),
     ("combined", "combined", "combined_footings", "Combined", "combined_footing"),
+    ("strap", "straps", "combined_footings", "Straps", "combined_footing"),
 )
 _ELEMENT_ICON: dict[ElementFolder, NodeIcon] = {
     "columns": "column",

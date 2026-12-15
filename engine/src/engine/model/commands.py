@@ -25,7 +25,6 @@ for the undo history and the ids it created. Rules:
 import itertools
 import math
 import re
-from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
@@ -58,7 +57,7 @@ from engine.model.geometry import Grid, GridLineRef, Node
 from engine.model.grid_geometry import Point
 from engine.model.node_follow import grid_local
 from engine.model.panels import detect_panels, matching, panel_at, slab_panel, type_problem
-from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
+from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project, grid_angle_deg
 from engine.validation.cantilevers import is_cantilever, is_held, unsupported_message
 
 COLUMN_PREFIX = "C"
@@ -72,12 +71,21 @@ NODE_PREFIX = "N"
 # Fields `set_property` may change, per element kind (multi-select edit, spec 10).
 EDITABLE_FIELDS: dict[str, frozenset[str]] = {
     "column": frozenset(
-        {"b_mm", "h_mm", "angle_deg", "storey_from", "storey_to", "bars", "link_mm"}
+        {
+            "b_mm",
+            "h_mm",
+            "angle_deg",
+            "storey_from",
+            "storey_to",
+            "bars",
+            "link_mm",
+            "boundary_side",
+        }
     ),
     "beam": frozenset({"b_mm", "h_mm", "flange", "bars", "link_legs"}),
     "slab": frozenset({"slab_type", "thickness_mm", "cantilever", "edge_overrides"}),
     "wall": frozenset({"thickness_mm", "is_core", "storey_from", "storey_to"}),
-    "foundation": frozenset({"foundation_type", "soil_ref", "size", "bars"}),
+    "foundation": frozenset({"foundation_type", "soil_ref", "size", "bars", "strap_beam"}),
 }
 
 
@@ -239,13 +247,7 @@ def _grid_angle_deg(project: Project, node_id: str) -> float:
     """The angle of the grid the node lies on, in (-90, 90]: the grid with the most lines
     through the node (an intersection beats a single line), the first on a tie; 0 off
     every grid."""
-    node = next(n for n in project.nodes if n.id == node_id)
-    grids = {g.id: g for g in project.grids}
-    counts = Counter(ref.grid_id for ref in node.grid_lines if ref.grid_id in grids)
-    if not counts:
-        return 0.0
-    grid_id = max(counts, key=lambda g: counts[g])  # first-seen wins a tie
-    return quarter_turned(grids[grid_id].angle_deg, 0)
+    return quarter_turned(grid_angle_deg(project, node_id), 0)
 
 
 def quarter_turned(angle_deg: float, quarter_turns: int) -> float:

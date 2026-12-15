@@ -1252,7 +1252,7 @@ export interface components {
              * Foundation Type
              * @enum {string}
              */
-            foundation_type: "pad" | "strip" | "combined";
+            foundation_type: "pad" | "strip" | "combined" | "strap";
             /** Soil Ref */
             soil_ref: string;
             /** Supports */
@@ -1906,6 +1906,8 @@ export interface components {
              * @default []
              */
             bars: components["schemas"]["StoreyBars"][];
+            /** Boundary Side */
+            boundary_side?: ("+x" | "-x" | "+y" | "-y") | null;
             /** H Mm */
             h_mm: number;
             /** Id */
@@ -2694,7 +2696,8 @@ export interface components {
         };
         /**
          * Foundation
-         * @description Pad: one column; combined: two columns; strip: one or more walls. Every support
+         * @description Pad: one column; combined: two columns; strap: a boundary column (first) and an
+         *     interior column; strip: one or more walls. Every support
          *     reaches the lowest storey and sits on one foundation only (`Project` checks, spec 10
          *     step 4). Plan size and thickness come from design (spec 22) unless the engineer gives
          *     them (`size`, `bars`: checked, never replaced).
@@ -2705,7 +2708,7 @@ export interface components {
              * Foundation Type
              * @enum {string}
              */
-            foundation_type: "pad" | "strip" | "combined";
+            foundation_type: "pad" | "strip" | "combined" | "strap";
             /** Id */
             id: string;
             /**
@@ -2716,6 +2719,7 @@ export interface components {
             size?: components["schemas"]["FoundationSize"] | null;
             /** Soil Ref */
             soil_ref: string;
+            strap_beam?: components["schemas"]["StrapBeam"] | null;
             /** Supports */
             supports: string[];
         };
@@ -2796,7 +2800,7 @@ export interface components {
              * Foundation Type
              * @enum {string}
              */
-            foundation_type: "pad" | "strip" | "combined";
+            foundation_type: "pad" | "strip" | "combined" | "strap";
             /** Id */
             id: string;
             label_point: components["schemas"]["PointOut"];
@@ -4868,6 +4872,16 @@ export interface components {
             name: string;
             /** Top Mm */
             top_mm: number;
+        };
+        /**
+         * StrapBeam
+         * @description The engineer's strap beam size (spec 22 step 2c): each one given is checked.
+         */
+        StrapBeam: {
+            /** B Mm */
+            b_mm?: number | null;
+            /** H Mm */
+            h_mm?: number | null;
         };
         /**
          * SuggestionModel

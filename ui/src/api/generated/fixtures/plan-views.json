@@ -103,6 +103,18 @@
               "storey_id": null,
               "visible": null,
               "children": []
+            },
+            {
+              "key": "foundations/straps",
+              "kind": "folder",
+              "icon": "combined_footings",
+              "label": "Straps",
+              "detail": null,
+              "count": 0,
+              "select_key": null,
+              "storey_id": null,
+              "visible": null,
+              "children": []
             }
           ]
         }
@@ -1059,6 +1071,18 @@
               "kind": "folder",
               "icon": "combined_footings",
               "label": "Combined",
+              "detail": null,
+              "count": 0,
+              "select_key": null,
+              "storey_id": null,
+              "visible": null,
+              "children": []
+            },
+            {
+              "key": "foundations/straps",
+              "kind": "folder",
+              "icon": "combined_footings",
+              "label": "Straps",
               "detail": null,
               "count": 0,
               "select_key": null,
@@ -2027,6 +2051,18 @@
               "storey_id": null,
               "visible": null,
               "children": []
+            },
+            {
+              "key": "foundations/straps",
+              "kind": "folder",
+              "icon": "combined_footings",
+              "label": "Straps",
+              "detail": null,
+              "count": 0,
+              "select_key": null,
+              "storey_id": null,
+              "visible": null,
+              "children": []
             }
           ]
         }
@@ -2881,6 +2917,18 @@
               "kind": "folder",
               "icon": "combined_footings",
               "label": "Combined",
+              "detail": null,
+              "count": 0,
+              "select_key": null,
+              "storey_id": null,
+              "visible": null,
+              "children": []
+            },
+            {
+              "key": "foundations/straps",
+              "kind": "folder",
+              "icon": "combined_footings",
+              "label": "Straps",
               "detail": null,
               "count": 0,
               "select_key": null,
@@ -3760,6 +3808,18 @@
               "kind": "folder",
               "icon": "combined_footings",
               "label": "Combined",
+              "detail": null,
+              "count": 0,
+              "select_key": null,
+              "storey_id": null,
+              "visible": null,
+              "children": []
+            },
+            {
+              "key": "foundations/straps",
+              "kind": "folder",
+              "icon": "combined_footings",
+              "label": "Straps",
               "detail": null,
               "count": 0,
               "select_key": null,
