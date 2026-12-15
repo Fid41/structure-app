@@ -121,7 +121,8 @@ def test_fixed_flush_end_leaves_a_trapezoidal_pressure_checked_for_no_tension() 
     z = cb.size_combined(CASE_B, 600, "c")
     assert z.length_mm == 4300
     assert z.centres_mm == (150, 4150)
-    expected = {1: (-800, 320.49, 112.81), 2: (-600, 248.02, 92.25)}
+    # |M| about the centroid: the moment is taken in its worse sense (founder, 2d)
+    expected = {1: (800, 320.49, 112.81), 2: (600, 248.02, 92.25)}
     for k, (m, q_max, q_min) in expected.items():
         assert step(z.steps, f"foundation.F1.sizing.sls{k}.e").value == pytest.approx(m, rel=REL)
         assert step(z.steps, f"foundation.F1.sizing.sls{k}.q_max").value == pytest.approx(
@@ -184,3 +185,37 @@ def test_refusals() -> None:
     soil = PadSoil("SP1", "Clay", 200, "gross", 18, None)
     with pytest.raises(DesignInputError, match="no founding depth"):
         cb.size_combined(cb.CombinedInputs(**{**CASE_A.__dict__, "soil": soil}), 600, "c")
+
+
+def with_moment(my_kNm: float) -> cb.CombinedInputs:
+    """Case A with a column moment along the footing on C1 (either sense)."""
+    i = CASE_A
+    c1 = i.columns[0]
+    loads = PadLoads(c1.loads.gk_N, c1.loads.qk_N, c1.loads.uls, 0, my_kNm * 1e6)
+    return cb.CombinedInputs(
+        i.element_id,
+        (cb.CombinedColumn("C1", 300, 300, loads), i.columns[1]),
+        i.spacing_mm,
+        i.soil,
+        i.concrete_unit_weight_kN_per_m3,
+        i.cover_mm,
+        i.bar_sizes_mm,
+        i.bar_mark,
+        given_mm=(None, 2350, 950),
+    )
+
+
+def test_column_moments_do_not_move_the_footing_and_the_worse_sense_governs() -> None:
+    """Founder (2d): placement on the axial resultant only. Case A, x̄ = 1200 × 4 / 2000 =
+    2.400 m, L 5100, centroid on x̄ (Σ N (x - x̄c) = 0); My 150 kN·m on C1 of either sign:
+    M = 0 + |150| = 150 kN·m, so q = P/A + 6 × 150 / (2.35 × 5.1²) for both signs."""
+    plus, minus, none = (cb.size_combined(with_moment(m), 950, "c") for m in (150, -150, 0))
+    assert plus.length_mm == minus.length_mm == none.length_mm == 5100
+    assert plus.centres_mm == minus.centres_mm == none.centres_mm
+    for k in (1, 2):
+        m = [step(z.steps, f"foundation.F1.sizing.sls{k}.e").value for z in (plus, minus)]
+        assert m == [pytest.approx(150, rel=REL)] * 2
+        q = [step(z.steps, f"foundation.F1.sizing.sls{k}.q_max").value for z in (plus, minus)]
+        q0 = step(none.steps, f"foundation.F1.sizing.sls{k}.q_max").value
+        assert isinstance(q0, float) and q[0] == q[1]
+        assert q[0] == pytest.approx(q0 + 6 * 150 / (2.35 * 5.1**2), rel=REL)

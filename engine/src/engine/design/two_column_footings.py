@@ -6,8 +6,9 @@ Footing axes: u from the first column's centre to the second's, v = u turned +90
 turned in plan gives its bounding dimensions along and across u. Column base moments are
 plan moment vectors about the column's own axes (`column_actions`); they are resolved into
 the footing's axes: about v (bending along the footing, + pushes the +u side down) and about
-u (across). The right-hand sense of the stored moments decides where a combined footing's
-resultant sits (VERIFY); a strap takes them only where they increase R1.
+u (across). Their sense is not trusted for placement: a combined footing sits on the axial
+resultant with the moments added in the worse sense; a strap takes them only where they
+increase R1 (founder).
 
 A combined footing whose column has a boundary side facing out along u is fixed flush at
 that column (end = half the column beyond its centre); a boundary across the footing, or at

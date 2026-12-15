@@ -3,8 +3,10 @@ geometry and analysis shared by both codes.
 
 Axes: x along the footing from column 1's centre to column 2's (spacing s), y across it.
 Column moments are given in footing axes: My bends along the footing (positive pushes the
-+x side down), Mx across it. Plan length: the resultant of the SLS loads (Gk + Qk, with the
-column moments) at the centroid, ends at least at the outer column faces, in 50 mm steps;
++x side down), Mx across it. Plan length: the resultant of the SLS axial loads (Gk + Qk) at
+the centroid; the column moments are not trusted to move it, but are added in the worse
+sense (both signs) to the moment about the centroid for bearing and no tension (founder,
+as straps), ends at least at the outer column faces, in 50 mm steps;
 the engineer may fix one end (a projection beyond that column's centre, e.g. flush at a site
 boundary), and then the length puts the centroid on the resultant where the far column allows.
 Width: smallest in 50 mm steps passing bearing and no tension for every SLS case, as pads.
@@ -124,9 +126,9 @@ def size_combined(i: CombinedInputs, thickness_mm: float, clause: str) -> Combin
         + (depth - thickness_mm) * soil.unit_weight_kN_per_m3
     ) * 1e-6
     overburden_MPa = depth * soil.unit_weight_kN_per_m3 * 1e-6 if soil.basis == "net" else 0.0
-    couples = sum(c.loads.My_Nmm for c in i.columns)
+    couples = sum(abs(c.loads.My_Nmm) for c in i.columns)  # in the worse sense
     n_sls = [c.loads.gk_N + c.loads.qk_N for c in i.columns]
-    x_r = (n_sls[1] * s + couples) / sum(n_sls)
+    x_r = n_sls[1] * s / sum(n_sls)
     left = _left_end(i, x_r)
     length = i.given_mm[0] or _length(i, x_r, left)
     if left is None:
@@ -143,7 +145,7 @@ def size_combined(i: CombinedInputs, thickness_mm: float, clause: str) -> Combin
     def fields(width_mm: float) -> list[tuple[str, float, float, float, float]]:
         out = []
         for name, (n1, n2) in sls:
-            m = n1 * (0 - x_c) + n2 * (s - x_c) + couples
+            m = abs(n1 * (0 - x_c) + n2 * (s - x_c)) + couples
             p = n1 + n2 + w_MPa * length * width_mm
             f = pressure(length, width_mm, p, mx, m)
             out.append((name, p, m, f.q_max_MPa, f.q_min_MPa))
@@ -422,13 +424,12 @@ def _steps(
             group=GROUP,
             title="Resultant of the SLS loads (Gk + Qk)",
             clause=clause,
-            formula="x̄ = (N2 s + ΣMy) / (N1 + N2), from the centre of " + c1.column_id,
-            template="x̄ = ({N2} × {s} + {M}) / ({N1} + {N2})",
+            formula="x̄ = N2 s / (N1 + N2), from the centre of " + c1.column_id,
+            template="x̄ = {N2} × {s} / ({N1} + {N2})",
             values={
                 "N1": n_to_kn(c1.loads.gk_N + c1.loads.qk_N),
                 "N2": n_to_kn(c2.loads.gk_N + c2.loads.qk_N),
                 "s": mm_to_m(i.spacing_mm),
-                "M": nmm_to_knm(c1.loads.My_Nmm + c2.loads.My_Nmm),
             },
             value=mm_to_m(x_r),
             unit="m",
@@ -474,7 +475,7 @@ def _steps(
                 group=GROUP,
                 title=f"Moment about the centroid, {name}",
                 clause=clause,
-                formula="M = Σ N (x - x̄c) + ΣMy",
+                formula="M = |Σ N (x - x̄c)| + Σ|My| (column moments in the worse sense)",
                 template="",
                 values={},
                 value=nmm_to_knm(m),
