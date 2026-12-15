@@ -7,11 +7,14 @@ import math
 from collections.abc import Sequence
 from itertools import combinations, pairwise
 
+from pydantic import JsonValue
+
 from engine.model.cantilever_slabs import polygons_overlap
 from engine.model.elements import Column, Foundation
+from engine.model.footing_commands import combine_refusal, strap_refusal
 from engine.model.foundation_geometry import foundation_plans
 from engine.model.grid_geometry import Point
-from engine.validation.issues import Context, Issue, element_keys
+from engine.validation.issues import Context, Issue, IssueAction, element_keys
 
 FIX = "Use a combined footing for the two columns, or move them apart."
 
@@ -56,8 +59,23 @@ def pads_too_close(ctx: Context) -> list[Issue]:
                 continue
             message = f"{ids[0]} and {ids[1]} are {gap:.0f} mm apart: consider a combined footing"
             rule = "FOOTING_TOO_CLOSE"
+        command: dict[str, JsonValue] = {"type": "combine_pads", "ids": list(ids)}
+        action = IssueAction(
+            f"Use a combined footing for {ids[0]} + {ids[1]}",
+            command,
+            combine_refusal(ctx.project, ids),
+        )
         issues.append(
-            Issue(rule, "warning", keys, one.storey_id, message, FIX, extent=ctx.extent(ids))
+            Issue(
+                rule,
+                "warning",
+                keys,
+                one.storey_id,
+                message,
+                FIX,
+                extent=ctx.extent(ids),
+                action=action,
+            )
         )
     return issues
 
@@ -88,6 +106,11 @@ def boundary_column_on_pad(ctx: Context) -> list[Issue]:
                 message,
                 BOUNDARY_FIX,
                 extent=ctx.extent((f.id,)),
+                action=IssueAction(
+                    "Use a strap footing",
+                    {"type": "use_strap", "id": f.id},
+                    strap_refusal(ctx.project, f.id),
+                ),
             )
         )
     return issues

@@ -265,3 +265,72 @@ describe("Settings and Soils", () => {
     );
   });
 });
+
+describe("combined and strap footings (spec 22 step 2d)", () => {
+  it("the model check's actions send the recorded commands", async () => {
+    await openAt("boundary-c2");
+    await act(() => useValidationStore.getState().validate());
+    act(() => useLayoutStore.getState().openDrawer("check"));
+    const drawer = screen.getByRole("region", { name: "Problems" });
+    fireEvent.click(
+      within(drawer).getByRole("button", { name: "Use a combined footing for F3 + F4" }),
+    );
+    await waitFor(
+      () =>
+        expect(commands().at(-1)?.body).toEqual(
+          recorded("combine-f3-f4", FOUNDATION_DESIGN_STEPS).body,
+        ),
+      WAIT,
+    );
+    fireEvent.click(within(drawer).getByRole("button", { name: "Use a strap footing" }));
+    await waitFor(
+      () =>
+        expect(commands().at(-1)?.body).toEqual(
+          recorded("use-strap", FOUNDATION_DESIGN_STEPS).body,
+        ),
+      WAIT,
+    );
+    expect(useErrorStore.getState().errors).toEqual([]);
+  });
+
+  it("a column's site boundary is set in Properties", async () => {
+    await openAt("view-after-soil");
+    act(() => useLayoutStore.setState({ dockTab: "properties", calcChosen: false }));
+    select("C2");
+    const props = await screen.findByRole("region", { name: "Properties" });
+    const side = within(props).getByLabelText("Site boundary");
+    expect(side).toHaveValue("none");
+    fireEvent.change(side, { target: { value: "+x" } });
+    await waitFor(
+      () =>
+        expect(commands().at(-1)?.body).toEqual(
+          recorded("boundary-c2", FOUNDATION_DESIGN_STEPS).body,
+        ),
+      WAIT,
+    );
+  });
+
+  it("a strap's interior pad and beam have their own overrides", async () => {
+    await openAt("validate-after-strap");
+    act(() => useLayoutStore.setState({ dockTab: "properties", calcChosen: false }));
+    select("F1");
+    const props = await screen.findByRole("region", { name: "Properties" });
+    for (const label of [
+      "Boundary pad L1",
+      "Boundary pad bars along x",
+      "Strap beam b",
+      "Interior pad bars along y",
+    ])
+      expect(within(props).getByLabelText(label)).toBeInTheDocument();
+    const l2 = within(props).getByLabelText("Interior pad L2");
+    fireEvent.change(l2, { target: { value: "2000" } });
+    fireEvent.blur(l2);
+    await waitFor(
+      () =>
+        expect(commands().at(-1)?.body).toEqual(
+          recorded("interior-f1", FOUNDATION_DESIGN_STEPS).body,
+        ),
+      WAIT,
+    );
+  });
+});

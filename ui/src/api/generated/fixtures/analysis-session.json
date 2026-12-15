@@ -4950,7 +4950,8 @@
               "min_y_mm": -115.0,
               "max_x_mm": 115.0,
               "max_y_mm": 115.0
-            }
+            },
+            "action": null
           },
           {
             "rule_id": "NO_FOUNDATION",
@@ -4967,7 +4968,8 @@
               "min_y_mm": -115.0,
               "max_x_mm": 6115.0,
               "max_y_mm": 115.0
-            }
+            },
+            "action": null
           }
         ],
         "error_count": 0,
@@ -7833,7 +7835,8 @@
               "min_y_mm": -115.0,
               "max_x_mm": 150.0,
               "max_y_mm": 115.0
-            }
+            },
+            "action": null
           },
           {
             "rule_id": "NO_FOUNDATION",
@@ -7850,7 +7853,8 @@
               "min_y_mm": -115.0,
               "max_x_mm": 6115.0,
               "max_y_mm": 115.0
-            }
+            },
+            "action": null
           }
         ],
         "error_count": 0,

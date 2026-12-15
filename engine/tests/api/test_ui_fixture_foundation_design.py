@@ -148,6 +148,31 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
         200,
     ),
     ("view-after-soil", "GET", "project/grids-storeys", None, 200),
+    # spec 22 step 2d: C2 at a +x boundary (inward -x, partner C1); the model check's actions
+    (
+        "boundary-c2",
+        "POST",
+        "commands",
+        {"type": "set_property", "ids": ["C2"], "field": "boundary_side", "value": "+x"},
+        200,
+    ),
+    ("validate-boundary", "POST", "validate", None, 200),
+    ("combine-f3-f4", "POST", "commands", {"type": "combine_pads", "ids": ["F3", "F4"]}, 200),
+    ("use-strap", "POST", "commands", {"type": "use_strap", "id": "F2"}, 200),
+    ("validate-after-strap", "POST", "validate", None, 200),
+    (
+        "interior-f1",
+        "POST",
+        "commands",
+        {
+            "type": "set_property",
+            "ids": ["F1"],
+            "field": "interior_size",
+            "value": {"length_mm": 2000, "width_mm": None, "thickness_mm": None},
+        },
+        200,
+    ),
+    ("view-after-strap", "GET", "project/grids-storeys", None, 200),
 ]
 
 
@@ -223,6 +248,23 @@ def test_recorded_session_follows_the_engine_rules(tmp_path: Path) -> None:
     ]
     soils = by_name["view-after-soil"]["view"]["soils"]
     assert soils[0]["allowable_basis"] == "net"
+    actions = [i["action"] for i in by_name["validate-boundary"]["issues"] if i["action"]]
+    assert {
+        "label": "Use a strap footing",
+        "command": {"type": "use_strap", "id": "F2"},
+        "disabled_reason": None,
+    } in actions
+    assert any(a["command"]["type"] == "combine_pads" for a in actions)
+    assert by_name["combine-f3-f4"]["history"]["undo_label"] == "Use a combined footing for F3 + F4"
+    assert by_name["use-strap"]["history"]["undo_label"] == "Use a strap footing for C2 + C1"
+    kinds = {
+        e["id"]: (e["foundation_type"], e["supports"])
+        for e in by_name["view-after-strap"]["project"]["elements"]
+        if e["kind"] == "foundation"
+    }
+    assert kinds == {"F1": ("strap", ["C2", "C1"]), "F3": ("combined", ["C3", "C4"])}
+    strap = next(e for e in by_name["view-after-strap"]["project"]["elements"] if e["id"] == "F1")
+    assert strap["interior_size"]["length_mm"] == 2000
 
 
 def test_ui_fixture_matches_the_engine(tmp_path: Path) -> None:

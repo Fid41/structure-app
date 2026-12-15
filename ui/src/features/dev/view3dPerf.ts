@@ -92,6 +92,7 @@ export function fifteenStoreys(): ModelView {
       outlines: [square(x, y, 615)],
       bottom_mm: -1500,
       top_mm: -1000,
+      outline_tops_mm: [-1000],
       depth_assumed: false,
       status,
     })),

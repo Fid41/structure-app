@@ -124,18 +124,18 @@ export function buildPrisms(view: ModelView, filter: StoreyFilter | null = null)
   }
   if (range[0] === 0)
     for (const f of view.foundations) {
-      for (const outline of f.outlines) {
+      f.outlines.forEach((outline, k) => {
         prisms.push({
           id: f.id,
           kind: "foundation",
           outline,
           bottom_mm: f.bottom_mm,
-          top_mm: f.top_mm,
+          top_mm: f.outline_tops_mm[k] ?? f.top_mm, // a strap beam at its own depth
           ghost: f.depth_assumed,
           status: f.status,
           storey_ids: [],
         });
-      }
+      });
     }
   return prisms;
 }

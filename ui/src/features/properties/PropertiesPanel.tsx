@@ -29,7 +29,7 @@ type Cantilever = components["schemas"]["SlabCantilever"];
 
 /** Fields per kind, in panel order (the engine's editable fields, spec 10 steps 2c, 3b). */
 const FIELDS: Record<string, readonly string[]> = {
-  column: ["b_mm", "h_mm", "angle_deg", "storey_from", "storey_to"],
+  column: ["b_mm", "h_mm", "angle_deg", "storey_from", "storey_to", "boundary_side"],
   beam: ["b_mm", "h_mm", "flange", "bars", "link_legs"],
   slab: ["slab_type", "thickness_mm"],
   wall: ["thickness_mm", "is_core", "storey_from", "storey_to"],
@@ -47,6 +47,16 @@ const FOUNDATION_TYPES = [
   { value: "pad", label: "Pad (one column)" },
   { value: "strip", label: "Strip (under walls)" },
   { value: "combined", label: "Combined (two columns)" },
+  { value: "strap", label: "Strap (boundary column, then interior column)" },
+];
+/** A column's site boundary, in its grid's plan axes (spec 22 step 2c): the side the boundary
+ * is on; its foundation is designed flush there. */
+const BOUNDARY_SIDES = [
+  { value: "none", label: "Not at a site boundary" },
+  { value: "+x", label: "Boundary on its +x side" },
+  { value: "-x", label: "Boundary on its -x side" },
+  { value: "+y", label: "Boundary on its +y side" },
+  { value: "-y", label: "Boundary on its -y side" },
 ];
 /** Slab types; the engine refuses one that does not fit the panel's shape (unit 3.7). */
 const SLAB_TYPES = [
@@ -55,6 +65,11 @@ const SLAB_TYPES = [
   { value: "irregular", label: "Irregular (non-rectangular panel)" },
 ];
 export const MIXED = "—";
+
+/** "none" for no boundary; undefined (mixed selection) stays as it is. */
+function boundaryValue(value: unknown): unknown {
+  return value === null ? "none" : value;
+}
 const NO_STOREYS: readonly { id: string; name: string }[] = [];
 
 /** A cantilever slab has no type to choose (one-way, spec 10 step 3c); its projection is
@@ -153,15 +168,22 @@ export function PropertiesPanel() {
       )}
       {elements.length === 1 &&
         elements[0]?.kind === "foundation" &&
-        elements[0].foundation_type === "pad" &&
+        elements[0].foundation_type !== "strip" &&
         project && (
           <FoundationChoices
-            pad={elements[0]}
+            foundation={elements[0]}
             barMark={barPrefix(project.settings)}
-            onSize={(v) => set("size", v)}
-            onBars={(v) => set("bars", v)}
+            onCommit={(field, v) => set(field, v)}
           />
         )}
+      {fields.includes("boundary_side") && (
+        <PropertyChoice
+          label="Site boundary"
+          value={boundaryValue(common(elements, "boundary_side"))}
+          options={BOUNDARY_SIDES}
+          onCommit={(v) => set("boundary_side", v === "none" ? null : v)}
+        />
+      )}
       {fields.includes("slab_type") && (
         <PropertyChoice
           label="Slab type"

@@ -45,12 +45,22 @@ export function FoundationDesignPanel({ elementId }: { elementId: string }) {
         </p>
       )}
       <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-sm">
-        <dt className="text-text-muted">Size L × B × h</dt>
+        <dt className="text-text-muted">Size (mm)</dt>
         <dd className="font-mono tabular-nums">{design.size_text}</dd>
-        <dt className="text-text-muted">Bars along x</dt>
+        <dt className="text-text-muted">
+          {design.kind === "strap" ? "Boundary pad, x" : "Bars along x"}
+        </dt>
         <dd className="font-mono">{design.bars_x ?? "–"}</dd>
-        <dt className="text-text-muted">Bars along y</dt>
+        <dt className="text-text-muted">
+          {design.kind === "strap" ? "Boundary pad, y" : "Bars along y"}
+        </dt>
         <dd className="font-mono">{design.bars_y ?? "–"}</dd>
+        {design.bars_more && (
+          <>
+            <dt className="text-text-muted">Other bars</dt>
+            <dd className="font-mono">{design.bars_more}</dd>
+          </>
+        )}
         <dt className="text-text-muted">Soil profile</dt>
         <dd>{design.soil_id}</dd>
       </dl>

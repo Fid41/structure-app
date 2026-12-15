@@ -2495,6 +2495,31 @@
         "title": "CombinationRule",
         "type": "string"
       },
+      "CombinePads": {
+        "additionalProperties": false,
+        "description": "Two pads on the same soil become one combined footing (spec 22 step 2d).",
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "combine_pads",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "ids"
+        ],
+        "title": "CombinePads",
+        "type": "object"
+      },
       "CommandResponse": {
         "properties": {
           "code_label": {
@@ -4073,6 +4098,13 @@
             "title": "Outline Roles",
             "type": "array"
           },
+          "outline_tops_mm": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Outline Tops Mm",
+            "type": "array"
+          },
           "outlines": {
             "items": {
               "items": {
@@ -4138,6 +4170,7 @@
           "storey_id",
           "outlines",
           "outline_roles",
+          "outline_tops_mm",
           "label_point",
           "text_angle_deg",
           "status",
@@ -5198,8 +5231,51 @@
         "title": "IntersectionOut",
         "type": "object"
       },
+      "IssueActionOut": {
+        "properties": {
+          "command": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Command",
+            "type": "object"
+          },
+          "disabled_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled Reason"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "command",
+          "disabled_reason"
+        ],
+        "title": "IssueActionOut",
+        "type": "object"
+      },
       "IssueOut": {
         "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueActionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "clause": {
             "anyOf": [
               {
@@ -5268,7 +5344,8 @@
           "message",
           "fix",
           "clause",
-          "extent"
+          "extent",
+          "action"
         ],
         "title": "IssueOut",
         "type": "object"
@@ -10212,6 +10289,27 @@
         "title": "UpdateSettingsRequest",
         "type": "object"
       },
+      "UseStrap": {
+        "additionalProperties": false,
+        "description": "A boundary column's pad (and its interior partner's) become a strap footing.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "use_strap",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "UseStrap",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -10946,6 +11044,7 @@
                     "add_soil": "#/components/schemas/AddSoil",
                     "add_wall": "#/components/schemas/AddWall",
                     "apply_preset": "#/components/schemas/ApplyPreset",
+                    "combine_pads": "#/components/schemas/CombinePads",
                     "copy_storey": "#/components/schemas/CopyStorey",
                     "delete_elements": "#/components/schemas/DeleteElements",
                     "delete_loads": "#/components/schemas/DeleteLoads",
@@ -10958,7 +11057,8 @@
                     "reapply_preset": "#/components/schemas/ReapplyPreset",
                     "rotate_columns": "#/components/schemas/RotateColumns",
                     "set_load_types": "#/components/schemas/SetLoadTypes",
-                    "set_property": "#/components/schemas/SetProperty"
+                    "set_property": "#/components/schemas/SetProperty",
+                    "use_strap": "#/components/schemas/UseStrap"
                   },
                   "propertyName": "type"
                 },
@@ -10980,6 +11080,12 @@
                   },
                   {
                     "$ref": "#/components/schemas/AddFoundation"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CombinePads"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UseStrap"
                   },
                   {
                     "$ref": "#/components/schemas/MoveColumn"

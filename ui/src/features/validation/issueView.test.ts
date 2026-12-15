@@ -20,6 +20,7 @@ const issue = (over: Partial<Issue>): Issue => ({
   fix: "f",
   clause: null,
   extent: null,
+  action: null,
   ...over,
 });
 

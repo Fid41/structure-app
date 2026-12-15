@@ -370,6 +370,7 @@ class FoundationPlanOut(BaseModel):
     outlines: list[list[PointOut]]  # anticlockwise; one band per wall segment for a strip
     outline_roles: list[str]  # per outline: "footing"; a strap's "boundary pad", "interior pad",
     # "strap beam" (spec 22 step 2d)
+    outline_tops_mm: list[float]  # 3D top of each outline (a strap beam at its own depth)
     label_point: PointOut
     text_angle_deg: float  # kept readable, (-90, 90]
     status: ElementStatus

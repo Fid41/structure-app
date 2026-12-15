@@ -54,6 +54,14 @@ class FoundationPlan:
     size_mm: tuple[float, float, float] | None = None  # designed L × B × h (spec 22), else None
     roles: tuple[str, ...] = ()  # one per outline: "footing", or a strap's two pads and beam
     note_text: str | None = None  # designed sizes, else None ("not sized")
+    heights_mm: tuple[float, ...] = ()  # per outline when they differ (a strap's pads and beam)
+
+    @property
+    def outline_tops_mm(self) -> tuple[float, ...]:
+        """Top of each outline (3D): the strap beam stands at its own depth."""
+        if not self.heights_mm:
+            return (self.top_mm,) * len(self.outlines)
+        return tuple(self.bottom_mm + h for h in self.heights_mm)
 
 
 def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
@@ -80,7 +88,9 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
             assert isinstance(first, Column) and isinstance(second, Column)
             outlines, label, angle = _combined(first, second, nodes)
             if e.id in layouts:
-                outlines, roles, note = _two_column_layout(nodes[first.node], layouts[e.id])
+                outlines, roles, note, heights = _two_column_layout(
+                    nodes[first.node], layouts[e.id]
+                )
         else:
             walls = [w for w in supports if isinstance(w, Wall)]
             outlines, label, angle = _strip(walls, nodes)
@@ -107,6 +117,7 @@ def foundation_plans(project: Project) -> tuple[FoundationPlan, ...]:
                 size,
                 roles if e.id in layouts else ("footing",) * len(outlines),
                 note if e.id in layouts else _note(size),
+                heights if e.id in layouts else (),
             )
         )
     return tuple(plans)
@@ -119,20 +130,15 @@ def _note(size: tuple[float, float, float] | None) -> str | None:
 def designed_layouts(project: Project) -> dict[str, dict[str, JsonValue]]:
     """Combined and strap footings with a stored design (spec 22 step 2d)."""
     found: dict[str, dict[str, JsonValue]] = {}
-    for r in project.results:
-        design = r.data.get("design") if isinstance(r.data, dict) else None
-        if (
-            isinstance(design, dict)
-            and design.get("kind") in ("combined", "strap")
-            and isinstance(design.get("u"), list)
-        ):
-            found[r.element_id] = design
+    for element_id, design in _stored_designs(project).items():
+        if design.get("kind") in ("combined", "strap") and isinstance(design.get("u"), list):
+            found[element_id] = design
     return found
 
 
 def _two_column_layout(
     a: Point, design: dict[str, JsonValue]
-) -> tuple[tuple[tuple[Point, ...], ...], tuple[str, ...], str]:
+) -> tuple[tuple[tuple[Point, ...], ...], tuple[str, ...], str, tuple[float, ...]]:
     """The designed outlines in footing axes (u from the first column, v across): a combined
     footing's rectangle, or a strap's boundary pad, interior pad and strap beam."""
 
@@ -159,7 +165,7 @@ def _two_column_layout(
             num(design["width_mm"]),
         )
         note = f"{length:g} × {width:g} × {num(design['thickness_mm']):g}"
-        return (box(start, start + length, width / 2),), ("footing",), note
+        return (box(start, start + length, width / 2),), ("footing",), note, ()
     pads = design["pads"]
     assert isinstance(pads, list)
     (l1, b1, h1), (l2, b2, h2) = nums(pads[0]), nums(pads[1])
@@ -171,19 +177,31 @@ def _two_column_layout(
         box(l1 - x1, spacing - l2 / 2, b / 2),
     )
     note = f"{l1:g} × {b1:g} × {h1:g} + {l2:g} × {b2:g} × {h2:g}, strap {b:g} × {h:g}"
-    return outlines, ("boundary pad", "interior pad", "strap beam"), note
+    return outlines, ("boundary pad", "interior pad", "strap beam"), note, (h1, h2, h)
+
+
+def _stored_designs(project: Project) -> dict[str, dict[str, JsonValue]]:
+    """Stored foundation designs whose kind is the foundation's type now: an id reused by
+    another type (after an undo, or a type change) keeps its old result until the re-run,
+    which is not drawn."""
+    types = {e.id: e.foundation_type for e in project.elements if isinstance(e, Foundation)}
+    found: dict[str, dict[str, JsonValue]] = {}
+    for r in project.results:
+        design = r.data.get("design") if isinstance(r.data, dict) else None
+        if isinstance(design, dict) and design.get("kind") == types.get(r.element_id):
+            found[r.element_id] = design
+    return found
 
 
 def designed_sizes(project: Project) -> dict[str, tuple[float, float, float]]:
     """Pads with a stored design (spec 22 step 1d): their L × B × h; the last design's size is
     drawn while the pad is out of date too."""
     sizes: dict[str, tuple[float, float, float]] = {}
-    for r in project.results:
-        design = r.data.get("design") if isinstance(r.data, dict) else None
-        if isinstance(design, dict) and design.get("kind") in ("pad", "combined", "strap"):
+    for element_id, design in _stored_designs(project).items():
+        if design.get("kind") in ("pad", "combined", "strap"):
             dims = (design.get("length_mm"), design.get("width_mm"), design.get("thickness_mm"))
             if all(isinstance(v, int | float) for v in dims):
-                sizes[r.element_id] = (float(dims[0]), float(dims[1]), float(dims[2]))  # type: ignore[arg-type]
+                sizes[element_id] = (float(dims[0]), float(dims[1]), float(dims[2]))  # type: ignore[arg-type]
     return sizes
 
 

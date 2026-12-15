@@ -51,6 +51,7 @@ const view = {
       outlines: [square(0, 0, 615)],
       bottom_mm: -1500,
       top_mm: -1000,
+      outline_tops_mm: [-1000],
       depth_assumed: true,
       status: "not_designed",
     },

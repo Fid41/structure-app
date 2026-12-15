@@ -2125,6 +2125,19 @@ export interface components {
          * @enum {string}
          */
         CombinationRule: "6.10" | "6.10a/b";
+        /**
+         * CombinePads
+         * @description Two pads on the same soil become one combined footing (spec 22 step 2d).
+         */
+        CombinePads: {
+            /** Ids */
+            ids: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "combine_pads";
+        };
         /** CommandResponse */
         CommandResponse: {
             /** Code Label */
@@ -2815,6 +2828,8 @@ export interface components {
             note_text: string;
             /** Outline Roles */
             outline_roles: string[];
+            /** Outline Tops Mm */
+            outline_tops_mm: number[];
             /** Outlines */
             outlines: components["schemas"]["PointOut"][][];
             /** Soil Ref */
@@ -3229,8 +3244,20 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["LineRefOut"][];
         };
+        /** IssueActionOut */
+        IssueActionOut: {
+            /** Command */
+            command: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Disabled Reason */
+            disabled_reason: string | null;
+            /** Label */
+            label: string;
+        };
         /** IssueOut */
         IssueOut: {
+            action: components["schemas"]["IssueActionOut"] | null;
             /** Clause */
             clause: string | null;
             extent: components["schemas"]["ExtentOut"] | null;
@@ -5189,6 +5216,19 @@ export interface components {
         UpdateSettingsRequest: {
             settings: components["schemas"]["ProjectSettings"];
         };
+        /**
+         * UseStrap
+         * @description A boundary column's pad (and its interior partner's) become a strap footing.
+         */
+        UseStrap: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "use_strap";
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -5454,7 +5494,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"];
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["CombinePads"] | components["schemas"]["UseStrap"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"];
             };
         };
         responses: {

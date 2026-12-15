@@ -131,6 +131,20 @@ class AddFoundation(_Request):
     soil_ref: str
 
 
+class CombinePads(_Request):
+    """Two pads on the same soil become one combined footing (spec 22 step 2d)."""
+
+    type: Literal["combine_pads"]
+    ids: Ids
+
+
+class UseStrap(_Request):
+    """A boundary column's pad (and its interior partner's) become a strap footing."""
+
+    type: Literal["use_strap"]
+    id: str
+
+
 class MoveColumn(_Request):
     type: Literal["move_column"]
     id: str
@@ -231,6 +245,8 @@ Command = Annotated[
     | AddCantileverSlab
     | AddWall
     | AddFoundation
+    | CombinePads
+    | UseStrap
     | MoveColumn
     | RotateColumns
     | SetProperty

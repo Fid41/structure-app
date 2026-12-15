@@ -11,6 +11,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
 
+from pydantic import JsonValue
+
 from engine.calc_trace.display import format_fixed
 from engine.model.cantilever_slabs import outline
 from engine.model.element_geometry import element_plans, wall_plans
@@ -23,6 +25,17 @@ from engine.model.project import Project
 
 Severity = Literal["error", "warning"]
 LENGTH_DECIMALS_m = 3
+
+
+@dataclass(frozen=True)
+class IssueAction:
+    """A fix the model check can apply as one undoable command (spec 22 step 2d): its button
+    label, the command body (as `POST /commands` takes it), and why it cannot be applied now
+    (None when it can)."""
+
+    label: str
+    command: dict[str, JsonValue]
+    disabled_reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -43,6 +56,7 @@ class Issue:
     fix: str
     clause: str | None = None
     extent: Extent | None = None
+    action: IssueAction | None = None
 
 
 @dataclass(frozen=True)

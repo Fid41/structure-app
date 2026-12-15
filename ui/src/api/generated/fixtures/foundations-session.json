@@ -12529,6 +12529,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -365.0
@@ -14066,6 +14069,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 0.0,
                 "y_mm": -365.0
@@ -14111,6 +14117,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 6000.0,
                 "y_mm": -365.0
@@ -14155,6 +14164,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 12000.0,
@@ -15635,6 +15647,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 0.0,
@@ -27246,6 +27261,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -28796,6 +28814,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -28840,6 +28861,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 12000.0,
@@ -30419,6 +30443,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -30464,6 +30491,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -30508,6 +30538,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 9000.0,
@@ -32107,6 +32140,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -500.0
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -32152,6 +32188,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -500.0
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -32196,6 +32235,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 9000.0,
@@ -33784,6 +33826,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -33829,6 +33874,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -33873,6 +33921,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 9000.0,
@@ -35460,6 +35511,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -35505,6 +35559,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -35549,6 +35606,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 9000.0,
@@ -37107,6 +37167,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -37151,6 +37214,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 12000.0,
@@ -38721,6 +38787,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 3000.0,
                 "y_mm": -365.0
@@ -38766,6 +38835,9 @@
               "outline_roles": [
                 "footing"
               ],
+              "outline_tops_mm": [
+                -700.0
+              ],
               "label_point": {
                 "x_mm": 12000.0,
                 "y_mm": -365.0
@@ -38810,6 +38882,9 @@
               ],
               "outline_roles": [
                 "footing"
+              ],
+              "outline_tops_mm": [
+                -700.0
               ],
               "label_point": {
                 "x_mm": 9000.0,

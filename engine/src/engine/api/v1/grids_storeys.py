@@ -477,6 +477,7 @@ def _foundation_out(
         storey_id=plan.storey_id,
         outlines=[[_point(p) for p in outline] for outline in plan.outlines],
         outline_roles=list(plan.roles),
+        outline_tops_mm=[_mm(t) for t in plan.outline_tops_mm],
         label_point=_point(plan.label_point),
         text_angle_deg=round(plan.text_angle_deg, DIRECTION_DECIMALS) + 0.0,
         status=status.get(f.id, "not_designed"),

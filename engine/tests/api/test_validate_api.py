@@ -32,6 +32,7 @@ def test_report_lists_errors_first_with_counts_and_zoom_boxes(tmp_path: Path) ->
         "fix": f"Add a column at N2, or end {beam} on a beam or wall.",
         "clause": None,
         "extent": {"min_x_mm": 0.0, "min_y_mm": -115.0, "max_x_mm": 6000.0, "max_y_mm": 115.0},
+        "action": None,  # spec 22 step 2d (additive): only some foundation warnings carry one
     }
     assert report["issues"][1]["select_keys"] == [f"element:{column}"]
     # reading only: nothing changed, nothing recorded

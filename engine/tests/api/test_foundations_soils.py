@@ -79,6 +79,7 @@ def test_view_footprint_and_texts(client: TestClient) -> None:
             ]
         ],
         "outline_roles": ["footing"],  # spec 22 step 2d (additive)
+        "outline_tops_mm": [-500],  # spec 22 step 2d (additive): the top of each outline
         "label_point": {"x_mm": 0, "y_mm": -365},
         "text_angle_deg": 0,
         "status": "not_designed",

@@ -11,6 +11,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import JsonValue, ValidationError
 
 from engine.model import commands as cmd
+from engine.model import footing_commands as footings
 from engine.model.copy_storey import CopyReport, copy_storey
 from engine.model.geometry import GridLineRef
 from engine.model.project import Project, revalidated
@@ -24,6 +25,7 @@ from .commands_schemas import (
     AddSlab,
     AddSoil,
     AddWall,
+    CombinePads,
     Command,
     CommandResponse,
     CopiedOut,
@@ -41,6 +43,7 @@ from .commands_schemas import (
     RotateColumns,
     SetProperty,
     SkippedOut,
+    UseStrap,
 )
 from .grids_storeys import model_view
 from .loads import reapply_preview, run_load_command
@@ -145,6 +148,10 @@ def _run(project: Project, body: Command) -> cmd.Applied:
             )
         case AddFoundation():
             return cmd.add_foundation(project, body.foundation_type, body.supports, body.soil_ref)
+        case CombinePads():
+            return footings.combine_pads(project, tuple(body.ids))
+        case UseStrap():
+            return footings.use_strap(project, body.id)
         case MoveColumn():
             return cmd.move_column(project, body.id, _location(body.to, project))
         case RotateColumns():

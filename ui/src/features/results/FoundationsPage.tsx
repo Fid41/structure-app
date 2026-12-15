@@ -7,12 +7,14 @@ import { useFoundationsStore } from "./slabsStore";
 import { cell, mono, StatusCell, useResultsKey } from "./tableParts";
 
 const HEADINGS = [
-  "Pad",
+  "Foundation",
+  "Type",
   "Supports",
   "Soil",
-  "Size L × B × h (mm)",
+  "Size (mm)",
   "Bars along x",
   "Bars along y",
+  "Other bars",
   "Utilisation",
   "Status",
 ];
@@ -76,11 +78,13 @@ export function FoundationsPage() {
                 className={`cursor-default hover:bg-bg ${chosen.has(r.element_id) ? "bg-selection" : ""}`}
               >
                 <td className={mono}>{r.element_id}</td>
+                <td>{r.kind}</td>
                 <td className={mono}>{r.supports.join(", ")}</td>
                 <td className={mono}>{r.soil_id}</td>
                 <td className={mono}>{r.size_text}</td>
                 <td className={mono}>{r.bars_x ?? "–"}</td>
                 <td className={mono}>{r.bars_y ?? "–"}</td>
+                <td className={mono}>{r.bars_more || "–"}</td>
                 <td className={mono}>{r.utilisation_text ?? "–"}</td>
                 <StatusCell status={r.status} outOfDate={r.out_of_date} />
               </tr>

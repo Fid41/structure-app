@@ -81,6 +81,7 @@ describe("buildPrisms", () => {
             outlines: [square(0, 0, 615)],
             bottom_mm: -1500,
             top_mm: -1000,
+            outline_tops_mm: [-1000],
             depth_assumed: false,
           },
           {
@@ -89,6 +90,7 @@ describe("buildPrisms", () => {
             outlines: [square(9000, 0, 615)],
             bottom_mm: -1000,
             top_mm: -500,
+            outline_tops_mm: [-500],
             depth_assumed: true,
           },
         ],
@@ -96,6 +98,29 @@ describe("buildPrisms", () => {
     );
     expect(only(prisms, "F1")[0]).toMatchObject({ bottom_mm: -1500, top_mm: -1000, ghost: false });
     expect(only(prisms, "F2")[0]).toMatchObject({ bottom_mm: -1000, top_mm: -500, ghost: true });
+  });
+
+  it("a strap's pads and beam each stand at their own top (spec 22 step 2d)", () => {
+    const prisms = buildPrisms(
+      view({
+        foundations: [
+          {
+            id: "F1",
+            supports: ["C1", "C2"],
+            outlines: [square(0, 0, 1225), square(4500, 0, 1525), square(2250, 0, 150)],
+            outline_tops_mm: [-1200, -1000, -900],
+            bottom_mm: -1500,
+            top_mm: -1200,
+            depth_assumed: false,
+          },
+        ],
+      }),
+    );
+    expect(only(prisms, "F1").map((p) => [p.bottom_mm, p.top_mm])).toEqual([
+      [-1500, -1200],
+      [-1500, -1000],
+      [-1500, -900],
+    ]);
   });
 
   it("lowest columns and walls run down to their foundation's top; others keep the storey's", () => {
@@ -114,6 +139,7 @@ describe("buildPrisms", () => {
             outlines: [square(0, 0, 615)],
             bottom_mm: -1500,
             top_mm: -1000,
+            outline_tops_mm: [-1000],
             depth_assumed: false,
           },
           {
@@ -122,6 +148,7 @@ describe("buildPrisms", () => {
             outlines: [square(3000, 9000, 300)],
             bottom_mm: -1200,
             top_mm: -900,
+            outline_tops_mm: [-900],
             depth_assumed: false,
           },
           {
@@ -130,6 +157,7 @@ describe("buildPrisms", () => {
             outlines: [square(0, 4500, 615)],
             bottom_mm: -1500,
             top_mm: -1000,
+            outline_tops_mm: [-1000],
             depth_assumed: false,
           },
         ],
@@ -152,6 +180,7 @@ describe("buildPrisms", () => {
             outlines: [square(0, 0, 615)],
             bottom_mm: -1500,
             top_mm: -1000,
+            outline_tops_mm: [-1000],
             depth_assumed: false,
           },
         ],

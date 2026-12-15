@@ -2,11 +2,17 @@
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, JsonValue
 
 from engine.validation.issues import Issue, ValidationReport
 
 from .plan_schemas import ExtentOut
+
+
+class IssueActionOut(BaseModel):
+    label: str  # "Use a combined footing for F5 + F6"
+    command: dict[str, JsonValue]  # the body for POST /commands
+    disabled_reason: str | None  # why it cannot be applied now; None when it can
 
 
 class IssueOut(BaseModel):
@@ -18,11 +24,18 @@ class IssueOut(BaseModel):
     fix: str
     clause: str | None  # the code clause where one applies (modelling rules: None)
     extent: ExtentOut | None  # world mm, to zoom to
+    action: IssueActionOut | None  # a fix applied as one undoable command (spec 22 step 2d)
 
     @staticmethod
     def from_domain(issue: Issue) -> "IssueOut":
         e = issue.extent
+        a = issue.action
         return IssueOut(
+            action=None
+            if a is None
+            else IssueActionOut(
+                label=a.label, command=a.command, disabled_reason=a.disabled_reason
+            ),
             rule_id=issue.rule_id,
             severity=issue.severity,
             select_keys=list(issue.select_keys),

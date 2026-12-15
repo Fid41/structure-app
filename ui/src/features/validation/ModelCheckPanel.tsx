@@ -3,7 +3,8 @@
 // message and suggested fix, the elements and the storey. A click (or Enter) shows the
 // issue on the plan; rows naming a selected element are highlighted (one selection store).
 import { Button } from "../../components/Button";
-import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { useToast } from "../../components/toastContext";
+import { useGridsStoreysStore, type Command } from "../grids-storeys/gridsStoreysStore";
 import { useSelectionStore } from "../selection/selectionStore";
 import { SEVERITY_GLYPH, SEVERITY_WORD, issueElementIds, type Severity } from "./issueView";
 import { showIssue } from "./showIssue";
@@ -98,6 +99,28 @@ function IssueRow(props: { issue: Issue; tone: string; selected: boolean; storey
           </span>
         </span>
       </button>
+      {issue.action && <IssueActionButton action={issue.action} />}
     </li>
+  );
+}
+
+/** The engine's fix for a foundation warning (spec 22 step 2d): one undoable command, or the
+ * engine's reason it cannot be applied now. */
+function IssueActionButton({ action }: { action: NonNullable<Issue["action"]> }) {
+  const command = useGridsStoreysStore((s) => s.command);
+  const toast = useToast();
+  const apply = () =>
+    void command(action.command as unknown as Command).then((ok) => {
+      if (ok) toast({ tone: "info", message: `Applied: ${action.label} (Ctrl+Z undoes)` });
+    });
+  return (
+    <div className="flex flex-wrap items-center gap-2 py-1 pl-6">
+      <Button variant="secondary" disabled={action.disabled_reason !== null} onClick={apply}>
+        {action.label}
+      </Button>
+      {action.disabled_reason && (
+        <span className="text-xs text-text-muted">Not available: {action.disabled_reason}</span>
+      )}
+    </div>
   );
 }
