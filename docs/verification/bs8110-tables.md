@@ -276,9 +276,9 @@ Equations 40/41: if Mx/h′ ≥ My/b′, Mx′ = Mx + β(h′/b′)My; otherwise
      Cl. 3.7.6.3 at a free edge, used at the open (flush) end of a combined footing, both on the
      punching perimeter and at the face: bending about an axis parallel to the free edge,
      Veff = 1.25 V; about an axis perpendicular to it, Veff = V (1.25 + 1.5 M / (V x))
-     (equation 26). With no base moment the flush column takes 1.25 V (engine reading).
-     VERIFY: a flat-slab edge-column clause applied to footings through cl. 3.11.3.4 b) (founder,
-     2026-12-16).
+     (equation 26). With no base moment the flush column still takes 1.25 V (inherent moment
+     transfer at an edge). Decided by the founder, 2026-12-16: the flat-slab edge-column clause
+     applies to footings through cl. 3.11.3.4 b).
 
 Practice note (engine choice, VERIFY): the full-width shear section is taken at d from the column face,
 following the simplified approach of cl. 3.4.5.10 for generally uniform load. Cl. 3.4.5.8 allows vc to be

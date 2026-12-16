@@ -497,8 +497,9 @@ PUNCHING_MOMENT_FACTOR = 1.5
 # perimeter, x the column side parallel to the bending axis (founder 2026-12-16).
 PUNCHING_FACE_MOMENT_CLAUSE = "cl. 3.7.6.4"
 # cl. 3.7.6.3, eq. 26, at the open (flush) end of a combined footing: about an axis parallel to
-# the free edge Veff = 1.25 V; perpendicular Veff = V (1.25 + 1.5 M / (V x)). VERIFY: a
-# flat-slab edge-column clause, applied to footings through cl. 3.11.3.4 b) (founder).
+# the free edge Veff = 1.25 V; perpendicular Veff = V (1.25 + 1.5 M / (V x)); 1.25 V also with
+# no base moment (inherent moment transfer at an edge). Decided by the founder, 2026-12-16: the
+# flat-slab edge-column clause applies to footings through cl. 3.11.3.4 b).
 PUNCHING_EDGE_CLAUSE = "cl. 3.11.3.4 b), 3.7.6.3, equation 26"
 EDGE_SHEAR_FACTOR = 1.25
 PAD_DESIGN_CLAUSE = "cl. 3.11.3"

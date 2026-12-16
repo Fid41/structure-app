@@ -256,8 +256,9 @@ because other checks govern them.
   - bending about the footing axis, which is perpendicular to it: Veff = V (1.25 + 1.5 M / (V x))
     (equation 26).
 
-  A flush column with no base moment takes 1.25 V. This rule is VERIFY: it is a flat-slab
-  edge clause, applied to footings through cl. 3.11.3.4 b).
+  A flush column with no base moment takes 1.25 V. This is the flat-slab edge clause, applied
+  to footings through cl. 3.11.3.4 b); the founder decided it on 2026-12-16, citing inherent
+  moment transfer at an edge.
 - **Sheet comparison.** The BS pad face stress is now classified FACE: +11.5 % against the
   sheet's face check with Nu alone.
 - **Designs changed.** None in the 4-storey building (both codes): the face checks do not
