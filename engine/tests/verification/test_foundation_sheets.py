@@ -55,8 +55,8 @@ def bs_pad_rows() -> list[Row]:
         Row(case, "V at d, along L", "kN", "D95", 501.971, p.value("pad.x.shear.V")),
         Row(case, "V at d, along B", "kN", "D100", 490.2, p.value("pad.y.shear.V")),
         Row(case, "v at the column face", "N/mm²", "D107", 2.22378, p.value("punching.v_face")),
-        Row(case, "Punching V at 1.5d", "kN", "D111", 1053.866, p.value("punching.V")),
-        Row(case, "Punching v at 1.5d", "N/mm²", "D113", 0.256607, p.value("punching.v"), "VEFF"),
+        Row(case, "Punching Veff at 1.5d", "kN", "D112", 1097.322, p.value("punching.V")),
+        Row(case, "Punching v at 1.5d", "N/mm²", "D113", 0.256607, p.value("punching.v")),
     ]
 
 
@@ -207,16 +207,13 @@ def test_m_sls_bs_pad_sized_with_the_service_moment() -> None:
     assert p.value("sls1.q_min") == pytest.approx(157.156, rel=1e-5)
 
 
-def test_veff_bs_pad_punching_with_the_flat_slab_effective_shear() -> None:
-    """Method choice (to confirm): the sheet raises V by 1.5 M / x (BS 8110 cl. 3.7.6.2, flat
-    slab connections); the founder's pad clauses (cl. 3.7.7.3, 3.11.3.3) take V = load less
-    the reaction inside the perimeter, as the engine does."""
+def test_bs_pad_punching_adds_the_moment_term() -> None:
+    """cl. 3.11.3.4 b) → cl. 3.7.6.2, equation 25 (founder, 2026-12-16): Veff = V + 1.5 M / x
+    with V = 1900 - qu × 2.002² = 1053.87 kN (the sheet's D111) and x = 400 + 3 × 534."""
     p = fc.bs_sheet_pad()
-    v = p.value("punching.V")
-    x = 400 + 3 * 534.0
-    veff = v + 1.5 * 58.0 / (x / 1000)
-    assert veff == pytest.approx(1097.322, rel=1e-5)
-    assert veff * 1e3 / (8008 * 534) == pytest.approx(0.256607, rel=1e-5)
+    step = p.steps["foundation.F1.pad.punching.veff"]
+    assert step.substituted == "Veff = 1054 + 1.5 × 58 / 2.002"
+    assert p.value("punching.veff") == pytest.approx(1097.322, rel=1e-5)
 
 
 def test_sag_centre_combined_moment_at_the_column_centre() -> None:

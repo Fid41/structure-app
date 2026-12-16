@@ -11,8 +11,8 @@
 **No engine fault was found.**
 
 - **Founder's workbooks (second source).** Seven sheet cases (BS 8110 pad, strip, combined;
-  EC2 pad, strip, combined, strap), 67 values compared. 54 agree within 2 % and most agree
-  exactly. The other 13 differ by more than 2 %. Each is classified in section 3, and a test
+  EC2 pad, strip, combined, strap), 67 values compared. 55 agree within 2 % and most agree
+  exactly. The other 12 differ by more than 2 %. Each is classified in section 3, and a test
   proves its cause by running the engine with the sheet's assumption, which gives the sheet's
   value.
 - **Independent hand calculation.** Strip, combined and strap footings in both codes, 64
@@ -44,8 +44,8 @@ Cause codes are explained in section 3. A blank cause means the values agree wit
 | BS 8110 pad (Pad Footing) | V at d, along L (kN) | D95 | 502 | 502 | -0.00 % |  |
 | BS 8110 pad (Pad Footing) | V at d, along B (kN) | D100 | 490.2 | 490.2 | +0.00 % |  |
 | BS 8110 pad (Pad Footing) | v at the column face (N/mm²) | D107 | 2.224 | 2.224 | +0.00 % |  |
-| BS 8110 pad (Pad Footing) | Punching V at 1.5d (kN) | D111 | 1054 | 1054 | -0.00 % |  |
-| BS 8110 pad (Pad Footing) | Punching v at 1.5d (N/mm²) | D113 | 0.2566 | 0.2464 | -3.96 % | VEFF |
+| BS 8110 pad (Pad Footing) | Punching Veff at 1.5d (kN) | D112 | 1097 | 1097 | +0.00 % |  |
+| BS 8110 pad (Pad Footing) | Punching v at 1.5d (N/mm²) | D113 | 0.2566 | 0.2566 | +0.00 % |  |
 | BS 8110 strip (Strip Footing) | q (Gk + Qk) (kN/m²) | D35 | 193.3 | 195.4 | +1.07 % |  |
 | BS 8110 strip (Strip Footing) | M at the wall face (kN·m/m) | D46 | 29.99 | 29.99 | -0.00 % |  |
 | BS 8110 strip (Strip Footing) | d (mm) | D47 | 344 | 344 | +0.00 % |  |
@@ -110,7 +110,6 @@ the cause code).
 | Code | Cases | Class | Cause | Proof |
 |---|---|---|---|---|
 | M_SLS | BS 8110 pad q,max / q,min (+2.3 / −2.5 %) | Method choice | The engine sizes with the ULS base moment, 58 kN·m (founder rule, conservative). The sheet uses the service moment, 30 + 10 = 40 kN·m. | With My = 40 kN·m the engine gives 174.93 / 157.16 kN/m², the sheet's values. |
-| VEFF | BS 8110 pad punching v (−4.0 %) | Method choice, **to confirm** | The sheet raises V by 1.5M/x, the flat-slab effective shear of BS 8110 cl. 3.7.6.2. The founder's pad clauses (cl. 3.7.7.3, 3.11.3.3) take V = column load less the reaction inside the perimeter, and the engine follows them. Both give the same V before the moment term (1053.87 kN). | 1053.87 + 1.5 × 58 / 2.002 = 1097.32 kN, and 1097.32 × 10³ / (8008 × 534) = 0.2566 N/mm², the sheet's value. |
 | SAG_CENTRE, SAG | Combined sagging M and bottom As: BS 8110 (−31.6 %), EC2 (−45 %) | Method choice | The engine takes the sagging moment at the column faces. Both sheets take it at the column centre, which is conservative. | The engine's own line load gives 548.98 kN·m (BS) and 186.79 kN·m (EC2) at the column centre. The engine's BS flexure at 548.98 kN·m gives the sheet's As within 0.25 %. |
 | D530 | EC2 pad: outer-layer As (−2.2 %) and VEd (−2.1 %) | Sheet simplification | The sheet takes one depth, d = h − c − 1.25φ = 530 mm, for both layers. The engine uses each layer's own depth: 542 mm outer, 526 mm inner. The inner layer agrees within 0.8 %. | At d = 530 mm the engine's flexure gives 1784.9 mm² and its pressure field gives VEd = 368.31 kN, the sheet's values. |
 | PUNCH | EC2 pad punching vEd (0.078 against 0.617 N/mm²) | Method choice | The sheet checks only the basic control perimeter at 2d. The engine searches 0.5d to 2d, as EN 1992-1-1 cl. 6.4.4(2) requires for foundations, and reports the worst perimeter (0.75d). It passes there with vRd,c × 2d/a. | At a = 2d with d = 530 mm, (N − q A) / (u d) = 0.0780 N/mm², the sheet's value. |
@@ -223,11 +222,30 @@ width follows its own settled d, so the widths differ by a few millimetres.
 | Strap (EC2 sheet) | EC2 | As, strap (mm²) | 2162.2 | 2162.2 | +0.0000 % |
 | Strap (EC2 sheet) | EC2 | Pad transverse M (kN·m/m) | 184.02 | 184.02 | -0.0000 % |
 
-## 5. Open
+## 5. Change made after this verification
 
-- **Question for the founder (VEFF): should BS 8110 pad punching add the 1.5M/x
-  effective-shear term?** The term is BS 8110 cl. 3.7.6.2, written for flat slabs; the
-  founder's sheet applies it to pads. In this case it raises v by 4 %. The engine is
-  unchanged until the founder decides.
+BS 8110 pad punching now adds the moment term (founder, 2026-12-16). The founder's sheet had
+shown v 4 % above the engine's. Cl. 3.11.3.4 b) refers to cl. 3.7.6, and the engine now uses
+cl. 3.7.6.2, equation 25: Veff = V (1 + 1.5 M / (V x)). Here x is the perimeter side parallel
+to the axis of bending, and M is the column base moment. Each axis is taken on its own and
+the worse governs; the 1.15V flat-slab shortcut is not used. The term applies to pads and to
+the punching round each column of combined and strap footings. The sheet's Veff (1097.32 kN)
+and v (0.2566 N/mm², D112, D113) now agree exactly.
+
+Designs changed, 4-storey building, BS 8110, pads with founding depth 1.5 m: only five
+utilisations, where punching governs. Sizes, bars and status are unchanged.
+
+| Pad | Utilisation before | Utilisation after |
+|---|---|---|
+| F2, F8 | 0.84 | 0.89 |
+| F4, F6 | 0.91 | 0.93 |
+| F5 | 0.98 | 0.99 |
+
+The corner pads, whose punching perimeter falls outside the pad, are unchanged, and so are
+EC2 designs. The building's combined (C1 + C2) and strap (C4 + C5) footings are unchanged too,
+because other checks govern them.
+
+## 6. Open
+
 - **Published examples.** One combined footing per code, and the BS 8110 pad: the book and
   page are pending from the founder.

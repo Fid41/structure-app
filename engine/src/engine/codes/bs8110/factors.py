@@ -487,4 +487,10 @@ PAD_DISTRIBUTION_CLAUSE = "cl. 3.11.3.2"
 PAD_SHEAR_CLAUSE = "cl. 3.11.3.4 a), 3.5.5.2"  # section at d (cl. 3.4.5.10), VERIFY
 PAD_PUNCHING_FACE_CLAUSE = "cl. 3.7.7.2, equation 27"
 PAD_PUNCHING_CLAUSE = "cl. 3.7.7.3, 3.7.7.6"
+# cl. 3.11.3.4 b) refers to cl. 3.7.6: punching shear raised for moment transfer,
+# Veff = V (1 + 1.5 M / (V x)), equation 25, x the side of the perimeter parallel to the axis of
+# bending; each axis on its own, the worse governs (founder 2026-12-16; not the 1.15V shortcut,
+# which is for internal flat-slab columns). docs/verification/bs8110-tables.md.
+PUNCHING_MOMENT_CLAUSE = "cl. 3.11.3.4 b), 3.7.6.2, equation 25"
+PUNCHING_MOMENT_FACTOR = 1.5
 PAD_DESIGN_CLAUSE = "cl. 3.11.3"

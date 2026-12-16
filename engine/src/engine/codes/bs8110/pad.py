@@ -98,6 +98,37 @@ def design_pad(inputs: PadInputs, materials: BeamMaterials, code: BS8110) -> Pad
     return design
 
 
+def effective_punching(
+    key: str, code: BS8110, v_n: float, moments: tuple[tuple[str, float, float], ...]
+) -> tuple[list[CalcStep], float]:
+    """Veff = V + 1.5 M / x for the column base moments (cl. 3.11.3.4 b, 3.7.6.2, eq. 25):
+    `moments` gives (axis of bending, M in N·mm, x = perimeter side parallel to that axis in
+    mm); each axis on its own, the worse governs. No step when there is no moment."""
+    terms = [(axis, abs(m), x) for axis, m, x in moments if m != 0.0]
+    if not terms:
+        return [], v_n
+    axis, m, x = max(terms, key=lambda t: t[1] / t[2])
+    veff = v_n + f.PUNCHING_MOMENT_FACTOR * m / x
+    others = "; ".join(
+        f"about {a}: {n_to_kn(v_n + f.PUNCHING_MOMENT_FACTOR * mm / xx):.1f} kN"
+        for a, mm, xx in terms
+        if a != axis
+    )
+    step = trace.step(
+        id=f"{key}.veff",
+        group="shear",
+        title=f"Effective punching shear for the base moment (about {axis} governs"
+        + (f"; {others})" if others else ")"),
+        clause=code.clause(f.PUNCHING_MOMENT_CLAUSE),
+        formula="Veff = V (1 + 1.5 M / (V x)), x = perimeter side parallel to the bending axis",
+        template="Veff = {V} + 1.5 × {M} / {x}",
+        values={"V": n_to_kn(v_n), "M": nmm_to_knm(m), "x": x / 1000},
+        value=n_to_kn(veff),
+        unit="kN",
+    )
+    return [step], veff
+
+
 @dataclass
 class _Pad:
     inputs: PadInputs
@@ -508,15 +539,25 @@ class _Pad:
                 f"u = 2 × ({ax:.0f} + {ay:.0f}) = {u:.0f} mm, d = {d:.1f} mm",
             )
         )
-        return steps + self._shear_check(
-            key,
-            f"Punching shear on the 1.5d perimeter ({case})",
-            v_n,
-            u,
-            d,
-            as_mean * u / STRIP_MM,
-            "v = V / (u d), V = N - reaction inside u",
-            f.PAD_PUNCHING_CLAUSE,
+        loads = i.loads
+        veff_steps, veff = effective_punching(
+            key, self.code, v_n, (("x", loads.Mx_Nmm, ax), ("y", loads.My_Nmm, ay))
+        )
+        return (
+            steps
+            + veff_steps
+            + self._shear_check(
+                key,
+                f"Punching shear on the 1.5d perimeter ({case})" + (": Veff" if veff_steps else ""),
+                veff,
+                u,
+                d,
+                as_mean * u / STRIP_MM,
+                "v = Veff / (u d), V = N - reaction inside u"
+                if veff_steps
+                else "v = V / (u d), V = N - reaction inside u",
+                f.PAD_PUNCHING_CLAUSE,
+            )
         )
 
     def _shear_check(

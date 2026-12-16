@@ -219,3 +219,27 @@ def test_column_moments_do_not_move_the_footing_and_the_worse_sense_governs() ->
         q0 = step(none.steps, f"foundation.F1.sizing.sls{k}.q_max").value
         assert isinstance(q0, float) and q[0] == q[1]
         assert q[0] == pytest.approx(q0 + 6 * 150 / (2.35 * 5.1**2), rel=REL)
+
+
+def test_punching_adds_the_column_moment_on_an_open_perimeter() -> None:
+    """cl. 3.11.3.4 b) → cl. 3.7.6.2, eq. 25: Veff = V + 1.5 M / x. C1 of case B (flush at
+    the end, perimeter open there) with Mx 40 kN·m across the footing: the axis of bending
+    runs along the footing, so x is the side along it, c + e + 1.5d = 300 + 0 + 1.5d. V is the
+    column load less the reaction inside the perimeter (Mx does not change the line load)."""
+    from dataclasses import replace
+
+    c1 = CASE_B.columns[0]
+    loads = replace(c1.loads, Mx_Nmm=40e6)
+    with_mx = replace(CASE_B, columns=(replace(c1, loads=loads), CASE_B.columns[1]))
+    d = design_combined(with_mx, MATERIALS, CODE)
+    key = "foundation.F1.combined.C1_punching"
+    t = 1.5 * face_d(d)
+    z = cb.size_combined(with_mx, 600, "c")
+    found = cb.perimeter(z, with_mx, 0, t, rounded=False)
+    assert found is not None
+    v = loads.uls[0][1] - cb.reaction_inside(z, 0, 0, found[1])
+    veff = step(d.steps, f"{key}.veff")
+    assert veff.value == pytest.approx((v + 1.5 * 40e6 / (300 + t)) / 1e3, rel=1e-9)
+    assert step(d.steps, f"{key}.V").value == veff.value
+    plain = design_combined(CASE_B, MATERIALS, CODE)
+    assert not any(s.id.endswith("veff") for s in plain.steps)

@@ -14,7 +14,13 @@ from engine.calc_trace import CalcStep, trace
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.beam import BeamMaterials, design_flexure
 from engine.codes.bs8110.code import BS8110
-from engine.codes.bs8110.pad import BEARING_CLAUSE, PUNCHING_PERIMETER_D, PadInputs, _Pad
+from engine.codes.bs8110.pad import (
+    BEARING_CLAUSE,
+    PUNCHING_PERIMETER_D,
+    PadInputs,
+    _Pad,
+    effective_punching,
+)
 from engine.design import combined as cb
 from engine.design.beam_geometry import BeamSection
 from engine.design.errors import DesignInputError
@@ -317,15 +323,34 @@ class _Combined:
                 f"u = {u:.0f} mm, d = {d_mm:.1f} mm",
             )
         )
-        return steps + helper._shear_check(
+        # sides of the perimeter: along the footing (open at a near end) and across it
+        t = PUNCHING_PERIMETER_D * d_mm
+        along = col.along_mm + (cb.end_projection(z, i, k) + t if open_end else 2 * t)
+        across = col.across_mm + 2 * t
+        veff_steps, veff = effective_punching(
             key,
-            f"Punching shear round {col.column_id} ({case})",
+            self.code,
             v_n,
-            u,
-            d_mm,
-            rho_as_per_mm * u,
-            "v = V / (u d), V = N - reaction inside u",
-            f.PAD_PUNCHING_CLAUSE,
+            (
+                ("the footing axis", col.loads.Mx_Nmm, along),
+                ("the cross axis", col.loads.My_Nmm, across),
+            ),
+        )
+        return (
+            steps
+            + veff_steps
+            + helper._shear_check(
+                key,
+                f"Punching shear round {col.column_id} ({case})" + (": Veff" if veff_steps else ""),
+                veff,
+                u,
+                d_mm,
+                rho_as_per_mm * u,
+                "v = Veff / (u d), V = N - reaction inside u"
+                if veff_steps
+                else "v = V / (u d), V = N - reaction inside u",
+                f.PAD_PUNCHING_CLAUSE,
+            )
         )
 
     @staticmethod

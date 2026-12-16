@@ -137,3 +137,33 @@ def test_fy_500_is_refused() -> None:
             BeamMaterials(30.0, 500.0),
             BS,
         )
+
+
+def test_punching_adds_the_base_moment_about_the_worse_axis() -> None:
+    """cl. 3.11.3.4 b) → cl. 3.7.6.2, eq. 25: Veff = V + 1.5 M / x, x the perimeter side
+    parallel to the axis of bending, each axis on its own (founder 2026-12-16). Mx (about the
+    column's x axis) uses the side along x, cx + 3d; My the side along y, cy + 3d."""
+    moments = PadLoads(600e3, 200e3, (("Nmax", N_ED), ("Nmin", 600e3)), 30e6, 50e6)
+    plain = pad(given=(2500.0, 2500.0, 450.0))
+    d = pad(given=(2500.0, 2500.0, 450.0), loads=moments)
+    v = num(plain, "punching.V")  # no moment: V = N - reaction inside the perimeter
+    dd = (num(d, "pad.x.d") + num(d, "pad.y.d")) / 2
+    side = 300 + 3 * dd
+    assert num(d, "punching.veff") == pytest.approx(v + 1.5 * 50e3 / side, rel=1e-9)
+    assert "about y governs" in step(d, "punching.veff").title
+    assert num(d, "punching.V") == num(d, "punching.veff")
+    u = 4 * side
+    assert num(d, "punching.v") == pytest.approx(num(d, "punching.veff") * 1e3 / (u * dd))
+
+
+def test_punching_side_is_parallel_to_the_bending_axis() -> None:
+    """300 × 600 column, My only: x is the side along y, 600 + 3d (not 300 + 3d)."""
+    only_my = PadLoads(600e3, 200e3, (("Nmax", N_ED),), 0.0, 60e6)
+    d = pad(column=(300.0, 600.0), given=(3000.0, 3000.0, 500.0), loads=only_my)
+    dd = (num(d, "pad.x.d") + num(d, "pad.y.d")) / 2
+    v = N_ED - N_ED / 3000**2 * (300 + 3 * dd) * (600 + 3 * dd)  # the moment adds no net reaction
+    assert num(d, "punching.veff") == pytest.approx((v + 1.5 * 60e6 / (600 + 3 * dd)) / 1e3)
+
+
+def test_no_moment_no_effective_shear_step() -> None:
+    assert not any(s.id.endswith("punching.veff") for s in pad().steps)

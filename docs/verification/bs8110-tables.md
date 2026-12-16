@@ -265,8 +265,12 @@ Equations 40/41: if Mx/h′ ≥ My/b′, Mx′ = Mx + β(h′/b′)My; otherwise
 - 3.11.3.4 Design shear strength near concentrated loads — the more severe of:
   a) shear on a vertical section across the full width of the base, per the slab rules 3.5.5.2 and 3.5.5.3
      (v = V/bd, eq. 21; v ≤ 0.8√fcu and ≤ 5 N/mm²);
-  b) punching shear around the loaded area per 3.7.7 (the text says "3.7.6", an old cross-reference),
-     except that no shear reinforcement is needed when v < vc.
+  b) punching shear around the loaded area per 3.7.7, with the effective shear of 3.7.6 (the reference
+     to "3.7.6" is real), except that no shear reinforcement is needed when v < vc. Cl. 3.7.6.2,
+     equation 25: Veff = V (1 + 1.5 M / (V x)) for moment transfer, x = the length of the perimeter
+     side parallel to the axis of bending, M = the column base moment; about each axis on its own,
+     the worse governs. The 1.15V shortcut (cl. 3.7.6.2/3.7.6.3) is for internal flat-slab columns
+     only and is not used for bases (founder, 2026-12-16).
 
 Practice note (engine choice, VERIFY): the full-width shear section is taken at d from the column face,
 following the simplified approach of cl. 3.4.5.10 for generally uniform load. Cl. 3.4.5.8 allows vc to be
