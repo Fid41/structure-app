@@ -552,3 +552,26 @@ PUNCHING_FACE_MOMENT_CLAUSE = "cl. 3.7.6.4"
 PUNCHING_EDGE_CLAUSE = "cl. 3.11.3.4 b), 3.7.6.3, equation 26"
 EDGE_SHEAR_FACTOR = 1.25
 PAD_DESIGN_CLAUSE = "cl. 3.11.3"
+
+# --- Bond, anchorage and laps (spec 25 step 1a): docs/verification/bs8110-detailing.md -------
+
+# Table 3.26 bond coefficient β (γm 1.4 included), (tension, compression). The deformed values
+# are type 2; the engine takes high-yield bars (fy 410, 460) as deformed type 2 and fy 250 as
+# plain (founder to confirm for Nigerian 410 bars: VERIFY).
+BOND_BETA = MappingProxyType(
+    {"plain": (0.28, 0.35), "deformed": (0.50, 0.63)}  # BS 8110-1:1997 Table 3.26
+)
+BOND_CLAUSE = "cl. 3.12.8.3, 3.12.8.4, equations 48 and 49, Table 3.26"
+# Laps: ≥ 15φ and ≥ 300 mm (cl. 3.12.8.11); tension lap ≥ the tension anchorage length, × 1.4 at
+# the top as cast with cover < 2φ or at a corner / close laps, × 2.0 for both (cl. 3.12.8.13);
+# compression lap ≥ 1.25 × the compression anchorage length (cl. 3.12.8.15) and not less than
+# the tension anchorage length, as Table 3.27 prints it (VERIFY: about 1 % above 1.25 lc).
+LAP_MIN_BAR_RATIO = 15.0  # BS 8110-1:1997 cl. 3.12.8.11
+LAP_MIN_MM = 300.0  # BS 8110-1:1997 cl. 3.12.8.11
+LAP_FACTOR_ONE_CASE = 1.4  # BS 8110-1:1997 cl. 3.12.8.13 a) or b)
+LAP_FACTOR_BOTH_CASES = 2.0  # BS 8110-1:1997 cl. 3.12.8.13 c)
+COMPRESSION_LAP_FACTOR = 1.25  # BS 8110-1:1997 cl. 3.12.8.15
+LAP_CLAUSE = "cl. 3.12.8.11, 3.12.8.13, 3.12.8.15"
+# Bend radius ≥ twice the manufacturer's test-bend radius (cl. 3.12.8.24); bends conform to
+# BS 8666 (cl. 3.12.8.22): the minimum former diameter of BS 8666 Table 2 (VERIFY).
+MANDREL_CLAUSE = "cl. 3.12.8.22, 3.12.8.24"

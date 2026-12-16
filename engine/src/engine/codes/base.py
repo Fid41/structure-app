@@ -293,6 +293,53 @@ class MinimumEccentricity:
     clause: str
 
 
+BarSurface = Literal["plain", "deformed"]
+
+
+@dataclass(frozen=True)
+class BondInput:
+    """One bar size for anchorage, lap and mandrel lengths (spec 25 step 1a).
+
+    `concrete_strength_MPa` / `steel_strength_MPa` are characteristic (fcu, fy for BS 8110;
+    fck, fyk for EC2). `surface` None: by the steel (plain for mild steel, else deformed).
+    `poor_bond`: EC2 η1 0.7; BS 8110 a lap at the top of a section as cast with cover < 2φ.
+    `close_laps`: BS 8110 a lap at a corner with cover < 2φ or close to adjacent laps.
+    `lapped_percent`: EC2 α6, the share of bars lapped within 0.65 l0. `beam_without_links`:
+    BS 8110 Table 3.26 note (plain-bar β in beams without the minimum links). Step ids:
+    `{element_kind}.{element_id}.detailing.{location}.bond{φ}.…`."""
+
+    element_id: str
+    location: str
+    bar_mm: float
+    concrete_strength_MPa: float
+    steel_strength_MPa: float
+    element_kind: str = "beam"
+    surface: BarSurface | None = None
+    poor_bond: bool = False
+    close_laps: bool = False
+    lapped_percent: float = 100.0
+    beam_without_links: bool = False
+
+    def __post_init__(self) -> None:
+        if min(self.bar_mm, self.concrete_strength_MPa, self.steel_strength_MPa) <= 0:
+            raise DesignCodeError("bar size and strengths must be > 0")
+        if not 0 < self.lapped_percent <= 100:
+            raise DesignCodeError("lapped percent must be in (0, 100]")
+
+
+@dataclass(frozen=True)
+class BondLengths:
+    """Design anchorage and lap lengths for bars at full design stress, and the minimum mandrel
+    (former) diameter, with the CalcSteps that give them."""
+
+    tension_anchorage_mm: float
+    compression_anchorage_mm: float
+    tension_lap_mm: float
+    compression_lap_mm: float
+    mandrel_mm: float
+    steps: tuple[CalcStep, ...]
+
+
 @dataclass(frozen=True)
 class StressBlock:
     """A code's section model for columns (spec 20 step 1a): rectangular concrete block of
@@ -392,6 +439,10 @@ class DesignCode(ABC):
     @abstractmethod
     def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
         """Minimum eccentricity of a column's axial load for bending across `depth_mm`."""
+
+    @abstractmethod
+    def bond_lengths(self, bond: BondInput) -> BondLengths:
+        """Anchorage and lap lengths and the minimum mandrel diameter of one bar size."""
 
     @property
     @abstractmethod

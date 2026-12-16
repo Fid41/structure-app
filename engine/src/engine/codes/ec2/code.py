@@ -9,6 +9,8 @@ from collections.abc import Mapping
 from engine.calc_trace.format import format_number
 from engine.codes.base import (
     AnalysisClauses,
+    BondInput,
+    BondLengths,
     CodeSettings,
     DesignCode,
     DesignSituation,
@@ -135,6 +137,11 @@ class EC2(DesignCode):
     def clause_en1992(self, ref: str) -> str:
         """EN 1992-1-1 clause text with the NA, e.g. "BS EN 1992-1-1:2004 + UK NA cl. 3.1.6(1)P"."""
         return f"{EN_1992_LABEL[self._na]} {ref}"
+
+    def bond_lengths(self, bond: BondInput) -> BondLengths:
+        from engine.codes.ec2.bond import bond_lengths  # bond imports this module
+
+        return bond_lengths(bond, self)
 
     def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
         """e0 = max(h/30, 20 mm) (cl. 6.1(4))."""

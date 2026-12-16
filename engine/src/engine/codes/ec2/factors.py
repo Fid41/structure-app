@@ -473,3 +473,34 @@ PAD_VRD_MAX_NU_FACTOR = 0.4
 # Combined footings (spec 22 step 2b-2): β at a control perimeter open at a footing end, as
 # the edge column value of cl. 6.4.3(6), Fig. 6.21N (VERIFY: recommended 1.4).
 PAD_BETA_OPEN_END = 1.4
+
+# --- Bond, anchorage and laps (spec 25 step 1a). No founder transcription yet: every value
+# below is VERIFY against EN 1992-1-1 and the UK NA.
+FCTK_005_RATIO = 0.7  # VERIFY: fctk,0.05 = 0.7 fctm (EN 1992-1-1 Table 3.1)
+ALPHA_CT = 1.0  # VERIFY: αct (cl. 3.1.6(2)P; UK NA and recommended value 1.0)
+BOND_FBD_COEFF = 2.25  # VERIFY: fbd = 2.25 η1 η2 fctd (cl. 8.4.2(2), Expr. (8.2))
+ETA1_POOR_BOND = 0.7  # VERIFY: η1 = 0.7 for poor bond conditions (cl. 8.4.2(2))
+ETA2_BAR_LIMIT_MM = 32.0  # VERIFY: η2 = 1.0 for φ ≤ 32, else (132 - φ)/100 (cl. 8.4.2(2))
+# VERIFY: lb,min = max(0.3 lb,rqd, 10φ, 100 mm) in tension, max(0.6 lb,rqd, 10φ, 100 mm) in
+# compression (cl. 8.4.4(1), Expr. (8.6), (8.7)); α1 … α5 taken as 1.0 (conservative).
+LB_MIN_TENSION_RATIO = 0.3
+LB_MIN_COMPRESSION_RATIO = 0.6
+LB_MIN_BAR_RATIO = 10.0
+LB_MIN_MM = 100.0
+# VERIFY: l0 = α6 lb,rqd ≥ l0,min = max(0.3 α6 lb,rqd, 15φ, 200 mm), α6 = (ρ1/25)^0.5 within
+# 1.0 … 1.5, ρ1 the percentage of bars lapped within 0.65 l0 (cl. 8.7.3(1), Expr. (8.10),
+# (8.11), Table 8.3); α1, α2, α3, α5 taken as 1.0 (conservative).
+LAP_MIN_RATIO = 0.3
+LAP_MIN_BAR_RATIO = 15.0
+LAP_MIN_MM = 200.0
+ALPHA6_REFERENCE_PERCENT = 25.0
+ALPHA6_MIN = 1.0
+ALPHA6_MAX = 1.5
+# VERIFY: minimum mandrel diameter φm,min = 4φ for φ ≤ 16 mm, 7φ for φ > 16 mm (cl. 8.3(2),
+# Table 8.1N; UK NA).
+MANDREL_SMALL_BAR_MAX_MM = 16.0
+MANDREL_SMALL_RATIO = 4.0
+MANDREL_LARGE_RATIO = 7.0
+BOND_CLAUSE = "cl. 8.4.2, 8.4.3, 8.4.4"
+LAP_CLAUSE = "cl. 8.7.3, Table 8.3"
+MANDREL_CLAUSE = "cl. 8.3, Table 8.1N"

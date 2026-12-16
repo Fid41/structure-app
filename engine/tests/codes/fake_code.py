@@ -18,6 +18,8 @@ from engine.codes import (
     UnsupportedSettingError,
 )
 from engine.codes.base import (
+    BondInput,
+    BondLengths,
     FlangeWidth,
     FlangeWidthInput,
     MinimumEccentricity,
@@ -131,6 +133,11 @@ class FakeCode(DesignCode):
             pivot_strain=None,
             clause="Fake code cl. 6",
         )
+
+    def bond_lengths(self, bond: BondInput) -> BondLengths:
+        # Placeholders, not code values.
+        d = bond.bar_mm
+        return BondLengths(40 * d, 30 * d, 50 * d, 40 * d, 4 * d, ())
 
     def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
         # Placeholder, not a code value.

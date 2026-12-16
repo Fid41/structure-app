@@ -3,6 +3,8 @@
 from engine.calc_trace.format import format_number
 from engine.codes.base import (
     AnalysisClauses,
+    BondInput,
+    BondLengths,
     CodeSettings,
     DesignCode,
     DesignSituation,
@@ -163,6 +165,11 @@ class BS8110(DesignCode):
             pivot_strain=None,
             clause=self.clause(f.COLUMN_SECTION_CLAUSE),
         )
+
+    def bond_lengths(self, bond: BondInput) -> BondLengths:
+        from engine.codes.bs8110.bond import bond_lengths  # bond imports this module
+
+        return bond_lengths(bond, self)
 
     def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
         """emin = 0.05 h ≤ 20 mm (cl. 3.8.2.4)."""
