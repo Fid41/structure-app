@@ -98,31 +98,77 @@ def design_pad(inputs: PadInputs, materials: BeamMaterials, code: BS8110) -> Pad
     return design
 
 
+@dataclass(frozen=True)
+class BendingAxis:
+    """A column base moment for the effective punching shear: the axis it bends about, M, and
+    x, the side of the perimeter (or of the column, at the face) parallel to that axis."""
+
+    name: str
+    moment_Nmm: float
+    x_mm: float
+    parallel_to_free_edge: bool = False
+
+
 def effective_punching(
-    key: str, code: BS8110, v_n: float, moments: tuple[tuple[str, float, float], ...]
+    key: str,
+    code: BS8110,
+    v_n: float,
+    axes: tuple[BendingAxis, ...],
+    free_edge: bool = False,
+    where: str = "perimeter",
 ) -> tuple[list[CalcStep], float]:
-    """Veff = V + 1.5 M / x for the column base moments (cl. 3.11.3.4 b, 3.7.6.2, eq. 25):
-    `moments` gives (axis of bending, M in N·mm, x = perimeter side parallel to that axis in
-    mm); each axis on its own, the worse governs. No step when there is no moment."""
-    terms = [(axis, abs(m), x) for axis, m, x in moments if m != 0.0]
-    if not terms:
+    """Effective shear for moment transfer (cl. 3.11.3.4 b) → cl. 3.7.6), each axis on its own,
+    the worse governs. Away from a free edge: Veff = V (1 + 1.5 M / (V x)) (cl. 3.7.6.2, eq. 25);
+    no step where there is no moment. At a free edge (a combined footing flush at its end,
+    cl. 3.7.6.3): bending about an axis parallel to the edge Veff = 1.25 V; perpendicular to it
+    Veff = V (1.25 + 1.5 M / (V x)) (eq. 26). `where`: "perimeter" or "face" (cl. 3.7.6.4)."""
+    k = f.PUNCHING_MOMENT_FACTOR
+    found: list[tuple[float, str, str, dict[str, float]]] = []
+    for a in axes:
+        m, x = abs(a.moment_Nmm), a.x_mm
+        values = {"V": n_to_kn(v_n), "M": nmm_to_knm(m), "x": x / 1000}
+        if not m:
+            continue
+        if not free_edge:
+            found.append((v_n + k * m / x, a.name, "Veff = {V} + 1.5 × {M} / {x}", values))
+        elif a.parallel_to_free_edge:
+            found.append(
+                (f.EDGE_SHEAR_FACTOR * v_n, a.name, "Veff = 1.25 × {V}", {"V": values["V"]})
+            )
+        else:
+            found.append(
+                (
+                    f.EDGE_SHEAR_FACTOR * v_n + k * m / x,
+                    a.name,
+                    "Veff = 1.25 × {V} + 1.5 × {M} / {x}",
+                    values,
+                )
+            )
+    if free_edge and not found:
+        found.append(
+            (f.EDGE_SHEAR_FACTOR * v_n, "no moment", "Veff = 1.25 × {V}", {"V": n_to_kn(v_n)})
+        )
+    if not found:
         return [], v_n
-    axis, m, x = max(terms, key=lambda t: t[1] / t[2])
-    veff = v_n + f.PUNCHING_MOMENT_FACTOR * m / x
-    others = "; ".join(
-        f"about {a}: {n_to_kn(v_n + f.PUNCHING_MOMENT_FACTOR * mm / xx):.1f} kN"
-        for a, mm, xx in terms
-        if a != axis
-    )
+    veff, axis, template, values = max(found, key=lambda t: t[0])
+    others = "; ".join(f"about {n}: {n_to_kn(v):.1f} kN" for v, n, _, _ in found if n != axis)
+    governs = "no base moment" if axis == "no moment" else f"about {axis} governs"
+    edge = ", free edge" if free_edge else ""
     step = trace.step(
-        id=f"{key}.veff",
+        id=f"{key}.veff" + ("_face" if where == "face" else ""),
         group="shear",
-        title=f"Effective punching shear for the base moment (about {axis} governs"
+        title=f"Effective shear for the base moment at the {where}{edge} ({governs}"
         + (f"; {others})" if others else ")"),
-        clause=code.clause(f.PUNCHING_MOMENT_CLAUSE),
-        formula="Veff = V (1 + 1.5 M / (V x)), x = perimeter side parallel to the bending axis",
-        template="Veff = {V} + 1.5 × {M} / {x}",
-        values={"V": n_to_kn(v_n), "M": nmm_to_knm(m), "x": x / 1000},
+        clause=code.clause(f.PUNCHING_EDGE_CLAUSE if free_edge else f.PUNCHING_MOMENT_CLAUSE)
+        + (f", {f.PUNCHING_FACE_MOMENT_CLAUSE}" if where == "face" else ""),
+        formula=(
+            "Veff = 1.25 V (axis parallel to the free edge); "
+            "Veff = V (1.25 + 1.5 M / (V x)) (perpendicular)"
+            if free_edge
+            else "Veff = V (1 + 1.5 M / (V x)), x = side parallel to the bending axis"
+        ),
+        template=template,
+        values=values,
         value=n_to_kn(veff),
         unit="kN",
     )
@@ -495,23 +541,33 @@ class _Pad:
         key = f"{self._prefix}.punching"
         n_max = max(n for _, n in i.loads.uls)
         u0 = 2 * (cx + cy)
-        v_face = n_max / (u0 * d)
+        loads = i.loads
+        face_steps, n_face = effective_punching(
+            key,
+            self.code,
+            n_max,
+            (BendingAxis("x", loads.Mx_Nmm, cx), BendingAxis("y", loads.My_Nmm, cy)),
+            where="face",
+        )
+        v_face = n_face / (u0 * d)
         vmax = min(f.V_MAX_SQRT_FCU_COEFF * self.materials.fcu_MPa**0.5, f.V_MAX_MPa)
         steps = [
+            *face_steps,
             trace.step(
                 id=f"{key}.v_face",
                 group="shear",
                 title="Shear at the column face",
                 clause=self.code.clause(f.PAD_PUNCHING_FACE_CLAUSE),
-                formula="vmax = V / (u0 d) ≤ 0.8√fcu, 5 N/mm²",
+                formula="vmax = V / (u0 d) ≤ 0.8√fcu, 5 N/mm²"
+                + (" (V = Veff)" if face_steps else ""),
                 template="v = {V} × 10³ / ({u} × {d})",
-                values={"V": n_to_kn(n_max), "u": u0, "d": d},
+                values={"V": n_to_kn(n_face), "u": u0, "d": d},
                 value=v_face,
                 unit="MPa",
                 limit=vmax,
                 comparator="<=",
                 is_strength=True,
-            )
+            ),
         ]
         ax, ay = cx + 2 * PUNCHING_PERIMETER_D * d, cy + 2 * PUNCHING_PERIMETER_D * d
         if ax >= s.length_mm or ay >= s.width_mm:
@@ -539,9 +595,11 @@ class _Pad:
                 f"u = 2 × ({ax:.0f} + {ay:.0f}) = {u:.0f} mm, d = {d:.1f} mm",
             )
         )
-        loads = i.loads
         veff_steps, veff = effective_punching(
-            key, self.code, v_n, (("x", loads.Mx_Nmm, ax), ("y", loads.My_Nmm, ay))
+            key,
+            self.code,
+            v_n,
+            (BendingAxis("x", loads.Mx_Nmm, ax), BendingAxis("y", loads.My_Nmm, ay)),
         )
         return (
             steps

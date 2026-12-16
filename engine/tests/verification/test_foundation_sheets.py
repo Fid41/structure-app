@@ -54,7 +54,7 @@ def bs_pad_rows() -> list[Row]:
         Row(case, "As, bars along B", "mm²", "D81", 2450.746, p.value("flexure.y.As")),
         Row(case, "V at d, along L", "kN", "D95", 501.971, p.value("pad.x.shear.V")),
         Row(case, "V at d, along B", "kN", "D100", 490.2, p.value("pad.y.shear.V")),
-        Row(case, "v at the column face", "N/mm²", "D107", 2.22378, p.value("punching.v_face")),
+        Row(case, "v at the column face", "N/mm²", "D107", 2.22378, p.value("v_face"), "FACE"),
         Row(case, "Punching Veff at 1.5d", "kN", "D112", 1097.322, p.value("punching.V")),
         Row(case, "Punching v at 1.5d", "N/mm²", "D113", 0.256607, p.value("punching.v")),
     ]
@@ -214,6 +214,18 @@ def test_bs_pad_punching_adds_the_moment_term() -> None:
     step = p.steps["foundation.F1.pad.punching.veff"]
     assert step.substituted == "Veff = 1054 + 1.5 × 58 / 2.002"
     assert p.value("punching.veff") == pytest.approx(1097.322, rel=1e-5)
+
+
+def test_face_bs_pad_face_stress_with_the_moment_term() -> None:
+    """Method choice (founder, 2026-12-16): cl. 3.7.6.4 checks the column-face stress with
+    eq. 25 on the column perimeter, x = the column side parallel to the bending axis (400 mm);
+    the sheet checks the face with Nu alone. Without the moment term the engine's face stress
+    is the sheet's 2.2238 N/mm²."""
+    p = fc.bs_sheet_pad()
+    assert p.value("veff_face") == pytest.approx(1900 + 1.5 * 58 / 0.4, rel=1e-9)
+    assert p.value("v_face") == pytest.approx(p.value("veff_face") * 1e3 / (1600 * 534))
+    no_moment = fc.bs_sheet_pad(sls_moment_kNm=0.0)  # the base moment set to 0
+    assert no_moment.value("v_face") == pytest.approx(2.22378, rel=1e-5)
 
 
 def test_sag_centre_combined_moment_at_the_column_centre() -> None:

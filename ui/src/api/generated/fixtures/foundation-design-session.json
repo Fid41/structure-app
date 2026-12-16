@@ -18935,25 +18935,39 @@
               "unit_text": "N/mm²"
             },
             {
+              "id": "foundation.F1.pad.punching.veff_face",
+              "group": "shear",
+              "title": "Effective shear for the base moment at the face (about x governs; about y: 57.4 kN)",
+              "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.11.3.4 b), 3.7.6.2, equation 25, cl. 3.7.6.4",
+              "formula": "Veff = V (1 + 1.5 M / (V x)), x = side parallel to the bending axis",
+              "substituted": "Veff = 52.06 + 1.5 × 6.297 / 0.3",
+              "value": 83.54256586765895,
+              "unit": "kN",
+              "check": null,
+              "decimals": null,
+              "value_text": "83.5",
+              "unit_text": "kN"
+            },
+            {
               "id": "foundation.F1.pad.punching.v_face",
               "group": "shear",
               "title": "Shear at the column face",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.7.7.2, equation 27",
-              "formula": "vmax = V / (u0 d) ≤ 0.8√fcu, 5 N/mm²",
-              "substituted": "v = 52.06 × 10³ / (1200 × 238)",
-              "value": 0.18227678571428574,
+              "formula": "vmax = V / (u0 d) ≤ 0.8√fcu, 5 N/mm² (V = Veff)",
+              "substituted": "v = 83.54 × 10³ / (1200 × 238)",
+              "value": 0.292515986931579,
               "unit": "MPa",
               "check": {
                 "limit": 4.3817804600413295,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "4.38",
-                "relation_text": "0.18 ≤ 4.38 N/mm²",
-                "utilisation": 0.04159879468552071,
+                "relation_text": "0.29 ≤ 4.38 N/mm²",
+                "utilisation": 0.0667573351972134,
                 "strength": true
               },
               "decimals": null,
-              "value_text": "0.18",
+              "value_text": "0.29",
               "unit_text": "N/mm²"
             },
             {
@@ -42504,25 +42518,39 @@
               "unit_text": "N/mm²"
             },
             {
+              "id": "foundation.F1.pad.punching.veff_face",
+              "group": "shear",
+              "title": "Effective shear for the base moment at the face (about x governs; about y: 57.4 kN)",
+              "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.11.3.4 b), 3.7.6.2, equation 25, cl. 3.7.6.4",
+              "formula": "Veff = V (1 + 1.5 M / (V x)), x = side parallel to the bending axis",
+              "substituted": "Veff = 52.06 + 1.5 × 6.297 / 0.3",
+              "value": 83.54256586765895,
+              "unit": "kN",
+              "check": null,
+              "decimals": null,
+              "value_text": "83.5",
+              "unit_text": "kN"
+            },
+            {
               "id": "foundation.F1.pad.punching.v_face",
               "group": "shear",
               "title": "Shear at the column face",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.7.7.2, equation 27",
-              "formula": "vmax = V / (u0 d) ≤ 0.8√fcu, 5 N/mm²",
-              "substituted": "v = 52.06 × 10³ / (1200 × 238)",
-              "value": 0.18227678571428574,
+              "formula": "vmax = V / (u0 d) ≤ 0.8√fcu, 5 N/mm² (V = Veff)",
+              "substituted": "v = 83.54 × 10³ / (1200 × 238)",
+              "value": 0.292515986931579,
               "unit": "MPa",
               "check": {
                 "limit": 4.3817804600413295,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "4.38",
-                "relation_text": "0.18 ≤ 4.38 N/mm²",
-                "utilisation": 0.04159879468552071,
+                "relation_text": "0.29 ≤ 4.38 N/mm²",
+                "utilisation": 0.0667573351972134,
                 "strength": true
               },
               "decimals": null,
-              "value_text": "0.18",
+              "value_text": "0.29",
               "unit_text": "N/mm²"
             },
             {

@@ -154,6 +154,11 @@ def test_punching_adds_the_base_moment_about_the_worse_axis() -> None:
     assert num(d, "punching.V") == num(d, "punching.veff")
     u = 4 * side
     assert num(d, "punching.v") == pytest.approx(num(d, "punching.veff") * 1e3 / (u * dd))
+    # cl. 3.7.6.4: the face stress with eq. 25 on the column perimeter, x = the column side
+    # parallel to the bending axis (300 for both); My governs
+    face = (N_ED + 1.5 * 50e6 / 300) / 1e3
+    assert num(d, "punching.veff_face") == pytest.approx(face, rel=1e-9)
+    assert num(d, "punching.v_face") == pytest.approx(face * 1e3 / (1200 * dd), rel=1e-9)
 
 
 def test_punching_side_is_parallel_to_the_bending_axis() -> None:

@@ -163,7 +163,8 @@ def test_transverse_band_is_cut_at_the_footing_end_and_the_perimeter_opens() -> 
     design = design_combined(CASE_B, MATERIALS, CODE)
     face = step(design.steps, "foundation.F1.combined.C1_punching.v_face")
     n1 = (1.4 * 900 + 1.6 * 300) * 1e3
-    assert face.value == pytest.approx(n1 / (900 * face_d(design)), rel=REL)  # u0 = 3 sides
+    # u0 = 3 sides; flush end: Veff = 1.25 V (cl. 3.7.6.3, founder 2026-12-16; no base moment)
+    assert face.value == pytest.approx(1.25 * n1 / (900 * face_d(design)), rel=REL)
 
 
 def face_d(design) -> float:  # type: ignore[no-untyped-def]
@@ -222,10 +223,11 @@ def test_column_moments_do_not_move_the_footing_and_the_worse_sense_governs() ->
 
 
 def test_punching_adds_the_column_moment_on_an_open_perimeter() -> None:
-    """cl. 3.11.3.4 b) → cl. 3.7.6.2, eq. 25: Veff = V + 1.5 M / x. C1 of case B (flush at
-    the end, perimeter open there) with Mx 40 kN·m across the footing: the axis of bending
-    runs along the footing, so x is the side along it, c + e + 1.5d = 300 + 0 + 1.5d. V is the
-    column load less the reaction inside the perimeter (Mx does not change the line load)."""
+    """cl. 3.11.3.4 b) → cl. 3.7.6.3, eq. 26 at the free (flush) end: Veff = 1.25 V + 1.5 M / x.
+    C1 of case B with Mx 40 kN·m across the footing: the axis of bending runs along the footing
+    (perpendicular to the free edge), so x is the side along it, c + e + 1.5d = 300 + 0 + 1.5d.
+    V is the column load less the reaction inside the perimeter (Mx does not change the line
+    load). At the face (cl. 3.7.6.4) x is the column side along the footing, 300."""
     from dataclasses import replace
 
     c1 = CASE_B.columns[0]
@@ -239,7 +241,32 @@ def test_punching_adds_the_column_moment_on_an_open_perimeter() -> None:
     assert found is not None
     v = loads.uls[0][1] - cb.reaction_inside(z, 0, 0, found[1])
     veff = step(d.steps, f"{key}.veff")
-    assert veff.value == pytest.approx((v + 1.5 * 40e6 / (300 + t)) / 1e3, rel=1e-9)
+    assert veff.value == pytest.approx((1.25 * v + 1.5 * 40e6 / (300 + t)) / 1e3, rel=1e-9)
     assert step(d.steps, f"{key}.V").value == veff.value
+    n1 = loads.uls[0][1]
+    face = step(d.steps, f"{key}.veff_face")
+    assert face.value == pytest.approx((1.25 * n1 + 1.5 * 40e6 / 300) / 1e3, rel=1e-9)
+    assert step(d.steps, f"{key}.v_face").value == pytest.approx(
+        (1.25 * n1 + 1.5 * 40e6 / 300) / (900 * face_d(d)), rel=1e-9
+    )
+
+
+def test_free_end_bending_parallel_to_the_edge_is_1_25_v() -> None:
+    """cl. 3.7.6.3: My (about the cross axis, parallel to the free edge) gives Veff = 1.25 V, no
+    moment term; with no base moment the flush column also takes 1.25 V. A column away from
+    the end (case A, perimeter whole) has no moment and no Veff step."""
     plain = design_combined(CASE_B, MATERIALS, CODE)
-    assert not any(s.id.endswith("veff") for s in plain.steps)
+    key = "foundation.F1.combined.C1_punching"
+    t = 1.5 * face_d(plain)
+    z = cb.size_combined(CASE_B, 600, "c")
+    found = cb.perimeter(z, CASE_B, 0, t, rounded=False)
+    assert found is not None
+    n1 = CASE_B.columns[0].loads.uls[0][1]
+    v = n1 - cb.reaction_inside(z, 0, 0, found[1])
+    veff = step(plain.steps, f"{key}.veff")
+    assert veff.value == pytest.approx(1.25 * v / 1e3, rel=1e-3)  # d read to 0.1 mm from the note
+    assert "no base moment" in veff.title
+    longer = inputs(((600, 200), (900, 300)), given=(6100, None, 950))
+    assert not any("veff" in s.id for s in design_combined(longer, MATERIALS, CODE).steps)
+    flush_a = design_combined(CASE_A, MATERIALS, CODE)  # C1's face is at the left end
+    assert any(s.id.endswith("C1_punching.veff_face") for s in flush_a.steps)

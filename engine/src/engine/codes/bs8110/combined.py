@@ -17,6 +17,7 @@ from engine.codes.bs8110.code import BS8110
 from engine.codes.bs8110.pad import (
     BEARING_CLAUSE,
     PUNCHING_PERIMETER_D,
+    BendingAxis,
     PadInputs,
     _Pad,
     effective_punching,
@@ -282,21 +283,33 @@ class _Combined:
         u0 = col.across_mm + 2 * col.along_mm if flush else 2 * (col.along_mm + col.across_mm)
         n_max = max(n for _, n in col.loads.uls)
         vmax = min(f.V_MAX_SQRT_FCU_COEFF * self.materials.fcu_MPa**0.5, f.V_MAX_MPa)
+        # Mx bends about the footing axis (perpendicular to a free end), My about the cross
+        # axis (parallel to it); x = the side parallel to the axis of bending
+        face_steps, n_face = effective_punching(
+            key,
+            self.code,
+            n_max,
+            self._axes(col, col.along_mm, col.across_mm),
+            free_edge=flush,
+            where="face",
+        )
         steps = [
+            *face_steps,
             trace.step(
                 id=f"{key}.v_face",
                 group="shear",
                 title=f"Shear at the {col.column_id} face",
                 clause=self.code.clause(f.PAD_PUNCHING_FACE_CLAUSE),
-                formula="vmax = V / (u0 d) ≤ 0.8√fcu, 5 N/mm²",
+                formula="vmax = V / (u0 d) ≤ 0.8√fcu, 5 N/mm²"
+                + (" (V = Veff)" if face_steps else ""),
                 template="v = {V} × 10³ / ({u} × {d})",
-                values={"V": n_to_kn(n_max), "u": u0, "d": d_mm},
-                value=n_max / (u0 * d_mm),
+                values={"V": n_to_kn(n_face), "u": u0, "d": d_mm},
+                value=n_face / (u0 * d_mm),
                 unit="MPa",
                 limit=vmax,
                 comparator="<=",
                 is_strength=True,
-            )
+            ),
         ]
         found = cb.perimeter(z, i, k, PUNCHING_PERIMETER_D * d_mm, rounded=False)
         if found is None:
@@ -328,13 +341,7 @@ class _Combined:
         along = col.along_mm + (cb.end_projection(z, i, k) + t if open_end else 2 * t)
         across = col.across_mm + 2 * t
         veff_steps, veff = effective_punching(
-            key,
-            self.code,
-            v_n,
-            (
-                ("the footing axis", col.loads.Mx_Nmm, along),
-                ("the cross axis", col.loads.My_Nmm, across),
-            ),
+            key, self.code, v_n, self._axes(col, along, across), free_edge=open_end
         )
         return (
             steps
@@ -351,6 +358,14 @@ class _Combined:
                 else "v = V / (u d), V = N - reaction inside u",
                 f.PAD_PUNCHING_CLAUSE,
             )
+        )
+
+    @staticmethod
+    def _axes(col: cb.CombinedColumn, along_mm: float, across_mm: float) -> tuple[BendingAxis, ...]:
+        """The column's base moments with the side parallel to each bending axis."""
+        return (
+            BendingAxis("the footing axis", col.loads.Mx_Nmm, along_mm),
+            BendingAxis("the cross axis", col.loads.My_Nmm, across_mm, parallel_to_free_edge=True),
         )
 
     @staticmethod

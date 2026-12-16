@@ -82,7 +82,8 @@ def loads(code: Code, gk_kN: float, qk_kN: float, my_kNm: float = 0.0) -> PadLoa
 # BS 8110 "Pad Footing": 400 × 400 column, Gk 900 / Qk 400, M along L 30 + 10 (ULS 58) kN·m,
 # 3000 × 3000 × 600, D 1.0 m, qa 200 gross, cover 50, Y16 both ways.
 def bs_sheet_pad(sls_moment_kNm: float | None = None) -> Result:
-    """`sls_moment_kNm`: run with the sheet's service moment (40) in place of the ULS 58."""
+    """`sls_moment_kNm`: run with this base moment in place of the ULS 58 kN·m (the sheet's
+    service moment 40 for sizing, or 0 for the face check without the moment term)."""
     pad_loads = PadLoads(900e3, 400e3, (("1.4Gk + 1.6Qk", 1900e3),), 0.0, 58e6)
     if sls_moment_kNm is not None:
         pad_loads = PadLoads(900e3, 400e3, pad_loads.uls, 0.0, sls_moment_kNm * 1e6)
