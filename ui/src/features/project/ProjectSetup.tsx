@@ -27,7 +27,11 @@ const RULE_LABELS: Record<string, string> = {
   "6.10": "Expr. (6.10)",
   "6.10a/b": "Expr. (6.10a/b)",
 };
-const FY_LABELS: Record<number, string> = { 250: "250 (mild)", 460: "460 (high yield)" };
+const FY_LABELS: Record<number, string> = {
+  250: "250 (mild)",
+  410: "410 (high yield)",
+  460: "460 (high yield)",
+};
 const UNIT_LABELS: Record<string, string> = { kN_m_mm: "kN, m, mm" };
 const N_MM2 = "N/mm²";
 const COVER_FIELDS = [

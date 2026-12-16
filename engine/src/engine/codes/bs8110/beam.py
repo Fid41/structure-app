@@ -26,7 +26,7 @@ from engine.calc_trace.types import Comparator, ResultStatus, status_from_steps
 from engine.codes.base import GammaMPurpose
 from engine.codes.bs8110 import factors as f
 from engine.codes.bs8110.code import BS8110
-from engine.codes.bs8110.grades import CubeGrade, HIGH_YIELD_MIN_FY_MPa
+from engine.codes.bs8110.grades import CubeGrade, MILD_STEEL_MAX_FY_MPa
 from engine.design.beam_geometry import BeamSection as BeamSection
 from engine.design.beam_geometry import Face as Face
 from engine.design.beam_geometry import Flange as Flange
@@ -52,7 +52,7 @@ class BeamMaterials(CubeGrade):
 
     def bar_prefix(self, mark: str) -> str:
         """Label letter: "R" for mild steel, else the high-yield bar mark."""
-        return "R" if self.fy_MPa < HIGH_YIELD_MIN_FY_MPa else mark
+        return "R" if self.fy_MPa <= MILD_STEEL_MAX_FY_MPa else mark
 
 
 @dataclass(frozen=True)

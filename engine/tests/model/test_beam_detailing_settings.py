@@ -46,10 +46,10 @@ def test_settings_saved_before_spec_18_open_with_the_defaults() -> None:
 @pytest.mark.parametrize(
     ("field", "bad", "message"),
     [
-        ("link_diameter_mm", 9, "link size must be 6 or 8 or 10 or 12 or 16 mm"),
-        ("assumed_main_bar_mm", 18, "assumed main bar must be 10 or 12"),
-        ("min_main_bar_mm", 14, "smallest main bar must be 10 or 12"),
-        ("max_main_bar_mm", 18, "largest main bar must be 10 or 12"),
+        ("link_diameter_mm", 9, "link size must be 6, 8, 10, 12 or 16 mm"),
+        ("assumed_main_bar_mm", 18, "assumed main bar must be 10, 12"),
+        ("min_main_bar_mm", 14, "smallest main bar must be 10, 12"),
+        ("max_main_bar_mm", 18, "largest main bar must be 10, 12"),
         ("link_legs", 1, "greater than or equal to 2"),
         ("link_legs", 9, "less than or equal to 8"),
         ("aggregate_mm", 5, "greater than or equal to 10"),

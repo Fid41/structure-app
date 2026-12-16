@@ -301,26 +301,63 @@ COVER_BAR_SIZE_CLAUSE = "cl. 3.3.1.2"  # VERIFY: clause for nominal cover ≥ ba
 # (founder, 2026-11-12). VERIFY: Amd 3 wording and clause.
 COVER_BS8500_CLAUSE = "cl. 3.3 (durability per BS 8500)"
 
-# Table 3.25 columns by fy. Only fy 250 and fy 460 are tabulated here; fy 500 (Amd 3)
-# is rejected until the founder confirms its values (VERIFY).
-STEEL_CLASS_BY_FY = MappingProxyType({250.0: "mild", 460.0: "high_yield"})
+# Table 3.25 columns by fy. fy 250 and fy 460 are tabulated; fy 410 (common Nigerian high-yield
+# bar) is a named grade (founder, 2026-12-17); fy 500 (Amd 3) is rejected until the founder
+# confirms its values (VERIFY).
+STEEL_CLASS_BY_FY = MappingProxyType({250.0: "mild", 410.0: "high_yield_410", 460.0: "high_yield"})
+# fy 410: Table 3.25 has no column; the minimum tension steel scales with As,min fy constant,
+# as the code's own columns do (0.24 × 250 ≈ 0.13 × 460 ≈ 60): % = fy-250 value × 250 / fy.
+# VERIFY (founder rule, 2026-12-17). Compression minima are the same in both columns.
+FY_410_MPa = 410.0
+FY_250_MPa = 250.0
+
+
+def _scaled_from_250(pct_250: float) -> float:
+    return pct_250 * FY_250_MPa / FY_410_MPa
+
+
 # Minimum tension steel, 100As/Ac.
 MIN_TENSION_PCT_RECTANGULAR = MappingProxyType(
-    {"mild": 0.24, "high_yield": 0.13}  # BS 8110-1:1997 Table 3.25, Ac = b h
+    {
+        "mild": 0.24,
+        "high_yield_410": _scaled_from_250(0.24),
+        "high_yield": 0.13,
+    }  # BS 8110-1:1997 Table 3.25, Ac = b h
 )
 FLANGED_WEB_RATIO_MIN_STEEL = 0.4  # BS 8110-1:1997 Table 3.25: bw/b < 0.4
 MIN_TENSION_PCT_WEB_NARROW = MappingProxyType(
-    {"mild": 0.32, "high_yield": 0.18}  # BS 8110-1:1997 Table 3.25, web in tension, bw/b < 0.4
+    {
+        "mild": 0.32,
+        "high_yield_410": _scaled_from_250(0.32),
+        "high_yield": 0.18,
+    }  # BS 8110-1:1997 Table 3.25, web in tension, bw/b < 0.4
 )
 MIN_TENSION_PCT_WEB_WIDE = MappingProxyType(
-    {"mild": 0.24, "high_yield": 0.13}  # BS 8110-1:1997 Table 3.25, web in tension, bw/b ≥ 0.4
+    {
+        "mild": 0.24,
+        "high_yield_410": _scaled_from_250(0.24),
+        "high_yield": 0.13,
+    }  # BS 8110-1:1997 Table 3.25, web in tension, bw/b ≥ 0.4
 )
 MIN_TENSION_PCT_FLANGE_T = MappingProxyType(
-    {"mild": 0.48, "high_yield": 0.26}  # BS 8110-1:1997 Table 3.25, T-beam flange in tension
+    {
+        "mild": 0.48,
+        "high_yield_410": _scaled_from_250(0.48),
+        "high_yield": 0.26,
+    }  # BS 8110-1:1997 Table 3.25, T-beam flange in tension
 )
 MIN_TENSION_PCT_FLANGE_L = MappingProxyType(
-    {"mild": 0.36, "high_yield": 0.20}  # BS 8110-1:1997 Table 3.25, L-beam flange in tension
+    {
+        "mild": 0.36,
+        "high_yield_410": _scaled_from_250(0.36),
+        "high_yield": 0.20,
+    }  # BS 8110-1:1997 Table 3.25, L-beam flange in tension
 )
+# fy 410 maximum clear spacing from the expression the table is built on, 70 000 βb / fy ≤ 300
+# mm (Table 3.28; founder, 2026-12-17, VERIFY), unrounded.
+TABLE_3_28_NUMERATOR = 70000.0  # BS 8110-1:1997 Table 3.28 (70 000 βb / fy)
+TABLE_3_28_CAP_MM = 300.0  # BS 8110-1:1997 Table 3.28
+
 # Minimum compression steel where compression steel is required (both fy columns).
 MIN_COMPRESSION_PCT_RECTANGULAR = 0.2  # BS 8110-1:1997 Table 3.25, Ac = b h
 MIN_COMPRESSION_PCT_FLANGE = 0.4  # BS 8110-1:1997 Table 3.25, flange in compression, bf hf
@@ -335,7 +372,11 @@ LAYER_GAP_AGGREGATE_FACTOR = 2.0 / 3.0  # BS 8110-1:1997 cl. 3.12.11.1
 # Maximum clear distance between tension bars, 0 % redistribution (beams: elastic moments,
 # no redistribution). fy 500 not tabulated here. Values: docs/verification/bs8110-tables.md.
 MAX_CLEAR_MM_BY_STEEL_CLASS = MappingProxyType(
-    {"mild": 280.0, "high_yield": 155.0}  # BS 8110-1:1997 Table 3.28, 0 % redistribution
+    {
+        "mild": 280.0,
+        "high_yield_410": min(TABLE_3_28_NUMERATOR / FY_410_MPa, TABLE_3_28_CAP_MM),
+        "high_yield": 155.0,
+    }  # BS 8110-1:1997 Table 3.28, 0 % redistribution
 )
 # Nominal cover (mm) to all reinforcement for 20 mm aggregate, by exposure and grade.
 # Applied for the "1997 original" edition only. VERIFY: no C25 column.
@@ -438,7 +479,11 @@ SLAB_V_INTERIOR = 0.5  # Table 3.12, interior supports
 SLAB_MAX_CLEAR_D_RATIO = 3.0  # BS 8110-1:1997 cl. 3.12.11.2.7
 SLAB_MAX_CLEAR_MM = 750.0  # BS 8110-1:1997 cl. 3.12.11.2.7
 SLAB_SPACING_FREE_H_MM = MappingProxyType(
-    {"mild": 250.0, "high_yield": 200.0}  # BS 8110-1:1997 cl. 3.12.11.2.7
+    {
+        "mild": 250.0,
+        "high_yield_410": 200.0,  # fy 410: the stricter fy 460 limit (founder 2026-12-17, VERIFY)
+        "high_yield": 200.0,
+    }  # BS 8110-1:1997 cl. 3.12.11.2.7
 )
 SLAB_SPACING_FREE_PCT = 0.3  # BS 8110-1:1997 cl. 3.12.11.2.7
 SLAB_SPACING_FULL_TABLE_PCT = 1.0  # BS 8110-1:1997 cl. 3.12.11.2.7
@@ -448,7 +493,11 @@ SLAB_SPACING_FULL_TABLE_PCT = 1.0  # BS 8110-1:1997 cl. 3.12.11.2.7
 # cl. 3.5.3.5) use the 0 % column (`MAX_CLEAR_MM_BY_STEEL_CLASS`).
 SLAB_COEFF_REDISTRIBUTION_PERCENT = -20.0  # BS 8110-1:1997 Table 3.12 (20 % redistribution)
 MAX_CLEAR_MM_MINUS_20_PERCENT = MappingProxyType(
-    {"mild": 225.0, "high_yield": 125.0}  # BS 8110-1:1997 Table 3.28, -20 %
+    {
+        "mild": 225.0,
+        "high_yield_410": min(TABLE_3_28_NUMERATOR * 0.8 / FY_410_MPa, TABLE_3_28_CAP_MM),
+        "high_yield": 125.0,
+    }  # BS 8110-1:1997 Table 3.28, -20 % (βb 0.8)
 )
 # Simply supported edge built into a beam: top steel half the mid-span bottom steel (not
 # below the minimum), extending 0.15 l or 45 bar diameters into the span, the greater.

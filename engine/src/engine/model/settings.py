@@ -6,7 +6,7 @@ values: the engineer edits them on the project setup screen.
 
 Material and cover limits (unit 3.3, founder): what the designers accept (BS 8110 fy 250 or
 460, EC2 fck ≤ 50, fyk 400-600) plus PRACTICE ranges, which are founder decisions and not
-code values (fcu 20-50, fyv 250 or 460, fck ≥ 16, fywk 400-600, Δcdev 0-15 mm, covers
+code values (fcu 20-50, fyv 250, 410 or 460, fck ≥ 16, fywk 400-600, Δcdev 0-15 mm, covers
 15-100 mm). Each limit appears as minimum/maximum or enum in the OpenAPI schema, which the
 setup screen reads; the engine stays the authority (422 with the message below).
 """
@@ -23,7 +23,7 @@ from engine.codes.bs8110.edition import (
     BS8110Edition,
 )
 from engine.codes.bs8110.factors import STEEL_CLASS_BY_FY
-from engine.codes.bs8110.grades import HIGH_YIELD_MIN_FY_MPa
+from engine.codes.bs8110.grades import MILD_STEEL_MAX_FY_MPa
 from engine.codes.ec2.factors import FCK_MAX_MPa, FYK_MAX_MPa, FYK_MIN_MPa
 from engine.codes.ec2.settings import (
     DEFAULT_COMBINATION_RULE,
@@ -85,7 +85,8 @@ def _one_of(name: str, values: tuple[float, ...], unit: str, basis: str) -> Afte
 
     def check(value: float) -> float:
         if value not in values:
-            allowed = " or ".join(f"{v:g}" for v in values)
+            texts = [f"{v:g}" for v in values]
+            allowed = ", ".join(texts[:-1]) + f" or {texts[-1]}" if len(texts) > 1 else texts[0]
             raise ValueError(f"{name} must be {allowed} {unit} ({basis}), got {value:g}")
         return value
 
@@ -403,7 +404,7 @@ class ProjectSettings(Frozen):
 
     def bar_prefix(self) -> str:
         """Bar label letter: "R" for BS 8110 mild steel, else the bar mark (as the designers)."""
-        mild = self.code == "BS8110" and self.bs8110.fy_MPa < HIGH_YIELD_MIN_FY_MPa
+        mild = self.code == "BS8110" and self.bs8110.fy_MPa <= MILD_STEEL_MAX_FY_MPa
         return "R" if mild else self.bar_mark
 
     def code_label(self) -> str:

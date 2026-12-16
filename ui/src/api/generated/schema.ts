@@ -1497,13 +1497,13 @@ export interface components {
              * @default 460
              * @enum {number}
              */
-            fy_MPa: 250 | 460;
+            fy_MPa: 250 | 410 | 460;
             /**
              * Fyv Mpa
              * @default 460
              * @enum {number}
              */
-            fyv_MPa: 250 | 460;
+            fyv_MPa: 250 | 410 | 460;
         };
         /** BackupOut */
         BackupOut: {

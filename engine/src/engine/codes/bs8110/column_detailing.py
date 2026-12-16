@@ -22,12 +22,11 @@ from engine.codes.bs8110.beam_detailing import (
 )
 from engine.codes.bs8110.code import BS8110
 from engine.codes.bs8110.column import BS8110ColumnDesign, ColumnMaterials, design_column
+from engine.codes.bs8110.grades import MILD_STEEL_MAX_FY_MPa
 from engine.design.column_actions import ColumnActions
 from engine.design.column_section import BARS_PER_FACE, ColumnSection
 from engine.design.errors import DesignInputError
 from engine.detailing.bars import BAR_DIAMETERS_MM, LINK_SPACING_STEP_MM, BarArrangement
-
-MILD_STEEL_MAX_FY_MPa = 460.0  # below this the bars are mild steel, marked R (as beams)
 
 
 @dataclass(frozen=True)
@@ -65,7 +64,7 @@ class BS8110ColumnSectionDesign:
 
 
 def bars_label(section: ColumnSection, materials: ColumnMaterials, inputs: DetailingInputs) -> str:
-    mark = "R" if materials.fy_MPa < MILD_STEEL_MAX_FY_MPa else inputs.bar_mark
+    mark = "R" if materials.fy_MPa <= MILD_STEEL_MAX_FY_MPa else inputs.bar_mark
     return f"{section.bar_count}{mark}{section.bar_mm:g}"
 
 

@@ -131,7 +131,7 @@ def test_steps_cite_bs8110_pad_clauses_with_the_edition() -> None:
 
 
 def test_fy_500_is_refused() -> None:
-    with pytest.raises(DesignInputError, match="250 or 460"):
+    with pytest.raises(DesignInputError, match="250, 410 or 460"):
         design_pad(
             PadInputs("F1", LOADS, SOIL, (300.0, 300.0), 24.0, 50.0, SIZES, "Y"),
             BeamMaterials(30.0, 500.0),

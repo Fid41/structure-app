@@ -347,7 +347,7 @@ def test_steps_round_trip_through_schema() -> None:
 
 
 def test_fy_500_is_rejected_until_confirmed() -> None:
-    with pytest.raises(DesignInputError, match="fy 250 or 460"):
+    with pytest.raises(DesignInputError, match="fy 250, 410 or 460"):
         _detail(materials=BeamMaterials(30.0, 500.0))
 
 

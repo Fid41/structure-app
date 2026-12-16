@@ -15,7 +15,7 @@ Checks one face of one section. Every quantity is a CalcStep in group "detailing
   BS 8500 (VERIFY), not automated yet, so an info step is emitted. Both editions: cover
   to the main bars ≥ bar size. Fire (Table 3.4) later.
 
-Bars sit inside the links within the web width b. fy must be 250 or 460: fy 500 values
+Bars sit inside the links within the web width b. fy must be 250, 410 or 460: fy 500 values
 are not confirmed yet (VERIFY).
 """
 
@@ -203,7 +203,8 @@ def _validate(
     steel_class = f.STEEL_CLASS_BY_FY.get(materials.fy_MPa)
     if steel_class is None:
         raise DesignInputError(
-            f"detailing supports fy 250 or 460 N/mm² (Table 3.25 / 3.28), got {materials.fy_MPa}"
+            "detailing supports fy 250, 410 or 460 N/mm² (Table 3.25 / 3.28), "
+            f"got {materials.fy_MPa}"
         )
     return steel_class
 

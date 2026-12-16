@@ -8,8 +8,9 @@ GRADE_FIELD = "fcu_MPa"
 # Founder practice rules (2026-11-12), not code clauses: C25-C40, capped at C40.
 SUGGESTED_GRADES_MPa = (25.0, 30.0, 35.0, 40.0)
 MAX_SUGGESTED_FCU_MPa = 40.0
-# Bars below this characteristic strength are mild steel, labelled "R".
-HIGH_YIELD_MIN_FY_MPa = 460.0
+# Bars of this characteristic strength or less are mild steel, labelled "R"; fy 410 and 460
+# are high yield (founder, 2026-12-17: the 410 bar keeps its "Y" label).
+MILD_STEEL_MAX_FY_MPa = 250.0
 
 
 class CubeGrade:

@@ -245,7 +245,7 @@ describe("New project", () => {
       const names = within(field(label))
         .getAllByRole("option")
         .map((o) => o.textContent);
-      expect(names).toEqual(["250 (mild)", "460 (high yield)"]);
+      expect(names).toEqual(["250 (mild)", "410 (high yield)", "460 (high yield)"]);
     }
     typeKeys("Beams", "10");
     expect(screen.getByText("✗ Must be at least 15 mm")).toBeInTheDocument();

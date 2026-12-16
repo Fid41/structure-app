@@ -49,7 +49,7 @@ class BS8110SlabRules:
     def __post_init__(self) -> None:
         if self.materials.fy_MPa not in f.STEEL_CLASS_BY_FY:
             raise DesignInputError(
-                f"slab steel fy must be 250 or 460, got {self.materials.fy_MPa:g}"
+                f"slab steel fy must be 250, 410 or 460, got {self.materials.fy_MPa:g}"
             )
 
     @property

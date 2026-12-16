@@ -83,7 +83,7 @@ def design_pad(inputs: PadInputs, materials: BeamMaterials, code: BS8110) -> Pad
     """The thinnest pad (the engineer's thickness, else 300 mm up in 50 mm steps) whose
     every check passes; the last tried, failing, when none does."""
     if materials.fy_MPa not in f.STEEL_CLASS_BY_FY:
-        raise DesignInputError(f"pad steel fy must be 250 or 460, got {materials.fy_MPa:g}")
+        raise DesignInputError(f"pad steel fy must be 250, 410 or 460, got {materials.fy_MPa:g}")
     given_h = inputs.given_mm[2]
     design: PadDesign | None = None
     for h in thickness_candidates(given_h, inputs.soil.founding_depth_mm):

@@ -23,8 +23,8 @@ def settings(**data: Any) -> ProjectSettings:
 # (group, field, accepted values, rejected values, message start)
 LIMITS = [
     ("bs8110", "fcu_MPa", [20, 30, 50], [19.9, 50.1, 0], "fcu must be 20 to 50 N/mm² (practice"),
-    ("bs8110", "fy_MPa", [250, 460], [500, 410, 0], "fy must be 250 or 460 N/mm² (BS 8110 Table"),
-    ("bs8110", "fyv_MPa", [250, 460], [500, 300], "fyv must be 250 or 460 N/mm² (practice"),
+    ("bs8110", "fy_MPa", [250, 410, 460], [500, 400, 0], "fy must be 250, 410 or 460 N/mm² (BS"),
+    ("bs8110", "fyv_MPa", [250, 410, 460], [500, 300], "fyv must be 250, 410 or 460 N/mm² (pr"),
     ("ec2", "fck_MPa", [16, 30, 50], [15.9, 50.5, 60, 0], "fck must be 16 to 50 N/mm²"),
     ("ec2", "fyk_MPa", [400, 500, 600], [399, 601, 250], "fyk must be 400 to 600 N/mm² (EN 1992"),
     ("ec2", "fywk_MPa", [400, 500, 600], [399, 601], "fywk must be 400 to 600 N/mm² (practice"),
@@ -62,8 +62,8 @@ def test_limits_are_in_the_json_schema() -> None:
     defs = ProjectSettings.model_json_schema()["$defs"]
     bs, ec2, covers = (defs[k]["properties"] for k in ("BS8110Settings", "EC2Settings", "Covers"))
     assert (bs["fcu_MPa"]["minimum"], bs["fcu_MPa"]["maximum"]) == (20, 50)
-    assert bs["fy_MPa"]["enum"] == [250, 460]
-    assert bs["fyv_MPa"]["enum"] == [250, 460]
+    assert bs["fy_MPa"]["enum"] == [250, 410, 460]
+    assert bs["fyv_MPa"]["enum"] == [250, 410, 460]
     assert (ec2["fck_MPa"]["minimum"], ec2["fck_MPa"]["maximum"]) == (16, 50)
     assert (ec2["fyk_MPa"]["minimum"], ec2["fyk_MPa"]["maximum"]) == (400, 600)
     assert (ec2["fywk_MPa"]["minimum"], ec2["fywk_MPa"]["maximum"]) == (400, 600)

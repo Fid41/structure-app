@@ -340,7 +340,11 @@ def test_store_create_overwrite_flag(tmp_path: Path) -> None:
     ("settings", "loc", "message"),
     [
         ({"bs8110": {"fcu_MPa": 60}}, "fcu_MPa", "fcu must be 20 to 50 N/mm² (practice range)"),
-        ({"bs8110": {"fyv_MPa": 500}}, "fyv_MPa", "fyv must be 250 or 460 N/mm² (practice range)"),
+        (
+            {"bs8110": {"fyv_MPa": 500}},
+            "fyv_MPa",
+            "fyv must be 250, 410 or 460 N/mm² (practice range)",
+        ),
         ({"ec2": {"fck_MPa": 12}}, "fck_MPa", "fck must be 16 to 50 N/mm²"),
         ({"ec2": {"fywk_MPa": 650}}, "fywk_MPa", "fywk must be 400 to 600 N/mm² (practice range)"),
         ({"ec2": {"delta_c_dev_mm": 20}}, "delta_c_dev_mm", "Δcdev must be 0 to 15 mm"),
