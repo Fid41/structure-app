@@ -481,7 +481,8 @@ class _Line:
     ) -> None:
         for p0, p1, l0, l1 in stock_pieces(x0, x1, leg0, leg1, lap):
             extent = p1 - p0
-            fit = any(abs(x - c) < _EPS for x in (p0, p1) for c in self.cover_ends)
+            # down only cover to cover; a free end takes the rounding (founder)
+            fit = all(any(abs(x - c) < _EPS for c in self.cover_ends) for x in (p0, p1))
             if l0 and l1:
                 bent = shape("21", bar, ("B",) if fit else (), A=l0, B=extent, C=l1)
             elif l0 or l1:

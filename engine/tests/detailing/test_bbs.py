@@ -15,6 +15,7 @@ from engine.codes import get_code
 from engine.design.beam_designer import design_beams
 from engine.design.slab_designer import design_slabs
 from engine.detailing.bbs import Schedule, _member_text, building_schedule
+from engine.detailing.beam_runs import storey_bar_runs
 from engine.detailing.bs8666 import bend_data
 from engine.detailing.shapes import ROUNDING_RULE, BarShape, scheduled, shape
 from engine.model.project import Project
@@ -126,3 +127,21 @@ def test_totals(building: Project) -> None:
     assert [name for name, _ in s.mass_by_storey_kg] == ["L1", "L2", "L3", "L4"]
     assert s.total_with_wastage_t == pytest.approx(s.total_kg * 1.05 / 1000)
     assert s.rounding_rule == ROUNDING_RULE
+
+
+def test_a_bar_with_one_end_at_the_cover_rounds_up_at_the_free_end(building: Project) -> None:
+    # B1+B2 bottom bar: from the outer face of C1 less cover (-(150 - 30) = -120) to 12φ past
+    # the next centre-line, 6000 + 365.1: A = 6485.1 → 6490 (up, not down to 6485)
+    code = get_code(building.settings.code, building.settings.code_settings())
+    line = next(x for x in storey_bar_runs(building, code, "L1") if x.line_id == "B1+B2")
+    run = next(r for r in line.runs if r.role == "bottom" and r.x_start_mm == -120)
+    assert run.shape.dims["A"] == pytest.approx(6485.1, abs=0.05)
+    bar = scheduled(run.shape)
+    assert bar.dims["A"] == 6490 and not bar.round_down
+    # the cover end stays where it was: the 5 mm goes on at the free end
+    assert run.x_start_mm == -(300 / 2 - 30)
+
+
+def test_a_bar_cover_to_cover_rounds_down() -> None:
+    bar = scheduled(shape("00", 10, ("A",), A=9951))  # cantilever distribution, cover to cover
+    assert bar.dims["A"] == 9950

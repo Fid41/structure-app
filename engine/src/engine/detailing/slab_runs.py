@@ -355,7 +355,7 @@ class _Storey:
             leg = max(bend_data(bars.bar_mm).end_projection_mm, anchorage - straight)
             rule += f"; {straight:g} < anchorage {anchorage:.0f}: leg {leg:.0f} down into the beam"
         x0 = -(w / 2 - self.cover)
-        self._add(slab, location, "top", n, bars, x0, w / 2 + extent, leg, 0, lap, rule, True)
+        self._add(slab, location, "top", n, bars, x0, w / 2 + extent, leg, 0, lap, rule)
 
     def _torsion(self, slab: Slab, edges: tuple[SlabEdge, ...], k: int, corner: str) -> None:
         bars, extent = self._extra(slab.id, corner)
@@ -367,7 +367,7 @@ class _Storey:
             x0 = 0.0 if e.condition == "continuous" and e.across else -(w / 2 - self.cover)
             n = 2 * bar_count(extent, bars.spacing_mm)
             rule = f"top and bottom, {extent:g} from the face of {'+'.join(e.members)}"
-            self._add(slab, corner, "torsion", n, bars, x0, w / 2 + extent, 0, 0, lap, rule, x0 < 0)
+            self._add(slab, corner, "torsion", n, bars, x0, w / 2 + extent, 0, 0, lap, rule)
 
     def _cantilever(self, slab: Slab) -> None:
         assert slab.cantilever is not None
@@ -400,7 +400,7 @@ class _Storey:
                 self.rules.cantilever_full_ratio * projection, self.rules.min_bar_ratio * top.bar_mm
             )
             rule = f"to the free edge less cover, back {-x0:g} into {back or 'the support'}"
-            self._add(slab, "root", "top", long, top, x0, tip, 0, 0, lap, rule, True)
+            self._add(slab, "root", "top", long, top, x0, tip, 0, 0, lap, rule)
             rule = f"max(l/2, 45φ) = {full:g} from the face (Figure 3.25 c)"
             self._add(
                 slab,
@@ -414,7 +414,6 @@ class _Storey:
                 0,
                 lap,
                 rule,
-                w / 2 + full >= tip,
             )
         span = self._first(slab.id, "sagging")
         if span:
@@ -422,7 +421,7 @@ class _Storey:
             lap, _ = self._bond(span.bar_mm, False)
             n = bar_count(along, span.spacing_mm)
             rule = f"{past:g} past the beam centre-line to the free edge less cover"
-            self._add(slab, "span", "bottom", n, span, -past, tip, 0, 0, lap, rule, True)
+            self._add(slab, "span", "bottom", n, span, -past, tip, 0, 0, lap, rule)
         bars, _ = self._extra(slab.id, "distribution")
         if bars:
             lap, _ = self._bond(bars.bar_mm, False)
@@ -460,13 +459,14 @@ class _Storey:
         rule: str,
         fit: bool = False,
     ) -> None:
-        """`fit`: an end without a leg is set by the cover (an end with a leg always is)."""
+        """`fit`: both ends are set by the cover (also when both have a leg); the length then
+        rounds down, else up at the free end (founder)."""
         if count <= 0 or x1 - x0 <= _EPS:
             return
         bar = bars.bar_mm
         for p0, p1, g0, g1 in stock_pieces(x0, x1, leg0, leg1, lap):
             extent = p1 - p0
-            ends = (fit or g0 or g1) and (p0 == x0 or p1 == x1)
+            ends = (fit or (leg0 > 0 and leg1 > 0)) and p0 == x0 and p1 == x1
             if g0 and g1:
                 bent = shape("21", bar, ("B",) if ends else (), A=g0, B=extent, C=g1)
             elif g0 or g1:

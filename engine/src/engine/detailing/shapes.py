@@ -33,13 +33,15 @@ CRANK_SMALL_BAR_MAX_MM = 16.0
 LINK_MINIMISED_RATIO = 16.0
 LINK_MINIMISED_MIN_MM = 160.0
 # Scheduling rule (founder, spec 25 step 2): dimensions to 5 mm, up where a minimum governs
-# (anchorage, lap, curtailment, legs), down where the bar must fit within the covers; each end
+# (anchorage, lap, curtailment, legs) and where one end is free (the free end takes it), down
+# only where the bar fits within the covers at both ends (cover to cover); each end
 # at least P (Table 2); the length of each from the rounded dimensions, up to the next 25 mm.
 DIMENSION_STEP_MM = 5.0
 LENGTH_STEP_MM = 25.0
 ROUNDING_RULE = (
-    "Dimensions to 5 mm: up where a minimum governs (anchorage, lap, curtailment, legs), down "
-    "where the bar fits within the covers; ends at least P (BS 8666 Table 2); length of each "
+    "Dimensions to 5 mm: up where a minimum governs (anchorage, lap, curtailment, legs), the "
+    "free end taking it where the other end is at the cover; down only for bars fitting cover "
+    "to cover; ends at least P (BS 8666 Table 2); length of each "
     "from the rounded dimensions, rounded up to the next 25 mm."
 )
 # Dimensions ending at a bend, checked against P (Table 2).
