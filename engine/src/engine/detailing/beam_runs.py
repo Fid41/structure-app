@@ -72,6 +72,7 @@ class LineRuns:
     simplified: bool
     runs: tuple[BarRun, ...]
     steps: tuple[CalcStep, ...]
+    warnings: tuple[str, ...] = ()
 
 
 def storey_bar_runs(project: Project, code: DesignCode, storey_id: str) -> tuple[LineRuns, ...]:
@@ -104,6 +105,7 @@ class _Line:
         self.steps: list[CalcStep] = []
         self.through_ends: dict[int, tuple[float, float]] = {}  # support → long top extents
         self.cover_ends: list[float] = []  # bar ends set by the cover (fit, rounded down)
+        self.warnings: list[str] = []
 
     # --- inputs -------------------------------------------------------------------------
 
@@ -176,10 +178,23 @@ class _Line:
     def _cantilever(self, s: int) -> bool:
         return self.free[s] or self.free[s + 1]
 
-    def _lap(self, bar_mm: float, top: bool) -> float:
+    def _lap(self, bar_mm: float, top: bool, count: int) -> float:
+        """Tension lap of `count` corner bars lapped side by side (cl. 3.12.8.13 from the
+        actual cover, cover + link, and the clear distance between the laps)."""
         fc, fy = self.strengths
-        bond = BondInput(self.line.id, "bbs", bar_mm, fc, fy, poor_bond=top)
+        link = self.project.settings.beam_detailing.link_diameter_mm
+        cover = self.cover + link
+        width = min(b.b_mm for b in self._beams()) - 2 * cover
+        clear = (width - 2 * count * bar_mm) / (count - 1) if count > 1 else None
+        bond = BondInput(
+            self.line.id, "bbs", bar_mm, fc, fy, poor_bond=top, close_laps=True,
+            cover_mm=cover, lap_clear_mm=clear,
+        )  # fmt: skip
         return self.code.bond_lengths(bond).tension_lap_mm
+
+    def _beams(self) -> list[Beam]:
+        found = [self.elements[b.beam_id] for b in self.line.beams]
+        return [b for b in found if isinstance(b, Beam)]
 
     def _anchorage(self, bar_mm: float) -> float:
         fc, fy = self.strengths
@@ -252,7 +267,12 @@ class _Line:
             self._through(s, simplified)
             self._links(s)
         return LineRuns(
-            self.line.id, self.line.storey_id, simplified, tuple(self.runs), tuple(self.steps)
+            self.line.id,
+            self.line.storey_id,
+            simplified,
+            tuple(self.runs),
+            tuple(self.steps),
+            tuple(self.warnings),
         )
 
     def _label(self, location: str) -> tuple[str, BarArrangement]:
@@ -277,7 +297,37 @@ class _Line:
             need = self.rules.end_anchorage_ratio * bar_mm
         if available >= need - _EPS:
             return outer, 0.0
+        if not fixed:
+            self._end_anchorage(j, bar_mm, available)
         return outer, max(bend_data(bar_mm).end_projection_mm, need - available)
+
+    def _end_anchorage(self, j: int, bar_mm: float, room_mm: float) -> None:
+        """cl. 3.12.9.4 a) with cl. 3.12.8.23: a bent bar's anchorage beyond the centre-line,
+        straight to the start of the bend plus the bend's min(4r, 12φ); the bend must not start
+        before the centre-line. A failure is a warning (founder)."""
+        label = support_label(j)
+        if any(f"end anchorage at {label}, φ{bar_mm:g}" in w for w in self.warnings):
+            return
+        check = end_anchorage(self.rules, bar_mm, room_mm)
+        self.steps.append(
+            trace.step(
+                id=f"beam.{self.line.id}.bbs.anchorage.{label}.{bar_mm:g}",
+                group=GROUP,
+                title=f"End anchorage at {label}, φ{bar_mm:g}: {check.text}",
+                clause=self.rules.clause,
+                formula="anchorage = straight from the centre-line to the bend + min(4r, 12φ)",
+                template="",
+                values={},
+                value=check.value,
+                unit="mm",
+                limit=check.limit,
+                comparator=">=",
+            )
+        )
+        if not check.ok:
+            self.warnings.append(
+                f"{self.line.id}: end anchorage at {label}, φ{bar_mm:g}: {check.text}"
+            )
 
     def _top(self, j: int, simplified: bool) -> None:
         location = f"support{support_label(j)}"
@@ -298,7 +348,7 @@ class _Line:
         long, short = _split(arr, fraction)
         for group, is_long in ((long, True), (short, False)):
             for count, bar in group:
-                lap = self._lap(bar, top=True)
+                lap = self._lap(bar, True, count)
                 ends: list[tuple[float, float]] = []
                 for direction in (-1, 1):
                     span_index = j - 1 if direction == -1 else j
@@ -360,7 +410,7 @@ class _Line:
             fraction = r.simple_continue_fraction if simple else r.bottom_continue_fraction
         through, cut = _split(arr, fraction)
         for count, bar in through:
-            lap = self._lap(bar, top=False)
+            lap = self._lap(bar, False, count)
             (x0, leg0), (x1, leg1) = (
                 self._bottom_end(j, d, bar, lap) for j, d in ((s, -1), (s + 1, 1))
             )
@@ -410,7 +460,7 @@ class _Line:
         else:
             letter = re.sub(r"^\d+", "", self.labels.get(location, "Y"))[:1] or "Y"
             bar, count, role = self.min_bar, HANGER_COUNT, "hanger"
-        lap = self._lap(bar, top=True)
+        lap = self._lap(bar, True, count)
         ends = []
         for j, d in ((s, -1), (s + 1, 1)):
             if j in tops:
@@ -567,3 +617,28 @@ def stock_pieces(
                 for i, a in enumerate(starts)
             ]
     raise DesignInputError(f"a bar run of {extent:.0f} mm cannot be cut into stock lengths")
+
+
+@dataclass(frozen=True)
+class EndAnchorage:
+    ok: bool
+    value: float  # anchorage beyond the centre-line, or the bend start when before it
+    limit: float
+    text: str
+
+
+def end_anchorage(rules: CurtailmentRules, bar_mm: float, room_mm: float) -> EndAnchorage:
+    """A bar ending `room_mm` past a simple support's centre-line with a 90° bend there
+    (cl. 3.12.9.4 a), cl. 3.12.8.23 b): the bend starts r + φ inside the bar's end; its
+    effective anchorage is min(4r, 12φ) (founder); 12φ beyond the centre-line in all."""
+    r = bend_data(bar_mm).radius_mm
+    need = rules.end_anchorage_ratio * bar_mm
+    start = room_mm - bar_mm - r
+    if start < -_EPS:
+        text = f"bend starts {-start:g} mm before the centre-line"
+        return EndAnchorage(False, start, 0.0, text)
+    total = start + min(4 * r, need)
+    ok = total >= need - _EPS
+    sign = ">=" if ok else "<"
+    text = f"{start:g} + min(4 × {r:g}, {need:g}) = {total:g} {sign} 12φ = {need:g}"
+    return EndAnchorage(ok, total, need, text)

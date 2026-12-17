@@ -69,6 +69,7 @@ class Schedule:
     total_kg: float
     wastage_percent: float
     rounding_rule: str = ROUNDING_RULE
+    warnings: tuple[str, ...] = ()  # end anchorage (cl. 3.12.9.4) of the bar runs
 
     @property
     def total_with_wastage_t(self) -> float:
@@ -88,14 +89,17 @@ class _Bar:
 
 def building_schedule(project: Project, code: DesignCode, wastage_percent: float = 0.0) -> Schedule:
     bars: list[_Bar] = []
+    warnings: list[str] = []
     for storey in project.storeys:
         found: list[_Bar] = []
         for line in storey_bar_runs(project, code, storey.id):
+            warnings += line.warnings
             found += (
                 _Bar("beam", r.beam_id, storey.id, r.role, r.count, r.letter, scheduled(r.shape))
                 for r in line.runs
             )
         for slab in storey_slab_runs(project, code, storey.id):
+            warnings += slab.warnings
             found += (
                 _Bar("slab", r.slab_id, storey.id, r.role, r.count, r.letter, scheduled(r.shape))
                 for r in slab.runs
@@ -121,6 +125,7 @@ def building_schedule(project: Project, code: DesignCode, wastage_percent: float
         tuple((names[s], kg) for s, kg in by_storey.items() if kg),
         sum(by_size.values()),
         wastage_percent,
+        warnings=tuple(warnings),
     )
 
 

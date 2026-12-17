@@ -1,0 +1,286 @@
+"""Independent bar bending schedule of the 4-storey fixture (spec 25 step 2b), by Claude.
+
+Imports nothing from the engine. Built only from the fixture geometry (grid 2 × 6 m by 2 × 4.5 m,
+300 × 300 columns, 230 × 450 beams, 150 mm two-way slabs, covers 30 beams / 25 slabs, BS 8110
+Amd 3, fcu 30, fy 460), docs/verification/bs8666-shapes.md (Table 2 radii and P, Table 3 length
+formulas, mass 0.00617 d²) and the BS 8110 anchorage formula of docs/verification/
+bs8110-detailing.md (l = fs φ / (4 fbu), fs = fy/1.15, fbu = 0.5 √fcu, tension lap ×1.4 for top
+bars, at least 15φ and 300). The design's bar choices are inputs (plain labels): this checks the
+schedule, not the design. Rules are the founder's spec 25 settings (1c, 1d, 2a), written out here
+from the settings, not from the engine's code.
+"""
+
+import math
+import re
+from dataclasses import dataclass
+
+XS, YS = (0.0, 6000.0, 12000.0), (0.0, 4500.0, 9000.0)
+COLUMN, BEAM_B, BEAM_H, SLAB_H = 300.0, 230.0, 450.0, 150.0
+COVER_BEAM, COVER_SLAB = 30.0, 25.0
+FCU, FY, GAMMA_S = 30.0, 460.0, 1.15
+WARNINGS: list[str] = []
+TABLE_2 = {6: (12, 110), 8: (16, 115), 10: (20, 120), 12: (24, 125), 16: (32, 130),
+           20: (70, 190), 25: (87, 240), 32: (112, 305), 40: (140, 380)}  # d: (r, P)  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Bar:
+    member: str
+    what: str
+    count: int
+    size: int
+    code: str
+    dims: dict[str, float]  # rounded
+    length: float  # length of each, rounded
+    working: str
+
+    @property
+    def kg(self) -> float:
+        return self.count * 0.00617 * self.size**2 * self.length / 1000
+
+
+# --- BS 8110 bond and BS 8666 -----------------------------------------------------------------
+
+
+def anchorage(d: float) -> float:
+    return (FY / GAMMA_S) * d / (4 * 0.5 * math.sqrt(FCU))
+
+
+def lap(d: float, top: bool, cover: float, clear: float | None, corner: bool) -> float:
+    """cl. 3.12.8.13: × 1.4 for a) top as cast with cover < 2φ, b) at a corner with cover < 2φ or
+    laps closer than max(75, 6φ); × 2.0 for both."""
+    a = top and cover < 2 * d
+    b = (corner and cover < 2 * d) or (clear is not None and clear < max(75.0, 6 * d))
+    factor = 2.0 if a and b else 1.4 if a or b else 1.0
+    return max(factor * anchorage(d), 15 * d, 300.0)
+
+
+def beam_lap(d: float, top: bool, n: int) -> float:
+    """n corner bars lapped side by side in a 230 web; cover to them 30 + 10 (Y10 links)."""
+    cover = COVER_BEAM + 10
+    inner = BEAM_B - 2 * cover
+    clear = (inner - 2 * n * d) / (n - 1) if n > 1 else None
+    return lap(d, top, cover, clear, True)
+
+
+def end_check(d: int, room: float) -> str | None:
+    """cl. 3.12.9.4 a) + 3.12.8.23: bend starts room - d - r past the centre-line (not before);
+    anchorage = that + min(4r, 12φ) ≥ 12φ. A failure text, else None."""
+    r = TABLE_2[d][0]
+    start = room - d - r
+    if start < 0:
+        return f"Y{d}: bend starts {-start:g} before the centre-line"
+    total = start + min(4 * r, 12 * d)
+    return None if total >= 12 * d else f"Y{d}: {total:g} < {12 * d:g}"
+
+
+def length_of(code: str, d: int, dims: dict[str, float]) -> float:
+    r = TABLE_2[d][0]
+    if code == "00":
+        return dims["A"]
+    if code == "11":
+        return dims["A"] + dims["B"] - 0.5 * r - d
+    if code == "21":
+        return dims["A"] + dims["B"] + dims["C"] - r - 2 * d
+    return 2 * dims["A"] + 2 * dims["B"] + max(16 * d, 160)  # 51
+
+
+def schedule(member: str, what: str, count: int, d: int, code: str, exact: dict[str, float],
+             down: tuple[str, ...], why: str) -> Bar:  # fmt: skip
+    dims: dict[str, float] = {}
+    for k, v in exact.items():
+        dims[k] = (math.floor(v / 5 + 1e-9) if k in down else math.ceil(v / 5 - 1e-9)) * 5
+        ends = {"11": ("A", "B"), "21": ("A", "C")}.get(code, ())
+        if k in ends and dims[k] < TABLE_2[d][1]:  # each end at least P
+            dims[k] = TABLE_2[d][1]
+    raw = length_of(code, d, dims)
+    length = math.ceil(raw / 25 - 1e-9) * 25
+    if code == "00":  # A printed = the length of each (down to 25 only cover to cover)
+        a = exact["A"] / 25
+        length = (math.floor(a + 1e-9) if "A" in down else math.ceil(a - 1e-9)) * 25
+        dims = {"A": float(length)}
+    shown = ", ".join(f"{k} {v:g} → {dims[k]:g}" for k, v in exact.items())
+    working = f"{why}; {shown}; L = {raw:g} → {length:g}"
+    return Bar(member, what, count, d, code, dims, length, working)
+
+
+def straight(member: str, what: str, count: int, d: int, x0: float, x1: float, leg0: float,
+             leg1: float, cover_ends: int, why: str) -> Bar:  # fmt: skip
+    """A bar from x0 to x1 with legs; rounds down only cover to cover (both ends)."""
+    a = x1 - x0
+    if leg0 and leg1:
+        return schedule(member, what, count, d, "21", {"A": leg0, "B": a, "C": leg1},
+                        ("B",) if cover_ends == 2 else (), why)  # fmt: skip
+    if leg0 or leg1:
+        return schedule(member, what, count, d, "11", {"A": a, "B": leg0 or leg1},
+                        ("A",) if cover_ends == 2 else (), why)  # fmt: skip
+    return schedule(member, what, count, d, "00", {"A": a}, ("A",) if cover_ends == 2 else (), why)
+
+
+# --- labels -----------------------------------------------------------------------------------
+
+
+def groups(label: str) -> list[tuple[int, int]]:
+    """'2Y25 / 2Y20 (2 layers)' → [(2, 25), (2, 20)]; '2Y25 + 1Y20' → [(2, 25), (1, 20)]."""
+    return [(int(n), int(d)) for n, d in re.findall(r"(\d+)[A-Z](\d+)", label)]
+
+
+def split(label: str, fraction: float) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+    """Continuing bars (corner bars first, at least 2) and the rest."""
+    found = groups(label)
+    left = min(sum(n for n, _ in found), max(2, math.ceil(fraction * sum(n for n, _ in found))))
+    keep, cut = [], []
+    for n, d in found:
+        take = min(n, left)
+        left -= take
+        if take:
+            keep.append((take, d))
+        if n - take:
+            cut.append((n - take, d))
+    return keep, cut
+
+
+def spaced(label: str) -> tuple[int, float]:
+    m = re.fullmatch(r"[A-Z](\d+) @ (\d+)", label)
+    assert m, label
+    return int(m.group(1)), float(m.group(2))
+
+
+def count(clear: float, s: float) -> int:
+    return math.ceil((clear - 100) / s - 1e-9) + 1
+
+
+# --- beams: a two-span line on columns (Figure 3.24, equal spans, no point loads) --------------
+
+
+def beam_line(name: str, span: float, labels: dict[str, str]) -> list[Bar]:
+    xs, face = (0.0, span, 2 * span), COLUMN / 2
+    WARNINGS.extend(w for w in (end_check(d, COLUMN / 2 - COVER_BEAM) for k in (1, 2)
+                    for _, d in split(labels[f"span{k}"], 0.3)[0]
+                    if 12 * d > COLUMN / 2 - COVER_BEAM) if w)  # fmt: skip
+    out_face = COLUMN / 2 - COVER_BEAM  # end support: outer face less cover, from the centre-line
+    bars: list[Bar] = []
+
+    def end_leg(d: int) -> float:
+        need = 12 * d
+        return 0.0 if out_face >= need else max(TABLE_2[d][1], need - out_face)
+
+    # top bars over B: 60 % to 0.25l, all to max(0.15l, 45φ), from the faces
+    long, short = split(labels["supportB"], 0.6)
+    long_ends = (0.0, 0.0)
+    for group, part in ((long, True), (short, False)):
+        for n, d in group:
+            ext = max(0.15 * span, 45 * d)
+            ext = max(0.25 * span, ext) if part else ext
+            x0, x1 = span - face - ext, span + face + ext
+            if part:
+                long_ends = (x0, x1)
+            why = f"top over B, {ext:g} from the faces either side"
+            bars.append(straight(name, "top B", n, d, x0, x1, 0, 0, 0, why))
+    for k in (0, 1):
+        s = labels[f"span{k + 1}"]
+        # bottom: 30 % (at least 2) continue, laps half a lap past B, end anchored at the cover
+        keep, cut = split(s, 0.3)
+        for n, d in keep:
+            half = beam_lap(d, False, n) / 2
+            x0, x1 = (-out_face, span + half) if k == 0 else (span - half, 2 * span + out_face)
+            legs = (end_leg(d), 0.0) if k == 0 else (0.0, end_leg(d))
+            why = f"bottom span {k + 1}, lap/2 = {half:.1f} past B, end at the cover"
+            bars.append(straight(name, "bottom", n, d, x0, x1, *legs, 1, why))
+        for n, d in cut:
+            a0, a1 = (0.1, 0.15) if k == 0 else (0.15, 0.1)
+            x0, x1 = xs[k] + a0 * span, xs[k + 1] - a1 * span
+            why = f"bottom span {k + 1} cut {a0:g}l / {a1:g}l"
+            bars.append(straight(name, "bottom cut", n, d, x0, x1, 0, 0, 0, why))
+        # through-span top: max(2, ceil(0.2n)) of B's first bar size, lapped 1.4× onto B's
+        # long bars; the end support end at the cover
+        total = sum(n for n, _ in groups(labels["supportB"]))
+        d = groups(labels["supportB"])[0][1]
+        n = max(2, math.ceil(0.2 * total))
+        laps = beam_lap(d, True, n)
+        if k == 0:
+            x0, x1, legs = -out_face, long_ends[0] + laps, (end_leg(d), 0.0)
+        else:
+            x0, x1, legs = long_ends[1] - laps, 2 * span + out_face, (0.0, end_leg(d))
+        why = f"through-span top, lap {laps:.1f} onto B's long bars"
+        bars.append(straight(name, "through", n, d, x0, x1, *legs, 1, why))
+        # links per half span from the faces, the first 50 from the face
+        f0, f1 = xs[k] + face, xs[k + 1] - face
+        mid = (f0 + f1) / 2
+        for end, z in (("left", mid - f0), ("right", f1 - mid)):
+            m = re.search(r"φ(\d+) (\d+) legs @ (\d+)", labels[f"span{k + 1}-{end}"])
+            assert m
+            d, pitch = int(m.group(1)), float(m.group(3))
+            n = (
+                math.floor((z - 50) / pitch + 1e-9) + 1
+                if end == "left"
+                else math.ceil((z - 50) / pitch)
+            )
+            a, b = BEAM_B - 2 * COVER_BEAM, BEAM_H - 2 * COVER_BEAM
+            why = f"links @ {pitch:g} over {z:g}, closed {a:g} × {b:g} outside"
+            bars.append(schedule(name, "link", n, d, "51", {"A": a, "B": b}, ("A", "B"), why))
+    return bars
+
+
+# --- slabs: two-way corner panels 6000 × 4500 (lx 4500) on 230 beams --------------------------
+
+
+def slab_panel(
+    name: str, labels: dict[str, str], continuous: set[str], owns: set[str]
+) -> list[Bar]:
+    """`labels`: x_span, y_span, top_<side> (continuous), nominal_<side>, corner_<a>_<b>;
+    sides S, N (long, along x) and W, E (short); `owns`: continuous sides scheduled here."""
+    lx, ly, half = 4500.0, 6000.0, BEAM_B / 2
+    room = half - COVER_SLAB
+    bars: list[Bar] = []
+
+    def end(side: str, d: int) -> tuple[float, float, int]:
+        need = 12 * d
+        if side in continuous:
+            return need, 0.0, 0
+        return room, max(TABLE_2[d][1], need - room), 1
+
+    for location, sides, span, clear in (("x_span", ("S", "N"), lx, ly - BEAM_B),
+                                          ("y_span", ("W", "E"), ly, lx - BEAM_B)):  # fmt: skip
+        d, s = spaced(labels[location])
+        (b0, l0, c0), (b1, l1, c1) = end(sides[0], d), end(sides[1], d)
+        why = f"bottom {location} over {span:g}, {count(clear, s)} over {clear:g}"
+        bars.append(straight(name, "bottom", count(clear, s), d, -b0, span + b1, l0, l1,
+                             c0 + c1, why))  # fmt: skip
+    for side in ("S", "N", "W", "E"):
+        long_edge = side in ("S", "N")
+        perpendicular, edge_clear = (lx, ly - BEAM_B) if long_edge else (ly, lx - BEAM_B)
+        if side in continuous:
+            if side not in owns:
+                continue
+            options = [labels[k] for k in (f"top_{side}", f"other_{side}") if k in labels]
+            d, s = max(map(spaced, options), key=lambda o: o[0] ** 2 / o[1])  # larger area
+            n = count(edge_clear, s)
+            full = max(0.15 * perpendicular, 45 * d)
+            part = max(0.3 * perpendicular, full)
+            many = math.ceil(0.5 * n)
+            for k, ext in ((many, part), (n - many, full)):
+                why = f"top over {side}, {ext:g} from the faces, l = {perpendicular:g}"
+                bars.append(straight(name, "top", k, d, -half - ext, half + ext, 0, 0, 0, why))
+        else:
+            d, s = spaced(labels[f"nominal_{side}"])
+            extent = max(0.15 * perpendicular, 45 * d)
+            straight_length = BEAM_B - COVER_SLAB
+            leg = 0.0
+            if straight_length < anchorage(d):
+                leg = max(TABLE_2[d][1], anchorage(d) - straight_length)
+            why = (f"nominal top {side} to {extent:g} from the face; {straight_length:g} < "
+                   f"anchorage {anchorage(d):.1f} → leg {leg:.2f}")  # fmt: skip
+            bars.append(straight(name, "nominal", count(edge_clear, s), d, -room, half + extent,
+                                 leg, 0, 1, why))  # fmt: skip
+    for key, label in labels.items():
+        if not key.startswith("corner_"):
+            continue
+        d, s = spaced(label)
+        extent = lx / 5
+        for side in key.split("_")[1:]:
+            x0 = 0.0 if side in continuous else -room
+            why = f"torsion at {key}, {extent:g} from the face of {side}, top and bottom"
+            n = 2 * count(extent, s)
+            bars.append(straight(name, "torsion", n, d, x0, half + extent, 0, 0, 0, why))
+    return bars

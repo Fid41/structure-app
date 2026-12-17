@@ -98,7 +98,9 @@ def test_continuous_line_hand_calc(building: Project) -> None:
     (bottom,) = find(runs, "span1", "bottom")
     assert bottom.shape.code == "11" and bottom.count == 2
     assert bottom.x_start_mm == -120
-    assert bottom.x_end_mm == pytest.approx(6000 + LAP_GOOD_20 / 2)
+    # cl. 3.12.8.13 b) (founder, step 2b): the two Y20 laps sit (230 - 2 × 40 - 4 × 20) = 70 mm
+    # apart < max(75, 6φ = 120): lap × 1.4, half of it past B
+    assert bottom.x_end_mm == pytest.approx(6000 + 1.4 * LAP_GOOD_20 / 2)
     assert bottom.shape.dims["B"] == 190
     # through-span top: max(2, ceil(0.2 × 3)) = 2Y20 from end A, lapped (1.4 × 730.3) onto the
     # 2 long bars at 4350

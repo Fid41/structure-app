@@ -421,6 +421,11 @@ GAMMA_M_PERSISTENT_CONCRETE = MappingProxyType(
 )
 
 # Reinforcement γm depends on the edition (project setting, founder 2026-11-10).
+# BS 8110-1:1997 cl. 3.12.8.13: lap × 1.4 where the cover is < 2φ (top as cast, or at a
+# corner) or the clear distance between adjacent laps is < max(75 mm, 6φ).
+LAP_COVER_BAR_RATIO = 2.0
+LAP_CLEAR_MIN_MM = 75.0
+LAP_CLEAR_BAR_RATIO = 6.0
 GAMMA_M_PERSISTENT_STEEL = MappingProxyType(
     {
         BS8110Edition.AMD3_2007: 1.15,  # BS 8110-1:1997 + Amd 3 (2007) Table 2.2

@@ -41,7 +41,8 @@ LENGTH_STEP_MM = 25.0
 ROUNDING_RULE = (
     "Dimensions to 5 mm: up where a minimum governs (anchorage, lap, curtailment, legs), the "
     "free end taking it where the other end is at the cover; down only for bars fitting cover "
-    "to cover; ends at least P (BS 8666 Table 2); length of each "
+    "to cover; ends at least P (BS 8666 Table 2); straight bars (00) A = the length of each, to "
+    "25 mm; length of each "
     "from the rounded dimensions, rounded up to the next 25 mm."
 )
 # Dimensions ending at a bend, checked against P (Table 2).
@@ -148,6 +149,11 @@ def scheduled(bar: BarShape) -> BarShape:
     """The bar as scheduled (`ROUNDING_RULE`): rounded dimensions, each end at least P, and the
     length of each rounded up to the next 25 mm; mass follows that length."""
     step, p = DIMENSION_STEP_MM, bend_data(bar.bar_mm).end_projection_mm
+    if bar.code in ("00", "01"):  # straight: A is the length of each (founder)
+        units = bar.dims["A"] / LENGTH_STEP_MM
+        down = "A" in bar.round_down  # cover to cover: fit wins
+        a = (math.floor(units + 1e-9) if down else math.ceil(units - 1e-9)) * LENGTH_STEP_MM
+        return BarShape(bar.code, bar.bar_mm, MappingProxyType({"A": a}), a, bar.round_down)
     dims: dict[str, float] = {}
     for name, value in bar.dims.items():
         units = value / step

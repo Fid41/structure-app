@@ -27,7 +27,7 @@ def bond_lengths(bond: BondInput, code: BS8110) -> BondLengths:
     fs = bond.steel_strength_MPa / code.gamma_m(GammaMPurpose.STEEL)
     fbu_t, fbu_c = beta_t * fcu**0.5, beta_c * fcu**0.5
     l_t, l_c = fs * d / (4 * fbu_t), fs * d / (4 * fbu_c)
-    cases = int(bond.poor_bond) + int(bond.close_laps)
+    cases = _lap_cases(bond)
     factor = (1.0, f.LAP_FACTOR_ONE_CASE, f.LAP_FACTOR_BOTH_CASES)[cases]
     minimum = max(f.LAP_MIN_BAR_RATIO * d, f.LAP_MIN_MM)
     lap_t = max(factor * l_t, minimum)
@@ -104,3 +104,17 @@ def _length(
         value=value,
         unit="mm",
     )
+
+
+def _lap_cases(bond: BondInput) -> int:
+    """How many cl. 3.12.8.13 conditions raise the tension lap: a) at the top as cast with
+    cover < 2φ; b) at a corner with cover < 2φ, or a clear distance between adjacent laps
+    < max(75 mm, 6φ). Without the actual cover the caller's flags are taken as they are."""
+    if bond.cover_mm is None:
+        return int(bond.poor_bond) + int(bond.close_laps)
+    d = bond.bar_mm
+    thin = bond.cover_mm < f.LAP_COVER_BAR_RATIO * d
+    close = bond.lap_clear_mm is not None and bond.lap_clear_mm < max(
+        f.LAP_CLEAR_MIN_MM, f.LAP_CLEAR_BAR_RATIO * d
+    )
+    return int(bond.poor_bond and thin) + int((bond.close_laps and thin) or close)

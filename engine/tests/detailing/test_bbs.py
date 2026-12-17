@@ -130,14 +130,14 @@ def test_totals(building: Project) -> None:
 
 
 def test_a_bar_with_one_end_at_the_cover_rounds_up_at_the_free_end(building: Project) -> None:
-    # B1+B2 bottom bar: from the outer face of C1 less cover (-(150 - 30) = -120) to 12φ past
-    # the next centre-line, 6000 + 365.1: A = 6485.1 → 6490 (up, not down to 6485)
+    # B1+B2 bottom bar: from the outer face of C1 less cover (-(150 - 30) = -120) to half a lap
+    # past B, 6000 + 1.4 × 730.3 / 2 = 6511.2 (laps 70 mm apart, × 1.4): A = 6631.2 → 6635 (up)
     code = get_code(building.settings.code, building.settings.code_settings())
     line = next(x for x in storey_bar_runs(building, code, "L1") if x.line_id == "B1+B2")
     run = next(r for r in line.runs if r.role == "bottom" and r.x_start_mm == -120)
-    assert run.shape.dims["A"] == pytest.approx(6485.1, abs=0.05)
+    assert run.shape.dims["A"] == pytest.approx(6631.2, abs=0.05)
     bar = scheduled(run.shape)
-    assert bar.dims["A"] == 6490 and not bar.round_down
+    assert bar.dims["A"] == 6635 and not bar.round_down
     # the cover end stays where it was: the 5 mm goes on at the free end
     assert run.x_start_mm == -(300 / 2 - 30)
 
@@ -145,3 +145,19 @@ def test_a_bar_with_one_end_at_the_cover_rounds_up_at_the_free_end(building: Pro
 def test_a_bar_cover_to_cover_rounds_down() -> None:
     bar = scheduled(shape("00", 10, ("A",), A=9951))  # cantilever distribution, cover to cover
     assert bar.dims["A"] == 9950
+
+
+def test_end_anchorage_with_the_bend_allowance() -> None:
+    from engine.codes.bs8110.code import BS8110
+    from engine.detailing.beam_runs import end_anchorage
+
+    rules = BS8110().simplified_curtailment("beam")
+    # Y20 into a 300 column, cover 30: the bar ends 120 past the centre-line; r 70, the bend
+    # starts 120 - 20 - 70 = 30 past it: 30 + min(4 × 70, 240) = 270 ≥ 240
+    ok = end_anchorage(rules, 20, 120)
+    assert ok.ok and ok.value == pytest.approx(270)
+    # Y32: r 112, the bend starts 120 - 32 - 112 = -24: before the centre-line, fails
+    bad = end_anchorage(rules, 32, 120)
+    assert not bad.ok and bad.value == pytest.approx(-24)
+    # (Y25, r 87: 120 - 25 - 87 = +8 past the centre-line, 8 + min(348, 300) = 308 ≥ 300;
+    # the founder's example expected a failure: reported, not asserted)

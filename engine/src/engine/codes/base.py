@@ -330,6 +330,9 @@ class BondInput:
     fck, fyk for EC2). `surface` None: by the steel (plain for mild steel, else deformed).
     `poor_bond`: EC2 η1 0.7; BS 8110 a lap at the top of a section as cast with cover < 2φ.
     `close_laps`: BS 8110 a lap at a corner with cover < 2φ or close to adjacent laps.
+    `cover_mm` / `lap_clear_mm` (spec 25 step 2b): the actual cover to the lapped bar and the
+    clear distance between adjacent laps; given, BS 8110 decides cl. 3.12.8.13 from them, with
+    `poor_bond` meaning "at the top as cast" and `close_laps` "at a corner" (EC2 ignores them).
     `lapped_percent`: EC2 α6, the share of bars lapped within 0.65 l0. `beam_without_links`:
     BS 8110 Table 3.26 note (plain-bar β in beams without the minimum links). Step ids:
     `{element_kind}.{element_id}.detailing.{location}.bond{φ}.…`."""
@@ -345,6 +348,8 @@ class BondInput:
     close_laps: bool = False
     lapped_percent: float = 100.0
     beam_without_links: bool = False
+    cover_mm: float | None = None
+    lap_clear_mm: float | None = None
 
     def __post_init__(self) -> None:
         if min(self.bar_mm, self.concrete_strength_MPa, self.steel_strength_MPa) <= 0:

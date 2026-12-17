@@ -144,3 +144,25 @@ def test_inputs_are_checked_and_the_fake_code_answers() -> None:
     with pytest.raises(DesignCodeError):
         BondInput("B1", "span1", 16, 30, 460, lapped_percent=0)
     assert FakeCode().bond_lengths(BondInput("B1", "span1", 10, 30, 460)).tension_lap_mm == 500
+
+
+def test_lap_factor_from_the_actual_cover_and_lap_spacing() -> None:
+    """cl. 3.12.8.13 (founder, spec 25 step 2b): × 1.4 only where the actual cover (nominal +
+    link) is < 2φ at the top as cast or at a corner, or adjacent laps are closer than
+    max(75, 6φ); both conditions × 2.0."""
+    from engine.codes.bs8110.code import BS8110
+
+    code = BS8110()
+
+    def lap(cover: float, clear: float | None, top: bool = True) -> float:
+        bond = BondInput("B1", "bbs", 20, 30, 460, poor_bond=top, close_laps=True,
+                         cover_mm=cover, lap_clear_mm=clear)  # fmt: skip
+        return code.bond_lengths(bond).tension_lap_mm
+
+    lt = 400 * 20 / (4 * 0.5 * 30**0.5)  # 730.3
+    assert lap(30 + 10, None) == pytest.approx(lt)  # Y20, 30 cover + Y10 link = 40 = 2φ: × 1.0
+    assert lap(30 + 10, 200) == pytest.approx(lt)  # laps 200 apart ≥ 120
+    assert lap(30 + 8, None) == pytest.approx(2.0 * lt)  # 38 < 40: top as cast (a) and corner (b)
+    assert lap(30 + 10, 70) == pytest.approx(1.4 * lt)  # laps 70 apart < max(75, 120)
+    assert lap(30 + 8, 70) == pytest.approx(2.0 * lt)  # both
+    assert lap(30 + 8, None, top=False) == pytest.approx(1.4 * lt)  # corner only

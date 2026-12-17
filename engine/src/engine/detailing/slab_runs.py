@@ -35,7 +35,7 @@ from engine.design.beam_designer import code_inputs
 from engine.design.errors import DesignInputError
 from engine.design.slab_edges import SlabEdge, storey_slab_edges
 from engine.detailing.bars import bar_area_mm2
-from engine.detailing.beam_runs import stock_pieces
+from engine.detailing.beam_runs import end_anchorage, stock_pieces
 from engine.detailing.bs8666 import bend_data
 from engine.detailing.shapes import BarShape, shape
 from engine.model.elements import Beam, Slab, Wall
@@ -69,6 +69,7 @@ class SlabRuns:
     slab_id: str
     runs: tuple[SlabBarRun, ...]
     steps: tuple[CalcStep, ...]
+    warnings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -109,6 +110,7 @@ class _Storey:
         }
         self.runs: list[SlabBarRun] = []
         self.steps: list[CalcStep] = []
+        self.warnings: list[str] = []
 
     # --- inputs -------------------------------------------------------------------------
 
@@ -155,16 +157,21 @@ class _Storey:
             )
         return max(widths)
 
-    def _bond(self, bar_mm: float, top: bool) -> tuple[float, float]:
-        """Tension lap and tension anchorage of a bar."""
+    def _bond(self, bar_mm: float, top: bool, spacing_mm: float) -> tuple[float, float]:
+        """Tension lap and tension anchorage of a bar; laps from the slab cover and the clear
+        distance between adjacent laps (every bar lapped at one place: s - 2φ), cl. 3.12.8.13."""
         fc, fy = self.strengths
-        b = self.code.bond_lengths(BondInput("slab", "bbs", bar_mm, fc, fy, "slab", poor_bond=top))
+        bond = BondInput(
+            "slab", "bbs", bar_mm, fc, fy, "slab", poor_bond=top,
+            cover_mm=self.cover, lap_clear_mm=spacing_mm - 2 * bar_mm,
+        )  # fmt: skip
+        b = self.code.bond_lengths(bond)
         return b.tension_lap_mm, b.tension_anchorage_mm
 
     # --- slabs --------------------------------------------------------------------------
 
     def slab(self, slab: Slab) -> SlabRuns:
-        start = len(self.runs), len(self.steps)
+        start = len(self.runs), len(self.steps), len(self.warnings)
         if slab.cantilever is not None:
             self._cantilever(slab)
         elif slab.id in self.edges:
@@ -173,7 +180,12 @@ class _Storey:
                 self._two_way(slab)
             else:
                 self._one_way(slab, method if isinstance(method, str) else "")
-        return SlabRuns(slab.id, tuple(self.runs[start[0] :]), tuple(self.steps[start[1] :]))
+        return SlabRuns(
+            slab.id,
+            tuple(self.runs[start[0] :]),
+            tuple(self.steps[start[1] :]),
+            tuple(self.warnings[start[2] :]),
+        )
 
     def _two_way(self, slab: Slab) -> None:
         edges = self.edges[slab.id]
@@ -228,7 +240,7 @@ class _Storey:
 
     # --- bars ---------------------------------------------------------------------------
 
-    def _end(self, edge: SlabEdge, bar: float) -> tuple[float, float, str]:
+    def _end(self, slab: Slab, edge: SlabEdge, bar: float) -> tuple[float, float, str]:
         """How far a bottom bar runs past an edge's centre-line, its leg, and the rule."""
         need = self.rules.end_anchorage_ratio * bar
         if edge.condition == "continuous" and edge.across:
@@ -237,6 +249,27 @@ class _Storey:
         if room >= need - _EPS:
             return need, 0.0, f"{need:g} past the centre-line"
         leg = max(bend_data(bar).end_projection_mm, need - room)
+        check = end_anchorage(self.rules, bar, room)
+        key = "+".join(edge.members) or "side"
+        title = f"End anchorage at {key}, φ{bar:g}: {check.text}"
+        if not any(s.title == title for s in self.steps):
+            self.steps.append(
+                trace.step(
+                    id=f"slab.{slab.id}.{GROUP}.anchorage.{key}.{bar:g}",
+                    group=GROUP,
+                    title=title,
+                    clause=self.rules.clause,
+                    formula="anchorage = straight from the centre-line to the bend + min(4r, 12φ)",
+                    template="",
+                    values={},
+                    value=check.value,
+                    unit="mm",
+                    limit=check.limit,
+                    comparator=">=",
+                )
+            )
+            if not check.ok:
+                self.warnings.append(f"{slab.id}: end anchorage at {key}, φ{bar:g}: {check.text}")
         return room, leg, f"to the face less cover, leg {leg:g}"
 
     def _span_bars(
@@ -255,9 +288,9 @@ class _Storey:
         length = side.length_mm
         clear = start.length_mm - (self._width(side) + self._width(edges[(a + 3) % 4])) / 2
         n = bar_count(clear, bars.spacing_mm)
-        b0, l0, r0 = self._end(start, bars.bar_mm)
-        b1, l1, r1 = self._end(end, bars.bar_mm)
-        lap, _ = self._bond(bars.bar_mm, role == "top")
+        b0, l0, r0 = self._end(slab, start, bars.bar_mm)
+        b1, l1, r1 = self._end(slab, end, bars.bar_mm)
+        lap, _ = self._bond(bars.bar_mm, role == "top", bars.spacing_mm)
         rule = f"full bay {length:g}: {r0}; {r1}"
         if role != "bottom" or not simplified:
             self._add(slab, location, role, n, bars, -b0, length + b1, l0, l1, lap, rule)
@@ -309,7 +342,7 @@ class _Storey:
         l_mm, w = max(here, there), self._width(e)
         clear = e.length_mm - (self._width(edges[k - 1]) + self._width(edges[(k + 1) % 4])) / 2
         n = bar_count(clear, bars.spacing_mm)
-        lap, _ = self._bond(bars.bar_mm, True)
+        lap, _ = self._bond(bars.bar_mm, True, bars.spacing_mm)
         if not simplified:
             rule = "over the full spans either side"
             self._add(slab, location, "top", n, bars, -there, here, 0.0, 0.0, lap, rule)
@@ -347,7 +380,7 @@ class _Storey:
         e, w = edges[k], self._width(edges[k])
         clear = e.length_mm - (self._width(edges[k - 1]) + self._width(edges[(k + 1) % 4])) / 2
         n = bar_count(clear, bars.spacing_mm)
-        lap, anchorage = self._bond(bars.bar_mm, True)
+        lap, anchorage = self._bond(bars.bar_mm, True, bars.spacing_mm)
         straight = w - self.cover  # inner face to the outer face less cover
         leg = 0.0
         rule = f"from the outer face less cover to {extent:g} from the face"
@@ -361,7 +394,7 @@ class _Storey:
         bars, extent = self._extra(slab.id, corner)
         if bars is None or extent is None:
             return
-        lap, _ = self._bond(bars.bar_mm, True)
+        lap, _ = self._bond(bars.bar_mm, True, bars.spacing_mm)
         for e in (edges[k], edges[(k + 1) % 4]):
             w = self._width(e)
             x0 = 0.0 if e.condition == "continuous" and e.across else -(w / 2 - self.cover)
@@ -391,7 +424,7 @@ class _Storey:
         theirs = self._section(back, f"edge_{beam.id}_cantilever") if back else None
         top = max((x for x in (root, theirs) if x), key=lambda x: x.area, default=None)
         if top:
-            lap, anchorage = self._bond(top.bar_mm, True)
+            lap, anchorage = self._bond(top.bar_mm, True, top.spacing_mm)
             x_back = self._extra(back, f"edge_{beam.id}_uplift")[1] if back else None
             x0 = -max(x_back or 0.0, w / 2 + anchorage)
             n = bar_count(along, top.spacing_mm)
@@ -418,13 +451,13 @@ class _Storey:
         span = self._first(slab.id, "sagging")
         if span:
             past = self.rules.end_anchorage_ratio * span.bar_mm
-            lap, _ = self._bond(span.bar_mm, False)
+            lap, _ = self._bond(span.bar_mm, False, span.spacing_mm)
             n = bar_count(along, span.spacing_mm)
             rule = f"{past:g} past the beam centre-line to the free edge less cover"
             self._add(slab, "span", "bottom", n, span, -past, tip, 0, 0, lap, rule)
         bars, _ = self._extra(slab.id, "distribution")
         if bars:
-            lap, _ = self._bond(bars.bar_mm, False)
+            lap, _ = self._bond(bars.bar_mm, False, bars.spacing_mm)
             n = bar_count(projection, bars.spacing_mm)
             rule = "along the beam, the free ends less cover"
             self._add(
