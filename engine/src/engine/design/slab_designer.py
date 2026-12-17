@@ -66,7 +66,7 @@ from engine.model.elements import Beam, Slab
 from engine.model.loads import CODE_ACTION, AreaLoad, LineLoad
 from engine.model.panels import detect_panels, signed_area_mm2
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
-from engine.units import kn_per_m3_to_n_per_mm3, n_per_mm2_to_kn_per_m2, nmm_to_knm
+from engine.units import kn_per_m3_to_n_per_mm3, m_to_mm, n_per_mm2_to_kn_per_m2, nmm_to_knm
 
 GRADE_FIELDS = {"fcu_MPa": "bs8110.fcu_MPa", "fck_MPa": "ec2.fck_MPa"}
 BAR_SETTING = "slab_detailing.max_bar_mm"
@@ -95,6 +95,18 @@ class SlabSectionSummary:
 
 
 @dataclass(frozen=True)
+class ExtraSteel:
+    """Steel the design sets outside its sections (spec 25 step 1d): nominal top steel at a
+    simple edge ("edge_B1_top", "supportA_top"), distribution steel ("distribution"), corner
+    torsion steel ("corner_B1_B12"), each with its bars and extent (mm); a back span's top
+    steel length from the beam centre-line ("edge_B3_uplift", no bars)."""
+
+    location: str
+    bars: str | None
+    extent_mm: float | None
+
+
+@dataclass(frozen=True)
 class SlabDesign:
     slab_id: str
     method: str  # "two-way panel", "one-way strip S1+S2"
@@ -105,6 +117,8 @@ class SlabDesign:
     edges_text: str = ""
     # characteristic area loads (kN/m²): gk incl. self-weight, the self-weight, qk
     loads_kN_per_m2: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    extra: tuple[ExtraSteel, ...] = ()
+    edge_locations: tuple[tuple[str, str], ...] = ()  # edge key → its location in the trace
 
     @property
     def element_id(self) -> str:
@@ -134,6 +148,11 @@ class SlabDesign:
             ],
             "suggestions": list(self.suggestions_data),
             "warnings": list(self.warnings),
+            "extra_steel": [
+                {"location": x.location, "bars": x.bars, "extent_mm": x.extent_mm}
+                for x in self.extra
+            ],
+            "edge_locations": dict(self.edge_locations),
         }
 
 
@@ -871,7 +890,34 @@ def _finish(
         designed.warnings,
         data,
         designed.edges_text,
+        extra=_extra_steel(result.steps, {s.action.location for s in designed.sections}),
+        edge_locations=tuple(sorted(designed.edge_locations.items())),
     )
+
+
+_EXTRA = re.compile(r"slab\.[^.]+\.(detailing|analysis)\.([\w+]+)\.(bars|extent)")
+
+
+def _extra_steel(steps: Sequence[CalcStep], designed: set[str]) -> tuple[ExtraSteel, ...]:
+    """Nominal top, distribution and torsion steel and back span top lengths, from the
+    steps that set them (`….<key>.bars`, `….<key>.extent`)."""
+    found: dict[str, dict[str, float | str]] = {}
+    for step in steps:
+        m = _EXTRA.fullmatch(step.id)
+        uplift = m is not None and m.group(1) == "analysis" and m.group(2).endswith("_uplift")
+        if m is None or (m.group(1) == "analysis" and not uplift) or m.group(2) in designed:
+            continue
+        value = step.value
+        if uplift and isinstance(value, int | float):
+            value = m_to_mm(value)
+        found.setdefault(m.group(2), {})[m.group(3)] = value
+    out: list[ExtraSteel] = []
+    for key, v in found.items():
+        bars, extent = v.get("bars"), v.get("extent")
+        label = bars if isinstance(bars, str) and "@" in bars else None
+        length = float(extent) if isinstance(extent, int | float) else None
+        out.append(ExtraSteel(key, label, length))
+    return tuple(out)
 
 
 def _thinner(s: Suggestion, owners: Iterable[str], thickness_mm: dict[str, float]) -> list[str]:

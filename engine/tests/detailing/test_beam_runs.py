@@ -163,10 +163,10 @@ def test_cantilever_line(cantilever: Project) -> None:
 
 def test_stock_lengths_and_inputs(building: Project) -> None:
     # 20 m run, lap 1000: two pieces of (20000 + 1000) / 2 = 10500 lapping by 1000
-    pieces = br._pieces(0, 20000, 0, 0, 1000)
+    pieces = br.stock_pieces(0, 20000, 0, 0, 1000)
     assert [(a, b) for a, b, _, _ in pieces] == [(0, 10500), (9500, 20000)]
-    assert br._pieces(0, 11800, 100, 100, 1000) == [(0, 11800, 100, 100)]
-    assert len(br._pieces(0, 11900, 100, 100, 1000)) == 2
+    assert br.stock_pieces(0, 11800, 100, 100, 1000) == [(0, 11800, 100, 100)]
+    assert len(br.stock_pieces(0, 11900, 100, 100, 1000)) == 2
     keep, cut = br._split(parse_bars("3Y25 / 2Y16", "Y"), 0.3)
     assert keep == [(2, 25)] and cut == [(1, 25), (2, 16)]
     code = get_code(building.settings.code, building.settings.code_settings())

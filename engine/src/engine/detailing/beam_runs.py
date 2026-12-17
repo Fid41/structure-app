@@ -476,7 +476,7 @@ class _Line:
         lap: float,
         rule: str,
     ) -> None:
-        for p0, p1, l0, l1 in _pieces(x0, x1, leg0, leg1, lap):
+        for p0, p1, l0, l1 in stock_pieces(x0, x1, leg0, leg1, lap):
             extent = p1 - p0
             if l0 and l1:
                 bent = shape("21", bar, A=l0, B=extent, C=l1)
@@ -546,7 +546,7 @@ def _split(
     return keep, cut
 
 
-def _pieces(
+def stock_pieces(
     x0: float, x1: float, leg0: float, leg1: float, lap: float
 ) -> Sequence[tuple[float, float, float, float]]:
     """Cut a run longer than the stock length into equal pieces lapped by `lap`."""
