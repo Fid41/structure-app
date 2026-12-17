@@ -89,6 +89,11 @@ class QuickBeamCode(Protocol):
 
     def section_materials(self) -> BeamMaterialsLike: ...
 
+    @property
+    def strengths_MPa(self) -> tuple[float, float]:
+        """Characteristic concrete and main steel strength (fcu, fy or fck, fyk)."""
+        ...
+
     def shear_materials(self) -> GradedMaterials: ...
 
     def detailing_inputs(
@@ -154,6 +159,10 @@ class BS8110BeamInputs:
 
     shear_required_key: ClassVar[str] = "asv_sv"
     section_required_heading: ClassVar[str] = "As,req / Asv/sv"
+
+    @property
+    def strengths_MPa(self) -> tuple[float, float]:
+        return self.fcu_MPa, self.fy_MPa
 
     def section_materials(self) -> BeamMaterials:
         return BeamMaterials(self.fcu_MPa, self.fy_MPa)
@@ -238,6 +247,10 @@ class EC2BeamInputs:
 
     shear_required_key: ClassVar[str] = "asw_s"
     section_required_heading: ClassVar[str] = "As,req / Asw/s"
+
+    @property
+    def strengths_MPa(self) -> tuple[float, float]:
+        return self.fck_MPa, self.fyk_MPa
 
     def section_materials(self) -> EC2BeamMaterials:
         return EC2BeamMaterials(self.fck_MPa, self.fyk_MPa)

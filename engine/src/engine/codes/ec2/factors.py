@@ -504,3 +504,22 @@ MANDREL_LARGE_RATIO = 7.0
 BOND_CLAUSE = "cl. 8.4.2, 8.4.3, 8.4.4"
 LAP_CLAUSE = "cl. 8.7.3, Table 8.3"
 MANDREL_CLAUSE = "cl. 8.3, Table 8.1N"
+
+# --- Simplified curtailment (spec 25 step 1c). EN 1992-1-1 gives no simplified rules; UK
+# practice (IStructE Manual for EC2, Concrete Centre) uses the BS 8110 Figure 3.24 / 3.25
+# rules, cited here as practice (VERIFY), values as BS 8110 (see that factors module).
+CURTAILMENT = MappingProxyType(
+    {
+        "beam": (0.15, 0.25, 0.6, 0.2, 0.15, 0.1, 0.3, 0.08, 0.5, 0.5, 0.5),
+        "slab": (0.15, 0.3, 0.5, 0.0, 0.2, 0.1, 0.4, 0.1, 0.4, 0.5, 0.5),
+    }
+)
+CURTAILMENT_CLAUSE = MappingProxyType(
+    {
+        "beam": "Simplified curtailment (practice, after BS 8110-1 Figure 3.24)",
+        "slab": "Simplified curtailment (practice, after BS 8110-1 Figure 3.25)",
+    }
+)
+CURTAILMENT_MIN_BAR_RATIO = 45.0  # practice, after BS 8110-1 Figures 3.24 / 3.25
+END_ANCHORAGE_BAR_RATIO = 12.0  # practice; EN 1992-1-1 cl. 9.2.1.4 anchors at end supports
+CURTAILMENT_EQUAL_SPAN_TOLERANCE = 0.15  # practice

@@ -575,3 +575,23 @@ LAP_CLAUSE = "cl. 3.12.8.11, 3.12.8.13, 3.12.8.15"
 # Bend radius ≥ twice the manufacturer's test-bend radius (cl. 3.12.8.24); bends conform to
 # BS 8666 (cl. 3.12.8.22): the minimum former diameter of BS 8666 Table 2 (VERIFY).
 MANDREL_CLAUSE = "cl. 3.12.8.22, 3.12.8.24"
+
+# --- Simplified curtailment (spec 25 step 1c): cl. 3.12.10.2 / 3.12.10.3, Figures 3.24 and
+# 3.25 as read in docs/verification/bs8110-detailing.md (VERIFY against the printed figures).
+# Values per member kind: top 100 %, top part extent, top part fraction, top through fraction,
+# bottom cut (interior, end), bottom continuing fraction, simple-support cut and fraction,
+# cantilever 100 % extent and tip fraction. Slabs: "50 % to 0.3l", no through top steel, end
+# supports simple (Figure 3.25 b, 0.1l and 40 %).
+CURTAILMENT = MappingProxyType(
+    {
+        "beam": (0.15, 0.25, 0.6, 0.2, 0.15, 0.1, 0.3, 0.08, 0.5, 0.5, 0.5),  # Figure 3.24
+        "slab": (0.15, 0.3, 0.5, 0.0, 0.2, 0.1, 0.4, 0.1, 0.4, 0.5, 0.5),  # Figure 3.25
+    }
+)
+CURTAILMENT_CLAUSE = MappingProxyType(
+    {"beam": "cl. 3.12.10.2, Figure 3.24", "slab": "cl. 3.12.10.3, Figure 3.25"}
+)
+CURTAILMENT_MIN_BAR_RATIO = 45.0  # BS 8110-1:1997 Figures 3.24, 3.25 ("not less than 45φ")
+END_ANCHORAGE_BAR_RATIO = 12.0  # BS 8110-1:1997 cl. 3.12.9.4 a)
+# "Approximately equal spans": within 15 % of the longest, as for Table 3.12 (founder practice).
+CURTAILMENT_EQUAL_SPAN_TOLERANCE = 0.15

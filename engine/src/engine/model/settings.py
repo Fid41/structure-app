@@ -407,6 +407,11 @@ class ProjectSettings(Frozen):
         mild = self.code == "BS8110" and self.bs8110.fy_MPa <= MILD_STEEL_MAX_FY_MPa
         return "R" if mild else self.bar_mark
 
+    def link_prefix(self) -> str:
+        """Link label letter: "R" for BS 8110 mild steel links (fyv 250), else the bar mark."""
+        mild = self.code == "BS8110" and self.bs8110.fyv_MPa <= MILD_STEEL_MAX_FY_MPa
+        return "R" if mild else self.bar_mark
+
     def code_label(self) -> str:
         """Short code name as on every calc sheet page ("BS 8110 Amd 3", "EC2 UK NA")."""
         if self.code == "EC2":

@@ -6,6 +6,7 @@ from engine.codes.base import (
     BondInput,
     BondLengths,
     CodeSettings,
+    CurtailmentRules,
     DesignCode,
     DesignSituation,
     FlangeWidth,
@@ -14,6 +15,7 @@ from engine.codes.base import (
     ImposedReduction,
     LoadArrangement,
     LoadCombination,
+    MemberKind,
     MinimumEccentricity,
     StressBlock,
     all_spans,
@@ -170,6 +172,17 @@ class BS8110(DesignCode):
         from engine.codes.bs8110.bond import bond_lengths  # bond imports this module
 
         return bond_lengths(bond, self)
+
+    def simplified_curtailment(self, kind: MemberKind) -> CurtailmentRules:
+        values = f.CURTAILMENT[kind]
+        return CurtailmentRules(
+            self.clause(f.CURTAILMENT_CLAUSE[kind]),
+            *values[:4],
+            f.CURTAILMENT_MIN_BAR_RATIO,
+            *values[4:],
+            f.END_ANCHORAGE_BAR_RATIO,
+            f.CURTAILMENT_EQUAL_SPAN_TOLERANCE,
+        )
 
     def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
         """emin = 0.05 h ≤ 20 mm (cl. 3.8.2.4)."""

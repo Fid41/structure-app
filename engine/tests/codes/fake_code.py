@@ -20,8 +20,10 @@ from engine.codes import (
 from engine.codes.base import (
     BondInput,
     BondLengths,
+    CurtailmentRules,
     FlangeWidth,
     FlangeWidthInput,
+    MemberKind,
     MinimumEccentricity,
     StressBlock,
     require_floors,
@@ -138,6 +140,12 @@ class FakeCode(DesignCode):
         # Placeholders, not code values.
         d = bond.bar_mm
         return BondLengths(40 * d, 30 * d, 50 * d, 40 * d, 4 * d, ())
+
+    def simplified_curtailment(self, kind: MemberKind) -> CurtailmentRules:
+        # Placeholders, not code values.
+        return CurtailmentRules(
+            "fake", 0.1, 0.2, 0.5, 0.2, 40, 0.1, 0.1, 0.3, 0.1, 0.5, 0.5, 0.5, 10, 0.1
+        )
 
     def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
         # Placeholder, not a code value.

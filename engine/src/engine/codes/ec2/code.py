@@ -12,6 +12,7 @@ from engine.codes.base import (
     BondInput,
     BondLengths,
     CodeSettings,
+    CurtailmentRules,
     DesignCode,
     DesignSituation,
     FlangeWidth,
@@ -23,6 +24,7 @@ from engine.codes.base import (
     LoadCombination,
     LoadFactor,
     LoadType,
+    MemberKind,
     MinimumEccentricity,
     StressBlock,
     adjacent_spans,
@@ -142,6 +144,17 @@ class EC2(DesignCode):
         from engine.codes.ec2.bond import bond_lengths  # bond imports this module
 
         return bond_lengths(bond, self)
+
+    def simplified_curtailment(self, kind: MemberKind) -> CurtailmentRules:
+        values = f.CURTAILMENT[kind]
+        return CurtailmentRules(
+            f.CURTAILMENT_CLAUSE[kind],
+            *values[:4],
+            f.CURTAILMENT_MIN_BAR_RATIO,
+            *values[4:],
+            f.END_ANCHORAGE_BAR_RATIO,
+            f.CURTAILMENT_EQUAL_SPAN_TOLERANCE,
+        )
 
     def column_minimum_eccentricity(self, depth_mm: float) -> MinimumEccentricity:
         """e0 = max(h/30, 20 mm) (cl. 6.1(4))."""

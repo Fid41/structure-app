@@ -284,6 +284,32 @@ class FlangeWidth:
     steps: tuple[CalcStep, ...]
 
 
+MemberKind = Literal["beam", "slab"]
+
+
+@dataclass(frozen=True)
+class CurtailmentRules:
+    """Simplified curtailment of a code (BS 8110 Fig. 3.24 beams, 3.25 slabs) as ratios of
+    the span l and fractions of the bars. Top steel is measured from the support FACE, bottom
+    steel from the support CENTRE-LINE (founder, spec 25 step 1c)."""
+
+    clause: str
+    top_full_ratio: float  # 100 % of top bars to this × l from the face, ≥ min_bar_ratio φ
+    top_part_ratio: float  # top_part_fraction of them to this × l from the face
+    top_part_fraction: float
+    top_through_fraction: float  # continuous through the span (0: none)
+    min_bar_ratio: float  # 45φ
+    bottom_cut_interior_ratio: float  # 100 % stops this × l from an interior support
+    bottom_cut_end_ratio: float  # … from an end support of a continuous member
+    bottom_continue_fraction: float  # into the supports
+    simple_cut_ratio: float  # simply supported member
+    simple_continue_fraction: float
+    cantilever_full_ratio: float  # 100 % of top bars to this × l from the face
+    cantilever_tip_fraction: float  # to the free end
+    end_anchorage_ratio: float  # 12φ beyond the centre-line of an end support
+    equal_span_tolerance: float  # "approximately equal spans"
+
+
 @dataclass(frozen=True)
 class MinimumEccentricity:
     """A column's minimum (nominal) eccentricity in one plane of bending (spec 20 step 1b)."""
@@ -443,6 +469,10 @@ class DesignCode(ABC):
     @abstractmethod
     def bond_lengths(self, bond: BondInput) -> BondLengths:
         """Anchorage and lap lengths and the minimum mandrel diameter of one bar size."""
+
+    @abstractmethod
+    def simplified_curtailment(self, kind: MemberKind) -> CurtailmentRules:
+        """The code's simplified curtailment rules for beams or slabs."""
 
     @property
     @abstractmethod
