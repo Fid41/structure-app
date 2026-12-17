@@ -21,6 +21,7 @@ from engine.design.column_designer import ColumnDesign
 from engine.design.errors import DesignInputError
 from engine.design.footing_starters import Mins, StarterCheck, StarterPadRules, raise_two_column
 from engine.design.pad import (
+    Mat,
     PadLoads,
     PadSoil,
     STRIP_RUN_mm,
@@ -57,6 +58,7 @@ class FoundationDesign:
     kind: str = "pad"
     warnings: tuple[str, ...] = ()
     layout: dict[str, JsonValue] = field(default_factory=dict)  # combined / strap placement
+    mats: tuple[Mat, ...] = ()  # a pad's or strip's bottom mat (spec 25 step 2d)
 
     def stored(self) -> dict[str, JsonValue]:
         length, width, thickness = self.size_mm or (None, None, None)
@@ -72,6 +74,7 @@ class FoundationDesign:
             "max_utilisation": self.utilisation,
             "suggestions": list(self.suggestions_data),
             "warnings": list(self.warnings),
+            **({"mats": [m.stored() for m in self.mats]} if self.mats else {}),
             **self.layout,
         }
 
@@ -272,6 +275,7 @@ def _designed(
         tuple(_suggestion_data(s, edit) for s, edit in fixes),
         kind,
         warnings,
+        mats=pad.mats,
     )
 
 

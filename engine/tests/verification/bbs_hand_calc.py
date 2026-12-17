@@ -13,6 +13,7 @@ from the settings, not from the engine's code.
 import math
 import re
 from dataclasses import dataclass
+from typing import Any
 
 XS, YS = (0.0, 6000.0, 12000.0), (0.0, 4500.0, 9000.0)
 COLUMN, BEAM_B, BEAM_H, SLAB_H = 300.0, 230.0, 450.0, 150.0
@@ -367,4 +368,54 @@ def column(name: str, lifts: list[tuple[str, str]], footing: tuple[float, float,
         why = f"links @ {s:g} from {base + 50:g} to {top:g}"
         bars.append(schedule(name, "link", count_links, ld, "51", {"A": side, "B": side},
                              ("A", "B"), why))  # fmt: skip
+    return bars
+
+
+# --- pads (spec 25 step 2d): each direction of the bottom mat --------------------------------
+
+COVER_FOUNDATION = 50.0
+
+
+def pad(name: str, length: float, width: float, h: float, column: float,
+        mats: list[dict[str, Any]]) -> list[Bar]:  # fmt: skip
+    """Bars cover to cover along each side; straight when the length beyond the column face
+    gives the anchorage at fy/1.15 × As,req/As,prov, else a 90° leg up each end
+    max(P, shortfall - min(4r, 12φ)) within h - 2c (less the lower layer's bar for the upper
+    layer); across: first and last bar at the cover, a middle zone ⌊zone/s⌋ + 1 bars, the rest
+    at the outside spacing each side."""
+    bars: list[Bar] = []
+    deepest = max(float(m["d_mm"] or 0) for m in mats)
+    for m in mats:
+        d, s, ratio = (
+            int(m["diameter_mm"] or 0),
+            float(m["spacing_mm"] or 0),
+            float(m["ratio"] or 1),
+        )
+        side_along, side_across = (length, width) if m["axis"] == "x" else (width, length)
+        beyond = (side_along - column) / 2 - COVER_FOUNDATION
+        need = anchorage(d) * ratio
+        a = side_along - 2 * COVER_FOUNDATION
+        leg = 0.0
+        if beyond < need:
+            r, p = TABLE_2[d]
+            leg = max(p, need - beyond - min(4 * r, 12 * d))
+            lower = 0.0 if float(m["d_mm"] or 0) >= deepest else max(
+                int(x["diameter_mm"] or 0) for x in mats if x is not m
+            )  # fmt: skip
+            leg = min(leg, h - 2 * COVER_FOUNDATION - lower)
+        clear = side_across - 2 * COVER_FOUNDATION - d
+        zone, outside = m["zone_mm"], m["outside_spacing_mm"]
+        if zone is None or outside is None:
+            counts = [math.ceil(clear / s - 1e-9) + 1]
+        else:
+            middle = math.floor(zone / s + 1e-9) + 1
+            rest = (clear - (middle - 1) * s) / 2
+            counts = [middle, 2 * math.ceil(rest / outside - 1e-9)]
+        why = f"pad bars along {m['axis']}, {beyond:.0f} beyond the face vs {need:.0f}"
+        for n in counts:
+            if leg:
+                bars.append(schedule(name, "mat", n, d, "21", {"A": leg, "B": a, "C": leg},
+                                     ("B",), why))  # fmt: skip
+            else:
+                bars.append(schedule(name, "mat", n, d, "00", {"A": a}, ("A",), why))
     return bars

@@ -12,7 +12,7 @@ face maximum (cl. 3.7.7.2). No shear reinforcement and no compression steel in p
 a thicker pad is tried instead (`design_pad`).
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from engine.calc_trace import CalcStep, trace
 from engine.calc_trace.display import utilisation
@@ -26,6 +26,7 @@ from engine.design.pad import (
     PAD_SPACINGS_MM,
     STRIP_TEXT,
     Axis,
+    Mat,
     PadLoads,
     PadSizing,
     PadSoil,
@@ -78,6 +79,7 @@ class PadDesign:
     bars: tuple[str, str]  # x, y labels
     status: str
     utilisation: float | None
+    mats: tuple[Mat, ...] = ()  # each direction that has bars (spec 25 step 2d)
 
 
 def design_pad(inputs: PadInputs, materials: BeamMaterials, code: BS8110) -> PadDesign:
@@ -183,6 +185,7 @@ class _Pad:
     code: BS8110
     sizing: PadSizing
     chosen: dict[Axis, float] = field(default_factory=dict)
+    mats: dict[Axis, Mat] = field(default_factory=dict)
 
     def _given_size(self, axis: Axis) -> float | None:
         given = self.inputs.given_bars[0 if axis == "x" else 1]
@@ -213,9 +216,9 @@ class _Pad:
         }
         body: list[CalcStep] = []
         labels: dict[Axis, str] = {}
-        kept: tuple[list[CalcStep], dict[Axis, str]] | None = None
+        kept: tuple[list[CalcStep], dict[Axis, str], dict[Axis, Mat]] | None = None
         for _ in range(SETTLE_PASSES):
-            self.chosen = {}
+            self.chosen, self.mats = {}, {}
             depths: dict[Axis, float] = {
                 lx_axis: h - c - phi[lx_axis] / 2,
                 other: h - c - phi[lx_axis] - phi[other] / 2,
@@ -230,14 +233,14 @@ class _Pad:
                 body += self._punching(depths, provided)
             settled = {a: self.chosen.get(a, phi[a]) for a in phi}
             if all(settled[a] <= phi[a] for a in phi):  # d no deeper than the bars allow
-                kept = (body, dict(labels))
+                kept = (body, dict(labels), dict(self.mats))
             if settled == phi:
                 break
             phi = settled
         # Not settled (the size flips between two): keep the last pass whose bars are no
         # larger than the size d assumed, the conservative d (as slabs, spec 19).
         if kept is not None:
-            body, labels = kept[0], kept[1]
+            body, labels, self.mats = kept
         result = tuple(steps + body)
         fails = any(x.check is not None and x.check.status == "fail" for x in result)
         ratios = [
@@ -255,6 +258,7 @@ class _Pad:
             (labels["x"], labels["y"]),
             "fail" if fails else "pass",
             max(ratios) if ratios else None,
+            tuple(self.mats[a] for a in ("x", "y") if a in self.mats),
         )
 
     # --- one direction of bars ------------------------------------------------------------
@@ -394,6 +398,8 @@ class _Pad:
                 if inner and outer
                 else 0.0
             )
+            if inner and outer:
+                self.mats[axis] = Mat(axis, d_mm, inner, zone, outer)
             zone_ok = (
                 inner is not None
                 and inner.area_mm2_per_m * zone / STRIP_MM >= (CONCENTRATION_SHARE * as_req) - 1e-9
@@ -407,9 +413,12 @@ class _Pad:
             bars = pick(as_req / width_mm * STRIP_MM, i.bar_sizes_mm)
             if bars:
                 self.chosen[axis] = bars.diameter_mm
+                self.mats[axis] = Mat(axis, d_mm, bars)
             as_prov = bars.area_mm2_per_m * width_mm / STRIP_MM if bars else 0.0
             zone_ok = True
             label = bars.label(prefix) if bars else "none fits"
+        if axis in self.mats and as_prov > 0:
+            self.mats[axis] = replace(self.mats[axis], ratio=min(1.0, as_req / as_prov))
         note = " (engineer's bars, checked)" if given else ""
         steps = [
             trace.step(

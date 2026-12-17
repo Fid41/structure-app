@@ -17,8 +17,11 @@ import math
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
+from pydantic import JsonValue
+
 from engine.calc_trace import CalcStep, trace
 from engine.design.errors import DesignInputError
+from engine.detailing.slab_bars import BarSpacing
 from engine.model.elements import AllowableBasis
 from engine.units import mm_to_m, n_to_kn, nmm_to_knm
 
@@ -40,6 +43,34 @@ THICKNESS_MAX_mm = 2000.0  # search limit (practice)
 # Bottom bar spacings offered (practice range, founder): 75 to 300 mm in 25 mm steps.
 PAD_SPACINGS_MM = tuple(75.0 + 25.0 * i for i in range(10))
 Axis = Literal["x", "y"]
+
+
+@dataclass(frozen=True)
+class Mat:
+    """One direction of a footing's bottom mat (spec 25 step 2d): bars along `axis`, spread
+    across the other side, at the design's effective depth `d_mm` (the larger d is the outer
+    layer); `middle` are all the bars when uniform, else those in the middle `zone_mm`
+    (BS 8110 cl. 3.11.3.2) with `outside` beyond it."""
+
+    axis: Axis
+    d_mm: float
+    middle: BarSpacing
+    zone_mm: float | None = None
+    outside: BarSpacing | None = None
+    ratio: float = 1.0  # As,req / As,prov, for the bars' anchorage (force based)
+
+    def stored(self) -> dict[str, JsonValue]:
+        out = self.outside
+        return {
+            "axis": self.axis,
+            "d_mm": self.d_mm,
+            "diameter_mm": self.middle.diameter_mm,
+            "spacing_mm": self.middle.spacing_mm,
+            "zone_mm": self.zone_mm,
+            "outside_diameter_mm": out.diameter_mm if out else None,
+            "outside_spacing_mm": out.spacing_mm if out else None,
+            "ratio": self.ratio,
+        }
 
 
 def thickness_candidates(

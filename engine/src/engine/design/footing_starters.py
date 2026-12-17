@@ -14,6 +14,7 @@ from engine.calc_trace import CalcStep, trace
 from engine.codes.base import DesignCode
 from engine.design.combined import CombinedInputs
 from engine.design.errors import DesignInputError
+from engine.design.pad import Mat
 from engine.design.pad_rules import CombinedResult, PadRequest, PadResult, PadRules
 from engine.detailing.starters import (
     footing_seat,
@@ -89,6 +90,7 @@ class _CheckedPad:
     steps: tuple[CalcStep, ...]
     bars: tuple[str, str]
     utilisation: float | None
+    mats: tuple[Mat, ...]
 
 
 @dataclass(frozen=True)
@@ -134,7 +136,7 @@ class StarterPadRules:
                 break
             request = raised
             steps, needs = self.check.steps(_pad_stored(pad, size))
-        return _CheckedPad((*pad.steps, *steps), pad.bars, pad.utilisation), size
+        return _CheckedPad((*pad.steps, *steps), pad.bars, pad.utilisation, pad.mats), size
 
 
 def _pad_stored(pad: PadResult, size: tuple[float, float, float]) -> dict[str, JsonValue]:

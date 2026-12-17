@@ -17,7 +17,7 @@ from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.code import EC2
 from engine.design.combined import CombinedInputs, CombinedSizing
 from engine.design.errors import DesignInputError
-from engine.design.pad import PadLoads, PadSoil
+from engine.design.pad import Mat, PadLoads, PadSoil
 from engine.detailing.slab_bars import BarSpacing
 from engine.loads.self_weight import unit_weight_kN_per_m3
 from engine.model.project import Project
@@ -30,6 +30,8 @@ class PadResult(Protocol):
     def bars(self) -> tuple[str, str]: ...
     @property
     def utilisation(self) -> float | None: ...
+    @property
+    def mats(self) -> tuple[Mat, ...]: ...
 
 
 @dataclass(frozen=True)

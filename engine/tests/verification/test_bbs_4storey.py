@@ -155,3 +155,28 @@ def test_columns_by_size_within_2_percent(founded_building: Project) -> None:
     for d in mine:
         assert mine[d] == pytest.approx(theirs[d], rel=TOLERANCE), d
     assert sum(r.total for r in rows) == sum(b.count for b in hand)
+
+
+def hand_pads(p: Project) -> list[h.Bar]:
+    design: dict[str, Any] = {
+        r.element_id: r.data["design"] for r in p.results if isinstance(r.data.get("design"), dict)
+    }
+    bars: list[h.Bar] = []
+    for f in p.elements:
+        if isinstance(f, Foundation) and design.get(f.id, {}).get("kind") == "pad":
+            d = design[f.id]
+            mats = [{k: m[k] for k in m} for m in d["mats"]]
+            bars += h.pad(f.id, d["length_mm"], d["width_mm"], d["thickness_mm"], 300.0, mats)
+    return bars
+
+
+def test_pads_by_size_within_2_percent(founded_building: Project) -> None:
+    engine = schedule(founded_building)
+    rows = [r for r in engine.rows if r.member_type == "foundation"]
+    hand = hand_pads(founded_building)
+    mine = by_size([(int(r.bar_mm), r.mass_kg) for r in rows])
+    theirs = by_size([(b.size, b.kg) for b in hand])
+    assert set(mine) == set(theirs)
+    for d in mine:
+        assert mine[d] == pytest.approx(theirs[d], rel=TOLERANCE), d
+    assert sum(r.total for r in rows) == sum(b.count for b in hand)

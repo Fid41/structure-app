@@ -23,12 +23,15 @@ from typing import Literal
 from engine.codes.base import DesignCode
 from engine.detailing.beam_runs import storey_bar_runs
 from engine.detailing.column_runs import storey_column_runs
+from engine.detailing.footing_runs import footing_runs
 from engine.detailing.shapes import ROUNDING_RULE, BarShape, bar_mass_kg, scheduled
 from engine.detailing.slab_runs import storey_slab_runs
 from engine.model.project import Project
 
-MemberType = Literal["beam", "slab", "column"]
-MARK_PREFIX = MappingProxyType({"beam": "B", "slab": "S", "column": "C"})
+MemberType = Literal["beam", "slab", "column", "foundation"]
+MARK_PREFIX = MappingProxyType({"beam": "B", "slab": "S", "column": "C", "foundation": "F"})
+FOUNDATIONS = ""  # the storey key of foundation bars: listed first, as "Foundations"
+FOUNDATIONS_NAME = "Foundations"
 # bar position for mark order: bottom bars, top bars, then links / distribution / torsion
 _POSITION = MappingProxyType(
     {
@@ -122,9 +125,20 @@ def building_schedule(project: Project, code: DesignCode, wastage_percent: float
             found,
             key=lambda bar: (order[bar.member_type], natural(bar.member_id), _POSITION[bar.role]),
         )
+    footings: list[_Bar] = []
+    for footing in footing_runs(project, code):
+        warnings += footing.warnings
+        footings += (
+            _Bar(
+                "foundation", r.foundation_id, FOUNDATIONS, r.role, r.count, r.letter,
+                scheduled(r.shape),
+            )
+            for r in footing.runs
+        )  # fmt: skip
+    bars = footings + bars
     marks = _marks(bars)
-    names = {s.id: s.name for s in project.storeys}
-    storeys = [s.id for s in project.storeys]
+    names = {FOUNDATIONS: FOUNDATIONS_NAME, **{s.id: s.name for s in project.storeys}}
+    storeys = [FOUNDATIONS, *(s.id for s in project.storeys)]
     rows = _rows(bars, marks, names, storeys)
     by_size: dict[float, float] = {}
     for row in rows:

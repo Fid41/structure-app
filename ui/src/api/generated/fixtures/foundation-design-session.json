@@ -16807,7 +16807,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -16834,7 +16856,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -16861,7 +16905,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -16888,7 +16954,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -21344,7 +21432,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -21371,7 +21481,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -21398,7 +21530,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -21425,7 +21579,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -23622,7 +23798,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -23649,7 +23847,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -23676,7 +23896,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -23703,7 +23945,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -27101,7 +27365,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -27128,7 +27414,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -27155,7 +27463,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -27182,7 +27512,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -30511,7 +30863,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -30538,7 +30912,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -30565,7 +30961,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -30592,7 +31010,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -33921,7 +34361,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -33948,7 +34410,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -33975,7 +34459,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -34002,7 +34508,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -37320,7 +37848,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -37347,7 +37897,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -37374,7 +37946,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -37401,7 +37995,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -40863,7 +41479,29 @@
                       }
                     }
                   ],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -40890,7 +41528,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -40917,7 +41577,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -40944,7 +41626,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -45359,7 +46063,29 @@
                       }
                     }
                   ],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -45386,7 +46112,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -45413,7 +46161,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -45440,7 +46210,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -48887,7 +49679,29 @@
                       }
                     }
                   ],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -48914,7 +49728,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -48941,7 +49777,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -48968,7 +49826,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -52337,7 +53217,29 @@
                       }
                     }
                   ],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -52364,7 +53266,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -52391,7 +53315,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -52418,7 +53364,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -55783,7 +56751,29 @@
                       }
                     }
                   ],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -55810,7 +56800,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -55837,7 +56849,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -55864,7 +56898,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -59232,7 +60288,29 @@
                       }
                     }
                   ],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -59259,7 +60337,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -59286,7 +60386,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -59313,7 +60435,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
@@ -62770,7 +63914,29 @@
                       }
                     }
                   ],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             },
@@ -62797,7 +63963,29 @@
                   "soil_id": "SP1",
                   "max_utilisation": 0.1297968051071269,
                   "suggestions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "mats": [
+                    {
+                      "axis": "x",
+                      "d_mm": 244.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    },
+                    {
+                      "axis": "y",
+                      "d_mm": 232.0,
+                      "diameter_mm": 12.0,
+                      "spacing_mm": 275.0,
+                      "zone_mm": null,
+                      "outside_diameter_mm": null,
+                      "outside_spacing_mm": null,
+                      "ratio": 0.9482982025892098
+                    }
+                  ]
                 }
               }
             }
