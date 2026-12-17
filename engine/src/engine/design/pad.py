@@ -42,14 +42,20 @@ PAD_SPACINGS_MM = tuple(75.0 + 25.0 * i for i in range(10))
 Axis = Literal["x", "y"]
 
 
-def thickness_candidates(given_mm: float | None, founding_depth_mm: float | None) -> list[float]:
+def thickness_candidates(
+    given_mm: float | None, founding_depth_mm: float | None, min_mm: float | None = None
+) -> list[float]:
     """The engineer's thickness, else 300, 350, … mm up to the founding depth (the pad
-    cannot be thicker than the depth it is founded at) and the search limit."""
+    cannot be thicker than the depth it is founded at) and the search limit; with `min_mm`
+    (the starter bars' anchorage, spec 25 step 2c) from the first 50 mm step not below it."""
     if given_mm is not None:
         return [given_mm]
+    first = THICKNESS_START_mm
+    if min_mm is not None and min_mm > first:
+        first += math.ceil((min_mm - first) / THICKNESS_STEP_mm) * THICKNESS_STEP_mm
     top = min(THICKNESS_MAX_mm, founding_depth_mm or THICKNESS_MAX_mm)
-    count = int((top - THICKNESS_START_mm) // THICKNESS_STEP_mm) + 1
-    return [THICKNESS_START_mm + THICKNESS_STEP_mm * i for i in range(max(count, 1))]
+    count = int((top - first) // THICKNESS_STEP_mm) + 1
+    return [first + THICKNESS_STEP_mm * i for i in range(max(count, 1))]
 
 
 @dataclass(frozen=True)

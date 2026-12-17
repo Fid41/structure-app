@@ -63,6 +63,7 @@ class StrapInputs:
     given_pad_bars: tuple[BarSpacing | None, BarSpacing | None] = (None, None)
     given_interior_mm: tuple[float | None, float | None, float | None] = (None, None, None)
     given_interior_bars: tuple[BarSpacing | None, BarSpacing | None] = (None, None)
+    min_thickness_mm: tuple[float | None, float | None] = (None, None)  # boundary, interior
 
 
 @dataclass(frozen=True)
@@ -146,6 +147,7 @@ def design_strap(
             given,
             i.given_pad_bars,
             strip=True,
+            min_thickness_mm=i.min_thickness_mm[0],
         )
         return pads.design(request)
 
@@ -177,6 +179,7 @@ def design_strap(
             (i.interior.along_mm, i.interior.across_mm),
             i.given_interior_mm,
             i.given_interior_bars,
+            min_thickness_mm=i.min_thickness_mm[1],
         )
     )
     steps = [*_statics(i, l1, b1, b_mm), *pad1.steps, *interior.steps]

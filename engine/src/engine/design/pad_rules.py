@@ -41,6 +41,7 @@ class PadRequest:
     given_mm: tuple[float | None, float | None, float | None]
     given_bars: tuple[BarSpacing | None, BarSpacing | None]
     strip: bool = False  # a 1 m run of a strip footing; column_mm = (1000, wall thickness)
+    min_thickness_mm: float | None = None  # starter anchorage (spec 25 step 2c)
 
 
 class CombinedResult(Protocol):
@@ -103,6 +104,7 @@ class _BS8110Pads:
             request.given_mm,
             request.given_bars,
             request.strip,
+            request.min_thickness_mm,
         )
         d = bs_pad.design_pad(inputs, self.materials, self.code)
         return d, (d.sizing.length_mm, d.sizing.width_mm, d.sizing.thickness_mm)
@@ -147,6 +149,7 @@ class _EC2Pads:
             request.given_mm,
             request.given_bars,
             request.strip,
+            request.min_thickness_mm,
         )
         d = ec2_pad.design_pad(inputs, self.materials, self.code)
         return d, (d.sizing.length_mm, d.sizing.width_mm, d.sizing.thickness_mm)

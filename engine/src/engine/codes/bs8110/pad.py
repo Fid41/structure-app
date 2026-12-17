@@ -68,6 +68,7 @@ class PadInputs:
     # A strip footing (spec 22 step 2a): a 1 m run along the wall (x), the wall thickness
     # across it (column_mm = (1000, t)); transverse bars along y, distribution bars along x.
     strip: bool = False
+    min_thickness_mm: float | None = None  # starter anchorage (spec 25 step 2c)
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ def design_pad(inputs: PadInputs, materials: BeamMaterials, code: BS8110) -> Pad
         raise DesignInputError(f"pad steel fy must be 250, 410 or 460, got {materials.fy_MPa:g}")
     given_h = inputs.given_mm[2]
     design: PadDesign | None = None
-    for h in thickness_candidates(given_h, inputs.soil.founding_depth_mm):
+    for h in thickness_candidates(given_h, inputs.soil.founding_depth_mm, inputs.min_thickness_mm):
         sizing = size_pad(
             *plan_inputs(inputs, h), clause=BEARING_CLAUSE, sized_text=plan_text(inputs.strip)
         )

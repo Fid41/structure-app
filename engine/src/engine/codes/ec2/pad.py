@@ -56,6 +56,7 @@ class EC2PadInputs:
     given_mm: tuple[float | None, float | None, float | None] = (None, None, None)  # L, B, h
     given_bars: tuple[BarSpacing | None, BarSpacing | None] = (None, None)  # x, y
     strip: bool = False  # a 1 m run along a wall (spec 22 step 2a), as in the BS 8110 pad
+    min_thickness_mm: float | None = None  # starter anchorage (spec 25 step 2c)
 
 
 @dataclass(frozen=True)
@@ -72,7 +73,9 @@ def design_pad(inputs: EC2PadInputs, materials: EC2BeamMaterials, code: EC2) -> 
     every check passes; the last tried, failing, when none does."""
     given_h = inputs.given_mm[2]
     design: EC2PadDesign | None = None
-    for h_mm in thickness_candidates(given_h, inputs.soil.founding_depth_mm):
+    for h_mm in thickness_candidates(
+        given_h, inputs.soil.founding_depth_mm, inputs.min_thickness_mm
+    ):
         sizing = size_pad(
             *plan_inputs(inputs, h_mm),
             sized_text=plan_text(inputs.strip),

@@ -66,6 +66,7 @@ class CombinedInputs:
     given_mm: tuple[float | None, float | None, float | None] = (None, None, None)  # L, B, h
     given_bars: tuple[BarSpacing | None, BarSpacing | None] = (None, None)  # bottom x, y
     fixed_end: tuple[int, float] | None = None  # column index, projection beyond its centre
+    min_thickness_mm: float | None = None  # starter anchorage (spec 25 step 2c)
 
 
 @dataclass(frozen=True)

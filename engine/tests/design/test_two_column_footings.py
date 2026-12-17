@@ -7,13 +7,14 @@ footing) = -Mx, about u (across) = My. Hand check by Claude, not an engineer.
 """
 
 import math
+from collections.abc import Mapping
 from io import BytesIO
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 from pypdf import PdfReader
 
 from analysis.test_run_results import HEADERS, TOKEN, saved
@@ -22,9 +23,12 @@ from engine.analysis.dependencies import input_hashes
 from engine.analysis.run_results import output_of, with_designs
 from engine.analysis.takedown import takedown
 from engine.api import create_app
+from engine.calc_trace import CalcStep, trace
 from engine.codes import get_code
+from engine.design import foundation_designer as fd
 from engine.design.column_designer import design_columns
 from engine.design.combined import CombinedInputs
+from engine.design.footing_starters import Needs, StarterCheck
 from engine.design.foundation_designer import FoundationDesign, design_foundations, pad_loads
 from engine.design.pad import PadLoads, PadSoil
 from engine.design.pad_rules import pad_rules
@@ -153,17 +157,14 @@ def test_combined_refused_when_the_boundary_runs_along_it() -> None:
 def test_strap_in_the_building(code_name: str) -> None:
     project = two_column("strap")
     d = designs(project, code_name)[kind_of(project, "strap").id]
-    failing = [s for s in d.result.steps if s.check is not None and s.check.status == "fail"]
+    assert d.kind == "strap" and d.result.status == "pass"
     if code_name == "BS8110":
         # founder rule (spec 25 step 2c follow-up): C4's 4Y16 starters in compression (no bend
-        # credit) on the 300 mm boundary pad, Y12 mats: 300 - 50 - 24 - 16 - 32 = 178 <
-        # 0.448 × 463.7 = 207.6, so h ≥ 300 + 207.6 - 178 → 330
-        (starters,) = failing
-        assert starters.id.endswith(".detailing.starters_C4")
-        assert starters.value == pytest.approx(178)
-        assert "starter anchorage needs h ≥ 330 mm" in starters.formula
-    else:
-        assert d.kind == "strap" and d.result.status == "pass"
+        # credit) need 0.448 × 463.7 = 207.6 mm; at 300 with Y12 mats 300 - 50 - 24 - 16 - 32 =
+        # 178 is short (needs 330), so the design's own boundary pad thickness rises to 350:
+        # 350 - 50 - 24 - 16 - 32 = 228 ≥ 207.6
+        (starters,) = [s for s in d.result.steps if s.id.endswith(".starters_C4")]
+        assert starters.value == pytest.approx(228) and layout(d)["pads"][0][2] == 350
     pads = layout(d)["pads"]
     assert isinstance(pads, list) and d.size_mm == tuple(pads[0])
     assert layout(d)["x1_mm"] == 150 and layout(d)["spacing_mm"] == 4500
@@ -298,9 +299,7 @@ def test_table_csv_and_calc_sheet_for_combined_and_strap(tmp_path: Path) -> None
     assert "Other bars" in csv and "strap " in csv
     for f in (combined, strap):
         one: Any = c.get(f"/api/v1/results/{f}/foundation-design", headers=HEADERS).json()
-        # the strap fails only its C4 starter check (see test_strap_in_the_building)
-        assert one["kind"] in ("combined", "strap")
-        assert one["status"] == ("fail" if f == strap else "pass")
+        assert one["kind"] in ("combined", "strap") and one["status"] == "pass"
         pdf = c.post(
             f"/api/v1/results/{f}/calc-sheet",
             json={"header": {}, "detail": "full"},
@@ -313,3 +312,52 @@ def test_table_csv_and_calc_sheet_for_combined_and_strap(tmp_path: Path) -> None
         assert "Soil profile" in text
         assert ("Strap beam, top" if f == strap else "Top, along") in text
     c.post("/api/v1/project/close", headers=HEADERS)
+
+
+def test_an_engineer_thickness_is_kept_and_a_rechecked_fix_offered() -> None:
+    """BS 8110 strap: the engineer's 300 mm boundary pad stays 300 and fails its C4 starter
+    check (178 < 207.6, see test_strap_in_the_building); the fix 350 mm, applied as the app
+    applies it, passes."""
+    project = two_column("strap")
+    f = kind_of(project, "strap").id
+    project = ok(cmd.set_property(project, [f], "size", {"thickness_mm": 300}))
+    d = designs(project, "BS8110")[f]
+    assert d.result.status == "fail" and layout(d)["pads"][0][2] == 300
+    (fix,) = d.result.suggestions
+    assert fix.check_ids == (f"foundation.{f}.detailing.starters_C4",)
+    assert fix.message.startswith(f"Increase {f} thickness from 300 to 350 mm")
+    edit = d.suggestions_data[0]
+    assert isinstance(edit, dict) and isinstance(edit["action"], dict)
+    action = edit["action"]
+    fixed = ok(cmd.set_property(project, [f], str(action["field"]), action["value"]))
+    assert designs(fixed, "BS8110")[f].result.status == "pass"
+
+
+class _Below900(StarterCheck):
+    """A stand-in starter check that fits only from 900 mm (the combined footing is 800)."""
+
+    def steps(self, stored: Mapping[str, JsonValue]) -> tuple[tuple[CalcStep, ...], Needs]:
+        h = stored.get("thickness_mm")
+        assert isinstance(h, int | float)
+        step = trace.step(
+            id=f"foundation.{self.foundation.id}.detailing.starters_C1", group="detailing",
+            title="Starters", clause="test", formula="h ≥ 900", template="{h}",
+            values={"h": h}, value=h, unit="mm", limit=900, comparator=">=",
+        )  # fmt: skip
+        return (step,), ({} if h >= 900 else {0: 900.0, 1: 900.0})
+
+
+def test_a_combined_footing_raises_its_thickness_or_offers_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(fd, "StarterCheck", _Below900)
+    project = two_column("combined")
+    f = kind_of(project, "combined").id
+    d = designs(project, "BS8110")[f]
+    assert d.result.status == "pass" and d.size_mm is not None and d.size_mm[2] == 900
+    given = ok(cmd.set_property(project, [f], "size", {"thickness_mm": 800}))
+    d = designs(given, "BS8110")[f]
+    assert d.result.status == "fail" and d.size_mm is not None and d.size_mm[2] == 800
+    (fix,) = d.result.suggestions
+    assert fix.field == "size" and fix.proposed_value == 900
+    assert fix.check_ids == (f"foundation.{f}.detailing.starters_C1",)

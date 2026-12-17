@@ -2,16 +2,24 @@
 pads at 1.8 m (BS 8110 Amd 3, fcu 30, fy 460, 300 × 300 columns). Hand checks by Claude:
 Y16 tension 584.2, compression 463.7 at fs = 400; both scale with As,req/As,prov."""
 
+from collections.abc import Mapping
+from dataclasses import replace
+
 import pytest
 from pydantic import JsonValue
 
 from detailing.test_column_runs import designed, founded
 from engine.analysis.takedown import takedown
+from engine.calc_trace import CalcStep, trace
 from engine.codes import get_code
 from engine.design import foundation_designer as fd
 from engine.design.column_designer import design_columns
 from engine.design.column_section import ColumnSection
-from engine.design.foundation_designer import FoundationDesign
+from engine.design.footing_starters import Needs, StarterCheck, StarterPadRules
+from engine.design.foundation_designer import FoundationDesign, pad_loads
+from engine.design.pad import PadSoil
+from engine.design.pad_rules import PadRequest, pad_rules
+from engine.design.pad_suggestions import pad_fixes
 from engine.detailing import starters as st
 from engine.model import commands as cmd
 from engine.model.elements import Column, Foundation
@@ -109,3 +117,48 @@ def test_a_short_pad_fails_with_the_depth_it_needs() -> None:
     assert step.check is not None and step.check.status == "fail"
     needs = 300 + a.anchorage_mm - step.value  # type: ignore[operator]
     assert f"starter anchorage needs h ≥ {-(-needs // 1):.0f} mm" in step.formula
+    # the engineer's 300 stays; the pad's fix engine offers a thicker pad aimed at the starter
+    # check, re-checked with it: applied as the app applies it, F5 passes
+    thicker = [s for s in design.result.suggestions if s.field == "size"]
+    assert thicker and step.id in thicker[0].check_ids
+    edit = design.suggestions_data[design.result.suggestions.index(thicker[0])]
+    assert isinstance(edit, dict) and isinstance(edit["action"], dict)
+    fixed = cmd.set_property(p, [f5.id], "size", edit["action"]["value"]).project
+    assert result(designed(fixed), f5.id).status == "pass"
+
+
+class _Below650(StarterCheck):
+    """A stand-in check: the starters fit only from 650 mm (F5 itself needs 500)."""
+
+    def steps(self, stored: Mapping[str, JsonValue]) -> tuple[tuple[CalcStep, ...], Needs]:
+        h = stored.get("thickness_mm")
+        assert isinstance(h, float | int)
+        ok = h >= 650
+        step = trace.step(
+            id="foundation.F5.detailing.starters_C5", group="detailing", title="Starters",
+            clause="test", formula="h ≥ 650", template="{h}", values={"h": h}, value=h,
+            unit="mm", limit=650, comparator=">=",
+        )  # fmt: skip
+        return (step,), ({} if ok else {0: 650.0})
+
+
+def test_the_design_raises_its_own_thickness_and_keeps_the_engineers(building: Project) -> None:
+    code = get_code(building.settings.code, building.settings.code_settings())
+    f5 = next(e for e in building.elements if isinstance(e, Foundation) and "C5" in e.supports)
+    rules = StarterPadRules(pad_rules(building, code), _Below650(building, code, f5, {}))
+    base = design_of(building, "C5")["base"]
+    assert isinstance(base, dict)
+    soil = PadSoil("SP1", "Laterite", 150.0, "gross", 19.0, 1800.0)
+    request = PadRequest("F5", pad_loads(base), soil, (300, 300), (None, None, None), (None, None))
+    pad, size = rules.design(request)
+    assert size[2] == 650 and all(s.check is None or s.check.status == "pass" for s in pad.steps)
+    given = replace(request, given_mm=(None, None, 300))
+    pad, size = rules.design(given)
+    assert size[2] == 300 and pad.steps[-1].check is not None
+    assert pad.steps[-1].check.status == "fail"
+    (fix,) = [
+        s
+        for s, _ in pad_fixes(rules, given, pad)
+        if s.field == "size" and s.proposed_value != "Auto"
+    ]
+    assert fix.proposed_value == 650

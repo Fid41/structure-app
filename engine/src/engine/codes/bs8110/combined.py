@@ -48,7 +48,9 @@ def design_combined(
             f"footing steel fy must be 250, 410 or 460, got {materials.fy_MPa:g}"
         )
     design: CombinedDesign | None = None
-    for h in thickness_candidates(inputs.given_mm[2], inputs.soil.founding_depth_mm):
+    for h in thickness_candidates(
+        inputs.given_mm[2], inputs.soil.founding_depth_mm, inputs.min_thickness_mm
+    ):
         design = _Combined(
             inputs, materials, code, cb.size_combined(inputs, h, BEARING_CLAUSE)
         ).run()

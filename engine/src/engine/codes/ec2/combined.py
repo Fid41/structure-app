@@ -42,7 +42,9 @@ def design_combined(
     """The thinnest footing (the engineer's thickness, else 300 mm up in 50 mm steps) whose
     every check passes; the last tried, failing, when none does."""
     design: EC2CombinedDesign | None = None
-    for h_mm in thickness_candidates(inputs.given_mm[2], inputs.soil.founding_depth_mm):
+    for h_mm in thickness_candidates(
+        inputs.given_mm[2], inputs.soil.founding_depth_mm, inputs.min_thickness_mm
+    ):
         sizing = cb.size_combined(inputs, h_mm, SIZING_CLAUSE)
         design = _Combined(inputs, materials, code, sizing).run()
         if design.status == "pass":

@@ -7,7 +7,7 @@ with the message as its one step (founder): it is not sized.
 """
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 
 from pydantic import JsonValue
@@ -19,9 +19,16 @@ from engine.calc_trace.types import DesignResult, Suggestion
 from engine.codes.base import DesignCode
 from engine.design.column_designer import ColumnDesign
 from engine.design.errors import DesignInputError
-from engine.design.pad import PadLoads, PadSoil, STRIP_RUN_mm
+from engine.design.footing_starters import Mins, StarterCheck, StarterPadRules, raise_two_column
+from engine.design.pad import (
+    PadLoads,
+    PadSoil,
+    STRIP_RUN_mm,
+    THICKNESS_MAX_mm,
+    THICKNESS_STEP_mm,
+)
 from engine.design.pad_rules import PadRequest, PadRules, pad_rules
-from engine.design.pad_suggestions import pad_fixes
+from engine.design.pad_suggestions import Size, pad_fixes
 from engine.design.strip import concentrated_reactions, strip_loads
 from engine.design.two_column_footings import (
     design_combined_footing,
@@ -30,13 +37,6 @@ from engine.design.two_column_footings import (
     given_size,
 )
 from engine.detailing.slab_bars import BarSpacing
-from engine.detailing.starters import (
-    footing_seat,
-    lowest_lift_bars,
-    mat_depth_mm,
-    starter_anchorage,
-    starter_fit,
-)
 from engine.loads.combinations import project_combinations
 from engine.model.elements import Column, Foundation, SpacedBars, Wall
 from engine.model.project import Project
@@ -124,72 +124,14 @@ def design_foundations(
             column_bases = [bases.get(s) for s in f.supports]
             if all(b is not None for b in column_bases):
                 pair = (pad_loads(column_bases[0] or {}), pad_loads(column_bases[1] or {}))
-                design = _two_columns(project, code, f, pair, pad_soil, rules)
-                designs.append(_with_starters(project, code, f, design, stored))
+                check = StarterCheck(project, code, f, stored)
+                designs.append(_two_columns(project, code, f, pair, pad_soil, rules, check))
             continue
         if not requests:
             continue
-        design = _designed(rules, f, requests, soil.id, warnings)
-        designs.append(_with_starters(project, code, f, design, stored))
+        checked = StarterPadRules(rules, StarterCheck(project, code, f, stored))
+        designs.append(_designed(checked, f, requests, soil.id, warnings))
     return tuple(designs)
-
-
-def _with_starters(
-    project: Project,
-    code: DesignCode,
-    f: Foundation,
-    design: FoundationDesign,
-    columns: dict[str, dict[str, JsonValue]],
-) -> FoundationDesign:
-    """A check per supported column that the footing anchors its starter bars (spec 25 step
-    2c follow-up, founder): a short one fails the footing with the depth it needs."""
-    if design.size_mm is None:
-        return design
-    stored = design.stored()
-    cover = project.settings.covers.foundation_mm
-    steps = []
-    for index, column_id in enumerate(f.supports):
-        column = next((e for e in project.elements if e.id == column_id), None)
-        col = columns.get(column_id)
-        if not isinstance(column, Column) or col is None:
-            continue
-        bars, base = lowest_lift_bars(project, column, col), col.get("base")
-        h, mats = footing_seat(stored, index)
-        if bars is None or not isinstance(base, dict) or h is None:
-            continue
-        need = starter_anchorage(project, code, column, base, bars)
-        fit = starter_fit(need, h, cover, mats)
-        short = fit.embedment_mm < need.anchorage_mm
-        allowance = "+ min(4r, 12φ) (tension)" if need.tension else "(no bend in compression)"
-        formula = f"h - c - mats - φ - r {allowance} ≥ anchorage; {need.text}"
-        if short:
-            formula += f"; starter anchorage needs h ≥ {math.ceil(fit.needs_h_mm):.0f} mm"
-        steps.append(
-            trace.step(
-                id=f"foundation.{f.id}.detailing.starters_{column_id}",
-                group="detailing",
-                title=f"Starter bar anchorage, {column_id}",
-                clause=need.clause,
-                formula=formula,
-                template="{h} - {c} - {mat} - {d} - {r} + {bend}",
-                values={
-                    "h": h,
-                    "c": cover,
-                    "mat": mat_depth_mm(mats),
-                    "d": need.bar_mm,
-                    "r": fit.radius_mm,
-                    "bend": fit.allowance_mm,
-                },
-                value=fit.embedment_mm,
-                unit="mm",
-                limit=need.anchorage_mm,
-                comparator=">=",
-            )
-        )
-    if not steps:
-        return design
-    result = DesignResult.from_steps((*design.result.steps, *steps), design.result.suggestions)
-    return replace(design, result=result)
 
 
 def _two_columns(
@@ -199,30 +141,101 @@ def _two_columns(
     loads: tuple[PadLoads, PadLoads],
     soil: PadSoil,
     rules: PadRules,
+    check: StarterCheck,
 ) -> FoundationDesign:
-    """A combined or strap footing (spec 22 step 2d); refused with the reason as one step."""
+    """A combined or strap footing (spec 22 step 2d); refused with the reason as one step.
+    The thickness the design chooses rises until the starters fit (spec 25 step 2c)."""
+    strap = f.foundation_type == "strap"
     given = (given_size(f.size), given_bars(f.bars))
-    try:
-        if f.foundation_type == "strap":
-            interior = (given_size(f.interior_size), given_bars(f.interior_bars))
-            d = design_strap_footing(project, code, f, loads, soil, rules, given, interior)
+    interior = (given_size(f.interior_size), given_bars(f.interior_bars))
+    made: dict[Mins, FoundationDesign] = {}
+
+    def design(mins: Mins, size: Size = given[0], inner: Size = interior[0]) -> FoundationDesign:
+        if strap:
+            d = design_strap_footing(
+                project, code, f, loads, soil, rules, (size, given[1]), (inner, interior[1]), mins
+            )
         else:
-            d = design_combined_footing(project, f, loads, soil, rules, given)
+            low = max((m for m in mins if m is not None), default=None)
+            d = design_combined_footing(project, f, loads, soil, rules, (size, given[1]), low)
+        return FoundationDesign(
+            f.id, DesignResult.from_steps(d.steps), d.size_mm, d.bars, soil.soil_id,
+            d.utilisation, kind=f.foundation_type, layout=d.layout,
+        )  # fmt: skip
+
+    def stored(mins: Mins) -> dict[str, JsonValue]:
+        made[mins] = design(mins)
+        return made[mins].stored()
+
+    given_h = (given[0][2], interior[0][2] if strap else given[0][2])
+    try:
+        mins, _, steps, needs = raise_two_column(stored, check, given_h)
     except DesignInputError as error:
         refused = _refused(f.id, str(error))
         return FoundationDesign(
             f.id, refused, None, None, soil.soil_id, None, kind=f.foundation_type
         )
-    return FoundationDesign(
-        f.id,
-        DesignResult.from_steps(d.steps),
-        d.size_mm,
-        d.bars,
-        soil.soil_id,
-        d.utilisation,
-        kind=f.foundation_type,
-        layout=d.layout,
-    )
+    found = made[mins]
+    failing = tuple(s.id for s in steps if s.check and s.check.status == "fail")
+    sizes = (given[0], interior[0])
+    fixes = _thickness_fixes(f, check, needs, given_h, sizes, design, strap, failing)
+    result = DesignResult.from_steps((*found.result.steps, *steps), tuple(s for s, _ in fixes))
+    data = tuple(_suggestion_data(s, edit) for s, edit in fixes)
+    return replace(found, result=result, suggestions_data=data)
+
+
+def _thickness_fixes(
+    f: Foundation,
+    check: StarterCheck,
+    needs: dict[int, float],
+    given_h: tuple[float | None, float | None],
+    sizes: tuple[Size, Size],
+    design: Callable[..., FoundationDesign],
+    strap: bool,
+    failing: tuple[str, ...],
+) -> list[tuple[Suggestion, JsonValue]]:
+    """For an engineer's thickness its starters do not fit: the thinnest thickness (50 mm
+    steps) at which the footing passes with its starters, re-checked; one per pad."""
+    fixes: list[tuple[Suggestion, JsonValue]] = []
+    indices = sorted(i for i in needs if given_h[i] is not None)
+    if not strap and indices:
+        indices = [indices[0]]  # one footing thickness
+    for index in indices:
+        pad = 1 if strap and index == 1 else 0
+        size, was = sizes[pad], given_h[index]
+        assert was is not None
+        need = max(needs.values()) if not strap else needs[index]
+        h = was + math.ceil((need - was) / THICKNESS_STEP_mm) * THICKNESS_STEP_mm
+        found = None
+        while found is None and h <= THICKNESS_MAX_mm:
+            tried = (size[0], size[1], h)
+            try:
+                d = design((None, None), *((sizes[0], tried) if pad else (tried, sizes[1])))
+            except DesignInputError:
+                break
+            steps, short = check.steps(d.stored())
+            if (
+                not short
+                and d.result.status == "pass"
+                and all(s.check is None or s.check.status == "pass" for s in steps)
+            ):
+                found = tried
+            h += THICKNESS_STEP_mm
+        if found is None:
+            continue
+        field = "interior_size" if pad else "size"
+        message = (
+            f"Increase {f.id}{' interior pad' if pad else ''} thickness from {was:g} to "
+            f"{found[2]:g} mm (the starters then fit; {f.id} then passes)"
+        )
+        edit: JsonValue = {
+            "kind": "set_property",
+            "element_ids": [f.id],
+            "field": field,
+            "value": {"length_mm": found[0], "width_mm": found[1], "thickness_mm": found[2]},
+        }
+        fixes.append((Suggestion(message, field, found[2], failing), edit))
+    return fixes
 
 
 def _designed(

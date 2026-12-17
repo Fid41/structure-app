@@ -116,6 +116,7 @@ def design_combined_footing(
     soil: PadSoil,
     rules: PadRules,
     given: tuple[Size, Bars],
+    min_thickness_mm: float | None = None,
 ) -> TwoColumnDesign:
     fr, first, second = frame(project, f, loads)
     inputs = CombinedInputs(
@@ -130,6 +131,7 @@ def design_combined_footing(
         given[0],
         given[1],
         _fixed_end(project, f, fr, (first, second)),
+        min_thickness_mm,
     )
     d = rules.combined(inputs)
     z = d.sizing
@@ -152,6 +154,7 @@ def design_strap_footing(
     rules: PadRules,
     given: tuple[Size, Bars],
     interior: tuple[Size, Bars],
+    min_thickness_mm: tuple[float | None, float | None] = (None, None),
 ) -> TwoColumnDesign:
     fr, _, _ = frame(project, f, loads)
     s = project.settings
@@ -182,6 +185,7 @@ def design_strap_footing(
         given[1],
         interior[0],
         interior[1],
+        min_thickness_mm,
     )
     r = design_strap(inputs, code, rules, code_inputs(project, code), detailing)
     layout: dict[str, JsonValue] = {
