@@ -103,6 +103,7 @@ class _Line:
         self.runs: list[BarRun] = []
         self.steps: list[CalcStep] = []
         self.through_ends: dict[int, tuple[float, float]] = {}  # support → long top extents
+        self.cover_ends: list[float] = []  # bar ends set by the cover (fit, rounded down)
 
     # --- inputs -------------------------------------------------------------------------
 
@@ -266,7 +267,9 @@ class _Line:
         the leg needed, if any."""
         outer = self.xs[j] + side * (self.widths[j] / 2 - self.cover)
         if self.free[j]:
+            self.cover_ends.append(self.xs[j] - side * self.cover)
             return self.xs[j] - side * self.cover, 0.0
+        self.cover_ends.append(outer)
         if fixed:
             available, need = self.widths[j] - self.cover, self._anchorage(bar_mm)
         else:
@@ -453,7 +456,7 @@ class _Line:
             closed = math.ceil(legs / 2)
             widths = [a] + [a / 2] * (closed - 1)
             for k, width in enumerate(widths):
-                link = shape("51", bar, A=width, B=b)
+                link = shape("51", bar, ("A", "B"), A=width, B=b)
                 rule = f"φ{bar:g} @ {spacing:g}, first {first:g} mm from the face" + (
                     " (inner link)" if k else ""
                 )
@@ -478,12 +481,13 @@ class _Line:
     ) -> None:
         for p0, p1, l0, l1 in stock_pieces(x0, x1, leg0, leg1, lap):
             extent = p1 - p0
+            fit = any(abs(x - c) < _EPS for x in (p0, p1) for c in self.cover_ends)
             if l0 and l1:
-                bent = shape("21", bar, A=l0, B=extent, C=l1)
+                bent = shape("21", bar, ("B",) if fit else (), A=l0, B=extent, C=l1)
             elif l0 or l1:
-                bent = shape("11", bar, A=extent, B=l0 or l1)
+                bent = shape("11", bar, ("A",) if fit else (), A=extent, B=l0 or l1)
             else:
-                bent = shape("00", bar, A=extent)
+                bent = shape("00", bar, ("A",) if fit else (), A=extent)
             self._record(location, role, count, letter, bent, p0, p1, rule)
 
     def _record(

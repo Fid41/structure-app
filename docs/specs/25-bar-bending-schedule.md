@@ -11,6 +11,7 @@ Generate a site-ready bar bending schedule from the detailed design, to BS 8666 
 - Shape codes: 00, 11, 12, 13, 21, 51 (links) at minimum.
 - **Totals:** weight by bar size (kg/m from the standard table) and grand total in tonnes. Optional wastage %.
 - Bar marks are unique per member type and match the drawings (spec 26).
+- Bar marks are assigned in a fixed order (storey, member id, bar position: bottom, top, links), so the same model always gives the same marks. Renumbering marks after a revision (keeping issued marks stable) is deferred.
 - Output: PDF (A4 landscape) and CSV/Excel-friendly CSV.
 
 ## 3. Implementation
