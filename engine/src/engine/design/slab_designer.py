@@ -119,6 +119,7 @@ class SlabDesign:
     loads_kN_per_m2: tuple[float, float, float] = (0.0, 0.0, 0.0)
     extra: tuple[ExtraSteel, ...] = ()
     edge_locations: tuple[tuple[str, str], ...] = ()  # edge key → its location in the trace
+    single_load_case: bool = False
 
     @property
     def element_id(self) -> str:
@@ -153,6 +154,7 @@ class SlabDesign:
                 for x in self.extra
             ],
             "edge_locations": dict(self.edge_locations),
+            "single_load_case": self.single_load_case,
         }
 
 
@@ -295,6 +297,7 @@ class _Designed:
     actions: tuple[tuple[Suggestion, JsonValue], ...] = ()  # suggestions with their own edit
     uplift: tuple[SlabSectionSummary, ...] = ()  # back-span checks, rows of their own
     edges_text: str = ""  # panel case or end conditions, for the results table
+    single_load_case: bool = False  # a strip analysed with coefficients (all spans loaded)
 
 
 def _facing(other: _Inputs, slab_id: str) -> SlabEdge | None:
@@ -488,7 +491,14 @@ def _one_way(
         sections = tuple(s for s in design.sections if _owned(s.action.location, k))
         ends = _ends_text((k > 0) + (k < len(chain) - 1))
         out[c.slab.id] = _Designed(
-            c.slab.id, method, result, sections, locations, ids, edges_text=ends
+            c.slab.id,
+            method,
+            result,
+            sections,
+            locations,
+            ids,
+            edges_text=ends,
+            single_load_case=design.single_load_case,
         )
     return out
 
@@ -892,6 +902,7 @@ def _finish(
         designed.edges_text,
         extra=_extra_steel(result.steps, {s.action.location for s in designed.sections}),
         edge_locations=tuple(sorted(designed.edge_locations.items())),
+        single_load_case=designed.single_load_case,
     )
 
 

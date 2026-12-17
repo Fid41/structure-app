@@ -185,6 +185,7 @@ class SlabSection:
 class SlabStripDesign:
     result: DesignResult
     sections: tuple[SlabSection, ...]
+    single_load_case: bool = False  # moments from coefficients (all spans loaded)
 
 
 Steps = tuple[CalcStep, ...]
@@ -307,6 +308,7 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
         steps = [s for i in range(n) for s in load_steps(strip.span(i), gks[i], f"span{i + 1}")]
         steps += (*_tip_steps(strip), *_varying_steps(strip))
         actions = None
+    single_load_case = actions is not None
     if actions is None:
         actions = _solver_actions(strip, gks, rules.code)
     steps += actions.steps
@@ -356,7 +358,7 @@ def _design(strip: SlabStrip, rules: SlabRules) -> SlabStripDesign:
         loc: s.bars.label(prefix) for loc, s in sections.items() if s.bars
     }
     result = DesignResult.from_steps(tuple(steps), (), labels)
-    return SlabStripDesign(result, tuple(sections.values()))
+    return SlabStripDesign(result, tuple(sections.values()), single_load_case)
 
 
 def hogging_moment_Nmm(strip: SlabStrip, code: DesignCode) -> float:

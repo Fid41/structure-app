@@ -25295,7 +25295,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -25413,7 +25414,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -32794,7 +32796,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -32912,7 +32915,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -40436,7 +40440,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -40554,7 +40559,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -47713,7 +47719,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -47831,7 +47838,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -51410,7 +51418,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -51528,7 +51537,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }

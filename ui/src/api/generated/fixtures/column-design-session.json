@@ -57668,7 +57668,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -57786,7 +57787,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -57904,7 +57906,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -58022,7 +58025,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -69977,7 +69981,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -70095,7 +70100,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -70213,7 +70219,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -70331,7 +70338,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -79096,7 +79104,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -79214,7 +79223,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -79332,7 +79342,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -79450,7 +79461,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -88200,7 +88212,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -88318,7 +88331,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -88436,7 +88450,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -88554,7 +88569,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -97295,7 +97311,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -97413,7 +97430,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -97531,7 +97549,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -97649,7 +97668,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             }
@@ -109577,7 +109597,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -109695,7 +109716,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -109813,7 +109835,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -109931,7 +109954,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -121675,7 +121699,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -121793,7 +121818,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -121911,7 +121937,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -122029,7 +122056,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -130770,7 +130798,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -130888,7 +130917,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -131006,7 +131036,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -131124,7 +131155,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -139933,7 +139965,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -140051,7 +140084,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -140169,7 +140203,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -140287,7 +140322,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -146803,7 +146839,8 @@
                     "B3": "edge_B3",
                     "B5": "edge_B5",
                     "B6": "edge_B6"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -146921,7 +146958,8 @@
                     "B4": "edge_B4",
                     "B6": "edge_B6",
                     "B7": "edge_B7"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -147039,7 +147077,8 @@
                     "B12": "edge_B12",
                     "B13": "edge_B13",
                     "B8": "edge_B8"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },
@@ -147157,7 +147196,8 @@
                     "B13": "edge_B13",
                     "B14": "edge_B14",
                     "B9": "edge_B9"
-                  }
+                  },
+                  "single_load_case": false
                 }
               }
             },

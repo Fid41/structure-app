@@ -17,6 +17,7 @@ from typing import Any
 
 import pytest
 
+from design.test_slab_designer import floor
 from engine.analysis.dependencies import input_hashes
 from engine.analysis.run_results import output_of, with_designs
 from engine.analysis.takedown import takedown
@@ -163,7 +164,7 @@ def test_a_shared_edge_is_scheduled_once_with_the_longer_span() -> None:
 
 
 def test_one_way_chain_follows_figure_3_25() -> None:
-    p = designed(sc.chain("BS8110"))
+    p = designed(floor(bays=3))  # equal loads: Table 3.12 coefficients, the single load case
     s1, s2 = sc.slab_at(p, 2000, 5000), sc.slab_at(p, 6000, 5000)
     found = runs(p, s1)  # end span 4000 × 10000, Y10 @ 250, continuous at B8 (x 4000)
     keep, cut = at(found, "span")
@@ -172,13 +173,37 @@ def test_one_way_chain_follows_figure_3_25() -> None:
     assert (keep.x_start_mm, keep.x_end_mm) == (-120, 4000 + 90)
     # the rest stop 0.2l = 800 from the interior and 0.1l = 400 from the end centre-line
     assert (cut.x_start_mm, cut.x_end_mm) == (800, 3600)
-    # support B Y10 @ 200: (9770 - 100) / 200 → 49 + 1 = 50 bars, 25 to 0.3l = 1200
+    # support B Y10 @ 250: (9770 - 100) / 250 → 39 + 1 = 40 bars, 20 to 0.3l = 1200
     long, short = at(found, "supportB")
-    assert (long.count, long.x_end_mm, short.count, short.x_end_mm) == (25, 1315, 25, 715)
+    assert (long.count, long.x_end_mm, short.count, short.x_end_mm) == (20, 1315, 20, 715)
     assert at(runs(p, s2), "supportB") == []  # scheduled with S1
     # distribution Y10 @ 300 along ly, 14 bars over 4000 - 230, both ends bent
     (dist,) = at(found, "distribution")
     assert (dist.count, dist.shape.code, dist.x_end_mm - dist.x_start_mm) == (14, "21", 10180)
+
+
+def test_a_chain_with_pattern_loading_runs_every_bar_full_length() -> None:
+    p = designed(sc.chain("BS8110"))  # the middle bay's finishes differ: pattern loading
+    s1 = sc.slab_at(p, 2000, 5000)
+    found = runs(p, s1)
+    (span,) = at(found, "span")
+    assert (span.count, span.x_start_mm, span.x_end_mm) == (40, -120, 4000 + 90)
+    (support,) = at(found, "supportB")
+    assert (support.count, support.x_start_mm, support.x_end_mm) == (50, -4000, 4000)
+    code = get_code(p.settings.code, p.settings.code_settings())
+    steps = next(r for r in storey_slab_runs(p, code, "L1") if r.slab_id == s1).steps
+    load_case = next(x for x in steps if x.id.endswith("conditions.load_case"))
+    assert load_case.value == "not met: every bar over the full spans"
+
+
+def test_nominal_top_bars_are_anchored_with_a_leg_into_the_beam() -> None:
+    p = designed(floor(bays=3))
+    (top,) = at(runs(p, sc.slab_at(p, 2000, 5000)), "supportA_top")
+    # 230 - 25 = 205 straight < anchorage 400 × 10 / (4 × 0.5 √30) = 365.1: leg 160.1 > P 120
+    anchorage = 400 * 10 / (4 * 0.5 * 30**0.5)
+    assert top.shape.code == "11"
+    assert top.shape.dims["B"] == pytest.approx(anchorage - 205)
+    assert (top.x_start_mm, top.x_end_mm) == (-90, 115 + 600)
 
 
 def test_unequal_one_way_spans_run_every_bar_full_length() -> None:

@@ -197,16 +197,20 @@ class _Storey:
         a = next(k for k, e in enumerate(edges) if not e.is_short)
         chain = method.rsplit(" ", 1)[-1].split("+") if "+" in method else [slab.id]
         spans = [min(e.length_mm for e in self.edges[s]) for s in chain if s in self.edges]
-        simplified = min(spans) >= (1 - self.rules.equal_span_tolerance) * max(spans)
-        self.steps.append(
-            _info(
-                slab.id,
-                "conditions",
-                f"Spans of the strip within {self.rules.equal_span_tolerance:.0%} of the longest",
-                self.rules.clause,
-                "met" if simplified else "not met: every bar over the full spans",
-            )
-        )
+        equal = min(spans) >= (1 - self.rules.equal_span_tolerance) * max(spans)
+        single = self._design(slab.id).get("single_load_case") is True
+        tolerance = f"{self.rules.equal_span_tolerance:.0%}"
+        for key, title, ok in (
+            ("conditions.equal", f"Spans of the strip within {tolerance} of the longest", equal),
+            (
+                "conditions.load_case",
+                "Strip designed for the single load case (all spans loaded)",
+                single or len(chain) == 1,
+            ),
+        ):
+            value = "met" if ok else "not met: every bar over the full spans"
+            self.steps.append(_info(slab.id, key, title, self.rules.clause, value))
+        simplified = equal and (single or len(chain) == 1)
         span = self._first(slab.id, "sagging")
         locations = self._locations(slab.id)
         if span:
@@ -343,11 +347,15 @@ class _Storey:
         e, w = edges[k], self._width(edges[k])
         clear = e.length_mm - (self._width(edges[k - 1]) + self._width(edges[(k + 1) % 4])) / 2
         n = bar_count(clear, bars.spacing_mm)
-        lap, _ = self._bond(bars.bar_mm, True)
+        lap, anchorage = self._bond(bars.bar_mm, True)
+        straight = w - self.cover  # inner face to the outer face less cover
+        leg = 0.0
         rule = f"from the outer face less cover to {extent:g} from the face"
-        self._add(
-            slab, location, "top", n, bars, -(w / 2 - self.cover), w / 2 + extent, 0, 0, lap, rule
-        )
+        if straight < anchorage - _EPS:  # cl. 3.12.10.3.2: fully anchored (founder)
+            leg = max(bend_data(bars.bar_mm).end_projection_mm, anchorage - straight)
+            rule += f"; {straight:g} < anchorage {anchorage:.0f}: leg {leg:.0f} down into the beam"
+        x0 = -(w / 2 - self.cover)
+        self._add(slab, location, "top", n, bars, x0, w / 2 + extent, leg, 0, lap, rule)
 
     def _torsion(self, slab: Slab, edges: tuple[SlabEdge, ...], k: int, corner: str) -> None:
         bars, extent = self._extra(slab.id, corner)
