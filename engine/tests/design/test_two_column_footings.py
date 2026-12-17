@@ -119,7 +119,10 @@ def test_combined_footing_is_the_code_rules_on_both_columns_bases(code_name: str
             rules.bar_mark,
         )
     )
-    assert [(s.id, s.value) for s in designed.result.steps] == [
+    own = [s for s in designed.result.steps if ".starters_" not in s.id]
+    starters = [s for s in designed.result.steps if ".starters_" in s.id]
+    assert [s.id.rsplit("_", 1)[1] for s in starters] == ["C1", "C2"]  # one per column
+    assert [(s.id, s.value) for s in own] == [
         (s.id, pytest.approx(s.value) if isinstance(s.value, float) else s.value)
         for s in direct.steps
     ]
@@ -150,7 +153,17 @@ def test_combined_refused_when_the_boundary_runs_along_it() -> None:
 def test_strap_in_the_building(code_name: str) -> None:
     project = two_column("strap")
     d = designs(project, code_name)[kind_of(project, "strap").id]
-    assert d.kind == "strap" and d.result.status == "pass"
+    failing = [s for s in d.result.steps if s.check is not None and s.check.status == "fail"]
+    if code_name == "BS8110":
+        # founder rule (spec 25 step 2c follow-up): C4's 4Y16 starters in compression (no bend
+        # credit) on the 300 mm boundary pad, Y12 mats: 300 - 50 - 24 - 16 - 32 = 178 <
+        # 0.448 × 463.7 = 207.6, so h ≥ 300 + 207.6 - 178 → 330
+        (starters,) = failing
+        assert starters.id.endswith(".detailing.starters_C4")
+        assert starters.value == pytest.approx(178)
+        assert "starter anchorage needs h ≥ 330 mm" in starters.formula
+    else:
+        assert d.kind == "strap" and d.result.status == "pass"
     pads = layout(d)["pads"]
     assert isinstance(pads, list) and d.size_mm == tuple(pads[0])
     assert layout(d)["x1_mm"] == 150 and layout(d)["spacing_mm"] == 4500
@@ -285,7 +298,9 @@ def test_table_csv_and_calc_sheet_for_combined_and_strap(tmp_path: Path) -> None
     assert "Other bars" in csv and "strap " in csv
     for f in (combined, strap):
         one: Any = c.get(f"/api/v1/results/{f}/foundation-design", headers=HEADERS).json()
-        assert one["kind"] in ("combined", "strap") and one["status"] == "pass"
+        # the strap fails only its C4 starter check (see test_strap_in_the_building)
+        assert one["kind"] in ("combined", "strap")
+        assert one["status"] == ("fail" if f == strap else "pass")
         pdf = c.post(
             f"/api/v1/results/{f}/calc-sheet",
             json={"header": {}, "detail": "full"},

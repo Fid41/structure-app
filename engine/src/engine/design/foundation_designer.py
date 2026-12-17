@@ -6,8 +6,9 @@ A pad whose soil has no founding depth, or whose founding depth is less than the
 with the message as its one step (founder): it is not sized.
 """
 
+import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from pydantic import JsonValue
 
@@ -29,6 +30,13 @@ from engine.design.two_column_footings import (
     given_size,
 )
 from engine.detailing.slab_bars import BarSpacing
+from engine.detailing.starters import (
+    footing_seat,
+    lowest_lift_bars,
+    mat_depth_mm,
+    starter_anchorage,
+    starter_fit,
+)
 from engine.loads.combinations import project_combinations
 from engine.model.elements import Column, Foundation, SpacedBars, Wall
 from engine.model.project import Project
@@ -78,6 +86,7 @@ def design_foundations(
     its walls (per metre, spec 22 step 2a), in model order."""
     rules = pad_rules(project, code)
     bases = {c.element_id: c.base for c in columns}
+    stored = {c.element_id: c.stored() for c in columns}
     walls = {s.element_id: s for s in takedown.bases} if takedown else {}
     by_id = {e.id: e for e in project.elements}
     combos = uls_combinations(project_combinations(code, project.loads.selected_types))
@@ -115,12 +124,72 @@ def design_foundations(
             column_bases = [bases.get(s) for s in f.supports]
             if all(b is not None for b in column_bases):
                 pair = (pad_loads(column_bases[0] or {}), pad_loads(column_bases[1] or {}))
-                designs.append(_two_columns(project, code, f, pair, pad_soil, rules))
+                design = _two_columns(project, code, f, pair, pad_soil, rules)
+                designs.append(_with_starters(project, code, f, design, stored))
             continue
         if not requests:
             continue
-        designs.append(_designed(rules, f, requests, soil.id, warnings))
+        design = _designed(rules, f, requests, soil.id, warnings)
+        designs.append(_with_starters(project, code, f, design, stored))
     return tuple(designs)
+
+
+def _with_starters(
+    project: Project,
+    code: DesignCode,
+    f: Foundation,
+    design: FoundationDesign,
+    columns: dict[str, dict[str, JsonValue]],
+) -> FoundationDesign:
+    """A check per supported column that the footing anchors its starter bars (spec 25 step
+    2c follow-up, founder): a short one fails the footing with the depth it needs."""
+    if design.size_mm is None:
+        return design
+    stored = design.stored()
+    cover = project.settings.covers.foundation_mm
+    steps = []
+    for index, column_id in enumerate(f.supports):
+        column = next((e for e in project.elements if e.id == column_id), None)
+        col = columns.get(column_id)
+        if not isinstance(column, Column) or col is None:
+            continue
+        bars, base = lowest_lift_bars(project, column, col), col.get("base")
+        h, mats = footing_seat(stored, index)
+        if bars is None or not isinstance(base, dict) or h is None:
+            continue
+        need = starter_anchorage(project, code, column, base, bars)
+        fit = starter_fit(need, h, cover, mats)
+        short = fit.embedment_mm < need.anchorage_mm
+        allowance = "+ min(4r, 12φ) (tension)" if need.tension else "(no bend in compression)"
+        formula = f"h - c - mats - φ - r {allowance} ≥ anchorage; {need.text}"
+        if short:
+            formula += f"; starter anchorage needs h ≥ {math.ceil(fit.needs_h_mm):.0f} mm"
+        steps.append(
+            trace.step(
+                id=f"foundation.{f.id}.detailing.starters_{column_id}",
+                group="detailing",
+                title=f"Starter bar anchorage, {column_id}",
+                clause=need.clause,
+                formula=formula,
+                template="{h} - {c} - {mat} - {d} - {r} + {bend}",
+                values={
+                    "h": h,
+                    "c": cover,
+                    "mat": mat_depth_mm(mats),
+                    "d": need.bar_mm,
+                    "r": fit.radius_mm,
+                    "bend": fit.allowance_mm,
+                },
+                value=fit.embedment_mm,
+                unit="mm",
+                limit=need.anchorage_mm,
+                comparator=">=",
+            )
+        )
+    if not steps:
+        return design
+    result = DesignResult.from_steps((*design.result.steps, *steps), design.result.suggestions)
+    return replace(design, result=result)
 
 
 def _two_columns(

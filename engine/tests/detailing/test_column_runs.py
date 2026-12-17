@@ -93,8 +93,16 @@ def test_starters_sit_on_the_bottom_mat_and_the_lowest_lift_includes_the_stub(
     mains = of(c1, "L1", "main")
     assert {x.z_start_mm for x in mains} == {-1500 + 75}
     assert mains[0].z_end_mm == pytest.approx(3000 + 75 + LAP_16_CLOSE)
-    # embedment: 300 - 74 - 16 - 32 + min(128, 192) = 306 < 584.2: a warning
-    assert any("starters φ16 in" in w and "306 < 584" in w for w in c1.warnings)
+    # embedment: 300 - 74 - 16 - 32 + min(128, 192) = 306 (tension: the bend counts) against
+    # the force-based anchorage: As,req = As,min 0.4 % × 300 × 300 = 360 of 6Y16 = 1206.4,
+    # 584.2 × 360 / 1206.4 = 174.3: no warning
+    assert not any("starters" in w for w in c1.warnings)
+    (step,) = [x for x in c1.steps if "starters φ16" in x.title]
+    assert step.value == pytest.approx(306)
+    assert step.check is not None and step.check.limit == pytest.approx(
+        ANCHOR_16 * 360 / 1206.37, rel=1e-4
+    )
+    assert "in tension" in step.title
 
 
 def test_a_lift_with_fewer_bars_takes_the_upper_count(building: Project) -> None:
@@ -107,15 +115,15 @@ def test_bars_with_nothing_above_stop_in_the_slab(building: Project) -> None:
     bars = design_bars(building, "C5")
     assert (bars["L1"], bars["L2"]) == ("8Y16", "4Y16")
     mains = of(runs(building, "C5"), "L1", "main")
-    lapped = next(x for x in mains if x.shape.code == "00")
-    stopped = next(x for x in mains if x.shape.code == "11")
+    assert all(x.shape.code == "00" for x in mains)  # no bend into the slab
+    lapped = max(mains, key=lambda x: x.z_end_mm)
+    stopped = min(mains, key=lambda x: x.z_end_mm)
     assert (lapped.count, stopped.count) == (4, 4)
     # 4 Y16 laps, 140 apart: × 1.0
     assert lapped.z_end_mm == pytest.approx(3000 + 75 + ANCHOR_16)
-    # the others stop at the slab top less 25; 450 - 25 = 425 above the soffit < 463.7:
-    # bent into the slab, leg max(P 130, 463.7 - 425 - 128 + 64 = -25.3) = 130
-    assert stopped.z_end_mm == 3000 - 25
-    assert stopped.shape.dims["B"] == 130
+    # the others: 450 - 25 = 425 above the soffit < 463.7 and bends do not count in
+    # compression (founder), so straight on to 3000 - 450 + 463.7 = 3013.7, into L2
+    assert stopped.z_end_mm == pytest.approx(3000 - 450 + COMPRESSION_16)
 
 
 def test_a_bar_stops_straight_when_the_beam_gives_the_compression_anchorage(
@@ -169,8 +177,10 @@ def test_a_column_on_another_section_gets_dowels(building: Project) -> None:
         e for e in p.elements if isinstance(e, Column) and e.node == c1.node and e.id != "C1"
     )
     lower = runs(p, "C1")
-    # the lower column's top lift stops in the slab (compression), not into a roof beam
-    assert all(x.z_end_mm == 6000 - 25 for x in of(lower, "L2", "main"))
+    # the lower column's top lift stops straight (compression), not bent into a roof beam:
+    # the compression anchorage above the 450 beam soffit reaches past the slab top
+    mains = of(lower, "L2", "main")
+    assert all(x.shape.code == "00" and x.z_end_mm > 6000 - 25 for x in mains)
     dowels = of(runs(p, upper.id), "L3", "dowel")
     assert dowels and any("another section" in w for w in runs(p, upper.id).warnings)
 

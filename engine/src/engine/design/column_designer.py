@@ -102,7 +102,7 @@ def design_columns(
                 col.b_mm,
                 col.h_mm,
                 tuple(storeys),
-                None if base is None else _base(result, col.id, base.actions),
+                None if base is None else _base(result, col.id, base.actions, base.section),
                 DesignResult.from_steps(tuple(steps)),
             )
         )
@@ -121,7 +121,9 @@ def column_fixes(
     return column_suggestions(project, code, result, rules, column, designed)
 
 
-def _base(result: Takedown, column_id: str, a: ColumnActions) -> dict[str, JsonValue]:
+def _base(
+    result: Takedown, column_id: str, a: ColumnActions, section: ColumnSectionResult
+) -> dict[str, JsonValue]:
     """What the pad design (spec 22) needs: characteristic loads at the base, the ULS axial
     cases, and the base moments (½ the ground column's top moment, 20-1b) about each axis."""
     s = result.section(column_id, a.storey_id)
@@ -135,4 +137,5 @@ def _base(result: Takedown, column_id: str, a: ColumnActions) -> dict[str, JsonV
         ],
         "Mx_kNm": nmm_to_knm(a.x.bottom_Nmm),
         "My_kNm": nmm_to_knm(a.y.bottom_Nmm),
+        "as_min_mm2": section.min_steel_mm2,
     }

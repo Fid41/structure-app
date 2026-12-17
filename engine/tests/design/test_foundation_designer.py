@@ -82,9 +82,14 @@ def test_a_pad_is_the_code_rules_on_its_columns_stored_base() -> None:
     designed = {d.element_id: d for d in design_foundations(project, code, columns)}
     f5 = next(e.id for e in project.elements if isinstance(e, Foundation) and "C5" in e.supports)
     pad = designed[f5]
-    assert [(s.id, s.value) for s in pad.result.steps] == [
+    # the pad's own design, then the starter check for its column (spec 25 step 2c follow-up)
+    own = [s for s in pad.result.steps if ".starters_" not in s.id]
+    assert [(s.id, s.value) for s in own] == [
         (s.id.replace("F5", f5), s.value) for s in direct.steps
     ]
+    (starters,) = [s for s in pad.result.steps if ".starters_" in s.id]
+    assert starters.id == f"foundation.{f5}.detailing.starters_C5"
+    assert starters.check is not None and starters.check.status == "pass"
     assert pad.size_mm == (
         direct.sizing.length_mm,
         direct.sizing.width_mm,

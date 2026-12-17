@@ -349,7 +349,10 @@ def column(name: str, lifts: list[tuple[str, str]], footing: tuple[float, float,
                 r = TABLE_2[size][0]
                 a = top - cover - z0
                 left = count_ - lapped
-                if not roof and above >= need:
+                if not roof:
+                    # bends do not count in compression (founder): straight until the bar has
+                    # its compression anchorage above the beam soffit, past the slab if need be
+                    a = max(a, top - BEAM_DEPTH + need - z0)
                     bars.append(schedule(name, "stop", left, size, "00", {"A": a}, (), "straight"))
                 else:
                     leg = max(TABLE_2[size][1], need - above - min(4 * r, 12 * size) + 4 * size)

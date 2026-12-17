@@ -46,6 +46,7 @@ class ColumnSectionResult:
     is_slender: bool
     governing: GoverningCase
     engineer_bars: bool
+    min_steel_mm2: float  # the code's minimum longitudinal steel (its steel_min step)
 
 
 class ColumnRules(Protocol):
@@ -127,6 +128,7 @@ class BS8110ColumnRules:
             r.design.is_slender,
             _governing(cases),
             r.engineer_bars,
+            _min_steel(r.steps, b_mm * h_mm),
         )
 
 
@@ -178,7 +180,16 @@ class EC2ColumnRules:
             bool(r.design.slender_axes),
             _governing(cases),
             r.engineer_bars,
+            _min_steel(r.steps, b_mm * h_mm),
         )
+
+
+def _min_steel(steps: tuple[CalcStep, ...], gross_mm2: float) -> float:
+    """The limit of the code's minimum-steel step, in mm² (a percentage of Ac when the step
+    is in %)."""
+    step = next(x for x in steps if x.id.endswith(".steel_min"))
+    limit = step.check.limit if step.check is not None else 0.0
+    return limit / 100 * gross_mm2 if step.unit == "%" else limit
 
 
 def column_rules(project: Project, code: DesignCode) -> ColumnRules:

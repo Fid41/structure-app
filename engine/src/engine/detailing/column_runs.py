@@ -29,7 +29,6 @@ ground) to the top of its storey's floor. Decisions (founder, spec 25 step 2c; V
 
 import math
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
@@ -40,6 +39,7 @@ from engine.design.column_section import BARS_PER_FACE
 from engine.design.errors import DesignInputError
 from engine.detailing.bs8666 import bend_data
 from engine.detailing.shapes import BarShape, shape
+from engine.detailing.starters import footing_seat, mat_depth_mm, starter_anchorage, starter_fit
 from engine.model.elements import Beam, Column, Foundation
 from engine.model.project import Project
 
@@ -237,11 +237,12 @@ class _Column:
     ) -> bool:
         design = self.results.get(footing.id)
         soil = next((s for s in self.project.soils if s.id == footing.soil_ref), None)
-        h = design.get("thickness_mm") if isinstance(design, dict) else None
-        if soil is None or soil.founding_depth_mm is None or not isinstance(h, int | float):
+        if not isinstance(design, dict):
             return False
-        mats = _mat_bars(design) if isinstance(design, dict) else []
-        mat = sum(mats[:2]) if len(mats) >= 2 else 2 * max(mats, default=0.0)
+        h, mats = footing_seat(design, footing.supports.index(self.column.id))
+        if soil is None or soil.founding_depth_mm is None or h is None:
+            return False
+        mat = mat_depth_mm(mats)
         underside = self.project.settings.base_level_mm - soil.founding_depth_mm
         top = underside + h
         first = lifts[0]
@@ -252,11 +253,18 @@ class _Column:
         cover = self.project.settings.covers.foundation_mm
         foot_level = underside + cover + mat  # on top of the bottom mat
         total = sum(n for n, _, _ in groups)
+        col = self.results.get(self.column.id)
+        base = col.get("base") if isinstance(col, dict) else None
         for n, d, letter in groups:
-            r, p = bend_data(d).radius_mm, bend_data(d).end_projection_mm
-            lap, anchorage, _, _ = self._bond(d, total)
-            embedded = top - foot_level - d - r + min(4 * r, 12 * d)
-            self._check(f"starters φ{d:g} in {footing.id}", embedded, anchorage, "embedment")
+            need = starter_anchorage(
+                self.project, self.code, self.column, base if isinstance(base, dict) else {},
+                (total, d, letter),
+            )  # fmt: skip
+            fit = starter_fit(need, h, cover, mats)
+            p = bend_data(d).end_projection_mm
+            lap = self._bond(d, total)[0]
+            what = f"starters φ{d:g} in {footing.id} ({need.text})"
+            self._check(what, fit.embedment_mm, need.anchorage_mm, "embedment")
             foot = max(p, 12 * d)
             z1 = top + self.kicker + lap
             bent = shape("11", d, (), A=z1 - foot_level, B=foot)
@@ -283,8 +291,9 @@ class _Column:
                 self._stop(lift, n - lapped, letter, d, z0, top)
 
     def _stop(self, lift: _Lift, n: int, letter: str, bar_mm: float, z0: float, top: bool) -> None:
-        """Bars ending in the floor: the roof beam (tension anchorage) or the slab above
-        (compression anchorage), straight when the length above the beam soffit is enough."""
+        """Bars ending in the floor: into the roof beam (bent, tension anchorage), or straight
+        up from the beam soffit by the full compression anchorage, into the column above when
+        the floor is too thin (bends do not count in compression, founder)."""
         s = self.project.settings.covers
         cover = s.beam_mm if top else s.slab_mm
         z1 = lift.top_mm - cover
@@ -292,15 +301,19 @@ class _Column:
         _, tension, compression, _ = self._bond(bar_mm, n)
         need = tension if top else compression
         r = bend_data(bar_mm).radius_mm
-        if not top and above >= need - _EPS:
-            rule = f"stops at the slab top less {cover:g}; {above:g} above the soffit ≥ {need:.0f}"
+        if not top:
+            soffit = lift.top_mm - lift.beam_h_mm
+            z1 = max(z1, soffit + compression)
+            rule = f"straight, {compression:.0f} above the beam soffit (compression anchorage)"
             self._add(lift, "main", n, letter, bar_mm, z0, z1, 0, rule)
             return
         leg = max(
             bend_data(bar_mm).end_projection_mm, need - above - min(4 * r, 12 * bar_mm) + 4 * bar_mm
         )
-        where = "the roof beam" if top else "the slab"
-        rule = f"bent into {where}: {above:g} above the soffit, leg {leg:.0f} ({need:.0f} needed)"
+        rule = (
+            f"bent into the roof beam: {above:g} above the soffit, "
+            f"leg {leg:.0f} ({need:.0f} needed)"
+        )
         self._add(lift, "main", n, letter, bar_mm, z0, z1, leg, rule)
 
     def _links(self, lift: _Lift) -> None:
@@ -398,16 +411,6 @@ def _groups(lift: _Lift, nxt: _Lift | None) -> list[tuple[int, float, str]]:
     if nxt and nxt.count > lift.count:
         groups.append((nxt.count - lift.count, nxt.bar_mm, nxt.letter))
     return groups
-
-
-def _mat_bars(design: Mapping[str, object]) -> list[float]:
-    """Bar sizes of a footing's bottom mat, from its stored bar labels."""
-    labels = [design.get("bars_x"), design.get("bars_y")]
-    more = design.get("bars")
-    if isinstance(more, dict):
-        labels += [v for k, v in more.items() if "top" not in str(k)]
-    found = [float(m.group(1)) for x in labels if isinstance(x, str) and (m := _SPACED.match(x))]
-    return found
 
 
 def _natural(member_id: str) -> tuple[str, int]:
