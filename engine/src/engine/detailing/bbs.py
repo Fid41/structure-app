@@ -1,13 +1,13 @@
-"""Bar bending schedule of the building's beams and slabs (spec 25 step 2a).
+"""Bar bending schedule of the building's beams, slabs and columns (spec 25 step 2a, 2c).
 
 Rows in the BS 8666 format (Member · Bar mark · Type & size · No. of members · No. in each ·
 Total no. · Length of each · Shape code · A · B · C · D · E/R) from the bar runs of every
-storey (`beam_runs`, `slab_runs`), each bar as scheduled (`shapes.scheduled`, rounding rule
-printed with the schedule). Decisions (founder, spec 25 step 2):
-- bar marks per member type (beams B01, B02 …, slabs S01 …): one mark per distinct bar (type,
-  size, shape code, scheduled dimensions), assigned in order of storey, member id and bar
-  position (bottom, top, then links, distribution and torsion steel), so a schedule built
-  twice gets the same marks; renumbering after revisions is deferred;
+storey (`beam_runs`, `slab_runs`, `column_runs`), each bar as scheduled (`shapes.scheduled`,
+rounding rule printed with the schedule). Decisions (founder, spec 25 step 2):
+- bar marks per member type (beams B01 …, slabs S01 …, columns C01 …): one mark per distinct
+  bar (type, size, shape code, scheduled dimensions), assigned in order of storey, member id and
+  bar position (starters, bottom, top / main, then links, distribution and torsion steel), so a
+  schedule built twice gets the same marks; renumbering after revisions is deferred;
 - members with identical bars (same marks and numbers) form one group, listed with their
   storeys ("B1, B13, B25 (L1–L3)");
 - totals: mass by bar size, by storey and in all (0.00617 d² kg/m on the length of each), and
@@ -22,15 +22,19 @@ from typing import Literal
 
 from engine.codes.base import DesignCode
 from engine.detailing.beam_runs import storey_bar_runs
+from engine.detailing.column_runs import storey_column_runs
 from engine.detailing.shapes import ROUNDING_RULE, BarShape, bar_mass_kg, scheduled
 from engine.detailing.slab_runs import storey_slab_runs
 from engine.model.project import Project
 
-MemberType = Literal["beam", "slab"]
-MARK_PREFIX = MappingProxyType({"beam": "B", "slab": "S"})
+MemberType = Literal["beam", "slab", "column"]
+MARK_PREFIX = MappingProxyType({"beam": "B", "slab": "S", "column": "C"})
 # bar position for mark order: bottom bars, top bars, then links / distribution / torsion
 _POSITION = MappingProxyType(
-    {"bottom": 0, "top": 1, "through": 1, "hanger": 1, "link": 2, "distribution": 2, "torsion": 3}
+    {
+        **{"bottom": 0, "top": 1, "through": 1, "hanger": 1, "link": 2, "distribution": 2},
+        **{"torsion": 3, "starter": 0, "dowel": 0, "main": 1},
+    }
 )
 _Signature = tuple[MemberType, tuple[tuple[str, int], ...]]  # type, (mark, number)
 _ID = re.compile(r"(\D*)(\d*)(.*)")
@@ -90,6 +94,14 @@ class _Bar:
 def building_schedule(project: Project, code: DesignCode, wastage_percent: float = 0.0) -> Schedule:
     bars: list[_Bar] = []
     warnings: list[str] = []
+    columns: dict[str, list[_Bar]] = {}
+    for column in storey_column_runs(project, code):
+        warnings += column.warnings
+        for r in column.runs:
+            bar = _Bar(
+                "column", r.column_id, r.storey_id, r.role, r.count, r.letter, scheduled(r.shape)
+            )
+            columns.setdefault(r.storey_id, []).append(bar)
     for storey in project.storeys:
         found: list[_Bar] = []
         for line in storey_bar_runs(project, code, storey.id):
@@ -98,13 +110,14 @@ def building_schedule(project: Project, code: DesignCode, wastage_percent: float
                 _Bar("beam", r.beam_id, storey.id, r.role, r.count, r.letter, scheduled(r.shape))
                 for r in line.runs
             )
+        found += columns.get(storey.id, [])
         for slab in storey_slab_runs(project, code, storey.id):
             warnings += slab.warnings
             found += (
                 _Bar("slab", r.slab_id, storey.id, r.role, r.count, r.letter, scheduled(r.shape))
                 for r in slab.runs
             )
-        order = {kind: k for k, kind in enumerate(("beam", "slab"))}
+        order = {kind: k for k, kind in enumerate(("beam", "slab", "column"))}
         bars += sorted(
             found,
             key=lambda bar: (order[bar.member_type], natural(bar.member_id), _POSITION[bar.role]),

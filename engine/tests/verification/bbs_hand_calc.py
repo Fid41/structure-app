@@ -284,3 +284,84 @@ def slab_panel(
             n = 2 * count(extent, s)
             bars.append(straight(name, "torsion", n, d, x0, half + extent, 0, 0, 0, why))
     return bars
+
+
+# --- columns: lifts of 3 m on 300 × 300 columns, 450 beams at every floor (spec 25 step 2c) -----
+
+COLUMN_SIDE, COVER_COLUMN, COVER_FOUNDATION, LINK = 300.0, 40.0, 50.0, 8.0
+KICKER, AGGREGATE, STOREY, BEAM_DEPTH = 75.0, 20.0, 3000.0, 450.0
+FACES = {4: (2, 2), 6: (3, 2), 8: (3, 3), 12: (4, 4)}  # bars along the b and h faces
+
+
+def compression_anchorage(d: float) -> float:
+    return (FY / GAMMA_S) * d / (4 * 0.63 * math.sqrt(FCU))  # β 0.63, type 2 in compression
+
+
+def column_lap(d: float, n: int) -> float:
+    """Laps of n bars side by side round the column, at its corners (cover = 40 + 8 link)."""
+    cover = COVER_COLUMN + LINK
+    k = max(FACES[n])
+    clear = (COLUMN_SIDE - 2 * cover - k * 2 * d) / (k - 1)
+    return lap(d, False, cover, clear, True)
+
+
+def column(name: str, lifts: list[tuple[str, str]], footing: tuple[float, float, float],
+           founding: float) -> list[Bar]:  # fmt: skip
+    """`lifts`: (bars, links) per storey from the bottom; `footing`: (h, mat bar x, mat bar y)."""
+    bars: list[Bar] = []
+    parsed = []
+    for label, links in lifts:
+        m = re.fullmatch(r"(\d+)Y(\d+)", label)
+        assert m, label
+        parsed.append((int(m.group(1)), int(m.group(2)), links))
+    h, mx, my = footing
+    top_of_footing = -founding + h
+    for k, (n, d, links) in enumerate(parsed):
+        base = top_of_footing if k == 0 else k * STOREY
+        top = (k + 1) * STOREY
+        nxt = parsed[k + 1] if k + 1 < len(parsed) else None
+        total = max(n, nxt[0]) if nxt else n  # the upper count where it has more
+        if k == 0:  # starters, foot on the bottom mat, as many as the lift's detailed bars
+            foot_level = -founding + COVER_FOUNDATION + mx + my
+            sets = [(n, d)] + ([(nxt[0] - n, nxt[1])] if nxt and nxt[0] > n else [])
+            for count_, size in sets:
+                laps = column_lap(size, total)
+                a = top_of_footing + KICKER + laps - foot_level
+                foot = max(TABLE_2[size][1], 12 * size)
+                why = f"starters Y{size}, foot {foot:g} on the mat, lap {laps:.1f}"
+                bars.append(schedule(name, "starter", count_, size, "11", {"A": a, "B": foot},
+                                     (), why))  # fmt: skip
+        z0 = base + KICKER
+        groups = [(n, d)] + ([(nxt[0] - n, nxt[1])] if nxt and nxt[0] > n else [])
+        through = nxt[0] if nxt else 0  # bars lapping onto the next lift, own bars first
+        for count_, size in groups:
+            lapped, through = min(count_, through), through - min(count_, through)
+            if lapped and nxt:
+                laps = column_lap(min(size, nxt[1]), nxt[0])
+                why = f"lift {k + 1} Y{size} through the floor, lap {laps:.1f}"
+                a = top + KICKER + laps - z0
+                bars.append(schedule(name, "main", lapped, size, "00", {"A": a}, (), why))
+            if count_ - lapped:
+                roof = nxt is None
+                cover = COVER_BEAM if roof else COVER_SLAB
+                above = BEAM_DEPTH - cover
+                need = anchorage(size) if roof else compression_anchorage(size)
+                r = TABLE_2[size][0]
+                a = top - cover - z0
+                left = count_ - lapped
+                if not roof and above >= need:
+                    bars.append(schedule(name, "stop", left, size, "00", {"A": a}, (), "straight"))
+                else:
+                    leg = max(TABLE_2[size][1], need - above - min(4 * r, 12 * size) + 4 * size)
+                    why = f"bent at the top, leg {leg:.1f}"
+                    bars.append(schedule(name, "stop", left, size, "11", {"A": a, "B": leg},
+                                         (), why))  # fmt: skip
+        m = re.search(r"φ(\d+) @ (\d+)", links)
+        assert m
+        ld, s = int(m.group(1)), float(m.group(2))
+        count_links = math.floor((top - (base + 50)) / s + 1e-9) + 1
+        side = COLUMN_SIDE - 2 * COVER_COLUMN
+        why = f"links @ {s:g} from {base + 50:g} to {top:g}"
+        bars.append(schedule(name, "link", count_links, ld, "51", {"A": side, "B": side},
+                             ("A", "B"), why))  # fmt: skip
+    return bars

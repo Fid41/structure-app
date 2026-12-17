@@ -3,12 +3,13 @@ independent script `bbs_hand_calc` (imports nothing from the engine), within 2 %
 mass and on the mass of each bar size. The glue here only reads the design's bar labels and
 names them by position (line and span, panel side, corner) for the script."""
 
+import re
 from typing import Any
 
 import pytest
 
 from detailing.test_bbs import designed, schedule
-from engine.model.elements import Beam, Slab
+from engine.model.elements import Beam, Column, Foundation, Slab
 from engine.model.project import Project
 from fixtures.building_4storey import STOREYS, XS, YS, build
 from verification import bbs_hand_calc as h
@@ -104,15 +105,53 @@ def by_size(rows: list[tuple[int, float]]) -> dict[int, float]:
 def test_total_and_each_size_within_2_percent(building: Project) -> None:
     engine = schedule(building)
     hand = hand_schedule(building)
-    mine = by_size([(int(r.bar_mm), r.mass_kg) for r in engine.rows])
+    rows = [r for r in engine.rows if r.member_type in ("beam", "slab")]
+    mine = by_size([(int(r.bar_mm), r.mass_kg) for r in rows])
     theirs = by_size([(b.size, b.kg) for b in hand])
     assert set(mine) == set(theirs)
     for d in mine:
         assert mine[d] == pytest.approx(theirs[d], rel=TOLERANCE), d
-    assert engine.total_kg == pytest.approx(sum(b.kg for b in hand), rel=TOLERANCE)
+    assert sum(r.mass_kg for r in rows) == pytest.approx(sum(b.kg for b in hand), rel=TOLERANCE)
 
 
 def test_end_anchorage_warnings_agree(building: Project) -> None:
     engine = schedule(building)
     hand_schedule(building)
-    assert len(engine.warnings) == len(h.WARNINGS)
+    assert len([w for w in engine.warnings if not w.startswith("C")]) == len(h.WARNINGS)
+
+
+@pytest.fixture(scope="module")
+def founded_building() -> Project:
+    from detailing.test_column_runs import designed as designed_all
+    from detailing.test_column_runs import founded
+
+    return designed_all(founded(1800))
+
+
+def hand_columns(p: Project) -> list[h.Bar]:
+    design: dict[str, Any] = {
+        r.element_id: r.data["design"] for r in p.results if isinstance(r.data.get("design"), dict)
+    }
+    bars: list[h.Bar] = []
+    for e in p.elements:
+        if not isinstance(e, Column):
+            continue
+        rows = sorted(design[e.id]["storeys"], key=lambda r: STOREYS.index(r["storey_id"]))
+        lifts = [(r["bars"], r["links"]) for r in rows]
+        footing = next(f for f in p.elements if isinstance(f, Foundation) and e.id in f.supports)
+        fd = design[footing.id]
+        mats = [float(re.findall(r"[A-Z](\d+)", fd[k])[0]) for k in ("bars_x", "bars_y")]
+        bars += h.column(e.id, lifts, (fd["thickness_mm"], *mats), 1800.0)
+    return bars
+
+
+def test_columns_by_size_within_2_percent(founded_building: Project) -> None:
+    engine = schedule(founded_building)
+    rows = [r for r in engine.rows if r.member_type == "column"]
+    hand = hand_columns(founded_building)
+    mine = by_size([(int(r.bar_mm), r.mass_kg) for r in rows])
+    theirs = by_size([(b.size, b.kg) for b in hand])
+    assert set(mine) == set(theirs)
+    for d in mine:
+        assert mine[d] == pytest.approx(theirs[d], rel=TOLERANCE), d
+    assert sum(r.total for r in rows) == sum(b.count for b in hand)

@@ -166,7 +166,7 @@ def dependency_graph(project: Project) -> DependencyGraph:
     local: dict[str, JsonObject] = {
         s: {"design": design_only(slab), "detailing": detailing} for s, slab in slab_by_id.items()
     }
-    column_detailing = project.settings.column_detailing.model_dump(mode="json")
+    column_detailing = project.settings.column_detailing.design_part()
     foundation_detailing = project.settings.foundation_detailing.model_dump(mode="json")
     for e in elements.values():
         if isinstance(e, Column):

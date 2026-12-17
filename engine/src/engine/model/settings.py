@@ -294,6 +294,9 @@ COLUMN_LINK_OPTIONS_MM = (6.0, 8.0, 10.0, 12.0)
 CREEP_RATIO_MAX = 5.0  # practice range for φef (EC2); VERIFY
 
 
+KICKER_MAX_MM = 300.0  # practice range of the column kicker (spec 25 step 2c)
+
+
 class ColumnDetailing(Frozen):
     """Column detailing inputs for the building design (founder, spec 20 step 2): smallest bar
     Y16 and largest Y32 by default (practice), link size, maximum aggregate, and EC2 φef
@@ -316,6 +319,13 @@ class ColumnDetailing(Frozen):
         _one_of("column link size", COLUMN_LINK_OPTIONS_MM, "mm", PRACTICE),
     ] = 8.0
     aggregate_mm: Annotated[float, Field(ge=AGGREGATE_MIN_MM, le=AGGREGATE_MAX_MM)] = 20.0
+    # Kicker height for the bar bending schedule (spec 25 step 2c, practice, VERIFY): not part
+    # of the design (`design_part`), so a change marks nothing.
+    kicker_mm: Annotated[float, Field(ge=0.0, le=KICKER_MAX_MM)] = 75.0
+
+    def design_part(self) -> dict[str, object]:
+        """The fields the column design depends on (all but the kicker)."""
+        return self.model_dump(mode="json", exclude={"kicker_mm"})
 
     @model_validator(mode="after")
     def _bar_range(self) -> Self:
@@ -434,7 +444,7 @@ class ProjectSettings(Frozen):
         return (
             *self.shared_basis(),
             self.slab_detailing,
-            self.column_detailing,
+            self.column_detailing.design_part(),
             self.foundation_detailing,
         )
 
@@ -466,7 +476,7 @@ def design_only_kinds(old: ProjectSettings, new: ProjectSettings) -> frozenset[s
     kinds = set()
     if old.slab_detailing != new.slab_detailing:
         kinds.add("slab")
-    if old.column_detailing != new.column_detailing:
+    if old.column_detailing.design_part() != new.column_detailing.design_part():
         kinds.add("column")
     if old.foundation_detailing != new.foundation_detailing:
         kinds.add("foundation")

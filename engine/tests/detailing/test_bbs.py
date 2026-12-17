@@ -13,6 +13,7 @@ from engine.analysis.run_results import Designed, output_of, with_designs
 from engine.analysis.takedown import takedown
 from engine.codes import get_code
 from engine.design.beam_designer import design_beams
+from engine.design.column_designer import design_columns
 from engine.design.slab_designer import design_slabs
 from engine.detailing.bbs import Schedule, _member_text, building_schedule
 from engine.detailing.beam_runs import storey_bar_runs
@@ -25,7 +26,11 @@ from fixtures.building_4storey import build
 def designed(p: Project) -> Project:
     code = get_code(p.settings.code, p.settings.code_settings())
     t = takedown(p, code)
-    designs: list[Designed] = [*design_beams(p, code, t), *design_slabs(p, code)]
+    designs: list[Designed] = [
+        *design_beams(p, code, t),
+        *design_slabs(p, code),
+        *design_columns(p, code, t),
+    ]
     out = with_designs(output_of(p, t, input_hashes(p)), designs)
     return p.model_copy(update={"results": out.results})
 
@@ -73,10 +78,10 @@ def test_nominal_top_leg_is_rounded_up(building: Project) -> None:
 
 def test_rows_include_links_and_slab_steel(building: Project) -> None:
     s = schedule(building)
-    links = [r for r in s.rows if r.shape.code == "51"]
+    links = [r for r in s.rows if r.shape.code == "51" and r.member_type == "beam"]
     # 230 × 450 beams, cover 30: A = 170, B = 390 outside, 1280 → 1300
     assert links and all(dict(r.shape.dims) == {"A": 170, "B": 390} for r in links)
-    assert {r.member_type for r in s.rows} == {"beam", "slab"}
+    assert {r.member_type for r in s.rows} == {"beam", "slab", "column"}
     for r in s.rows:
         assert r.total == r.members * r.in_each
         assert r.length_mm % 25 == 0
@@ -102,7 +107,7 @@ def test_identical_members_are_grouped_with_their_storeys(building: Project) -> 
     s = schedule(building)
     # every beam and slab of the building appears in exactly one group
     listed = [m for r in s.rows for m in r.member.split(" (")[0].split(", ")]
-    ids = {e.id for e in building.elements if e.id[0] in "BS"}
+    ids = {e.id for e in building.elements if e.id[0] in "BSC"}
     assert set(listed) == ids
     group = next(r for r in s.rows if r.member.startswith("B1,"))
     assert group.member.endswith("(L1–L3)")

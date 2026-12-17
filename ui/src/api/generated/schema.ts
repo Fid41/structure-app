@@ -1970,6 +1970,11 @@ export interface components {
              */
             creep_ratio: number;
             /**
+             * Kicker Mm
+             * @default 75
+             */
+            kicker_mm: number;
+            /**
              * Link Mm
              * @default 8
              * @enum {number}
@@ -2260,6 +2265,7 @@ export interface components {
              *       "column_detailing": {
              *         "aggregate_mm": 20,
              *         "creep_ratio": 2,
+             *         "kicker_mm": 75,
              *         "link_mm": 8,
              *         "max_bar_mm": 32,
              *         "min_bar_mm": 16
@@ -3929,6 +3935,7 @@ export interface components {
              *       "column_detailing": {
              *         "aggregate_mm": 20,
              *         "creep_ratio": 2,
+             *         "kicker_mm": 75,
              *         "link_mm": 8,
              *         "max_bar_mm": 32,
              *         "min_bar_mm": 16
@@ -4081,6 +4088,7 @@ export interface components {
              * @default {
              *       "aggregate_mm": 20,
              *       "creep_ratio": 2,
+             *       "kicker_mm": 75,
              *       "link_mm": 8,
              *       "max_bar_mm": 32,
              *       "min_bar_mm": 16
