@@ -4,6 +4,8 @@ fy 460, foundation cover 50. Hand calculations by Claude in each test:
 - force based: × As,req/As,prov (the stored ratio);
 - Table 2: Y16 r 32, P 130, so the bend's allowance min(4 × 32, 12 × 16) = 128."""
 
+from typing import Any
+
 import pytest
 from pydantic import JsonValue
 
@@ -41,7 +43,10 @@ def mat(axis: str, d_mm: float, bar: float, s: float, ratio: float = 1.0) -> dic
 def runs_of(p: Project, foundation_id: str, design: dict[str, JsonValue]) -> fr.FootingRuns:
     code = get_code(p.settings.code, p.settings.code_settings())
     f = next(e for e in p.elements if isinstance(e, Foundation) and e.id == foundation_id)
-    return fr._Footing(p, code, f, design, fr._mats(design)).build()
+    stored = design.get("mats")
+    return fr._Footing(
+        p, code, f, design, fr._mats(stored if isinstance(stored, list) else [])
+    ).build()
 
 
 def f1(p: Project) -> str:
@@ -122,3 +127,100 @@ def test_footings_join_the_schedule(building: Project) -> None:
     assert rows[0].mark == "F01" and rows[0].member == "F1, F3, F7, F9 (Foundations)"
     assert s.mass_by_storey_kg[0][0] == "Foundations"
     assert s.mass_by_storey_kg[0][1] == pytest.approx(sum(r.mass_kg for r in rows))
+
+
+# --- combined and strap footings (spec 25 step 2d-2) ----------------------------------------
+# On `test_two_column_footings`: BS 8110 Amd 3, cover 50. Combined C1 + C2 6300 × 1300 × 800,
+# all Y20 @ 300; Y20 r 70, P 190 (Table 2), bend allowance min(4 × 70, 12 × 20) = 240; full
+# anchorage 400 × 20 / (4 × 0.5 √30) = 730.3. Strap C4 + C5 (l 4500): beam 300 × 600, top
+# 4Y25 / 4Y25, bottom 3Y25, links φ10 @ 50; Y25 r 87 → allowance min(348, 300) = 300,
+# anchorage 912.9.
+
+
+def two_column_runs(kind: str) -> tuple[fr.FootingRuns, dict[str, Any]]:
+    from design.test_two_column_footings import designs, kind_of, two_column
+
+    p = two_column(kind)
+    f = kind_of(p, kind)
+    design = designs(p, "BS8110")[f.id].stored()
+    return runs_of(p, f.id, design), design
+
+
+def test_combined_footing_runs() -> None:
+    runs, design = two_column_runs("combined")
+    assert not runs.warnings
+    places = {m["place"]: m for m in design["mats"]}
+    bottom = [r for r in runs.runs if r.role == "bottom" and r.axis == "along"]
+    # across 1300: ⌈(1300 - 100 - 20) / 300⌉ + 1 = 5; length 6300 - 100 = 6200
+    assert [r.count for r in bottom] == [5] and bottom[0].shape.dims["A"] == 6200
+    # C1's outer face 7 mm from the end: -43 beyond the face, leg 730.3 × ratio + 43 - 240
+    ratio = places["bottom_x"]["ratio"]
+    assert bottom[0].shape.code == "11"
+    assert bottom[0].shape.dims["B"] == pytest.approx(730.3 * ratio + 43 - 240, abs=0.5)
+    top = [r for r in runs.runs if r.role == "top"]
+    # anchored beyond each inner column face: C1 at 157 from the end, 157 + 150 - 50 = 257
+    # < 730.3 × ratio: a leg 730.3 × ratio - 257 - 240 (228.3) at C1; C2 1743 ≥, straight
+    assert [(r.count, r.shape.code, r.shape.dims["A"]) for r in top] == [(5, "11", 6200)]
+    ratio_top = places["top_x"]["ratio"]
+    assert top[0].shape.dims["B"] == pytest.approx(730.3 * ratio_top - 257 - 240, abs=0.5)
+    assert "257 beyond the face < anchorage" in top[0].rule
+    across = [r for r in runs.runs if r.axis == "across"]
+    # bands from the stored stretches: C1 [0, 1386.9] ⌈(1386.9 - 60) / 300⌉ = 5; C2
+    # [3426.9, 5886.9] ⌈8.2⌉ = 9; the rest [1386.9, 3426.9] 7 + [5886.9, 6300] ⌈1.18⌉ + 1 = 3
+    assert [r.count for r in across] == [5, 9, 10]
+    # band bars 1300 - 100 = 1200; (1300 - 300) / 2 - 50 = 450 beyond the face < 725.3:
+    # legs max(P 190, 725.3 - 450 - 240 = 35.3) = 190
+    assert across[0].shape.code == "21" and across[0].shape.dims["B"] == 1200
+    assert across[0].shape.dims["A"] == 190
+    assert across[2].shape.code == "00"
+
+
+def test_strap_footing_runs() -> None:
+    runs, design = two_column_runs("strap")
+    assert not runs.warnings
+    strap = [r for r in runs.runs if r.axis == "strap"]
+    top = [r for r in strap if r.role == "top"]
+    # 150 + 4500 + 150 - 100 = 4700 between the legs; 250 beyond each column's inner face
+    # (150 + 150 - 50, 300 - 50) < 912.9: legs 912.9 - 250 - 300 = 362.9 ≤ 700 - 100. The
+    # strap is 700 deep: at 600 its links would be @ 50 < 75 (practical minimum)
+    assert design["beam_mm"] == [300, 700]
+    assert [r.count for r in top] == [4, 3]
+    assert all(r.shape.code == "21" and r.shape.dims["B"] == 4700 for r in top)
+    assert top[0].shape.dims["A"] == pytest.approx(362.9, abs=0.5)
+    bottom = [r for r in strap if r.role == "bottom"]
+    # 4Y12, the hogging design's compression bars; legs max(P 125, 437.98 - 250 - 96)
+    assert [(r.count, r.shape.bar_mm, r.shape.dims["A"]) for r in bottom] == [(4, 12, 125)]
+    links = [r for r in strap if r.role == "link"]
+    # from 150 + 150 + 50 = 350 to 150 + 4500 - 150 - 50 = 4450 at 75: ⌊54.7⌋ + 1 = 55
+    assert [(r.count, r.shape.code, r.shape.dims["A"], r.shape.dims["B"]) for r in links] == [
+        (55, "51", 200, 600)
+    ]
+    assert not [r for r in strap if r.role == "side"]  # 700 ≤ 750
+    pads = [r for r in runs.runs if r.axis != "strap"]
+    assert {r.axis for r in pads} == {
+        "along",
+        "boundary pad across",
+        "interior pad x",
+        "interior pad y",
+    }
+    (l1, b1, _), (l2, _, _) = design["pads"]
+    boundary = next(r for r in pads if r.axis == "boundary pad across")
+    assert boundary.shape.dims["A"] == b1 - 100  # across the strap under it
+    assert next(r for r in pads if r.axis == "along").shape.dims["A"] == l1 - 100
+    assert next(r for r in pads if r.axis == "interior pad x").shape.dims["A"] == l2 - 100
+
+
+def test_combined_and_strap_bars_join_the_schedule() -> None:
+    from design.test_two_column_footings import kind_of, two_column
+
+    for kind in ("combined", "strap"):
+        p = designed(two_column(kind))
+        f = kind_of(p, kind)
+        code = get_code(p.settings.code, p.settings.code_settings())
+        rows = [r for r in building_schedule(p, code).rows if f.id in r.member.split(" (")[0]]
+        expected = sum(
+            r.count for x in fr.footing_runs(p, code) if x.foundation_id == f.id for r in x.runs
+        )
+        assert rows and sum(r.total for r in rows) == expected
+        if kind == "strap":
+            assert any(r.shape.code == "51" for r in rows)  # strap links

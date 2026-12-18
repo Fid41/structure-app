@@ -25,6 +25,7 @@ from engine.codes.base import (
     FlangeWidthInput,
     MemberKind,
     MinimumEccentricity,
+    SideBarRule,
     StressBlock,
     require_floors,
     require_span_count,
@@ -140,6 +141,9 @@ class FakeCode(DesignCode):
         # Placeholders, not code values.
         d = bond.bar_mm
         return BondLengths(40 * d, 30 * d, 50 * d, 40 * d, 4 * d, ())
+
+    def beam_side_bars(self, b_mm: float, h_mm: float, fy_MPa: float) -> SideBarRule | None:
+        return None
 
     def simplified_curtailment(self, kind: MemberKind) -> CurtailmentRules:
         # Placeholders, not code values.

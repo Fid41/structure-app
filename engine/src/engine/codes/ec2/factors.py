@@ -523,3 +523,8 @@ CURTAILMENT_CLAUSE = MappingProxyType(
 CURTAILMENT_MIN_BAR_RATIO = 45.0  # practice, after BS 8110-1 Figures 3.24 / 3.25
 END_ANCHORAGE_BAR_RATIO = 12.0  # practice; EN 1992-1-1 cl. 9.2.1.4 anchors at end supports
 CURTAILMENT_EQUAL_SPAN_TOLERANCE = 0.15  # practice
+
+# VERIFY: EN 1992-1-1 cl. 7.3.3 / 9.2.4: surface reinforcement in beams h ≥ 1000 mm (founder);
+# warned only, not detailed.
+SURFACE_REINFORCEMENT_MIN_DEPTH_mm = 1000.0
+SURFACE_REINFORCEMENT_CLAUSE = "EN 1992-1-1 cl. 7.3.3, 9.2.4"

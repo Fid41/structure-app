@@ -162,8 +162,10 @@ def _two_columns(
             low = max((m for m in mins if m is not None), default=None)
             d = design_combined_footing(project, f, loads, soil, rules, (size, given[1]), low)
         return FoundationDesign(
-            f.id, DesignResult.from_steps(d.steps), d.size_mm, d.bars, soil.soil_id,
-            d.utilisation, kind=f.foundation_type, layout=d.layout,
+            f.id, DesignResult.from_steps(d.steps, tuple(s for s, _ in d.fixes)), d.size_mm,
+            d.bars, soil.soil_id, d.utilisation, kind=f.foundation_type, layout=d.layout,
+            suggestions_data=tuple(_suggestion_data(s, edit) for s, edit in d.fixes),
+            warnings=d.warnings,
         )  # fmt: skip
 
     def stored(mins: Mins) -> dict[str, JsonValue]:
@@ -182,8 +184,11 @@ def _two_columns(
     failing = tuple(s.id for s in steps if s.check and s.check.status == "fail")
     sizes = (given[0], interior[0])
     fixes = _thickness_fixes(f, check, needs, given_h, sizes, design, strap, failing)
-    result = DesignResult.from_steps((*found.result.steps, *steps), tuple(s for s, _ in fixes))
-    data = tuple(_suggestion_data(s, edit) for s, edit in fixes)
+    result = DesignResult.from_steps(
+        (*found.result.steps, *steps),
+        (*found.result.suggestions, *(s for s, _ in fixes)),
+    )
+    data = (*found.suggestions_data, *(_suggestion_data(s, edit) for s, edit in fixes))
     return replace(found, result=result, suggestions_data=data)
 
 

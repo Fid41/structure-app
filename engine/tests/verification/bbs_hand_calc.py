@@ -419,3 +419,129 @@ def pad(name: str, length: float, width: float, h: float, column: float,
             else:
                 bars.append(schedule(name, "mat", n, d, "00", {"A": a}, ("A",), why))
     return bars
+
+
+# --- combined and strap footings (spec 25 step 2d-2) ------------------------------------------
+
+
+def kg_per_m(d: float) -> float:
+    return 0.00617 * d**2 / 1000
+
+
+def end_leg(d: int, beyond: float, need: float, room: float) -> float:
+    """A 90° leg where the straight length beyond the face is short of the anchorage:
+    max(P, shortfall - min(4r, 12φ)), at most `room` (the depth inside the covers)."""
+    if beyond >= need:
+        return 0.0
+    r, p = TABLE_2[d]
+    return min(max(p, need - beyond - min(4 * r, 12 * d)), room)
+
+
+def two_legged(name: str, what: str, n: int, d: int, a: float, legs: tuple[float, float],
+               why: str) -> Bar:  # fmt: skip
+    if legs[0] and legs[1]:
+        return schedule(name, what, n, d, "21", {"A": legs[0], "B": a, "C": legs[1]}, ("B",), why)
+    if legs[0] or legs[1]:
+        return schedule(name, what, n, d, "11", {"A": a, "B": max(legs)}, ("A",), why)
+    return schedule(name, what, n, d, "00", {"A": a}, ("A",), why)
+
+
+def stretch_count(stretches: list[tuple[float, float]], length: float, d: int, s: float) -> int:
+    """Bars at s along stretches of a footing: cover + φ/2 off at a footing end, one more
+    at the far end."""
+    n, end = 0, COVER_FOUNDATION + d / 2
+    for lo, hi in stretches:
+        far = hi >= length - 1e-6
+        run = hi - lo - (end if lo <= 1e-6 else 0) - (end if far else 0)
+        n += max(0, math.ceil(run / s - 1e-9)) + (1 if far else 0)
+    return n
+
+
+def combined(name: str, length: float, width: float, h: float, first_centre: float,
+             spacing: float, column: float,
+             places: dict[str, dict[str, Any]]) -> list[Bar]:  # fmt: skip
+    """Bottom bars along cover to cover anchored beyond each outer column face; top bars
+    anchored beyond each inner face; band bars across under each column; the rest straight."""
+    c, bars = COVER_FOUNDATION, []
+    centres = (first_centre, first_centre + spacing)
+    room = h - 2 * c
+    for key, past in (
+        ("bottom_x", (centres[0] - column / 2 - c, length - centres[1] - column / 2 - c)),
+        ("top_x", (centres[0] + column / 2 - c, length - centres[1] + column / 2 - c)),
+    ):
+        if key not in places:
+            continue
+        m = places[key]
+        d, s = int(m["diameter_mm"]), float(m["spacing_mm"])
+        need = anchorage(d) * float(m["ratio"])
+        legs = (end_leg(d, past[0], need, room), end_leg(d, past[1], need, room))
+        n = math.ceil((width - 2 * c - d) / s - 1e-9) + 1
+        bars.append(two_legged(name, key, n, d, length - 2 * c, legs, f"{key} {past}"))
+    bands: list[tuple[float, float]] = []
+    lower = int(places["bottom_x"]["diameter_mm"])
+    for place in ("C1", "C2"):  # the band under each column of the fixture's footing
+        if place not in places:
+            continue
+        m = places[place]
+        bands.append((float(m["u0_mm"]), float(m["u1_mm"])))
+        d, s = int(m["diameter_mm"]), float(m["spacing_mm"])
+        beyond = (width - column) / 2 - c
+        leg = end_leg(d, beyond, anchorage(d) * float(m["ratio"]), room - lower)
+        n = stretch_count([bands[-1]], length, d, s)
+        bars.append(two_legged(name, "band", n, d, width - 2 * c, (leg, leg), "band"))
+    if "rest_y" in places:
+        m = places["rest_y"]
+        d, s = int(m["diameter_mm"]), float(m["spacing_mm"])
+        rest: list[tuple[float, float]] = []
+        at = 0.0
+        for lo, hi in sorted(bands):
+            if lo > at:
+                rest.append((at, lo))
+            at = max(at, hi)
+        if length > at:
+            rest.append((at, length))
+        n = stretch_count(rest, length, d, s)
+        bars.append(schedule(name, "rest", n, d, "00", {"A": width - 2 * c}, ("A",), "rest"))
+    return bars
+
+
+def strap(name: str, pads: list[list[float]], beam: list[float], spacing: float, column: float,
+          mats: dict[str, list[dict[str, Any]]],
+          strap_bars: dict[str, Any]) -> list[Bar]:  # fmt: skip
+    """Boundary pad: a strip under the strap (bars across B1 anchored beyond the strap's
+    faces, distribution along L1); interior pad as a pad; strap bars from the boundary edge
+    to the interior column's far face anchored beyond each column's inner face; links from
+    50 mm past each column face."""
+    c, bars = COVER_FOUNDATION, []
+    (l1, b1, h1), (l2, b2, h2) = pads
+    b, h = beam
+    for m in mats["boundary"]:
+        d, s = int(m["diameter_mm"]), float(m["spacing_mm"])
+        if m["axis"] == "y":
+            beyond = (b1 - b) / 2 - c
+            leg = end_leg(d, beyond, anchorage(d) * float(m["ratio"]), h1 - 2 * c)
+            n = math.ceil((l1 - 2 * c - d) / s - 1e-9) + 1
+            bars.append(two_legged(name, "boundary", n, d, b1 - 2 * c, (leg, leg), "boundary"))
+        else:
+            n = math.ceil((b1 - 2 * c - d) / s - 1e-9) + 1
+            bars.append(schedule(name, "dist", n, d, "00", {"A": l1 - 2 * c}, ("A",), "dist"))
+    bars += pad(name, l2, b2, h2, column, mats["interior"])
+    length = column / 2 + spacing + column / 2 - 2 * c
+    beyond = column - c  # x1 + c/2 - cover at the boundary, c - cover at the interior
+    for role in ("top", "bottom"):
+        for n, d in strap_bars[role]:
+            leg = end_leg(int(d), beyond, anchorage(d), h - 2 * c)
+            bars.append(two_legged(name, role, int(n), int(d), length, (leg, leg), role))
+    if strap_bars["side_mm"]:
+        d = int(strap_bars["side_mm"])
+        n = 2 * int(strap_bars["side_per_face"])
+        bars.append(schedule(name, "side", n, d, "00", {"A": length}, ("A",), "side"))
+    s = strap_bars["link_spacing_mm"]
+    if s:
+        n = math.floor((spacing - 2 * column / 2 - 2 * 50) / s + 1e-9) + 1
+        d = int(strap_bars["link_mm"])
+        widths = [b - 2 * c] + [(b - 2 * c) / 2] * (math.ceil(strap_bars["link_legs"] / 2) - 1)
+        for w in widths:
+            bars.append(schedule(name, "link", n, d, "51", {"A": w, "B": h - 2 * c}, ("A", "B"),
+                                 "link"))  # fmt: skip
+    return bars

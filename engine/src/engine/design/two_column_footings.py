@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pydantic import JsonValue
 
 from engine.analysis.column_loads import uls_combinations
-from engine.calc_trace import CalcStep
+from engine.calc_trace import CalcStep, Suggestion
 from engine.codes.base import DesignCode
 from engine.design.beam_designer import code_inputs
 from engine.design.beam_sections import Detailing
@@ -46,6 +46,8 @@ class TwoColumnDesign:
     bars: tuple[str, str]  # bottom bars along / across (combined); boundary pad (strap)
     utilisation: float | None
     layout: dict[str, JsonValue]
+    fixes: tuple[tuple[Suggestion, JsonValue], ...] = ()  # re-checked, with their edits
+    warnings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -72,12 +74,16 @@ def frame(
     return Frame(u, spacing, (cols[0], cols[1])), first, second
 
 
+def column_extent(column: Column, u: tuple[float, float]) -> tuple[float, float]:
+    """A column's bounding dimensions along and across the footing axis u."""
+    delta = math.radians(column.angle_deg) - math.atan2(u[1], u[0])
+    c, s = abs(math.cos(delta)), abs(math.sin(delta))
+    return column.b_mm * c + column.h_mm * s, column.b_mm * s + column.h_mm * c
+
+
 def _in_frame(column: Column, loads: PadLoads, u: tuple[float, float]) -> CombinedColumn:
     t = math.radians(column.angle_deg)
-    delta = t - math.atan2(u[1], u[0])
-    c, s = abs(math.cos(delta)), abs(math.sin(delta))
-    along = column.b_mm * c + column.h_mm * s
-    across = column.b_mm * s + column.h_mm * c
+    along, across = column_extent(column, u)
     mx, my = loads.Mx_Nmm, loads.My_Nmm  # plan vectors about the column's x and y axes
     vector = (mx * math.cos(t) - my * math.sin(t), mx * math.sin(t) + my * math.cos(t))
     v = (-u[1], u[0])
@@ -139,6 +145,7 @@ def design_combined_footing(
         "u": list(fr.u),
         "start_mm": -z.centres_mm[0],  # left end, from the first column along u
         "bars": dict(d.bars),
+        "mats": [p.stored(name) for name, p in d.places.items()],
     }
     size = (z.length_mm, z.width_mm, z.thickness_mm)
     bars = (d.bars.get("x", ""), d.bars.get("y", ""))
@@ -195,9 +202,16 @@ def design_strap_footing(
         "pads": [list(r.pads[0]), list(r.pads[1])],
         "beam_mm": list(r.beam_mm),
         "bars": dict(r.bars),
+        "mats": {
+            "boundary": [m.stored() for m in r.pad_mats[0]],
+            "interior": [m.stored() for m in r.pad_mats[1]],
+        },
+        "strap_bars": r.beam_bars.stored(),
     }
     bars = (r.bars["boundary_x"], r.bars["boundary_y"])
-    return TwoColumnDesign(r.steps, r.pads[0], bars, r.utilisation, layout)
+    return TwoColumnDesign(
+        r.steps, r.pads[0], bars, r.utilisation, layout, r.fixes, r.beam_bars.warnings
+    )
 
 
 def dead_factors(project: Project, code: DesignCode, loads: PadLoads) -> tuple[float, ...]:

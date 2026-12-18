@@ -116,6 +116,11 @@ Derived from clear spacing ≤ 70 000·βb/fy ≤ 300 (βb = moment after / mome
   (except side-face bars of beams).
 - Cl. 3.12.11.2.7 (slabs): clear spacing ≤ min(3d, 750). No further check if fy 250 and h ≤ 250, or fy 460 and
   h ≤ 200, or 100As/bd < 0.3 %. Otherwise Table 3.28 where 100As/bd > 1 %, or Table 3.28 ÷ (100As/bd) between.
+- Cl. 3.12.11.2.6 (beams deeper than 750 mm; founder, checked against the PDF): side-face bars at a spacing
+  ≤ 250 mm near the side faces, over two-thirds of the overall depth from the tension face; size per 3.12.5.4.
+  Where the moment reverses, both faces are tension faces (founder: cover both).
+- Cl. 3.12.5.4 (founder): side-face bar size ≥ √(sb·b/fy), sb the bar spacing, b the breadth (not taken
+  greater than 500 mm).
 - Cl. 3.12.11.2.8: where redistribution is unknown, use −15 % at support moments and 0 % at span moments.
 - Cl. 3.5.3.5 rule 2: no redistribution of Table 3.14 moments → two-way slabs use the 0 % column.
 - Cl. 3.12.10.3.2 (end supports of slabs assumed simple): top steel = ½ the mid-span bottom steel, not less than

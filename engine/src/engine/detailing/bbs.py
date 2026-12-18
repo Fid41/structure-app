@@ -35,7 +35,15 @@ FOUNDATIONS_NAME = "Foundations"
 # bar position for mark order: bottom bars, top bars, then links / distribution / torsion
 _POSITION = MappingProxyType(
     {
-        **{"bottom": 0, "top": 1, "through": 1, "hanger": 1, "link": 2, "distribution": 2},
+        **{
+            "bottom": 0,
+            "top": 1,
+            "through": 1,
+            "hanger": 1,
+            "link": 2,
+            "distribution": 2,
+            "side": 2,
+        },
         **{"torsion": 3, "starter": 0, "dowel": 0, "main": 1},
     }
 )

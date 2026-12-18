@@ -26,6 +26,7 @@ from engine.codes.base import (
     LoadType,
     MemberKind,
     MinimumEccentricity,
+    SideBarRule,
     StressBlock,
     adjacent_spans,
     all_spans,
@@ -144,6 +145,16 @@ class EC2(DesignCode):
         from engine.codes.ec2.bond import bond_lengths  # bond imports this module
 
         return bond_lengths(bond, self)
+
+    def beam_side_bars(self, b_mm: float, h_mm: float, fy_MPa: float) -> SideBarRule | None:
+        # VERIFY: EN 1992-1-1 cl. 7.3.3 / 9.2.4 surface (skin) reinforcement of beams 1 m deep
+        # or more; not transcribed, so it is not detailed: a warning only (founder).
+        if h_mm < f.SURFACE_REINFORCEMENT_MIN_DEPTH_mm:
+            return None
+        return SideBarRule(
+            f.SURFACE_REINFORCEMENT_CLAUSE, 0.0, 0.0, 0.0, "",
+            warning="surface reinforcement needed (cl. 7.3.3/9.2.4), not detailed",
+        )  # fmt: skip
 
     def simplified_curtailment(self, kind: MemberKind) -> CurtailmentRules:
         values = f.CURTAILMENT[kind]

@@ -15,7 +15,7 @@ from engine.codes.ec2 import combined as ec2_combined
 from engine.codes.ec2 import pad as ec2_pad
 from engine.codes.ec2.beam import EC2BeamMaterials
 from engine.codes.ec2.code import EC2
-from engine.design.combined import CombinedInputs, CombinedSizing
+from engine.design.combined import CombinedInputs, CombinedSizing, Place
 from engine.design.errors import DesignInputError
 from engine.design.pad import Mat, PadLoads, PadSoil
 from engine.detailing.slab_bars import BarSpacing
@@ -55,6 +55,8 @@ class CombinedResult(Protocol):
     def bars(self) -> dict[str, str]: ...
     @property
     def utilisation(self) -> float | None: ...
+    @property
+    def places(self) -> dict[str, Place]: ...
 
 
 class PadRules(Protocol):

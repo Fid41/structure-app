@@ -36,6 +36,7 @@ class CombinedDesign:
     bars: dict[str, str]  # bottom x, bottom y, top x
     status: str
     utilisation: float | None
+    places: dict[str, cb.Place]  # bars for the schedule (spec 25 step 2d)
 
 
 def design_combined(
@@ -99,7 +100,7 @@ class _Combined:
             start["x"] = self.i.given_bars[0].diameter_mm
         if self.i.given_bars[1]:
             start["y"] = self.i.given_bars[1].diameter_mm
-        body, labels = cb.settle(self._pass, start)
+        body, (labels, places) = cb.settle(self._pass, start)
         result = (*z.steps, *body)
         fails = any(s.check is not None and s.check.status == "fail" for s in result)
         ratios = [
@@ -111,20 +112,22 @@ class _Combined:
             and s.check.limit
         ]
         return CombinedDesign(
-            z, result, labels, "fail" if fails else "pass", max(ratios, default=None)
+            z, result, labels, "fail" if fails else "pass", max(ratios, default=None), places
         )
 
     def _pass(
         self, phi: dict[str, float]
-    ) -> tuple[list[CalcStep], dict[str, str], dict[str, float]]:
+    ) -> tuple[list[CalcStep], tuple[dict[str, str], dict[str, cb.Place]], dict[str, float]]:
         i, z = self.i, self.z
         h, c = z.thickness_mm, i.cover_mm
+        whole = (0.0, z.length_mm)
         bottom, top = self._helper(True), self._helper(False)
         key = f"foundation.{i.element_id}.combined"
         d_x, d_top = h - c - phi["x"] / 2, h - c - phi["top"] / 2
         d_y = h - c - phi["x"] - phi["y"] / 2
         sag, hog = cb.sagging(z, i), cb.hogging(z, i)
         steps, as_x = self._flexure(bottom, f"{key}.bottom_x", "x", d_x, z.width_mm, sag, "sagging")
+        places = cb.take(bottom.mats, "x", "bottom_x", whole)
         chosen = {"x": bottom.chosen.get("x", phi["x"])}
         as_top = 0.0
         if hog.value > 0:
@@ -132,6 +135,7 @@ class _Combined:
                 top, f"{key}.top_x", "x", d_top, z.width_mm, hog, "hogging"
             )
             steps += more
+            places |= cb.take(top.mats, "x", "top_x", whole)
             chosen["top"] = top.chosen.get("x", phi["top"])
         labels = {
             "x": self._label(steps, f"{key}.bottom_x"),
@@ -166,6 +170,7 @@ class _Combined:
                 "sagging",
             )
             steps += more
+            places |= cb.take(bottom.mats, "y", col.column_id, cb.band_range(z, i, k, d_y))
             y_sizes.append(bottom.chosen.get("y", phi["y"]))
             labels[col.column_id] = self._label(more, f"{key}.{col.column_id}_y")
             if v > 0:
@@ -187,10 +192,11 @@ class _Combined:
         if rest > 0:
             more, _ = self._minimum(bottom, f"{key}.rest_y", d_y, rest)
             steps += more
+            places |= cb.take(bottom.mats, "y", "rest_y", whole)
             y_sizes.append(bottom.chosen.get("y", phi["y"]))
             labels["y"] = self._label(more, f"{key}.rest_y")
         chosen["y"] = max(y_sizes)
-        return steps, labels, chosen
+        return steps, (labels, places), chosen
 
     def _flexure(
         self,

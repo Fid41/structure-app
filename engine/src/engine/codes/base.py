@@ -288,6 +288,20 @@ MemberKind = Literal["beam", "slab"]
 
 
 @dataclass(frozen=True)
+class SideBarRule:
+    """Longitudinal bars on the side faces of a deep beam: at most `max_spacing_mm` apart
+    over `zone_mm` from the tension face, each at least `min_diameter_mm`. A `warning` alone
+    (no bars detailed) where the code needs reinforcement the engine does not detail."""
+
+    clause: str
+    zone_mm: float
+    max_spacing_mm: float
+    min_diameter_mm: float
+    formula: str
+    warning: str | None = None
+
+
+@dataclass(frozen=True)
 class CurtailmentRules:
     """Simplified curtailment of a code (BS 8110 Fig. 3.24 beams, 3.25 slabs) as ratios of
     the span l and fractions of the bars. Top steel is measured from the support FACE, bottom
@@ -478,6 +492,10 @@ class DesignCode(ABC):
     @abstractmethod
     def simplified_curtailment(self, kind: MemberKind) -> CurtailmentRules:
         """The code's simplified curtailment rules for beams or slabs."""
+
+    @abstractmethod
+    def beam_side_bars(self, b_mm: float, h_mm: float, fy_MPa: float) -> SideBarRule | None:
+        """Side-face bars a beam of breadth b and depth h needs, None where it needs none."""
 
     @property
     @abstractmethod

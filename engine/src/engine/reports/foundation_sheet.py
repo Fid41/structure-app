@@ -40,6 +40,9 @@ def bar_rows(design: dict[str, Any], supports: tuple[str, ...]) -> list[tuple[st
             ("Interior pad, x", "interior_x"),
             ("Interior pad, y", "interior_y"),
             ("Strap beam, top", "strap_top"),
+            ("Strap beam, bottom", "strap_bottom"),
+            ("Strap beam, links", "strap_links"),
+            ("Strap beam, side bars", "strap_side"),
         ]
     else:
         return [("Bars along x", design["bars_x"] or ""), ("Bars along y", design["bars_y"] or "")]

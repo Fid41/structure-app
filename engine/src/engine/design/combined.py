@@ -24,6 +24,8 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from pydantic import JsonValue
+
 from engine.calc_trace import CalcStep, trace
 from engine.design.errors import DesignInputError
 from engine.design.pad import (
@@ -31,6 +33,8 @@ from engine.design.pad import (
     MOMENT_NOTE,
     PRESSURE_DECIMALS,
     SOIL_NOTE,
+    Axis,
+    Mat,
     MAX_PLAN_mm,
     PadLoads,
     PadSoil,
@@ -102,6 +106,26 @@ class CombinedSizing:
     thickness_mm: float
     centres_mm: tuple[float, float]  # column centres from the left end
     lines: tuple[Line, ...]  # one per ULS case
+
+
+@dataclass(frozen=True)
+class Place:
+    """Bars of a combined footing for the schedule (spec 25 step 2d): a mat, and where it lies
+    along the footing from the left end (a band); x mats and the rest of y span the length."""
+
+    mat: Mat
+    u0_mm: float
+    u1_mm: float
+
+    def stored(self, name: str) -> dict[str, JsonValue]:
+        return {"place": name, **self.mat.stored(), "u0_mm": self.u0_mm, "u1_mm": self.u1_mm}
+
+
+def take(mats: dict[Axis, Mat], axis: Axis, name: str, at: tuple[float, float]) -> dict[str, Place]:
+    """The mat a helper chose for `axis`, as the place `name` (removed, so a later call that
+    fits no bars leaves none behind)."""
+    m = mats.pop(axis, None)
+    return {name: Place(m, *at)} if m is not None else {}
 
 
 @dataclass(frozen=True)
@@ -288,13 +312,19 @@ def envelope(z: CombinedSizing) -> tuple[tuple[float, float, float, float, float
 
 
 def band(z: CombinedSizing, i: CombinedInputs, k: int, d_mm: float) -> float:
-    """Transverse band under column k: column + 1.5d each side, cut at the footing ends and
-    halfway to the other column."""
+    """Width of the transverse band under column k along the footing."""
+    lo, hi = band_range(z, i, k, d_mm)
+    return hi - lo
+
+
+def band_range(z: CombinedSizing, i: CombinedInputs, k: int, d_mm: float) -> tuple[float, float]:
+    """Transverse band under column k, from the left end: column + 1.5d each side, cut at the
+    footing ends and halfway to the other column."""
     u, col = z.centres_mm[k], i.columns[k]
     middle = sum(z.centres_mm) / 2
     reach = col.along_mm / 2 + TRANSVERSE_BAND_D * d_mm
     lo, hi = max(0.0, u - reach), min(z.length_mm, u + reach)
-    return min(hi, middle) - lo if k == 0 else hi - max(lo, middle)
+    return (lo, min(hi, middle)) if k == 0 else (max(lo, middle), hi)
 
 
 def transverse(
@@ -352,26 +382,27 @@ def reaction_inside(z: CombinedSizing, k: int, case: int, area_mm2: float) -> fl
     return z.lines[case].pressure_at(z.centres_mm[k], z.width_mm) * area_mm2
 
 
-def settle(
-    run_pass: Callable[[dict[str, float]], tuple[list[CalcStep], dict[str, str], dict[str, float]]],
+def settle[T](
+    run_pass: Callable[[dict[str, float]], tuple[list[CalcStep], T, dict[str, float]]],
     start: dict[str, float],
     passes: int = 3,
-) -> tuple[list[CalcStep], dict[str, str]]:
+) -> tuple[list[CalcStep], T]:
     """d from the bars chosen (as pads): pass again with the sizes chosen until they repeat;
     where they flip, keep the last pass whose bars are no larger than the sizes d assumed."""
     phi = dict(start)
-    kept: tuple[list[CalcStep], dict[str, str]] | None = None
-    steps: list[CalcStep] = []
-    labels: dict[str, str] = {}
+    kept: tuple[list[CalcStep], T] | None = None
+    last: tuple[list[CalcStep], T] | None = None
     for _ in range(passes):
         steps, labels, chosen = run_pass(phi)
+        last = (steps, labels)
         settled = {a: chosen.get(a, phi[a]) for a in phi}
         if all(settled[a] <= phi[a] for a in phi):
-            kept = (steps, labels)
+            kept = last
         if settled == phi:
             break
         phi = settled
-    return kept if kept is not None else (steps, labels)
+    assert last is not None
+    return kept if kept is not None else last
 
 
 # --- sizing steps ------------------------------------------------------------------------------

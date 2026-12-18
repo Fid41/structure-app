@@ -596,6 +596,14 @@ CURTAILMENT = MappingProxyType(
 CURTAILMENT_CLAUSE = MappingProxyType(
     {"beam": "cl. 3.12.10.2, Figure 3.24", "slab": "cl. 3.12.10.3, Figure 3.25"}
 )
+# BS 8110-1:1997 cl. 3.12.11.2.6 and 3.12.5.4 (docs/verification/bs8110-tables.md, founder):
+# beams deeper than 750 mm get side bars at sb ≤ 250 mm over 2h/3 from the tension face,
+# φ ≥ √(sb b / fy) with b ≤ 500 mm.
+SIDE_BARS_CLAUSE = "cl. 3.12.11.2.6"
+SIDE_BARS_MIN_DEPTH_mm = 750.0
+SIDE_BARS_MAX_SPACING_mm = 250.0
+SIDE_BARS_MAX_BREADTH_mm = 500.0
+SIDE_BARS_ZONE_RATIO = 2 / 3
 CURTAILMENT_MIN_BAR_RATIO = 45.0  # BS 8110-1:1997 Figures 3.24, 3.25 ("not less than 45φ")
 END_ANCHORAGE_BAR_RATIO = 12.0  # BS 8110-1:1997 cl. 3.12.9.4 a)
 # "Approximately equal spans": within 15 % of the longest, as for Table 3.12 (founder practice).

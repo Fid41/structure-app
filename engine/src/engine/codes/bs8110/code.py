@@ -1,5 +1,7 @@
 """BS 8110 implementation of the `DesignCode` interface."""
 
+import math
+
 from engine.calc_trace.format import format_number
 from engine.codes.base import (
     AnalysisClauses,
@@ -17,6 +19,7 @@ from engine.codes.base import (
     LoadCombination,
     MemberKind,
     MinimumEccentricity,
+    SideBarRule,
     StressBlock,
     all_spans,
     alternate_spans,
@@ -172,6 +175,19 @@ class BS8110(DesignCode):
         from engine.codes.bs8110.bond import bond_lengths  # bond imports this module
 
         return bond_lengths(bond, self)
+
+    def beam_side_bars(self, b_mm: float, h_mm: float, fy_MPa: float) -> SideBarRule | None:
+        if h_mm <= f.SIDE_BARS_MIN_DEPTH_mm:
+            return None
+        b = min(b_mm, f.SIDE_BARS_MAX_BREADTH_mm)
+        sb = f.SIDE_BARS_MAX_SPACING_mm
+        return SideBarRule(
+            self.clause(f.SIDE_BARS_CLAUSE),
+            f.SIDE_BARS_ZONE_RATIO * h_mm,
+            sb,
+            math.sqrt(sb * b / fy_MPa),
+            f"cl. 3.12.5.4: φ ≥ √(sb b / fy) = √({sb:g} × {b:g} / {fy_MPa:g}), sb ≤ {sb:g}",
+        )
 
     def simplified_curtailment(self, kind: MemberKind) -> CurtailmentRules:
         values = f.CURTAILMENT[kind]
