@@ -116,7 +116,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -838,7 +839,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -1646,7 +1648,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -2534,7 +2537,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -3429,7 +3433,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -4411,7 +4416,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -5482,7 +5488,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -6629,7 +6636,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -7869,7 +7877,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -9185,7 +9194,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -10592,7 +10602,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -12100,7 +12111,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -13721,7 +13733,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -15392,7 +15405,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -17056,7 +17070,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -18716,7 +18731,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -20383,7 +20399,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -22055,7 +22072,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -23726,7 +23744,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -25397,7 +25416,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -27058,7 +27078,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -28729,7 +28750,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -30390,7 +30412,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -32134,7 +32157,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -33986,7 +34010,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -35985,7 +36010,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -37991,7 +38017,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -39717,7 +39744,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -41711,7 +41739,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -43377,7 +43406,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -45146,7 +45176,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -46890,7 +46921,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -48555,7 +48587,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -50368,7 +50401,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -52324,7 +52358,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -54296,7 +54331,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -56250,7 +56286,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -58197,7 +58234,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -60164,7 +60202,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -62190,7 +62229,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -64212,7 +64252,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -66232,7 +66273,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -68261,7 +68303,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {
@@ -70285,7 +70328,8 @@
               "min_bar_mm": 12.0,
               "max_bar_mm": 25.0,
               "min_gap_mm": 300.0
-            }
+            },
+            "bbs_wastage_percent": 0.0
           },
           "grids": [
             {

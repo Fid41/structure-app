@@ -295,6 +295,7 @@ CREEP_RATIO_MAX = 5.0  # practice range for φef (EC2); VERIFY
 
 
 KICKER_MAX_MM = 300.0  # practice range of the column kicker (spec 25 step 2c)
+BBS_WASTAGE_MAX_PERCENT = 15.0  # practice range of schedule wastage (spec 25 step 3, VERIFY)
 
 
 class ColumnDetailing(Frozen):
@@ -402,6 +403,9 @@ class ProjectSettings(Frozen):
     slab_detailing: SlabDetailing = SlabDetailing()
     column_detailing: ColumnDetailing = ColumnDetailing()
     foundation_detailing: FoundationDetailing = FoundationDetailing()
+    # Wastage on the bar bending schedule's mass totals only, never on cut lengths (spec 25
+    # step 3, founder; practice range, VERIFY). Not part of the design basis.
+    bbs_wastage_percent: Annotated[float, Field(ge=0.0, le=BBS_WASTAGE_MAX_PERCENT)] = 0.0
 
     def code_settings(self) -> CodeSettings:
         """The `CodeSettings` for the chosen design code (pass to `get_code`)."""

@@ -41,7 +41,7 @@ from engine.reports.styles import (
     table_style,
 )
 
-__all__ = ["DISCLAIMER", "SheetHeader", "build_calc_sheet", "status_label"]
+__all__ = ["DISCLAIMER", "SheetHeader", "build_calc_sheet", "header_cell", "status_label"]
 
 DISCLAIMER = "Results must be checked by a qualified engineer."
 OUT_OF_DATE_BANNER = "OUT OF DATE: inputs changed since this design. Re-run before issuing."
@@ -154,7 +154,7 @@ class _SheetCanvas(Canvas):  # type: ignore[misc]  # ReportLab ships no type hin
         super().save()
 
 
-def _header_cell(label: str, value: str, signature: bool = False, note: str = "") -> list[Any]:
+def header_cell(label: str, value: str, signature: bool = False, note: str = "") -> list[Any]:
     """`note` prints on the label line after a dot ("Element · BS 8110 Amd 3"), so it adds
     no height to the header."""
     cell: list[Any] = [para(f"{label} · {note}" if note else label, SANS, 6, MUTED)]
@@ -170,16 +170,16 @@ def _header_cell(label: str, value: str, signature: bool = False, note: str = ""
 def _header_table(header: SheetHeader, number: int, total: int) -> Table:
     h = header
     row_1 = [
-        _header_cell("Job No.", h.job_number),
-        _header_cell("Project", h.project),
-        _header_cell("Element", h.element_id, note=h.code_short),
-        _header_cell("Sheet", f"{number} of {total}"),
+        header_cell("Job No.", h.job_number),
+        header_cell("Project", h.project),
+        header_cell("Element", h.element_id, note=h.code_short),
+        header_cell("Sheet", f"{number} of {total}"),
     ]
     row_2 = [
-        _header_cell("Made by", h.made_by, signature=True),
-        _header_cell("Checked by", h.checked_by, signature=True),
-        _header_cell("Date", h.date_text),
-        _header_cell("Rev.", h.revision),
+        header_cell("Made by", h.made_by, signature=True),
+        header_cell("Checked by", h.checked_by, signature=True),
+        header_cell("Date", h.date_text),
+        header_cell("Rev.", h.revision),
     ]
     # Each row has its own column widths, so the rows are two grids stacked in a frame.
     grids = [

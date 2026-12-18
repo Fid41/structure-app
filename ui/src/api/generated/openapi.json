@@ -1039,6 +1039,233 @@
         "title": "BaseLevelRequest",
         "type": "object"
       },
+      "BbsHeaderIn": {
+        "additionalProperties": false,
+        "description": "The calc sheet's header fields (project = project / site, made by = prepared by) and the\nBS 8666 schedule and drawing references; request only, never stored.",
+        "properties": {
+          "checked_by": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Checked By",
+            "type": "string"
+          },
+          "company": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Company",
+            "type": "string"
+          },
+          "date": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Date",
+            "type": "string"
+          },
+          "drawing_ref": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Drawing Ref",
+            "type": "string"
+          },
+          "job_number": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Job Number",
+            "type": "string"
+          },
+          "made_by": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Made By",
+            "type": "string"
+          },
+          "project": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Project",
+            "type": "string"
+          },
+          "revision": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Revision",
+            "type": "string"
+          },
+          "schedule_ref": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Schedule Ref",
+            "type": "string"
+          }
+        },
+        "title": "BbsHeaderIn",
+        "type": "object"
+      },
+      "BbsOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "foundations_key": {
+            "title": "Foundations Key",
+            "type": "string"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "partial": {
+            "title": "Partial",
+            "type": "string"
+          },
+          "rounding_rule": {
+            "title": "Rounding Rule",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BbsRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/BbsTotalOut"
+            },
+            "title": "Totals",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code_label",
+          "columns",
+          "rows",
+          "totals",
+          "partial",
+          "out_of_date",
+          "rounding_rule",
+          "warnings",
+          "foundations_key"
+        ],
+        "title": "BbsOut",
+        "type": "object"
+      },
+      "BbsRowOut": {
+        "properties": {
+          "cells": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "member_type": {
+            "enum": [
+              "beam",
+              "slab",
+              "column",
+              "foundation"
+            ],
+            "title": "Member Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_type",
+          "cells"
+        ],
+        "title": "BbsRowOut",
+        "type": "object"
+      },
+      "BbsSheetRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "header": {
+            "$ref": "#/components/schemas/BbsHeaderIn",
+            "default": {
+              "checked_by": "",
+              "company": "",
+              "date": "",
+              "drawing_ref": "",
+              "job_number": "",
+              "made_by": "",
+              "project": "",
+              "revision": "",
+              "schedule_ref": ""
+            }
+          },
+          "member_types": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "beam",
+                    "slab",
+                    "column",
+                    "foundation"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Types"
+          },
+          "storey_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey Ids"
+          }
+        },
+        "title": "BbsSheetRequest",
+        "type": "object"
+      },
+      "BbsTotalOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "BbsTotalOut",
+        "type": "object"
+      },
       "Beam": {
         "additionalProperties": false,
         "properties": {
@@ -2757,6 +2984,7 @@
             "default": {
               "bar_mark": "Y",
               "base_level_mm": 0.0,
+              "bbs_wastage_percent": 0.0,
               "beam_detailing": {
                 "aggregate_mm": 20.0,
                 "assumed_main_bar_mm": 20.0,
@@ -7095,6 +7323,7 @@
             "default": {
               "bar_mark": "Y",
               "base_level_mm": 0.0,
+              "bbs_wastage_percent": 0.0,
               "beam_detailing": {
                 "aggregate_mm": 20.0,
                 "assumed_main_bar_mm": 20.0,
@@ -7290,6 +7519,13 @@
           "base_level_mm": {
             "default": 0.0,
             "title": "Base Level Mm",
+            "type": "number"
+          },
+          "bbs_wastage_percent": {
+            "default": 0.0,
+            "maximum": 15.0,
+            "minimum": 0.0,
+            "title": "Bbs Wastage Percent",
             "type": "number"
           },
           "beam_detailing": {
@@ -12747,6 +12983,193 @@
           }
         },
         "summary": "Post Calc Sheet"
+      }
+    },
+    "/api/v1/results/bbs": {
+      "get": {
+        "operationId": "get_bbs_api_v1_results_bbs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "storey",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Storey"
+            }
+          },
+          {
+            "in": "query",
+            "name": "member_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "beam",
+                      "slab",
+                      "column",
+                      "foundation"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Member Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BbsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Bbs"
+      }
+    },
+    "/api/v1/results/bbs.csv": {
+      "get": {
+        "operationId": "get_bbs_csv_api_v1_results_bbs_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "storey",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Storey"
+            }
+          },
+          {
+            "in": "query",
+            "name": "member_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "beam",
+                      "slab",
+                      "column",
+                      "foundation"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Member Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv; charset=utf-8": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Bbs Csv"
+      }
+    },
+    "/api/v1/results/bbs.pdf": {
+      "post": {
+        "operationId": "post_bbs_pdf_api_v1_results_bbs_pdf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BbsSheetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Bbs Pdf"
       }
     },
     "/api/v1/results/beams": {

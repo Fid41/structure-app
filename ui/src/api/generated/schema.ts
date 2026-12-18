@@ -843,6 +843,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/bbs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Bbs */
+        get: operations["get_bbs_api_v1_results_bbs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/bbs.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Bbs Csv */
+        get: operations["get_bbs_csv_api_v1_results_bbs_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/bbs.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Bbs Pdf */
+        post: operations["post_bbs_pdf_api_v1_results_bbs_pdf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/beams": {
         parameters: {
             query?: never;
@@ -1545,6 +1596,117 @@ export interface components {
             /** Base Level M */
             base_level_m: number;
         };
+        /**
+         * BbsHeaderIn
+         * @description The calc sheet's header fields (project = project / site, made by = prepared by) and the
+         *     BS 8666 schedule and drawing references; request only, never stored.
+         */
+        BbsHeaderIn: {
+            /**
+             * Checked By
+             * @default
+             */
+            checked_by: string;
+            /**
+             * Company
+             * @default
+             */
+            company: string;
+            /**
+             * Date
+             * @default
+             */
+            date: string;
+            /**
+             * Drawing Ref
+             * @default
+             */
+            drawing_ref: string;
+            /**
+             * Job Number
+             * @default
+             */
+            job_number: string;
+            /**
+             * Made By
+             * @default
+             */
+            made_by: string;
+            /**
+             * Project
+             * @default
+             */
+            project: string;
+            /**
+             * Revision
+             * @default
+             */
+            revision: string;
+            /**
+             * Schedule Ref
+             * @default
+             */
+            schedule_ref: string;
+        };
+        /** BbsOut */
+        BbsOut: {
+            /** Code Label */
+            code_label: string;
+            /** Columns */
+            columns: string[];
+            /** Foundations Key */
+            foundations_key: string;
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Partial */
+            partial: string;
+            /** Rounding Rule */
+            rounding_rule: string;
+            /** Rows */
+            rows: components["schemas"]["BbsRowOut"][];
+            /** Totals */
+            totals: components["schemas"]["BbsTotalOut"][];
+            /** Warnings */
+            warnings: string[];
+        };
+        /** BbsRowOut */
+        BbsRowOut: {
+            /** Cells */
+            cells: string[];
+            /**
+             * Member Type
+             * @enum {string}
+             */
+            member_type: "beam" | "slab" | "column" | "foundation";
+        };
+        /** BbsSheetRequest */
+        BbsSheetRequest: {
+            /**
+             * @default {
+             *       "checked_by": "",
+             *       "company": "",
+             *       "date": "",
+             *       "drawing_ref": "",
+             *       "job_number": "",
+             *       "made_by": "",
+             *       "project": "",
+             *       "revision": "",
+             *       "schedule_ref": ""
+             *     }
+             */
+            header: components["schemas"]["BbsHeaderIn"];
+            /** Member Types */
+            member_types?: ("beam" | "slab" | "column" | "foundation")[] | null;
+            /** Storey Ids */
+            storey_ids?: string[] | null;
+        };
+        /** BbsTotalOut */
+        BbsTotalOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
         /** Beam */
         Beam: {
             /** B Mm */
@@ -2243,6 +2405,7 @@ export interface components {
              * @default {
              *       "bar_mark": "Y",
              *       "base_level_mm": 0,
+             *       "bbs_wastage_percent": 0,
              *       "beam_detailing": {
              *         "aggregate_mm": 20,
              *         "assumed_main_bar_mm": 20,
@@ -3913,6 +4076,7 @@ export interface components {
              * @default {
              *       "bar_mark": "Y",
              *       "base_level_mm": 0,
+             *       "bbs_wastage_percent": 0,
              *       "beam_detailing": {
              *         "aggregate_mm": 20,
              *         "assumed_main_bar_mm": 20,
@@ -4050,6 +4214,11 @@ export interface components {
              * @default 0
              */
             base_level_mm: number;
+            /**
+             * Bbs Wastage Percent
+             * @default 0
+             */
+            bbs_wastage_percent: number;
             /**
              * @default {
              *       "aggregate_mm": 20,
@@ -6760,6 +6929,103 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CalcSheetRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bbs_api_v1_results_bbs_get: {
+        parameters: {
+            query?: {
+                storey?: string[] | null;
+                member_type?: ("beam" | "slab" | "column" | "foundation")[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BbsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bbs_csv_api_v1_results_bbs_csv_get: {
+        parameters: {
+            query?: {
+                storey?: string[] | null;
+                member_type?: ("beam" | "slab" | "column" | "foundation")[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=utf-8": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_bbs_pdf_api_v1_results_bbs_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BbsSheetRequest"];
             };
         };
         responses: {

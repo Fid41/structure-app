@@ -85,6 +85,8 @@ class Schedule:
     wastage_percent: float
     rounding_rule: str = ROUNDING_RULE
     warnings: tuple[str, ...] = ()  # end anchorage (cl. 3.12.9.4) of the bar runs
+    partial: str = ""  # "Partial schedule: L1, L2 – beams" when filtered, else ""
+    member_ids: frozenset[str] = frozenset()  # every member scheduled
 
     @property
     def total_with_wastage_t(self) -> float:
@@ -102,7 +104,16 @@ class _Bar:
     shape: BarShape  # as scheduled
 
 
-def building_schedule(project: Project, code: DesignCode, wastage_percent: float = 0.0) -> Schedule:
+def building_schedule(
+    project: Project,
+    code: DesignCode,
+    wastage_percent: float = 0.0,
+    storey_ids: Sequence[str] | None = None,
+    member_types: Sequence[MemberType] | None = None,
+) -> Schedule:
+    """The whole building's schedule, or only the bars on `storey_ids` (FOUNDATIONS for the
+    foundations) of `member_types`. Marks always come from the whole building, so a partial
+    schedule's marks match the full one; its totals count only the rows shown."""
     bars: list[_Bar] = []
     warnings: list[str] = []
     columns: dict[str, list[_Bar]] = {}
@@ -147,6 +158,14 @@ def building_schedule(project: Project, code: DesignCode, wastage_percent: float
     marks = _marks(bars)
     names = {FOUNDATIONS: FOUNDATIONS_NAME, **{s.id: s.name for s in project.storeys}}
     storeys = [FOUNDATIONS, *(s.id for s in project.storeys)]
+    partial = ""
+    if storey_ids is not None or member_types is not None:
+        at = [s for s in storeys if storey_ids is None or s in storey_ids]
+        kinds = [k for k in MARK_PREFIX if member_types is None or k in member_types]
+        bars = [b for b in bars if b.storey_id in at and b.member_type in kinds]
+        where = "all storeys" if storey_ids is None else ", ".join(names[s] for s in at)
+        what = "all members" if member_types is None else ", ".join(f"{k}s" for k in kinds)
+        partial = f"Partial schedule: {where} – {what}"
     rows = _rows(bars, marks, names, storeys)
     by_size: dict[float, float] = {}
     for row in rows:
@@ -161,6 +180,8 @@ def building_schedule(project: Project, code: DesignCode, wastage_percent: float
         sum(by_size.values()),
         wastage_percent,
         warnings=tuple(warnings),
+        partial=partial,
+        member_ids=frozenset(b.member_id for b in bars),
     )
 
 
