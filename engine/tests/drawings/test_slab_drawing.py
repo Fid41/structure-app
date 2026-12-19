@@ -1,14 +1,16 @@
-"""Slab plans (spec 26 step 1, unit 6.3b-1) of the designed 4-storey fixture on pads
-(`detailing.test_column_runs`): floors grouped by identical reinforcement, labels with the
-bar bending schedule's marks and the runs' counts and spacings, typical bars and range lines
-where the runs lie, top-bar zones dimensioned from the support face, panel tags, no
-overlapping texts, and no bar without a plan position.
+"""Slab plans (spec 26 step 1, unit 6.3b-1 and its readability fix) of the drawing tests'
+building (`drawings.fixtures`: the designed 4-storey fixture with grid G1): floors grouped by
+identical reinforcement, labels with the bar bending schedule's marks and the runs' counts
+and spacings, one label per torsion corner, typical bars and range lines where the runs lie,
+top-bar zones dimensioned from the support face, panel tags on their panels, the grid with
+its bubbles, nothing a text overlaps or a line crosses, and no bar without a plan position.
 
 Hand values (S1, the corner panel on L1: 6000 × 4500 between beams 230 wide, cover 25, Y10):
-short-span bottom bars (B1) from the outer face of B1 less cover, 115 - 25 = 90 mm outside its
-centre-line, to 12φ = 120 mm past B3's centre-line at y = 4500, drawn at mid-band x = 3000,
-spread 165 … 5835 (50 mm from the beam faces); top bars over B3 to 1465 and 790 from its
-centre-line: zones 1465 - 115 = 1350 and 790 - 115 = 675 from the face.
+short-span bottom bars (B1) from the outer face of B1 less cover, 115 - 25 = 90 mm outside
+its centre-line, to 12φ = 120 mm past B3's centre-line at y = 4500, the typical bar drawn
+0.3 along its band 165 … 5835 (50 mm from the beam faces): x = 165 + 0.3 × 5670 = 1866 mm,
+its range line 0.6 along the bar: y = -90 + 0.6 × 4710 = 2736 mm; top bars over B3 to 1465
+and 790 from its centre-line: zones 1465 - 115 = 1350 and 790 - 115 = 675 from the face.
 
 Regenerate the snapshot (after checking the change) with:
     UPDATE_SNAPSHOTS=1 pytest tests/drawings/test_slab_drawing.py
@@ -22,14 +24,13 @@ from pathlib import Path
 
 import pytest
 
-from detailing.test_column_runs import designed, founded
+from drawings.fixtures import gridded_building
 from engine.codes import get_code
 from engine.design.errors import DesignInputError
 from engine.detailing.bbs import building_schedule
-from engine.detailing.slab_runs import storey_slab_runs
-from engine.drawings.scene import Dimension, Drawing, Polyline, overlaps
+from engine.detailing.slab_runs import SlabBarRun, storey_slab_runs
+from engine.drawings.scene import Circle, Dimension, Drawing, Item, Polyline, clashes
 from engine.drawings.slab import placed, slab_drawings
-from engine.model.geometry import Grid, GridLine
 from engine.model.project import Project
 
 SNAPSHOTS = Path(__file__).parent / "snapshots"
@@ -38,7 +39,7 @@ _LABEL = re.compile(r"(\d+)([RYHT])(\d+)-(S\d\d)-(\d+) ([TB][12](?:\+B[12])?)")
 
 @pytest.fixture(scope="module")
 def building() -> Project:
-    return designed(founded())
+    return gridded_building()
 
 
 @pytest.fixture(scope="module")
@@ -47,12 +48,22 @@ def drawings(building: Project) -> dict[str, Drawing]:
     return {d.id: d for d in slab_drawings(building, code)}
 
 
-def items(d: Drawing, prefix: str) -> dict[str, object]:
+def items(d: Drawing, prefix: str) -> dict[str, Item]:
     return {i.id: i for i in d.view("plan").items if i.id.startswith(prefix)}
 
 
 def labels(d: Drawing) -> dict[str, str]:
     return {t.id: t.text for t in d.view("plan").texts() if t.id.startswith("label:")}
+
+
+def names(run: SlabBarRun, parts: list[str]) -> bool:
+    """Whether a label part names the run's count, spacing and layer."""
+    return any(
+        (m := _LABEL.fullmatch(p)) is not None
+        and (int(m.group(1)), float(m.group(5)), m.group(6))
+        == (run.count, run.spacing_mm, run.layer)
+        for p in parts
+    )
 
 
 def test_identical_floors_share_one_plan(drawings: dict[str, Drawing]) -> None:
@@ -74,31 +85,35 @@ def test_marks_counts_and_spacings_equal_the_schedule_and_runs(
     for d in drawings.values():
         storey = d.id.removeprefix("slab:")
         runs = {s.slab_id: s for s in storey_slab_runs(building, code, storey)}
-        slabs = set(runs)
-        expected = {(r.mark, r.type_and_size) for r in rows if slabs & set(r.member_ids)}
+        expected = {(r.mark, r.type_and_size) for r in rows if set(runs) & set(r.member_ids)}
         found = set()
         for key, text in labels(d).items():
-            m = _LABEL.fullmatch(text)
-            assert m is not None, text
-            found.add((m.group(4), f"{m.group(2)}{m.group(3)}"))
-            slab, location, role, n = key.removeprefix("label:").split(":")
-            run = [r for r in runs[slab].runs if (r.location, r.role) == (location, role)][
-                int(n) - 1
-            ]
-            assert (int(m.group(1)), float(m.group(5)), m.group(6)) == (
-                run.count, run.spacing_mm, run.layer
-            )  # fmt: skip
+            slab, location, role, *n = key.removeprefix("label:").split(":")
+            same = [r for r in runs[slab].runs if (r.location, r.role) == (location, role)]
+            parts = text.split(" / ")
+            if role == "torsion":  # one label per corner, naming every run of it
+                assert not n and all(names(r, parts) for r in same), text
+            else:
+                assert len(parts) == 1 and names(same[int(n[0]) - 1], parts), text
+            for part in parts:
+                m = _LABEL.fullmatch(part)
+                assert m is not None, part
+                found.add((m.group(4), f"{m.group(2)}{m.group(3)}"))
         assert found == expected, d.id
 
 
-def test_every_run_has_a_bar_a_range_line_and_a_label(
+def test_every_run_drawn_and_one_label_per_torsion_corner(
     building: Project, drawings: dict[str, Drawing]
 ) -> None:
     code = get_code(building.settings.code, building.settings.code_settings())
     d = drawings["slab:L1"]
+    runs = [r for s in storey_slab_runs(building, code, "L1") for r in s.runs]
+    corners = {(r.slab_id, r.location) for r in runs if r.role == "torsion"}
+    torsion = sum(r.role == "torsion" for r in runs)
     bars = items(d, "bar:")
-    total = sum(len(s.runs) for s in storey_slab_runs(building, code, "L1"))
-    assert len(bars) == len(items(d, "range:")) == len(labels(d)) == total
+    assert len(bars) == len(items(d, "range:")) == len(runs)
+    assert len(labels(d)) == len(runs) - torsion + len(corners)
+    assert labels(d)["label:S1:corner_B1_B9:torsion"] == "8Y10-S09-300 T1+B1 / 8Y10-S10-300 T2+B2"
     for key, bar in bars.items():
         assert isinstance(bar, Polyline)
         assert bar.dashed == (":top:" in key)  # top bars dashed, bottom and others solid
@@ -108,10 +123,10 @@ def test_hand_positions_and_top_zones(drawings: dict[str, Drawing]) -> None:
     d = drawings["slab:L1"]
     bar = items(d, "bar:S1:x_span:bottom:1")["bar:S1:x_span:bottom:1"]
     assert isinstance(bar, Polyline)
-    assert [v for p in bar.points for v in p] == pytest.approx([30.0, -0.9, 30.0, 46.2])
+    assert [v for p in bar.points for v in p] == pytest.approx([18.66, -0.9, 18.66, 46.2])
     spread = items(d, "range:S1:x_span:bottom:1")["range:S1:x_span:bottom:1"]
     assert isinstance(spread, Polyline)
-    assert [v for p in spread.points for v in p] == pytest.approx([1.65, 22.65, 58.35, 22.65])
+    assert [v for p in spread.points for v in p] == pytest.approx([1.65, 27.36, 58.35, 27.36])
     dims = {k: v.text for k, v in items(d, "dim:S1:edge_B3:").items() if isinstance(v, Dimension)}
     assert dims == {
         "dim:S1:edge_B3:top:1:far": "1350",
@@ -121,37 +136,45 @@ def test_hand_positions_and_top_zones(drawings: dict[str, Drawing]) -> None:
     }
 
 
-def test_panel_tags_and_outlines(drawings: dict[str, Drawing]) -> None:
+def test_panel_tags_sit_on_their_panels(drawings: dict[str, Drawing]) -> None:
     d = drawings["slab:L1"]
-    tags = {t.id: t.text for t in d.view("plan").texts() if t.id.startswith("tag:")}
-    assert tags == {f"tag:S{n}": f"S{n} – 150 thk" for n in (1, 2, 3, 4)}
+    tags = {t.id: t for t in d.view("plan").texts() if t.id.startswith("tag:")}
+    assert {k: t.text for k, t in tags.items()} == {
+        f"tag:S{n}": f"S{n} – 150 thk" for n in (1, 2, 3, 4)
+    }
+    # panel centres on paper at 1:100: S1 (30, 22.5), S2 (30, 67.5), S3 (90, 22.5), S4 (90, 67.5)
+    centres = {"tag:S1": (30.0, 22.5), "tag:S2": (30.0, 67.5), "tag:S3": (90.0, 22.5),
+               "tag:S4": (90.0, 67.5)}  # fmt: skip
+    for k, t in tags.items():
+        x0, y0, x1, y1 = t.box()
+        assert [(x0 + x1) / 2, (y0 + y1) / 2] == pytest.approx(list(centres[k]))
+    assert not items(d, "leader:tag")
     assert items(d, "beam:B1") and items(d, "column:C1")
 
 
-def test_grid_lines_and_bubbles(building: Project) -> None:
-    """The fixture has no grid: one added, lines A (x = 0) and 1 (y = 0)."""
-    grid = Grid(
-        id="G1", lines=(GridLine(label="A", axis="x", offset_mm=0.0),
-                        GridLine(label="1", axis="y", offset_mm=0.0)),
-    )  # fmt: skip
-    with_grid = building.model_copy(update={"grids": (grid,)})
-    code = get_code(building.settings.code, building.settings.code_settings())
-    d = next(d for d in slab_drawings(with_grid, code) if d.id == "slab:L1")
-    assert set(items(d, "grid:")) == {"grid:G1:A", "grid:G1:1"}
+def test_grid_lines_and_bubbles(drawings: dict[str, Drawing]) -> None:
+    """Grid G1 (lines A, B, C at x = 0, 6000, 12000; 1, 2, 3 at y = 0, 4500, 9000): drawn
+    through the plan, overhanging 1500 mm, a 3 mm bubble at each end with its label."""
+    d = drawings["slab:L1"]
+    lines = items(d, "grid:G1:")
+    assert set(lines) == {f"grid:G1:{n}" for n in "ABC123"}
+    a = lines["grid:G1:A"]
+    assert isinstance(a, Polyline)
+    assert [v for p in a.points for v in p] == pytest.approx([0.0, -15.0, 0.0, 105.0])
+    bubble = items(d, "grid-bubble:G1:A:start")["grid-bubble:G1:A:start"]
+    assert isinstance(bubble, Circle) and not bubble.filled
+    assert list(bubble.centre) == pytest.approx([0.0, -18.0]) and bubble.radius_mm == 3.0
     bubbles = {t.id: t.text for t in d.view("plan").texts() if t.id.startswith("grid-label:")}
-    assert bubbles == {
-        "grid-label:G1:A:start": "A", "grid-label:G1:A:end": "A",
-        "grid-label:G1:1:start": "1", "grid-label:G1:1:end": "1",
-    }  # fmt: skip
+    assert len(bubbles) == 12 and bubbles["grid-label:G1:2:end"] == "2"
 
 
-def test_no_two_texts_overlap_and_ids_are_unique(drawings: dict[str, Drawing]) -> None:
+def test_nothing_overlaps_and_ids_are_unique(drawings: dict[str, Drawing]) -> None:
+    """No label, tag, dimension figure or bubble label overlaps another text or is crossed by
+    a bar, outline, grid, range or dimension line (apart from its own leader or line)."""
     for d in drawings.values():
-        texts = d.view("plan").texts()
-        for n, a in enumerate(texts):
-            for b in texts[n + 1 :]:
-                assert not overlaps(a.box(), b.box()), (d.id, a.id, b.id)
-        ids = [i.id for i in d.view("plan").items]
+        view = d.view("plan")
+        assert clashes(view) == [], d.id
+        ids = [i.id for i in view.items]
         assert len(ids) == len(set(ids)), d.id
 
 

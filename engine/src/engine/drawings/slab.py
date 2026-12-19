@@ -12,14 +12,17 @@ bar drawn at a default origin (founder).
 
 import math
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 from engine.codes.base import DesignCode
 from engine.design.beam_designer import code_inputs
 from engine.design.errors import DesignInputError
 from engine.detailing.bbs import BarMarks, bar_marks
 from engine.detailing.slab_runs import XY, SlabBarRun, SlabRuns, storey_slab_runs
+from engine.drawings.placement import Board
 from engine.drawings.scene import (
     Anchor,
+    Circle,
     Dimension,
     Drawing,
     Item,
@@ -30,7 +33,7 @@ from engine.drawings.scene import (
     Text,
     TITLE_HEIGHT_mm,
     View,
-    overlaps,
+    text_width_mm,
     wrap,
 )
 from engine.model.cantilever_slabs import outline as cantilever_outline
@@ -46,8 +49,15 @@ TITLE_WIDTH_mm = 150.0
 BUBBLE_mm = 3.0  # grid bubble radius on paper
 TICK_mm = 1.0  # range line end ticks, each side
 SPREAD = 0.12  # typical bars of one zone drawn this fraction of the band apart
+BOTTOM_AT = 0.3  # span bars drawn this far along their band: off the panel centre (tag)
+ACROSS_AT = 0.5  # top bars over an edge and torsion bars: the middle of their band
+RANGE_AT = 0.6  # range line this far along the typical bar
+TOP_RANGE_AT = 0.92  # top bars: near the end, clear of the zone's dimension figure
+TARGETS_AT = (0.4, 0.8, 0.2, 0.5, 0.3, 0.7)  # other points a label may point at
+RANGE_OTHERS = (0.08, 0.75, 0.25, 0.5, 0.85, 0.15)  # where else a range line may cross
+BAR_OTHERS = (-0.1, 0.1, -0.2, 0.2, 0.35)  # where else a typical bar may lie on its band
 LEADER_FROM_mm = 3.0  # a label further than this from its bar gets a leader
-_RINGS_mm = (1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 40.0, 55.0, 75.0, 100.0)
+_RINGS_mm = (1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 40.0, 55.0, 75.0, 100.0, 130.0, 170.0)
 
 
 def slab_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
@@ -90,6 +100,27 @@ def _signature(slabs: Sequence[SlabRuns]) -> tuple[object, ...]:
     return tuple(sorted(found, key=repr))
 
 
+@dataclass(frozen=True)
+class _At:
+    """Paper point of a model position `x_mm` along a run's bars from a point on its band."""
+
+    k: float
+    direction: XY
+    base: XY
+
+    def __call__(self, x_mm: float, offset: XY | None = None) -> Point:
+        ox, oy = self.base if offset is None else offset
+        return (ox + x_mm * self.direction[0]) * self.k, (oy + x_mm * self.direction[1]) * self.k
+
+
+@dataclass(frozen=True)
+class _Label:
+    id: str
+    text: str
+    targets: tuple[Point, ...]  # points on the bar(s) it may point at, best first
+    exact_first: bool = False  # a panel tag tries its own point before moving
+
+
 class _Floor:
     def __init__(
         self,
@@ -102,10 +133,15 @@ class _Floor:
         self.storey_id, self.slabs = group[0]
         self.k = 1 / PLAN_SCALE
         self.items: list[Item] = []
-        self.boxes: list[tuple[float, float, float, float]] = []  # every text placed
+        self.board = Board()  # every line and text placed, for the labels to avoid
+        self.labels: list[_Label] = []
 
     def _p(self, x_mm: float, y_mm: float) -> Point:
         return x_mm * self.k, y_mm * self.k
+
+    def _put(self, item: Item) -> None:
+        self.items.append(item)
+        self.board.add(item)
 
     def drawing(self) -> Drawing:
         storeys = list(self.project.storeys)
@@ -125,6 +161,8 @@ class _Floor:
         self._outlines()
         for slabs in self.slabs:
             self._runs(slabs)
+        for label in self.labels:
+            self._free(label)
         cover = self.project.settings.covers.slab_mm
         m = code_inputs(self.project, self.code).section_materials()
         notes = (
@@ -146,43 +184,37 @@ class _Floor:
 
     # --- background ---------------------------------------------------------------------
 
-    def _text(self, text: Text) -> None:
-        self.items.append(text)
-        self.boxes.append(text.box())
-
     def _outlines(self) -> None:
         hidden = set(self.project.view.hidden_grid_ids)
         for grid in self.project.grids:
             if grid.id in hidden:
                 continue
             for line in grid_geometry(grid).lines:
-                a, b = (
-                    self._p(line.start.x_mm, line.start.y_mm),
-                    self._p(line.end.x_mm, line.end.y_mm),
-                )
+                a = self._p(line.start.x_mm, line.start.y_mm)
+                b = self._p(line.end.x_mm, line.end.y_mm)
                 key = f"{grid.id}:{line.label}"
-                self.items.append(Polyline(f"grid:{key}", "grid", (a, b)))
+                self._put(Polyline(f"grid:{key}", "grid", (a, b)))
                 d = line.direction
-                for end, p, sign in (("start", a, -1), ("end", b, 1)):
-                    centre = (p[0] + sign * d.x * BUBBLE_mm, p[1] + sign * d.y * BUBBLE_mm)
+                for end, q, sign in (("start", a, -1), ("end", b, 1)):
+                    centre = (q[0] + sign * d.x * BUBBLE_mm, q[1] + sign * d.y * BUBBLE_mm)
+                    bubble = Circle(f"grid-bubble:{key}:{end}", "grid", centre, BUBBLE_mm, False)
                     base = (centre[0], centre[1] - LABEL_HEIGHT_mm / 2)
-                    self._text(Text(f"grid-label:{key}:{end}", line.label, base, anchor="middle"))
+                    self._put(bubble)
+                    self._put(Text(f"grid-label:{key}:{end}", line.label, base, anchor="middle"))
         columns, beams = element_plans(self.project)
         for c in columns:
             if self.storey_id in c.storey_ids:
                 points = tuple(self._p(q.x_mm, q.y_mm) for q in c.outline)
-                self.items.append(Polyline(f"column:{c.column.id}", "outline", points, closed=True))
+                self._put(Polyline(f"column:{c.column.id}", "outline", points, closed=True))
         for plan in beams:
             if plan.beam.storey_id == self.storey_id:
                 points = tuple(self._p(q.x_mm, q.y_mm) for q in plan.outline)
-                self.items.append(Polyline(f"beam:{plan.beam.id}", "outline", points, closed=True))
+                self._put(Polyline(f"beam:{plan.beam.id}", "outline", points, closed=True))
         for w in wall_plans(self.project):
             if self.storey_id in w.storey_ids:
                 for n, ring in enumerate(w.outlines, start=1):
                     points = tuple(self._p(q.x_mm, q.y_mm) for q in ring)
-                    self.items.append(
-                        Polyline(f"wall:{w.wall.id}:{n}", "outline", points, closed=True)
-                    )
+                    self._put(Polyline(f"wall:{w.wall.id}:{n}", "outline", points, closed=True))
         elements = {e.id: e for e in self.project.elements}
         for s in self.slabs:
             slab = elements[s.slab_id]
@@ -192,14 +224,7 @@ class _Floor:
                 tag = label_point(polygon)
                 text = f"{slab.id} – {slab.thickness_mm:g} thk"
                 at = self._p(tag.x_mm, tag.y_mm)
-                self._text(
-                    Text(
-                        f"tag:{slab.id}",
-                        text,
-                        (at[0], at[1] - LABEL_HEIGHT_mm / 2),
-                        anchor="middle",
-                    )
-                )
+                self._free(_Label(f"tag:{slab.id}", text, (at,), exact_first=True))
 
     def _polygon(self, slab: Slab) -> tuple[PlanPoint, ...]:
         if slab.cantilever is not None:
@@ -213,38 +238,58 @@ class _Floor:
 
     def _runs(self, slabs: SlabRuns) -> None:
         counted: dict[str, int] = {}
-        for run in slabs.runs:
+        drawn: list[tuple[str, str, SlabBarRun, _At]] = []
+        for run in slabs.runs:  # bars and zone dimensions first: the range lines avoid them
             base = f"{slabs.slab_id}:{run.location}:{run.role}"
             counted[base] = counted.get(base, 0) + 1
-            self._run(f"{base}:{counted[base]}", run, counted[base] - 1)
+            key = f"{base}:{counted[base]}"
+            drawn.append((base, key, run, self._bar(key, run, counted[base] - 1)))
+        corners: dict[str, list[tuple[str, tuple[Point, ...]]]] = {}
+        for base, key, run, at in drawn:
+            text, targets = self._range(key, run, at)
+            if run.role == "torsion":  # one label per corner (founder)
+                corners.setdefault(base, []).append((text, targets))
+            else:
+                self.labels.append(_Label(f"label:{key}", text, targets))
+        for base, parts in corners.items():
+            text = " / ".join(dict.fromkeys(t for t, _ in parts))
+            targets = tuple(p for _, points in parts for p in points)
+            self.labels.append(_Label(f"label:{base}", text, targets))
 
-    def _run(self, key: str, run: SlabBarRun, ordinal: int) -> None:
+    def _bar(self, key: str, run: SlabBarRun, ordinal: int) -> "_At":
+        """Draw a run's typical bar and its top-bar zones; where it lies."""
+        (dx, dy), (b0, b1), _ = placed(run)
+        start = BOTTOM_AT if run.role in ("bottom", "distribution") else ACROSS_AT
+        first = min(start + SPREAD * ordinal, 0.95)
+        for t in (first, *(min(first + d, 0.95) for d in BAR_OTHERS)):  # clear of the tags
+            at = _At(self.k, (dx, dy), (b0[0] + t * (b1[0] - b0[0]), b0[1] + t * (b1[1] - b0[1])))
+            a, b = at(run.x_start_mm), at(run.x_end_mm)
+            if not self.board.crosses_area((a, b)):
+                break
+        self._put(Polyline(f"bar:{key}", "bar", (a, b), dashed=run.role == "top"))
+        if run.role == "top" and run.face_mm is not None:
+            self._zones(key, run, at)
+        return at
+
+    def _range(self, key: str, run: SlabBarRun, at: "_At") -> tuple[str, tuple[Point, ...]]:
+        """The range line across the band where it crosses no figure; the label and the
+        points on the bar it may point at."""
         (dx, dy), (b0, b1), spacing = placed(run)
-        t = min(0.5 + SPREAD * ordinal, 0.95)
-        base = (b0[0] + t * (b1[0] - b0[0]), b0[1] + t * (b1[1] - b0[1]))
-
-        def at(x_mm: float, offset: XY = base) -> Point:
-            return self._p(offset[0] + x_mm * dx, offset[1] + x_mm * dy)
-
-        a, b = at(run.x_start_mm), at(run.x_end_mm)
-        self.items.append(Polyline(f"bar:{key}", "bar", (a, b), dashed=run.role == "top"))
-        middle = (run.x_start_mm + run.x_end_mm) / 2
-        r0, r1 = at(middle, b0), at(middle, b1)
-        self.items.append(Polyline(f"range:{key}", "dimension", (r0, r1)))
+        first = TOP_RANGE_AT if run.face_mm is not None else RANGE_AT
+        for f in (first, *RANGE_OTHERS):
+            cross = run.x_start_mm + f * (run.x_end_mm - run.x_start_mm)
+            r0, r1 = at(cross, b0), at(cross, b1)
+            if not self.board.crosses_area((r0, r1)):
+                break
+        self._put(Polyline(f"range:{key}", "dimension", (r0, r1)))
         tick = (dx * TICK_mm, dy * TICK_mm)
         for n, end in enumerate((r0, r1)):
             ends = ((end[0] - tick[0], end[1] - tick[1]), (end[0] + tick[0], end[1] + tick[1]))
-            self.items.append(Polyline(f"range-tick:{key}:{n}", "dimension", ends))
+            self._put(Polyline(f"range-tick:{key}:{n}", "dimension", ends))
         mark = self.marks.of("slab", run.letter, run.shape)
         label = f"{run.count}{run.letter}{run.shape.bar_mm:g}-{mark}-{spacing:g} {run.layer}"
-        target = at(middle)
-        text = self._free(f"label:{key}", label, target)
-        x0, y0, x1, y1 = text.box()
-        near = (min(max(target[0], x0), x1), min(max(target[1], y0), y1))
-        if math.dist(near, target) > LEADER_FROM_mm:
-            self.items.append(Leader(f"leader:{key}", (near, target)))
-        if run.role == "top" and run.face_mm is not None:
-            self._zones(key, run, at)
+        along = [run.x_start_mm + f * (run.x_end_mm - run.x_start_mm) for f in TARGETS_AT]
+        return label, (at(cross), *(at(x) for x in along))
 
     def _zones(self, key: str, run: SlabBarRun, at: Callable[[float], Point]) -> None:
         """The top-bar zone from the support face to each bar end it passes (founder)."""
@@ -252,26 +297,36 @@ class _Floor:
         face = run.face_mm
         if run.x_end_mm > face:
             text = f"{run.x_end_mm - face:.0f}"
-            self.items.append(Dimension(f"dim:{key}:far", at(face), at(run.x_end_mm), 1.5, text))
+            self._put(Dimension(f"dim:{key}:far", at(face), at(run.x_end_mm), 1.5, text))
         if run.x_start_mm < -face:
             text = f"{-face - run.x_start_mm:.0f}"
-            self.items.append(
-                Dimension(f"dim:{key}:near", at(run.x_start_mm), at(-face), 1.5, text)
-            )
+            self._put(Dimension(f"dim:{key}:near", at(run.x_start_mm), at(-face), 1.5, text))
 
-    def _free(self, item_id: str, label: str, target: Point) -> Text:
-        """The label at the first spot around `target` clear of every text placed."""
-        probe = Text(item_id, label, (0.0, 0.0))
-        for ring in _RINGS_mm:
-            for step in range(8):
-                angle = math.pi / 4 * step
-                cx, cy = target[0] + ring * math.cos(angle), target[1] + ring * math.sin(angle)
-                side = math.cos(angle)
-                anchor: Anchor = "start" if side > 0.1 else "end" if side < -0.1 else "middle"
-                base = (cx, cy if math.sin(angle) >= 0 else cy - LABEL_HEIGHT_mm)
-                text = Text(item_id, label, base, anchor=anchor)
-                box = text.box()
-                if not any(overlaps(box, other, 0.5) for other in self.boxes):
-                    self._text(text)
-                    return text
-        raise DesignInputError(f"no room for the label {label} ({probe.width_mm:.0f} mm wide)")
+    def _free(self, label: _Label) -> None:
+        """The text at the first spot around its target clear of every line and text placed,
+        with a leader (crossing no text) when it sits away from the target."""
+        spots = [(label.targets[0], 0.0, math.pi / 2)] if label.exact_first else []
+        spots += [
+            (target, ring, math.pi / 8 * step)
+            for ring in _RINGS_mm
+            for target in label.targets
+            for step in range(16)
+        ]
+        width = text_width_mm(label.text, LABEL_HEIGHT_mm)
+        for target, ring, angle in spots:
+            cx, cy = target[0] + ring * math.cos(angle), target[1] + ring * math.sin(angle)
+            side = math.cos(angle) if ring else 0.0
+            anchor: Anchor = "start" if side > 0.1 else "end" if side < -0.1 else "middle"
+            low = math.sin(angle) < 0 or not ring
+            base = (cx, cy - (LABEL_HEIGHT_mm if ring else LABEL_HEIGHT_mm / 2) * low)
+            x0 = base[0] - {"start": 0.0, "middle": 0.5, "end": 1.0}[anchor] * width
+            box = (x0, base[1], x0 + width, base[1] + LABEL_HEIGHT_mm)
+            near = (min(max(target[0], box[0]), box[2]), min(max(target[1], box[1]), box[3]))
+            leader = (near, target) if math.dist(near, target) > LEADER_FROM_mm else None
+            if self.board.clear(box, leader):
+                self._put(Text(label.id, label.text, base, anchor=anchor))
+                if leader:
+                    own = label.id.replace("label:", "leader:", 1)
+                    self._put(Leader(own if own != label.id else f"leader:{label.id}", leader))
+                return
+        raise DesignInputError(f"no room for the label {label.text} on the slab plan")

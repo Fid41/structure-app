@@ -27,12 +27,13 @@ from engine.detailing.bars import BarArrangement, parse_bars
 from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.beam_runs import BAR_LETTERS, BarRun, LineRuns, LINK_FIRST_FROM_FACE_mm
 from engine.detailing.beam_runs import line_bar_runs as runs_of
-from engine.drawings.placement import Want, place_in_rows
+from engine.drawings.placement import Board, Want, place_in_rows
 from engine.drawings.scene import (
     Circle,
     Dimension,
     Drawing,
     Item,
+    LABEL_HEIGHT_mm,
     Leader,
     Point,
     Polyline,
@@ -53,6 +54,8 @@ LARGE_SECTION_SCALE = 25  # sections over LARGE_SECTION_mm
 LARGE_SECTION_mm = 750.0
 TITLE_WIDTH_mm = 150.0  # a longer title wraps (paper mm at TITLE_HEIGHT_mm)
 TOP_ROLES = ("top", "through", "hanger")
+MAX_ROWS = 30
+_SHIFTS_mm = tuple(1.5 * n for n in range(1, 17))  # sideways tries for a label (paper)
 _SPACING = re.compile(r"@ (\d+(?:\.\d+)?)")
 _EPS = 1e-6
 
@@ -267,7 +270,8 @@ class _Beam:
             label = support_label(j)
             items.append(Polyline(f"support:{label}", "outline", box, closed=True))
             name = p.holder.element_id or label
-            items.append(Text(f"support-name:{label}", name, (x, y1 + 1.5), anchor="middle"))
+            inside = (y0 - h_max * k) / 2 - LABEL_HEIGHT_mm / 2  # in the stub below the beam
+            items.append(Text(f"support-name:{label}", name, (x, inside), anchor="middle"))
         top_labels: list[tuple[_Run, float, Point]] = []
         bottom_labels: list[tuple[_Run, float, Point]] = []
         for item in self.bars:
@@ -293,8 +297,11 @@ class _Beam:
             )
         top_y = STUB_mm * k + 6.0
         bottom_y = -(h_max + STUB_mm) * k - 6.0
-        last_top = self._labels(items, top_labels, top_y, up=True)
-        last_bottom = self._labels(items, bottom_labels, bottom_y, up=False)
+        board = Board()
+        for drawn in items:
+            board.add(drawn)
+        last_top = self._labels(items, board, top_labels, top_y, up=True)
+        last_bottom = self._labels(items, board, bottom_labels, bottom_y, up=False)
         last_top = self._extents(
             items, [b for b in self.bars if b.run.role in TOP_ROLES], last_top, 1
         )
@@ -340,27 +347,47 @@ class _Beam:
         return out
 
     def _labels(
-        self, items: list[Item], labels: list[tuple[_Run, float, Point]], y0: float, up: bool
+        self,
+        items: list[Item],
+        board: Board,
+        labels: list[tuple[_Run, float, Point]],
+        y0: float,
+        up: bool,
     ) -> float:
-        """Labels in rows from `y0` outwards with leaders to their bars; the last row's y."""
-        texts = {item.key: item.label for item, _, _ in labels}
-        wants = []
-        for item, x, _ in labels:
-            width = Text("", texts[item.key], (0.0, 0.0)).width_mm
-            wants.append(Want(item.key, x - width / 2, width))
-        placed = place_in_rows(wants)
+        """Labels in rows from `y0` outwards, each as near its bar as it fits clear of every
+        line and text (founder), with a leader crossing no text; the last row's y."""
         last = y0
-        for item, _, target in labels:
-            start, row = placed[item.key]
-            y = y0 + row * ROW_mm if up else y0 - row * ROW_mm
+        for item, x, target in sorted(labels, key=lambda lab: lab[1]):
+            text = Text(f"label:{item.key}", item.label, (0.0, 0.0))
+            width = text.width_mm
+            spot = self._spot(board, width, x, target, y0, up)
+            y = spot[1]
             last = max(last, y) if up else min(last, y)
-            text = Text(f"label:{item.key}", texts[item.key], (start, y))
-            items.append(text)
-            x0, y_lo, x1, y_hi = text.box()
-            items.append(
-                Leader(f"leader:{item.key}", (((x0 + x1) / 2, y_lo if up else y_hi), target))
-            )
+            text = replace(text, at=spot)
+            leader = Leader(f"leader:{item.key}", (self._foot(text, up), target))
+            for drawn in (text, leader):
+                items.append(drawn)
+                board.add(drawn)
         return last + (ROW_mm if up else -ROW_mm) if labels else y0
+
+    @staticmethod
+    def _foot(text: Text, up: bool) -> Point:
+        x0, y_lo, x1, y_hi = text.box()
+        return (x0 + x1) / 2, y_lo if up else y_hi
+
+    def _spot(
+        self, board: Board, width_mm: float, x: float, target: Point, y0: float, up: bool
+    ) -> Point:
+        shifts = [0.0, *(s * d for s in _SHIFTS_mm for d in (1, -1))]
+        for row in range(MAX_ROWS):
+            y = y0 + row * ROW_mm if up else y0 - row * ROW_mm
+            for shift in shifts:
+                start = x - width_mm / 2 + shift
+                box = (start, y, start + width_mm, y + LABEL_HEIGHT_mm)
+                foot = (start + width_mm / 2, y if up else y + LABEL_HEIGHT_mm)
+                if board.clear(box, (foot, target)):
+                    return start, y
+        raise DesignInputError(f"{self.line.id}: no room for a bar label on the elevation")
 
     def _extents(self, items: list[Item], bars: list[_Run], y0: float, sign: int) -> float:
         """Each bar run's extent dimensioned in rows beyond its labels; the last row's y."""

@@ -7,6 +7,8 @@ by it survives a re-design. Text widths come from the PDF's own font metrics, so
 and the PDF agree on where labels sit.
 """
 
+import itertools
+import math
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Literal
@@ -16,11 +18,14 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from engine.reports.fonts import SANS, register_fonts
 
 Point = tuple[float, float]
+Box = tuple[float, float, float, float]  # x0, y0, x1, y1
+Segment = tuple[Point, Point]
 Layer = Literal["concrete", "outline", "grid", "bar", "link", "dimension", "leader", "text"]
 Anchor = Literal["start", "middle", "end"]
 LABEL_HEIGHT_mm = 2.5  # paper mm (drafting practice)
 DIMENSION_HEIGHT_mm = 2.0
 TITLE_HEIGHT_mm = 3.5
+TEXT_GAP_mm = 0.5  # dimension figure off its line
 _DECIMALS = 2  # paper mm in the stored scene
 
 
@@ -88,6 +93,32 @@ class Dimension:
     layer: Layer = "dimension"
     type: str = "dimension"
 
+    def line(self) -> Segment:
+        """The dimension line (start and end moved `offset_mm` to the left)."""
+        nx, ny = _left(self.start, self.end)
+        o = self.offset_mm
+        return (
+            (self.start[0] + nx * o, self.start[1] + ny * o),
+            (self.end[0] + nx * o, self.end[1] + ny * o),
+        )
+
+    def text_centre(self) -> Point:
+        """Centre of the figured text: over the middle of the line, on its left side, read
+        along it (every renderer places it here)."""
+        (a, b), (nx, ny) = self.line(), _left(self.start, self.end)
+        gap = TEXT_GAP_mm + self.height_mm / 2
+        return (a[0] + b[0]) / 2 + nx * gap, (a[1] + b[1]) / 2 + ny * gap
+
+    def text_box(self) -> Box:
+        """The figured text's extent (turned with the line)."""
+        cx, cy = self.text_centre()
+        dx, dy = self.end[0] - self.start[0], self.end[1] - self.start[1]
+        length = math.hypot(dx, dy) or 1.0
+        c, s = abs(dx / length), abs(dy / length)
+        w, h = text_width_mm(self.text, self.height_mm), self.height_mm
+        half_x, half_y = (w * c + h * s) / 2, (w * s + h * c) / 2
+        return cx - half_x, cy - half_y, cx + half_x, cy + half_y
+
 
 @dataclass(frozen=True)
 class Leader:
@@ -154,6 +185,88 @@ def overlaps(one: Sequence[float], other: Sequence[float], gap_mm: float = 0.0) 
         or one[3] + gap_mm <= other[1]
         or other[3] + gap_mm <= one[1]
     )
+
+
+def _left(start: Point, end: Point) -> Point:
+    length = math.hypot(end[0] - start[0], end[1] - start[1]) or 1.0
+    return -(end[1] - start[1]) / length, (end[0] - start[0]) / length
+
+
+def segments(item: Item) -> list[Segment]:
+    """The straight pieces an item draws (texts and circles have none)."""
+    if isinstance(item, Polyline | Leader):
+        points = list(item.points)
+        if isinstance(item, Polyline) and item.closed:
+            points.append(points[0])
+        return list(itertools.pairwise(points))
+    if isinstance(item, Dimension):
+        return [item.line()]
+    return []
+
+
+def boxes(item: Item) -> list[Box]:
+    """The areas an item's texts and filled marks take (lines have none)."""
+    if isinstance(item, Text):
+        return [item.box()]
+    if isinstance(item, Dimension):
+        return [item.text_box()]
+    if isinstance(item, Circle):
+        (x, y), r = item.centre, item.radius_mm
+        return [(x - r, y - r, x + r, y + r)]
+    return []
+
+
+def segment_hits_box(segment: Segment, box: Box) -> bool:
+    """Whether a straight piece crosses or lies in a box (Liang–Barsky clipping)."""
+    (x0, y0), (x1, y1) = segment
+    dx, dy = x1 - x0, y1 - y0
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, x0 - box[0]), (dx, box[2] - x0), (-dy, y0 - box[1]), (dy, box[3] - y0)):
+        if abs(p) < 1e-12:
+            if q < 0:
+                return False
+            continue
+        r = q / p
+        if p < 0:
+            t0 = max(t0, r)
+        else:
+            t1 = min(t1, r)
+        if t0 > t1:
+            return False
+    return True
+
+
+def clashes(view: View, gap_mm: float = 0.0) -> list[tuple[str, str]]:
+    """Every text (labels, tags, dimension figures, bubbles) that overlaps another text or
+    mark, or that a line crosses, apart from its own leader, dimension line or bubble."""
+    found: list[tuple[str, str]] = []
+    marks = [(i.id, b) for i in view.items for b in boxes(i)]
+    lines = [(i.id, s) for i in view.items for s in segments(i)]
+    for n, (a, box) in enumerate(marks):
+        for b, other in marks[n + 1 :]:
+            if _owned(a, b) or _owned(b, a):
+                continue
+            if overlaps(box, other, gap_mm) and (_text(a) or _text(b)):
+                found.append((a, b))
+        if not _text(a):
+            continue
+        for b, s in lines:
+            if not _owned(a, b) and segment_hits_box(s, box):
+                found.append((a, b))
+    return found
+
+
+def _text(item_id: str) -> bool:
+    return not item_id.split(":")[0].endswith(("bar", "bubble")) and ":bar:" not in item_id
+
+
+def _owned(text_id: str, other_id: str) -> bool:
+    """The leader of a label or tag, the line of a dimension, the bubble of a grid label."""
+    if text_id == other_id:
+        return True
+    own = text_id.replace("label:", "leader:", 1) if "label:" in text_id else f"leader:{text_id}"
+    bubble = text_id.replace("grid-label:", "grid-bubble:", 1)
+    return other_id in (own, bubble)
 
 
 def wrap(text: str, height_mm: float, width_mm: float) -> tuple[str, ...]:

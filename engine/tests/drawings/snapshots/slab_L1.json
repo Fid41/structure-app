@@ -22,6 +22,396 @@
    "scale": 100,
    "items": [
     {
+     "id": "grid:G1:A",
+     "layer": "grid",
+     "points": [
+      [
+       0.0,
+       -15.0
+      ],
+      [
+       0.0,
+       105.0
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "grid-bubble:G1:A:start",
+     "layer": "grid",
+     "centre": [
+      0.0,
+      -18.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:A:start",
+     "text": "A",
+     "at": [
+      0.0,
+      -19.25
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid-bubble:G1:A:end",
+     "layer": "grid",
+     "centre": [
+      0.0,
+      108.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:A:end",
+     "text": "A",
+     "at": [
+      0.0,
+      106.75
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid:G1:B",
+     "layer": "grid",
+     "points": [
+      [
+       60.0,
+       -15.0
+      ],
+      [
+       60.0,
+       105.0
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "grid-bubble:G1:B:start",
+     "layer": "grid",
+     "centre": [
+      60.0,
+      -18.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:B:start",
+     "text": "B",
+     "at": [
+      60.0,
+      -19.25
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid-bubble:G1:B:end",
+     "layer": "grid",
+     "centre": [
+      60.0,
+      108.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:B:end",
+     "text": "B",
+     "at": [
+      60.0,
+      106.75
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid:G1:C",
+     "layer": "grid",
+     "points": [
+      [
+       120.0,
+       -15.0
+      ],
+      [
+       120.0,
+       105.0
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "grid-bubble:G1:C:start",
+     "layer": "grid",
+     "centre": [
+      120.0,
+      -18.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:C:start",
+     "text": "C",
+     "at": [
+      120.0,
+      -19.25
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid-bubble:G1:C:end",
+     "layer": "grid",
+     "centre": [
+      120.0,
+      108.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:C:end",
+     "text": "C",
+     "at": [
+      120.0,
+      106.75
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid:G1:1",
+     "layer": "grid",
+     "points": [
+      [
+       -15.0,
+       0.0
+      ],
+      [
+       135.0,
+       0.0
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "grid-bubble:G1:1:start",
+     "layer": "grid",
+     "centre": [
+      -18.0,
+      0.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:1:start",
+     "text": "1",
+     "at": [
+      -18.0,
+      -1.25
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid-bubble:G1:1:end",
+     "layer": "grid",
+     "centre": [
+      138.0,
+      0.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:1:end",
+     "text": "1",
+     "at": [
+      138.0,
+      -1.25
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid:G1:2",
+     "layer": "grid",
+     "points": [
+      [
+       -15.0,
+       45.0
+      ],
+      [
+       135.0,
+       45.0
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "grid-bubble:G1:2:start",
+     "layer": "grid",
+     "centre": [
+      -18.0,
+      45.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:2:start",
+     "text": "2",
+     "at": [
+      -18.0,
+      43.75
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid-bubble:G1:2:end",
+     "layer": "grid",
+     "centre": [
+      138.0,
+      45.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:2:end",
+     "text": "2",
+     "at": [
+      138.0,
+      43.75
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid:G1:3",
+     "layer": "grid",
+     "points": [
+      [
+       -15.0,
+       90.0
+      ],
+      [
+       135.0,
+       90.0
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "grid-bubble:G1:3:start",
+     "layer": "grid",
+     "centre": [
+      -18.0,
+      90.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:3:start",
+     "text": "3",
+     "at": [
+      -18.0,
+      88.75
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "grid-bubble:G1:3:end",
+     "layer": "grid",
+     "centre": [
+      138.0,
+      90.0
+     ],
+     "radius_mm": 3.0,
+     "filled": false,
+     "type": "circle"
+    },
+    {
+     "id": "grid-label:G1:3:end",
+     "text": "3",
+     "at": [
+      138.0,
+      88.75
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
      "id": "column:C1",
      "layer": "outline",
      "points": [
@@ -603,11 +993,11 @@
      "layer": "bar",
      "points": [
       [
-       30.0,
+       18.66,
        -0.9
       ],
       [
-       30.0,
+       18.66,
        46.2
       ]
      ],
@@ -616,164 +1006,21 @@
      "type": "polyline"
     },
     {
-     "id": "range:S1:x_span:bottom:1",
-     "layer": "dimension",
-     "points": [
-      [
-       1.65,
-       22.65
-      ],
-      [
-       58.35,
-       22.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:x_span:bottom:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       1.65,
-       21.65
-      ],
-      [
-       1.65,
-       23.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:x_span:bottom:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       58.35,
-       21.65
-      ],
-      [
-       58.35,
-       23.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:x_span:bottom:1",
-     "text": "20Y10-S01-300 B1",
-     "at": [
-      32.12,
-      24.77
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S1:x_span:bottom:1",
-     "points": [
-      [
-       32.12,
-       24.77
-      ],
-      [
-       30.0,
-       22.65
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "bar:S1:y_span:bottom:1",
      "layer": "bar",
      "points": [
       [
        61.2,
-       22.5
+       14.16
       ],
       [
        -0.9,
-       22.5
+       14.16
       ]
      ],
      "closed": false,
      "dashed": false,
      "type": "polyline"
-    },
-    {
-     "id": "range:S1:y_span:bottom:1",
-     "layer": "dimension",
-     "points": [
-      [
-       30.15,
-       1.65
-      ],
-      [
-       30.15,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:y_span:bottom:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       31.15,
-       1.65
-      ],
-      [
-       29.15,
-       1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:y_span:bottom:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       31.15,
-       43.35
-      ],
-      [
-       29.15,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:y_span:bottom:1",
-     "text": "15Y10-S02-300 B2",
-     "at": [
-      28.03,
-      24.62
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "bar:S1:edge_B1_top:top:1",
@@ -791,70 +1038,6 @@
      "closed": false,
      "dashed": true,
      "type": "polyline"
-    },
-    {
-     "id": "range:S1:edge_B1_top:top:1",
-     "layer": "dimension",
-     "points": [
-      [
-       1.65,
-       3.5
-      ],
-      [
-       58.35,
-       3.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:edge_B1_top:top:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       1.65,
-       2.5
-      ],
-      [
-       1.65,
-       4.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:edge_B1_top:top:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       58.35,
-       2.5
-      ],
-      [
-       58.35,
-       4.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:edge_B1_top:top:1",
-     "text": "20Y10-S03-300 T1",
-     "at": [
-      31.5,
-      3.5
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "dim:S1:edge_B1_top:top:1:far",
@@ -890,70 +1073,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S1:corner_B1_B9:torsion:1",
-     "layer": "dimension",
-     "points": [
-      [
-       50.35,
-       4.62
-      ],
-      [
-       58.35,
-       4.62
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:corner_B1_B9:torsion:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       50.35,
-       3.62
-      ],
-      [
-       50.35,
-       5.62
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:corner_B1_B9:torsion:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       58.35,
-       3.62
-      ],
-      [
-       58.35,
-       5.62
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:corner_B1_B9:torsion:1",
-     "text": "8Y10-S09-300 T1+B1",
-     "at": [
-      55.85,
-      4.62
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S1:corner_B1_B9:torsion:2",
      "layer": "bar",
      "points": [
@@ -971,70 +1090,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S1:corner_B1_B9:torsion:2",
-     "layer": "dimension",
-     "points": [
-      [
-       54.93,
-       1.65
-      ],
-      [
-       54.93,
-       9.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:corner_B1_B9:torsion:2:0",
-     "layer": "dimension",
-     "points": [
-      [
-       55.93,
-       1.65
-      ],
-      [
-       53.93,
-       1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:corner_B1_B9:torsion:2:1",
-     "layer": "dimension",
-     "points": [
-      [
-       55.93,
-       9.65
-      ],
-      [
-       53.93,
-       9.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:corner_B1_B9:torsion:2",
-     "text": "8Y10-S10-300 T2+B2",
-     "at": [
-      55.99,
-      7.67
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S1:edge_B9:top:1",
      "layer": "bar",
      "points": [
@@ -1050,70 +1105,6 @@
      "closed": false,
      "dashed": true,
      "type": "polyline"
-    },
-    {
-     "id": "range:S1:edge_B9:top:1",
-     "layer": "dimension",
-     "points": [
-      [
-       60.0,
-       1.65
-      ],
-      [
-       60.0,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:edge_B9:top:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       61.0,
-       1.65
-      ],
-      [
-       59.0,
-       1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S1:edge_B9:top:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       61.0,
-       43.35
-      ],
-      [
-       59.0,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:edge_B9:top:1",
-     "text": "8Y10-S04-300 T2",
-     "at": [
-      58.94,
-      18.94
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "dim:S1:edge_B9:top:1:far",
@@ -1162,6 +1153,543 @@
      ],
      "closed": false,
      "dashed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "dim:S1:edge_B9:top:2:far",
+     "start": [
+      58.85,
+      27.5
+     ],
+     "end": [
+      49.85,
+      27.5
+     ],
+     "offset_mm": 1.5,
+     "text": "900",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:S1:edge_B9:top:2:near",
+     "start": [
+      70.15,
+      27.5
+     ],
+     "end": [
+      61.15,
+      27.5
+     ],
+     "offset_mm": 1.5,
+     "text": "900",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "bar:S1:edge_B3:top:1",
+     "layer": "bar",
+     "points": [
+      [
+       30.0,
+       59.65
+      ],
+      [
+       30.0,
+       30.35
+      ]
+     ],
+     "closed": false,
+     "dashed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "dim:S1:edge_B3:top:1:far",
+     "start": [
+      30.0,
+      43.85
+     ],
+     "end": [
+      30.0,
+      30.35
+     ],
+     "offset_mm": 1.5,
+     "text": "1350",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:S1:edge_B3:top:1:near",
+     "start": [
+      30.0,
+      59.65
+     ],
+     "end": [
+      30.0,
+      46.15
+     ],
+     "offset_mm": 1.5,
+     "text": "1350",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "bar:S1:edge_B3:top:2",
+     "layer": "bar",
+     "points": [
+      [
+       23.2,
+       52.9
+      ],
+      [
+       23.2,
+       37.1
+      ]
+     ],
+     "closed": false,
+     "dashed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "dim:S1:edge_B3:top:2:far",
+     "start": [
+      23.2,
+      43.85
+     ],
+     "end": [
+      23.2,
+      37.1
+     ],
+     "offset_mm": 1.5,
+     "text": "675",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:S1:edge_B3:top:2:near",
+     "start": [
+      23.2,
+      52.9
+     ],
+     "end": [
+      23.2,
+      46.15
+     ],
+     "offset_mm": 1.5,
+     "text": "675",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "bar:S1:corner_B3_B7:torsion:1",
+     "layer": "bar",
+     "points": [
+      [
+       5.65,
+       45.0
+      ],
+      [
+       5.65,
+       34.85
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S1:corner_B3_B7:torsion:2",
+     "layer": "bar",
+     "points": [
+      [
+       -0.9,
+       38.39
+      ],
+      [
+       10.15,
+       38.39
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S1:edge_B7_top:top:1",
+     "layer": "bar",
+     "points": [
+      [
+       -0.9,
+       22.5
+      ],
+      [
+       10.15,
+       22.5
+      ]
+     ],
+     "closed": false,
+     "dashed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "dim:S1:edge_B7_top:top:1:far",
+     "start": [
+      1.15,
+      22.5
+     ],
+     "end": [
+      10.15,
+      22.5
+     ],
+     "offset_mm": 1.5,
+     "text": "900",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "bar:S1:corner_B7_B1:torsion:1",
+     "layer": "bar",
+     "points": [
+      [
+       -0.9,
+       5.65
+      ],
+      [
+       10.15,
+       5.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S1:corner_B7_B1:torsion:2",
+     "layer": "bar",
+     "points": [
+      [
+       6.61,
+       -0.9
+      ],
+      [
+       6.61,
+       10.15
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S1:x_span:bottom:1",
+     "layer": "dimension",
+     "points": [
+      [
+       1.65,
+       27.36
+      ],
+      [
+       58.35,
+       27.36
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:x_span:bottom:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       1.65,
+       26.36
+      ],
+      [
+       1.65,
+       28.36
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:x_span:bottom:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       58.35,
+       26.36
+      ],
+      [
+       58.35,
+       28.36
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S1:y_span:bottom:1",
+     "layer": "dimension",
+     "points": [
+      [
+       56.23,
+       1.65
+      ],
+      [
+       56.23,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:y_span:bottom:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       57.23,
+       1.65
+      ],
+      [
+       55.23,
+       1.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:y_span:bottom:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       57.23,
+       43.35
+      ],
+      [
+       55.23,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S1:edge_B1_top:top:1",
+     "layer": "dimension",
+     "points": [
+      [
+       1.65,
+       7.2
+      ],
+      [
+       58.35,
+       7.2
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:edge_B1_top:top:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       1.65,
+       6.2
+      ],
+      [
+       1.65,
+       8.2
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:edge_B1_top:top:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       58.35,
+       6.2
+      ],
+      [
+       58.35,
+       8.2
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S1:corner_B1_B9:torsion:1",
+     "layer": "dimension",
+     "points": [
+      [
+       50.35,
+       5.73
+      ],
+      [
+       58.35,
+       5.73
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:corner_B1_B9:torsion:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       50.35,
+       4.73
+      ],
+      [
+       50.35,
+       6.73
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:corner_B1_B9:torsion:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       58.35,
+       4.73
+      ],
+      [
+       58.35,
+       6.73
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S1:corner_B1_B9:torsion:2",
+     "layer": "dimension",
+     "points": [
+      [
+       53.91,
+       1.65
+      ],
+      [
+       53.91,
+       9.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:corner_B1_B9:torsion:2:0",
+     "layer": "dimension",
+     "points": [
+      [
+       54.91,
+       1.65
+      ],
+      [
+       52.91,
+       1.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:corner_B1_B9:torsion:2:1",
+     "layer": "dimension",
+     "points": [
+      [
+       54.91,
+       9.65
+      ],
+      [
+       52.91,
+       9.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S1:edge_B9:top:1",
+     "layer": "dimension",
+     "points": [
+      [
+       43.91,
+       1.65
+      ],
+      [
+       43.91,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:edge_B9:top:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       44.91,
+       1.65
+      ],
+      [
+       42.91,
+       1.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S1:edge_B9:top:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       44.91,
+       43.35
+      ],
+      [
+       42.91,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
      "type": "polyline"
     },
     {
@@ -1216,78 +1744,16 @@
      "type": "polyline"
     },
     {
-     "id": "label:S1:edge_B9:top:2",
-     "text": "7Y10-S05-300 T2",
-     "at": [
-      61.5,
-      27.5
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "dim:S1:edge_B9:top:2:far",
-     "start": [
-      58.85,
-      27.5
-     ],
-     "end": [
-      49.85,
-      27.5
-     ],
-     "offset_mm": 1.5,
-     "text": "900",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "dim:S1:edge_B9:top:2:near",
-     "start": [
-      70.15,
-      27.5
-     ],
-     "end": [
-      61.15,
-      27.5
-     ],
-     "offset_mm": 1.5,
-     "text": "900",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "bar:S1:edge_B3:top:1",
-     "layer": "bar",
-     "points": [
-      [
-       30.0,
-       59.65
-      ],
-      [
-       30.0,
-       30.35
-      ]
-     ],
-     "closed": false,
-     "dashed": true,
-     "type": "polyline"
-    },
-    {
      "id": "range:S1:edge_B3:top:1",
      "layer": "dimension",
      "points": [
       [
        58.35,
-       45.0
+       32.69
       ],
       [
        1.65,
-       45.0
+       32.69
       ]
      ],
      "closed": false,
@@ -1300,11 +1766,11 @@
      "points": [
       [
        58.35,
-       46.0
+       33.69
       ],
       [
        58.35,
-       44.0
+       31.69
       ]
      ],
      "closed": false,
@@ -1317,77 +1783,15 @@
      "points": [
       [
        1.65,
-       46.0
+       33.69
       ],
       [
        1.65,
-       44.0
+       31.69
       ]
      ],
      "closed": false,
      "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:edge_B3:top:1",
-     "text": "10Y12-S06-300 T1",
-     "at": [
-      31.5,
-      45.0
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "dim:S1:edge_B3:top:1:far",
-     "start": [
-      30.0,
-      43.85
-     ],
-     "end": [
-      30.0,
-      30.35
-     ],
-     "offset_mm": 1.5,
-     "text": "1350",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "dim:S1:edge_B3:top:1:near",
-     "start": [
-      30.0,
-      59.65
-     ],
-     "end": [
-      30.0,
-      46.15
-     ],
-     "offset_mm": 1.5,
-     "text": "1350",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "bar:S1:edge_B3:top:2",
-     "layer": "bar",
-     "points": [
-      [
-       23.2,
-       52.9
-      ],
-      [
-       23.2,
-       37.1
-      ]
-     ],
-     "closed": false,
-     "dashed": true,
      "type": "polyline"
     },
     {
@@ -1442,78 +1846,16 @@
      "type": "polyline"
     },
     {
-     "id": "label:S1:edge_B3:top:2",
-     "text": "10Y12-S07-300 T1",
-     "at": [
-      22.14,
-      46.06
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "dim:S1:edge_B3:top:2:far",
-     "start": [
-      23.2,
-      43.85
-     ],
-     "end": [
-      23.2,
-      37.1
-     ],
-     "offset_mm": 1.5,
-     "text": "675",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "dim:S1:edge_B3:top:2:near",
-     "start": [
-      23.2,
-      52.9
-     ],
-     "end": [
-      23.2,
-      46.15
-     ],
-     "offset_mm": 1.5,
-     "text": "675",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "bar:S1:corner_B3_B7:torsion:1",
-     "layer": "bar",
-     "points": [
-      [
-       5.65,
-       45.0
-      ],
-      [
-       5.65,
-       34.85
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
      "id": "range:S1:corner_B3_B7:torsion:1",
      "layer": "dimension",
      "points": [
       [
        9.65,
-       39.93
+       38.91
       ],
       [
        1.65,
-       39.93
+       38.91
       ]
      ],
      "closed": false,
@@ -1526,11 +1868,11 @@
      "points": [
       [
        9.65,
-       40.93
+       39.91
       ],
       [
        9.65,
-       38.93
+       37.91
       ]
      ],
      "closed": false,
@@ -1543,41 +1885,11 @@
      "points": [
       [
        1.65,
-       40.93
+       39.91
       ],
       [
        1.65,
-       38.93
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:corner_B3_B7:torsion:1",
-     "text": "8Y10-S10-300 T1+B1",
-     "at": [
-      7.15,
-      39.93
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S1:corner_B3_B7:torsion:2",
-     "layer": "bar",
-     "points": [
-      [
-       -0.9,
-       38.39
-      ],
-      [
-       10.15,
-       38.39
+       37.91
       ]
      ],
      "closed": false,
@@ -1589,11 +1901,11 @@
      "layer": "dimension",
      "points": [
       [
-       4.62,
+       5.73,
        43.35
       ],
       [
-       4.62,
+       5.73,
        35.35
       ]
      ],
@@ -1606,11 +1918,11 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       4.73,
        43.35
       ],
       [
-       5.62,
+       6.73,
        43.35
       ]
      ],
@@ -1623,11 +1935,11 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       4.73,
        35.35
       ],
       [
-       5.62,
+       6.73,
        35.35
       ]
      ],
@@ -1636,45 +1948,15 @@
      "type": "polyline"
     },
     {
-     "id": "label:S1:corner_B3_B7:torsion:2",
-     "text": "8Y10-S09-300 T2+B2",
-     "at": [
-      3.56,
-      39.45
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S1:edge_B7_top:top:1",
-     "layer": "bar",
-     "points": [
-      [
-       -0.9,
-       22.5
-      ],
-      [
-       10.15,
-       22.5
-      ]
-     ],
-     "closed": false,
-     "dashed": true,
-     "type": "polyline"
-    },
-    {
      "id": "range:S1:edge_B7_top:top:1",
      "layer": "dimension",
      "points": [
       [
-       4.62,
+       9.27,
        43.35
       ],
       [
-       4.62,
+       9.27,
        1.65
       ]
      ],
@@ -1687,11 +1969,11 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       8.27,
        43.35
       ],
       [
-       5.62,
+       10.27,
        43.35
       ]
      ],
@@ -1704,58 +1986,12 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       8.27,
        1.65
       ],
       [
-       5.62,
+       10.27,
        1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:edge_B7_top:top:1",
-     "text": "15Y10-S08-300 T2",
-     "at": [
-      3.56,
-      23.56
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "dim:S1:edge_B7_top:top:1:far",
-     "start": [
-      1.15,
-      22.5
-     ],
-     "end": [
-      10.15,
-      22.5
-     ],
-     "offset_mm": 1.5,
-     "text": "900",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "bar:S1:corner_B7_B1:torsion:1",
-     "layer": "bar",
-     "points": [
-      [
-       -0.9,
-       5.65
-      ],
-      [
-       10.15,
-       5.65
       ]
      ],
      "closed": false,
@@ -1767,11 +2003,11 @@
      "layer": "dimension",
      "points": [
       [
-       4.62,
+       5.73,
        9.65
       ],
       [
-       4.62,
+       5.73,
        1.65
       ]
      ],
@@ -1784,11 +2020,11 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       4.73,
        9.65
       ],
       [
-       5.62,
+       6.73,
        9.65
       ]
      ],
@@ -1801,42 +2037,12 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       4.73,
        1.65
       ],
       [
-       5.62,
+       6.73,
        1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S1:corner_B7_B1:torsion:1",
-     "text": "8Y10-S09-300 T2+B2",
-     "at": [
-      5.69,
-      6.71
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S1:corner_B7_B1:torsion:2",
-     "layer": "bar",
-     "points": [
-      [
-       6.61,
-       -0.9
-      ],
-      [
-       6.61,
-       10.15
       ]
      ],
      "closed": false,
@@ -1849,11 +2055,11 @@
      "points": [
       [
        1.65,
-       4.62
+       5.73
       ],
       [
        9.65,
-       4.62
+       5.73
       ]
      ],
      "closed": false,
@@ -1866,11 +2072,11 @@
      "points": [
       [
        1.65,
-       3.62
+       4.73
       ],
       [
        1.65,
-       5.62
+       6.73
       ]
      ],
      "closed": false,
@@ -1883,11 +2089,11 @@
      "points": [
       [
        9.65,
-       3.62
+       4.73
       ],
       [
        9.65,
-       5.62
+       6.73
       ]
      ],
      "closed": false,
@@ -1895,28 +2101,15 @@
      "type": "polyline"
     },
     {
-     "id": "label:S1:corner_B7_B1:torsion:2",
-     "text": "8Y10-S09-300 T1+B1",
-     "at": [
-      5.11,
-      4.62
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S2:x_span:bottom:1",
      "layer": "bar",
      "points": [
       [
-       30.0,
+       18.66,
        43.8
       ],
       [
-       30.0,
+       18.66,
        90.9
       ]
      ],
@@ -1925,179 +2118,21 @@
      "type": "polyline"
     },
     {
-     "id": "range:S2:x_span:bottom:1",
-     "layer": "dimension",
-     "points": [
-      [
-       1.65,
-       67.35
-      ],
-      [
-       58.35,
-       67.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S2:x_span:bottom:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       1.65,
-       66.35
-      ],
-      [
-       1.65,
-       68.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S2:x_span:bottom:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       58.35,
-       66.35
-      ],
-      [
-       58.35,
-       68.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:x_span:bottom:1",
-     "text": "20Y10-S01-300 B1",
-     "at": [
-      32.12,
-      69.47
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S2:x_span:bottom:1",
-     "points": [
-      [
-       32.12,
-       69.47
-      ],
-      [
-       30.0,
-       67.35
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "bar:S2:y_span:bottom:1",
      "layer": "bar",
      "points": [
       [
        61.2,
-       67.5
+       59.16
       ],
       [
        -0.9,
-       67.5
+       59.16
       ]
      ],
      "closed": false,
      "dashed": false,
      "type": "polyline"
-    },
-    {
-     "id": "range:S2:y_span:bottom:1",
-     "layer": "dimension",
-     "points": [
-      [
-       30.15,
-       46.65
-      ],
-      [
-       30.15,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S2:y_span:bottom:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       31.15,
-       46.65
-      ],
-      [
-       29.15,
-       46.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S2:y_span:bottom:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       31.15,
-       88.35
-      ],
-      [
-       29.15,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:y_span:bottom:1",
-     "text": "15Y10-S02-300 B2",
-     "at": [
-      28.03,
-      69.62
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S2:y_span:bottom:1",
-     "points": [
-      [
-       28.03,
-       69.62
-      ],
-      [
-       30.15,
-       67.5
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
     },
     {
      "id": "bar:S2:edge_B10:top:1",
@@ -2115,70 +2150,6 @@
      "closed": false,
      "dashed": true,
      "type": "polyline"
-    },
-    {
-     "id": "range:S2:edge_B10:top:1",
-     "layer": "dimension",
-     "points": [
-      [
-       60.0,
-       46.65
-      ],
-      [
-       60.0,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S2:edge_B10:top:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       61.0,
-       46.65
-      ],
-      [
-       59.0,
-       46.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S2:edge_B10:top:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       61.0,
-       88.35
-      ],
-      [
-       59.0,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:edge_B10:top:1",
-     "text": "8Y10-S04-300 T2",
-     "at": [
-      60.0,
-      63.5
-     ],
-     "height_mm": 2.5,
-     "anchor": "middle",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "dim:S2:edge_B10:top:1:far",
@@ -2227,6 +2198,359 @@
      ],
      "closed": false,
      "dashed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "dim:S2:edge_B10:top:2:far",
+     "start": [
+      58.85,
+      72.5
+     ],
+     "end": [
+      49.85,
+      72.5
+     ],
+     "offset_mm": 1.5,
+     "text": "900",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:S2:edge_B10:top:2:near",
+     "start": [
+      70.15,
+      72.5
+     ],
+     "end": [
+      61.15,
+      72.5
+     ],
+     "offset_mm": 1.5,
+     "text": "900",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "bar:S2:corner_B10_B5:torsion:1",
+     "layer": "bar",
+     "points": [
+      [
+       60.0,
+       84.35
+      ],
+      [
+       49.85,
+       84.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S2:corner_B10_B5:torsion:2",
+     "layer": "bar",
+     "points": [
+      [
+       53.39,
+       90.9
+      ],
+      [
+       53.39,
+       79.85
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S2:edge_B5_top:top:1",
+     "layer": "bar",
+     "points": [
+      [
+       30.0,
+       90.9
+      ],
+      [
+       30.0,
+       82.1
+      ]
+     ],
+     "closed": false,
+     "dashed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "dim:S2:edge_B5_top:top:1:far",
+     "start": [
+      30.0,
+      88.85
+     ],
+     "end": [
+      30.0,
+      82.1
+     ],
+     "offset_mm": 1.5,
+     "text": "675",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "bar:S2:corner_B5_B8:torsion:1",
+     "layer": "bar",
+     "points": [
+      [
+       5.65,
+       90.9
+      ],
+      [
+       5.65,
+       79.85
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S2:corner_B5_B8:torsion:2",
+     "layer": "bar",
+     "points": [
+      [
+       -0.9,
+       83.39
+      ],
+      [
+       10.15,
+       83.39
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S2:edge_B8_top:top:1",
+     "layer": "bar",
+     "points": [
+      [
+       -0.9,
+       67.5
+      ],
+      [
+       10.15,
+       67.5
+      ]
+     ],
+     "closed": false,
+     "dashed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "dim:S2:edge_B8_top:top:1:far",
+     "start": [
+      1.15,
+      67.5
+     ],
+     "end": [
+      10.15,
+      67.5
+     ],
+     "offset_mm": 1.5,
+     "text": "900",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "bar:S2:corner_B8_B3:torsion:1",
+     "layer": "bar",
+     "points": [
+      [
+       -0.9,
+       50.65
+      ],
+      [
+       10.15,
+       50.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S2:corner_B8_B3:torsion:2",
+     "layer": "bar",
+     "points": [
+      [
+       6.61,
+       45.0
+      ],
+      [
+       6.61,
+       55.15
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S2:x_span:bottom:1",
+     "layer": "dimension",
+     "points": [
+      [
+       1.65,
+       72.06
+      ],
+      [
+       58.35,
+       72.06
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S2:x_span:bottom:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       1.65,
+       71.06
+      ],
+      [
+       1.65,
+       73.06
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S2:x_span:bottom:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       58.35,
+       71.06
+      ],
+      [
+       58.35,
+       73.06
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S2:y_span:bottom:1",
+     "layer": "dimension",
+     "points": [
+      [
+       56.23,
+       46.65
+      ],
+      [
+       56.23,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S2:y_span:bottom:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       57.23,
+       46.65
+      ],
+      [
+       55.23,
+       46.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S2:y_span:bottom:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       57.23,
+       88.35
+      ],
+      [
+       55.23,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S2:edge_B10:top:1",
+     "layer": "dimension",
+     "points": [
+      [
+       43.91,
+       46.65
+      ],
+      [
+       43.91,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S2:edge_B10:top:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       44.91,
+       46.65
+      ],
+      [
+       42.91,
+       46.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S2:edge_B10:top:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       44.91,
+       88.35
+      ],
+      [
+       42.91,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
      "type": "polyline"
     },
     {
@@ -2281,77 +2605,15 @@
      "type": "polyline"
     },
     {
-     "id": "label:S2:edge_B10:top:2",
-     "text": "7Y10-S05-300 T2",
-     "at": [
-      61.5,
-      72.5
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "dim:S2:edge_B10:top:2:far",
-     "start": [
-      58.85,
-      72.5
-     ],
-     "end": [
-      49.85,
-      72.5
-     ],
-     "offset_mm": 1.5,
-     "text": "900",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "dim:S2:edge_B10:top:2:near",
-     "start": [
-      70.15,
-      72.5
-     ],
-     "end": [
-      61.15,
-      72.5
-     ],
-     "offset_mm": 1.5,
-     "text": "900",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "bar:S2:corner_B10_B5:torsion:1",
-     "layer": "bar",
-     "points": [
-      [
-       60.0,
-       84.35
-      ],
-      [
-       49.85,
-       84.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
      "id": "range:S2:corner_B10_B5:torsion:1",
      "layer": "dimension",
      "points": [
       [
-       54.93,
+       53.91,
        80.35
       ],
       [
-       54.93,
+       53.91,
        88.35
       ]
      ],
@@ -2364,11 +2626,11 @@
      "layer": "dimension",
      "points": [
       [
-       55.93,
+       54.91,
        80.35
       ],
       [
-       53.93,
+       52.91,
        80.35
       ]
      ],
@@ -2381,42 +2643,12 @@
      "layer": "dimension",
      "points": [
       [
-       55.93,
+       54.91,
        88.35
       ],
       [
-       53.93,
+       52.91,
        88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:corner_B10_B5:torsion:1",
-     "text": "8Y10-S10-300 T2+B2",
-     "at": [
-      56.43,
-      84.35
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S2:corner_B10_B5:torsion:2",
-     "layer": "bar",
-     "points": [
-      [
-       53.39,
-       90.9
-      ],
-      [
-       53.39,
-       79.85
       ]
      ],
      "closed": false,
@@ -2429,11 +2661,11 @@
      "points": [
       [
        58.35,
-       85.38
+       84.27
       ],
       [
        50.35,
-       85.38
+       84.27
       ]
      ],
      "closed": false,
@@ -2446,11 +2678,11 @@
      "points": [
       [
        58.35,
-       86.38
+       85.27
       ],
       [
        58.35,
-       84.38
+       83.27
       ]
      ],
      "closed": false,
@@ -2463,45 +2695,15 @@
      "points": [
       [
        50.35,
-       86.38
+       85.27
       ],
       [
        50.35,
-       84.38
+       83.27
       ]
      ],
      "closed": false,
      "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:corner_B10_B5:torsion:2",
-     "text": "8Y10-S09-300 T1+B1",
-     "at": [
-      52.33,
-      86.44
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S2:edge_B5_top:top:1",
-     "layer": "bar",
-     "points": [
-      [
-       30.0,
-       90.9
-      ],
-      [
-       30.0,
-       82.1
-      ]
-     ],
-     "closed": false,
-     "dashed": true,
      "type": "polyline"
     },
     {
@@ -2510,11 +2712,11 @@
      "points": [
       [
        58.35,
-       86.5
+       82.8
       ],
       [
        1.65,
-       86.5
+       82.8
       ]
      ],
      "closed": false,
@@ -2527,11 +2729,11 @@
      "points": [
       [
        58.35,
-       87.5
+       83.8
       ],
       [
        58.35,
-       85.5
+       81.8
       ]
      ],
      "closed": false,
@@ -2544,57 +2746,11 @@
      "points": [
       [
        1.65,
-       87.5
+       83.8
       ],
       [
        1.65,
-       85.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:edge_B5_top:top:1",
-     "text": "20Y10-S03-300 T1",
-     "at": [
-      28.94,
-      82.94
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "dim:S2:edge_B5_top:top:1:far",
-     "start": [
-      30.0,
-      88.85
-     ],
-     "end": [
-      30.0,
-      82.1
-     ],
-     "offset_mm": 1.5,
-     "text": "675",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "bar:S2:corner_B5_B8:torsion:1",
-     "layer": "bar",
-     "points": [
-      [
-       5.65,
-       90.9
-      ],
-      [
-       5.65,
-       79.85
+       81.8
       ]
      ],
      "closed": false,
@@ -2607,11 +2763,11 @@
      "points": [
       [
        9.65,
-       85.38
+       84.27
       ],
       [
        1.65,
-       85.38
+       84.27
       ]
      ],
      "closed": false,
@@ -2624,11 +2780,11 @@
      "points": [
       [
        9.65,
-       86.38
+       85.27
       ],
       [
        9.65,
-       84.38
+       83.27
       ]
      ],
      "closed": false,
@@ -2641,41 +2797,11 @@
      "points": [
       [
        1.65,
-       86.38
+       85.27
       ],
       [
        1.65,
-       84.38
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:corner_B5_B8:torsion:1",
-     "text": "8Y10-S09-300 T1+B1",
-     "at": [
-      5.65,
-      86.88
-     ],
-     "height_mm": 2.5,
-     "anchor": "middle",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S2:corner_B5_B8:torsion:2",
-     "layer": "bar",
-     "points": [
-      [
-       -0.9,
-       83.39
-      ],
-      [
-       10.15,
-       83.39
+       83.27
       ]
      ],
      "closed": false,
@@ -2687,11 +2813,11 @@
      "layer": "dimension",
      "points": [
       [
-       4.62,
+       5.73,
        88.35
       ],
       [
-       4.62,
+       5.73,
        80.35
       ]
      ],
@@ -2704,11 +2830,11 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       4.73,
        88.35
       ],
       [
-       5.62,
+       6.73,
        88.35
       ]
      ],
@@ -2721,11 +2847,11 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       4.73,
        80.35
       ],
       [
-       5.62,
+       6.73,
        80.35
       ]
      ],
@@ -2734,45 +2860,15 @@
      "type": "polyline"
     },
     {
-     "id": "label:S2:corner_B5_B8:torsion:2",
-     "text": "8Y10-S09-300 T2+B2",
-     "at": [
-      3.12,
-      83.39
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S2:edge_B8_top:top:1",
-     "layer": "bar",
-     "points": [
-      [
-       -0.9,
-       67.5
-      ],
-      [
-       10.15,
-       67.5
-      ]
-     ],
-     "closed": false,
-     "dashed": true,
-     "type": "polyline"
-    },
-    {
      "id": "range:S2:edge_B8_top:top:1",
      "layer": "dimension",
      "points": [
       [
-       4.62,
+       9.27,
        88.35
       ],
       [
-       4.62,
+       9.27,
        46.65
       ]
      ],
@@ -2785,11 +2881,11 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       8.27,
        88.35
       ],
       [
-       5.62,
+       10.27,
        88.35
       ]
      ],
@@ -2802,58 +2898,12 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       8.27,
        46.65
       ],
       [
-       5.62,
+       10.27,
        46.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:edge_B8_top:top:1",
-     "text": "15Y10-S08-300 T2",
-     "at": [
-      3.56,
-      68.56
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "dim:S2:edge_B8_top:top:1:far",
-     "start": [
-      1.15,
-      67.5
-     ],
-     "end": [
-      10.15,
-      67.5
-     ],
-     "offset_mm": 1.5,
-     "text": "900",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "bar:S2:corner_B8_B3:torsion:1",
-     "layer": "bar",
-     "points": [
-      [
-       -0.9,
-       50.65
-      ],
-      [
-       10.15,
-       50.65
       ]
      ],
      "closed": false,
@@ -2865,11 +2915,11 @@
      "layer": "dimension",
      "points": [
       [
-       4.62,
+       5.73,
        54.65
       ],
       [
-       4.62,
+       5.73,
        46.65
       ]
      ],
@@ -2882,11 +2932,11 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       4.73,
        54.65
       ],
       [
-       5.62,
+       6.73,
        54.65
       ]
      ],
@@ -2899,42 +2949,12 @@
      "layer": "dimension",
      "points": [
       [
-       3.62,
+       4.73,
        46.65
       ],
       [
-       5.62,
+       6.73,
        46.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S2:corner_B8_B3:torsion:1",
-     "text": "8Y10-S09-300 T2+B2",
-     "at": [
-      6.12,
-      50.65
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S2:corner_B8_B3:torsion:2",
-     "layer": "bar",
-     "points": [
-      [
-       6.61,
-       45.0
-      ],
-      [
-       6.61,
-       55.15
       ]
      ],
      "closed": false,
@@ -2947,11 +2967,11 @@
      "points": [
       [
        1.65,
-       50.08
+       51.09
       ],
       [
        9.65,
-       50.08
+       51.09
       ]
      ],
      "closed": false,
@@ -2964,11 +2984,11 @@
      "points": [
       [
        1.65,
-       49.08
+       50.09
       ],
       [
        1.65,
-       51.08
+       52.09
       ]
      ],
      "closed": false,
@@ -2981,11 +3001,11 @@
      "points": [
       [
        9.65,
-       49.08
+       50.09
       ],
       [
        9.65,
-       51.08
+       52.09
       ]
      ],
      "closed": false,
@@ -2993,28 +3013,15 @@
      "type": "polyline"
     },
     {
-     "id": "label:S2:corner_B8_B3:torsion:2",
-     "text": "8Y10-S10-300 T1+B1",
-     "at": [
-      5.55,
-      51.14
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S3:x_span:bottom:1",
      "layer": "bar",
      "points": [
       [
-       90.0,
+       78.66,
        -0.9
       ],
       [
-       90.0,
+       78.66,
        46.2
       ]
      ],
@@ -3023,179 +3030,21 @@
      "type": "polyline"
     },
     {
-     "id": "range:S3:x_span:bottom:1",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       22.65
-      ],
-      [
-       118.35,
-       22.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:x_span:bottom:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       21.65
-      ],
-      [
-       61.65,
-       23.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:x_span:bottom:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       21.65
-      ],
-      [
-       118.35,
-       23.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:x_span:bottom:1",
-     "text": "20Y10-S01-300 B1",
-     "at": [
-      92.12,
-      24.77
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S3:x_span:bottom:1",
-     "points": [
-      [
-       92.12,
-       24.77
-      ],
-      [
-       90.0,
-       22.65
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "bar:S3:y_span:bottom:1",
      "layer": "bar",
      "points": [
       [
        120.9,
-       22.5
+       14.16
       ],
       [
        58.8,
-       22.5
+       14.16
       ]
      ],
      "closed": false,
      "dashed": false,
      "type": "polyline"
-    },
-    {
-     "id": "range:S3:y_span:bottom:1",
-     "layer": "dimension",
-     "points": [
-      [
-       89.85,
-       1.65
-      ],
-      [
-       89.85,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:y_span:bottom:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       90.85,
-       1.65
-      ],
-      [
-       88.85,
-       1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:y_span:bottom:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       90.85,
-       43.35
-      ],
-      [
-       88.85,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:y_span:bottom:1",
-     "text": "15Y10-S02-300 B2",
-     "at": [
-      87.73,
-      17.88
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S3:y_span:bottom:1",
-     "points": [
-      [
-       87.73,
-       20.38
-      ],
-      [
-       89.85,
-       22.5
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
     },
     {
      "id": "bar:S3:edge_B2_top:top:1",
@@ -3213,70 +3062,6 @@
      "closed": false,
      "dashed": true,
      "type": "polyline"
-    },
-    {
-     "id": "range:S3:edge_B2_top:top:1",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       3.5
-      ],
-      [
-       118.35,
-       3.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:edge_B2_top:top:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       2.5
-      ],
-      [
-       61.65,
-       4.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:edge_B2_top:top:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       2.5
-      ],
-      [
-       118.35,
-       4.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:edge_B2_top:top:1",
-     "text": "20Y10-S03-300 T1",
-     "at": [
-      91.5,
-      3.5
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "dim:S3:edge_B2_top:top:1:far",
@@ -3312,70 +3097,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S3:corner_B2_B11:torsion:1",
-     "layer": "dimension",
-     "points": [
-      [
-       110.35,
-       4.62
-      ],
-      [
-       118.35,
-       4.62
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:corner_B2_B11:torsion:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       110.35,
-       3.62
-      ],
-      [
-       110.35,
-       5.62
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:corner_B2_B11:torsion:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       3.62
-      ],
-      [
-       118.35,
-       5.62
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:corner_B2_B11:torsion:1",
-     "text": "8Y10-S09-300 T1+B1",
-     "at": [
-      115.85,
-      4.62
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S3:corner_B2_B11:torsion:2",
      "layer": "bar",
      "points": [
@@ -3393,70 +3114,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S3:corner_B2_B11:torsion:2",
-     "layer": "dimension",
-     "points": [
-      [
-       115.38,
-       1.65
-      ],
-      [
-       115.38,
-       9.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:corner_B2_B11:torsion:2:0",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       1.65
-      ],
-      [
-       114.38,
-       1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:corner_B2_B11:torsion:2:1",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       9.65
-      ],
-      [
-       114.38,
-       9.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:corner_B2_B11:torsion:2",
-     "text": "8Y10-S09-300 T2+B2",
-     "at": [
-      116.44,
-      7.67
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S3:edge_B11_top:top:1",
      "layer": "bar",
      "points": [
@@ -3472,70 +3129,6 @@
      "closed": false,
      "dashed": true,
      "type": "polyline"
-    },
-    {
-     "id": "range:S3:edge_B11_top:top:1",
-     "layer": "dimension",
-     "points": [
-      [
-       115.38,
-       1.65
-      ],
-      [
-       115.38,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:edge_B11_top:top:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       1.65
-      ],
-      [
-       114.38,
-       1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:edge_B11_top:top:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       43.35
-      ],
-      [
-       114.38,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:edge_B11_top:top:1",
-     "text": "15Y10-S08-300 T2",
-     "at": [
-      116.88,
-      22.5
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "dim:S3:edge_B11_top:top:1:far",
@@ -3571,70 +3164,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S3:corner_B11_B4:torsion:1",
-     "layer": "dimension",
-     "points": [
-      [
-       115.38,
-       35.35
-      ],
-      [
-       115.38,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:corner_B11_B4:torsion:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       35.35
-      ],
-      [
-       114.38,
-       35.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:corner_B11_B4:torsion:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       43.35
-      ],
-      [
-       114.38,
-       43.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:corner_B11_B4:torsion:1",
-     "text": "8Y10-S09-300 T2+B2",
-     "at": [
-      116.88,
-      39.35
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S3:corner_B11_B4:torsion:2",
      "layer": "bar",
      "points": [
@@ -3652,70 +3181,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S3:corner_B11_B4:torsion:2",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       39.93
-      ],
-      [
-       110.35,
-       39.93
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:corner_B11_B4:torsion:2:0",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       40.93
-      ],
-      [
-       118.35,
-       38.93
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:corner_B11_B4:torsion:2:1",
-     "layer": "dimension",
-     "points": [
-      [
-       110.35,
-       40.93
-      ],
-      [
-       110.35,
-       38.93
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:corner_B11_B4:torsion:2",
-     "text": "8Y10-S10-300 T1+B1",
-     "at": [
-      112.33,
-      40.99
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S3:edge_B4:top:1",
      "layer": "bar",
      "points": [
@@ -3731,70 +3196,6 @@
      "closed": false,
      "dashed": true,
      "type": "polyline"
-    },
-    {
-     "id": "range:S3:edge_B4:top:1",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       45.0
-      ],
-      [
-       61.65,
-       45.0
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:edge_B4:top:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       46.0
-      ],
-      [
-       118.35,
-       44.0
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S3:edge_B4:top:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       46.0
-      ],
-      [
-       61.65,
-       44.0
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:edge_B4:top:1",
-     "text": "10Y12-S06-300 T1",
-     "at": [
-      91.5,
-      45.0
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "dim:S3:edge_B4:top:1:far",
@@ -3843,6 +3244,531 @@
      ],
      "closed": false,
      "dashed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "dim:S3:edge_B4:top:2:far",
+     "start": [
+      83.2,
+      43.85
+     ],
+     "end": [
+      83.2,
+      37.1
+     ],
+     "offset_mm": 1.5,
+     "text": "675",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:S3:edge_B4:top:2:near",
+     "start": [
+      83.2,
+      52.9
+     ],
+     "end": [
+      83.2,
+      46.15
+     ],
+     "offset_mm": 1.5,
+     "text": "675",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "bar:S3:corner_B9_B2:torsion:1",
+     "layer": "bar",
+     "points": [
+      [
+       60.0,
+       5.65
+      ],
+      [
+       70.15,
+       5.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:S3:corner_B9_B2:torsion:2",
+     "layer": "bar",
+     "points": [
+      [
+       66.61,
+       -0.9
+      ],
+      [
+       66.61,
+       10.15
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:x_span:bottom:1",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       27.36
+      ],
+      [
+       118.35,
+       27.36
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:x_span:bottom:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       26.36
+      ],
+      [
+       61.65,
+       28.36
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:x_span:bottom:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       26.36
+      ],
+      [
+       118.35,
+       28.36
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:y_span:bottom:1",
+     "layer": "dimension",
+     "points": [
+      [
+       74.33,
+       1.65
+      ],
+      [
+       74.33,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:y_span:bottom:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       75.33,
+       1.65
+      ],
+      [
+       73.33,
+       1.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:y_span:bottom:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       75.33,
+       43.35
+      ],
+      [
+       73.33,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:edge_B2_top:top:1",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       7.2
+      ],
+      [
+       118.35,
+       7.2
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:edge_B2_top:top:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       6.2
+      ],
+      [
+       61.65,
+       8.2
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:edge_B2_top:top:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       6.2
+      ],
+      [
+       118.35,
+       8.2
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:corner_B2_B11:torsion:1",
+     "layer": "dimension",
+     "points": [
+      [
+       110.35,
+       5.73
+      ],
+      [
+       118.35,
+       5.73
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:corner_B2_B11:torsion:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       110.35,
+       4.73
+      ],
+      [
+       110.35,
+       6.73
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:corner_B2_B11:torsion:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       4.73
+      ],
+      [
+       118.35,
+       6.73
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:corner_B2_B11:torsion:2",
+     "layer": "dimension",
+     "points": [
+      [
+       114.27,
+       1.65
+      ],
+      [
+       114.27,
+       9.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:corner_B2_B11:torsion:2:0",
+     "layer": "dimension",
+     "points": [
+      [
+       115.27,
+       1.65
+      ],
+      [
+       113.27,
+       1.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:corner_B2_B11:torsion:2:1",
+     "layer": "dimension",
+     "points": [
+      [
+       115.27,
+       9.65
+      ],
+      [
+       113.27,
+       9.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:edge_B11_top:top:1",
+     "layer": "dimension",
+     "points": [
+      [
+       110.73,
+       1.65
+      ],
+      [
+       110.73,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:edge_B11_top:top:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       111.73,
+       1.65
+      ],
+      [
+       109.73,
+       1.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:edge_B11_top:top:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       111.73,
+       43.35
+      ],
+      [
+       109.73,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:corner_B11_B4:torsion:1",
+     "layer": "dimension",
+     "points": [
+      [
+       114.27,
+       35.35
+      ],
+      [
+       114.27,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:corner_B11_B4:torsion:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       115.27,
+       35.35
+      ],
+      [
+       113.27,
+       35.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:corner_B11_B4:torsion:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       115.27,
+       43.35
+      ],
+      [
+       113.27,
+       43.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:corner_B11_B4:torsion:2",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       38.91
+      ],
+      [
+       110.35,
+       38.91
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:corner_B11_B4:torsion:2:0",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       39.91
+      ],
+      [
+       118.35,
+       37.91
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:corner_B11_B4:torsion:2:1",
+     "layer": "dimension",
+     "points": [
+      [
+       110.35,
+       39.91
+      ],
+      [
+       110.35,
+       37.91
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S3:edge_B4:top:1",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       32.69
+      ],
+      [
+       61.65,
+       32.69
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:edge_B4:top:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       33.69
+      ],
+      [
+       118.35,
+       31.69
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S3:edge_B4:top:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       33.69
+      ],
+      [
+       61.65,
+       31.69
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
      "type": "polyline"
     },
     {
@@ -3897,77 +3823,15 @@
      "type": "polyline"
     },
     {
-     "id": "label:S3:edge_B4:top:2",
-     "text": "10Y12-S07-300 T1",
-     "at": [
-      82.14,
-      46.06
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "dim:S3:edge_B4:top:2:far",
-     "start": [
-      83.2,
-      43.85
-     ],
-     "end": [
-      83.2,
-      37.1
-     ],
-     "offset_mm": 1.5,
-     "text": "675",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "dim:S3:edge_B4:top:2:near",
-     "start": [
-      83.2,
-      52.9
-     ],
-     "end": [
-      83.2,
-      46.15
-     ],
-     "offset_mm": 1.5,
-     "text": "675",
-     "height_mm": 2.0,
-     "layer": "dimension",
-     "type": "dimension"
-    },
-    {
-     "id": "bar:S3:corner_B9_B2:torsion:1",
-     "layer": "bar",
-     "points": [
-      [
-       60.0,
-       5.65
-      ],
-      [
-       70.15,
-       5.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
      "id": "range:S3:corner_B9_B2:torsion:1",
      "layer": "dimension",
      "points": [
       [
-       65.08,
+       66.09,
        9.65
       ],
       [
-       65.08,
+       66.09,
        1.65
       ]
      ],
@@ -3980,11 +3844,11 @@
      "layer": "dimension",
      "points": [
       [
-       64.08,
+       65.09,
        9.65
       ],
       [
-       66.08,
+       67.09,
        9.65
       ]
      ],
@@ -3997,42 +3861,12 @@
      "layer": "dimension",
      "points": [
       [
-       64.08,
+       65.09,
        1.65
       ],
       [
-       66.08,
+       67.09,
        1.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S3:corner_B9_B2:torsion:1",
-     "text": "8Y10-S10-300 T2+B2",
-     "at": [
-      65.08,
-      0.15
-     ],
-     "height_mm": 2.5,
-     "anchor": "middle",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "bar:S3:corner_B9_B2:torsion:2",
-     "layer": "bar",
-     "points": [
-      [
-       66.61,
-       -0.9
-      ],
-      [
-       66.61,
-       10.15
       ]
      ],
      "closed": false,
@@ -4045,11 +3879,11 @@
      "points": [
       [
        61.65,
-       4.62
+       5.73
       ],
       [
        69.65,
-       4.62
+       5.73
       ]
      ],
      "closed": false,
@@ -4062,11 +3896,11 @@
      "points": [
       [
        61.65,
-       3.62
+       4.73
       ],
       [
        61.65,
-       5.62
+       6.73
       ]
      ],
      "closed": false,
@@ -4079,11 +3913,11 @@
      "points": [
       [
        69.65,
-       3.62
+       4.73
       ],
       [
        69.65,
-       5.62
+       6.73
       ]
      ],
      "closed": false,
@@ -4091,43 +3925,15 @@
      "type": "polyline"
     },
     {
-     "id": "label:S3:corner_B9_B2:torsion:2",
-     "text": "8Y10-S09-300 T1+B1",
-     "at": [
-      66.61,
-      -2.88
-     ],
-     "height_mm": 2.5,
-     "anchor": "middle",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S3:corner_B9_B2:torsion:2",
-     "points": [
-      [
-       66.61,
-       -0.38
-      ],
-      [
-       66.61,
-       4.62
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "bar:S4:x_span:bottom:1",
      "layer": "bar",
      "points": [
       [
-       90.0,
+       78.66,
        43.8
       ],
       [
-       90.0,
+       78.66,
        90.9
       ]
      ],
@@ -4136,164 +3942,21 @@
      "type": "polyline"
     },
     {
-     "id": "range:S4:x_span:bottom:1",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       67.35
-      ],
-      [
-       118.35,
-       67.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:x_span:bottom:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       66.35
-      ],
-      [
-       61.65,
-       68.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:x_span:bottom:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       66.35
-      ],
-      [
-       118.35,
-       68.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:x_span:bottom:1",
-     "text": "20Y10-S01-300 B1",
-     "at": [
-      92.12,
-      69.47
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S4:x_span:bottom:1",
-     "points": [
-      [
-       92.12,
-       69.47
-      ],
-      [
-       90.0,
-       67.35
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "bar:S4:y_span:bottom:1",
      "layer": "bar",
      "points": [
       [
        120.9,
-       67.5
+       59.16
       ],
       [
        58.8,
-       67.5
+       59.16
       ]
      ],
      "closed": false,
      "dashed": false,
      "type": "polyline"
-    },
-    {
-     "id": "range:S4:y_span:bottom:1",
-     "layer": "dimension",
-     "points": [
-      [
-       89.85,
-       46.65
-      ],
-      [
-       89.85,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:y_span:bottom:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       90.85,
-       46.65
-      ],
-      [
-       88.85,
-       46.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:y_span:bottom:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       90.85,
-       88.35
-      ],
-      [
-       88.85,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:y_span:bottom:1",
-     "text": "15Y10-S02-300 B2",
-     "at": [
-      89.85,
-      62.0
-     ],
-     "height_mm": 2.5,
-     "anchor": "middle",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "bar:S4:corner_B4_B12:torsion:1",
@@ -4313,70 +3976,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S4:corner_B4_B12:torsion:1",
-     "layer": "dimension",
-     "points": [
-      [
-       110.35,
-       50.08
-      ],
-      [
-       118.35,
-       50.08
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B4_B12:torsion:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       110.35,
-       49.08
-      ],
-      [
-       110.35,
-       51.08
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B4_B12:torsion:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       49.08
-      ],
-      [
-       118.35,
-       51.08
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:corner_B4_B12:torsion:1",
-     "text": "8Y10-S10-300 T1+B1",
-     "at": [
-      115.85,
-      50.08
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S4:corner_B4_B12:torsion:2",
      "layer": "bar",
      "points": [
@@ -4394,70 +3993,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S4:corner_B4_B12:torsion:2",
-     "layer": "dimension",
-     "points": [
-      [
-       115.38,
-       46.65
-      ],
-      [
-       115.38,
-       54.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B4_B12:torsion:2:0",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       46.65
-      ],
-      [
-       114.38,
-       46.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B4_B12:torsion:2:1",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       54.65
-      ],
-      [
-       114.38,
-       54.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:corner_B4_B12:torsion:2",
-     "text": "8Y10-S09-300 T2+B2",
-     "at": [
-      115.38,
-      53.11
-     ],
-     "height_mm": 2.5,
-     "anchor": "middle",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S4:edge_B12_top:top:1",
      "layer": "bar",
      "points": [
@@ -4473,70 +4008,6 @@
      "closed": false,
      "dashed": true,
      "type": "polyline"
-    },
-    {
-     "id": "range:S4:edge_B12_top:top:1",
-     "layer": "dimension",
-     "points": [
-      [
-       115.38,
-       46.65
-      ],
-      [
-       115.38,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:edge_B12_top:top:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       46.65
-      ],
-      [
-       114.38,
-       46.65
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:edge_B12_top:top:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       88.35
-      ],
-      [
-       114.38,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:edge_B12_top:top:1",
-     "text": "15Y10-S08-300 T2",
-     "at": [
-      116.88,
-      67.5
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "dim:S4:edge_B12_top:top:1:far",
@@ -4572,70 +4043,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S4:corner_B12_B6:torsion:1",
-     "layer": "dimension",
-     "points": [
-      [
-       115.38,
-       80.35
-      ],
-      [
-       115.38,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B12_B6:torsion:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       80.35
-      ],
-      [
-       114.38,
-       80.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B12_B6:torsion:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       116.38,
-       88.35
-      ],
-      [
-       114.38,
-       88.35
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:corner_B12_B6:torsion:1",
-     "text": "8Y10-S09-300 T2+B2",
-     "at": [
-      116.88,
-      84.35
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S4:corner_B12_B6:torsion:2",
      "layer": "bar",
      "points": [
@@ -4653,70 +4060,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S4:corner_B12_B6:torsion:2",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       85.38
-      ],
-      [
-       110.35,
-       85.38
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B12_B6:torsion:2:0",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       86.38
-      ],
-      [
-       118.35,
-       84.38
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B12_B6:torsion:2:1",
-     "layer": "dimension",
-     "points": [
-      [
-       110.35,
-       86.38
-      ],
-      [
-       110.35,
-       84.38
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:corner_B12_B6:torsion:2",
-     "text": "8Y10-S09-300 T1+B1",
-     "at": [
-      112.33,
-      86.44
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S4:edge_B6_top:top:1",
      "layer": "bar",
      "points": [
@@ -4732,70 +4075,6 @@
      "closed": false,
      "dashed": true,
      "type": "polyline"
-    },
-    {
-     "id": "range:S4:edge_B6_top:top:1",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       86.5
-      ],
-      [
-       61.65,
-       86.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:edge_B6_top:top:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       118.35,
-       87.5
-      ],
-      [
-       118.35,
-       85.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:edge_B6_top:top:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       87.5
-      ],
-      [
-       61.65,
-       85.5
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:edge_B6_top:top:1",
-     "text": "20Y10-S03-300 T1",
-     "at": [
-      91.06,
-      82.94
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
     },
     {
      "id": "dim:S4:edge_B6_top:top:1:far",
@@ -4831,70 +4110,6 @@
      "type": "polyline"
     },
     {
-     "id": "range:S4:corner_B6_B10:torsion:1",
-     "layer": "dimension",
-     "points": [
-      [
-       69.65,
-       85.38
-      ],
-      [
-       61.65,
-       85.38
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B6_B10:torsion:1:0",
-     "layer": "dimension",
-     "points": [
-      [
-       69.65,
-       86.38
-      ],
-      [
-       69.65,
-       84.38
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "range-tick:S4:corner_B6_B10:torsion:1:1",
-     "layer": "dimension",
-     "points": [
-      [
-       61.65,
-       86.38
-      ],
-      [
-       61.65,
-       84.38
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
-     "id": "label:S4:corner_B6_B10:torsion:1",
-     "text": "8Y10-S09-300 T1+B1",
-     "at": [
-      65.65,
-      88.38
-     ],
-     "height_mm": 2.5,
-     "anchor": "middle",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "bar:S4:corner_B6_B10:torsion:2",
      "layer": "bar",
      "points": [
@@ -4912,15 +4127,474 @@
      "type": "polyline"
     },
     {
+     "id": "range:S4:x_span:bottom:1",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       72.06
+      ],
+      [
+       118.35,
+       72.06
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:x_span:bottom:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       71.06
+      ],
+      [
+       61.65,
+       73.06
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:x_span:bottom:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       71.06
+      ],
+      [
+       118.35,
+       73.06
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S4:y_span:bottom:1",
+     "layer": "dimension",
+     "points": [
+      [
+       74.33,
+       46.65
+      ],
+      [
+       74.33,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:y_span:bottom:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       75.33,
+       46.65
+      ],
+      [
+       73.33,
+       46.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:y_span:bottom:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       75.33,
+       88.35
+      ],
+      [
+       73.33,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S4:corner_B4_B12:torsion:1",
+     "layer": "dimension",
+     "points": [
+      [
+       110.35,
+       51.09
+      ],
+      [
+       118.35,
+       51.09
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B4_B12:torsion:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       110.35,
+       50.09
+      ],
+      [
+       110.35,
+       52.09
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B4_B12:torsion:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       50.09
+      ],
+      [
+       118.35,
+       52.09
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S4:corner_B4_B12:torsion:2",
+     "layer": "dimension",
+     "points": [
+      [
+       114.27,
+       46.65
+      ],
+      [
+       114.27,
+       54.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B4_B12:torsion:2:0",
+     "layer": "dimension",
+     "points": [
+      [
+       115.27,
+       46.65
+      ],
+      [
+       113.27,
+       46.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B4_B12:torsion:2:1",
+     "layer": "dimension",
+     "points": [
+      [
+       115.27,
+       54.65
+      ],
+      [
+       113.27,
+       54.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S4:edge_B12_top:top:1",
+     "layer": "dimension",
+     "points": [
+      [
+       110.73,
+       46.65
+      ],
+      [
+       110.73,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:edge_B12_top:top:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       111.73,
+       46.65
+      ],
+      [
+       109.73,
+       46.65
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:edge_B12_top:top:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       111.73,
+       88.35
+      ],
+      [
+       109.73,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S4:corner_B12_B6:torsion:1",
+     "layer": "dimension",
+     "points": [
+      [
+       114.27,
+       80.35
+      ],
+      [
+       114.27,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B12_B6:torsion:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       115.27,
+       80.35
+      ],
+      [
+       113.27,
+       80.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B12_B6:torsion:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       115.27,
+       88.35
+      ],
+      [
+       113.27,
+       88.35
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S4:corner_B12_B6:torsion:2",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       84.27
+      ],
+      [
+       110.35,
+       84.27
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B12_B6:torsion:2:0",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       85.27
+      ],
+      [
+       118.35,
+       83.27
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B12_B6:torsion:2:1",
+     "layer": "dimension",
+     "points": [
+      [
+       110.35,
+       85.27
+      ],
+      [
+       110.35,
+       83.27
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S4:edge_B6_top:top:1",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       82.8
+      ],
+      [
+       61.65,
+       82.8
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:edge_B6_top:top:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       118.35,
+       83.8
+      ],
+      [
+       118.35,
+       81.8
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:edge_B6_top:top:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       83.8
+      ],
+      [
+       61.65,
+       81.8
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range:S4:corner_B6_B10:torsion:1",
+     "layer": "dimension",
+     "points": [
+      [
+       69.65,
+       84.27
+      ],
+      [
+       61.65,
+       84.27
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B6_B10:torsion:1:0",
+     "layer": "dimension",
+     "points": [
+      [
+       69.65,
+       85.27
+      ],
+      [
+       69.65,
+       83.27
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "range-tick:S4:corner_B6_B10:torsion:1:1",
+     "layer": "dimension",
+     "points": [
+      [
+       61.65,
+       85.27
+      ],
+      [
+       61.65,
+       83.27
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
+    },
+    {
      "id": "range:S4:corner_B6_B10:torsion:2",
      "layer": "dimension",
      "points": [
       [
-       65.08,
+       66.09,
        88.35
       ],
       [
-       65.08,
+       66.09,
        80.35
       ]
      ],
@@ -4933,11 +4607,11 @@
      "layer": "dimension",
      "points": [
       [
-       64.08,
+       65.09,
        88.35
       ],
       [
-       66.08,
+       67.09,
        88.35
       ]
      ],
@@ -4950,11 +4624,11 @@
      "layer": "dimension",
      "points": [
       [
-       64.08,
+       65.09,
        80.35
       ],
       [
-       66.08,
+       67.09,
        80.35
       ]
      ],
@@ -4963,17 +4637,817 @@
      "type": "polyline"
     },
     {
-     "id": "label:S4:corner_B6_B10:torsion:2",
-     "text": "8Y10-S10-300 T2+B2",
+     "id": "label:S1:x_span:bottom:1",
+     "text": "20Y10-S01-300 B1",
      "at": [
-      64.01,
-      79.83
+      20.05,
+      24.29
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S1:y_span:bottom:1",
+     "text": "15Y10-S02-300 B2",
+     "at": [
+      42.0,
+      15.55
      ],
      "height_mm": 2.5,
      "anchor": "end",
      "angle_deg": 0.0,
      "layer": "text",
      "type": "text"
+    },
+    {
+     "id": "label:S1:edge_B1_top:top:1",
+     "text": "20Y10-S03-300 T1",
+     "at": [
+      28.85,
+      -4.41
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S1:edge_B9:top:1",
+     "text": "8Y10-S04-300 T2",
+     "at": [
+      82.58,
+      15.41
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S1:edge_B9:top:1",
+     "points": [
+      [
+       82.58,
+       17.91
+      ],
+      [
+       71.49,
+       22.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S1:edge_B9:top:2",
+     "text": "7Y10-S05-300 T2",
+     "at": [
+      82.35,
+      8.74
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S1:edge_B9:top:2",
+     "points": [
+      [
+       82.35,
+       11.24
+      ],
+      [
+       66.09,
+       27.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S1:edge_B3:top:1",
+     "text": "10Y12-S06-300 T1",
+     "at": [
+      -10.0,
+      32.69
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S1:edge_B3:top:1",
+     "points": [
+      [
+       -10.0,
+       32.69
+      ],
+      [
+       30.0,
+       32.69
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S1:edge_B3:top:2",
+     "text": "10Y12-S07-300 T1",
+     "at": [
+      -4.52,
+      56.48
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S1:edge_B3:top:2",
+     "points": [
+      [
+       -4.52,
+       56.48
+      ],
+      [
+       23.2,
+       45.0
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S1:edge_B7_top:top:1",
+     "text": "15Y10-S08-300 T2",
+     "at": [
+      -1.69,
+      22.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S1:edge_B7_top:top:1",
+     "points": [
+      [
+       -1.69,
+       22.5
+      ],
+      [
+       1.31,
+       22.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S1:corner_B1_B9:torsion",
+     "text": "8Y10-S09-300 T1+B1 / 8Y10-S10-300 T2+B2",
+     "at": [
+      62.84,
+      -5.26
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S1:corner_B1_B9:torsion",
+     "points": [
+      [
+       62.84,
+       -2.76
+      ],
+      [
+       54.35,
+       5.73
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S1:corner_B3_B7:torsion",
+     "text": "8Y10-S10-300 T1+B1 / 8Y10-S09-300 T2+B2",
+     "at": [
+      -1.69,
+      38.39
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S1:corner_B7_B1:torsion",
+     "text": "8Y10-S09-300 T2+B2 / 8Y10-S09-300 T1+B1",
+     "at": [
+      -1.69,
+      5.65
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S2:x_span:bottom:1",
+     "text": "20Y10-S01-300 B1",
+     "at": [
+      20.05,
+      72.63
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S2:y_span:bottom:1",
+     "text": "15Y10-S02-300 B2",
+     "at": [
+      42.0,
+      60.55
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S2:edge_B10:top:1",
+     "text": "8Y10-S04-300 T2",
+     "at": [
+      79.98,
+      75.99
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S2:edge_B10:top:1",
+     "points": [
+      [
+       79.98,
+       75.99
+      ],
+      [
+       71.49,
+       67.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S2:edge_B10:top:2",
+     "text": "7Y10-S05-300 T2",
+     "at": [
+      42.82,
+      77.1
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S2:edge_B10:top:2",
+     "points": [
+      [
+       42.82,
+       77.1
+      ],
+      [
+       53.91,
+       72.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S2:edge_B5_top:top:1",
+     "text": "20Y10-S03-300 T1",
+     "at": [
+      31.15,
+      91.91
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S2:edge_B5_top:top:1",
+     "points": [
+      [
+       31.15,
+       91.91
+      ],
+      [
+       30.0,
+       89.14
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S2:edge_B8_top:top:1",
+     "text": "15Y10-S08-300 T2",
+     "at": [
+      -1.69,
+      67.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S2:edge_B8_top:top:1",
+     "points": [
+      [
+       -1.69,
+       67.5
+      ],
+      [
+       1.31,
+       67.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S2:corner_B10_B5:torsion",
+     "text": "8Y10-S10-300 T2+B2 / 8Y10-S09-300 T1+B1",
+     "at": [
+      62.4,
+      92.84
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S2:corner_B10_B5:torsion",
+     "points": [
+      [
+       62.4,
+       92.84
+      ],
+      [
+       53.91,
+       84.35
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S2:corner_B5_B8:torsion",
+     "text": "8Y10-S09-300 T1+B1 / 8Y10-S09-300 T2+B2",
+     "at": [
+      -1.69,
+      83.39
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S2:corner_B8_B3:torsion",
+     "text": "8Y10-S09-300 T2+B2 / 8Y10-S10-300 T1+B1",
+     "at": [
+      -1.69,
+      50.65
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S3:x_span:bottom:1",
+     "text": "20Y10-S01-300 B1",
+     "at": [
+      80.05,
+      24.29
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S3:y_span:bottom:1",
+     "text": "15Y10-S02-300 B2",
+     "at": [
+      125.48,
+      14.16
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S3:y_span:bottom:1",
+     "points": [
+      [
+       125.48,
+       14.16
+      ],
+      [
+       108.48,
+       14.16
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S3:edge_B2_top:top:1",
+     "text": "20Y10-S03-300 T1",
+     "at": [
+      130.0,
+      7.2
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S3:edge_B2_top:top:1",
+     "points": [
+      [
+       130.0,
+       7.2
+      ],
+      [
+       90.0,
+       7.2
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S3:edge_B11_top:top:1",
+     "text": "15Y10-S08-300 T2",
+     "at": [
+      121.69,
+      22.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S3:edge_B4:top:1",
+     "text": "10Y12-S06-300 T1",
+     "at": [
+      130.0,
+      32.69
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S3:edge_B4:top:1",
+     "points": [
+      [
+       130.0,
+       32.69
+      ],
+      [
+       90.0,
+       32.69
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S3:edge_B4:top:2",
+     "text": "10Y12-S07-300 T1",
+     "at": [
+      87.79,
+      60.83
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S3:edge_B4:top:2",
+     "points": [
+      [
+       87.79,
+       60.83
+      ],
+      [
+       83.2,
+       49.74
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S3:corner_B2_B11:torsion",
+     "text": "8Y10-S09-300 T1+B1 / 8Y10-S09-300 T2+B2",
+     "at": [
+      122.35,
+      3.52
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S3:corner_B2_B11:torsion",
+     "points": [
+      [
+       122.35,
+       3.52
+      ],
+      [
+       114.35,
+       3.52
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S3:corner_B11_B4:torsion",
+     "text": "8Y10-S09-300 T2+B2 / 8Y10-S10-300 T1+B1",
+     "at": [
+      121.75,
+      29.46
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S3:corner_B11_B4:torsion",
+     "points": [
+      [
+       121.75,
+       31.96
+      ],
+      [
+       118.69,
+       39.35
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S3:corner_B9_B2:torsion",
+     "text": "8Y10-S10-300 T2+B2 / 8Y10-S09-300 T1+B1",
+     "at": [
+      59.47,
+      -7.94
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S3:corner_B9_B2:torsion",
+     "points": [
+      [
+       59.47,
+       -5.44
+      ],
+      [
+       64.06,
+       5.65
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S4:x_span:bottom:1",
+     "text": "20Y10-S01-300 B1",
+     "at": [
+      50.38,
+      100.34
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S4:x_span:bottom:1",
+     "points": [
+      [
+       50.38,
+       100.34
+      ],
+      [
+       78.66,
+       72.06
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S4:y_span:bottom:1",
+     "text": "15Y10-S02-300 B2",
+     "at": [
+      125.48,
+      59.16
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S4:y_span:bottom:1",
+     "points": [
+      [
+       125.48,
+       59.16
+      ],
+      [
+       108.48,
+       59.16
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S4:edge_B12_top:top:1",
+     "text": "15Y10-S08-300 T2",
+     "at": [
+      121.69,
+      67.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S4:edge_B6_top:top:1",
+     "text": "20Y10-S03-300 T1",
+     "at": [
+      130.0,
+      82.8
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S4:edge_B6_top:top:1",
+     "points": [
+      [
+       130.0,
+       82.8
+      ],
+      [
+       90.0,
+       82.8
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S4:corner_B4_B12:torsion",
+     "text": "8Y10-S10-300 T1+B1 / 8Y10-S09-300 T2+B2",
+     "at": [
+      121.69,
+      51.61
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "label:S4:corner_B12_B6:torsion",
+     "text": "8Y10-S09-300 T2+B2 / 8Y10-S09-300 T1+B1",
+     "at": [
+      122.23,
+      78.31
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S4:corner_B12_B6:torsion",
+     "points": [
+      [
+       122.23,
+       80.81
+      ],
+      [
+       118.69,
+       84.35
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:S4:corner_B6_B10:torsion",
+     "text": "8Y10-S09-300 T1+B1 / 8Y10-S10-300 T2+B2",
+     "at": [
+      50.34,
+      119.02
+     ],
+     "height_mm": 2.5,
+     "anchor": "end",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:S4:corner_B6_B10:torsion",
+     "points": [
+      [
+       50.34,
+       119.02
+      ],
+      [
+       65.65,
+       82.06
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
     }
    ]
   }

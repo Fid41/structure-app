@@ -99,7 +99,7 @@
      "text": "C1",
      "at": [
       0.0,
-      13.5
+      -16.25
      ],
      "height_mm": 2.5,
      "anchor": "middle",
@@ -137,7 +137,7 @@
      "text": "C4",
      "at": [
       120.0,
-      13.5
+      -16.25
      ],
      "height_mm": 2.5,
      "anchor": "middle",
@@ -175,7 +175,7 @@
      "text": "C7",
      "at": [
       240.0,
-      13.5
+      -16.25
      ],
      "height_mm": 2.5,
      "anchor": "middle",
@@ -982,6 +982,34 @@
      "type": "polyline"
     },
     {
+     "id": "label:span1:through:1",
+     "text": "2Y20-B04",
+     "at": [
+      46.37,
+      18.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span1:through:1",
+     "points": [
+      [
+       52.52,
+       18.0
+      ],
+      [
+       52.52,
+       -2.6
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
      "id": "label:supportB:top:1",
      "text": "2Y20-B02",
      "at": [
@@ -1013,7 +1041,7 @@
      "id": "label:supportB:top:2",
      "text": "1Y20-B03",
      "at": [
-      127.61,
+      127.64,
       18.0
      ],
      "height_mm": 2.5,
@@ -1026,40 +1054,12 @@
      "id": "leader:supportB:top:2",
      "points": [
       [
-       133.47,
+       133.5,
        18.0
       ],
       [
        120.0,
        -1.8
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
-     "id": "label:span1:through:1",
-     "text": "2Y20-B04",
-     "at": [
-      46.37,
-      18.0
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:span1:through:1",
-     "points": [
-      [
-       52.52,
-       18.0
-      ],
-      [
-       52.52,
-       -2.6
       ]
      ],
      "layer": "leader",
@@ -1094,34 +1094,6 @@
      "type": "leader"
     },
     {
-     "id": "label:span1:bottom:1",
-     "text": "2Y20-B01",
-     "at": [
-      58.06,
-      -27.0
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:span1:bottom:1",
-     "points": [
-      [
-       63.91,
-       -24.5
-      ],
-      [
-       63.91,
-       -8.0
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "label:span1-left:link:1",
      "text": "10Y10-B05-300",
      "at": [
@@ -1144,6 +1116,34 @@
       [
        31.5,
        -4.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span1:bottom:1",
+     "text": "2Y20-B01",
+     "at": [
+      58.06,
+      -27.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span1:bottom:1",
+     "points": [
+      [
+       63.91,
+       -24.5
+      ],
+      [
+       63.91,
+       -8.0
       ]
      ],
      "layer": "leader",
@@ -1178,34 +1178,6 @@
      "type": "leader"
     },
     {
-     "id": "label:span2:bottom:1",
-     "text": "2Y20-B01",
-     "at": [
-      170.24,
-      -27.0
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:span2:bottom:1",
-     "points": [
-      [
-       176.09,
-       -24.5
-      ],
-      [
-       176.09,
-       -7.2
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "label:span2-left:link:1",
      "text": "10Y10-B05-300",
      "at": [
@@ -1228,6 +1200,34 @@
       [
        151.5,
        -4.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span2:bottom:1",
+     "text": "2Y20-B01",
+     "at": [
+      170.24,
+      -27.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span2:bottom:1",
+     "points": [
+      [
+       176.09,
+       -24.5
+      ],
+      [
+       176.09,
+       -7.2
       ]
      ],
      "layer": "leader",

@@ -18,7 +18,16 @@ from detailing.test_column_runs import designed, founded
 from engine.codes import get_code
 from engine.detailing.bbs import building_schedule
 from engine.drawings.beam import beam_drawings
-from engine.drawings.scene import Circle, Dimension, Drawing, Text, overlaps, text_width_mm, wrap
+from engine.drawings.scene import (
+    Circle,
+    Dimension,
+    Drawing,
+    Polyline,
+    Text,
+    clashes,
+    text_width_mm,
+    wrap,
+)
 from engine.model import commands as cmd
 from engine.model.project import Project
 
@@ -84,13 +93,23 @@ def test_every_bar_run_is_labelled_and_its_extent_dimensioned(
             assert dim.text == f"{(dim.end[0] - dim.start[0]) * k:.0f}"
 
 
-def test_no_two_texts_overlap(drawings: tuple[Drawing, ...]) -> None:
+def test_nothing_overlaps_in_any_view(drawings: tuple[Drawing, ...]) -> None:
+    """No label, support name, cut letter or dimension figure overlaps another text or is
+    crossed by a bar, link, outline, leader or dimension line (founder: crowding near
+    support B), apart from its own leader or line."""
     for d in drawings:
         for view in d.views:
-            texts = view.texts()
-            for a, x in enumerate(texts):
-                for y in texts[a + 1 :]:
-                    assert not overlaps(x.box(), y.box()), (d.id, x.id, y.id)
+            assert clashes(view) == [], (d.id, view.id)
+
+
+def test_support_names_sit_in_their_stubs(drawings: tuple[Drawing, ...]) -> None:
+    d = next(d for d in drawings if d.id == "beam:B1+B2")
+    items = {i.id: i for i in d.view("elevation").items}
+    name, stub = items["support-name:B"], items["support:B"]
+    assert isinstance(name, Text) and name.text == "C4" and isinstance(stub, Polyline)
+    xs, ys = [p[0] for p in stub.points], [p[1] for p in stub.points]
+    x0, y0, x1, y1 = name.box()
+    assert min(xs) < x0 < x1 < max(xs) and min(ys) < y0 < y1 < -450 / 50  # below the beam
 
 
 def test_ids_are_unique_and_semantic(drawings: tuple[Drawing, ...]) -> None:
