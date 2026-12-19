@@ -240,3 +240,44 @@ def test_strip_design_route_table_and_calc_sheet(tmp_path: Path) -> None:
     )
     assert "strip" in text and "1 m run along the wall" in text and "SP1 (Laterite)" in text
     c.post("/api/v1/project/close", headers=HEADERS)
+
+
+# --- minimum strip width (founder, before spec 26 step 6.3b-4) -------------------------------
+# A strip projects at least 150 mm beyond each wall face (practice, VERIFY): under the 200 mm
+# wall of `long_wall(20)` at least 200 + 2 × 150 = 500 mm. That light load alone would size it
+# at the wall's own width (it did: 200 mm, so its bars could not be detailed).
+
+
+def min_width_step(designed: Any) -> CalcStep:
+    steps: tuple[CalcStep, ...] = designed.result.steps
+    return next(s for s in steps if s.id == "foundation.F1.sizing.min_width")
+
+
+@pytest.mark.parametrize("code_name", ["BS8110", "EC2"])
+def test_the_engine_width_projects_150_each_side(code_name: str) -> None:
+    designed = strips(long_wall(20.0), code_name)["F1"]
+    assert designed.size_mm[1] == 500  # type: ignore[attr-defined]
+    step = min_width_step(designed)
+    assert step.check is not None and step.check.status == "pass"
+    assert step.check.limit == 500 and step.value == 500
+    assert designed.result.status == "pass"  # type: ignore[attr-defined]
+
+
+def test_an_engineer_width_narrower_fails_with_a_rechecked_widen_fix() -> None:
+    project = long_wall(20.0)
+    narrow: JsonValue = {"length_mm": None, "width_mm": 200, "thickness_mm": None}
+    given = cmd.set_property(project, ["F1"], "size", narrow).project
+    designed = strips(given)["F1"]
+    step = min_width_step(designed)
+    assert step.check is not None and step.check.status == "fail" and step.value == 200
+    fixes = designed.stored()["suggestions"]  # type: ignore[attr-defined]
+    widen = next(s for s in fixes if s["message"].startswith("Widen F1"))
+    assert widen["message"] == "Widen F1 from 200 to 500 mm (F1 then passes)"
+    assert "foundation.F1.sizing.min_width" in widen["check_ids"]
+    edit = widen["action"]
+    applied = cmd.set_property(given, edit["element_ids"], edit["field"], edit["value"]).project
+    again = strips(applied)["F1"]
+    assert again.result.status == "pass" and again.size_mm[1] == 500  # type: ignore[attr-defined]
+    one_less: JsonValue = {"length_mm": None, "width_mm": 450, "thickness_mm": None}
+    tighter = strips(cmd.set_property(project, ["F1"], "size", one_less).project)["F1"]
+    assert min_width_step(tighter).check.status == "fail"  # type: ignore[union-attr]

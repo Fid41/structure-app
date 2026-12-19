@@ -28,6 +28,10 @@ from engine.units import mm_to_m, n_to_kn, nmm_to_knm
 GROUP = "sizing"
 PLAN_STEP_mm = 50.0  # practice (founder, spec 22)
 MAX_PLAN_mm = 10_000.0  # search limit (practice)
+# A strip footing projects at least this far beyond each face of its wall (founder, spec 22:
+# practice, VERIFY), so its transverse bars work as cantilevers.
+STRIP_MIN_PROJECTION_mm = 150.0
+MIN_WIDTH_CLAUSE = "Strip footing projection (practice, founder)"
 PRESSURE_DECIMALS = 1
 KPA_PER_MPA = 1000.0  # 1 N/mm² = 1000 kN/m²
 # Default bearing note (EC2 projects); each code passes its own to `size_pad` (founder).
@@ -195,6 +199,7 @@ def size_pad(
     given_mm: tuple[float | None, float | None] = (None, None),
     clause: str = SIZING_CLAUSE,
     sized_text: str = "smallest square in 50 mm steps",
+    min_width_mm: float | None = None,
 ) -> PadSizing:
     """Plan size for a pad of `thickness_mm` (smallest square in 50 mm steps passing bearing
     and no tension, each given dimension kept), with its calc steps and ULS pressures."""
@@ -230,7 +235,7 @@ def size_pad(
         return q <= allowable_MPa and q_min >= 0
 
     given_l, given_b = given_mm
-    side = math.ceil(max(column_mm) / PLAN_STEP_mm) * PLAN_STEP_mm
+    side = math.ceil(max(*column_mm, min_width_mm or 0.0) / PLAN_STEP_mm - 1e-9) * PLAN_STEP_mm
     while side < MAX_PLAN_mm and not fits(given_l or side, given_b or side):
         side += PLAN_STEP_mm
     length, width = given_l or side, given_b or side
@@ -246,6 +251,24 @@ def size_pad(
         concrete_unit_weight_kN_per_m3,
         (clause, sized_text),
     )
+    if min_width_mm is not None:  # a wall strip: the width it needs to project 150 each side
+        wall = column_mm[1]
+        steps = (
+            *steps,
+            trace.step(
+                id=f"foundation.{element_id}.{GROUP}.min_width",
+                group=GROUP,
+                title=f"Strip width: at least {STRIP_MIN_PROJECTION_mm:g} mm beyond each wall face",
+                clause=MIN_WIDTH_CLAUSE,
+                formula="B ≥ t + 2 × projection",
+                template="B ≥ {t} + 2 × {p}",
+                values={"t": wall, "p": STRIP_MIN_PROJECTION_mm},
+                value=width,
+                unit="mm",
+                limit=min_width_mm,
+                comparator=">=",
+            ),
+        )
     uls = tuple(
         (name, pressure(length, width, n, loads.Mx_Nmm, loads.My_Nmm)) for name, n in loads.uls
     )
@@ -412,6 +435,8 @@ class PadPlan(Protocol):
     def given_mm(self) -> tuple[float | None, float | None, float | None]: ...
     @property
     def strip(self) -> bool: ...
+    @property
+    def min_width_mm(self) -> float | None: ...
 
 
 def plan_inputs(

@@ -58,6 +58,7 @@ class EC2PadInputs:
     given_bars: tuple[BarSpacing | None, BarSpacing | None] = (None, None)  # x, y
     strip: bool = False  # a 1 m run along a wall (spec 22 step 2a), as in the BS 8110 pad
     min_thickness_mm: float | None = None  # starter anchorage (spec 25 step 2c)
+    min_width_mm: float | None = None  # a wall strip: wall + 2 × the minimum projection
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,7 @@ def design_pad(inputs: EC2PadInputs, materials: EC2BeamMaterials, code: EC2) -> 
         sizing = size_pad(
             *plan_inputs(inputs, h_mm),
             sized_text=plan_text(inputs.strip),
+            min_width_mm=inputs.min_width_mm,
         )
         design = _Pad(inputs, materials, code, sizing).run()
         if design.status == "pass":

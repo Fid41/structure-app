@@ -59,6 +59,9 @@ def pad_fixes(rules: "PadRules", request: "PadRequest", failed: "PadResult") -> 
         if plan is not None:
             was, now = _plan_text((length, width)), _plan_text(plan[:2])
             message = f"Increase {fid} plan from {was} to {now} mm ({fid} then passes)"
+            if request.strip and length is None:  # a strip: only its width is the engineer's
+                was, now = f"{width:g}", f"{plan[1]:g}"
+                message = f"Widen {fid} from {was} to {now} mm ({fid} then passes)"
             found.append(fix(message, "size", _size_value(plan), now))
     if thickness is not None:
         deeper = _first(

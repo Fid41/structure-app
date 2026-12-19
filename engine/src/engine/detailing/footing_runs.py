@@ -36,6 +36,7 @@ from engine.calc_trace import CalcStep, trace
 from engine.codes.base import BarSurface, BondInput, BondLengths, DesignCode
 from engine.design.beam_designer import code_inputs
 from engine.design.errors import DesignInputError
+from engine.design.pad import STRIP_MIN_PROJECTION_mm
 from engine.design.two_column_footings import column_extent
 from engine.detailing.beam_runs import stock_pieces
 from engine.detailing.bs8666 import bend_data
@@ -331,11 +332,15 @@ class _Footing:
 
     def _mat(
         self, mat: _Mat, span_mm: float, face_mm: float, across_mm: float, axis: str,
-        segment: int = 0,
+        segment: int = 0, straight: bool = False,
     ) -> None:  # fmt: skip
         """Bars of `mat` along `span_mm`, anchored beyond the face of a support `face_mm` wide,
         spread across `across_mm` (one pad, or a length of strip), centred on the footing."""
-        bent, rule, far = self._bars_of(mat, span_mm, face_mm)
+        if straight:  # a strip no wider than its wall: no cantilever, no legs
+            bent = far = shape("00", mat.bar_mm, ("A",), A=span_mm - 2 * self.cover)
+            rule = "straight cover to cover (projection too small for a cantilever)"
+        else:
+            bent, rule, far = self._bars_of(mat, span_mm, face_mm)
         clear = across_mm - 2 * self.cover - mat.bar_mm
         edge, half = clear / 2, span_mm / 2 - self.cover
         layer, along = self._layer(mat), (-half, half)
@@ -435,11 +440,18 @@ class _Footing:
         nodes = {n.id: n for n in self.project.nodes}
         across = next((m for m in self.mats if m.axis == "y"), None)
         along = next((m for m in self.mats if m.axis == "x"), None)
+        projection = (width - wall.thickness_mm) / 2
+        straight = projection < STRIP_MIN_PROJECTION_mm - _EPS  # too short for a cantilever
+        if straight and across is not None:
+            self.warnings.append(
+                f"{self.foundation.id}: projects {projection:g} mm beyond {wall.id}, too little "
+                f"for a cantilever; transverse bars straight cover to cover at the minimum steel"
+            )
         for n, (a, b) in enumerate(zip(wall.polyline, wall.polyline[1:], strict=False)):
             p, q = nodes[a], nodes[b]
             length = math.hypot(q.x_mm - p.x_mm, q.y_mm - p.y_mm) + width
             if across is not None:
-                self._mat(across, width, wall.thickness_mm, length, "across", n)
+                self._mat(across, width, wall.thickness_mm, length, "across", n, straight)
             if along is not None:
                 self._distribution(along, length, width, n)
 

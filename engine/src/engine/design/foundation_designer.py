@@ -24,6 +24,7 @@ from engine.design.pad import (
     Mat,
     PadLoads,
     PadSoil,
+    STRIP_MIN_PROJECTION_mm,
     STRIP_RUN_mm,
     THICKNESS_MAX_mm,
     THICKNESS_STEP_mm,
@@ -121,7 +122,12 @@ def design_foundations(
                 assert isinstance(wall, Wall)
                 section = (STRIP_RUN_mm, wall.thickness_mm)
                 loads = strip_loads(walls[wall_id], combos)
-                requests.append(PadRequest(f.id, loads, pad_soil, section, *given, strip=True))
+                least = wall.thickness_mm + 2 * STRIP_MIN_PROJECTION_mm
+                requests.append(
+                    PadRequest(
+                        f.id, loads, pad_soil, section, *given, strip=True, min_width_mm=least
+                    )
+                )
                 warnings += concentrated_reactions(project, takedown, wall)
         elif f.foundation_type in ("combined", "strap"):
             column_bases = [bases.get(s) for s in f.supports]
@@ -269,7 +275,7 @@ def _designed(
     if len(requests) > 1:
         wall = f.supports[requests.index(request)]
         steps = (_governing(f.id, wall, f.supports), *steps)
-    fixes = pad_fixes(rules, request, pad) if kind == "pad" else ()
+    fixes = pad_fixes(rules, request, pad)
     return FoundationDesign(
         f.id,
         DesignResult.from_steps(steps, tuple(s for s, _ in fixes)),

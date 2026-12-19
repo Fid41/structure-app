@@ -70,6 +70,7 @@ class PadInputs:
     # across it (column_mm = (1000, t)); transverse bars along y, distribution bars along x.
     strip: bool = False
     min_thickness_mm: float | None = None  # starter anchorage (spec 25 step 2c)
+    min_width_mm: float | None = None  # a wall strip: wall + 2 × the minimum projection
 
 
 @dataclass(frozen=True)
@@ -91,7 +92,10 @@ def design_pad(inputs: PadInputs, materials: BeamMaterials, code: BS8110) -> Pad
     design: PadDesign | None = None
     for h in thickness_candidates(given_h, inputs.soil.founding_depth_mm, inputs.min_thickness_mm):
         sizing = size_pad(
-            *plan_inputs(inputs, h), clause=BEARING_CLAUSE, sized_text=plan_text(inputs.strip)
+            *plan_inputs(inputs, h),
+            clause=BEARING_CLAUSE,
+            sized_text=plan_text(inputs.strip),
+            min_width_mm=inputs.min_width_mm,
         )
         design = _Pad(inputs, materials, code, sizing).run()
         if design.status == "pass":

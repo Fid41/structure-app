@@ -224,3 +224,25 @@ def test_combined_and_strap_bars_join_the_schedule() -> None:
         assert rows and sum(r.total for r in rows) == expected
         if kind == "strap":
             assert any(r.shape.code == "51" for r in rows)  # strap links
+
+
+def test_a_strip_as_wide_as_its_wall_gets_straight_bars_and_a_warning() -> None:
+    # the engineer's 200 mm strip under the 200 mm wall: projection 0, no cantilever, so the
+    # transverse bars run straight cover to cover, 200 - 2 × 50 = 100 long (the design fails
+    # its minimum-width check, design.test_strip); nothing raises
+    from engine.model import commands as cmd
+
+    narrow: JsonValue = {"length_mm": None, "width_mm": 200, "thickness_mm": None}
+    p = designed(cmd.set_property(long_wall(20.0), ["F1"], "size", narrow).project)
+    code = get_code(p.settings.code, p.settings.code_settings())
+    (runs,) = fr.footing_runs(p, code)
+    across = [x for x in runs.runs if x.role == "bottom"]
+    assert across and all(
+        (x.shape.code, dict(x.shape.dims)) == ("00", {"A": 100.0}) for x in across
+    )
+    assert all(x.rule.startswith("straight cover to cover") for x in across)
+    assert runs.warnings == (
+        "F1: projects 0 mm beyond W1, too little for a cantilever; transverse bars straight "
+        "cover to cover at the minimum steel",
+    )
+    building_schedule(p, code)  # the schedule builds too
