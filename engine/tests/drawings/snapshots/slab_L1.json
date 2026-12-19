@@ -4733,10 +4733,10 @@
     },
     {
      "id": "label:S1:edge_B3:top:1",
-     "text": "10Y12-S06-300 T1",
+     "text": "S06 T1",
      "at": [
-      -10.0,
-      32.69
+      29.43,
+      34.08
      ],
      "height_mm": 2.5,
      "anchor": "end",
@@ -4745,29 +4745,14 @@
      "type": "text"
     },
     {
-     "id": "leader:S1:edge_B3:top:1",
-     "points": [
-      [
-       -10.0,
-       32.69
-      ],
-      [
-       30.0,
-       32.69
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "label:S1:edge_B3:top:2",
-     "text": "10Y12-S07-300 T1",
+     "text": "S07 T1",
      "at": [
-      -4.52,
-      56.48
+      23.2,
+      54.74
      ],
      "height_mm": 2.5,
-     "anchor": "end",
+     "anchor": "middle",
      "angle_deg": 0.0,
      "layer": "text",
      "type": "text"
@@ -4776,12 +4761,12 @@
      "id": "leader:S1:edge_B3:top:2",
      "points": [
       [
-       -4.52,
-       56.48
+       23.2,
+       54.74
       ],
       [
        23.2,
-       45.0
+       49.74
       ]
      ],
      "layer": "leader",
@@ -5008,60 +4993,6 @@
      "type": "leader"
     },
     {
-     "id": "label:S2:corner_B10_B5:torsion",
-     "text": "8Y10-S10-300 T2+B2 / 8Y10-S09-300 T1+B1",
-     "at": [
-      62.4,
-      92.84
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S2:corner_B10_B5:torsion",
-     "points": [
-      [
-       62.4,
-       92.84
-      ],
-      [
-       53.91,
-       84.35
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
-     "id": "label:S2:corner_B5_B8:torsion",
-     "text": "8Y10-S09-300 T1+B1 / 8Y10-S09-300 T2+B2",
-     "at": [
-      -1.69,
-      83.39
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "label:S2:corner_B8_B3:torsion",
-     "text": "8Y10-S09-300 T2+B2 / 8Y10-S10-300 T1+B1",
-     "at": [
-      -1.69,
-      50.65
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
      "id": "label:S3:x_span:bottom:1",
      "text": "20Y10-S01-300 B1",
      "at": [
@@ -5104,31 +5035,16 @@
     },
     {
      "id": "label:S3:edge_B2_top:top:1",
-     "text": "20Y10-S03-300 T1",
+     "text": "S03 T1",
      "at": [
-      130.0,
-      7.2
+      90.57,
+      3.31
      ],
      "height_mm": 2.5,
      "anchor": "start",
      "angle_deg": 0.0,
      "layer": "text",
      "type": "text"
-    },
-    {
-     "id": "leader:S3:edge_B2_top:top:1",
-     "points": [
-      [
-       130.0,
-       7.2
-      ],
-      [
-       90.0,
-       7.2
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
     },
     {
      "id": "label:S3:edge_B11_top:top:1",
@@ -5145,31 +5061,16 @@
     },
     {
      "id": "label:S3:edge_B4:top:1",
-     "text": "10Y12-S06-300 T1",
+     "text": "S06 T1",
      "at": [
-      130.0,
-      32.69
+      89.43,
+      34.08
      ],
      "height_mm": 2.5,
-     "anchor": "start",
+     "anchor": "end",
      "angle_deg": 0.0,
      "layer": "text",
      "type": "text"
-    },
-    {
-     "id": "leader:S3:edge_B4:top:1",
-     "points": [
-      [
-       130.0,
-       32.69
-      ],
-      [
-       90.0,
-       32.69
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
     },
     {
      "id": "label:S3:edge_B4:top:2",
@@ -5200,98 +5101,14 @@
      "type": "leader"
     },
     {
-     "id": "label:S3:corner_B2_B11:torsion",
-     "text": "8Y10-S09-300 T1+B1 / 8Y10-S09-300 T2+B2",
-     "at": [
-      122.35,
-      3.52
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S3:corner_B2_B11:torsion",
-     "points": [
-      [
-       122.35,
-       3.52
-      ],
-      [
-       114.35,
-       3.52
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
-     "id": "label:S3:corner_B11_B4:torsion",
-     "text": "8Y10-S09-300 T2+B2 / 8Y10-S10-300 T1+B1",
-     "at": [
-      121.75,
-      29.46
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S3:corner_B11_B4:torsion",
-     "points": [
-      [
-       121.75,
-       31.96
-      ],
-      [
-       118.69,
-       39.35
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
-     "id": "label:S3:corner_B9_B2:torsion",
-     "text": "8Y10-S10-300 T2+B2 / 8Y10-S09-300 T1+B1",
-     "at": [
-      59.47,
-      -7.94
-     ],
-     "height_mm": 2.5,
-     "anchor": "end",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S3:corner_B9_B2:torsion",
-     "points": [
-      [
-       59.47,
-       -5.44
-      ],
-      [
-       64.06,
-       5.65
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "label:S4:x_span:bottom:1",
      "text": "20Y10-S01-300 B1",
      "at": [
-      50.38,
-      100.34
+      83.25,
+      92.57
      ],
      "height_mm": 2.5,
-     "anchor": "end",
+     "anchor": "start",
      "angle_deg": 0.0,
      "layer": "text",
      "type": "text"
@@ -5300,12 +5117,12 @@
      "id": "leader:S4:x_span:bottom:1",
      "points": [
       [
-       50.38,
-       100.34
+       83.25,
+       92.57
       ],
       [
        78.66,
-       72.06
+       81.48
       ]
      ],
      "layer": "leader",
@@ -5354,100 +5171,16 @@
     },
     {
      "id": "label:S4:edge_B6_top:top:1",
-     "text": "20Y10-S03-300 T1",
+     "text": "S03 T1",
      "at": [
-      130.0,
-      82.8
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S4:edge_B6_top:top:1",
-     "points": [
-      [
-       130.0,
-       82.8
-      ],
-      [
-       90.0,
-       82.8
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
-     "id": "label:S4:corner_B4_B12:torsion",
-     "text": "8Y10-S10-300 T1+B1 / 8Y10-S09-300 T2+B2",
-     "at": [
-      121.69,
-      51.61
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "label:S4:corner_B12_B6:torsion",
-     "text": "8Y10-S09-300 T2+B2 / 8Y10-S09-300 T1+B1",
-     "at": [
-      122.23,
-      78.31
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "leader:S4:corner_B12_B6:torsion",
-     "points": [
-      [
-       122.23,
-       80.81
-      ],
-      [
-       118.69,
-       84.35
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
-     "id": "label:S4:corner_B6_B10:torsion",
-     "text": "8Y10-S09-300 T1+B1 / 8Y10-S10-300 T2+B2",
-     "at": [
-      50.34,
-      119.02
+      88.61,
+      79.73
      ],
      "height_mm": 2.5,
      "anchor": "end",
      "angle_deg": 0.0,
      "layer": "text",
      "type": "text"
-    },
-    {
-     "id": "leader:S4:corner_B6_B10:torsion",
-     "points": [
-      [
-       50.34,
-       119.02
-      ],
-      [
-       65.65,
-       82.06
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
     }
    ]
   }
@@ -5458,9 +5191,24 @@
   "Nominal cover to slab bars: 25 mm.",
   "Concrete C30; design to BS 8110 Amd 3.",
   "Bottom bars solid, top bars dashed. B1/B2: outer/inner bottom layer; T1/T2: outer/inner top layer.",
-  "Top-bar zones dimensioned from the support face."
+  "Top-bar zones dimensioned from the support face.",
+  "Torsion reinforcement at all discontinuous corners as typical detail."
  ],
  "out_of_date": false,
  "provisional_marks": false,
- "warnings": []
+ "warnings": [],
+ "bar_key": [
+  [
+   "S06 T1",
+   "10Y12-S06-300 T1"
+  ],
+  [
+   "S07 T1",
+   "10Y12-S07-300 T1"
+  ],
+  [
+   "S03 T1",
+   "20Y10-S03-300 T1"
+  ]
+ ]
 }

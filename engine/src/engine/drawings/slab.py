@@ -57,6 +57,9 @@ TARGETS_AT = (0.4, 0.8, 0.2, 0.5, 0.3, 0.7)  # other points a label may point at
 RANGE_OTHERS = (0.08, 0.75, 0.25, 0.5, 0.85, 0.15)  # where else a range line may cross
 BAR_OTHERS = (-0.1, 0.1, -0.2, 0.2, 0.35)  # where else a typical bar may lie on its band
 LEADER_FROM_mm = 3.0  # a label further than this from its bar gets a leader
+LEADER_CAP_mm = 25.0  # VERIFY: longest leader on paper (founder); beyond it, the mark only
+MAX_MARK_ONLY = 3  # more mark-only labels than this: 1:50 recommended (founder)
+TORSION_NOTE = "Torsion reinforcement at all discontinuous corners as typical detail."
 _RINGS_mm = (1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 40.0, 55.0, 75.0, 100.0, 130.0, 170.0)
 
 
@@ -119,6 +122,7 @@ class _Label:
     text: str
     targets: tuple[Point, ...]  # points on the bar(s) it may point at, best first
     exact_first: bool = False  # a panel tag tries its own point before moving
+    short: str = ""  # mark and layer only ("S07 B1"), when the full label finds no room
 
 
 class _Floor:
@@ -135,6 +139,8 @@ class _Floor:
         self.items: list[Item] = []
         self.board = Board()  # every line and text placed, for the labels to avoid
         self.labels: list[_Label] = []
+        self.typical: set[frozenset[str]] = set()  # torsion mark sets already labelled
+        self.key: dict[str, str] = {}  # mark-only label -> full label (the bar key)
 
     def _p(self, x_mm: float, y_mm: float) -> Point:
         return x_mm * self.k, y_mm * self.k
@@ -162,10 +168,10 @@ class _Floor:
         for slabs in self.slabs:
             self._runs(slabs)
         for label in self.labels:
-            self._free(label)
+            self._place(label)
         cover = self.project.settings.covers.slab_mm
         m = code_inputs(self.project, self.code).section_materials()
-        notes = (
+        notes: tuple[str, ...] = (
             "All dimensions in mm.",
             "DO NOT SCALE – use figured dimensions.",
             f"Nominal cover to slab bars: {cover:g} mm.",
@@ -175,11 +181,17 @@ class _Floor:
             "T1/T2: outer/inner top layer.",
             "Top-bar zones dimensioned from the support face.",
         )
+        if self.typical:
+            notes += (TORSION_NOTE,)
         warnings = tuple(w for s in self.slabs for w in s.warnings)
+        if len(self.key) > MAX_MARK_ONLY:
+            warnings += (f"{title}: {len(self.key)} labels shown as marks only (see the bar key): "
+                         "1:50 recommended",)  # fmt: skip
         view = View("plan", "Plan", PLAN_SCALE, tuple(self.items))
         return Drawing(
             f"slab:{self.storey_id}", "slab", title, wrap(title, TITLE_HEIGHT_mm, TITLE_WIDTH_mm),
             members, (view,), notes, stale, self.marks.provisional, warnings,
+            tuple(self.key.items()),
         )  # fmt: skip
 
     # --- background ---------------------------------------------------------------------
@@ -224,7 +236,7 @@ class _Floor:
                 tag = label_point(polygon)
                 text = f"{slab.id} – {slab.thickness_mm:g} thk"
                 at = self._p(tag.x_mm, tag.y_mm)
-                self._free(_Label(f"tag:{slab.id}", text, (at,), exact_first=True))
+                self._place(_Label(f"tag:{slab.id}", text, (at,), exact_first=True))
 
     def _polygon(self, slab: Slab) -> tuple[PlanPoint, ...]:
         if slab.cantilever is not None:
@@ -244,17 +256,21 @@ class _Floor:
             counted[base] = counted.get(base, 0) + 1
             key = f"{base}:{counted[base]}"
             drawn.append((base, key, run, self._bar(key, run, counted[base] - 1)))
-        corners: dict[str, list[tuple[str, tuple[Point, ...]]]] = {}
+        corners: dict[str, list[tuple[str, str, tuple[Point, ...]]]] = {}
         for base, key, run, at in drawn:
-            text, targets = self._range(key, run, at)
-            if run.role == "torsion":  # one label per corner (founder)
-                corners.setdefault(base, []).append((text, targets))
+            text, short, targets = self._range(key, run, at)
+            if run.role == "torsion":
+                corners.setdefault(base, []).append((text, short, targets))
             else:
-                self.labels.append(_Label(f"label:{key}", text, targets))
+                self.labels.append(_Label(f"label:{key}", text, targets, short=short))
         for base, parts in corners.items():
-            text = " / ".join(dict.fromkeys(t for t, _ in parts))
-            targets = tuple(p for _, points in parts for p in points)
-            self.labels.append(_Label(f"label:{base}", text, targets))
+            texts = list(dict.fromkeys(t for t, _, _ in parts))
+            if frozenset(texts) in self.typical:
+                continue  # one typical corner per torsion mark set (founder; general note)
+            self.typical.add(frozenset(texts))
+            shorts = " / ".join(dict.fromkeys(s for _, s, _ in parts))
+            targets = tuple(p for _, _, points in parts for p in points)
+            self.labels.append(_Label(f"label:{base}", " / ".join(texts), targets, short=shorts))
 
     def _bar(self, key: str, run: SlabBarRun, ordinal: int) -> "_At":
         """Draw a run's typical bar and its top-bar zones; where it lies."""
@@ -271,7 +287,7 @@ class _Floor:
             self._zones(key, run, at)
         return at
 
-    def _range(self, key: str, run: SlabBarRun, at: "_At") -> tuple[str, tuple[Point, ...]]:
+    def _range(self, key: str, run: SlabBarRun, at: "_At") -> tuple[str, str, tuple[Point, ...]]:
         """The range line across the band where it crosses no figure; the label and the
         points on the bar it may point at."""
         (dx, dy), (b0, b1), spacing = placed(run)
@@ -289,7 +305,7 @@ class _Floor:
         mark = self.marks.of("slab", run.letter, run.shape)
         label = f"{run.count}{run.letter}{run.shape.bar_mm:g}-{mark}-{spacing:g} {run.layer}"
         along = [run.x_start_mm + f * (run.x_end_mm - run.x_start_mm) for f in TARGETS_AT]
-        return label, (at(cross), *(at(x) for x in along))
+        return label, f"{mark} {run.layer}", (at(cross), *(at(x) for x in along))
 
     def _zones(self, key: str, run: SlabBarRun, at: Callable[[float], Point]) -> None:
         """The top-bar zone from the support face to each bar end it passes (founder)."""
@@ -302,9 +318,20 @@ class _Floor:
             text = f"{-face - run.x_start_mm:.0f}"
             self._put(Dimension(f"dim:{key}:near", at(run.x_start_mm), at(-face), 1.5, text))
 
-    def _free(self, label: _Label) -> None:
-        """The text at the first spot around its target clear of every line and text placed,
-        with a leader (crossing no text) when it sits away from the target."""
+    def _place(self, label: _Label) -> None:
+        """The full label within the leader cap, else its mark only with a bar key row."""
+        if self._free(label, label.text):
+            return
+        short = label.short
+        while short in self.key and self.key[short] != label.text:  # the same mark and layer
+            short = f"{label.short} ({sum(k.startswith(label.short) for k in self.key) + 1})"
+        if not short or not self._free(label, short):
+            raise DesignInputError(f"no room for the label {label.text} on the slab plan")
+        self.key[short] = label.text
+
+    def _free(self, label: _Label, text: str) -> bool:
+        """`text` at the first spot around a target clear of every line and text placed, with
+        a leader (crossing no text, at most `LEADER_CAP_mm`) when it sits away from it."""
         spots = [(label.targets[0], 0.0, math.pi / 2)] if label.exact_first else []
         spots += [
             (target, ring, math.pi / 8 * step)
@@ -312,7 +339,7 @@ class _Floor:
             for target in label.targets
             for step in range(16)
         ]
-        width = text_width_mm(label.text, LABEL_HEIGHT_mm)
+        width = text_width_mm(text, LABEL_HEIGHT_mm)
         for target, ring, angle in spots:
             cx, cy = target[0] + ring * math.cos(angle), target[1] + ring * math.sin(angle)
             side = math.cos(angle) if ring else 0.0
@@ -322,11 +349,14 @@ class _Floor:
             x0 = base[0] - {"start": 0.0, "middle": 0.5, "end": 1.0}[anchor] * width
             box = (x0, base[1], x0 + width, base[1] + LABEL_HEIGHT_mm)
             near = (min(max(target[0], box[0]), box[2]), min(max(target[1], box[1]), box[3]))
-            leader = (near, target) if math.dist(near, target) > LEADER_FROM_mm else None
+            length = math.dist(near, target)
+            if length > LEADER_CAP_mm:
+                continue
+            leader = (near, target) if length > LEADER_FROM_mm else None
             if self.board.clear(box, leader):
-                self._put(Text(label.id, label.text, base, anchor=anchor))
+                self._put(Text(label.id, text, base, anchor=anchor))
                 if leader:
                     own = label.id.replace("label:", "leader:", 1)
                     self._put(Leader(own if own != label.id else f"leader:{label.id}", leader))
-                return
-        raise DesignInputError(f"no room for the label {label.text} on the slab plan")
+                return True
+        return False

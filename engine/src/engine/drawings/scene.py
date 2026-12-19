@@ -156,6 +156,7 @@ class Drawing:
     out_of_date: bool = False
     provisional_marks: bool = False
     warnings: tuple[str, ...] = field(default_factory=tuple)
+    bar_key: tuple[tuple[str, str], ...] = ()  # mark-only label -> full label, on the sheet
 
     def view(self, view_id: str) -> View:
         return next(v for v in self.views if v.id == view_id)

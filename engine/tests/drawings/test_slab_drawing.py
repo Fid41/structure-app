@@ -17,6 +17,7 @@ Regenerate the snapshot (after checking the change) with:
 """
 
 import json
+import math
 import os
 import re
 from dataclasses import replace
@@ -29,7 +30,7 @@ from engine.codes import get_code
 from engine.design.errors import DesignInputError
 from engine.detailing.bbs import building_schedule
 from engine.detailing.slab_runs import SlabBarRun, storey_slab_runs
-from engine.drawings.scene import Circle, Dimension, Drawing, Item, Polyline, clashes
+from engine.drawings.scene import Circle, Dimension, Drawing, Item, Leader, Polyline, clashes
 from engine.drawings.slab import placed, slab_drawings
 from engine.model.project import Project
 
@@ -53,7 +54,11 @@ def items(d: Drawing, prefix: str) -> dict[str, Item]:
 
 
 def labels(d: Drawing) -> dict[str, str]:
-    return {t.id: t.text for t in d.view("plan").texts() if t.id.startswith("label:")}
+    """Every label's full text (a mark-only label read through the bar key)."""
+    key = dict(d.bar_key)
+    return {
+        t.id: key.get(t.text, t.text) for t in d.view("plan").texts() if t.id.startswith("label:")
+    }
 
 
 def names(run: SlabBarRun, parts: list[str]) -> bool:
@@ -91,7 +96,7 @@ def test_marks_counts_and_spacings_equal_the_schedule_and_runs(
             slab, location, role, *n = key.removeprefix("label:").split(":")
             same = [r for r in runs[slab].runs if (r.location, r.role) == (location, role)]
             parts = text.split(" / ")
-            if role == "torsion":  # one label per corner, naming every run of it
+            if role == "torsion":  # a typical corner, naming every run of it
                 assert not n and all(names(r, parts) for r in same), text
             else:
                 assert len(parts) == 1 and names(same[int(n[0]) - 1], parts), text
@@ -102,18 +107,23 @@ def test_marks_counts_and_spacings_equal_the_schedule_and_runs(
         assert found == expected, d.id
 
 
-def test_every_run_drawn_and_one_label_per_torsion_corner(
+def test_every_run_drawn_and_one_typical_torsion_corner(
     building: Project, drawings: dict[str, Drawing]
 ) -> None:
+    """Torsion mats are drawn at every corner but labelled at one typical corner per distinct
+    mark set, with the general note (founder)."""
     code = get_code(building.settings.code, building.settings.code_settings())
     d = drawings["slab:L1"]
     runs = [r for s in storey_slab_runs(building, code, "L1") for r in s.runs]
-    corners = {(r.slab_id, r.location) for r in runs if r.role == "torsion"}
     torsion = sum(r.role == "torsion" for r in runs)
     bars = items(d, "bar:")
     assert len(bars) == len(items(d, "range:")) == len(runs)
-    assert len(labels(d)) == len(runs) - torsion + len(corners)
-    assert labels(d)["label:S1:corner_B1_B9:torsion"] == "8Y10-S09-300 T1+B1 / 8Y10-S10-300 T2+B2"
+    corners = {k: v for k, v in labels(d).items() if ":torsion" in k}
+    sets = {frozenset(v.split(" / ")) for v in corners.values()}
+    assert len(corners) == len(sets) == 3  # three distinct torsion mark sets on L1
+    assert len(labels(d)) == len(runs) - torsion + len(sets)
+    assert corners["label:S1:corner_B1_B9:torsion"] == "8Y10-S09-300 T1+B1 / 8Y10-S10-300 T2+B2"
+    assert "Torsion reinforcement at all discontinuous corners as typical detail." in d.notes
     for key, bar in bars.items():
         assert isinstance(bar, Polyline)
         assert bar.dashed == (":top:" in key)  # top bars dashed, bottom and others solid
@@ -176,6 +186,26 @@ def test_nothing_overlaps_and_ids_are_unique(drawings: dict[str, Drawing]) -> No
         assert clashes(view) == [], d.id
         ids = [i.id for i in view.items]
         assert len(ids) == len(set(ids)), d.id
+
+
+def test_leaders_are_capped_and_mark_only_labels_are_keyed(drawings: dict[str, Drawing]) -> None:
+    """No leader longer than 25 mm on paper; a label that finds no room within that is its
+    mark only ("S07 T1") with a bar key row naming the full label; more than 3 of them on a
+    plan: "1:50 recommended" (founder)."""
+    for d in drawings.values():
+        view = d.view("plan")
+        for leader in (i for i in view.items if isinstance(i, Leader)):
+            assert math.dist(leader.points[0], leader.points[-1]) <= 25.0 + 1e-9, leader.id
+        key = dict(d.bar_key)
+        shown = [t.text for t in view.texts() if t.id.startswith("label:")]
+        short = [s for s in shown if not _LABEL.fullmatch(s.split(" / ")[0])]
+        assert set(short) == set(key), d.id  # every mark-only label has a key row
+        for s in short:
+            assert all(re.fullmatch(r"S\d\d [TB][12](?:\+B[12])?", p) for p in s.split(" / "))
+            assert key[s].split(" / ")[0].split("-")[1] == s.split(" ")[0]  # same mark
+        warned = any("1:50 recommended" in w for w in d.warnings)
+        assert warned == (len(key) > 3), d.id
+    assert len(drawings["slab:L3"].bar_key) == 4  # L3: four mark-only labels, warned
 
 
 def test_a_run_without_a_plan_position_is_an_error(building: Project) -> None:

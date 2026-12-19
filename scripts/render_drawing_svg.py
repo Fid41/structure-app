@@ -122,7 +122,9 @@ def svg(d: Drawing) -> str:
         y = top + (y1 - y0) + GAP
         width = max(width, x1 - x0)
     notes_top = y
-    height = notes_top + 4.0 * len(d.notes) + MARGIN
+    key_top = notes_top + 4.0 * len(d.notes) + 4.0
+    lines = len(d.bar_key) + 1 if d.bar_key else 0
+    height = key_top + 4.0 * (lines + len(d.warnings)) + MARGIN
     width += 2 * MARGIN
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.1f}mm" height="{height:.1f}mm" '
@@ -150,6 +152,21 @@ def svg(d: Drawing) -> str:
         out.append(
             f'<text x="{MARGIN}" y="{notes_top + 4 * n + 3}" font-size="2.5" '
             f'font-family="Inter, sans-serif">{escape(note)}</text>'
+        )
+    if d.bar_key:
+        out.append(
+            f'<text x="{MARGIN}" y="{key_top + 3}" font-size="3" font-weight="bold" '
+            f'font-family="Inter, sans-serif">Bar key</text>'
+        )
+        for n, (short, full) in enumerate(d.bar_key, start=1):
+            out.append(
+                f'<text x="{MARGIN}" y="{key_top + 4 * n + 3}" font-size="2.5" '
+                f'font-family="Inter, sans-serif">{escape(short)}   =   {escape(full)}</text>'
+            )
+    for n, warning in enumerate(d.warnings):
+        out.append(
+            f'<text x="{MARGIN}" y="{key_top + 4 * (lines + n) + 3}" font-size="2.5" fill="red" '
+            f'font-family="Inter, sans-serif">Warning: {escape(warning)}</text>'
         )
     out.append("</svg>")
     return "\n".join(out)
