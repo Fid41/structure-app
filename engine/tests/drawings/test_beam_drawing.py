@@ -175,10 +175,20 @@ def test_sections_at_mid_span_and_supports_with_cut_letters(drawings: tuple[Draw
     cuts = {t.id: t.text for t in d.view("elevation").texts() if t.id.startswith("cut:")}
     assert cuts["cut:span1:top"] == cuts["cut:span1:bottom"] == "A"
     assert cuts["cut:supportB:top"] == "B"
-    # support B: 3Y20 top (2 long + 1 short, as scheduled), 2Y20 continuing bottom bars
-    labels_b = {t.text for t in d.view("section:supportB").texts()}
-    assert labels_b == {"2Y20-B02", "1Y20-B03", "2Y20-B01"}
-    assert len(circles(d, "section:supportB")) == 5
+    # support B, inside the lap of the bottom bars: 3Y20 top (2 long + 1 short, as
+    # scheduled) and both spans' 2Y20 continuing bottom pairs, each with its own label
+    labels_b = {
+        t.id.removeprefix("section:supportB:"): t.text for t in d.view("section:supportB").texts()
+    }
+    assert labels_b == {
+        "label:supportB:top:1": "2Y20-B02",
+        "label:supportB:top:2": "1Y20-B03",
+        "label:span1:bottom:1": "2Y20-B01",
+        "label:span2:bottom:1": "2Y20-B01",
+    }
+    bottom = [c for c in circles(d, "section:supportB") if c.centre[1] < -10.0]
+    assert len(circles(d, "section:supportB")) == 7 and len(bottom) == 4
+    assert len({round(c.centre[1], 6) for c in bottom}) == 1  # side by side in one layer
     assert len(circles(d, "section:span1")) == 4  # 2Y20 bottom + 2Y20 through bars
 
 

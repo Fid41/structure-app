@@ -1770,6 +1770,28 @@
      "type": "circle"
     },
     {
+     "id": "section:supportB:bar:span2:bottom:1:1",
+     "layer": "bar",
+     "centre": [
+      -1.08,
+      -20.0
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:supportB:bar:span2:bottom:1:2",
+     "layer": "bar",
+     "centre": [
+      1.08,
+      -20.0
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
      "id": "section:supportB:label:span1:bottom:1",
      "text": "2Y20-B01",
      "at": [
@@ -1791,6 +1813,34 @@
       ],
       [
        -3.25,
+       -20.0
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "section:supportB:label:span2:bottom:1",
+     "text": "2Y20-B01",
+     "at": [
+      13.75,
+      -15.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:supportB:leader:span2:bottom:1",
+     "points": [
+      [
+       12.75,
+       -14.5
+      ],
+      [
+       -1.08,
        -20.0
       ]
      ],

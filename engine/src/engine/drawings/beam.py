@@ -452,6 +452,8 @@ class _Beam:
         """The designed arrangement the bars at a section come from (its first layer's count):
         support bars for top bars, span bars for bottom bars; None for hangers and through bars."""
         location = chosen[0].run.location
+        if len({r.run.location for r in chosen}) > 1:
+            return None  # bars lapping side by side: all in the first layer
         if location.startswith("support") != top or location not in self.labels:
             return None
         return parse_bars(self.labels[location], BAR_LETTERS)
@@ -464,6 +466,8 @@ class _Beam:
         ]  # fmt: skip
         if not covering:
             return []
+        if not top and location.startswith("support"):
+            return covering  # inside the lap: both spans' bars are at the cut (founder)
         if any(b.run.location == location for b in covering):
             return [b for b in covering if b.run.location == location]
         best = max(
