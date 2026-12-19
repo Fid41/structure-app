@@ -19,9 +19,10 @@ from detailing.test_column_runs import designed, founded
 from engine.api import create_app
 from engine.codes import get_code
 from engine.detailing.bbs import building_schedule
+from engine.model.elements import Beam
 from engine.model.project import Project
 from engine.model.settings import ProjectSettings, affects_design
-from engine.reports.bbs_sheet import NOT_FOR_CUTTING, row_cells
+from engine.reports.bbs_sheet import NOT_FOR_CUTTING, PROVISIONAL_MARKS, row_cells
 
 URL = "/api/v1/results/bbs"
 
@@ -113,6 +114,7 @@ def test_csv_and_pdf(api: TestClient, building: Project) -> None:
     assert csv.content.startswith(b"\xef\xbb\xbf")
     lines = csv.content.decode("utf-8-sig").split("\r\n")
     assert lines[0] == "Bar bending schedule (BS 8666)" and NOT_FOR_CUTTING not in lines[0]
+    assert PROVISIONAL_MARKS not in lines
     assert any(line.startswith("Member,Bar mark,Type & size") for line in lines)
     header = {
         "project": "Hotel, site A",
@@ -130,7 +132,7 @@ def test_csv_and_pdf(api: TestClient, building: Project) -> None:
         for value in ("Hotel, site A", "BBS-001", "S-201", "P1", "2026-12-18", "Q"):
             assert value in text
         assert f"{k} of {len(pages)}" in text and building.settings.engineer in text
-        assert NOT_FOR_CUTTING not in text
+        assert NOT_FOR_CUTTING not in text and PROVISIONAL_MARKS not in text
     page_totals = [float(x) for x in re.findall(r"Page total: ([\d.]+) kg", "\n".join(pages))]
     out = api.get(URL, headers=HEADERS).json()
     net = float({t["label"]: t["value"] for t in out["totals"]}["Total (net)"].split()[0])
@@ -174,3 +176,66 @@ def test_no_project_and_no_token(tmp_path: Path) -> None:
         assert c.get(URL, headers=HEADERS).status_code == 409
         assert c.get(URL).status_code == 401
         assert c.post(f"{URL}.pdf", json={"bad": 1}, headers=HEADERS).status_code == 422
+
+
+def without_designs(p: Project, storey_index: int) -> Project:
+    """The beams of one storey with their stored designs removed (as before Design)."""
+    sid = p.storeys[storey_index].id
+    beams = {e.id for e in p.elements if isinstance(e, Beam) and e.storey_id == sid}
+    results = tuple(
+        r.model_copy(update={"data": {k: v for k, v in r.data.items() if k != "design"}})
+        if r.element_id in beams
+        else r
+        for r in p.results
+    )
+    return p.model_copy(update={"results": results})
+
+
+def test_a_missing_design_refuses_only_inside_the_filter(tmp_path: Path, building: Project) -> None:
+    undesigned = without_designs(building, 2)  # L3 beams
+    l1, l3 = building.storeys[0], building.storeys[2]
+    with client(tmp_path, undesigned) as api:
+        whole = api.get(URL, headers=HEADERS)
+        assert whole.status_code == 422 and "has no stored design" in whole.json()["detail"]
+        assert api.get(f"{URL}.csv", headers=HEADERS).status_code == 422
+        inside = {"storey": [l3.id], "member_type": ["beam"]}
+        assert api.get(URL, params=inside, headers=HEADERS).status_code == 422
+        works = api.get(URL, params={"storey": [l1.id], "member_type": ["beam"]}, headers=HEADERS)
+        assert works.status_code == 200 and works.json()["rows"]
+        warning = next(w for w in works.json()["warnings"] if w.startswith("Marks are provisional"))
+        assert "has no stored design" in warning
+        pdf = api.post(f"{URL}.pdf", json={"storey_ids": [l1.id]}, headers=HEADERS)
+        assert pdf.status_code == 200  # L1, every member type: all designed
+        # provisional marks: on every PDF page and as a CSV line where the stale banner goes
+        pages = pdf_text(pdf.content)
+        assert len(pages) > 1 and all(PROVISIONAL_MARKS in t for t in pages)
+        assert not any(NOT_FOR_CUTTING in t for t in pages)
+        lines = api.get(f"{URL}.csv", params=inside | {"storey": [l1.id]}, headers=HEADERS)
+        assert lines.content.decode("utf-8-sig").split("\r\n")[0] == PROVISIONAL_MARKS
+
+
+def test_stale_and_provisional_lines_both_print(tmp_path: Path, building: Project) -> None:
+    undesigned = without_designs(building, 2)  # L3 beams
+    b1 = next(r for r in undesigned.results if r.element_id == "B1")  # an L1 beam
+    both = undesigned.model_copy(
+        update={
+            "results": tuple(
+                r.model_copy(update={"status": "out_of_date"}) if r is b1 else r
+                for r in undesigned.results
+            )
+        }
+    )
+    l1 = building.storeys[0].id
+    with client(tmp_path, both) as api:
+        csv = api.get(f"{URL}.csv", params={"storey": [l1]}, headers=HEADERS)
+        lines = csv.content.decode("utf-8-sig").split("\r\n")
+        assert lines[:2] == [NOT_FOR_CUTTING, PROVISIONAL_MARKS]
+        pdf = api.post(f"{URL}.pdf", json={"storey_ids": [l1]}, headers=HEADERS)
+        for text in pdf_text(pdf.content):
+            assert NOT_FOR_CUTTING in text and PROVISIONAL_MARKS in text
+            assert text.index(NOT_FOR_CUTTING) < text.index(PROVISIONAL_MARKS)
+
+
+def test_rows_name_their_members(api: TestClient) -> None:
+    row = api.get(URL, headers=HEADERS).json()["rows"][0]
+    assert row["member_ids"] == ["F1", "F3", "F7", "F9"]  # "F1, F3, F7, F9 (Foundations)"

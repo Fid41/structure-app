@@ -1175,6 +1175,13 @@
             "title": "Cells",
             "type": "array"
           },
+          "member_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Member Ids",
+            "type": "array"
+          },
           "member_type": {
             "enum": [
               "beam",
@@ -1188,7 +1195,8 @@
         },
         "required": [
           "member_type",
-          "cells"
+          "cells",
+          "member_ids"
         ],
         "title": "BbsRowOut",
         "type": "object"

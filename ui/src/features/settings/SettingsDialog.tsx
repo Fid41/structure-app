@@ -12,10 +12,15 @@ import { Select } from "../../components/Select";
 import { useToast } from "../../components/toastContext";
 import { useTheme } from "../../theme/useTheme";
 import type { ThemeMode } from "../../theme/themeStorage";
-import { CommitSelect } from "../project/CommitFields";
+import { CommitNumber, CommitSelect } from "../project/CommitFields";
 import { ConfirmCodeChange, DesignCodeFields } from "../project/ProjectSetup";
 import { useProjectStore } from "../project/projectStore";
-import { choices, type DesignCode, type ProjectSettings } from "../project/settingsSchema";
+import {
+  choices,
+  numberLimits,
+  type DesignCode,
+  type ProjectSettings,
+} from "../project/settingsSchema";
 import { useAppSettingsStore } from "./appSettings";
 import { BeamDetailingFields } from "./BeamDetailingFields";
 import { ColumnDetailingFields } from "./ColumnDetailingFields";
@@ -200,6 +205,13 @@ function ProjectSection() {
         value={settings.foundation_detailing}
         bar_mark={settings.bar_mark}
         onCommit={(foundation_detailing) => commit((s) => ({ ...s, foundation_detailing }))}
+      />
+      <CommitNumber
+        label="Bar schedule wastage (mass totals only)"
+        unit="%"
+        value={settings.bbs_wastage_percent}
+        {...numberLimits("ProjectSettings", "bbs_wastage_percent")}
+        onCommit={(bbs_wastage_percent) => commit((s) => ({ ...s, bbs_wastage_percent }))}
       />
       <ConfirmCodeChange
         from={settings.code}

@@ -18,7 +18,8 @@ export type ErrorSource =
   | "Beams"
   | "Slabs"
   | "Columns"
-  | "Foundations";
+  | "Foundations"
+  | "Bar schedule";
 
 export interface AppError {
   id: number;

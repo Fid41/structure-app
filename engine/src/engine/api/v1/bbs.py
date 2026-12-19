@@ -19,6 +19,7 @@ from engine.model.project import Project
 from engine.reports.bbs_sheet import (
     COLUMNS,
     NOT_FOR_CUTTING,
+    PROVISIONAL_MARKS,
     BbsHeader,
     build_bbs_sheet,
     row_cells,
@@ -37,6 +38,7 @@ Types = Annotated[list[Kind] | None, Query()]
 class BbsRowOut(BaseModel):
     member_type: Kind
     cells: list[str]  # in `columns` order, as printed
+    member_ids: list[str]  # the members the row's group covers (for selection)
 
 
 class BbsTotalOut(BaseModel):
@@ -104,7 +106,10 @@ def get_bbs(
     return BbsOut(
         code_label=project.settings.code_label(),
         columns=list(COLUMNS),
-        rows=[BbsRowOut(member_type=r.member_type, cells=row_cells(r)) for r in s.rows],
+        rows=[
+            BbsRowOut(member_type=r.member_type, cells=row_cells(r), member_ids=list(r.member_ids))
+            for r in s.rows
+        ],
         totals=[BbsTotalOut(label=a, value=b) for a, b in totals_rows(s)],
         partial=s.partial,
         out_of_date=stale,
@@ -119,6 +124,8 @@ def bbs_csv(project: Project, s: Schedule, stale: bool, today: date) -> bytes:
     w = csv.writer(out, lineterminator="\r\n")
     if stale:
         w.writerow([NOT_FOR_CUTTING])
+    if s.provisional:
+        w.writerow([PROVISIONAL_MARKS])
     w.writerows(
         [
             ["Bar bending schedule (BS 8666)"],

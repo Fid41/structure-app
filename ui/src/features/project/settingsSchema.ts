@@ -46,7 +46,8 @@ export function numberLimits(
     | "BeamDetailing"
     | "BarChoice"
     | "ColumnDetailing"
-    | "FoundationDetailing",
+    | "FoundationDetailing"
+    | "ProjectSettings",
   field: string,
 ) {
   const { minimum, maximum } = property(model, field);

@@ -1673,6 +1673,8 @@ export interface components {
         BbsRowOut: {
             /** Cells */
             cells: string[];
+            /** Member Ids */
+            member_ids: string[];
             /**
              * Member Type
              * @enum {string}

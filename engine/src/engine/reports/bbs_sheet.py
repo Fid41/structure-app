@@ -26,6 +26,7 @@ from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
 from engine.reports.styles import FAIL_RED, MARGIN, MUTED, RULE, para, table_style
 
 NOT_FOR_CUTTING = "OUT OF DATE – NOT FOR CUTTING"
+PROVISIONAL_MARKS = "PROVISIONAL MARKS – may change when all members are designed"
 COLUMNS = (
     "Member", "Bar mark", "Type & size", "No. of mbrs", "No. in each", "Total no.",
     "Length of each (mm)", "Shape code", "A", "B", "C", "D", "E/R", "Mass (kg)",
@@ -35,7 +36,7 @@ PAGE_WIDTH, PAGE_HEIGHT = landscape(A4)
 CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN
 WIDTHS_MM = (62, 16, 16, 15, 15, 15, 22, 14, 15, 15, 15, 15, 15, 17)
 HEADER_HEIGHT = 22 * mm
-TOP_LINES = 9 * mm  # partial and out-of-date lines under the header
+TOP_LINES = 13.5 * mm  # out-of-date, provisional and partial lines under the header
 FOOTER_HEIGHT = 12 * mm
 BODY_HEIGHT = PAGE_HEIGHT - 2 * MARGIN - HEADER_HEIGHT - TOP_LINES - FOOTER_HEIGHT
 
@@ -105,7 +106,7 @@ def build_bbs_sheet(header: BbsHeader, s: Schedule, out_of_date: bool) -> bytes:
     story += [para(f"⚠ {w}", SANS, 7) for w in s.warnings]
 
     def canvas_maker(*args: Any, **kwargs: Any) -> Canvas:
-        return _Canvas(*args, bbs=(header, s.partial, out_of_date), **kwargs)
+        return _Canvas(*args, bbs=(header, s.partial, out_of_date, s.provisional), **kwargs)
 
     doc.build(story, canvasmaker=canvas_maker)
     return buffer.getvalue()
@@ -146,7 +147,7 @@ def _totals(rows: list[tuple[str, str]]) -> Table:
 class _Canvas(Canvas):  # type: ignore[misc]  # ReportLab ships no type hints
     """Holds each page until the end so the header can print "Sheet X of Y"."""
 
-    def __init__(self, *args: Any, bbs: tuple[BbsHeader, str, bool], **kwargs: Any) -> None:
+    def __init__(self, *args: Any, bbs: tuple[BbsHeader, str, bool, bool], **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._bbs = bbs
         self._held: list[dict[str, Any]] = []
@@ -165,7 +166,13 @@ class _Canvas(Canvas):  # type: ignore[misc]  # ReportLab ships no type hints
 
 
 def _decorate(
-    canvas: Canvas, header: BbsHeader, partial: str, stale: bool, number: int, total: int
+    canvas: Canvas,
+    header: BbsHeader,
+    partial: str,
+    stale: bool,
+    provisional: bool,
+    number: int,
+    total: int,
 ) -> None:
     top = PAGE_HEIGHT - MARGIN
     rows = [
@@ -198,6 +205,10 @@ def _decorate(
         canvas.setFillColor(FAIL_RED)
         canvas.drawString(MARGIN, line, NOT_FOR_CUTTING)
         canvas.setFillColor(colors.black)
+        line -= 4.5 * mm
+    if provisional:  # in words, on every page, as the stale line
+        canvas.setFont(SANS_BOLD, 10)
+        canvas.drawString(MARGIN, line, PROVISIONAL_MARKS)
         line -= 4.5 * mm
     if partial:
         canvas.setFont(SANS_BOLD, 8.5)

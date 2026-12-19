@@ -21,6 +21,7 @@ import designSession from "../api/generated/fixtures/design-session.json";
 import slabDesignSession from "../api/generated/fixtures/slab-design-session.json";
 import columnDesignSession from "../api/generated/fixtures/column-design-session.json";
 import foundationDesignSession from "../api/generated/fixtures/foundation-design-session.json";
+import bbsSession from "../api/generated/fixtures/bbs-session.json";
 import type { components } from "../api/generated/schema";
 import type { EngineCall } from "./fakeProjectEngine";
 
@@ -47,6 +48,7 @@ export const DESIGN_STEPS = designSession.steps as RecordedStep[];
 export const SLAB_DESIGN_STEPS = slabDesignSession.steps as RecordedStep[];
 export const COLUMN_DESIGN_STEPS = columnDesignSession.steps as RecordedStep[];
 export const FOUNDATION_DESIGN_STEPS = foundationDesignSession.steps as RecordedStep[];
+export const BBS_STEPS = bbsSession.steps as RecordedStep[];
 export const RECORDED_PATH = "C:\\Projects\\job.mtsd";
 
 export function recorded(name: string, steps: RecordedStep[] = STEPS): RecordedStep {
@@ -178,6 +180,11 @@ export function installFoundationDesignReplay(from = "load") {
   );
 }
 
+/** Replay the bar bending schedule session (spec 25 step 3b) from the state after `from`. */
+export function installBbsReplay(from = "load") {
+  return installReplay(BBS_STEPS, ANALYSIS_ROUTES, from, ANALYSIS_GETS, ANALYSIS_STATE_GETS);
+}
+
 /** The recorded GET of `path` for the state after step `last`: the first one after it,
  * before the next edit; else the latest one before it. */
 function stateGet(steps: RecordedStep[], path: string, last: number): RecordedStep | undefined {
@@ -212,7 +219,8 @@ function installReplay(
     const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
     calls.push({ method, path, body });
     if (method === "GET" && stateGets?.test(path)) {
-      const step = stateGet(steps, path, last);
+      // with its query: a filtered read is its own recording (bar schedule, spec 25 step 3b)
+      const step = stateGet(steps, path + url.search, last);
       return Promise.resolve(
         step ? json(step.response, step.status) : json({ detail: `no recorded ${path}` }, 500),
       );

@@ -96,6 +96,11 @@ def storey_column_runs(project: Project, code: DesignCode) -> tuple[ColumnRuns, 
     return tuple(_Column(project, code, c).build() for c in columns)
 
 
+def column_runs(project: Project, code: DesignCode, column: Column) -> ColumnRuns:
+    """One column's bar runs (all its lifts)."""
+    return _Column(project, code, column).build()
+
+
 class _Column:
     def __init__(self, project: Project, code: DesignCode, column: Column) -> None:
         self.project, self.code, self.column = project, code, column

@@ -176,10 +176,23 @@ export async function engineGetAt<P extends GetPath>(
   return (await response.json()) as GetResponse<P>;
 }
 
-/** GET an engine file (CSV) as bytes. Throws EngineRequestError on failure. */
-export async function engineGetBytes(path: GetPath): Promise<Uint8Array> {
-  const response = await send("GET", path, undefined);
+/** GET an engine file (CSV) as bytes, with optional query parameters (repeatable).
+ * Throws EngineRequestError on failure, with the engine's message (422). */
+export async function engineGetBytes(path: GetPath, query?: URLSearchParams): Promise<Uint8Array> {
+  const search = query && query.size > 0 ? `?${query.toString()}` : "";
+  const response = await send("GET", `${path}${search}`, undefined);
   return new Uint8Array(await response.arrayBuffer());
+}
+
+/** GET an engine path with repeatable query parameters (?storey=a&storey=b); typed JSON.
+ * Throws EngineRequestError on failure, with the engine's message (422). */
+export async function engineGetQuery<P extends GetPath>(
+  path: P,
+  query: URLSearchParams,
+): Promise<GetResponse<P>> {
+  const search = query.size > 0 ? `?${query.toString()}` : "";
+  const response = await send("GET", `${path}${search}`, undefined);
+  return (await response.json()) as GetResponse<P>;
 }
 
 /** DELETE an engine path with path parameters; typed like enginePost. */

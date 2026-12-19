@@ -15,17 +15,20 @@ rounding rule printed with the schedule). Decisions (founder, spec 25 step 2):
 """
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import partial
 from types import MappingProxyType
 from typing import Literal
 
 from engine.codes.base import DesignCode
+from engine.design.errors import DesignInputError
 from engine.detailing.beam_runs import storey_bar_runs
-from engine.detailing.column_runs import storey_column_runs
+from engine.detailing.column_runs import column_runs
 from engine.detailing.footing_runs import footing_runs
 from engine.detailing.shapes import ROUNDING_RULE, BarShape, bar_mass_kg, scheduled
 from engine.detailing.slab_runs import storey_slab_runs
+from engine.model.elements import Column
 from engine.model.project import Project
 
 MemberType = Literal["beam", "slab", "column", "foundation"]
@@ -62,6 +65,7 @@ class ScheduleRow:
     in_each: int
     length_mm: float  # length of each (cutting length)
     shape: BarShape  # as scheduled
+    member_ids: tuple[str, ...] = ()  # the members of the group, in order
 
     @property
     def total(self) -> int:
@@ -87,10 +91,17 @@ class Schedule:
     warnings: tuple[str, ...] = ()  # end anchorage (cl. 3.12.9.4) of the bar runs
     partial: str = ""  # "Partial schedule: L1, L2 – beams" when filtered, else ""
     member_ids: frozenset[str] = frozenset()  # every member scheduled
+    provisional: bool = False  # marks may change: members outside it are not designed
 
     @property
     def total_with_wastage_t(self) -> float:
         return self.total_kg * (1 + self.wastage_percent / 100) / 1000
+
+
+def _bar(
+    kind: MemberType, member: str, storey: str, role: str, count: int, letter: str, shape: BarShape
+) -> "_Bar":
+    return _Bar(kind, member, storey, role, count, letter, scheduled(shape))
 
 
 @dataclass(frozen=True)
@@ -112,60 +123,94 @@ def building_schedule(
     member_types: Sequence[MemberType] | None = None,
 ) -> Schedule:
     """The whole building's schedule, or only the bars on `storey_ids` (FOUNDATIONS for the
-    foundations) of `member_types`. Marks always come from the whole building, so a partial
-    schedule's marks match the full one; its totals count only the rows shown."""
-    bars: list[_Bar] = []
-    warnings: list[str] = []
-    columns: dict[str, list[_Bar]] = {}
-    for column in storey_column_runs(project, code):
-        warnings += column.warnings
-        for r in column.runs:
-            bar = _Bar(
-                "column", r.column_id, r.storey_id, r.role, r.count, r.letter, scheduled(r.shape)
-            )
-            columns.setdefault(r.storey_id, []).append(bar)
-    for storey in project.storeys:
-        found: list[_Bar] = []
-        for line in storey_bar_runs(project, code, storey.id):
-            warnings += line.warnings
-            found += (
-                _Bar("beam", r.beam_id, storey.id, r.role, r.count, r.letter, scheduled(r.shape))
-                for r in line.runs
-            )
-        found += columns.get(storey.id, [])
-        for slab in storey_slab_runs(project, code, storey.id):
-            warnings += slab.warnings
-            found += (
-                _Bar("slab", r.slab_id, storey.id, r.role, r.count, r.letter, scheduled(r.shape))
-                for r in slab.runs
-            )
-        order = {kind: k for k, kind in enumerate(("beam", "slab", "column"))}
-        bars += sorted(
-            found,
-            key=lambda bar: (order[bar.member_type], natural(bar.member_id), _POSITION[bar.role]),
-        )
-    footings: list[_Bar] = []
-    for footing in footing_runs(project, code):
-        warnings += footing.warnings
-        footings += (
-            _Bar(
-                "foundation", r.foundation_id, FOUNDATIONS, r.role, r.count, r.letter,
-                scheduled(r.shape),
-            )
-            for r in footing.runs
-        )  # fmt: skip
-    bars = footings + bars
-    marks = _marks(bars)
+    foundations) of `member_types`. Marks come from the whole building, so a partial
+    schedule's marks match the full one; its totals count only the rows shown. A member with
+    no design refuses the schedule only when it is inside the filter (founder); outside it,
+    that part is left out and the marks are provisional (a warning says so)."""
     names = {FOUNDATIONS: FOUNDATIONS_NAME, **{s.id: s.name for s in project.storeys}}
     storeys = [FOUNDATIONS, *(s.id for s in project.storeys)]
-    partial = ""
+    at = [s for s in storeys if storey_ids is None or s in storey_ids]
+    kinds = [k for k in MARK_PREFIX if member_types is None or k in member_types]
+    warnings: list[str] = []
+    missing: list[str] = []
+
+    def part(inside: bool, build: Callable[[], list[_Bar]]) -> list[_Bar]:
+        try:
+            return build()
+        except DesignInputError as error:
+            if inside:
+                raise
+            missing.append(str(error))
+            return []
+
+    def lines(sid: str) -> list[_Bar]:
+        out: list[_Bar] = []
+        for line in storey_bar_runs(project, code, sid):
+            warnings.extend(line.warnings)
+            out += (
+                _bar("beam", r.beam_id, sid, r.role, r.count, r.letter, r.shape) for r in line.runs
+            )
+        return out
+
+    def slabs(sid: str) -> list[_Bar]:
+        out: list[_Bar] = []
+        for slab in storey_slab_runs(project, code, sid):
+            warnings.extend(slab.warnings)
+            out += (
+                _bar("slab", r.slab_id, sid, r.role, r.count, r.letter, r.shape) for r in slab.runs
+            )
+        return out
+
+    def column(c: Column) -> list[_Bar]:
+        runs = column_runs(project, code, c)
+        warnings.extend(runs.warnings)
+        return [
+            _bar("column", r.column_id, r.storey_id, r.role, r.count, r.letter, r.shape)
+            for r in runs.runs
+        ]
+
+    def footings() -> list[_Bar]:
+        out: list[_Bar] = []
+        for footing in footing_runs(project, code):
+            warnings.extend(footing.warnings)
+            out += (
+                _bar("foundation", r.foundation_id, FOUNDATIONS, r.role, r.count, r.letter, r.shape)
+                for r in footing.runs
+            )
+        return out
+
+    order = [st.id for st in project.storeys]
+    columns: dict[str, list[_Bar]] = {}
+    for c in sorted(
+        (e for e in project.elements if isinstance(e, Column)), key=lambda e: natural(e.id)
+    ):
+        spans = order[order.index(c.storey_from) : order.index(c.storey_to) + 1]
+        for b in part("column" in kinds and any(x in at for x in spans), partial(column, c)):
+            columns.setdefault(b.storey_id, []).append(b)
+    bars = part("foundation" in kinds and FOUNDATIONS in at, footings)
+    rank = {kind: k for k, kind in enumerate(("beam", "slab", "column"))}
+    for storey in project.storeys:
+        here = storey.id in at
+        found = part(here and "beam" in kinds, partial(lines, storey.id))
+        found += columns.get(storey.id, [])
+        found += part(here and "slab" in kinds, partial(slabs, storey.id))
+        bars += sorted(
+            found,
+            key=lambda bar: (rank[bar.member_type], natural(bar.member_id), _POSITION[bar.role]),
+        )
+    marks = _marks(bars)
+    if missing:
+        warnings.append(
+            "Marks are provisional: members outside this schedule are not designed yet ("
+            + "; ".join(missing)
+            + "); marks may change once every member is designed."
+        )
+    partial_text = ""
     if storey_ids is not None or member_types is not None:
-        at = [s for s in storeys if storey_ids is None or s in storey_ids]
-        kinds = [k for k in MARK_PREFIX if member_types is None or k in member_types]
         bars = [b for b in bars if b.storey_id in at and b.member_type in kinds]
         where = "all storeys" if storey_ids is None else ", ".join(names[s] for s in at)
         what = "all members" if member_types is None else ", ".join(f"{k}s" for k in kinds)
-        partial = f"Partial schedule: {where} – {what}"
+        partial_text = f"Partial schedule: {where} – {what}"
     rows = _rows(bars, marks, names, storeys)
     by_size: dict[float, float] = {}
     for row in rows:
@@ -180,8 +225,9 @@ def building_schedule(
         sum(by_size.values()),
         wastage_percent,
         warnings=tuple(warnings),
-        partial=partial,
+        partial=partial_text,
         member_ids=frozenset(b.member_id for b in bars),
+        provisional=bool(missing),
     )
 
 
@@ -246,6 +292,7 @@ def _rows(
                     in_each,
                     b.shape.length_mm,
                     b.shape,
+                    tuple(dict.fromkeys(member for member, _ in group)),
                 )
             )
     return tuple(rows)

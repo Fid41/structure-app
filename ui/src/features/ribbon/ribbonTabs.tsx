@@ -183,6 +183,12 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
     disabledReason: canExport ? null : "Run a design first",
     run: () => useQuickBeamStore.getState().setExportOpen(true),
   };
+  const bbs: RibbonCommand = {
+    id: "bbs",
+    label: "Bar bending schedule",
+    icon: ScrollText,
+    run: show("reports"),
+  };
   const copyStorey: RibbonCommand = {
     id: "copy-storey",
     label: "Copy storey…",
@@ -572,7 +578,7 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
         {
           id: "schedules",
           label: "Schedules",
-          commands: [placeholder("bbs", "Bar bending schedule", ScrollText, "25")],
+          commands: [bbs],
         },
       ];
     case "reports":
@@ -580,7 +586,7 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
         {
           id: "reports",
           label: "Reports",
-          commands: [placeholder("builder", "Report builder", FileText, "24"), pdf],
+          commands: [bbs, placeholder("builder", "Report builder", FileText, "24"), pdf],
         },
       ];
   }
