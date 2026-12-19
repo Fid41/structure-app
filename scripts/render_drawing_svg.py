@@ -1,8 +1,8 @@
 """Dev-only: render member drawing scenes (spec 26) to SVG for a visual check.
 
 Not shipped and not part of the app. Builds the drawing tests' building (the designed
-4-storey fixture with its grid, `tests/drawings/fixtures.py`), generates its beam and slab
-drawings and writes one SVG per
+4-storey fixture with its grid, `tests/drawings/fixtures.py`), generates its beam, slab and
+column drawings and writes one SVG per
 drawing id given (all drawings when none is given).
 
     node scripts/py.mjs ../scripts/render_drawing_svg.py OUT_DIR [DRAWING_ID ...]
@@ -22,6 +22,7 @@ sys.path[:0] = [str(ENGINE / "src"), str(ENGINE / "tests")]
 from drawings.fixtures import gridded_building  # noqa: E402
 from engine.codes import get_code  # noqa: E402
 from engine.drawings.beam import beam_drawings  # noqa: E402
+from engine.drawings.column import column_drawings  # noqa: E402
 from engine.drawings.scene import (  # noqa: E402
     Circle,
     Dimension,
@@ -178,7 +179,11 @@ def main() -> None:
     project = gridded_building()
     code = get_code(project.settings.code, project.settings.code_settings())
     out_dir.mkdir(parents=True, exist_ok=True)
-    for d in (*beam_drawings(project, code), *slab_drawings(project, code)):
+    for d in (
+        *beam_drawings(project, code),
+        *slab_drawings(project, code),
+        *column_drawings(project, code),
+    ):
         if wanted and d.id not in wanted:
             continue
         path = out_dir / f"{d.id.replace(':', '_')}.svg"
