@@ -15,7 +15,7 @@ rounding rule printed with the schedule). Decisions (founder, spec 25 step 2):
 """
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
 from types import MappingProxyType
@@ -131,6 +131,64 @@ def building_schedule(
     storeys = [FOUNDATIONS, *(s.id for s in project.storeys)]
     at = [s for s in storeys if storey_ids is None or s in storey_ids]
     kinds = [k for k in MARK_PREFIX if member_types is None or k in member_types]
+    bars, warnings, missing = _collect(project, code, at, kinds, strict=True)
+    marks = _marks(bars)
+    if missing:
+        warnings.append(
+            "Marks are provisional: members outside this schedule are not designed yet ("
+            + "; ".join(missing)
+            + "); marks may change once every member is designed."
+        )
+    partial_text = ""
+    if storey_ids is not None or member_types is not None:
+        bars = [b for b in bars if b.storey_id in at and b.member_type in kinds]
+        where = "all storeys" if storey_ids is None else ", ".join(names[s] for s in at)
+        what = "all members" if member_types is None else ", ".join(f"{k}s" for k in kinds)
+        partial_text = f"Partial schedule: {where} – {what}"
+    rows = _rows(bars, marks, names, storeys)
+    by_size: dict[float, float] = {}
+    for row in rows:
+        by_size[row.bar_mm] = by_size.get(row.bar_mm, 0.0) + row.mass_kg
+    by_storey = {s: 0.0 for s in storeys}
+    for b in bars:
+        by_storey[b.storey_id] += b.count * b.shape.mass_kg
+    return Schedule(
+        rows,
+        tuple(sorted(by_size.items())),
+        tuple((names[s], kg) for s, kg in by_storey.items() if kg),
+        sum(by_size.values()),
+        wastage_percent,
+        warnings=tuple(warnings),
+        partial=partial_text,
+        member_ids=frozenset(b.member_id for b in bars),
+        provisional=bool(missing),
+    )
+
+
+@dataclass(frozen=True)
+class BarMarks:
+    """The building's bar marks (as in the full schedule) for drawings (spec 26): `provisional`
+    when members are not designed yet, whose bars could change the numbering."""
+
+    marks: Mapping[tuple[object, ...], str]
+    provisional: bool
+
+    def of(self, member_type: MemberType, letter: str, bar_shape: BarShape) -> str:
+        key = _key(_bar(member_type, "", "", "", 0, letter, bar_shape))
+        return self.marks[key]
+
+
+def bar_marks(project: Project, code: DesignCode) -> BarMarks:
+    storeys = [FOUNDATIONS, *(s.id for s in project.storeys)]
+    bars, _, missing = _collect(project, code, storeys, list(MARK_PREFIX), strict=False)
+    return BarMarks(MappingProxyType(_marks(bars)), bool(missing))
+
+
+def _collect(
+    project: Project, code: DesignCode, at: list[str], kinds: list[str], strict: bool
+) -> tuple[list[_Bar], list[str], list[str]]:
+    """Every bar of the building in mark order. A part with no design raises when it is inside
+    `at` × `kinds` and `strict`; otherwise it is left out and named in the third list."""
     warnings: list[str] = []
     missing: list[str] = []
 
@@ -138,7 +196,7 @@ def building_schedule(
         try:
             return build()
         except DesignInputError as error:
-            if inside:
+            if inside and strict:
                 raise
             missing.append(str(error))
             return []
@@ -198,37 +256,7 @@ def building_schedule(
             found,
             key=lambda bar: (rank[bar.member_type], natural(bar.member_id), _POSITION[bar.role]),
         )
-    marks = _marks(bars)
-    if missing:
-        warnings.append(
-            "Marks are provisional: members outside this schedule are not designed yet ("
-            + "; ".join(missing)
-            + "); marks may change once every member is designed."
-        )
-    partial_text = ""
-    if storey_ids is not None or member_types is not None:
-        bars = [b for b in bars if b.storey_id in at and b.member_type in kinds]
-        where = "all storeys" if storey_ids is None else ", ".join(names[s] for s in at)
-        what = "all members" if member_types is None else ", ".join(f"{k}s" for k in kinds)
-        partial_text = f"Partial schedule: {where} – {what}"
-    rows = _rows(bars, marks, names, storeys)
-    by_size: dict[float, float] = {}
-    for row in rows:
-        by_size[row.bar_mm] = by_size.get(row.bar_mm, 0.0) + row.mass_kg
-    by_storey = {s: 0.0 for s in storeys}
-    for b in bars:
-        by_storey[b.storey_id] += b.count * b.shape.mass_kg
-    return Schedule(
-        rows,
-        tuple(sorted(by_size.items())),
-        tuple((names[s], kg) for s, kg in by_storey.items() if kg),
-        sum(by_size.values()),
-        wastage_percent,
-        warnings=tuple(warnings),
-        partial=partial_text,
-        member_ids=frozenset(b.member_id for b in bars),
-        provisional=bool(missing),
-    )
+    return bars, warnings, missing
 
 
 def natural(member_id: str) -> tuple[str, int, str]:

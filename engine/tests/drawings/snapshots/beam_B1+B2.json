@@ -1,0 +1,1351 @@
+{
+ "id": "beam:B1+B2",
+ "kind": "beam",
+ "title": "B1+B2 (typ. L1–L3)",
+ "members": [
+  "B1+B2",
+  "B5+B6",
+  "B13+B14",
+  "B17+B18",
+  "B25+B26",
+  "B29+B30"
+ ],
+ "views": [
+  {
+   "id": "elevation",
+   "title": "Elevation",
+   "scale": 50,
+   "items": [
+    {
+     "id": "outline:B1",
+     "layer": "concrete",
+     "points": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       120.0,
+       0.0
+      ],
+      [
+       120.0,
+       -9.0
+      ],
+      [
+       0.0,
+       -9.0
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "outline:B2",
+     "layer": "concrete",
+     "points": [
+      [
+       120.0,
+       0.0
+      ],
+      [
+       240.0,
+       0.0
+      ],
+      [
+       240.0,
+       -9.0
+      ],
+      [
+       120.0,
+       -9.0
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "support:A",
+     "layer": "outline",
+     "points": [
+      [
+       -3.0,
+       -21.0
+      ],
+      [
+       3.0,
+       -21.0
+      ],
+      [
+       3.0,
+       12.0
+      ],
+      [
+       -3.0,
+       12.0
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "support-name:A",
+     "text": "C1",
+     "at": [
+      0.0,
+      13.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "support:B",
+     "layer": "outline",
+     "points": [
+      [
+       117.0,
+       -21.0
+      ],
+      [
+       123.0,
+       -21.0
+      ],
+      [
+       123.0,
+       12.0
+      ],
+      [
+       117.0,
+       12.0
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "support-name:B",
+     "text": "C4",
+     "at": [
+      120.0,
+      13.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "support:C",
+     "layer": "outline",
+     "points": [
+      [
+       237.0,
+       -21.0
+      ],
+      [
+       243.0,
+       -21.0
+      ],
+      [
+       243.0,
+       12.0
+      ],
+      [
+       237.0,
+       12.0
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "support-name:C",
+     "text": "C7",
+     "at": [
+      240.0,
+      13.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "bar:supportB:top:1",
+     "layer": "bar",
+     "points": [
+      [
+       87.0,
+       -1.0
+      ],
+      [
+       153.0,
+       -1.0
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:supportB:top:2",
+     "layer": "bar",
+     "points": [
+      [
+       99.0,
+       -1.8
+      ],
+      [
+       141.0,
+       -1.8
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:span1:bottom:1",
+     "layer": "bar",
+     "points": [
+      [
+       -2.4,
+       -4.2
+      ],
+      [
+       -2.4,
+       -8.0
+      ],
+      [
+       130.22,
+       -8.0
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:span1:through:1",
+     "layer": "bar",
+     "points": [
+      [
+       -2.4,
+       -6.4
+      ],
+      [
+       -2.4,
+       -2.6
+      ],
+      [
+       107.45,
+       -2.6
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:1",
+     "layer": "link",
+     "points": [
+      [
+       4.0,
+       -0.6
+      ],
+      [
+       4.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:2",
+     "layer": "link",
+     "points": [
+      [
+       10.0,
+       -0.6
+      ],
+      [
+       10.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:3",
+     "layer": "link",
+     "points": [
+      [
+       16.0,
+       -0.6
+      ],
+      [
+       16.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:4",
+     "layer": "link",
+     "points": [
+      [
+       22.0,
+       -0.6
+      ],
+      [
+       22.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:5",
+     "layer": "link",
+     "points": [
+      [
+       28.0,
+       -0.6
+      ],
+      [
+       28.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:6",
+     "layer": "link",
+     "points": [
+      [
+       34.0,
+       -0.6
+      ],
+      [
+       34.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:7",
+     "layer": "link",
+     "points": [
+      [
+       40.0,
+       -0.6
+      ],
+      [
+       40.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:8",
+     "layer": "link",
+     "points": [
+      [
+       46.0,
+       -0.6
+      ],
+      [
+       46.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:9",
+     "layer": "link",
+     "points": [
+      [
+       52.0,
+       -0.6
+      ],
+      [
+       52.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-left:link:1:10",
+     "layer": "link",
+     "points": [
+      [
+       58.0,
+       -0.6
+      ],
+      [
+       58.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:1",
+     "layer": "link",
+     "points": [
+      [
+       116.0,
+       -0.6
+      ],
+      [
+       116.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:2",
+     "layer": "link",
+     "points": [
+      [
+       110.0,
+       -0.6
+      ],
+      [
+       110.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:3",
+     "layer": "link",
+     "points": [
+      [
+       104.0,
+       -0.6
+      ],
+      [
+       104.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:4",
+     "layer": "link",
+     "points": [
+      [
+       98.0,
+       -0.6
+      ],
+      [
+       98.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:5",
+     "layer": "link",
+     "points": [
+      [
+       92.0,
+       -0.6
+      ],
+      [
+       92.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:6",
+     "layer": "link",
+     "points": [
+      [
+       86.0,
+       -0.6
+      ],
+      [
+       86.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:7",
+     "layer": "link",
+     "points": [
+      [
+       80.0,
+       -0.6
+      ],
+      [
+       80.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:8",
+     "layer": "link",
+     "points": [
+      [
+       74.0,
+       -0.6
+      ],
+      [
+       74.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:9",
+     "layer": "link",
+     "points": [
+      [
+       68.0,
+       -0.6
+      ],
+      [
+       68.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span1-right:link:1:10",
+     "layer": "link",
+     "points": [
+      [
+       62.0,
+       -0.6
+      ],
+      [
+       62.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:span2:bottom:1",
+     "layer": "bar",
+     "points": [
+      [
+       109.78,
+       -7.2
+      ],
+      [
+       242.4,
+       -7.2
+      ],
+      [
+       242.4,
+       -3.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "bar:span2:through:1",
+     "layer": "bar",
+     "points": [
+      [
+       132.55,
+       -1.0
+      ],
+      [
+       242.4,
+       -1.0
+      ],
+      [
+       242.4,
+       -4.8
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:1",
+     "layer": "link",
+     "points": [
+      [
+       124.0,
+       -0.6
+      ],
+      [
+       124.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:2",
+     "layer": "link",
+     "points": [
+      [
+       130.0,
+       -0.6
+      ],
+      [
+       130.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:3",
+     "layer": "link",
+     "points": [
+      [
+       136.0,
+       -0.6
+      ],
+      [
+       136.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:4",
+     "layer": "link",
+     "points": [
+      [
+       142.0,
+       -0.6
+      ],
+      [
+       142.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:5",
+     "layer": "link",
+     "points": [
+      [
+       148.0,
+       -0.6
+      ],
+      [
+       148.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:6",
+     "layer": "link",
+     "points": [
+      [
+       154.0,
+       -0.6
+      ],
+      [
+       154.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:7",
+     "layer": "link",
+     "points": [
+      [
+       160.0,
+       -0.6
+      ],
+      [
+       160.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:8",
+     "layer": "link",
+     "points": [
+      [
+       166.0,
+       -0.6
+      ],
+      [
+       166.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:9",
+     "layer": "link",
+     "points": [
+      [
+       172.0,
+       -0.6
+      ],
+      [
+       172.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-left:link:1:10",
+     "layer": "link",
+     "points": [
+      [
+       178.0,
+       -0.6
+      ],
+      [
+       178.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:1",
+     "layer": "link",
+     "points": [
+      [
+       236.0,
+       -0.6
+      ],
+      [
+       236.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:2",
+     "layer": "link",
+     "points": [
+      [
+       230.0,
+       -0.6
+      ],
+      [
+       230.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:3",
+     "layer": "link",
+     "points": [
+      [
+       224.0,
+       -0.6
+      ],
+      [
+       224.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:4",
+     "layer": "link",
+     "points": [
+      [
+       218.0,
+       -0.6
+      ],
+      [
+       218.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:5",
+     "layer": "link",
+     "points": [
+      [
+       212.0,
+       -0.6
+      ],
+      [
+       212.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:6",
+     "layer": "link",
+     "points": [
+      [
+       206.0,
+       -0.6
+      ],
+      [
+       206.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:7",
+     "layer": "link",
+     "points": [
+      [
+       200.0,
+       -0.6
+      ],
+      [
+       200.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:8",
+     "layer": "link",
+     "points": [
+      [
+       194.0,
+       -0.6
+      ],
+      [
+       194.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:9",
+     "layer": "link",
+     "points": [
+      [
+       188.0,
+       -0.6
+      ],
+      [
+       188.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "link:span2-right:link:1:10",
+     "layer": "link",
+     "points": [
+      [
+       182.0,
+       -0.6
+      ],
+      [
+       182.0,
+       -8.4
+      ]
+     ],
+     "closed": false,
+     "type": "polyline"
+    },
+    {
+     "id": "label:supportB:top:1",
+     "text": "2Y20-B02",
+     "at": [
+      113.89,
+      18.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:supportB:top:1",
+     "points": [
+      [
+       120.0,
+       18.0
+      ],
+      [
+       120.0,
+       -1.0
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:supportB:top:2",
+     "text": "1Y20-B03",
+     "at": [
+      127.61,
+      18.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:supportB:top:2",
+     "points": [
+      [
+       133.47,
+       18.0
+      ],
+      [
+       120.0,
+       -1.8
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span1:through:1",
+     "text": "2Y20-B04",
+     "at": [
+      46.37,
+      18.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span1:through:1",
+     "points": [
+      [
+       52.52,
+       18.0
+      ],
+      [
+       52.52,
+       -2.6
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span2:through:1",
+     "text": "2Y20-B04",
+     "at": [
+      181.33,
+      18.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span2:through:1",
+     "points": [
+      [
+       187.48,
+       18.0
+      ],
+      [
+       187.48,
+       -1.0
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span1:bottom:1",
+     "text": "2Y20-B01",
+     "at": [
+      58.06,
+      -27.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span1:bottom:1",
+     "points": [
+      [
+       63.91,
+       -24.5
+      ],
+      [
+       63.91,
+       -8.0
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span1-left:link:1",
+     "text": "10Y10-B05-300",
+     "at": [
+      22.21,
+      -27.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span1-left:link:1",
+     "points": [
+      [
+       31.5,
+       -24.5
+      ],
+      [
+       31.5,
+       -4.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span1-right:link:1",
+     "text": "10Y10-B05-300",
+     "at": [
+      79.21,
+      -27.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span1-right:link:1",
+     "points": [
+      [
+       88.5,
+       -24.5
+      ],
+      [
+       88.5,
+       -4.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span2:bottom:1",
+     "text": "2Y20-B01",
+     "at": [
+      170.24,
+      -27.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span2:bottom:1",
+     "points": [
+      [
+       176.09,
+       -24.5
+      ],
+      [
+       176.09,
+       -7.2
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span2-left:link:1",
+     "text": "10Y10-B05-300",
+     "at": [
+      142.21,
+      -27.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span2-left:link:1",
+     "points": [
+      [
+       151.5,
+       -24.5
+      ],
+      [
+       151.5,
+       -4.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "label:span2-right:link:1",
+     "text": "10Y10-B05-300",
+     "at": [
+      199.21,
+      -27.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "leader:span2-right:link:1",
+     "points": [
+      [
+       208.5,
+       -24.5
+      ],
+      [
+       208.5,
+       -4.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "dim:supportB:top:1",
+     "start": [
+      87.0,
+      27.0
+     ],
+     "end": [
+      153.0,
+      27.0
+     ],
+     "offset_mm": 0.0,
+     "text": "3300",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:supportB:top:2",
+     "start": [
+      99.0,
+      31.5
+     ],
+     "end": [
+      141.0,
+      31.5
+     ],
+     "offset_mm": 0.0,
+     "text": "2100",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:span1:through:1",
+     "start": [
+      -2.4,
+      22.5
+     ],
+     "end": [
+      107.45,
+      22.5
+     ],
+     "offset_mm": 0.0,
+     "text": "5492",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:span2:through:1",
+     "start": [
+      132.55,
+      22.5
+     ],
+     "end": [
+      242.4,
+      22.5
+     ],
+     "offset_mm": 0.0,
+     "text": "5492",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:span1:bottom:1",
+     "start": [
+      -2.4,
+      -31.5
+     ],
+     "end": [
+      130.22,
+      -31.5
+     ],
+     "offset_mm": 0.0,
+     "text": "6631",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:span2:bottom:1",
+     "start": [
+      109.78,
+      -36.0
+     ],
+     "end": [
+      242.4,
+      -36.0
+     ],
+     "offset_mm": 0.0,
+     "text": "6631",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:span1",
+     "start": [
+      0.0,
+      -45.0
+     ],
+     "end": [
+      120.0,
+      -45.0
+     ],
+     "offset_mm": 0.0,
+     "text": "6000",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "dim:span2",
+     "start": [
+      120.0,
+      -45.0
+     ],
+     "end": [
+      240.0,
+      -45.0
+     ],
+     "offset_mm": 0.0,
+     "text": "6000",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "All dimensions in mm.",
+  "DO NOT SCALE – use figured dimensions.",
+  "Nominal cover to links: 30 mm.",
+  "Concrete C30; design to BS 8110 Amd 3.",
+  "Laps and anchorages as shown and scheduled in the bar bending schedule."
+ ],
+ "out_of_date": false,
+ "provisional_marks": false,
+ "warnings": []
+}

@@ -73,6 +73,8 @@ class LineRuns:
     runs: tuple[BarRun, ...]
     steps: tuple[CalcStep, ...]
     warnings: tuple[str, ...] = ()
+    support_x_mm: tuple[float, ...] = ()  # along the line, for drawings (spec 26)
+    support_width_mm: tuple[float, ...] = ()
 
 
 def storey_bar_runs(project: Project, code: DesignCode, storey_id: str) -> tuple[LineRuns, ...]:
@@ -273,6 +275,8 @@ class _Line:
             tuple(self.runs),
             tuple(self.steps),
             tuple(self.warnings),
+            tuple(self.xs),
+            tuple(self.widths),
         )
 
     def _label(self, location: str) -> tuple[str, BarArrangement]:
