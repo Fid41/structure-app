@@ -116,7 +116,8 @@ class View:
 class Drawing:
     id: str  # "beam:B1+B2": the group's first member, stable across re-designs
     kind: Literal["beam", "slab", "column", "foundation"]
-    title: str  # "B1+B2 (typ. L1–L3)"
+    title: str  # "B1+B2, B13+B14, B25+B26 (L1–L3)"
+    title_lines: tuple[str, ...]  # the title wrapped to the sheet's title width
     members: tuple[str, ...]  # every line or element the drawing stands for
     views: tuple[View, ...]
     notes: tuple[str, ...]
@@ -152,3 +153,18 @@ def overlaps(one: Sequence[float], other: Sequence[float], gap_mm: float = 0.0) 
         or one[3] + gap_mm <= other[1]
         or other[3] + gap_mm <= one[1]
     )
+
+
+def wrap(text: str, height_mm: float, width_mm: float) -> tuple[str, ...]:
+    """`text` in lines no wider than `width_mm`, broken after ", " (a single item wider than
+    the width keeps a line of its own)."""
+    lines: list[str] = []
+    for piece in text.split(", "):
+        joined = f"{lines[-1]}, {piece}" if lines else piece
+        if lines and text_width_mm(joined + ",", height_mm) <= width_mm:
+            lines[-1] = joined
+        else:
+            if lines:
+                lines[-1] += ","
+            lines.append(piece)
+    return tuple(lines)

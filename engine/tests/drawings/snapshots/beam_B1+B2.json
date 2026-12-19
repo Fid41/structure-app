@@ -1,7 +1,10 @@
 {
  "id": "beam:B1+B2",
  "kind": "beam",
- "title": "B1+B2 (typ. L1–L3)",
+ "title": "B1+B2, B5+B6, B13+B14, B17+B18, B25+B26, B29+B30 (L1–L3)",
+ "title_lines": [
+  "B1+B2, B5+B6, B13+B14, B17+B18, B25+B26, B29+B30 (L1–L3)"
+ ],
  "members": [
   "B1+B2",
   "B5+B6",
@@ -1331,6 +1334,684 @@
      ],
      "offset_mm": 0.0,
      "text": "6000",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "cut:span1:top",
+     "text": "A",
+     "at": [
+      60.0,
+      40.5
+     ],
+     "height_mm": 3.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "cut:span1:bottom",
+     "text": "A",
+     "at": [
+      60.0,
+      -53.0
+     ],
+     "height_mm": 3.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "cut:supportB:top",
+     "text": "B",
+     "at": [
+      123.02,
+      40.5
+     ],
+     "height_mm": 3.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "cut:supportB:bottom",
+     "text": "B",
+     "at": [
+      123.02,
+      -53.0
+     ],
+     "height_mm": 3.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "cut:span2:top",
+     "text": "C",
+     "at": [
+      180.0,
+      40.5
+     ],
+     "height_mm": 3.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "cut:span2:bottom",
+     "text": "C",
+     "at": [
+      180.0,
+      -53.0
+     ],
+     "height_mm": 3.5,
+     "anchor": "middle",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "section:span1",
+   "title": "A–A",
+   "scale": 20,
+   "items": [
+    {
+     "id": "section:span1:outline",
+     "layer": "concrete",
+     "points": [
+      [
+       -5.75,
+       0.0
+      ],
+      [
+       5.75,
+       0.0
+      ],
+      [
+       5.75,
+       -22.5
+      ],
+      [
+       -5.75,
+       -22.5
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "section:span1:link",
+     "layer": "link",
+     "points": [
+      [
+       -4.0,
+       -1.75
+      ],
+      [
+       4.0,
+       -1.75
+      ],
+      [
+       4.0,
+       -20.75
+      ],
+      [
+       -4.0,
+       -20.75
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "section:span1:bar:span1:through:1:1",
+     "layer": "bar",
+     "centre": [
+      -3.25,
+      -2.5
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:span1:bar:span1:through:1:2",
+     "layer": "bar",
+     "centre": [
+      3.25,
+      -2.5
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:span1:label:span1:through:1",
+     "text": "2Y20-B04",
+     "at": [
+      13.75,
+      -2.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:span1:leader:span1:through:1",
+     "points": [
+      [
+       12.75,
+       -1.0
+      ],
+      [
+       -3.25,
+       -2.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "section:span1:bar:span1:bottom:1:1",
+     "layer": "bar",
+     "centre": [
+      -3.25,
+      -20.0
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:span1:bar:span1:bottom:1:2",
+     "layer": "bar",
+     "centre": [
+      3.25,
+      -20.0
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:span1:label:span1:bottom:1",
+     "text": "2Y20-B01",
+     "at": [
+      13.75,
+      -6.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:span1:leader:span1:bottom:1",
+     "points": [
+      [
+       12.75,
+       -5.5
+      ],
+      [
+       -3.25,
+       -20.0
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "section:span1:dim:b",
+     "start": [
+      -5.75,
+      -28.5
+     ],
+     "end": [
+      5.75,
+      -28.5
+     ],
+     "offset_mm": 0.0,
+     "text": "230",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "section:span1:dim:h",
+     "start": [
+      -11.75,
+      -22.5
+     ],
+     "end": [
+      -11.75,
+      0.0
+     ],
+     "offset_mm": 0.0,
+     "text": "450",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    }
+   ]
+  },
+  {
+   "id": "section:supportB",
+   "title": "B–B",
+   "scale": 20,
+   "items": [
+    {
+     "id": "section:supportB:outline",
+     "layer": "concrete",
+     "points": [
+      [
+       -5.75,
+       0.0
+      ],
+      [
+       5.75,
+       0.0
+      ],
+      [
+       5.75,
+       -22.5
+      ],
+      [
+       -5.75,
+       -22.5
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "section:supportB:link",
+     "layer": "link",
+     "points": [
+      [
+       -4.0,
+       -1.75
+      ],
+      [
+       4.0,
+       -1.75
+      ],
+      [
+       4.0,
+       -20.75
+      ],
+      [
+       -4.0,
+       -20.75
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "section:supportB:bar:supportB:top:1:1",
+     "layer": "bar",
+     "centre": [
+      -3.25,
+      -2.5
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:supportB:bar:supportB:top:1:2",
+     "layer": "bar",
+     "centre": [
+      3.25,
+      -2.5
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:supportB:bar:supportB:top:2:1",
+     "layer": "bar",
+     "centre": [
+      0.0,
+      -2.5
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:supportB:label:supportB:top:1",
+     "text": "2Y20-B02",
+     "at": [
+      13.75,
+      -2.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:supportB:leader:supportB:top:1",
+     "points": [
+      [
+       12.75,
+       -1.0
+      ],
+      [
+       -3.25,
+       -2.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "section:supportB:label:supportB:top:2",
+     "text": "1Y20-B03",
+     "at": [
+      13.75,
+      -6.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:supportB:leader:supportB:top:2",
+     "points": [
+      [
+       12.75,
+       -5.5
+      ],
+      [
+       0.0,
+       -2.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "section:supportB:bar:span1:bottom:1:1",
+     "layer": "bar",
+     "centre": [
+      -3.25,
+      -20.0
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:supportB:bar:span1:bottom:1:2",
+     "layer": "bar",
+     "centre": [
+      3.25,
+      -20.0
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:supportB:label:span1:bottom:1",
+     "text": "2Y20-B01",
+     "at": [
+      13.75,
+      -11.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:supportB:leader:span1:bottom:1",
+     "points": [
+      [
+       12.75,
+       -10.0
+      ],
+      [
+       -3.25,
+       -20.0
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "section:supportB:dim:b",
+     "start": [
+      -5.75,
+      -28.5
+     ],
+     "end": [
+      5.75,
+      -28.5
+     ],
+     "offset_mm": 0.0,
+     "text": "230",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "section:supportB:dim:h",
+     "start": [
+      -11.75,
+      -22.5
+     ],
+     "end": [
+      -11.75,
+      0.0
+     ],
+     "offset_mm": 0.0,
+     "text": "450",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    }
+   ]
+  },
+  {
+   "id": "section:span2",
+   "title": "C–C",
+   "scale": 20,
+   "items": [
+    {
+     "id": "section:span2:outline",
+     "layer": "concrete",
+     "points": [
+      [
+       -5.75,
+       0.0
+      ],
+      [
+       5.75,
+       0.0
+      ],
+      [
+       5.75,
+       -22.5
+      ],
+      [
+       -5.75,
+       -22.5
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "section:span2:link",
+     "layer": "link",
+     "points": [
+      [
+       -4.0,
+       -1.75
+      ],
+      [
+       4.0,
+       -1.75
+      ],
+      [
+       4.0,
+       -20.75
+      ],
+      [
+       -4.0,
+       -20.75
+      ]
+     ],
+     "closed": true,
+     "type": "polyline"
+    },
+    {
+     "id": "section:span2:bar:span2:through:1:1",
+     "layer": "bar",
+     "centre": [
+      -3.25,
+      -2.5
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:span2:bar:span2:through:1:2",
+     "layer": "bar",
+     "centre": [
+      3.25,
+      -2.5
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:span2:label:span2:through:1",
+     "text": "2Y20-B04",
+     "at": [
+      13.75,
+      -2.0
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:span2:leader:span2:through:1",
+     "points": [
+      [
+       12.75,
+       -1.0
+      ],
+      [
+       -3.25,
+       -2.5
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "section:span2:bar:span2:bottom:1:1",
+     "layer": "bar",
+     "centre": [
+      -3.25,
+      -20.0
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:span2:bar:span2:bottom:1:2",
+     "layer": "bar",
+     "centre": [
+      3.25,
+      -20.0
+     ],
+     "radius_mm": 0.5,
+     "filled": true,
+     "type": "circle"
+    },
+    {
+     "id": "section:span2:label:span2:bottom:1",
+     "text": "2Y20-B01",
+     "at": [
+      13.75,
+      -6.5
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:span2:leader:span2:bottom:1",
+     "points": [
+      [
+       12.75,
+       -5.5
+      ],
+      [
+       -3.25,
+       -20.0
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
+     "id": "section:span2:dim:b",
+     "start": [
+      -5.75,
+      -28.5
+     ],
+     "end": [
+      5.75,
+      -28.5
+     ],
+     "offset_mm": 0.0,
+     "text": "230",
+     "height_mm": 2.0,
+     "layer": "dimension",
+     "type": "dimension"
+    },
+    {
+     "id": "section:span2:dim:h",
+     "start": [
+      -11.75,
+      -22.5
+     ],
+     "end": [
+      -11.75,
+      0.0
+     ],
+     "offset_mm": 0.0,
+     "text": "450",
      "height_mm": 2.0,
      "layer": "dimension",
      "type": "dimension"

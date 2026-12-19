@@ -1,4 +1,4 @@
-"""Beam drawings (spec 26 step 1, unit 6.3a-1) of the designed 4-storey fixture on pads
+"""Beam drawings (spec 26 step 1, units 6.3a-1 and 6.3a-2) of the designed 4-storey fixture on pads
 (`detailing.test_column_runs`): groups of identical lines, labels with the bar bending
 schedule's marks, every run's extent dimensioned, no overlapping texts, semantic ids that
 survive a re-design, and a scene snapshot.
@@ -18,7 +18,7 @@ from detailing.test_column_runs import designed, founded
 from engine.codes import get_code
 from engine.detailing.bbs import building_schedule
 from engine.drawings.beam import beam_drawings
-from engine.drawings.scene import Dimension, Drawing, Text, overlaps
+from engine.drawings.scene import Circle, Dimension, Drawing, Text, overlaps, text_width_mm, wrap
 from engine.model import commands as cmd
 from engine.model.project import Project
 
@@ -44,7 +44,7 @@ def labels(d: Drawing) -> dict[str, str]:
 
 def test_identical_lines_share_one_drawing(drawings: tuple[Drawing, ...]) -> None:
     titles = {d.id: d.title for d in drawings}
-    assert titles["beam:B1+B2"] == "B1+B2 (typ. L1–L3)"
+    assert titles["beam:B1+B2"] == "B1+B2, B5+B6, B13+B14, B17+B18, B25+B26, B29+B30 (L1–L3)"
     assert titles["beam:B39+B40"] == "B39+B40 (L4)"
     members = [m for d in drawings for m in d.members]
     assert len(members) == len(set(members)) == 24  # 6 lines a storey × 4 storeys
@@ -113,7 +113,9 @@ def test_a_re_design_keeps_the_drawing_and_label_ids(building: Project) -> None:
     again = designed(changed)
     after = {d.id: d for d in beam_drawings(again, code)}
     assert after["beam:B1+B2"].title == "B1+B2 (L1)"
-    assert after["beam:B5+B6"].title == "B5+B6 (typ. L1–L3)"  # the rest of the old group
+    assert (
+        after["beam:B5+B6"].title == "B5+B6, B13+B14, B17+B18, B25+B26, B29+B30 (L1–L3)"
+    )  # the rest of the old group
     old, new = labels(before), labels(after["beam:B1+B2"])
     assert old["label:supportB:top:1"] != new["label:supportB:top:1"]
     assert new["label:supportB:top:1"].startswith("3Y20-")  # the longer 60 %, now of 4Y20
@@ -156,3 +158,50 @@ def test_text_width_comes_from_the_pdf_font() -> None:
     narrow, wide = Text("a", "1111", (0.0, 0.0)), Text("b", "WWWW", (0.0, 0.0))
     assert 0 < narrow.width_mm < wide.width_mm
     assert Text("c", "B03", (10.0, 0.0), anchor="middle").box()[0] < 10.0
+
+
+def circles(d: Drawing, view: str) -> list[Circle]:
+    return [i for i in d.view(view).items if isinstance(i, Circle)]
+
+
+def test_sections_at_mid_span_and_supports_with_cut_letters(drawings: tuple[Drawing, ...]) -> None:
+    d = next(d for d in drawings if d.id == "beam:B1+B2")
+    assert [(v.id, v.title, v.scale) for v in d.views] == [
+        ("elevation", "Elevation", 50),
+        ("section:span1", "A–A", 20),
+        ("section:supportB", "B–B", 20),
+        ("section:span2", "C–C", 20),
+    ]
+    cuts = {t.id: t.text for t in d.view("elevation").texts() if t.id.startswith("cut:")}
+    assert cuts["cut:span1:top"] == cuts["cut:span1:bottom"] == "A"
+    assert cuts["cut:supportB:top"] == "B"
+    # support B: 3Y20 top (2 long + 1 short, as scheduled), 2Y20 continuing bottom bars
+    labels_b = {t.text for t in d.view("section:supportB").texts()}
+    assert labels_b == {"2Y20-B02", "1Y20-B03", "2Y20-B01"}
+    assert len(circles(d, "section:supportB")) == 5
+    assert len(circles(d, "section:span1")) == 4  # 2Y20 bottom + 2Y20 through bars
+
+
+def test_two_layers_at_a_support_by_hand(drawings: tuple[Drawing, ...]) -> None:
+    """B3+B4 support B, 2Y25 / 2Y20 (2 layers), 230 wide, cover 30, links 10, gap 25, 1:20:
+    layer 1 at 30 + 10 + 25/2 = 52.5 mm (-2.625 paper), corners at ±(75 - 12.5) = ±62.5 mm
+    (±3.125); layer 2 at 52.5 + 12.5 + 25 + 10 = 100 mm (-5.0), bars in line at
+    ±(75 - 10) = ±65 mm (±3.25)."""
+    d = next(d for d in drawings if d.id == "beam:B3+B4")
+    top = sorted(
+        ((round(c.centre[0], 3), round(c.centre[1], 3), round(c.radius_mm * 40))
+         for c in circles(d, "section:supportB") if c.centre[1] > -10.0),
+    )  # fmt: skip
+    assert top == [(-3.25, -5.0, 20), (-3.125, -2.625, 25), (3.125, -2.625, 25), (3.25, -5.0, 20)]
+
+
+def test_titles_list_every_line_and_wrap(drawings: tuple[Drawing, ...]) -> None:
+    d = next(d for d in drawings if d.id == "beam:B7+B8")
+    assert d.title == "B7+B8, B11+B12, B19+B20, B23+B24, B31+B32, B35+B36, B43+B44, B47+B48 (L1–L4)"
+    assert d.title_lines == (d.title,)  # 143 mm at 3.5 mm: within the 150 mm title width
+    assert wrap(d.title, 3.5, 80.0) == (
+        "B7+B8, B11+B12, B19+B20, B23+B24, B31+B32,",
+        "B35+B36, B43+B44, B47+B48 (L1–L4)",
+    )
+    for line in wrap(d.title, 3.5, 80.0):
+        assert text_width_mm(line, 3.5) <= 80.0

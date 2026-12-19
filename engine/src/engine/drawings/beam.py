@@ -1,11 +1,14 @@
 """Beam reinforcement drawings (spec 26 step 1, unit 6.3a).
 
 One drawing per group of identical beam lines (same supports, sizes and bar runs: the same
-marks), titled "B1+B2 (typ. L1–L3)", with:
+marks), titled with every line of the group as the BBS member column does,
+"B1+B2, B13+B14, B25+B26 (L1–L3)", with:
 - a longitudinal elevation at 1:50: beam outline, supports, every bar run at its extent with
   its legs, links at their spacing, labels "3Y20-B03" / "28Y10-B05-200" with leaders, the
   extent of every bar and the spans dimensioned;
-- (cross-sections at mid-span and the supports follow in unit 6.3a-2).
+- cross-sections at mid-span and at each support with top bars, at 1:20 (1:25 for sections
+  over 750 mm): concrete, link, bars in their designed layers (the two largest at the
+  corners), labels and the section's b and h; cut letters on the elevation.
 Bars, marks and extents come from the bar runs and the building's bar marks (`detailing.bbs`),
 the same as the bar bending schedule, so a drawing cannot show a bar the schedule does not.
 Ids are semantic: a run is "{location}:{role}:{n}", n counting runs of that location and role.
@@ -13,18 +16,20 @@ Ids are semantic: a run is "{location}:{role}:{n}", n counting runs of that loca
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from engine.analysis.beam_lines import BeamLine, beam_lines
 from engine.analysis.calc_steps import support_label
 from engine.codes.base import DesignCode
 from engine.design.beam_designer import code_inputs
 from engine.design.errors import DesignInputError
+from engine.detailing.bars import BarArrangement, parse_bars
 from engine.detailing.bbs import BarMarks, bar_marks, natural
-from engine.detailing.beam_runs import BarRun, LineRuns, LINK_FIRST_FROM_FACE_mm
+from engine.detailing.beam_runs import BAR_LETTERS, BarRun, LineRuns, LINK_FIRST_FROM_FACE_mm
 from engine.detailing.beam_runs import line_bar_runs as runs_of
 from engine.drawings.placement import Want, place_in_rows
 from engine.drawings.scene import (
+    Circle,
     Dimension,
     Drawing,
     Item,
@@ -32,7 +37,9 @@ from engine.drawings.scene import (
     Point,
     Polyline,
     Text,
+    TITLE_HEIGHT_mm,
     View,
+    wrap,
 )
 from engine.model.elements import Beam
 from engine.model.project import Project
@@ -41,6 +48,10 @@ ELEVATION_SCALE = 50  # founder
 STUB_mm = 600.0  # support drawn this far above and below the beam (model mm)
 ROW_mm = 4.5  # paper pitch of label and dimension rows
 BAR_STAGGER_mm = 0.8  # paper offset between bar runs drawn on one face
+SECTION_SCALE = 20
+LARGE_SECTION_SCALE = 25  # sections over LARGE_SECTION_mm
+LARGE_SECTION_mm = 750.0
+TITLE_WIDTH_mm = 150.0  # a longer title wraps (paper mm at TITLE_HEIGHT_mm)
 TOP_ROLES = ("top", "through", "hanger")
 _SPACING = re.compile(r"@ (\d+(?:\.\d+)?)")
 _EPS = 1e-6
@@ -92,6 +103,21 @@ def _spacing_mm(rule: str) -> float:
     return float(m.group(1))
 
 
+def _box(half_mm: float, top_mm: float, bottom_mm: float) -> tuple[Point, ...]:
+    """A rectangle centred on x = 0 (paper mm)."""
+    return (
+        (-half_mm, top_mm), (half_mm, top_mm), (half_mm, bottom_mm), (-half_mm, bottom_mm)
+    )  # fmt: skip
+
+
+def _sections(data: object) -> list[dict[str, object]]:
+    design = data.get("design") if isinstance(data, dict) else None
+    sections = design.get("sections") if isinstance(design, dict) else None
+    if not isinstance(sections, list):
+        return []
+    return [x for x in sections if isinstance(x, dict) and x.get("reinforcement")]
+
+
 @dataclass(frozen=True)
 class _Run:
     key: str  # "{location}:{role}:{n}"
@@ -118,6 +144,13 @@ class _Beam:
         self.group = group
         s = project.settings
         self.cover, self.link = s.covers.beam_mm, s.beam_detailing.link_diameter_mm
+        self.gap = s.beam_detailing.layer_gap_mm
+        self.labels = {  # the designed bars, for the layers at a section (parsed: see tracker)
+            str(x["location"]): str(x["reinforcement"])
+            for r in project.results
+            if r.element_id in {b.beam_id for b in self.line.beams}
+            for x in _sections(r.data)
+        }
         self.xs, self.widths = self.runs.support_x_mm, self.runs.support_width_mm
         elements = {e.id: e for e in project.elements}
         self.beams = [(b, elements[b.beam_id]) for b in self.line.beams]
@@ -176,15 +209,18 @@ class _Beam:
             range(storeys[at[0]], storeys[at[-1]] + 1)
         ):
             where = f"{names[at[0]]}–{names[at[-1]]}"
-        title = f"{ids[0]} ({'typ. ' if len(ids) > 1 else ''}{where})"
+        title = f"{', '.join(ids)} ({where})"
         beams = {b.beam_id for line, _ in self.group for b in line.beams}
         stale = any(
             r.status == "out_of_date" for r in self.project.results if r.element_id in beams
         )
-        views = [self._elevation()]
+        sections = self._section_places()
+        views = [self._elevation(sections)]
+        views += [self._section(loc, x, letter) for letter, (loc, x) in sections]
         warnings = tuple(w for _, runs in self.group for w in runs.warnings)
         return Drawing(
-            f"beam:{ids[0]}", "beam", title, tuple(ids), tuple(views), self._notes(),
+            f"beam:{ids[0]}", "beam", title, wrap(title, TITLE_HEIGHT_mm, TITLE_WIDTH_mm),
+            tuple(ids), tuple(views), self._notes(),
             stale, self.marks.provisional, warnings,
         )  # fmt: skip
 
@@ -199,7 +235,21 @@ class _Beam:
             "Laps and anchorages as shown and scheduled in the bar bending schedule.",
         )
 
-    def _elevation(self) -> View:
+    def _section_places(self) -> list[tuple[str, tuple[str, float]]]:
+        places: list[tuple[str, float]] = []
+        n = len(self.xs)
+        for j in range(n):
+            location = f"support{support_label(j)}"
+            if any(b.run.location == location for b in self.bars):
+                side = 1 if j < n - 1 else -1  # the face on the span side
+                places.append((location, self.xs[j] + side * (self.widths[j] / 2 + 1)))
+        for s in range(n - 1):
+            f0, f1 = self.xs[s] + self.widths[s] / 2, self.xs[s + 1] - self.widths[s + 1] / 2
+            places.append((f"span{s + 1}", (f0 + f1) / 2))
+        places.sort(key=lambda p: p[1])
+        return [(chr(ord("A") + k), p) for k, p in enumerate(places)]
+
+    def _elevation(self, sections: list[tuple[str, tuple[str, float]]]) -> View:
         k = 1 / ELEVATION_SCALE
         items: list[Item] = []
         h_max = max(e.h_mm for _, e in self.beams if isinstance(e, Beam))
@@ -258,6 +308,14 @@ class _Beam:
                     f"dim:span{s + 1}", (x0 * k, span_y), (x1 * k, span_y), 0.0, f"{x1 - x0:.0f}"
                 )
             )
+        for letter, (location, x) in sections:
+            for end, y in (
+                ("top", last_top + ROW_mm),
+                ("bottom", span_y - ROW_mm - TITLE_HEIGHT_mm),
+            ):
+                items.append(
+                    Text(f"cut:{location}:{end}", letter, (x * k, y), TITLE_HEIGHT_mm, "middle")
+                )
         return View("elevation", "Elevation", ELEVATION_SCALE, tuple(items))
 
     def _links(self, item: _Run) -> list[Item]:
@@ -319,3 +377,99 @@ class _Beam:
             a, z = b.run.x_start_mm, b.run.x_end_mm
             items.append(Dimension(f"dim:{b.key}", (a * k, y), (z * k, y), 0.0, f"{z - a:.0f}"))
         return last + sign * ROW_mm if bars else y0
+
+    def _section(self, location: str, x_mm: float, letter: str) -> View:
+        here = [
+            e
+            for b, e in self.beams
+            if isinstance(e, Beam)
+            and min(b.start_x_mm, b.end_x_mm) - 1 <= x_mm <= max(b.start_x_mm, b.end_x_mm) + 1
+        ]
+        beam = min(here, key=lambda e: e.b_mm * e.h_mm)
+        b, h = beam.b_mm, beam.h_mm
+        scale = LARGE_SECTION_SCALE if max(b, h) > LARGE_SECTION_mm else SECTION_SCALE
+        k = 1 / scale
+        c = self.cover + self.link / 2
+        items: list[Item] = [
+            Polyline("outline", "concrete", _box(b / 2 * k, 0.0, -h * k), closed=True),
+            Polyline("link", "link", _box((b / 2 - c) * k, -c * k, -(h - c) * k), closed=True),
+        ]
+        label_y = 0.0
+        for top in (True, False):
+            chosen = self._at_section(location, x_mm, top)
+            if not chosen:
+                continue
+            arrangement = self._arrangement(chosen, top)
+            in_layer1 = arrangement.bars if arrangement else sum(r.run.count for r in chosen)
+            bars = sorted(
+                ((r.run.shape.bar_mm, r) for r in chosen for _ in range(r.run.count)),
+                key=lambda br: -br[0],
+            )
+            layers = [bars[:in_layer1], bars[in_layer1:]]
+            first: dict[str, Point] = {}
+            y_face = 0.0 if top else -h
+            inside = (b - 2 * (self.cover + self.link)) / 2
+            y_prev, phi_prev = 0.0, 0.0
+            for n_layer, layer in enumerate(layers):
+                if not layer:
+                    continue
+                big = layer[0][0]
+                if n_layer == 0:
+                    depth = self.cover + self.link + big / 2
+                else:
+                    depth = y_prev + phi_prev / 2 + self.gap + big / 2
+                y_prev, phi_prev = depth, big
+                y = (y_face - depth if top else y_face + depth) * k
+                # the two largest bars at the corners, the rest between them
+                n = len(layer)
+                pitch = (2 * inside - big) / (n - 1) if n > 1 else 0.0
+                xs = [-inside + big / 2 + i * pitch for i in range(n)] if n > 1 else [0.0]
+                positions = [xs[0], xs[-1], *xs[1:-1]] if len(xs) > 1 else xs
+                counts: dict[str, int] = {}
+                for (phi, r), x in zip(layer, positions, strict=True):
+                    counts[r.key] = counts.get(r.key, 0) + 1
+                    centre = (x * k, y)
+                    first.setdefault(r.key, centre)
+                    items.append(Circle(f"bar:{r.key}:{counts[r.key]}", "bar", centre, phi / 2 * k))
+            for r in chosen:
+                text = Text(f"label:{r.key}", r.label, ((b / 2 * k) + 8.0, label_y - 2.0))
+                items.append(text)
+                items.append(
+                    Leader(f"leader:{r.key}", ((text.at[0] - 1.0, text.at[1] + 1.0), first[r.key]))
+                )
+                label_y -= ROW_mm
+        items.append(
+            Dimension("dim:b", (-b / 2 * k, -h * k - 6.0), (b / 2 * k, -h * k - 6.0), 0.0, f"{b:g}")
+        )
+        items.append(
+            Dimension("dim:h", (-b / 2 * k - 6.0, -h * k), (-b / 2 * k - 6.0, 0.0), 0.0, f"{h:g}")
+        )
+        view = f"section:{location}"  # ids unique in the drawing: the view's id first
+        named = tuple(replace(i, id=f"{view}:{i.id}") for i in items)
+        return View(view, f"{letter}–{letter}", scale, named)
+
+    def _arrangement(self, chosen: list[_Run], top: bool) -> BarArrangement | None:
+        """The designed arrangement the bars at a section come from (its first layer's count):
+        support bars for top bars, span bars for bottom bars; None for hangers and through bars."""
+        location = chosen[0].run.location
+        if location.startswith("support") != top or location not in self.labels:
+            return None
+        return parse_bars(self.labels[location], BAR_LETTERS)
+
+    def _at_section(self, location: str, x_mm: float, top: bool) -> list[_Run]:
+        roles = TOP_ROLES if top else ("bottom",)
+        covering = [
+            b for b in self.bars
+            if b.run.role in roles and b.run.x_start_mm - _EPS <= x_mm <= b.run.x_end_mm + _EPS
+        ]  # fmt: skip
+        if not covering:
+            return []
+        if any(b.run.location == location for b in covering):
+            return [b for b in covering if b.run.location == location]
+        best = max(
+            {b.run.location for b in covering},
+            key=lambda loc: sum(
+                b.run.count * b.run.shape.bar_mm**2 for b in covering if b.run.location == loc
+            ),
+        )
+        return [b for b in covering if b.run.location == best]
