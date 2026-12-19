@@ -16,7 +16,7 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from engine.reports.fonts import SANS, register_fonts
 
 Point = tuple[float, float]
-Layer = Literal["concrete", "outline", "bar", "link", "dimension", "leader", "text"]
+Layer = Literal["concrete", "outline", "grid", "bar", "link", "dimension", "leader", "text"]
 Anchor = Literal["start", "middle", "end"]
 LABEL_HEIGHT_mm = 2.5  # paper mm (drafting practice)
 DIMENSION_HEIGHT_mm = 2.0
@@ -36,6 +36,7 @@ class Polyline:
     layer: Layer
     points: tuple[Point, ...]
     closed: bool = False
+    dashed: bool = False  # top bars in plan (black-and-white safe)
     type: str = "polyline"
 
 
