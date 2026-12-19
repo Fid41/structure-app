@@ -1,8 +1,9 @@
 """Dev-only: render member drawing scenes (spec 26) to SVG for a visual check.
 
 Not shipped and not part of the app. Builds the drawing tests' building (the designed
-4-storey fixture with its grid, `tests/drawings/fixtures.py`), generates its beam, slab and
-column drawings and writes one SVG per
+4-storey fixture with its grid, `tests/drawings/fixtures.py`), generates its beam, slab, column
+and pad drawings, and the strip footing of the strip tests' wall (ids
+"strip-building:foundation:F1") and writes one SVG per
 drawing id given (all drawings when none is given).
 
     node scripts/py.mjs ../scripts/render_drawing_svg.py OUT_DIR [DRAWING_ID ...]
@@ -12,6 +13,7 @@ get simple line weights; dimensions are drawn as a line with ticks and their tex
 """
 
 import math
+from dataclasses import replace
 import sys
 from html import escape
 from pathlib import Path
@@ -19,10 +21,13 @@ from pathlib import Path
 ENGINE = Path(__file__).resolve().parents[1] / "engine"
 sys.path[:0] = [str(ENGINE / "src"), str(ENGINE / "tests")]
 
+from design.test_strip import long_wall  # noqa: E402
+from detailing.test_column_runs import designed  # noqa: E402
 from drawings.fixtures import gridded_building  # noqa: E402
 from engine.codes import get_code  # noqa: E402
 from engine.drawings.beam import beam_drawings  # noqa: E402
 from engine.drawings.column import column_drawings  # noqa: E402
+from engine.drawings.foundation import foundation_drawings  # noqa: E402
 from engine.drawings.scene import (  # noqa: E402
     Circle,
     Dimension,
@@ -178,11 +183,14 @@ def main() -> None:
     wanted = set(sys.argv[2:])
     project = gridded_building()
     code = get_code(project.settings.code, project.settings.code_settings())
+    strips = designed(long_wall(300.0))  # the strip tests' wall, loaded so the strip is wider
     out_dir.mkdir(parents=True, exist_ok=True)
     for d in (
         *beam_drawings(project, code),
         *slab_drawings(project, code),
         *column_drawings(project, code),
+        *foundation_drawings(project, code),
+        *(replace(d, id=f"strip-building:{d.id}") for d in foundation_drawings(strips, code)),
     ):
         if wanted and d.id not in wanted:
             continue

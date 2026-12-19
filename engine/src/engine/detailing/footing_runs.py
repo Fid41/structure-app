@@ -27,7 +27,7 @@ stored designs (`Mat`: direction, d, bars, middle zone, As,req/As,prov).
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from pydantic import JsonValue
@@ -60,6 +60,15 @@ class FootingBarRun:
     letter: str
     shape: BarShape
     rule: str
+    # Drawing positions (spec 26, pads and strips): the layer ("B1" outer, "B2" inner), the
+    # bars' spacing, where a bar lies along its own direction and where the first and last
+    # bar of each band lie across it (mm from the pad's centre, or a strip segment's middle
+    # and the wall's line), and the wall segment (strips). Empty for other footings.
+    layer: str = ""
+    spacing_mm: float = 0.0
+    along_mm: tuple[float, float] | None = None
+    bands_mm: tuple[tuple[float, float], ...] = ()
+    segment: int = 0
 
 
 @dataclass(frozen=True)
@@ -320,23 +329,42 @@ class _Footing:
 
     # --- bars across a face ---------------------------------------------------------------
 
-    def _mat(self, mat: _Mat, span_mm: float, face_mm: float, across_mm: float, axis: str) -> None:
+    def _mat(
+        self, mat: _Mat, span_mm: float, face_mm: float, across_mm: float, axis: str,
+        segment: int = 0,
+    ) -> None:  # fmt: skip
         """Bars of `mat` along `span_mm`, anchored beyond the face of a support `face_mm` wide,
-        spread across `across_mm` (one pad, or a length of strip)."""
+        spread across `across_mm` (one pad, or a length of strip), centred on the footing."""
         bent, rule, far = self._bars_of(mat, span_mm, face_mm)
         clear = across_mm - 2 * self.cover - mat.bar_mm
+        edge, half = clear / 2, span_mm / 2 - self.cover
+        layer, along = self._layer(mat), (-half, half)
         if mat.zone_mm is None or mat.outside_mm is None:
             n = math.ceil(clear / mat.spacing_mm - _EPS) + 1
-            self._add("bottom", axis, n, bent, f"{rule}; {n} @ {mat.spacing_mm:g} across")
+            rule = f"{rule}; {n} @ {mat.spacing_mm:g} across"
+            band = ((-edge, edge),)
+            self._add(
+                "bottom", axis, n, bent, rule, "", layer, mat.spacing_mm, along, band, segment
+            )
             return
         inner = math.floor(mat.zone_mm / mat.spacing_mm + _EPS) + 1
         side = max(0.0, (clear - (inner - 1) * mat.spacing_mm) / 2)
-        outer = 2 * math.ceil(side / mat.outside_mm - _EPS)
-        self._add(
-            "bottom", axis, inner, bent, f"{rule}; {inner} @ {mat.spacing_mm:g} in the middle"
-        )
-        if outer:
-            self._add("bottom", axis, outer, far, f"{rule}; {outer} @ {mat.outside_mm:g} outside")
+        k = math.ceil(side / mat.outside_mm - _EPS)
+        mid = (inner - 1) * mat.spacing_mm / 2
+        rule_in = f"{rule}; {inner} @ {mat.spacing_mm:g} in the middle"
+        band = ((-mid, mid),)
+        s_in = mat.spacing_mm
+        self._add("bottom", axis, inner, bent, rule_in, "", layer, s_in, along, band, segment)
+        if k:
+            last = -edge + (k - 1) * side / k
+            bands = ((-edge, last), (-last, edge))
+            rule_out = f"{rule}; {2 * k} @ {mat.outside_mm:g} outside"
+            s_out = mat.outside_mm
+            self._add("bottom", axis, 2 * k, far, rule_out, "", layer, s_out, along, bands, segment)
+
+    def _layer(self, mat: _Mat) -> str:
+        """B1 for the outer (lowest) layer: the larger d (as `_below`)."""
+        return "B2" if any(m.d_mm > mat.d_mm + _EPS for m in self.mats) else "B1"
 
     def _bars_of(self, mat: _Mat, span_mm: float, face_mm: float) -> tuple[BarShape, str, BarShape]:
         """The bar of `mat` along `span_mm` (a support `face_mm` wide in the middle), its
@@ -407,35 +435,46 @@ class _Footing:
         nodes = {n.id: n for n in self.project.nodes}
         across = next((m for m in self.mats if m.axis == "y"), None)
         along = next((m for m in self.mats if m.axis == "x"), None)
-        for a, b in zip(wall.polyline, wall.polyline[1:], strict=False):
+        for n, (a, b) in enumerate(zip(wall.polyline, wall.polyline[1:], strict=False)):
             p, q = nodes[a], nodes[b]
             length = math.hypot(q.x_mm - p.x_mm, q.y_mm - p.y_mm) + width
             if across is not None:
-                self._mat(across, width, wall.thickness_mm, length, "across")
+                self._mat(across, width, wall.thickness_mm, length, "across", n)
             if along is not None:
-                self._distribution(along, length, width)
+                self._distribution(along, length, width, n)
 
-    def _distribution(self, mat: _Mat, length_mm: float, width_mm: float) -> None:
+    def _distribution(self, mat: _Mat, length_mm: float, width_mm: float, segment: int = 0) -> None:
         d = mat.bar_mm
         length = length_mm
         clear = width_mm - 2 * self.cover - d
         n = math.ceil(clear / mat.spacing_mm - _EPS) + 1
         lap = self._bond(d, 1.0, mat.spacing_mm - 2 * d).tension_lap_mm
+        start = -(length / 2 - self.cover)
         for p0, p1, _, _ in stock_pieces(0.0, length - 2 * self.cover, 0.0, 0.0, lap):
             whole = p0 == 0.0 and p1 >= length - 2 * self.cover - _EPS
             bar = shape("00", d, ("A",) if whole else (), A=p1 - p0)
             rule = f"along the wall, {n} @ {mat.spacing_mm:g} across" + (
                 "" if whole else f", lapped {lap:.0f}"
             )
-            self._add("distribution", "along", n, bar, rule)
+            self._add(
+                "distribution", "along", n, bar, rule, layer=self._layer(mat),
+                spacing_mm=mat.spacing_mm, along_mm=(start + p0, start + p1),
+                bands_mm=((-clear / 2, clear / 2),), segment=segment,
+            )  # fmt: skip
 
     def _add(
-        self, role: Role, axis: str, count: int, bar: BarShape, rule: str, letter: str = ""
-    ) -> None:
+        self, role: Role, axis: str, count: int, bar: BarShape, rule: str, letter: str = "",
+        layer: str = "", spacing_mm: float = 0.0, along_mm: tuple[float, float] | None = None,
+        bands_mm: tuple[tuple[float, float], ...] = (), segment: int = 0,
+    ) -> None:  # fmt: skip
         if count <= 0:
             return
         f, letter = self.foundation, letter or self.letter
-        self.runs.append(FootingBarRun(f.id, role, axis, count, letter, bar, rule))
+        run = FootingBarRun(f.id, role, axis, count, letter, bar, rule)
+        self.runs.append(
+            replace(run, layer=layer, spacing_mm=spacing_mm, along_mm=along_mm,
+                    bands_mm=bands_mm, segment=segment)
+        )  # fmt: skip
         self.steps.append(
             trace.step(
                 id=f"foundation.{f.id}.bbs.run{len(self.runs)}",
