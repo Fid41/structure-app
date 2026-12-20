@@ -147,6 +147,7 @@ class _Footing:
         self.underside = project.settings.base_level_mm - soil.founding_depth_mm
         self.blocks, self.supports = self._layout()
         self.cut: list[_Block] = []  # the blocks of the section being drawn
+        self.turned_in = False  # a starter foot turned inwards (flush with the footing's end)
 
     def _layout(self) -> tuple[list[_Block], list[_Support]]:
         length, width, h = self.size["length_mm"], self.size["width_mm"], self.size["thickness_mm"]
@@ -258,7 +259,7 @@ class _Footing:
                     cut = f"{letter}–{letter} (across at {s.name})"
                     views.append(self._section(f"section:y:{s.name}", cut, "y", s.centre[0]))
         m = code_inputs(self.project, self.code).section_materials()
-        notes = (
+        notes: tuple[str, ...] = (
             "All dimensions in mm.",
             "DO NOT SCALE – use figured dimensions.",
             f"Nominal cover to the bottom mat: {self.cover:g} mm.",
@@ -266,6 +267,10 @@ class _Footing:
             f"Concrete {m.grade_label(m.grade_MPa)}; "
             f"design to {self.project.settings.code_label()}.",
         )
+        if any(b.run.layer.startswith("T") for b in self.bars):
+            notes += ("In plan, top bars dashed.",)
+        if self.turned_in:  # founder: a shape code carries no orientation
+            notes += ("Starter feet at boundary columns turned inwards.",)
         return Drawing(
             f"foundation:{ids[0]}",
             "foundation",
@@ -342,10 +347,11 @@ class _Footing:
             # ranges near the bars' start, labels aimed near their end
             a0, a1 = bar.run.along_mm or (0.0, 0.0)
             b0, b1 = bar.run.bands_mm[0]
-            across = b0 + 0.3 * (b1 - b0)
+            top = bar.run.layer.startswith("T")  # top bars dashed, offset (as slabs)
+            across = b0 + (0.6 if top else 0.3) * (b1 - b0)
             at = a0 + (0.15 if bar.run.role == "distribution" else 0.25) * (a1 - a0)
             start, end = _xy(bar, a0, across, k), _xy(bar, a1, across, k)
-            items.append(Polyline(f"bar:{bar.key}", "bar", (start, end)))
+            items.append(Polyline(f"bar:{bar.key}", "bar", (start, end), dashed=top))
             tick = _xy(bar, TICK_mm, 0.0, 1.0)
             for n, (lo, hi) in enumerate(bar.run.bands_mm):
                 if hi - lo < _EPS:
@@ -637,6 +643,7 @@ class _Footing:
                     end = c + sign * (x + foot)
                     if not room[0] + self.cover <= end <= room[1] - self.cover:
                         end = c + sign * (x - foot)  # no room outwards: the foot turns in
+                        self.turned_in = True
                     points = ((end, zc), (c + sign * x, zc), (c + sign * x, top))
                     out.append(Polyline(f"{key}:{side}", "bar", _paper(points, k)))
                 up = tuple(

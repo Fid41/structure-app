@@ -311,3 +311,22 @@ def test_strap_views_layers_and_links(strap_building: Project) -> None:
     assert (round(t1 / k, 1), round(t2 / k, 1)) == (627.5, 577.5)
     # the beam's outline stops at the pads (one piece of concrete with them)
     assert "section:x:outline:beam:top" in lines and "section:x:outline:beam" not in lines
+
+
+def test_top_bars_dashed_and_offset_in_plan_and_the_turned_in_note(
+    combined_building: Project, strap_building: Project, pads: dict[str, Drawing]
+) -> None:
+    d, _ = footing_drawing(combined_building, "combined")
+    plan = {i.id: i for i in d.view("plan").items if isinstance(i, Polyline)}
+    bottom, top = plan["plan:bar:0:bottom:along:1"], plan["plan:bar:0:top:along:1"]
+    assert top.dashed and not bottom.dashed
+    # the same band across (1300 - 100 - 20 = 1180 between the end bars): bottom at 0.3 of
+    # it, top at 0.6 → 0.3 × 1180 = 354 mm apart, 7.08 mm at 1:50
+    assert top.points[0][1] - bottom.points[0][1] == pytest.approx(354 / 50)
+    assert "5Y20-F07-300 T1" in labels(d, "plan").values()
+    note = "Starter feet at boundary columns turned inwards."
+    assert note in d.notes and "In plan, top bars dashed." in d.notes  # C1 157 from the end
+    strap, _ = footing_drawing(strap_building, "strap")
+    assert note in strap.notes  # C4 flush at the boundary
+    for pad in pads.values():
+        assert note not in pad.notes and "In plan, top bars dashed." not in pad.notes
