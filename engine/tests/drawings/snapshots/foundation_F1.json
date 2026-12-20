@@ -516,31 +516,6 @@
      "type": "polyline"
     },
     {
-     "id": "section:x:support",
-     "layer": "outline",
-     "points": [
-      [
-       -6.0,
-       12.0
-      ],
-      [
-       -6.0,
-       36.0
-      ],
-      [
-       6.0,
-       36.0
-      ],
-      [
-       6.0,
-       12.0
-      ]
-     ],
-     "closed": false,
-     "dashed": false,
-     "type": "polyline"
-    },
-    {
      "id": "section:x:bar:0:bottom:x:1",
      "layer": "bar",
      "points": [
@@ -652,6 +627,31 @@
      "radius_mm": 0.24,
      "filled": true,
      "type": "circle"
+    },
+    {
+     "id": "section:x:support",
+     "layer": "outline",
+     "points": [
+      [
+       -6.0,
+       12.0
+      ],
+      [
+       -6.0,
+       36.0
+      ],
+      [
+       6.0,
+       36.0
+      ],
+      [
+       6.0,
+       12.0
+      ]
+     ],
+     "closed": false,
+     "dashed": false,
+     "type": "polyline"
     },
     {
      "id": "section:x:starter:1:left",
@@ -840,39 +840,11 @@
      "type": "leader"
     },
     {
-     "id": "section:x:label:0:bottom:x:2",
-     "text": "2Y12-F01-300 B1",
-     "at": [
-      4.83,
-      3.93
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "section:x:leader:0:bottom:x:2",
-     "points": [
-      [
-       25.01,
-       5.18
-      ],
-      [
-       25.6,
-       2.24
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
      "id": "section:x:label:0:bottom:y:1",
      "text": "4Y12-F01-250 B2",
      "at": [
-      4.98,
-      8.43
+      7.12,
+      3.88
      ],
      "height_mm": 2.5,
      "anchor": "start",
@@ -884,11 +856,11 @@
      "id": "section:x:leader:0:bottom:y:1",
      "points": [
       [
-       4.98,
-       9.68
+       7.12,
+       5.13
       ],
       [
-       -5.0,
+       5.0,
        3.01
       ]
      ],
@@ -1012,24 +984,24 @@
      "type": "polyline"
     },
     {
-     "id": "section:y:support",
-     "layer": "outline",
+     "id": "section:y:bar:0:bottom:y:1",
+     "layer": "bar",
      "points": [
       [
-       -6.0,
-       12.0
+       -32.0,
+       2.72
       ],
       [
-       -6.0,
-       36.0
+       -32.0,
+       2.72
       ],
       [
-       6.0,
-       36.0
+       32.0,
+       2.72
       ],
       [
-       6.0,
-       12.0
+       32.0,
+       2.72
       ]
      ],
      "closed": false,
@@ -1114,24 +1086,24 @@
      "type": "circle"
     },
     {
-     "id": "section:y:bar:0:bottom:y:1",
-     "layer": "bar",
+     "id": "section:y:support",
+     "layer": "outline",
      "points": [
       [
-       -32.0,
-       2.72
+       -6.0,
+       12.0
       ],
       [
-       -32.0,
-       2.72
+       -6.0,
+       36.0
       ],
       [
-       32.0,
-       2.72
+       6.0,
+       36.0
       ],
       [
-       32.0,
-       2.72
+       6.0,
+       12.0
       ]
      ],
      "closed": false,
@@ -1297,10 +1269,38 @@
      "type": "text"
     },
     {
+     "id": "section:y:label:0:bottom:y:1",
+     "text": "4Y12-F01-250 B2",
+     "at": [
+      -25.6,
+      4.47
+     ],
+     "height_mm": 2.5,
+     "anchor": "start",
+     "angle_deg": 0.0,
+     "layer": "text",
+     "type": "text"
+    },
+    {
+     "id": "section:y:leader:0:bottom:y:1",
+     "points": [
+      [
+       -25.6,
+       5.72
+      ],
+      [
+       -25.6,
+       2.72
+      ]
+     ],
+     "layer": "leader",
+     "type": "leader"
+    },
+    {
      "id": "section:y:label:0:bottom:x:1",
      "text": "5Y12-F01-250 B1",
      "at": [
-      -32.15,
+      12.12,
       3.4
      ],
      "height_mm": 2.5,
@@ -1313,11 +1313,11 @@
      "id": "section:y:leader:0:bottom:x:1",
      "points": [
       [
-       -12.12,
+       12.12,
        4.65
       ],
       [
-       -10.0,
+       10.0,
        2.53
       ]
      ],
@@ -1347,62 +1347,6 @@
       [
        31.76,
        2.53
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
-     "id": "section:y:label:0:bottom:y:1",
-     "text": "4Y12-F01-250 B2",
-     "at": [
-      8.07,
-      3.96
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "section:y:leader:0:bottom:y:1",
-     "points": [
-      [
-       8.07,
-       5.21
-      ],
-      [
-       6.4,
-       2.72
-      ]
-     ],
-     "layer": "leader",
-     "type": "leader"
-    },
-    {
-     "id": "section:y:label:0:bottom:y:2",
-     "text": "4Y12-F01-300 B2",
-     "at": [
-      25.6,
-      -3.03
-     ],
-     "height_mm": 2.5,
-     "anchor": "start",
-     "angle_deg": 0.0,
-     "layer": "text",
-     "type": "text"
-    },
-    {
-     "id": "section:y:leader:0:bottom:y:2",
-     "points": [
-      [
-       25.6,
-       -1.78
-      ],
-      [
-       25.6,
-       2.72
       ]
      ],
      "layer": "leader",
@@ -1471,7 +1415,7 @@
   "All dimensions in mm.",
   "DO NOT SCALE – use figured dimensions.",
   "Nominal cover to the bottom mat: 50 mm.",
-  "Bottom mats: B1 outer (lowest) layer, B2 inner layer.",
+  "Bottom mats: B1 outer (lowest) layer, B2 inner layer; T top bars; L links.",
   "Concrete C30; design to BS 8110 Amd 3."
  ],
  "out_of_date": false,

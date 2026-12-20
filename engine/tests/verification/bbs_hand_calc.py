@@ -529,7 +529,7 @@ def strap(name: str, pads: list[list[float]], beam: list[float], spacing: float,
     length = column / 2 + spacing + column / 2 - 2 * c
     beyond = column - c  # x1 + c/2 - cover at the boundary, c - cover at the interior
     for role in ("top", "bottom"):
-        for n, d in strap_bars[role]:
+        for n, d, *_layer in strap_bars[role]:  # [count, size, layer]
             leg = end_leg(int(d), beyond, anchorage(d), h - 2 * c)
             bars.append(two_legged(name, role, int(n), int(d), length, (leg, leg), role))
     if strap_bars["side_mm"]:

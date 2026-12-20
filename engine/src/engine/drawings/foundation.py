@@ -1,14 +1,19 @@
-"""Pad and strip footing drawings (spec 26 step 1, unit 6.3b-3).
+"""Footing drawings (spec 26 step 1, units 6.3b-3 and 6.3b-4): pads, strips, combined and
+strap footings.
 
 One drawing per group of identical footings (same size, mats and starters: the same marks),
-titled "F1, F3, F7, F9", with:
-- a plan (pads 1:25, 1:50 above 4 m; strips 1:50 per distinct wall segment) in the column's
-  (wall's) own axes: outline, support, one typical bar of each run, its range across each
-  band with end ticks, labels "13Y16-F02-200 B1" (B1 the outer, lowest layer) and the sizes;
-- a section along each bar direction at 1:25 (strips: across the wall): the bars of that
-  direction with their legs, the other layer as dots at their spacing, the starters with
-  their foot on the mat (pads), the legs, starter foot height above the underside and the
-  levels dimensioned.
+titled "F1, F3, F7, F9". Everything lies in the footing's frame: a pad's column axes, a
+wall segment, or (combined and strap) x from the first column along the footing. A footing
+is a set of blocks (the pad, strip or combined footing; a strap's boundary pad, beam and
+interior pad) standing on one underside, and its supports (columns, a wall). Views:
+- a plan (1:25, 1:50 above 4 m; strips 1:50 per distinct wall segment): outlines, supports,
+  one typical bar of each run, its range across each band with end ticks, labels
+  "13Y16-F02-200 B1" (B1 the outer, lowest layer; T top, L links) and the sizes;
+- sections (1:25, 1:50 above 4 m): pads along each bar direction; strips across the wall;
+  combined and strap footings along the footing and across it at each column: the bars of
+  the cut's direction with their legs, the other way as dots at their positions (strap
+  links as their legs), the starters with their foot on the mat, legs, the starter foot's
+  height above the underside, the depths and the levels.
 Bars and marks come from the footing bar runs, the column bar runs and the building's bar
 marks (`detailing.bbs`), as the bar bending schedule. Ids are semantic: "{segment}:{role}:
 {axis}:{n}".
@@ -22,9 +27,10 @@ from engine.calc_trace.display import level_text_m
 from engine.codes.base import DesignCode
 from engine.design.beam_designer import code_inputs
 from engine.design.errors import DesignInputError
+from engine.design.two_column_footings import column_extent
 from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.column_runs import ColumnBarRun, column_runs
-from engine.detailing.footing_runs import FootingBarRun, FootingRuns, footing_runs
+from engine.detailing.footing_runs import FootingBarRun, FootingRuns, bars_way, footing_runs
 from engine.drawings.placement import Board
 from engine.drawings.scene import (
     Circle,
@@ -44,8 +50,7 @@ from engine.drawings.scene import (
 from engine.model.elements import Column, Foundation, Wall
 from engine.model.project import Project
 
-SECTION_SCALE = 25
-PAD_PLAN_SCALES = ((4000.0, 25), (math.inf, 50))  # largest side up to → 1:n
+SCALES = ((4000.0, 25), (math.inf, 50))  # largest extent up to → 1:n (plans and sections)
 STRIP_PLAN_SCALE = 50
 STUB_mm = 600.0  # column / wall drawn this far above the footing (model mm)
 TITLE_WIDTH_mm = 150.0
@@ -55,16 +60,16 @@ _RADII_mm = tuple(3.0 + 1.5 * n for n in range(15))  # label tries around a targ
 _TURNS = 32
 _EPS = 1e-6
 
+Target = tuple[str, str, tuple[Point, ...]]
+
 
 def foundation_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
-    """Every designed pad and strip footing, grouped (combined and strap footings: 6.3b-4)."""
+    """Every designed footing with bar runs, grouped."""
     marks = bar_marks(project, code)
     kinds = {f.id: f for f in project.elements if isinstance(f, Foundation)}
     groups: dict[tuple[object, ...], list[tuple[Foundation, FootingRuns]]] = {}
     for found in sorted(footing_runs(project, code), key=lambda r: natural(r.foundation_id)):
         f = kinds[found.foundation_id]
-        if f.foundation_type not in ("pad", "strip"):
-            continue
         footing = _Footing(project, code, marks, f, found)
         groups.setdefault(footing.signature(), []).append((f, found))
     return tuple(
@@ -82,12 +87,34 @@ class _Bar:
     @property
     def label(self) -> str:
         r = self.run
-        return f"{r.count}{r.letter}{r.shape.bar_mm:g}-{self.mark}-{r.spacing_mm:g} {r.layer}"
+        text = f"{r.count}{r.letter}{r.shape.bar_mm:g}-{self.mark}"
+        text += f"-{r.spacing_mm:g}" if r.spacing_mm else ""
+        return text if r.layer in ("L", "S") else f"{text} {r.layer}"
 
     @property
     def direction(self) -> str:
-        """The bars' direction in the drawing frame: x, or y (across a wall)."""
-        return {"x": "x", "y": "y", "across": "y", "along": "x"}[self.run.axis]
+        return bars_way(self.run.role, self.run.axis)
+
+
+@dataclass(frozen=True)
+class _Block:
+    """A piece of concrete on the footing's underside: x0..x1, y0..y1 in plan, h deep."""
+
+    key: str  # "" the footing; a strap's "boundary", "beam", "interior"
+    x: tuple[float, float]
+    y: tuple[float, float]
+    h: float
+
+    def span(self, way: str) -> tuple[float, float]:
+        return self.x if way == "x" else self.y
+
+
+@dataclass(frozen=True)
+class _Support:
+    name: str
+    centre: Point
+    size: tuple[float, float]  # along x, along y
+    starters: tuple[tuple[ColumnBarRun, str], ...] = ()
 
 
 class _Footing:
@@ -99,11 +126,11 @@ class _Footing:
         f: Foundation,
         found: FootingRuns,
     ) -> None:
-        self.project, self.code, self.f, self.found = project, code, f, found
-        self.marks = marks
+        self.project, self.code, self.f, self.found, self.marks = project, code, f, found, marks
         design = next(r.data.get("design") for r in project.results if r.element_id == f.id)
         assert isinstance(design, dict)
-        self.size = {k: float(design[k]) for k in ("length_mm", "width_mm", "thickness_mm")}  # type: ignore[arg-type]
+        self.design = design
+        self.size = {k: _num(design, k) for k in ("length_mm", "width_mm", "thickness_mm")}
         self.cover = project.settings.covers.foundation_mm
         counted: dict[str, int] = {}
         self.bars: list[_Bar] = []
@@ -114,37 +141,86 @@ class _Footing:
             counted[base] = counted.get(base, 0) + 1
             mark = marks.of("foundation", run.letter, run.shape)
             self.bars.append(_Bar(f"{base}:{counted[base]}", run, mark))
-        self.starters: list[tuple[ColumnBarRun, str]] = []
-        self.column: Column | None = None
-        if f.foundation_type == "pad":
-            self.column = next(
-                e for e in project.elements if isinstance(e, Column) and e.id == f.supports[0]
-            )
-            for col_run in column_runs(project, code, self.column).runs:
-                if col_run.role == "starter":
-                    mark = marks.of("column", col_run.letter, col_run.shape)
-                    self.starters.append((col_run, mark))
         soil = next(s for s in project.soils if s.id == f.soil_ref)
         if soil.founding_depth_mm is None:
             raise DesignInputError(f"{f.id}: {soil.id} has no founding depth")
         self.underside = project.settings.base_level_mm - soil.founding_depth_mm
+        self.blocks, self.supports = self._layout()
+        self.cut: list[_Block] = []  # the blocks of the section being drawn
+
+    def _layout(self) -> tuple[list[_Block], list[_Support]]:
+        length, width, h = self.size["length_mm"], self.size["width_mm"], self.size["thickness_mm"]
+        kind = self.f.foundation_type
+        if kind == "strip":
+            return [_Block("", (-length / 2, length / 2), (-width / 2, width / 2), h)], []
+        columns = [self._column(n) for n in range(len(self.f.supports))]
+        if kind == "pad":
+            c = columns[0]
+            return [_Block("", (-length / 2, length / 2), (-width / 2, width / 2), h)], [
+                self._support(c, (0.0, 0.0), (c.b_mm, c.h_mm))
+            ]
+        u = self.design["u"]
+        assert isinstance(u, list)
+        axis = (float(u[0]), float(u[1]))  # type: ignore[arg-type]
+        spacing = _num(self.design, "spacing_mm") if kind == "strap" else self._spacing()
+        supports = [
+            self._support(c, (n * spacing, 0.0), column_extent(c, axis))
+            for n, c in enumerate(columns)
+        ]
+        if kind == "combined":
+            left = _num(self.design, "start_mm")
+            return [_Block("", (left, left + length), (-width / 2, width / 2), h)], supports
+        pads, beam = self.design["pads"], self.design["beam_mm"]
+        assert isinstance(pads, list) and isinstance(beam, list)
+        (l1, b1, h1), (l2, b2, h2) = ([float(v) for v in p] for p in pads)  # type: ignore[union-attr, arg-type]
+        x1, far = _num(self.design, "x1_mm"), spacing + supports[1].size[0] / 2
+        b, hb = float(beam[0]), float(beam[1])  # type: ignore[arg-type]
+        return [
+            _Block("boundary", (-x1, l1 - x1), (-b1 / 2, b1 / 2), h1),
+            _Block("beam", (-x1, far), (-b / 2, b / 2), hb),
+            _Block("interior", (spacing - l2 / 2, spacing + l2 / 2), (-b2 / 2, b2 / 2), h2),
+        ], supports
+
+    def _column(self, n: int) -> Column:
+        sid = self.f.supports[n]
+        return next(e for e in self.project.elements if isinstance(e, Column) and e.id == sid)
+
+    def _spacing(self) -> float:
+        nodes = {n.id: n for n in self.project.nodes}
+        a, b = (nodes[self._column(n).node] for n in (0, 1))
+        return math.hypot(b.x_mm - a.x_mm, b.y_mm - a.y_mm)
+
+    def _support(self, column: Column, centre: Point, size: tuple[float, float]) -> _Support:
+        starters = tuple(
+            (r, self.marks.of("column", r.letter, r.shape))
+            for r in column_runs(self.project, self.code, column).runs
+            if r.role == "starter"
+        )
+        return _Support(column.id, centre, size, starters)
 
     def signature(self) -> tuple[object, ...]:
-        starters = tuple(
+        supports = tuple(
             (
-                r.count,
-                r.shape.code,
-                tuple(r.shape.dims.items()),
-                round(r.z_start_mm - self.underside, 1),
+                s.centre,
+                s.size,
+                tuple(
+                    (
+                        r.count,
+                        r.shape.code,
+                        tuple(r.shape.dims.items()),
+                        round(r.z_start_mm - self.underside, 1),
+                    )
+                    for r, _ in s.starters
+                ),
             )
-            for r, _ in self.starters
+            for s in self.supports
         )
-        support = (self.column.b_mm, self.column.h_mm) if self.column else self._wall_sizes()
+        walls = self._wall_sizes() if self.f.foundation_type == "strip" else ()
         return (
             self.f.foundation_type,
-            tuple(self.size.values()),
-            support,
-            starters,
+            tuple(self.blocks),
+            supports,
+            walls,
             tuple(_run_key(b.run) for b in self.bars),
         )
 
@@ -165,63 +241,28 @@ class _Footing:
     def drawing(self, ids: Sequence[str]) -> Drawing:
         title = ", ".join(ids)
         stale = any(r.status == "out_of_date" for r in self.project.results if r.element_id in ids)
+        kind = self.f.foundation_type
         views: list[View] = []
-        if self.column is not None:
-            c = self.column
-            plan_scale = next(
-                n
-                for limit, n in PAD_PLAN_SCALES
-                if max(self.size["length_mm"], self.size["width_mm"]) <= limit
-            )
-            views.append(
-                self._plan(
-                    "plan",
-                    "Plan",
-                    plan_scale,
-                    0,
-                    self.size["length_mm"],
-                    self.size["width_mm"],
-                    (c.b_mm, c.h_mm),
-                )
-            )
-            views += [
-                self._section("x", "A–A (along x)", c.b_mm),
-                self._section("y", "B–B (along y)", c.h_mm),
-            ]
+        if kind == "strip":
+            views = self._strip_views()
         else:
-            wall = next(
-                w for w in self.project.elements if isinstance(w, Wall) and w.id in self.f.supports
-            )
-            width = self.size["width_mm"]
-            seen: dict[object, int] = {}  # a segment's bars → its plan (one per distinct)
-            for n, length in enumerate(self._segments(wall)):
-                mine = [replace(b.run, segment=0) for b in self.bars if b.run.segment == n]
-                key = (length, tuple(_run_key(r) for r in mine))
-                if key in seen:
-                    first = views[seen[key]]
-                    typical = f"{first.title.split(' (')[0]} (typ. to segment {n + 1})"
-                    views[seen[key]] = replace(first, title=typical)
-                    continue
-                seen[key] = len(views)
-                title_n = f"Plan, {wall.id} segment {n + 1}"
-                views.append(
-                    self._plan(
-                        f"plan:{n + 1}",
-                        title_n,
-                        STRIP_PLAN_SCALE,
-                        n,
-                        length + width,
-                        width,
-                        (length, wall.thickness_mm),
-                    )
-                )
-            views.append(self._section("y", f"A–A (across {wall.id})", wall.thickness_mm))
+            views.append(self._plan("plan", "Plan", 0, self.blocks, self.supports))
+            if kind == "pad":
+                views += [
+                    self._section("section:x", "A–A (along x)", "x", 0.0),
+                    self._section("section:y", "B–B (along y)", "y", 0.0),
+                ]
+            else:
+                views.append(self._section("section:x", "A–A (along the footing)", "x", 0.0))
+                for letter, s in zip("BC", self.supports, strict=False):
+                    cut = f"{letter}–{letter} (across at {s.name})"
+                    views.append(self._section(f"section:y:{s.name}", cut, "y", s.centre[0]))
         m = code_inputs(self.project, self.code).section_materials()
         notes = (
             "All dimensions in mm.",
             "DO NOT SCALE – use figured dimensions.",
             f"Nominal cover to the bottom mat: {self.cover:g} mm.",
-            "Bottom mats: B1 outer (lowest) layer, B2 inner layer.",
+            "Bottom mats: B1 outer (lowest) layer, B2 inner layer; T top bars; L links.",
             f"Concrete {m.grade_label(m.grade_MPa)}; "
             f"design to {self.project.settings.code_label()}.",
         )
@@ -238,29 +279,67 @@ class _Footing:
             tuple(dict.fromkeys(self.found.warnings)),
         )
 
+    def _strip_views(self) -> list[View]:
+        wall = next(
+            w for w in self.project.elements if isinstance(w, Wall) and w.id in self.f.supports
+        )
+        width, views = self.size["width_mm"], list[View]()
+        seen: dict[object, int] = {}  # a segment's bars → its plan (one per distinct)
+        for n, length in enumerate(self._segments(wall)):
+            mine = [replace(b.run, segment=0) for b in self.bars if b.run.segment == n]
+            key = (length, tuple(_run_key(r) for r in mine))
+            if key in seen:
+                first = views[seen[key]]
+                typical = f"{first.title.split(' (')[0]} (typ. to segment {n + 1})"
+                views[seen[key]] = replace(first, title=typical)
+                continue
+            seen[key] = len(views)
+            block = _Block(
+                "", (-(length + width) / 2, (length + width) / 2), (-width / 2, width / 2), 0.0
+            )
+            support = _Support(wall.id, (0.0, 0.0), (length, wall.thickness_mm))
+            title = f"Plan, {wall.id} segment {n + 1}"
+            views.append(
+                self._plan(f"plan:{n + 1}", title, n, [block], [support], STRIP_PLAN_SCALE)
+            )
+        self.supports = [_Support(wall.id, (0.0, 0.0), (0.0, wall.thickness_mm))]
+        views.append(self._section("section:y", f"A–A (across {wall.id})", "y", 0.0))
+        return views
+
     # --- plan -------------------------------------------------------------------------------
 
     def _plan(
         self,
         view: str,
         title: str,
-        scale: int,
         segment: int,
-        length_mm: float,
-        width_mm: float,
-        support: tuple[float, float],
+        blocks: list[_Block],
+        supports: list[_Support],
+        scale: int | None = None,
     ) -> View:
-        k = 1 / scale
-        items: list[Item] = [
-            Polyline("outline", "concrete", _box(length_mm / 2 * k, width_mm / 2 * k), closed=True),
-            Polyline(
-                "support", "outline", _box(support[0] / 2 * k, support[1] / 2 * k), closed=True
-            ),
-        ]
-        targets: list[tuple[_Bar, tuple[Point, ...]]] = []
+        xs = [v for b in blocks for v in b.x]
+        ys = [v for b in blocks for v in b.y]
+        extent = max(max(xs) - min(xs), max(ys) - min(ys))
+        scale = scale or next(n for limit, n in SCALES if extent <= limit)
+        k, one = 1 / scale, len(blocks) == 1
+        items: list[Item] = []
+        for b in blocks:
+            name = "outline" if one else f"outline:{b.key}"
+            corners = ((b.x[0], b.y[0]), (b.x[1], b.y[0]), (b.x[1], b.y[1]), (b.x[0], b.y[1]))
+            items.append(Polyline(name, "concrete", _paper(corners, k), closed=True))
+        for s in supports:
+            (cx, cy), (sx, sy) = s.centre, s.size
+            name = "support" if len(supports) == 1 else f"support:{s.name}"
+            corners = (
+                (cx - sx / 2, cy - sy / 2),
+                (cx + sx / 2, cy - sy / 2),
+                (cx + sx / 2, cy + sy / 2),
+                (cx - sx / 2, cy + sy / 2),
+            )
+            items.append(Polyline(name, "outline", _paper(corners, k), closed=True))
+        targets: list[Target] = []
         for bar in (b for b in self.bars if b.run.segment == segment):
-            # ranges near the bars' start, labels aimed near their end: x bars labelled to
-            # the right of the footing, y bars above it
+            # ranges near the bars' start, labels aimed near their end
             a0, a1 = bar.run.along_mm or (0.0, 0.0)
             b0, b1 = bar.run.bands_mm[0]
             across = b0 + 0.3 * (b1 - b0)
@@ -277,171 +356,333 @@ class _Footing:
                     ends = ((x - tick[0], y - tick[1]), (x + tick[0], y + tick[1]))
                     items.append(Polyline(f"tick:{bar.key}:{n + 1}:{name}", "dimension", ends))
             aims = tuple(_xy(bar, a1 - f * (a1 - a0), across, k) for f in (0.06, 0.15, 0.3, 0.45))
-            targets.append((bar, aims))
-        half_l, half_w = length_mm / 2 * k, width_mm / 2 * k
-        items += [
-            Dimension(
-                "dim:length",
-                (-half_l, -half_w - 6.0),
-                (half_l, -half_w - 6.0),
-                0.0,
-                f"{length_mm:g}",
-            ),
-            Dimension(
-                "dim:width", (-half_l - 6.0, half_w), (-half_l - 6.0, -half_w), 0.0, f"{width_mm:g}"
-            ),
-        ]
-        items += _labels(items, [(b.key, b.label, points) for b, points in targets])
+            targets.append((bar.key, bar.label, aims))
+        x0, y0 = min(xs) * k, min(ys) * k
+        for i, b in enumerate(blocks):
+            suffix, row = ("", 6.0) if one else (f":{b.key}", 8.0 + 6.0 * i)
+            items += [
+                Dimension(
+                    f"dim:length{suffix}",
+                    (b.x[0] * k, y0 - row),
+                    (b.x[1] * k, y0 - row),
+                    0.0,
+                    f"{b.x[1] - b.x[0]:g}",
+                ),
+                Dimension(
+                    f"dim:width{suffix}",
+                    (x0 - row, b.y[1] * k),
+                    (x0 - row, b.y[0] * k),
+                    0.0,
+                    f"{b.y[1] - b.y[0]:g}",
+                ),
+            ]
+        items += _labels(items, targets)
         return View(view, title, scale, tuple(replace(i, id=f"{view}:{i.id}") for i in items))
 
     # --- sections ---------------------------------------------------------------------------
 
-    def _section(self, direction: str, title: str, support_mm: float) -> View:
-        k = 1 / SECTION_SCALE
-        span = self.size["length_mm"] if direction == "x" else self.size["width_mm"]
-        h = self.size["thickness_mm"]
-        half = span / 2
-        items: list[Item] = [
-            Polyline(
-                "outline",
-                "concrete",
-                ((-half * k, 0.0), (half * k, 0.0), (half * k, h * k), (-half * k, h * k)),
-                closed=True,
-            ),
-            Polyline(
-                "support",
-                "outline",
-                (
-                    (-support_mm / 2 * k, h * k),
-                    (-support_mm / 2 * k, (h + STUB_mm) * k),
-                    (support_mm / 2 * k, (h + STUB_mm) * k),
-                    (support_mm / 2 * k, h * k),
-                ),
-            ),
-        ]
-        bars = [b for b in self.bars if b.run.segment == 0]
-        outer = max((b.run.shape.bar_mm for b in bars if b.run.layer == "B1"), default=0.0)
-        targets: list[tuple[str, str, tuple[Point, ...]]] = []
-        on_line: dict[str, tuple[Point, ...]] = {}  # layer → points on its line
-        drawn: set[str] = set()
-        # the other layer's bars sit inside the legs of bent bars (drawn so)
-        bent = [b for b in bars if b.direction == direction and any(_legs(b.run))]
-        inside = min(
-            (-(b.run.along_mm or (0.0, 0.0))[0] - b.run.shape.bar_mm for b in bent),
-            default=math.inf,
-        )
-        for bar in bars:
-            z = self.cover + (
-                bar.run.shape.bar_mm / 2
-                if bar.run.layer == "B1"
-                else outer + bar.run.shape.bar_mm / 2
-            )
-            if bar.direction == direction:
-                if bar.run.layer in drawn:  # one line per layer: the bars overlap in the cut
-                    targets.append((bar.key, bar.label, on_line[bar.run.layer][::-1]))
-                    continue
-                drawn.add(bar.run.layer)
-                a0, a1 = bar.run.along_mm or (0.0, 0.0)
-                legs = _legs(bar.run)
-                points = [
-                    (a0 * k, (z + legs[0]) * k),
-                    (a0 * k, z * k),
-                    (a1 * k, z * k),
-                    (a1 * k, (z + legs[1]) * k),
-                ]
-                items.append(Polyline(f"bar:{bar.key}", "bar", tuple(points)))
-                if legs[1]:
-                    items.append(
-                        Dimension(
-                            f"dim:leg:{bar.key}",
-                            (a1 * k + 3.0 + 4.0 * len(drawn), z * k),
-                            (a1 * k + 3.0 + 4.0 * len(drawn), (z + legs[1]) * k),
-                            0.0,
-                            f"{legs[1]:g}",
-                        )
-                    )
-                on_line[bar.run.layer] = tuple(
-                    ((a0 + f * (a1 - a0)) * k, z * k)
-                    for f in (0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9)
-                )
-                targets.append((bar.key, bar.label, on_line[bar.run.layer]))
+    def _section(self, view: str, title: str, way: str, at: float) -> View:
+        """The cut in direction `way` ("x" or "y") through `at` on the other axis."""
+        other = "y" if way == "x" else "x"
+        cut = [b for b in self.blocks if b.span(other)[0] - _EPS <= at <= b.span(other)[1] + _EPS]
+        keys = {b.key for b in cut}
+        lo_end, hi_end = min(b.span(way)[0] for b in cut), max(b.span(way)[1] for b in cut)
+        scale = next(n for limit, n in SCALES if hi_end - lo_end <= limit)
+        k, one = 1 / scale, len(self.blocks) == 1
+        items: list[Item] = []
+        self.cut = cut
+        for b in cut:
+            items += self._outline(b, cut, way, "outline" if one else f"outline:{b.key}", k)
+        bars = [b for b in self.bars if b.run.segment == 0 and b.run.block in keys]
+        heights = {b.key: b.h for b in cut}
+        targets: list[Target] = []
+        lines: dict[tuple[str, str], tuple[Point, ...]] = {}  # (block, layer) → points on it
+        inside: dict[str, tuple[float, float]] = {}  # dots stay inside bent bars' legs
+        for bar in (b for b in bars if b.direction == way and b.run.role != "side"):
+            r = bar.run
+            if not any(
+                lo - r.spacing_mm - _EPS <= at <= hi + r.spacing_mm + _EPS for lo, hi in r.bands_mm
+            ):
                 continue
-            dots: list[Point] = []
-            per_band = bar.run.count // len(bar.run.bands_mm)
-            for n, (lo, hi) in enumerate(bar.run.bands_mm):
-                step = (hi - lo) / (per_band - 1) if per_band > 1 else 0.0
-                for i in range(per_band):
-                    reach = inside - bar.run.shape.bar_mm / 2
-                    centre = (max(-reach, min(reach, lo + i * step)) * k, z * k)
-                    dots.append(centre)
-                    items.append(
-                        Circle(
-                            f"dot:{bar.key}:{n + 1}:{i + 1}",
-                            "bar",
-                            centre,
-                            bar.run.shape.bar_mm / 2 * k,
-                        )
+            z = self._z(bar, bars, heights[r.block])
+            if (r.block, r.layer) in lines:  # one line per layer: the bars overlap in the cut
+                targets.append((bar.key, bar.label, lines[r.block, r.layer][::-1]))
+                continue
+            (a0, a1), legs = r.along_mm or (0.0, 0.0), _legs(r)
+            up = -1.0 if r.layer.startswith("T") else 1.0  # top bars' legs point down
+            points = [(a0, z + up * legs[0]), (a0, z), (a1, z), (a1, z + up * legs[1])]
+            items.append(Polyline(f"bar:{bar.key}", "bar", _paper(points, k)))
+            for end, leg in (("start", legs[0]), ("end", legs[1])):
+                if not leg:
+                    continue
+                # the far leg beyond the whole cut, drawn downwards: its figure on the right
+                n_legs = sum(1 for i in items if i.id.startswith("dim:leg:"))
+                n_start = sum(1 for i in items if i.id.endswith(":start"))
+                if end == "end":
+                    x = hi_end * k + 3.0 + 4.0 * n_legs
+                    first, second = sorted(
+                        ((x, z * k), (x, (z + up * leg) * k)), key=lambda p: -p[1]
                     )
-            lift = bar.run.shape.bar_mm / 2 * k + 0.05  # a dot's edge: a leader stops there
-            targets.append((bar.key, bar.label, tuple((x, y + lift) for x, y in dots)))
-        if self.column is not None:
-            items += self._starters(direction, support_mm, targets)
-        items += [
-            # the span well below: a lane of labels under the footing
-            Dimension("dim:span", (-half * k, -16.0), (half * k, -16.0), 0.0, f"{span:g}"),
-            Dimension("dim:h", (-half * k - 10.0, h * k), (-half * k - 10.0, 0.0), 0.0, f"{h:g}"),
+                else:  # outside the start, drawn upwards: its figure on the left
+                    x = lo_end * k - 2.5 - 4.0 * n_start
+                    first, second = sorted(
+                        ((x, z * k), (x, (z + up * leg) * k)), key=lambda p: p[1]
+                    )
+                key = f"dim:leg:{bar.key}" + (":start" if end == "start" else "")
+                items.append(Dimension(key, first, second, 0.0, f"{leg:.0f}"))
+            if any(legs):
+                lo_in, hi_in = inside.get(r.block, (-math.inf, math.inf))
+                inside[r.block] = (max(lo_in, a0 + r.shape.bar_mm), min(hi_in, a1 - r.shape.bar_mm))
+            lines[r.block, r.layer] = tuple(
+                ((a0 + f * (a1 - a0)) * k, z * k) for f in (0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9)
+            )
+            targets.append((bar.key, bar.label, lines[r.block, r.layer]))
+        for bar in (b for b in bars if b.direction != way and b.run.role != "side"):
+            items += self._dots(bar, bars, heights, at, inside, targets, k)
+        shift = 4.0 * sum(1 for i in items if i.id.endswith(":start"))  # left of start legs
+        items += self._starters(way, at, cut, targets, k, shift)
+        h_top = max(b.h for b in cut)
+        dims: list[Item] = [
+            Dimension(
+                "dim:span", (lo_end * k, -16.0), (hi_end * k, -16.0), 0.0, f"{hi_end - lo_end:g}"
+            )
+        ]
+        for i, b in enumerate(sorted(cut, key=lambda block: -block.h)):
+            x = lo_end * k - 10.0 - shift - 5.0 * i
+            dims.append(
+                Dimension(
+                    "dim:h" if one else f"dim:h:{b.key}", (x, b.h * k), (x, 0.0), 0.0, f"{b.h:g}"
+                )
+            )
+        left = lo_end * k - 13.0 - shift - 5.0 * (len(cut) - 1)
+        dims += [
             Text(
                 "level:top",
-                level_text_m((self.underside + h) / 1000),
-                (-half * k - 13.0, h * k),
+                level_text_m((self.underside + h_top) / 1000),
+                (left, h_top * k),
                 anchor="end",
             ),
             Text(
                 "level:underside",
                 level_text_m(self.underside / 1000),
-                (-half * k - 13.0, -LABEL_HEIGHT_mm),
+                (left, -LABEL_HEIGHT_mm),
                 anchor="end",
             ),
         ]
+        items += dims
         items += _labels(items, targets)
-        view = f"section:{direction}"
-        return View(
-            view, title, SECTION_SCALE, tuple(replace(i, id=f"{view}:{i.id}") for i in items)
-        )
+        return View(view, title, scale, tuple(replace(i, id=f"{view}:{i.id}") for i in items))
+
+    def _outline(
+        self, block: _Block, cut: list[_Block], way: str, name: str, k: float
+    ) -> list[Item]:
+        """A block's outline; a strap beam's only where it stands clear of the pads (one
+        piece of concrete with them)."""
+        a0, a1 = block.span(way)
+        others = [o for o in cut if o is not block]
+        if block.key != "beam" or not others:
+            corners = ((a0, 0.0), (a1, 0.0), (a1, block.h), (a0, block.h))
+            return [Polyline(name, "concrete", _paper(corners, k), closed=True)]
+
+        def under(x: float) -> float:
+            spans = (o for o in others if o.span(way)[0] - _EPS <= x <= o.span(way)[1] + _EPS)
+            return max((o.h for o in spans), default=0.0)
+
+        out: list[Item] = [
+            Polyline(f"{name}:top", "concrete", _paper(((a0, block.h), (a1, block.h)), k))
+        ]
+        for end, x in (("start", a0), ("end", a1)):
+            if under(x) < block.h - _EPS:
+                points = ((x, under(x)), (x, block.h))
+                out.append(Polyline(f"{name}:{end}", "concrete", _paper(points, k)))
+        at, n = a0, 0
+        for lo, hi in sorted(o.span(way) for o in others):  # the soffit between the pads
+            if lo > at + _EPS:
+                n += 1
+                soffit = ((at, 0.0), (min(lo, a1), 0.0))
+                out.append(Polyline(f"{name}:soffit:{n}", "concrete", _paper(soffit, k)))
+            at = max(at, hi)
+        return out
+
+    def _z(self, bar: _Bar, bars: list[_Bar], h_mm: float) -> float:
+        """Height of a bar's centre above the underside, by its layer."""
+        r, c = bar.run, self.cover
+        phi = r.shape.bar_mm
+        link = self._beam_link() if r.block == "beam" else 0.0
+        if r.layer.startswith("T"):
+            above = 0.0
+            if r.layer != "T1":
+                t1 = [
+                    b.run.shape.bar_mm
+                    for b in bars
+                    if b.run.block == r.block and b.run.layer == "T1"
+                ]
+                above = max(t1, default=0.0) + self.project.settings.beam_detailing.layer_gap_mm
+            return h_mm - c - link - above - phi / 2
+        below = 0.0
+        if r.layer not in ("B1", "L"):
+            b1 = [
+                b.run.shape.bar_mm for b in bars if b.run.block == r.block and b.run.layer == "B1"
+            ]
+            below = max(b1, default=0.0)
+            if r.block == "beam":
+                below += self.project.settings.beam_detailing.layer_gap_mm
+        return c + link + below + phi / 2
+
+    def _beam_link(self) -> float:
+        bars = self.design.get("strap_bars")
+        link = bars.get("link_mm") if isinstance(bars, dict) else None
+        return float(link) if isinstance(link, int | float) else 0.0
+
+    def _dots(
+        self,
+        bar: _Bar,
+        bars: list[_Bar],
+        heights: dict[str, float],
+        at: float,
+        inside: dict[str, tuple[float, float]],
+        targets: list[Target],
+        k: float,
+    ) -> list[Item]:
+        """Bars across the cut: dots at their positions (inside the legs of bent bars); links
+        as their legs, from the bottom bars to the top bars."""
+        r = bar.run
+        a0, a1 = r.along_mm or (0.0, 0.0)
+        if not a0 - _EPS <= at <= a1 + _EPS:
+            return []
+        h = heights[r.block]
+        counts = r.band_counts or (r.count // len(r.bands_mm),) * len(r.bands_mm)
+        lo_in, hi_in = inside.get(r.block, (-math.inf, math.inf))
+        out: list[Item] = []
+        points: list[Point] = []
+        for n, ((lo, hi), count) in enumerate(zip(r.bands_mm, counts, strict=True)):
+            step = (hi - lo) / (count - 1) if count > 1 else 0.0
+            for i in range(count):
+                x = lo + i * step
+                if r.role == "link":
+                    low = [
+                        self._z(b, bars, h)
+                        for b in bars
+                        if b.run.block == r.block and b.run.layer.startswith("B")
+                    ]
+                    top = [
+                        self._z(b, bars, h)
+                        for b in bars
+                        if b.run.block == r.block and b.run.layer.startswith("T")
+                    ]
+                    z0, z1 = min(low, default=self.cover), max(top, default=h - self.cover)
+                    for pad in (o for o in self.cut if o.key != r.block):  # over a pad's mat
+                        if pad.x[0] - _EPS <= x <= pad.x[1] + _EPS:
+                            mat = [
+                                self._z(b, bars, pad.h) + b.run.shape.bar_mm / 2
+                                for b in bars
+                                if b.run.block == pad.key and b.run.layer.startswith("B")
+                            ]
+                            z0 = max(z0, max(mat, default=0.0) + 2.0)
+                    out.append(
+                        Polyline(
+                            f"leg:{bar.key}:{n + 1}:{i + 1}",
+                            "link",
+                            ((x * k, z0 * k), (x * k, z1 * k)),
+                        )
+                    )
+                    points.append((x * k, (z0 + 0.5 * (z1 - z0)) * k))
+                    continue
+                reach_lo, reach_hi = lo_in + r.shape.bar_mm / 2, hi_in - r.shape.bar_mm / 2
+                centre = (max(reach_lo, min(reach_hi, x)) * k, self._z(bar, bars, h) * k)
+                out.append(
+                    Circle(f"dot:{bar.key}:{n + 1}:{i + 1}", "bar", centre, r.shape.bar_mm / 2 * k)
+                )
+                lift = r.shape.bar_mm / 2 * k + 0.05  # its edge: a leader stops there
+                points.append((centre[0], centre[1] + lift))
+        targets.append((bar.key, bar.label, tuple(points)))
+        return out
 
     def _starters(
-        self, direction: str, support_mm: float, targets: list[tuple[str, str, tuple[Point, ...]]]
+        self,
+        way: str,
+        at: float,
+        cut: list[_Block],
+        targets: list[Target],
+        k: float,
+        shift: float = 0.0,
     ) -> list[Item]:
-        """The starters at the support faces, the foot outwards on the mat; the foot's height
-        above the underside dimensioned."""
-        k, s = 1 / SECTION_SCALE, self.project.settings
+        """The cut supports: a stub above their block; their starters at the faces, the
+        foot outwards on the mat; the first foot's height above the underside dimensioned."""
+        s = self.project.settings
+        axis = 0 if way == "x" else 1
         out: list[Item] = []
-        top = (self.size["thickness_mm"] + STUB_mm) * k
-        for n, (run, mark) in enumerate(self.starters):
-            phi, foot = run.shape.bar_mm, run.shape.dims.get("B", 0.0)
-            x = support_mm / 2 - s.covers.column_mm - s.column_detailing.link_mm - phi / 2
-            z = run.z_start_mm - self.underside  # the foot's underside, on the mat
-            zc = (z + phi / 2) * k  # drawn on its centreline
-            for side, sign in (("left", -1), ("right", 1)):
-                points = ((sign * (x + foot) * k, zc), (sign * x * k, zc), (sign * x * k, top))
-                out.append(Polyline(f"starter:{n + 1}:{side}", "bar", points))
-            label = f"{run.count}{run.letter}{phi:g}-{mark}"
-            h = self.size["thickness_mm"]
-            up = tuple((x * k, (z + f * (h + STUB_mm / 2 - z)) * k) for f in (0.5, 0.7, 0.9, 0.3))
-            targets.append((f"starter:{n + 1}", label, up))
-            if n == 0:
-                at = -(self.size["length_mm" if direction == "x" else "width_mm"] / 2) * k - 5.0
-                out.append(Dimension("dim:starter_foot", (at, z * k), (at, 0.0), 0.0, f"{z:.0f}"))
+        foot_dim = False
+        for sup in self.supports:
+            c_other, size_other = sup.centre[1 - axis], sup.size[1 - axis]
+            if not c_other - size_other / 2 - _EPS <= at <= c_other + size_other / 2 + _EPS:
+                continue
+            c, half = sup.centre[axis], sup.size[axis] / 2
+            under = [b for b in cut if b.span(way)[0] - _EPS <= c <= b.span(way)[1] + _EPS]
+            base = max((b.h for b in under), default=0.0)
+            top = base + STUB_mm
+            name = "support" if len(self.supports) == 1 else f"support:{sup.name}"
+            stub = ((c - half, base), (c - half, top), (c + half, top), (c + half, base))
+            out.append(Polyline(name, "outline", _paper(stub, k)))
+            for n, (run, mark) in enumerate(sup.starters):
+                phi, foot = run.shape.bar_mm, run.shape.dims.get("B", 0.0)
+                x = half - s.covers.column_mm - s.column_detailing.link_mm - phi / 2
+                z = run.z_start_mm - self.underside  # the foot's underside, on the mat
+                zc = z + phi / 2  # drawn on its centreline
+                key = (
+                    f"starter:{n + 1}" if len(self.supports) == 1 else f"starter:{sup.name}:{n + 1}"
+                )
+                room = (min(b.span(way)[0] for b in under), max(b.span(way)[1] for b in under))
+                for side, sign in (("left", -1), ("right", 1)):
+                    end = c + sign * (x + foot)
+                    if not room[0] + self.cover <= end <= room[1] - self.cover:
+                        end = c + sign * (x - foot)  # no room outwards: the foot turns in
+                    points = ((end, zc), (c + sign * x, zc), (c + sign * x, top))
+                    out.append(Polyline(f"{key}:{side}", "bar", _paper(points, k)))
+                up = tuple(
+                    ((c + x) * k, (z + f * (base + STUB_mm / 2 - z)) * k)
+                    for f in (0.5, 0.7, 0.9, 0.3)
+                )
+                targets.append((key, f"{run.count}{run.letter}{phi:g}-{mark}", up))
+                if not foot_dim:
+                    foot_dim = True
+                    at_x = min(b.span(way)[0] for b in cut) * k - 5.0 - shift
+                    out.append(
+                        Dimension("dim:starter_foot", (at_x, z * k), (at_x, 0.0), 0.0, f"{z:.0f}")
+                    )
         return out
+
+
+def _num(design: object, key: str) -> float:
+    value = design.get(key) if isinstance(design, dict) else None
+    if not isinstance(value, int | float):
+        raise DesignInputError(f"stored footing design has no {key}")
+    return float(value)
 
 
 def _run_key(r: FootingBarRun) -> tuple[object, ...]:
     dims = tuple((k, round(v, 1)) for k, v in r.shape.dims.items())
-    return (r.role, r.axis, r.count, r.letter, r.shape.code, r.shape.bar_mm, dims, r.layer,
-            r.spacing_mm, r.along_mm, r.bands_mm, r.segment)  # fmt: skip
+    return (
+        r.role,
+        r.axis,
+        r.count,
+        r.letter,
+        r.shape.code,
+        r.shape.bar_mm,
+        dims,
+        r.layer,
+        r.spacing_mm,
+        r.along_mm,
+        r.bands_mm,
+        r.segment,
+        r.block,
+        r.band_counts,
+    )
 
 
 def _legs(run: FootingBarRun) -> tuple[float, float]:
+    if run.legs_mm is not None:
+        return run.legs_mm
     d = run.shape.dims
     if run.shape.code == "21":
         return d["A"], d["C"]
@@ -455,7 +696,11 @@ def _xy(bar: _Bar, along: float, across: float, k: float) -> Point:
     return (along * k, across * k) if bar.direction == "x" else (across * k, along * k)
 
 
-def _labels(items: list[Item], targets: list[tuple[str, str, tuple[Point, ...]]]) -> list[Item]:
+def _paper(points: Sequence[Point], k: float) -> tuple[Point, ...]:
+    return tuple((x * k, y * k) for x, y in points)
+
+
+def _labels(items: list[Item], targets: list[Target]) -> list[Item]:
     """Each label at the first place around any of its targets (points on the bars it names)
     clear of every line and text, with a leader (at most the cap) crossing no text; nearest
     first, outwards first."""
@@ -488,7 +733,3 @@ def _labels(items: list[Item], targets: list[tuple[str, str, tuple[Point, ...]]]
 def _outwards(target: Point) -> list[int]:
     out = 0 if target[0] >= 0 else _TURNS // 2
     return sorted(range(_TURNS), key=lambda t: min((t - out) % _TURNS, (out - t) % _TURNS))
-
-
-def _box(half_x: float, half_y: float) -> tuple[Point, ...]:
-    return ((-half_x, -half_y), (half_x, -half_y), (half_x, half_y), (-half_x, half_y))

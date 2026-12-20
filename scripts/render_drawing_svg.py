@@ -3,7 +3,8 @@
 Not shipped and not part of the app. Builds the drawing tests' building (the designed
 4-storey fixture with its grid, `tests/drawings/fixtures.py`), generates its beam, slab, column
 and pad drawings, and the strip footing of the strip tests' wall (ids
-"strip-building:foundation:F1") and writes one SVG per
+"strip-building:foundation:F1"), and the two-column tests' strap and combined footings
+("strap-building:foundation:F4", "combined-building:foundation:F1") and writes one SVG per
 drawing id given (all drawings when none is given).
 
     node scripts/py.mjs ../scripts/render_drawing_svg.py OUT_DIR [DRAWING_ID ...]
@@ -22,6 +23,7 @@ ENGINE = Path(__file__).resolve().parents[1] / "engine"
 sys.path[:0] = [str(ENGINE / "src"), str(ENGINE / "tests")]
 
 from design.test_strip import long_wall  # noqa: E402
+from design.test_two_column_footings import two_column  # noqa: E402
 from detailing.test_column_runs import designed  # noqa: E402
 from drawings.fixtures import gridded_building  # noqa: E402
 from engine.codes import get_code  # noqa: E402
@@ -184,6 +186,7 @@ def main() -> None:
     project = gridded_building()
     code = get_code(project.settings.code, project.settings.code_settings())
     strips = designed(long_wall(300.0))  # the strip tests' wall, loaded so the strip is wider
+    strap, combined = designed(two_column("strap")), designed(two_column("combined"))
     out_dir.mkdir(parents=True, exist_ok=True)
     for d in (
         *beam_drawings(project, code),
@@ -191,6 +194,8 @@ def main() -> None:
         *column_drawings(project, code),
         *foundation_drawings(project, code),
         *(replace(d, id=f"strip-building:{d.id}") for d in foundation_drawings(strips, code)),
+        *(replace(d, id=f"strap-building:{d.id}") for d in foundation_drawings(strap, code)),
+        *(replace(d, id=f"combined-building:{d.id}") for d in foundation_drawings(combined, code)),
     ):
         if wanted and d.id not in wanted:
             continue

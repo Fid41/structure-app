@@ -29,6 +29,7 @@ from pathlib import Path
 import pytest
 
 from design.test_strip import long_wall
+from design.test_two_column_footings import two_column
 from detailing.test_column_runs import designed
 from drawings.fixtures import gridded_building
 from engine.codes import get_code
@@ -37,12 +38,12 @@ from engine.detailing import footing_runs as fr
 from engine.detailing.bbs import bar_marks, building_schedule
 from engine.detailing.column_runs import column_runs
 from engine.drawings import foundation as fd
-from engine.drawings.scene import Circle, Dimension, Drawing, Leader, clashes
+from engine.drawings.scene import Circle, Dimension, Drawing, Leader, Polyline, clashes
 from engine.model.elements import Column, Foundation
 from engine.model.project import Project
 
 SNAPSHOTS = Path(__file__).parent / "snapshots"
-_LABEL = re.compile(r"(\d+)([RYHT])(\d+)-([CF]\d\d)(?:-(\d+) (B[12]))?")
+_LABEL = re.compile(r"(\d+)([RYHT])(\d+)-([CF]\d\d)(?:-(\d+))?(?: ([BT][12]))?")
 
 
 @pytest.fixture(scope="module")
@@ -53,6 +54,16 @@ def building() -> Project:
 @pytest.fixture(scope="module")
 def strip_building() -> Project:
     return designed(long_wall(300.0))
+
+
+@pytest.fixture(scope="module")
+def combined_building() -> Project:
+    return designed(two_column("combined"))
+
+
+@pytest.fixture(scope="module")
+def strap_building() -> Project:
+    return designed(two_column("strap"))
 
 
 def drawings_of(p: Project) -> dict[str, Drawing]:
@@ -94,18 +105,22 @@ def test_identical_pads_share_one_drawing(pads: dict[str, Drawing]) -> None:
     assert "DO NOT SCALE – use figured dimensions." in f1.notes
 
 
-def test_marks_equal_the_schedule(building: Project, pads: dict[str, Drawing]) -> None:
+@pytest.mark.parametrize("which", ["building", "combined_building", "strap_building"])
+def test_marks_equal_the_schedule(which: str, request: pytest.FixtureRequest) -> None:
+    building: Project = request.getfixturevalue(which)
     code = get_code(building.settings.code, building.settings.code_settings())
     rows = building_schedule(building, code).rows
     marks = bar_marks(building, code)
-    for d in pads.values():
+    for d in drawings_of(building).values():
         first = d.members[0]
         footing = next(f for f in building.elements if isinstance(f, Foundation) and f.id == first)
-        support = footing.supports[0]
-        column = next(c for c in building.elements if isinstance(c, Column) and c.id == support)
+        columns = [
+            c for c in building.elements if isinstance(c, Column) and c.id in footing.supports
+        ]
         expected = {(r.mark, r.type_and_size) for r in rows if first in r.member_ids}
         starters = {
             (marks.of("column", r.letter, r.shape), f"{r.letter}{r.shape.bar_mm:g}")
+            for column in columns
             for r in column_runs(building, code, column).runs
             if r.role == "starter"
         }
@@ -170,11 +185,13 @@ def test_strip_plan_per_distinct_segment_and_legs(
     assert sorted(labels(d, "section:y").values()) == sorted(labels(d, "plan:1").values())
 
 
-@pytest.mark.parametrize("which", ["pads", "strips"])
+@pytest.mark.parametrize(
+    "which", ["building", "strip_building", "combined_building", "strap_building"]
+)
 def test_nothing_overlaps_and_leaders_are_capped(
     which: str, request: pytest.FixtureRequest
 ) -> None:
-    found: dict[str, Drawing] = request.getfixturevalue(which)
+    found = drawings_of(request.getfixturevalue(which))
     for d in found.values():
         for view in d.views:
             assert clashes(view) == [], (d.id, view.id)
@@ -222,3 +239,75 @@ def test_scene_matches_the_snapshot(pads: dict[str, Drawing]) -> None:
         path.write_text(actual, encoding="utf-8", newline="\n")
     assert path.exists(), f"missing snapshot {path.name}: run with UPDATE_SNAPSHOTS=1"
     assert actual == path.read_text(encoding="utf-8")
+
+
+def footing_drawing(p: Project, kind: str) -> tuple[Drawing, fr.FootingRuns]:
+    footing = next(f for f in p.elements if isinstance(f, Foundation) and f.foundation_type == kind)
+    code = get_code(p.settings.code, p.settings.code_settings())
+    runs = next(r for r in fr.footing_runs(p, code) if r.foundation_id == footing.id)
+    return drawings_of(p)[f"foundation:{footing.id}"], runs
+
+
+def test_combined_views_legs_at_their_end_and_band_dots(combined_building: Project) -> None:
+    # C1 + C2 combined, 6300 × 1300 × 800, C1 157 mm from the left end (left end at x -157
+    # from C1): bottom and top bars along it have their leg at C1's end only (shape 11)
+    d, runs = footing_drawing(combined_building, "combined")
+    assert [(v.id, v.title, v.scale) for v in d.views] == [
+        ("plan", "Plan", 50),
+        ("section:x", "A–A (along the footing)", 50),
+        ("section:y:C1", "B–B (across at C1)", 25),
+        ("section:y:C2", "C–C (across at C2)", 25),
+    ]
+    along = {r.role: r for r in runs.runs if r.axis == "along"}
+    assert along["bottom"].legs_mm == (along["bottom"].shape.dims["B"], 0.0)
+    assert along["top"].legs_mm == (along["top"].shape.dims["B"], 0.0)
+    a_a = {i.id: i for i in d.view("section:x").items}
+    start = {
+        key.removeprefix("section:x:"): item.text
+        for key, item in a_a.items()
+        if key.endswith(":start") and isinstance(item, Dimension)
+    }
+    assert start == {
+        "dim:leg:0:bottom:along:1:start": f"{along['bottom'].shape.dims['B']:.0f}",
+        "dim:leg:0:top:along:1:start": f"{along['top'].shape.dims['B']:.0f}",
+    }
+    assert not any(k.startswith("section:x:dim:leg:") and not k.endswith(":start") for k in a_a)
+    # bars across, cut in A–A as dots: every bar of each band (5, 9 and the rest 7 + 3)
+    across = [r for r in runs.runs if r.axis == "across"]
+    assert [r.band_counts or (r.count,) for r in across] == [(5,), (9,), (7, 3)]
+    for n, r in enumerate(across):
+        dots = [k for k in a_a if k.startswith(f"section:x:dot:0:bottom:across:{n + 1}:")]
+        assert len(dots) == r.count
+    # each cut across a column draws its own band as a line, legs 190 both ends
+    for view, n in (("section:y:C1", 1), ("section:y:C2", 2)):
+        items = {i.id for i in d.view(view).items}
+        assert f"{view}:bar:0:bottom:across:{n}" in items
+        assert f"{view}:bar:0:bottom:across:{3 - n}" not in items
+
+
+def test_strap_views_layers_and_links(strap_building: Project) -> None:
+    # C4 at the -y boundary strapped to C5 4500 away: boundary pad 2450 × 2450 × 350 flush
+    # at the boundary (C4's centre 150 from its edge), interior pad 3050 × 3050 × 500, strap
+    # beam 300 × 700 with 4Y25 / 3Y25 (2 layers) top, 4Y12 bottom, links φ10 @ 75 (55)
+    d, runs = footing_drawing(strap_building, "strap")
+    assert [(v.id, v.title, v.scale) for v in d.views] == [
+        ("plan", "Plan", 50),
+        ("section:x", "A–A (along the footing)", 50),
+        ("section:y:C4", "B–B (across at C4)", 25),
+        ("section:y:C5", "C–C (across at C5)", 25),
+    ]
+    plan = {i.id for i in d.view("plan").items}
+    assert {"plan:outline:boundary", "plan:outline:beam", "plan:outline:interior"} <= plan
+    beam = {(r.role, r.layer, r.count) for r in runs.runs if r.block == "beam"}
+    assert beam == {("top", "T1", 4), ("top", "T2", 3), ("bottom", "B1", 4), ("link", "L", 55)}
+    a_a = d.view("section:x")
+    legs = [i for i in a_a.items if i.id.startswith("section:x:leg:0:link:strap:1:")]
+    assert len(legs) == 55  # the links' legs, one per link
+    lines = {i.id: i for i in a_a.items if isinstance(i, Polyline)}
+    k = 1 / 50
+    # top layers 700 - 50 - 10 - 12.5 = 627.5 and 627.5 - 25 - 25 = 577.5 (layer gap 25)
+    t1 = lines["section:x:bar:0:top:strap:1"].points[1][1]
+    t2 = lines["section:x:bar:0:top:strap:2"].points[1][1]
+    assert (round(t1 / k, 1), round(t2 / k, 1)) == (627.5, 577.5)
+    # the beam's outline stops at the pads (one piece of concrete with them)
+    assert "section:x:outline:beam:top" in lines and "section:x:outline:beam" not in lines

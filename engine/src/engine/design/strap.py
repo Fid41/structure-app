@@ -420,14 +420,14 @@ class StrapBars:
         }
 
 
-def groups(a: BarArrangement | None) -> list[JsonValue]:
-    """[count, diameter] of each bar size and layer, tension face first."""
+def groups(a: BarArrangement | None, layer: int = 1) -> list[JsonValue]:
+    """[count, diameter, layer] of each bar size and layer, tension face first (layer 1)."""
     if a is None:
         return []
-    out: list[JsonValue] = [[a.count, a.diameter_mm]]
+    out: list[JsonValue] = [[a.count, a.diameter_mm, layer]]
     if a.extra_count:
-        out.append([a.extra_count, a.extra_mm])
-    return out + groups(a.layer2)
+        out.append([a.extra_count, a.extra_mm, layer])
+    return out + groups(a.layer2, layer + 1)
 
 
 def _beam(
