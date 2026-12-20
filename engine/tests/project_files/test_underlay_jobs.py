@@ -9,11 +9,13 @@ failed, and the child imports nothing that can reach the session or the project.
 import os
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from ezdxf.filemanagement import new as new_drawing
@@ -41,6 +43,7 @@ from .underlay_children import (
     reads_of,
     release_file,
     silent_child,
+    units_then_progress_child,
 )
 
 # Timing-sensitive (timers, child processes, time bounds): run in the serial pass.
@@ -427,3 +430,45 @@ def test_the_child_only_parses() -> None:
     assert "engine.io.underlay_child" in modules
     for forbidden in ("engine.io.session", "engine.io.project_store", "engine.model", "engine.api"):
         assert not any(m == forbidden or m.startswith(forbidden + ".") for m in modules), out
+
+
+class _SlowSender:
+    """The units order goes to the child; the send then waits (inside `set_units`, which
+    holds the lock) until the monitor has the child's first progress message, and a moment
+    more, so the two status updates collide every time."""
+
+    def __init__(self, real: Any, seen: threading.Event) -> None:
+        self.real, self.seen = real, seen
+
+    def send(self, obj: object) -> None:
+        self.real.send(obj)
+        self.seen.wait(5.0)
+        time.sleep(0.2)  # the monitor builds its update now, while set_units holds the lock
+
+    def close(self) -> None:
+        self.real.close()
+
+
+def test_progress_after_units_never_brings_the_prompt_back() -> None:
+    # The race seen in a full run: the child got the units and reported progress before
+    # set_units had written "running"; the monitor built its update from the old
+    # "needs_units" status without the lock and wrote it back after set_units, so the
+    # user would see the units prompt return.
+    seen = threading.Event()
+
+    class Spy(InspectJobs):
+        def _handle(self, job: Any, message: tuple[object, ...], generation: int) -> bool:
+            if message[0] == "progress":
+                seen.set()
+            return super()._handle(job, message, generation)
+
+    jobs = Spy(Inspections(), target=units_then_progress_child)
+    status = jobs.start(Path("nounits.dxf"), None)
+    assert finished(jobs, status.id).state == "needs_units"
+    held = jobs._jobs[status.id]  # the test slows this job's units order
+    held.commands = _SlowSender(held.commands, seen)
+    assert jobs.set_units(status.id, "m").state == "running"
+    wait_for(lambda: jobs.get(status.id).entities == 7)  # the progress message applied
+    after = jobs.get(status.id)
+    assert (after.state, after.phase) == ("running", "processing")
+    jobs.cancel(status.id)

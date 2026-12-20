@@ -66,3 +66,16 @@ def counting_child(
 def reads_of(dxf: Path) -> int:
     counter = Path(str(dxf) + ".reads")
     return int(counter.read_text()) if counter.exists() else 0
+
+
+def units_then_progress_child(
+    path_text: str, units: DxfUnits | None, conn: Connection, commands: Connection
+) -> None:
+    """Asks for units; once given, reports one progress message and holds (until closed)."""
+    conn.send(("needs_units",))
+    try:
+        commands.recv()
+        conn.send(("progress", "processing", 7))
+        commands.recv()
+    except (EOFError, OSError):
+        return

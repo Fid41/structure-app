@@ -45,6 +45,7 @@ JobState = Literal["running", "needs_units", "done", "failed", "cancelled", "exp
 JobPhase = Literal["starting", "reading", "processing"]
 ChildTarget = Callable[[str, DxfUnits | None, Connection, Connection], None]
 _WAITING: frozenset[JobState] = frozenset({"needs_units", "done"})
+_LIVE: frozenset[JobState] = frozenset({"running", "needs_units"})  # the reader still works
 
 
 @dataclass(frozen=True)
@@ -137,7 +138,9 @@ class InspectJobs:
             job = self._job(job_id)
             if job.status.state == "failed":
                 return job.status  # the reader died: its exit code is in the error
-            if not job.status.can_change_units or job.commands is None:
+            # compare and set: only a job waiting with its drawing held takes new units
+            waiting = job.status.state in _WAITING and job.status.can_change_units
+            if not waiting or job.commands is None:
                 raise JobStateError(
                     f"{job.status.path.name} is no longer held in memory; inspect the file again"
                 )
@@ -220,7 +223,7 @@ class InspectJobs:
         path, units = job.status.path, job.units
         cached, generation = self._inspections.cached(path, units)
         if cached is not None:
-            self._set(job, replace(job.status, state="done", phase=None, inspection=cached))
+            self._update(job, lambda s: replace(s, state="done", phase=None, inspection=cached))
             return
         receiver, child_results = self._context.Pipe(duplex=False)
         child_commands, sender = self._context.Pipe(duplex=False)
@@ -275,36 +278,37 @@ class InspectJobs:
                 return
 
     def _handle(self, job: _Job, message: tuple[object, ...], generation: int) -> bool:
-        """Apply one message; False when the child has finished for good."""
+        """Apply one message; False when the child has finished for good. Each message only
+        moves a running job on (a job cancelled, released or waiting is left alone), read
+        and written under the lock (`_update`)."""
         kind = message[0]
         if kind == "progress":
-            phase = message[1]
+            phase, entities = message[1], int(str(message[2]))
             if phase in ("reading", "processing"):
-                self._set(job, replace(job.status, phase=phase, entities=int(str(message[2]))))
+                self._update(
+                    job,
+                    lambda s: (
+                        replace(s, phase=phase, entities=entities) if s.state == "running" else None
+                    ),
+                )
             return True
         if kind == "done" and isinstance(message[1], ParsedDrawing):
             stored = self._inspections.store(job.status.path, job.units, message[1], generation)
-            self._waiting(job, replace(job.status, state="done", inspection=stored))
+            self._update(job, lambda s: _held(s, "done", stored), idle=True)
             return True
         if kind == "needs_units":
-            self._waiting(job, replace(job.status, state="needs_units", inspection=None))
+            self._update(job, lambda s: _held(s, "needs_units", None), idle=True)
             return True
-        self._set(
+        error = str(message[1])
+        self._update(
             job,
-            replace(
-                job.status,
-                state="failed",
-                phase=None,
-                error=str(message[1]),
-                can_change_units=False,
+            lambda s: (
+                replace(s, state="failed", phase=None, error=error, can_change_units=False)
+                if s.state in _LIVE
+                else None
             ),
         )
         return False
-
-    def _waiting(self, job: _Job, status: JobStatus) -> None:
-        with self._lock:
-            job.idle_since = time.monotonic()
-        self._set(job, replace(status, phase=None, error=None, can_change_units=True))
 
     def _idle_too_long(self, job: _Job) -> bool:
         with self._lock:
@@ -313,48 +317,51 @@ class InspectJobs:
         return waiting and since is not None and time.monotonic() - since > self._idle_kill_s
 
     def _expire(self, job: _Job) -> None:
-        name = job.status.path.name
-        if job.status.state == "needs_units":
-            self._set(
-                job,
-                replace(
-                    job.status,
-                    state="expired",
-                    error=f"{name} waited too long for its units; inspect the file again",
-                    can_change_units=False,
-                ),
-            )
-        else:
-            self._set(job, replace(job.status, can_change_units=False))
+        def expired(s: JobStatus) -> JobStatus:
+            if s.state != "needs_units":
+                return replace(s, can_change_units=False)
+            error = f"{s.path.name} waited too long for its units; inspect the file again"
+            return replace(s, state="expired", error=error, can_change_units=False)
+
+        self._update(job, expired)
 
     def _died(self, job: _Job, process: SpawnProcess) -> None:
         """The reader ended. A finished job keeps its result (it only lets the drawing go);
         a job still running or waiting for units fails with the reader's exit code."""
-        if job.status.state == "done":
-            self._set(job, replace(job.status, can_change_units=False))
-            return
-        if job.status.state == "failed":
+        with self._lock:
+            state = job.status.state
+        if state not in _LIVE:  # finished (keeps its result) or failed already
+            self._update(job, lambda s: replace(s, can_change_units=False))
             return
         process.join(KILL_WAIT_s)
-        self._set(
-            job,
-            replace(
-                job.status,
-                state="failed",
-                phase=None,
-                can_change_units=False,
-                error=(
-                    f"{job.status.path.name} could not be read: the drawing reader stopped"
-                    f" unexpectedly (exit code {process.exitcode}); the file may be damaged"
-                    " or too large for the available memory"
-                ),
-            ),
-        )
 
-    def _set(self, job: _Job, status: JobStatus) -> None:
+        def died(s: JobStatus) -> JobStatus | None:
+            if s.state not in _LIVE:
+                return replace(s, can_change_units=False)
+            error = (
+                f"{s.path.name} could not be read: the drawing reader stopped unexpectedly"
+                f" (exit code {process.exitcode}); the file may be damaged or too large for"
+                " the available memory"
+            )
+            return replace(s, state="failed", phase=None, can_change_units=False, error=error)
+
+        self._update(job, died)
+
+    def _update(
+        self, job: _Job, change: Callable[[JobStatus], JobStatus | None], idle: bool = False
+    ) -> None:
+        """The one way the monitor changes a job: `change` gets the current status and
+        returns the new one (None: no change), read and written under the lock, so no update
+        can overwrite another made in between (e.g. `set_units`). A cancelled job is left
+        alone; `idle` starts its idle clock (waiting for units or holding a result)."""
         with self._lock:
-            if not job.cancelled:
-                job.status = status
+            if job.cancelled:
+                return
+            new = change(job.status)
+            if new is not None:
+                job.status = new
+                if idle:
+                    job.idle_since = time.monotonic()
 
 
 def _kill(process: SpawnProcess) -> None:
@@ -365,3 +372,13 @@ def _kill(process: SpawnProcess) -> None:
     if process.is_alive():
         process.kill()
     process.join(KILL_WAIT_s)
+
+
+def _held(status: JobStatus, state: JobState, inspection: Inspection | None) -> JobStatus | None:
+    """A running job now waiting with its drawing held: for units (needs_units) or with its
+    result (done); any other job unchanged (None)."""
+    if status.state != "running":
+        return None
+    return replace(
+        status, state=state, inspection=inspection, phase=None, error=None, can_change_units=True
+    )
