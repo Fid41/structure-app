@@ -32,6 +32,7 @@ from engine.drawings.scene import (
     Circle,
     Dimension,
     Drawing,
+    DrawingHead,
     Item,
     LABEL_HEIGHT_mm,
     Leader,
@@ -40,7 +41,6 @@ from engine.drawings.scene import (
     Text,
     TITLE_HEIGHT_mm,
     View,
-    wrap,
 )
 from engine.model.elements import Beam
 from engine.model.project import Project
@@ -52,7 +52,6 @@ BAR_STAGGER_mm = 0.8  # paper offset between bar runs drawn on one face
 SECTION_SCALE = 20
 LARGE_SECTION_SCALE = 25  # sections over LARGE_SECTION_mm
 LARGE_SECTION_mm = 750.0
-TITLE_WIDTH_mm = 150.0  # a longer title wraps (paper mm at TITLE_HEIGHT_mm)
 TOP_ROLES = ("top", "through", "hanger")
 MAX_ROWS = 30
 _SHIFTS_mm = tuple(1.5 * n for n in range(1, 17))  # sideways tries for a label (paper)
@@ -62,7 +61,10 @@ _EPS = 1e-6
 
 def beam_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
     """Every designed beam line, grouped; a line without a design is left out."""
-    marks = bar_marks(project, code)
+    return tuple(b.drawing() for b in beam_builders(project, code, bar_marks(project, code)))
+
+
+def beam_builders(project: Project, code: DesignCode, marks: BarMarks) -> list["_Beam"]:
     found: dict[tuple[object, ...], list[tuple[BeamLine, LineRuns]]] = {}
     for storey in project.storeys:
         lines = beam_lines(project, storey.id)
@@ -73,7 +75,7 @@ def beam_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
             except DesignInputError:
                 continue
             found.setdefault(_signature(project, line, runs), []).append((line, runs))
-    return tuple(_Beam(project, code, marks, group).drawing() for group in found.values())
+    return [_Beam(project, code, marks, group) for group in found.values()]
 
 
 def _signature(project: Project, line: BeamLine, runs: LineRuns) -> tuple[object, ...]:
@@ -202,7 +204,7 @@ class _Beam:
 
     # --- drawing ------------------------------------------------------------------------
 
-    def drawing(self) -> Drawing:
+    def head(self) -> DrawingHead:
         ids = [line.id for line, _ in self.group]
         storeys = {s.id: k for k, s in enumerate(self.project.storeys)}
         names = {s.id: s.name for s in self.project.storeys}
@@ -217,15 +219,16 @@ class _Beam:
         stale = any(
             r.status == "out_of_date" for r in self.project.results if r.element_id in beams
         )
+        return DrawingHead(
+            f"beam:{ids[0]}", "beam", title, tuple(ids), stale, self.marks.provisional
+        )
+
+    def drawing(self) -> Drawing:
         sections = self._section_places()
         views = [self._elevation(sections)]
         views += [self._section(loc, x, letter) for letter, (loc, x) in sections]
         warnings = tuple(w for _, runs in self.group for w in runs.warnings)
-        return Drawing(
-            f"beam:{ids[0]}", "beam", title, wrap(title, TITLE_HEIGHT_mm, TITLE_WIDTH_mm),
-            tuple(ids), tuple(views), self._notes(),
-            stale, self.marks.provisional, warnings,
-        )  # fmt: skip
+        return Drawing.of(self.head(), tuple(views), self._notes(), warnings)
 
     def _notes(self) -> tuple[str, ...]:
         m = code_inputs(self.project, self.code).section_materials()

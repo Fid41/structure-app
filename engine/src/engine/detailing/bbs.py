@@ -24,7 +24,7 @@ from typing import Literal
 from engine.codes.base import DesignCode
 from engine.design.errors import DesignInputError
 from engine.detailing.beam_runs import storey_bar_runs
-from engine.detailing.column_runs import column_runs
+from engine.detailing.column_runs import ColumnRunCache
 from engine.detailing.footing_runs import footing_runs
 from engine.detailing.shapes import ROUNDING_RULE, BarShape, bar_mass_kg, scheduled
 from engine.detailing.slab_runs import storey_slab_runs
@@ -178,19 +178,29 @@ class BarMarks:
         return self.marks[key]
 
 
-def bar_marks(project: Project, code: DesignCode) -> BarMarks:
+def bar_marks(
+    project: Project, code: DesignCode, columns: ColumnRunCache | None = None
+) -> BarMarks:
     storeys = [FOUNDATIONS, *(s.id for s in project.storeys)]
-    bars, _, missing = _collect(project, code, storeys, list(MARK_PREFIX), strict=False)
+    bars, _, missing = _collect(
+        project, code, storeys, list(MARK_PREFIX), strict=False, column_cache=columns
+    )
     return BarMarks(MappingProxyType(_marks(bars)), bool(missing))
 
 
 def _collect(
-    project: Project, code: DesignCode, at: list[str], kinds: list[str], strict: bool
+    project: Project,
+    code: DesignCode,
+    at: list[str],
+    kinds: list[str],
+    strict: bool,
+    column_cache: ColumnRunCache | None = None,
 ) -> tuple[list[_Bar], list[str], list[str]]:
     """Every bar of the building in mark order. A part with no design raises when it is inside
     `at` × `kinds` and `strict`; otherwise it is left out and named in the third list."""
     warnings: list[str] = []
     missing: list[str] = []
+    cache = column_cache or ColumnRunCache(project, code)
 
     def part(inside: bool, build: Callable[[], list[_Bar]]) -> list[_Bar]:
         try:
@@ -220,7 +230,7 @@ def _collect(
         return out
 
     def column(c: Column) -> list[_Bar]:
-        runs = column_runs(project, code, c)
+        runs = cache.runs(c)
         warnings.extend(runs.warnings)
         return [
             _bar("column", r.column_id, r.storey_id, r.role, r.count, r.letter, r.shape)

@@ -25,16 +25,15 @@ from engine.drawings.scene import (
     Circle,
     Dimension,
     Drawing,
+    DrawingHead,
     Item,
     LABEL_HEIGHT_mm,
     Leader,
     Point,
     Polyline,
     Text,
-    TITLE_HEIGHT_mm,
     View,
     text_width_mm,
-    wrap,
 )
 from engine.model.cantilever_slabs import outline as cantilever_outline
 from engine.model.element_geometry import element_plans, wall_plans
@@ -45,7 +44,6 @@ from engine.model.panels import label_point, slab_panel
 from engine.model.project import Project
 
 PLAN_SCALE = 100  # founder (1:50 an option in the editor)
-TITLE_WIDTH_mm = 150.0
 BUBBLE_mm = 3.0  # grid bubble radius on paper
 TICK_mm = 1.0  # range line end ticks, each side
 SPREAD = 0.12  # typical bars of one zone drawn this fraction of the band apart
@@ -65,7 +63,10 @@ _RINGS_mm = (1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 40.0, 55.0, 75.0, 100.0
 
 def slab_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
     """Every floor whose slabs are all designed, grouped by identical reinforcement."""
-    marks = bar_marks(project, code)
+    return tuple(b.drawing() for b in slab_builders(project, code, bar_marks(project, code)))
+
+
+def slab_builders(project: Project, code: DesignCode, marks: BarMarks) -> list["_Floor"]:
     groups: dict[tuple[object, ...], list[tuple[str, tuple[SlabRuns, ...]]]] = {}
     for storey in project.storeys:
         try:
@@ -74,7 +75,7 @@ def slab_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
             continue
         if any(r.runs for r in runs):
             groups.setdefault(_signature(runs), []).append((storey.id, runs))
-    return tuple(_Floor(project, code, marks, group).drawing() for group in groups.values())
+    return [_Floor(project, code, marks, group) for group in groups.values()]
 
 
 def placed(run: SlabBarRun) -> tuple[XY, tuple[XY, XY], float]:
@@ -149,7 +150,7 @@ class _Floor:
         self.items.append(item)
         self.board.add(item)
 
-    def drawing(self) -> Drawing:
+    def head(self) -> DrawingHead:
         storeys = list(self.project.storeys)
         index = {s.id: k for k, s in enumerate(storeys)}
         at = [sid for sid, _ in self.group]
@@ -164,6 +165,13 @@ class _Floor:
         stale = any(
             r.status == "out_of_date" for r in self.project.results if r.element_id in members
         )
+        head = DrawingHead(
+            f"slab:{self.storey_id}", "slab", title, members, stale, self.marks.provisional
+        )
+        return head
+
+    def drawing(self) -> Drawing:
+        head = self.head()
         self._outlines()
         for slabs in self.slabs:
             self._runs(slabs)
@@ -185,14 +193,12 @@ class _Floor:
             notes += (TORSION_NOTE,)
         warnings = tuple(w for s in self.slabs for w in s.warnings)
         if len(self.key) > MAX_MARK_ONLY:
-            warnings += (f"{title}: {len(self.key)} labels shown as marks only (see the bar key): "
-                         "1:50 recommended",)  # fmt: skip
+            warnings += (
+                f"{head.title}: {len(self.key)} labels shown as marks only (see the bar key): "
+                "1:50 recommended",
+            )
         view = View("plan", "Plan", PLAN_SCALE, tuple(self.items))
-        return Drawing(
-            f"slab:{self.storey_id}", "slab", title, wrap(title, TITLE_HEIGHT_mm, TITLE_WIDTH_mm),
-            members, (view,), notes, stale, self.marks.provisional, warnings,
-            tuple(self.key.items()),
-        )  # fmt: skip
+        return Drawing.of(head, (view,), notes, warnings, tuple(self.key.items()))
 
     # --- background ---------------------------------------------------------------------
 

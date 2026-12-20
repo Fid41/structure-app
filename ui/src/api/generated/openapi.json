@@ -1025,6 +1025,24 @@
         "title": "BarChoice",
         "type": "object"
       },
+      "BarKeyOut": {
+        "properties": {
+          "full": {
+            "title": "Full",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "full"
+        ],
+        "title": "BarKeyOut",
+        "type": "object"
+      },
       "BaseLevelRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2121,6 +2139,65 @@
           "strength"
         ],
         "title": "CheckModel",
+        "type": "object"
+      },
+      "CircleOut": {
+        "properties": {
+          "centre": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Centre",
+            "type": "array"
+          },
+          "filled": {
+            "title": "Filled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "concrete",
+              "outline",
+              "grid",
+              "bar",
+              "link",
+              "dimension",
+              "leader",
+              "text"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "radius_mm": {
+            "title": "Radius Mm",
+            "type": "number"
+          },
+          "type": {
+            "const": "circle",
+            "default": "circle",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "centre",
+          "radius_mm",
+          "filled"
+        ],
+        "title": "CircleOut",
         "type": "object"
       },
       "CloseProjectResponse": {
@@ -3408,6 +3485,109 @@
         "title": "DiagramSpanOut",
         "type": "object"
       },
+      "DimensionOut": {
+        "properties": {
+          "height_mm": {
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "concrete",
+              "outline",
+              "grid",
+              "bar",
+              "link",
+              "dimension",
+              "leader",
+              "text"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "line": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Line",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "text_angle_deg": {
+            "title": "Text Angle Deg",
+            "type": "number"
+          },
+          "text_at": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Text At",
+            "type": "array"
+          },
+          "ticks": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Ticks",
+            "type": "array"
+          },
+          "type": {
+            "const": "dimension",
+            "default": "dimension",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "text",
+          "height_mm",
+          "line",
+          "ticks",
+          "text_at",
+          "text_angle_deg"
+        ],
+        "title": "DimensionOut",
+        "type": "object"
+      },
       "DimensionRowOut": {
         "description": "A dimension string of one grid axis: the bay chain (row 0) or the overall (row 1).\n\nAnchors are the lines' start points; the UI draws the row `outward` from them by a\nscreen distance outside the bubbles, with `texts[i]` between anchors i and i + 1.",
         "properties": {
@@ -3491,6 +3671,161 @@
           "element_id"
         ],
         "title": "DrawingEdit",
+        "type": "object"
+      },
+      "DrawingHeadOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "beam",
+              "slab",
+              "column",
+              "foundation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "provisional_marks": {
+            "title": "Provisional Marks",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "members",
+          "out_of_date",
+          "provisional_marks"
+        ],
+        "title": "DrawingHeadOut",
+        "type": "object"
+      },
+      "DrawingListOut": {
+        "properties": {
+          "code_label": {
+            "title": "Code Label",
+            "type": "string"
+          },
+          "drawings": {
+            "items": {
+              "$ref": "#/components/schemas/DrawingHeadOut"
+            },
+            "title": "Drawings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code_label",
+          "drawings"
+        ],
+        "title": "DrawingListOut",
+        "type": "object"
+      },
+      "DrawingOut": {
+        "properties": {
+          "bar_key": {
+            "items": {
+              "$ref": "#/components/schemas/BarKeyOut"
+            },
+            "title": "Bar Key",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "beam",
+              "slab",
+              "column",
+              "foundation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "boolean"
+          },
+          "provisional_marks": {
+            "title": "Provisional Marks",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "title_lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Title Lines",
+            "type": "array"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/ViewOut"
+            },
+            "title": "Views",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "members",
+          "out_of_date",
+          "provisional_marks",
+          "title_lines",
+          "views",
+          "notes",
+          "warnings",
+          "bar_key"
+        ],
+        "title": "DrawingOut",
         "type": "object"
       },
       "EC2NationalAnnex": {
@@ -5686,6 +6021,58 @@
         "title": "LayerOut",
         "type": "object"
       },
+      "LeaderOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "concrete",
+              "outline",
+              "grid",
+              "bar",
+              "link",
+              "dimension",
+              "leader",
+              "text"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "type": {
+            "const": "leader",
+            "default": "leader",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "points"
+        ],
+        "title": "LeaderOut",
+        "type": "object"
+      },
       "LineLoad": {
         "additionalProperties": false,
         "properties": {
@@ -7075,6 +7462,68 @@
           "y_mm"
         ],
         "title": "PointOut",
+        "type": "object"
+      },
+      "PolylineOut": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "dashed": {
+            "title": "Dashed",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "concrete",
+              "outline",
+              "grid",
+              "bar",
+              "link",
+              "dimension",
+              "leader",
+              "text"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "type": {
+            "const": "polyline",
+            "default": "polyline",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "points",
+          "closed",
+          "dashed"
+        ],
+        "title": "PolylineOut",
         "type": "object"
       },
       "PresetItem": {
@@ -9760,6 +10209,80 @@
         "title": "SupportType",
         "type": "string"
       },
+      "TextOut": {
+        "properties": {
+          "anchor": {
+            "enum": [
+              "start",
+              "middle",
+              "end"
+            ],
+            "title": "Anchor",
+            "type": "string"
+          },
+          "angle_deg": {
+            "title": "Angle Deg",
+            "type": "number"
+          },
+          "at": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "At",
+            "type": "array"
+          },
+          "height_mm": {
+            "title": "Height Mm",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "concrete",
+              "outline",
+              "grid",
+              "bar",
+              "link",
+              "dimension",
+              "leader",
+              "text"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "text",
+            "default": "text",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "text",
+          "at",
+          "height_mm",
+          "anchor",
+          "angle_deg"
+        ],
+        "title": "TextOut",
+        "type": "object"
+      },
       "TraceResponse": {
         "properties": {
           "current_hash": {
@@ -10684,6 +11207,63 @@
           "y"
         ],
         "title": "VectorOut",
+        "type": "object"
+      },
+      "ViewOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "circle": "#/components/schemas/CircleOut",
+                  "dimension": "#/components/schemas/DimensionOut",
+                  "leader": "#/components/schemas/LeaderOut",
+                  "polyline": "#/components/schemas/PolylineOut",
+                  "text": "#/components/schemas/TextOut"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PolylineOut"
+                },
+                {
+                  "$ref": "#/components/schemas/CircleOut"
+                },
+                {
+                  "$ref": "#/components/schemas/TextOut"
+                },
+                {
+                  "$ref": "#/components/schemas/DimensionOut"
+                },
+                {
+                  "$ref": "#/components/schemas/LeaderOut"
+                }
+              ]
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "scale",
+          "items"
+        ],
+        "title": "ViewOut",
         "type": "object"
       },
       "ViewSettings": {
@@ -13286,6 +13866,63 @@
           }
         },
         "summary": "Get Columns Csv"
+      }
+    },
+    "/api/v1/results/drawings": {
+      "get": {
+        "operationId": "get_drawings_api_v1_results_drawings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Drawings"
+      }
+    },
+    "/api/v1/results/drawings/{drawing_id}": {
+      "get": {
+        "operationId": "get_drawing_api_v1_results_drawings__drawing_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Drawing"
       }
     },
     "/api/v1/results/foundations": {

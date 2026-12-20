@@ -34,6 +34,7 @@ from pathlib import Path
 
 from engine.analysis.dependencies import refresh_status
 from engine.analysis.run_results import RunOutput
+from engine.drawings.catalog import CatalogCache
 from engine.io.autosave import AUTOSAVE_DELAY_s, AUTOSAVE_MAX_WAIT_s, AutosaveTimer
 from engine.io.backups import (
     Backup,
@@ -146,6 +147,7 @@ class ProjectSession:
         self._traces: dict[str, StoredTrace] = {}
         self.analysis_jobs = AnalysisJobs(self._store_job)
         self.column_fixes = ColumnFixes()  # spec 20 step 2c: fixes of failing columns
+        self.drawings = CatalogCache()  # spec 26 step 2: drawings of the current project
         self.inspections = Inspections()
         self.inspect_jobs = InspectJobs(self.inspections)
         self._view_memory: ViewMemory = {}
@@ -530,6 +532,7 @@ class ProjectSession:
             self._traces = {}
             self.inspect_jobs.cancel_all()
             self.column_fixes.stop()
+            self.drawings.clear()
             self.inspections.clear()
             self._view_memory = {}
             self._main_damaged = False
@@ -561,6 +564,7 @@ class ProjectSession:
         self.analysis_jobs.cancel_all()
         self.inspect_jobs.cancel_all()
         self.column_fixes.stop()
+        self.drawings.clear()
         self.inspections.clear()
         self._view_memory = remembered_views(project)
         self._history.clear()

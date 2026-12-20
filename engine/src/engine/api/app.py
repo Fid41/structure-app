@@ -15,6 +15,7 @@ from engine.api.v1 import (
     column_results,
     commands,
     dev,
+    drawings,
     foundation_results,
     grids_storeys,
     health,
@@ -68,6 +69,7 @@ def create_app(token: str, *, dev_routes: bool = False) -> FastAPI:
     app.include_router(column_loads.router, prefix=API_V1_PREFIX)
     app.include_router(beam_results.router, prefix=API_V1_PREFIX)
     app.include_router(bbs.router, prefix=API_V1_PREFIX)
+    app.include_router(drawings.router, prefix=API_V1_PREFIX)
     app.include_router(slab_results.router, prefix=API_V1_PREFIX)
     app.include_router(jobs.router, prefix=API_V1_PREFIX)
     app.state.project_session = ProjectSession()

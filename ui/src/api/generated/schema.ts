@@ -996,6 +996,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/drawings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Drawings */
+        get: operations["get_drawings_api_v1_results_drawings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/drawings/{drawing_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Drawing */
+        get: operations["get_drawing_api_v1_results_drawings__drawing_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/foundations": {
         parameters: {
             query?: never;
@@ -1591,6 +1625,13 @@ export interface components {
             extra_diameter_mm?: (10 | 12 | 16 | 20 | 25 | 32 | 40) | null;
             layer2?: components["schemas"]["BarChoice"] | null;
         };
+        /** BarKeyOut */
+        BarKeyOut: {
+            /** Full */
+            full: string;
+            /** Label */
+            label: string;
+        };
         /** BaseLevelRequest */
         BaseLevelRequest: {
             /** Base Level M */
@@ -2046,6 +2087,30 @@ export interface components {
             strength: boolean;
             /** Utilisation */
             utilisation: number | null;
+        };
+        /** CircleOut */
+        CircleOut: {
+            /** Centre */
+            centre: [
+                number,
+                number
+            ];
+            /** Filled */
+            filled: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "concrete" | "outline" | "grid" | "bar" | "link" | "dimension" | "leader" | "text";
+            /** Radius Mm */
+            radius_mm: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "circle";
         };
         /** CloseProjectResponse */
         CloseProjectResponse: {
@@ -2638,6 +2703,42 @@ export interface components {
             /** Shear Plot */
             shear_plot: components["schemas"]["ShearPointOut"][];
         };
+        /** DimensionOut */
+        DimensionOut: {
+            /** Height Mm */
+            height_mm: number;
+            /** Id */
+            id: string;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "concrete" | "outline" | "grid" | "bar" | "link" | "dimension" | "leader" | "text";
+            /** Line */
+            line: [
+                number,
+                number
+            ][];
+            /** Text */
+            text: string;
+            /** Text Angle Deg */
+            text_angle_deg: number;
+            /** Text At */
+            text_at: [
+                number,
+                number
+            ];
+            /** Ticks */
+            ticks: [
+                number,
+                number
+            ][][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "dimension";
+        };
         /**
          * DimensionRowOut
          * @description A dimension string of one grid axis: the bay chain (row 0) or the overall (row 1).
@@ -2675,6 +2776,59 @@ export interface components {
             };
             /** Element Id */
             element_id: string;
+        };
+        /** DrawingHeadOut */
+        DrawingHeadOut: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "beam" | "slab" | "column" | "foundation";
+            /** Members */
+            members: string[];
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Provisional Marks */
+            provisional_marks: boolean;
+            /** Title */
+            title: string;
+        };
+        /** DrawingListOut */
+        DrawingListOut: {
+            /** Code Label */
+            code_label: string;
+            /** Drawings */
+            drawings: components["schemas"]["DrawingHeadOut"][];
+        };
+        /** DrawingOut */
+        DrawingOut: {
+            /** Bar Key */
+            bar_key: components["schemas"]["BarKeyOut"][];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "beam" | "slab" | "column" | "foundation";
+            /** Members */
+            members: string[];
+            /** Notes */
+            notes: string[];
+            /** Out Of Date */
+            out_of_date: boolean;
+            /** Provisional Marks */
+            provisional_marks: boolean;
+            /** Title */
+            title: string;
+            /** Title Lines */
+            title_lines: string[];
+            /** Views */
+            views: components["schemas"]["ViewOut"][];
+            /** Warnings */
+            warnings: string[];
         };
         /**
          * EC2NationalAnnex
@@ -3483,6 +3637,26 @@ export interface components {
             /** Visible In File */
             visible_in_file: boolean;
         };
+        /** LeaderOut */
+        LeaderOut: {
+            /** Id */
+            id: string;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "concrete" | "outline" | "grid" | "bar" | "link" | "dimension" | "leader" | "text";
+            /** Points */
+            points: [
+                number,
+                number
+            ][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "leader";
+        };
         /** LineLoad */
         LineLoad: {
             /** Case Id */
@@ -3972,6 +4146,30 @@ export interface components {
             x_mm: number;
             /** Y Mm */
             y_mm: number;
+        };
+        /** PolylineOut */
+        PolylineOut: {
+            /** Closed */
+            closed: boolean;
+            /** Dashed */
+            dashed: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "concrete" | "outline" | "grid" | "bar" | "link" | "dimension" | "leader" | "text";
+            /** Points */
+            points: [
+                number,
+                number
+            ][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "polyline";
         };
         /** PresetItem */
         PresetItem: {
@@ -5133,6 +5331,37 @@ export interface components {
          * @enum {string}
          */
         SupportType: "pinned" | "fixed" | "free";
+        /** TextOut */
+        TextOut: {
+            /**
+             * Anchor
+             * @enum {string}
+             */
+            anchor: "start" | "middle" | "end";
+            /** Angle Deg */
+            angle_deg: number;
+            /** At */
+            at: [
+                number,
+                number
+            ];
+            /** Height Mm */
+            height_mm: number;
+            /** Id */
+            id: string;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "concrete" | "outline" | "grid" | "bar" | "link" | "dimension" | "leader" | "text";
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "text";
+        };
         /** TraceResponse */
         TraceResponse: {
             /** Current Hash */
@@ -5450,6 +5679,17 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** ViewOut */
+        ViewOut: {
+            /** Id */
+            id: string;
+            /** Items */
+            items: (components["schemas"]["PolylineOut"] | components["schemas"]["CircleOut"] | components["schemas"]["TextOut"] | components["schemas"]["DimensionOut"] | components["schemas"]["LeaderOut"])[];
+            /** Scale */
+            scale: number;
+            /** Title */
+            title: string;
         };
         /**
          * ViewSettings
@@ -7167,6 +7407,57 @@ export interface operations {
                 };
                 content: {
                     "text/csv; charset=utf-8": string;
+                };
+            };
+        };
+    };
+    get_drawings_api_v1_results_drawings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawingListOut"];
+                };
+            };
+        };
+    };
+    get_drawing_api_v1_results_drawings__drawing_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                drawing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrawingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

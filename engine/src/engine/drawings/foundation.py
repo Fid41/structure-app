@@ -29,23 +29,22 @@ from engine.design.beam_designer import code_inputs
 from engine.design.errors import DesignInputError
 from engine.design.two_column_footings import column_extent
 from engine.detailing.bbs import BarMarks, bar_marks, natural
-from engine.detailing.column_runs import ColumnBarRun, column_runs
+from engine.detailing.column_runs import ColumnBarRun, ColumnRunCache
 from engine.detailing.footing_runs import FootingBarRun, FootingRuns, bars_way, footing_runs
 from engine.drawings.placement import Board
 from engine.drawings.scene import (
     Circle,
     Dimension,
     Drawing,
+    DrawingHead,
     Item,
     LABEL_HEIGHT_mm,
     Leader,
     Point,
     Polyline,
     Text,
-    TITLE_HEIGHT_mm,
     View,
     text_width_mm,
-    wrap,
 )
 from engine.model.elements import Column, Foundation, Wall
 from engine.model.project import Project
@@ -53,7 +52,6 @@ from engine.model.project import Project
 SCALES = ((4000.0, 25), (math.inf, 50))  # largest extent up to → 1:n (plans and sections)
 STRIP_PLAN_SCALE = 50
 STUB_mm = 600.0  # column / wall drawn this far above the footing (model mm)
-TITLE_WIDTH_mm = 150.0
 LEADER_CAP_mm = 25.0  # as slab plans (VERIFY)
 TICK_mm = 1.0  # range line end ticks (paper)
 _RADII_mm = tuple(3.0 + 1.5 * n for n in range(15))  # label tries around a target (paper)
@@ -65,17 +63,21 @@ Target = tuple[str, str, tuple[Point, ...]]
 
 def foundation_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
     """Every designed footing with bar runs, grouped."""
-    marks = bar_marks(project, code)
+    cache = ColumnRunCache(project, code)
+    builders = foundation_builders(project, code, bar_marks(project, code, cache), cache)
+    return tuple(b.drawing() for b in builders)
+
+
+def foundation_builders(
+    project: Project, code: DesignCode, marks: BarMarks, cache: ColumnRunCache
+) -> list["_Footing"]:
     kinds = {f.id: f for f in project.elements if isinstance(f, Foundation)}
-    groups: dict[tuple[object, ...], list[tuple[Foundation, FootingRuns]]] = {}
+    groups: dict[tuple[object, ...], _Footing] = {}
     for found in sorted(footing_runs(project, code), key=lambda r: natural(r.foundation_id)):
         f = kinds[found.foundation_id]
-        footing = _Footing(project, code, marks, f, found)
-        groups.setdefault(footing.signature(), []).append((f, found))
-    return tuple(
-        _Footing(project, code, marks, g[0][0], g[0][1]).drawing([f.id for f, _ in g])
-        for g in groups.values()
-    )
+        footing = _Footing(project, code, marks, f, found, cache)
+        groups.setdefault(footing.signature(), footing).ids.append(f.id)
+    return list(groups.values())
 
 
 @dataclass(frozen=True)
@@ -125,8 +127,11 @@ class _Footing:
         marks: BarMarks,
         f: Foundation,
         found: FootingRuns,
+        cache: ColumnRunCache,
     ) -> None:
         self.project, self.code, self.f, self.found, self.marks = project, code, f, found, marks
+        self.cache = cache
+        self.ids: list[str] = []  # every footing of the group (this one first)
         design = next(r.data.get("design") for r in project.results if r.element_id == f.id)
         assert isinstance(design, dict)
         self.design = design
@@ -194,7 +199,7 @@ class _Footing:
     def _support(self, column: Column, centre: Point, size: tuple[float, float]) -> _Support:
         starters = tuple(
             (r, self.marks.of("column", r.letter, r.shape))
-            for r in column_runs(self.project, self.code, column).runs
+            for r in self.cache.runs(column).runs
             if r.role == "starter"
         )
         return _Support(column.id, centre, size, starters)
@@ -239,9 +244,15 @@ class _Footing:
             for a, b in pairs
         ]
 
-    def drawing(self, ids: Sequence[str]) -> Drawing:
-        title = ", ".join(ids)
+    def head(self) -> DrawingHead:
+        ids = self.ids
         stale = any(r.status == "out_of_date" for r in self.project.results if r.element_id in ids)
+        return DrawingHead(
+            f"foundation:{ids[0]}", "foundation", ", ".join(ids), tuple(ids), stale,
+            self.marks.provisional,
+        )  # fmt: skip
+
+    def drawing(self) -> Drawing:
         kind = self.f.foundation_type
         views: list[View] = []
         if kind == "strip":
@@ -271,17 +282,8 @@ class _Footing:
             notes += ("In plan, top bars dashed.",)
         if self.turned_in:  # founder: a shape code carries no orientation
             notes += ("Starter feet at boundary columns turned inwards.",)
-        return Drawing(
-            f"foundation:{ids[0]}",
-            "foundation",
-            title,
-            wrap(title, TITLE_HEIGHT_mm, TITLE_WIDTH_mm),
-            tuple(ids),
-            tuple(views),
-            notes,
-            stale,
-            self.marks.provisional,
-            tuple(dict.fromkeys(self.found.warnings)),
+        return Drawing.of(
+            self.head(), tuple(views), notes, tuple(dict.fromkeys(self.found.warnings))
         )
 
     def _strip_views(self) -> list[View]:

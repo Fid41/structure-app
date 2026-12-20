@@ -25,13 +25,14 @@ from engine.design.beam_designer import code_inputs
 from engine.design.column_section import BARS_PER_FACE, ColumnSection
 from engine.design.errors import DesignInputError
 from engine.detailing.bbs import BarMarks, bar_marks, natural
-from engine.detailing.column_runs import ColumnBarRun, ColumnRuns, column_runs
+from engine.detailing.column_runs import ColumnBarRun, ColumnRunCache, ColumnRuns
 from engine.drawings.placement import Board
 from engine.drawings.scene import (
     Anchor,
     Circle,
     Dimension,
     Drawing,
+    DrawingHead,
     Item,
     LABEL_HEIGHT_mm,
     Leader,
@@ -41,7 +42,6 @@ from engine.drawings.scene import (
     TITLE_HEIGHT_mm,
     View,
     text_width_mm,
-    wrap,
 )
 from engine.model.elements import Beam, Column
 from engine.model.project import Project
@@ -49,7 +49,6 @@ from engine.model.project import Project
 ELEVATION_SCALE = 50  # founder
 SECTION_SCALE = 20
 STUB_mm = 600.0  # floors drawn this far either side of the column (model mm)
-TITLE_WIDTH_mm = 150.0
 LEADER_CAP_mm = 25.0  # as slab plans (VERIFY)
 LABEL_OFFSET_mm = 8.0  # labels this far beyond the floor stubs (paper)
 DIM_OFFSET_mm = 6.0  # lap dimensions this far left of the floor stubs (paper)
@@ -60,16 +59,23 @@ _EPS = 1e-6
 
 def column_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
     """Every designed column, grouped; a column without a design is left out."""
-    marks = bar_marks(project, code)
+    cache = ColumnRunCache(project, code)
+    builders = column_builders(project, code, bar_marks(project, code, cache), cache)
+    return tuple(b.drawing() for b in builders)
+
+
+def column_builders(
+    project: Project, code: DesignCode, marks: BarMarks, cache: ColumnRunCache
+) -> list["_Column"]:
     groups: dict[tuple[object, ...], list[tuple[Column, ColumnRuns]]] = {}
     columns = (e for e in project.elements if isinstance(e, Column))
     for column in sorted(columns, key=lambda c: natural(c.id)):
         try:
-            runs = column_runs(project, code, column)
+            runs = cache.runs(column)
         except DesignInputError:
             continue
         groups.setdefault(_signature(column, runs), []).append((column, runs))
-    return tuple(_Column(project, code, marks, g).drawing() for g in groups.values())
+    return [_Column(project, code, marks, g) for g in groups.values()]
 
 
 def _signature(column: Column, runs: ColumnRuns) -> tuple[object, ...]:
@@ -140,12 +146,17 @@ class _Column:
         self.lifts = [s for s in self.order if any(b.run.storey_id == s for b in self.bars)]
         self.warnings = runs.warnings
 
-    def drawing(self) -> Drawing:
+    def head(self) -> DrawingHead:
         ids = [c.id for c, _ in self.group]
         names = [self.storeys[s].name for s in self.lifts]
         where = names[0] if len(names) == 1 else f"{names[0]}–{names[-1]}"
         title = f"{', '.join(ids)} ({where})"
         stale = any(r.status == "out_of_date" for r in self.project.results if r.element_id in ids)
+        return DrawingHead(
+            f"column:{ids[0]}", "column", title, tuple(ids), stale, self.marks.provisional
+        )
+
+    def drawing(self) -> Drawing:
         sections = self._section_lifts()
         views = [self._elevation(sections)]
         views += [self._section(storey, letter) for letter, storey in sections]
@@ -158,10 +169,7 @@ class _Column:
             f"design to {self.project.settings.code_label()}.",
             "Laps as dimensioned; starters and laps as scheduled in the bar bending schedule.",
         )
-        return Drawing(
-            f"column:{ids[0]}", "column", title, wrap(title, TITLE_HEIGHT_mm, TITLE_WIDTH_mm),
-            tuple(ids), tuple(views), notes, stale, self.marks.provisional, self.warnings,
-        )  # fmt: skip
+        return Drawing.of(self.head(), tuple(views), notes, self.warnings)
 
     # --- elevation ----------------------------------------------------------------------
 

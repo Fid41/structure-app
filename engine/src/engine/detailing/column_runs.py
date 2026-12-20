@@ -101,6 +101,27 @@ def column_runs(project: Project, code: DesignCode, column: Column) -> ColumnRun
     return _Column(project, code, column).build()
 
 
+class ColumnRunCache:
+    """Each column's runs worked out once for one project and code (the starter search is
+    the slow part): shared by the bar marks and the column and footing drawings (spec 26).
+    A column without a design raises its `DesignInputError` every time it is asked for."""
+
+    def __init__(self, project: Project, code: DesignCode) -> None:
+        self.project, self.code = project, code
+        self._found: dict[str, ColumnRuns | DesignInputError] = {}
+
+    def runs(self, column: Column) -> ColumnRuns:
+        if column.id not in self._found:
+            try:
+                self._found[column.id] = column_runs(self.project, self.code, column)
+            except DesignInputError as error:
+                self._found[column.id] = error
+        found = self._found[column.id]
+        if isinstance(found, DesignInputError):
+            raise found
+        return found
+
+
 class _Column:
     def __init__(self, project: Project, code: DesignCode, column: Column) -> None:
         self.project, self.code, self.column = project, code, column

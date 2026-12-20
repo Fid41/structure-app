@@ -11,7 +11,7 @@ import itertools
 import math
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
-from typing import Literal
+from typing import Literal, Protocol
 
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
@@ -25,7 +25,9 @@ Anchor = Literal["start", "middle", "end"]
 LABEL_HEIGHT_mm = 2.5  # paper mm (drafting practice)
 DIMENSION_HEIGHT_mm = 2.0
 TITLE_HEIGHT_mm = 3.5
+TITLE_WIDTH_mm = 150.0  # a longer title wraps (paper mm at TITLE_HEIGHT_mm)
 TEXT_GAP_mm = 0.5  # dimension figure off its line
+TICK_mm = 1.0  # half length of a dimension's end tick (paper)
 _DECIMALS = 2  # paper mm in the stored scene
 
 
@@ -109,6 +111,26 @@ class Dimension:
         gap = TEXT_GAP_mm + self.height_mm / 2
         return (a[0] + b[0]) / 2 + nx * gap, (a[1] + b[1]) / 2 + ny * gap
 
+    def text_angle_deg(self) -> float:
+        """Angle of the figured text, anticlockwise from paper x, turned to read in (-90, 90]."""
+        (a, b) = self.line()
+        angle = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        if angle <= -90.0:
+            angle += 180.0
+        elif angle > 90.0:
+            angle -= 180.0
+        return angle
+
+    def ticks(self) -> tuple[Segment, Segment]:
+        """A short tick square to the line across each end of it."""
+        (a, b) = self.line()
+        length = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+        tx, ty = (b[1] - a[1]) / length * TICK_mm, -(b[0] - a[0]) / length * TICK_mm
+        return (
+            ((a[0] - tx, a[1] - ty), (a[0] + tx, a[1] + ty)),
+            ((b[0] - tx, b[1] - ty), (b[0] + tx, b[1] + ty)),
+        )
+
     def text_box(self) -> Box:
         """The figured text's extent (turned with the line)."""
         cx, cy = self.text_centre()
@@ -144,10 +166,33 @@ class View:
         return [i for i in self.items if isinstance(i, Text)]
 
 
+DrawingKind = Literal["beam", "slab", "column", "foundation"]
+
+
+@dataclass(frozen=True)
+class DrawingHead:
+    """What a drawing list shows, known before the drawing is laid out (spec 26 step 2)."""
+
+    id: str
+    kind: DrawingKind
+    title: str
+    members: tuple[str, ...]
+    out_of_date: bool
+    provisional_marks: bool
+
+
+class DrawingBuilder(Protocol):
+    """One group's drawing: `head()` is cheap, `drawing()` lays it out (call it once)."""
+
+    def head(self) -> DrawingHead: ...
+
+    def drawing(self) -> "Drawing": ...
+
+
 @dataclass(frozen=True)
 class Drawing:
     id: str  # "beam:B1+B2": the group's first member, stable across re-designs
-    kind: Literal["beam", "slab", "column", "foundation"]
+    kind: DrawingKind
     title: str  # "B1+B2, B13+B14, B25+B26 (L1–L3)"
     title_lines: tuple[str, ...]  # the title wrapped to the sheet's title width
     members: tuple[str, ...]  # every line or element the drawing stands for
@@ -157,6 +202,20 @@ class Drawing:
     provisional_marks: bool = False
     warnings: tuple[str, ...] = field(default_factory=tuple)
     bar_key: tuple[tuple[str, str], ...] = ()  # mark-only label -> full label, on the sheet
+
+    @staticmethod
+    def of(
+        head: DrawingHead,
+        views: tuple[View, ...],
+        notes: tuple[str, ...],
+        warnings: tuple[str, ...],
+        bar_key: tuple[tuple[str, str], ...] = (),
+    ) -> "Drawing":
+        return Drawing(
+            head.id, head.kind, head.title, wrap(head.title, TITLE_HEIGHT_mm, TITLE_WIDTH_mm),
+            head.members, views, notes, head.out_of_date, head.provisional_marks, warnings,
+            bar_key,
+        )  # fmt: skip
 
     def view(self, view_id: str) -> View:
         return next(v for v in self.views if v.id == view_id)
