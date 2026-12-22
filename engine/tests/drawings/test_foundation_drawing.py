@@ -36,7 +36,7 @@ from engine.codes import get_code
 from engine.design.errors import DesignInputError
 from engine.detailing import footing_runs as fr
 from engine.detailing.bbs import bar_marks, building_schedule
-from engine.detailing.column_runs import column_runs
+from engine.detailing.column_runs import ColumnRunCache, column_runs
 from engine.drawings import foundation as fd
 from engine.drawings.scene import Circle, Dimension, Drawing, Leader, Polyline, clashes
 from engine.model.elements import Column, Foundation
@@ -214,8 +214,13 @@ def test_a_run_without_a_position_is_an_error(
     ):
         broken = tuple(replace(r, runs=(bad, *r.runs[1:])) if r is real[0] else r for r in real)
         monkeypatch.setattr(fd, "footing_runs", lambda *_: broken)  # noqa: B023
+        # refused on its own with the reason (founder, 6.4a-2), never drawn at a default origin
+        builder = fd.foundation_builders(
+            building, code, bar_marks(building, code), ColumnRunCache(building, code)
+        )[0]
+        assert "bar run has no position" in builder.head().reason
         with pytest.raises(DesignInputError, match="bar run has no position"):
-            fd.foundation_drawings(building, code)
+            builder.drawing()
 
 
 def test_out_of_date_flag(building: Project) -> None:

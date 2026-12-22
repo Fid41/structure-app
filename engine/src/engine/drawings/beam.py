@@ -14,6 +14,7 @@ the same as the bar bending schedule, so a drawing cannot show a bar the schedul
 Ids are semantic: a run is "{location}:{role}:{n}", n counting runs of that location and role.
 """
 
+import math
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -27,17 +28,19 @@ from engine.detailing.bars import BarArrangement, parse_bars
 from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.beam_runs import BAR_LETTERS, BarRun, LineRuns, LINK_FIRST_FROM_FACE_mm
 from engine.detailing.beam_runs import line_bar_runs as runs_of
-from engine.drawings.placement import Board, Want, place_in_rows
+from engine.drawings.placement import Board, Want, mark_only, place_in_rows, place_label
 from engine.drawings.scene import (
     Circle,
     Dimension,
     Drawing,
+    DrawingBuilder,
     DrawingHead,
     Item,
     LABEL_HEIGHT_mm,
     Leader,
     Point,
     Polyline,
+    Refused,
     Text,
     TITLE_HEIGHT_mm,
     View,
@@ -61,21 +64,35 @@ _EPS = 1e-6
 
 def beam_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
     """Every designed beam line, grouped; a line without a design is left out."""
-    return tuple(b.drawing() for b in beam_builders(project, code, bar_marks(project, code)))
+    return tuple(
+        b.drawing()
+        for b in beam_builders(project, code, bar_marks(project, code))
+        if not isinstance(b, Refused)
+    )
 
 
-def beam_builders(project: Project, code: DesignCode, marks: BarMarks) -> list["_Beam"]:
-    found: dict[tuple[object, ...], list[tuple[BeamLine, LineRuns]]] = {}
+def beam_builders(project: Project, code: DesignCode, marks: BarMarks) -> list[DrawingBuilder]:
+    """Designed lines grouped; a line with a member it cannot draw is listed on its own with
+    the reason (founder: the rest still open, with provisional marks)."""
+    found: dict[object, list[tuple[BeamLine, LineRuns]] | Refused] = {}
     for storey in project.storeys:
         lines = beam_lines(project, storey.id)
         by_id = {x.id: x for x in lines}
         for line in sorted(lines, key=lambda x: natural(x.id)):
             try:
                 runs = runs_of(project, code, line, by_id)
-            except DesignInputError:
+            except DesignInputError as error:
+                found[line.id] = Refused(
+                    DrawingHead(
+                        f"beam:{line.id}", "beam", f"{line.id} ({storey.name})", (line.id,),
+                        False, marks.provisional, str(error),
+                    )
+                )  # fmt: skip
                 continue
-            found.setdefault(_signature(project, line, runs), []).append((line, runs))
-    return [_Beam(project, code, marks, group) for group in found.values()]
+            group = found.setdefault(_signature(project, line, runs), [])
+            assert isinstance(group, list)
+            group.append((line, runs))
+    return [g if isinstance(g, Refused) else _Beam(project, code, marks, g) for g in found.values()]
 
 
 def _signature(project: Project, line: BeamLine, runs: LineRuns) -> tuple[object, ...]:
@@ -157,6 +174,8 @@ class _Beam:
             for x in _sections(r.data)
         }
         self.xs, self.widths = self.runs.support_x_mm, self.runs.support_width_mm
+        self.key: dict[str, str] = {}  # mark-only label -> full label (the bar key)
+        self.layout_warnings: list[str] = []  # labels past the leader cap or clashing
         elements = {e.id: e for e in project.elements}
         self.beams = [(b, elements[b.beam_id]) for b in self.line.beams]
         counted: dict[str, int] = {}
@@ -228,7 +247,10 @@ class _Beam:
         views = [self._elevation(sections)]
         views += [self._section(loc, x, letter) for letter, (loc, x) in sections]
         warnings = tuple(w for _, runs in self.group for w in runs.warnings)
-        return Drawing.of(self.head(), tuple(views), self._notes(), warnings)
+        warnings += tuple(self.layout_warnings)
+        return Drawing.of(
+            self.head(), tuple(views), self._notes(), warnings, tuple(self.key.items())
+        )
 
     def _notes(self) -> tuple[str, ...]:
         m = code_inputs(self.project, self.code).section_materials()
@@ -361,17 +383,45 @@ class _Beam:
         line and text (founder), with a leader crossing no text; the last row's y."""
         last = y0
         for item, x, target in sorted(labels, key=lambda lab: lab[1]):
-            text = Text(f"label:{item.key}", item.label, (0.0, 0.0))
-            width = text.width_mm
-            spot = self._spot(board, width, x, target, y0, up)
-            y = spot[1]
+            y = self._label(items, board, item, x, target, y0, up)
             last = max(last, y) if up else min(last, y)
-            text = replace(text, at=spot)
+        return last + (ROW_mm if up else -ROW_mm) if labels else y0
+
+    def _label(
+        self,
+        items: list[Item],
+        board: Board,
+        item: _Run,
+        x: float,
+        target: Point,
+        y0: float,
+        up: bool,
+    ) -> float:
+        """One label through `place_label`'s chain; the y it went to."""
+        ys: list[float] = []
+
+        def put(text: Text) -> None:
             leader = Leader(f"leader:{item.key}", (self._foot(text, up), target))
             for drawn in (text, leader):
                 items.append(drawn)
                 board.add(drawn)
-        return last + (ROW_mm if up else -ROW_mm) if labels else y0
+            ys.append(text.at[1])
+
+        def attempt(shown: str, cap: float | None) -> bool:
+            text = Text(f"label:{item.key}", shown, (0.0, 0.0))
+            spot = self._spot(board, text.width_mm, x, target, y0, up, cap)
+            if spot is not None:
+                put(replace(text, at=spot))
+            return spot is not None
+
+        def force(shown: str) -> None:
+            text = Text(f"label:{item.key}", shown, (0.0, 0.0), clash=True)
+            put(replace(text, at=(x - text.width_mm / 2, y0)))
+
+        place_label(
+            item.label, mark_only(item.label), attempt, force, self.key, self.layout_warnings
+        )
+        return ys[-1]
 
     @staticmethod
     def _foot(text: Text, up: bool) -> Point:
@@ -379,18 +429,28 @@ class _Beam:
         return (x0 + x1) / 2, y_lo if up else y_hi
 
     def _spot(
-        self, board: Board, width_mm: float, x: float, target: Point, y0: float, up: bool
-    ) -> Point:
+        self,
+        board: Board,
+        width_mm: float,
+        x: float,
+        target: Point,
+        y0: float,
+        up: bool,
+        cap: float | None,
+    ) -> Point | None:
+        """The first clear spot row by row outwards, its leader at most `cap` long."""
         shifts = [0.0, *(s * d for s in _SHIFTS_mm for d in (1, -1))]
-        for row in range(MAX_ROWS):
+        for row in range(MAX_ROWS if cap is not None else 3 * MAX_ROWS):
             y = y0 + row * ROW_mm if up else y0 - row * ROW_mm
             for shift in shifts:
                 start = x - width_mm / 2 + shift
                 box = (start, y, start + width_mm, y + LABEL_HEIGHT_mm)
                 foot = (start + width_mm / 2, y if up else y + LABEL_HEIGHT_mm)
+                if cap is not None and math.dist(foot, target) > cap:
+                    continue
                 if board.clear(box, (foot, target)):
                     return start, y
-        raise DesignInputError(f"{self.line.id}: no room for a bar label on the elevation")
+        return None
 
     def _extents(self, items: list[Item], bars: list[_Run], y0: float, sign: int) -> float:
         """Each bar run's extent dimensioned in rows beyond its labels; the last row's y."""

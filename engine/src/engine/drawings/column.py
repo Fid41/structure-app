@@ -26,18 +26,20 @@ from engine.design.column_section import BARS_PER_FACE, ColumnSection
 from engine.design.errors import DesignInputError
 from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.column_runs import ColumnBarRun, ColumnRunCache, ColumnRuns
-from engine.drawings.placement import Board
+from engine.drawings.placement import Board, mark_only, place_label
 from engine.drawings.scene import (
     Anchor,
     Circle,
     Dimension,
     Drawing,
+    DrawingBuilder,
     DrawingHead,
     Item,
     LABEL_HEIGHT_mm,
     Leader,
     Point,
     Polyline,
+    Refused,
     Text,
     TITLE_HEIGHT_mm,
     View,
@@ -49,10 +51,10 @@ from engine.model.project import Project
 ELEVATION_SCALE = 50  # founder
 SECTION_SCALE = 20
 STUB_mm = 600.0  # floors drawn this far either side of the column (model mm)
-LEADER_CAP_mm = 25.0  # as slab plans (VERIFY)
 LABEL_OFFSET_mm = 8.0  # labels this far beyond the floor stubs (paper)
 DIM_OFFSET_mm = 6.0  # lap dimensions this far left of the floor stubs (paper)
 _SHIFTS_mm = tuple(1.5 * n for n in range(17))  # up and down tries for a label (paper)
+_FAR_SHIFTS_mm = tuple(1.5 * n for n in range(80))  # past the leader cap (a warning)
 _SPACING = re.compile(r"@ (\d+(?:\.\d+)?)(?: \(@ (\d+(?:\.\d+)?) near)?")
 _EPS = 1e-6
 
@@ -61,21 +63,36 @@ def column_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
     """Every designed column, grouped; a column without a design is left out."""
     cache = ColumnRunCache(project, code)
     builders = column_builders(project, code, bar_marks(project, code, cache), cache)
-    return tuple(b.drawing() for b in builders)
+    return tuple(b.drawing() for b in builders if not isinstance(b, Refused))
 
 
 def column_builders(
     project: Project, code: DesignCode, marks: BarMarks, cache: ColumnRunCache
-) -> list["_Column"]:
-    groups: dict[tuple[object, ...], list[tuple[Column, ColumnRuns]]] = {}
+) -> list[DrawingBuilder]:
+    """Identical columns grouped; a column it cannot draw (no design, or a lift that needs one
+    above) is listed on its own with the reason."""
+    groups: dict[object, list[tuple[Column, ColumnRuns]] | Refused] = {}
+    names = {s.id: s.name for s in project.storeys}
     columns = (e for e in project.elements if isinstance(e, Column))
     for column in sorted(columns, key=lambda c: natural(c.id)):
         try:
             runs = cache.runs(column)
-        except DesignInputError:
+        except DesignInputError as error:
+            a, b = names[column.storey_from], names[column.storey_to]
+            where = a if a == b else f"{a}–{b}"
+            groups[column.id] = Refused(
+                DrawingHead(
+                    f"column:{column.id}", "column", f"{column.id} ({where})", (column.id,),
+                    False, marks.provisional, str(error),
+                )
+            )  # fmt: skip
             continue
-        groups.setdefault(_signature(column, runs), []).append((column, runs))
-    return [_Column(project, code, marks, g) for g in groups.values()]
+        group = groups.setdefault(_signature(column, runs), [])
+        assert isinstance(group, list)
+        group.append((column, runs))
+    return [
+        g if isinstance(g, Refused) else _Column(project, code, marks, g) for g in groups.values()
+    ]
 
 
 def _signature(column: Column, runs: ColumnRuns) -> tuple[object, ...]:
@@ -145,6 +162,8 @@ class _Column:
             self.bars.append(_Run(f"{base}:{counted[base]}", run, mark, spacing))
         self.lifts = [s for s in self.order if any(b.run.storey_id == s for b in self.bars)]
         self.warnings = runs.warnings
+        self.key: dict[str, str] = {}  # mark-only label -> full label (the bar key)
+        self.layout_warnings: list[str] = []  # labels past the leader cap or clashing
 
     def head(self) -> DrawingHead:
         ids = [c.id for c, _ in self.group]
@@ -169,7 +188,8 @@ class _Column:
             f"design to {self.project.settings.code_label()}.",
             "Laps as dimensioned; starters and laps as scheduled in the bar bending schedule.",
         )
-        return Drawing.of(self.head(), tuple(views), notes, self.warnings)
+        warnings = (*self.warnings, *self.layout_warnings)
+        return Drawing.of(self.head(), tuple(views), notes, warnings, tuple(self.key.items()))
 
     # --- elevation ----------------------------------------------------------------------
 
@@ -295,24 +315,46 @@ class _Column:
 
     def _label(self, board: Board, item: _Run, target: Point, sign: int) -> list[Item]:
         """The label beside the floors on the bar's side, as near its bar's height as it fits
-        clear of every line and text, with a leader (at most the cap) crossing no text."""
+        clear of every line and text, with a leader crossing no text; never refuses the drawing
+        (`place_label`'s chain)."""
         k = 1 / ELEVATION_SCALE
-        width = text_width_mm(item.label, LABEL_HEIGHT_mm)
         x = sign * ((self.column.b_mm / 2 + STUB_mm) * k + LABEL_OFFSET_mm)
-        x0 = x if sign > 0 else x - width
-        for shift in (s * d for s in _SHIFTS_mm for d in (1, -1)):
-            y = target[1] + shift - LABEL_HEIGHT_mm / 2
-            box = (x0, y, x0 + width, y + LABEL_HEIGHT_mm)
+        out: list[Item] = []
+
+        def put(shown: str, y: float, clash: bool = False) -> None:
+            width = text_width_mm(shown, LABEL_HEIGHT_mm)
+            x0 = x if sign > 0 else x - width
             foot = (x0 if sign > 0 else x0 + width, y + LABEL_HEIGHT_mm / 2)
-            if math.dist(foot, target) > LEADER_CAP_mm:
-                continue
-            if board.clear(box, (foot, target)):
-                text = Text(f"label:{item.key}", item.label, (x0, y))
-                leader = Leader(f"leader:{item.key}", (foot, target))
-                board.add(text)
-                board.add(leader)
-                return [text, leader]
-        raise DesignInputError(f"{self.column.id}: no room for the label {item.label}")
+            text = Text(f"label:{item.key}", shown, (x0, y), clash=clash)
+            leader = Leader(f"leader:{item.key}", (foot, target))
+            board.add(text)
+            board.add(leader)
+            out.extend((text, leader))
+
+        def attempt(shown: str, cap: float | None) -> bool:
+            width = text_width_mm(shown, LABEL_HEIGHT_mm)
+            x0 = x if sign > 0 else x - width
+            shifts = _SHIFTS_mm if cap is not None else _FAR_SHIFTS_mm
+            for shift in (s * d for s in shifts for d in (1, -1)):
+                y = target[1] + shift - LABEL_HEIGHT_mm / 2
+                box = (x0, y, x0 + width, y + LABEL_HEIGHT_mm)
+                foot = (x0 if sign > 0 else x0 + width, y + LABEL_HEIGHT_mm / 2)
+                if cap is not None and math.dist(foot, target) > cap:
+                    continue
+                if board.clear(box, (foot, target)):
+                    put(shown, y)
+                    return True
+            return False
+
+        place_label(
+            item.label,
+            mark_only(item.label),
+            attempt,
+            lambda shown: put(shown, target[1] - LABEL_HEIGHT_mm / 2, clash=True),
+            self.key,
+            self.layout_warnings,
+        )
+        return out
 
     # --- sections -----------------------------------------------------------------------
 

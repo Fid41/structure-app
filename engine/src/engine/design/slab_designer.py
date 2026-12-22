@@ -830,12 +830,13 @@ def _shared_top(
         if not others:
             continue
         found: dict[str, tuple[float, str]] = {}
-        if own := _top(designed, designed.edge_locations[edge_key(e)]):
+        # a one-way slab has trace locations at its two supports only: elsewhere no top steel
+        if own := _top(designed, designed.edge_locations.get(edge_key(e), "")):
             found[designed.slab_id] = own
         for s in others:
             facing = _facing(inputs[s], designed.slab_id)
             other = designs[s]
-            if facing and (top := _top(other, other.edge_locations[edge_key(facing)])):
+            if facing and (top := _top(other, other.edge_locations.get(edge_key(facing), ""))):
                 found[s] = top
         if not found:
             continue

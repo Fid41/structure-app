@@ -21,9 +21,10 @@ from functools import partial
 from types import MappingProxyType
 from typing import Literal
 
+from engine.analysis.beam_lines import BeamLine, beam_lines
 from engine.codes.base import DesignCode
 from engine.design.errors import DesignInputError
-from engine.detailing.beam_runs import storey_bar_runs
+from engine.detailing.beam_runs import line_bar_runs
 from engine.detailing.column_runs import ColumnRunCache
 from engine.detailing.footing_runs import footing_runs
 from engine.detailing.shapes import ROUNDING_RULE, BarShape, bar_mass_kg, scheduled
@@ -168,13 +169,21 @@ def building_schedule(
 @dataclass(frozen=True)
 class BarMarks:
     """The building's bar marks (as in the full schedule) for drawings (spec 26): `provisional`
-    when members are not designed yet, whose bars could change the numbering."""
+    when members are not designed yet, whose bars could change the numbering. An undesigned
+    member leaves its whole part (e.g. one storey's beams) out, so a bar of that part has no
+    mark: asking for it raises with the reason."""
 
     marks: Mapping[tuple[object, ...], str]
-    provisional: bool
+    missing: tuple[str, ...]  # why parts were left out ("B5 has no stored design: ...")
+
+    @property
+    def provisional(self) -> bool:
+        return bool(self.missing)
 
     def of(self, member_type: MemberType, letter: str, bar_shape: BarShape) -> str:
         key = _key(_bar(member_type, "", "", "", 0, letter, bar_shape))
+        if key not in self.marks:
+            raise DesignInputError("; ".join(self.missing) or f"no bar mark for {key}")
         return self.marks[key]
 
 
@@ -185,7 +194,7 @@ def bar_marks(
     bars, _, missing = _collect(
         project, code, storeys, list(MARK_PREFIX), strict=False, column_cache=columns
     )
-    return BarMarks(MappingProxyType(_marks(bars)), bool(missing))
+    return BarMarks(MappingProxyType(_marks(bars)), tuple(missing))
 
 
 def _collect(
@@ -211,14 +220,10 @@ def _collect(
             missing.append(str(error))
             return []
 
-    def lines(sid: str) -> list[_Bar]:
-        out: list[_Bar] = []
-        for line in storey_bar_runs(project, code, sid):
-            warnings.extend(line.warnings)
-            out += (
-                _bar("beam", r.beam_id, sid, r.role, r.count, r.letter, r.shape) for r in line.runs
-            )
-        return out
+    def line(sid: str, x: BeamLine, by_id: Mapping[str, BeamLine]) -> list[_Bar]:
+        runs = line_bar_runs(project, code, x, by_id)
+        warnings.extend(runs.warnings)
+        return [_bar("beam", r.beam_id, sid, r.role, r.count, r.letter, r.shape) for r in runs.runs]
 
     def slabs(sid: str) -> list[_Bar]:
         out: list[_Bar] = []
@@ -259,7 +264,11 @@ def _collect(
     rank = {kind: k for k, kind in enumerate(("beam", "slab", "column"))}
     for storey in project.storeys:
         here = storey.id in at
-        found = part(here and "beam" in kinds, partial(lines, storey.id))
+        found: list[_Bar] = []
+        lines = beam_lines(project, storey.id)
+        by_id = {x.id: x for x in lines}
+        for x in lines:  # one part per line: an undesigned line leaves the others their marks
+            found += part(here and "beam" in kinds, partial(line, storey.id, x, by_id))
         found += columns.get(storey.id, [])
         found += part(here and "slab" in kinds, partial(slabs, storey.id))
         bars += sorted(

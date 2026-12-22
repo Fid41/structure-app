@@ -19,18 +19,20 @@ from engine.design.beam_designer import code_inputs
 from engine.design.errors import DesignInputError
 from engine.detailing.bbs import BarMarks, bar_marks
 from engine.detailing.slab_runs import XY, SlabBarRun, SlabRuns, storey_slab_runs
-from engine.drawings.placement import Board
+from engine.drawings.placement import Board, LEADER_CAP_mm, place_label
 from engine.drawings.scene import (
     Anchor,
     Circle,
     Dimension,
     Drawing,
+    DrawingBuilder,
     DrawingHead,
     Item,
     LABEL_HEIGHT_mm,
     Leader,
     Point,
     Polyline,
+    Refused,
     Text,
     View,
     text_width_mm,
@@ -55,7 +57,6 @@ TARGETS_AT = (0.4, 0.8, 0.2, 0.5, 0.3, 0.7)  # other points a label may point at
 RANGE_OTHERS = (0.08, 0.75, 0.25, 0.5, 0.85, 0.15)  # where else a range line may cross
 BAR_OTHERS = (-0.1, 0.1, -0.2, 0.2, 0.35)  # where else a typical bar may lie on its band
 LEADER_FROM_mm = 3.0  # a label further than this from its bar gets a leader
-LEADER_CAP_mm = 25.0  # VERIFY: longest leader on paper (founder); beyond it, the mark only
 MAX_MARK_ONLY = 3  # more mark-only labels than this: 1:50 recommended (founder)
 TORSION_NOTE = "Torsion reinforcement at all discontinuous corners as typical detail."
 _RINGS_mm = (1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 40.0, 55.0, 75.0, 100.0, 130.0, 170.0)
@@ -63,19 +64,38 @@ _RINGS_mm = (1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 40.0, 55.0, 75.0, 100.0
 
 def slab_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
     """Every floor whose slabs are all designed, grouped by identical reinforcement."""
-    return tuple(b.drawing() for b in slab_builders(project, code, bar_marks(project, code)))
+    return tuple(
+        b.drawing()
+        for b in slab_builders(project, code, bar_marks(project, code))
+        if not isinstance(b, Refused)
+    )
 
 
-def slab_builders(project: Project, code: DesignCode, marks: BarMarks) -> list["_Floor"]:
-    groups: dict[tuple[object, ...], list[tuple[str, tuple[SlabRuns, ...]]]] = {}
+def slab_builders(project: Project, code: DesignCode, marks: BarMarks) -> list[DrawingBuilder]:
+    """Floors grouped when identical; a floor with a slab it cannot draw is listed on its own
+    with the reason."""
+    groups: dict[object, list[tuple[str, tuple[SlabRuns, ...]]] | Refused] = {}
     for storey in project.storeys:
         try:
             runs = storey_slab_runs(project, code, storey.id)
-        except DesignInputError:
+        except DesignInputError as error:
+            slabs = tuple(
+                e.id for e in project.elements if isinstance(e, Slab) and e.storey_id == storey.id
+            )
+            groups[storey.id] = Refused(
+                DrawingHead(
+                    f"slab:{storey.id}", "slab", f"Slab plan {storey.name}", slabs, False,
+                    marks.provisional, str(error),
+                )
+            )  # fmt: skip
             continue
         if any(r.runs for r in runs):
-            groups.setdefault(_signature(runs), []).append((storey.id, runs))
-    return [_Floor(project, code, marks, group) for group in groups.values()]
+            group = groups.setdefault(_signature(runs), [])
+            assert isinstance(group, list)
+            group.append((storey.id, runs))
+    return [
+        g if isinstance(g, Refused) else _Floor(project, code, marks, g) for g in groups.values()
+    ]
 
 
 def placed(run: SlabBarRun) -> tuple[XY, tuple[XY, XY], float]:
@@ -142,6 +162,7 @@ class _Floor:
         self.labels: list[_Label] = []
         self.typical: set[frozenset[str]] = set()  # torsion mark sets already labelled
         self.key: dict[str, str] = {}  # mark-only label -> full label (the bar key)
+        self.layout_warnings: list[str] = []  # labels placed past the leader cap or clashing
 
     def _p(self, x_mm: float, y_mm: float) -> Point:
         return x_mm * self.k, y_mm * self.k
@@ -191,7 +212,7 @@ class _Floor:
         )
         if self.typical:
             notes += (TORSION_NOTE,)
-        warnings = tuple(w for s in self.slabs for w in s.warnings)
+        warnings = tuple(w for s in self.slabs for w in s.warnings) + tuple(self.layout_warnings)
         if len(self.key) > MAX_MARK_ONLY:
             warnings += (
                 f"{head.title}: {len(self.key)} labels shown as marks only (see the bar key): "
@@ -325,19 +346,24 @@ class _Floor:
             self._put(Dimension(f"dim:{key}:near", at(run.x_start_mm), at(-face), 1.5, text))
 
     def _place(self, label: _Label) -> None:
-        """The full label within the leader cap, else its mark only with a bar key row."""
-        if self._free(label, label.text):
-            return
-        short = label.short
-        while short in self.key and self.key[short] != label.text:  # the same mark and layer
-            short = f"{label.short} ({sum(k.startswith(label.short) for k in self.key) + 1})"
-        if not short or not self._free(label, short):
-            raise DesignInputError(f"no room for the label {label.text} on the slab plan")
-        self.key[short] = label.text
+        """The label never refuses the plan: `place_label`'s chain (full, mark only, longer
+        leader, clash at the bar)."""
 
-    def _free(self, label: _Label, text: str) -> bool:
+        def force(text: str) -> None:
+            self._put(Text(label.id, text, label.targets[0], clash=True))
+
+        place_label(
+            label.text,
+            label.short,
+            lambda text, cap: self._free(label, text, cap),
+            force,
+            self.key,
+            self.layout_warnings,
+        )
+
+    def _free(self, label: _Label, text: str, cap: float | None = LEADER_CAP_mm) -> bool:
         """`text` at the first spot around a target clear of every line and text placed, with
-        a leader (crossing no text, at most `LEADER_CAP_mm`) when it sits away from it."""
+        a leader (crossing no text, at most `cap`) when it sits away from it."""
         spots = [(label.targets[0], 0.0, math.pi / 2)] if label.exact_first else []
         spots += [
             (target, ring, math.pi / 8 * step)
@@ -356,7 +382,7 @@ class _Floor:
             box = (x0, base[1], x0 + width, base[1] + LABEL_HEIGHT_mm)
             near = (min(max(target[0], box[0]), box[2]), min(max(target[1], box[1]), box[3]))
             length = math.dist(near, target)
-            if length > LEADER_CAP_mm:
+            if cap is not None and length > cap:
                 continue
             leader = (near, target) if length > LEADER_FROM_mm else None
             if self.board.clear(box, leader):

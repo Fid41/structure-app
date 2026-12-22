@@ -25,6 +25,10 @@ const SHOWN = [
   "scaleX",
   "scaleY",
   "opacity",
+  "offsetX",
+  "offsetY",
+  "align",
+  "fontFamily",
 ] as const;
 
 /** How many times each named node has rendered (React renders), for re-render checks. */
@@ -44,8 +48,9 @@ function node(type: string) {
       }
     }
     const text = type === "Text" && typeof props.text === "string" ? props.text : null;
+    const onClick = typeof props.onClick === "function" ? (props.onClick as () => void) : undefined;
     return (
-      <div {...data}>
+      <div {...data} onClick={onClick}>
         {text}
         {children}
       </div>

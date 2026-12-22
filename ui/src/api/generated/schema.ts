@@ -2723,11 +2723,17 @@ export interface components {
             text: string;
             /** Text Angle Deg */
             text_angle_deg: number;
+            /** Text Ascent Mm */
+            text_ascent_mm: number;
             /** Text At */
             text_at: [
                 number,
                 number
             ];
+            /** Text Descent Mm */
+            text_descent_mm: number;
+            /** Text Width Mm */
+            text_width_mm: number;
             /** Ticks */
             ticks: [
                 number,
@@ -2792,6 +2798,8 @@ export interface components {
             out_of_date: boolean;
             /** Provisional Marks */
             provisional_marks: boolean;
+            /** Reason */
+            reason: string;
             /** Title */
             title: string;
         };
@@ -2821,6 +2829,8 @@ export interface components {
             out_of_date: boolean;
             /** Provisional Marks */
             provisional_marks: boolean;
+            /** Reason */
+            reason: string;
             /** Title */
             title: string;
             /** Title Lines */
@@ -5340,11 +5350,17 @@ export interface components {
             anchor: "start" | "middle" | "end";
             /** Angle Deg */
             angle_deg: number;
+            /** Ascent Mm */
+            ascent_mm: number;
             /** At */
             at: [
                 number,
                 number
             ];
+            /** Clash */
+            clash: boolean;
+            /** Descent Mm */
+            descent_mm: number;
             /** Height Mm */
             height_mm: number;
             /** Id */
@@ -5361,6 +5377,8 @@ export interface components {
              * @enum {string}
              */
             type: "text";
+            /** Width Mm */
+            width_mm: number;
         };
         /** TraceResponse */
         TraceResponse: {
@@ -5682,6 +5700,13 @@ export interface components {
         };
         /** ViewOut */
         ViewOut: {
+            /** Bounds */
+            bounds: [
+                number,
+                number,
+                number,
+                number
+            ];
             /** Id */
             id: string;
             /** Items */

@@ -47,3 +47,20 @@ def test_board_refuses_a_spot_on_a_line_or_a_leader_across_a_text() -> None:
     assert not board.clear((10.0, 4.0, 15.0, 6.0))  # on the bar
     assert board.clear((10.0, 8.0, 15.0, 10.0))
     assert not board.clear((10.0, 8.0, 15.0, 10.0), ((20.8, 10.0), (20.8, 30.0)))  # across "X"
+
+
+def test_view_bounds_take_in_lines_ticks_and_turned_texts() -> None:
+    view = View(
+        "v", "V", 50,
+        (
+            Polyline("p", "concrete", ((0.0, 0.0), (40.0, 0.0))),
+            Text("t", "AB", (50.0, 0.0), height_mm=2.5, angle_deg=90.0),
+            Dimension("d", (0.0, 0.0), (40.0, 0.0), -8.0, "2000"),
+        ),
+    )  # fmt: skip
+    x0, y0, x1, y1 = view.bounds()
+    width = Text("t", "AB", (0.0, 0.0), height_mm=2.5).width_mm
+    assert x1 == pytest.approx(50.0)  # the turned text rises from its baseline point
+    assert y1 == pytest.approx(width)
+    assert x0 == pytest.approx(0.0)  # the polyline and the tick across the line's start
+    assert y0 < -8.0  # the dimension line 8 mm below, its tick and figure further

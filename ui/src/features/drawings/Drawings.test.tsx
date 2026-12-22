@@ -1,0 +1,281 @@
+// The Drawings tab (spec 26 step 2, unit 6.4a-2), against the recorded engine session
+// (drawings-session.json): the designed one-bay frame on pads; the list, a beam, the slab plan,
+// a pad; B1 deepened (out of date); a beam B5 without a design continuing B1's line (that
+// drawing gives the engine's reason; the others open with provisional marks).
+// Konva is the test stand-in (test/konvaMock.tsx): nodes are divs with their drawing props.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { components } from "../../api/generated/schema";
+import { AppProviders } from "../../test/AppProviders";
+import {
+  DRAWINGS_STEPS,
+  RECORDED_PATH,
+  installDrawingsReplay,
+  recorded,
+} from "../../test/fakeGridsEngine";
+import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
+import { openTab } from "../../test/tabs";
+import { useAnalysisStore } from "../analysis/analysisStore";
+import { fitTo, groupTransform } from "../canvas/transform";
+import { resetErrorStore } from "../errors/errorStore";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { resetProjectStore, useProjectStore } from "../project/projectStore";
+import { useSelectionStore } from "../selection/selectionStore";
+import { AppShell } from "../shell/AppShell";
+import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
+import { useValidationStore } from "../validation/validationStore";
+import { useDrawingsStore, type Drawing, type DrawingList } from "./drawingsStore";
+import { DrawingSheet } from "./DrawingSheet";
+import { isLabel, layoutSheet } from "./sheetLayout";
+
+type ModelResponse = components["schemas"]["ModelResponse"];
+const WAIT = { timeout: 4000 };
+const SIZE = { width: 1000, height: 600 };
+const drawingOf = (name: string) => recorded(name, DRAWINGS_STEPS).response as Drawing;
+const listOf = (name: string) => recorded(name, DRAWINGS_STEPS).response as DrawingList;
+
+// jsdom lays nothing out: give every element the sheet's size.
+const descriptors = {
+  clientWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth"),
+  clientHeight: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight"),
+};
+let style: HTMLStyleElement;
+const css = readFileSync(join(import.meta.dirname, "..", "..", "index.css"), "utf8");
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get: () => SIZE.width,
+  });
+  Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+    configurable: true,
+    get: () => SIZE.height,
+  });
+  style = document.createElement("style");
+  // the real theme tokens: the rule blocks of :root and the themes (jsdom skips Tailwind's)
+  style.textContent = (
+    css.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}@;]*(?::root|\[data-theme)[^{}]*\{[^{}]*\}/g) ??
+    []
+  ).join("\n");
+  document.head.append(style);
+});
+afterAll(() => {
+  style.remove();
+  for (const [name, d] of Object.entries(descriptors))
+    if (d) Object.defineProperty(HTMLElement.prototype, name, d);
+});
+
+beforeEach(() => {
+  useLayoutStore.setState({ ...LAYOUT_DEFAULTS });
+  resetErrorStore();
+  resetProjectStore();
+  useGridsStoreysStore.getState().clear();
+  useValidationStore.getState().clear();
+  useAnalysisStore.getState().reset();
+  useSelectionStore.getState().clear();
+  useDrawingsStore.getState().reset();
+  installFakeProjectEngine().addFile(RECORDED_PATH);
+});
+
+afterEach(() => {
+  useAnalysisStore.getState().reset();
+  document.documentElement.removeAttribute("data-theme");
+  uninstallFakeProjectEngine();
+});
+
+function modelAfter(from: string): ModelResponse {
+  const upTo = DRAWINGS_STEPS.findIndex((s) => s.name === from);
+  const models = DRAWINGS_STEPS.slice(0, upTo + 1)
+    .map((s) => s.response as Partial<ModelResponse>)
+    .filter((r): r is ModelResponse => r.project !== undefined && r.history !== undefined);
+  const last = models.at(-1);
+  if (last === undefined) throw new Error(`no model response by ${from}`);
+  return last;
+}
+
+/** The project as recorded after step `from`, on the Drawings tab. */
+async function openAt(from: string) {
+  installDrawingsReplay(from);
+  await act(() => useProjectStore.getState().openProject(RECORDED_PATH));
+  const view = render(<AppShell />, { wrapper: AppProviders });
+  await waitFor(() => expect(useValidationStore.getState().report).not.toBeNull());
+  const { path, project, code_label, history } = modelAfter(from);
+  act(() =>
+    useProjectStore.setState({ opened: { path, project, code_label, history, notice: null } }),
+  );
+  openTab("Drawings");
+  return view;
+}
+
+const page = () => screen.getByRole("region", { name: "Member drawings" });
+const nav = () => within(page()).getByRole("navigation", { name: "Drawings" });
+const sheet = () => within(page()).getByRole("img", { name: /^Drawing / });
+const nodes = (selector: string) => [...sheet().querySelectorAll<HTMLElement>(selector)];
+const json = (e: HTMLElement, key: string): unknown => JSON.parse(e.dataset[key] ?? "null");
+
+describe("the Drawings tab", () => {
+  it("lists the engine's drawings by kind and opens the first, fitted to the window", async () => {
+    await openAt("view-after-design");
+    const beam = drawingOf("drawing-beam");
+    await waitFor(() => expect(sheet()).toHaveAccessibleName(`Drawing ${beam.title}`), WAIT);
+    for (const d of listOf("drawings").drawings)
+      expect(within(nav()).getByRole("button", { name: d.title })).toBeInTheDocument();
+    expect(within(nav()).getByRole("button", { name: beam.title })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    const fitted = groupTransform(fitTo(layoutSheet(beam).paper, SIZE, 16));
+    const paper = nodes('[data-name="sheet-paper"]')[0];
+    if (!paper) throw new Error("no sheet");
+    expect([
+      json(paper, "x"),
+      json(paper, "y"),
+      json(paper, "scalex"),
+      json(paper, "scaley"),
+    ]).toEqual([fitted.x, fitted.y, fitted.scaleX, fitted.scaleY]);
+    for (const v of beam.views) expect(sheet()).toHaveTextContent(`${v.title} 1:${v.scale}`);
+    for (const n of beam.notes) expect(page()).toHaveTextContent(n);
+    expect(page()).toHaveTextContent(listOf("drawings").code_label);
+  });
+
+  it("draws the sheet black on white in the dark theme too", async () => {
+    document.documentElement.dataset.theme = "dark";
+    await openAt("view-after-design");
+    await waitFor(() => expect(nodes('[data-konva="Line"]').length).toBeGreaterThan(0), WAIT);
+    const rect = nodes('[data-konva="Rect"]')[0];
+    expect(rect?.dataset.fill).toBe("#ffffff");
+    const strokes = new Set(nodes('[data-konva="Line"]').map((e) => e.dataset.stroke));
+    expect(strokes).toEqual(new Set(["#000000"]));
+    const fills = new Set(nodes('[data-konva="Text"]').map((e) => e.dataset.fill));
+    expect(fills).toEqual(new Set(["#000000"]));
+  });
+
+  it("only the labels hit-test; a click picks one and names it", async () => {
+    await openAt("view-after-design");
+    const beam = drawingOf("drawing-beam");
+    await waitFor(() => expect(nodes('[data-konva="Text"]').length).toBeGreaterThan(0), WAIT);
+    const sheetLayer = nodes('[data-konva="Layer"][data-name="sheet"]')[0];
+    expect(sheetLayer?.dataset.listening).toBe("false");
+    const listening = nodes('[data-konva="Text"][data-listening="true"]').map((e) => e.dataset.id);
+    const labels = beam.views.flatMap((v) => v.items.filter(isLabel).map((i) => i.id));
+    expect(listening).toEqual(labels);
+    for (const kind of ["Line", "Circle", "Rect"])
+      for (const e of nodes(`[data-konva="${kind}"]`)) expect(e.dataset.listening).toBe("false");
+    const first = beam.views[0]?.items.find(isLabel);
+    if (first?.type !== "text") throw new Error("no label");
+    const node = nodes(`[data-id="${first.id}"]`)[0];
+    if (!node) throw new Error("label not drawn");
+    fireEvent.click(node);
+    expect(within(page()).getByLabelText("Picked label")).toHaveTextContent(first.text);
+    expect(nodes(`[data-id="${first.id}"]`)[0]?.dataset.fill).not.toBe("#000000");
+  });
+
+  it("a list row opens its drawing and selects its members everywhere", async () => {
+    await openAt("view-after-design");
+    const slab = drawingOf("drawing-slab");
+    await waitFor(
+      () => expect(within(nav()).getAllByRole("button").length).toBeGreaterThan(1),
+      WAIT,
+    );
+    fireEvent.click(within(nav()).getByRole("button", { name: slab.title }));
+    await waitFor(() => expect(sheet()).toHaveAccessibleName(`Drawing ${slab.title}`), WAIT);
+    expect(useSelectionStore.getState().selectedIds).toEqual(
+      slab.members.map((m) => `element:${m}`),
+    );
+    expect(within(nav()).getByRole("button", { name: slab.title })).toHaveClass("bg-selection");
+  });
+
+  it("an out-of-date drawing says so in the list and over the sheet", async () => {
+    await openAt("deepen-b1");
+    await waitFor(() => expect(page()).toHaveTextContent("OUT OF DATE"), WAIT);
+    const stale = listOf("drawings-stale").drawings.filter((d) => d.out_of_date);
+    expect(stale.map((d) => d.id)).toContain("beam:B1");
+    for (const d of stale)
+      expect(
+        within(nav()).getByRole("button", {
+          name: new RegExp(`^${d.title.replace(/[()]/g, "\\$&")}`),
+        }),
+      ).toHaveTextContent("Out of date");
+    expect(drawingOf("beam-stale").out_of_date).toBe(true);
+  });
+
+  it("a drawing with an undesigned member gives the reason; the others open provisional", async () => {
+    await openAt("add-b5");
+    const heads = listOf("drawings-partial").drawings;
+    const refused = heads.find((d) => d.id === "beam:B1+B5");
+    if (!refused) throw new Error("B1's line not listed");
+    const reason = (recorded("drawing-refused", DRAWINGS_STEPS).response as { detail: string })
+      .detail;
+    expect(refused.reason).toBe(reason);
+    await waitFor(
+      () => expect(within(nav()).getAllByRole("button").length).toBe(heads.length),
+      WAIT,
+    );
+    const row = within(nav()).getByRole("button", {
+      name: new RegExp(`^${refused.title.replace(/[()+]/g, "\\$&")}`),
+    });
+    expect(row).toHaveTextContent("Not available");
+    fireEvent.click(row);
+    await waitFor(() => expect(page()).toHaveTextContent(`Drawing not available: ${reason}`), WAIT);
+    expect(within(page()).queryByRole("img")).toBeNull();
+    const other = drawingOf("drawing-provisional");
+    fireEvent.click(
+      within(nav()).getByRole("button", {
+        name: new RegExp(`^${other.title.replace(/[()+]/g, "\\$&")}`),
+      }),
+    );
+    await waitFor(() => expect(sheet()).toHaveAccessibleName(`Drawing ${other.title}`), WAIT);
+    expect(page()).toHaveTextContent("PROVISIONAL MARKS");
+    expect(page()).not.toHaveTextContent("not available");
+  });
+
+  it("puts every text on the engine's baseline from the PDF font's ascent and descent", async () => {
+    await openAt("view-after-design");
+    const beam = drawingOf("drawing-beam");
+    await waitFor(() => expect(nodes('[data-konva="Text"]').length).toBeGreaterThan(0), WAIT);
+    for (const item of beam.views.flatMap((v) => v.items)) {
+      if (item.type !== "text") continue;
+      const node = nodes(`[data-id="${item.id}"]`)[0];
+      if (!node) throw new Error(`${item.id} not drawn`);
+      // Konva (lineHeight 1): baseline (ascent − descent)/2 + size/2 below the text's top
+      expect(json(node, "offsety")).toBeCloseTo(
+        (item.ascent_mm - item.descent_mm) / 2 + item.height_mm / 2,
+        9,
+      );
+      expect(node.dataset.fontfamily).toMatch(/^"Inter Variable"/);
+    }
+  });
+
+  it("draws a label the engine could only place clashing in the fail colour", () => {
+    const beam = drawingOf("drawing-beam");
+    const label = beam.views[0]?.items.find(isLabel);
+    if (label?.type !== "text") throw new Error("no label");
+    const clashing: Drawing = {
+      ...beam,
+      views: beam.views.map((v) => ({
+        ...v,
+        items: v.items.map((i) => (i.id === label.id ? { ...label, clash: true } : i)),
+      })),
+    };
+    render(<DrawingSheet drawing={clashing} label={null} onPick={() => undefined} />, {
+      wrapper: AppProviders,
+    });
+    const fills = (id: string) =>
+      [...document.querySelectorAll<HTMLElement>(`[data-id="${id}"]`)].map((e) => e.dataset.fill);
+    expect(fills(label.id)).toEqual(["#d23c3c"]); // --token-status-fail
+    const other = beam.views[0]?.items.filter(isLabel).find((i) => i.id !== label.id);
+    if (other) expect(fills(other.id)).toEqual(["#000000"]);
+  });
+
+  it("the Drawings ribbon's Member drawings is live and shows the page", async () => {
+    await openAt("view-after-design");
+    act(() => useLayoutStore.getState().setMainView("reports"));
+    act(() => useLayoutStore.setState({ mainView: "drawings" }));
+    const tools = screen.getByRole("toolbar", { name: "Drawings tools" });
+    const button = within(tools).getByRole("button", { name: /Member drawings/ });
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    expect(useLayoutStore.getState().mainView).toBe("drawings");
+  });
+});

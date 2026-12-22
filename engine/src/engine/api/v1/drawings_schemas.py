@@ -20,6 +20,8 @@ from engine.drawings.scene import (
     Polyline,
     Text,
     View,
+    text_ascent_descent_mm,
+    text_width_mm,
 )
 
 _DECIMALS = 2  # paper mm
@@ -60,6 +62,10 @@ class TextOut(BaseModel):
     height_mm: float
     anchor: Anchor
     angle_deg: float  # anticlockwise from paper x
+    width_mm: float  # in the PDF font: a viewer aligns by it and never measures text
+    ascent_mm: float  # the PDF font's ascent above the baseline at height_mm
+    descent_mm: float  # and its descent below it (positive)
+    clash: bool  # a label with no clear place, put at its bar where it clashes: highlight it
 
 
 class DimensionOut(BaseModel):
@@ -72,6 +78,9 @@ class DimensionOut(BaseModel):
     ticks: list[list[tuple[float, float]]]  # one short segment across each end
     text_at: tuple[float, float]  # centre of the figured text
     text_angle_deg: float  # anticlockwise from paper x, readable
+    text_width_mm: float
+    text_ascent_mm: float
+    text_descent_mm: float
 
 
 class LeaderOut(BaseModel):
@@ -90,6 +99,7 @@ class ViewOut(BaseModel):
     id: str
     title: str
     scale: int  # 1:scale
+    bounds: tuple[float, float, float, float]  # x0, y0, x1, y1 of what it draws
     items: list[ItemOut]
 
 
@@ -105,6 +115,7 @@ class DrawingHeadOut(BaseModel):
     members: list[str]
     out_of_date: bool
     provisional_marks: bool
+    reason: str  # why it cannot be drawn yet (opening it gives this as a 422), else ""
 
     @staticmethod
     def of(head: DrawingHead) -> "DrawingHeadOut":
@@ -115,6 +126,7 @@ class DrawingHeadOut(BaseModel):
             members=list(head.members),
             out_of_date=head.out_of_date,
             provisional_marks=head.provisional_marks,
+            reason=head.reason,
         )
 
 
@@ -149,9 +161,12 @@ class DrawingOut(DrawingHeadOut):
 
 
 def _view(view: View) -> ViewOut:
+    x0, y0, x1, y1 = view.bounds()
     return ViewOut(
-        id=view.id, title=view.title, scale=view.scale, items=[_item(i) for i in view.items]
-    )
+        id=view.id, title=view.title, scale=view.scale,
+        bounds=(_r(x0), _r(y0), _r(x1), _r(y1)),
+        items=[_item(i) for i in view.items],
+    )  # fmt: skip
 
 
 def _item(item: Item) -> PolylineOut | CircleOut | TextOut | DimensionOut | LeaderOut:
@@ -166,16 +181,22 @@ def _item(item: Item) -> PolylineOut | CircleOut | TextOut | DimensionOut | Lead
             filled=item.filled,
         )  # fmt: skip
     if isinstance(item, Text):
+        ascent, descent = text_ascent_descent_mm(item.height_mm)
         return TextOut(
             id=item.id, layer=item.layer, text=item.text, at=_p(item.at),
             height_mm=item.height_mm, anchor=item.anchor, angle_deg=_r(item.angle_deg),
+            width_mm=_r(item.width_mm), ascent_mm=_r(ascent), descent_mm=_r(descent),
+            clash=item.clash,
         )  # fmt: skip
     if isinstance(item, Dimension):
+        ascent, descent = text_ascent_descent_mm(item.height_mm)
         return DimensionOut(
             id=item.id, layer=item.layer, text=item.text, height_mm=item.height_mm,
             line=[_p(q) for q in item.line()],
             ticks=[[_p(q) for q in tick] for tick in item.ticks()],
             text_at=_p(item.text_centre()), text_angle_deg=_r(item.text_angle_deg()),
+            text_width_mm=_r(text_width_mm(item.text, item.height_mm)),
+            text_ascent_mm=_r(ascent), text_descent_mm=_r(descent),
         )  # fmt: skip
     assert isinstance(item, Leader)
     return LeaderOut(id=item.id, layer=item.layer, points=[_p(q) for q in item.points])

@@ -31,17 +31,19 @@ from engine.design.two_column_footings import column_extent
 from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.column_runs import ColumnBarRun, ColumnRunCache
 from engine.detailing.footing_runs import FootingBarRun, FootingRuns, bars_way, footing_runs
-from engine.drawings.placement import Board
+from engine.drawings.placement import Board, mark_only, place_label
 from engine.drawings.scene import (
     Circle,
     Dimension,
     Drawing,
+    DrawingBuilder,
     DrawingHead,
     Item,
     LABEL_HEIGHT_mm,
     Leader,
     Point,
     Polyline,
+    Refused,
     Text,
     View,
     text_width_mm,
@@ -52,9 +54,9 @@ from engine.model.project import Project
 SCALES = ((4000.0, 25), (math.inf, 50))  # largest extent up to → 1:n (plans and sections)
 STRIP_PLAN_SCALE = 50
 STUB_mm = 600.0  # column / wall drawn this far above the footing (model mm)
-LEADER_CAP_mm = 25.0  # as slab plans (VERIFY)
 TICK_mm = 1.0  # range line end ticks (paper)
 _RADII_mm = tuple(3.0 + 1.5 * n for n in range(15))  # label tries around a target (paper)
+_FAR_RADII_mm = tuple(3.0 + 1.5 * n for n in range(80))  # past the leader cap (a warning)
 _TURNS = 32
 _EPS = 1e-6
 
@@ -65,18 +67,34 @@ def foundation_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ..
     """Every designed footing with bar runs, grouped."""
     cache = ColumnRunCache(project, code)
     builders = foundation_builders(project, code, bar_marks(project, code, cache), cache)
-    return tuple(b.drawing() for b in builders)
+    return tuple(b.drawing() for b in builders if not isinstance(b, Refused))
 
 
 def foundation_builders(
     project: Project, code: DesignCode, marks: BarMarks, cache: ColumnRunCache
-) -> list["_Footing"]:
+) -> list[DrawingBuilder]:
+    """Identical footings grouped; a footing it cannot draw (no design, or a column on it
+    without one) is listed on its own with the reason."""
     kinds = {f.id: f for f in project.elements if isinstance(f, Foundation)}
-    groups: dict[tuple[object, ...], _Footing] = {}
-    for found in sorted(footing_runs(project, code), key=lambda r: natural(r.foundation_id)):
-        f = kinds[found.foundation_id]
-        footing = _Footing(project, code, marks, f, found, cache)
-        groups.setdefault(footing.signature(), footing).ids.append(f.id)
+    runs = {r.foundation_id: r for r in footing_runs(project, code)}
+    groups: dict[object, _Footing | Refused] = {}
+    for f in sorted(kinds.values(), key=lambda e: natural(e.id)):
+        try:
+            found = runs.get(f.id)
+            if found is None:
+                raise DesignInputError(f"{f.id} has no stored design: run Design first")
+            footing = _Footing(project, code, marks, f, found, cache)
+        except DesignInputError as error:
+            groups[f.id] = Refused(
+                DrawingHead(
+                    f"foundation:{f.id}", "foundation", f.id, (f.id,), False, marks.provisional,
+                    str(error),
+                )
+            )  # fmt: skip
+            continue
+        group = groups.setdefault(footing.signature(), footing)
+        assert isinstance(group, _Footing)
+        group.ids.append(f.id)
     return list(groups.values())
 
 
@@ -132,6 +150,8 @@ class _Footing:
         self.project, self.code, self.f, self.found, self.marks = project, code, f, found, marks
         self.cache = cache
         self.ids: list[str] = []  # every footing of the group (this one first)
+        self.key: dict[str, str] = {}  # mark-only label -> full label (the bar key)
+        self.layout_warnings: list[str] = []  # labels past the leader cap or clashing
         design = next(r.data.get("design") for r in project.results if r.element_id == f.id)
         assert isinstance(design, dict)
         self.design = design
@@ -282,9 +302,8 @@ class _Footing:
             notes += ("In plan, top bars dashed.",)
         if self.turned_in:  # founder: a shape code carries no orientation
             notes += ("Starter feet at boundary columns turned inwards.",)
-        return Drawing.of(
-            self.head(), tuple(views), notes, tuple(dict.fromkeys(self.found.warnings))
-        )
+        warnings = tuple(dict.fromkeys((*self.found.warnings, *self.layout_warnings)))
+        return Drawing.of(self.head(), tuple(views), notes, warnings, tuple(self.key.items()))
 
     def _strip_views(self) -> list[View]:
         wall = next(
@@ -384,7 +403,7 @@ class _Footing:
                     f"{b.y[1] - b.y[0]:g}",
                 ),
             ]
-        items += _labels(items, targets)
+        items += _labels(items, targets, self.key, self.layout_warnings)
         return View(view, title, scale, tuple(replace(i, id=f"{view}:{i.id}") for i in items))
 
     # --- sections ---------------------------------------------------------------------------
@@ -478,7 +497,7 @@ class _Footing:
             ),
         ]
         items += dims
-        items += _labels(items, targets)
+        items += _labels(items, targets, self.key, self.layout_warnings)
         return View(view, title, scale, tuple(replace(i, id=f"{view}:{i.id}") for i in items))
 
     def _outline(
@@ -709,34 +728,52 @@ def _paper(points: Sequence[Point], k: float) -> tuple[Point, ...]:
     return tuple((x * k, y * k) for x, y in points)
 
 
-def _labels(items: list[Item], targets: list[Target]) -> list[Item]:
+def _labels(
+    items: list[Item], targets: list[Target], bar_key: dict[str, str], warnings: list[str]
+) -> list[Item]:
     """Each label at the first place around any of its targets (points on the bars it names)
-    clear of every line and text, with a leader (at most the cap) crossing no text; nearest
-    first, outwards first."""
+    clear of every line and text, with a leader crossing no text; nearest first, outwards
+    first. Never refuses the drawing: `place_label`'s chain (mark only, longer leader, clash)."""
     board = Board()
     for item in items:
         board.add(item)
     out: list[Item] = []
     for key, label, points in targets:
-        width = text_width_mm(label, LABEL_HEIGHT_mm)
-        tries = ((r, p, t) for r in _RADII_mm for p in points for t in _outwards(p))
-        for r, target, turn in tries:
-            c, s = math.cos(2 * math.pi * turn / _TURNS), math.sin(2 * math.pi * turn / _TURNS)
-            cx, cy = target[0] + r * c, target[1] + r * s
-            x0 = cx if c >= -_EPS else cx - width
-            box = (x0, cy - LABEL_HEIGHT_mm / 2, x0 + width, cy + LABEL_HEIGHT_mm / 2)
-            foot = (x0 if c >= -_EPS else x0 + width, cy)
-            if math.dist(foot, target) > LEADER_CAP_mm or not board.clear(box, (foot, target)):
-                continue
-            text = Text(f"label:{key}", label, (x0, box[1]))
-            leader = Leader(f"leader:{key}", (foot, target))
-            board.add(text)
-            board.add(leader)
-            out += [text, leader]
-            break
-        else:
-            raise DesignInputError(f"no room for the label {label}")
+
+        def attempt(
+            shown: str, cap: float | None, key: str = key, points: Sequence[Point] = points
+        ) -> bool:
+            width = text_width_mm(shown, LABEL_HEIGHT_mm)
+            radii = _RADII_mm if cap is not None else _FAR_RADII_mm
+            for r, target, turn in ((r, p, t) for r in radii for p in points for t in _outwards(p)):
+                c, s = math.cos(2 * math.pi * turn / _TURNS), math.sin(2 * math.pi * turn / _TURNS)
+                cx, cy = target[0] + r * c, target[1] + r * s
+                x0 = cx if c >= -_EPS else cx - width
+                box = (x0, cy - LABEL_HEIGHT_mm / 2, x0 + width, cy + LABEL_HEIGHT_mm / 2)
+                foot = (x0 if c >= -_EPS else x0 + width, cy)
+                if cap is not None and math.dist(foot, target) > cap:
+                    continue
+                if board.clear(box, (foot, target)):
+                    _put(board, out, Text(f"label:{key}", shown, (x0, box[1])), (foot, target))
+                    return True
+            return False
+
+        def force(shown: str, key: str = key, points: Sequence[Point] = points) -> None:
+            x, y = points[0]
+            text = Text(f"label:{key}", shown, (x, y - LABEL_HEIGHT_mm / 2), clash=True)
+            _put(board, out, text, None)
+
+        place_label(label, mark_only(label), attempt, force, bar_key, warnings)
     return out
+
+
+def _put(board: Board, out: list[Item], text: Text, leader: tuple[Point, Point] | None) -> None:
+    out.append(text)
+    board.add(text)
+    if leader is not None:
+        drawn = Leader(text.id.replace("label:", "leader:", 1), leader)
+        out.append(drawn)
+        board.add(drawn)
 
 
 def _outwards(target: Point) -> list[int]:

@@ -4,17 +4,22 @@ laid out once, and one catalog per project state (path, model revision, stored r
 
 import time
 from collections.abc import Callable
+from types import MappingProxyType
 
 import pytest
 
 from drawings.fixtures import gridded_building
 from engine.codes import get_code
+from engine.design.errors import DesignInputError
 from engine.detailing import column_runs as column_runs_module
+from engine.detailing.bbs import BarMarks
+from engine.detailing.shapes import shape
 from engine.drawings import beam, column, foundation, slab
 from engine.drawings.beam import beam_drawings
 from engine.drawings.catalog import CatalogCache, DrawingCatalog, UnknownDrawingError
 from engine.drawings.column import column_drawings
 from engine.drawings.foundation import foundation_drawings
+from engine.drawings.scene import Text
 from engine.drawings.slab import slab_drawings
 from engine.model.elements import Column
 from engine.model.project import Project
@@ -108,3 +113,54 @@ def _timed(build: Callable[[], object]) -> float:
     start = time.perf_counter()
     build()
     return time.perf_counter() - start
+
+
+def test_a_bar_without_a_mark_refuses_with_the_reason() -> None:
+    """An undesigned member leaves its storey's beams out of the marks; a designed line on that
+    storey then has no mark: the reason is raised (HTTP 422), not a KeyError (was a 500)."""
+    marks = BarMarks(MappingProxyType({}), ("B5 has no stored design: run Design first",))
+    assert marks.provisional
+    with pytest.raises(DesignInputError, match="B5 has no stored design"):
+        marks.of("beam", "Y", shape("00", 16.0, A=2000.0))
+
+
+def _without_designs(project: Project, *ids: str) -> Project:
+    return project.model_copy(
+        update={"results": tuple(r for r in project.results if r.element_id not in ids)}
+    )
+
+
+def test_undesigned_members_refuse_only_their_own_drawings(
+    building: Project, catalog: DrawingCatalog
+) -> None:
+    """Founder (6.4a-2): the list shows every drawing; a drawing that includes an undesigned
+    member (or a footing whose column has none) gives the reason, the others open with
+    PROVISIONAL MARKS, the same rule as the bar schedule's filter."""
+    partial = DrawingCatalog(_without_designs(building, "B5", "C5", "S1"))
+    heads = {h.id: h for h in partial.heads}
+    refused = {i: h.reason for i, h in heads.items() if h.reason}
+    assert refused == {
+        "beam:B5+B6": "B5 has no stored design: run Design first",
+        "slab:L1": "S1 has no stored design for the schedule: run Design",
+        "column:C5": "C5 has no stored design: run Design first",
+        "foundation:F5": "C5 has no stored design: run Design first",
+    }
+    assert heads["beam:B5+B6"].title == "B5+B6 (L1)"
+    assert heads["slab:L1"].title == "Slab plan L1" and "S1" in heads["slab:L1"].members
+    for drawing_id, reason in refused.items():
+        with pytest.raises(DesignInputError, match=reason.split(":")[0]):
+            partial.drawing(drawing_id)
+    assert all(h.provisional_marks for h in partial.heads)
+    assert heads["slab:L2"].title == "Slab plan L2"  # L1 left its typical group
+    b1 = partial.drawing("beam:B1+B2")
+    assert b1.provisional_marks and "B5+B6" not in b1.title
+    assert [v.id for v in b1.views] == [v.id for v in catalog.drawing("beam:B1+B2").views]
+
+    def labels(d: object) -> list[str]:
+        assert hasattr(d, "views")
+        return sorted(i.text for v in d.views for i in v.items if isinstance(i, Text))
+
+    assert labels(b1) == labels(catalog.drawing("beam:B1+B2"))  # same marks: B5+B6 is typical
+    for head in partial.heads:
+        if not head.reason:
+            partial.drawing(head.id)  # every other drawing opens

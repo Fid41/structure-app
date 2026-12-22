@@ -34,6 +34,10 @@
   --token-type-beam: #848e97;
   --token-type-slab: #d6dbdf;
   --token-type-foundation: #bcc3c9;
+
+  /* Member drawing sheet (spec 26 step 2): black on white in both themes, as printed. */
+  --token-sheet-paper: #ffffff;
+  --token-sheet-ink: #000000;
 }
 
 [data-theme="dark"] {

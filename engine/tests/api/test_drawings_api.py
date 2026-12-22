@@ -101,6 +101,44 @@ def test_the_list_follows_a_model_edit(api: TestClient) -> None:
     assert after["beam:B1+B2"]["out_of_date"] is True
 
 
+def _change_settings(api: TestClient, change: dict[str, object]) -> None:
+    settings = api.get("/api/v1/project/current", headers=HEADERS).json()["project"]["settings"]
+    for dotted, value in change.items():
+        *parents, last = dotted.split(".")
+        target = settings
+        for p in parents:
+            target = target[p]
+        target[last] = value
+    out = api.post("/api/v1/project/settings", json={"settings": settings}, headers=HEADERS)
+    assert out.is_success, out.text
+
+
+def _notes(api: TestClient, drawing_id: str) -> str:
+    return " ".join(api.get(url(drawing_id), headers=HEADERS).json()["notes"])
+
+
+@pytest.mark.parametrize(
+    ("change", "drawing_id", "before", "after"),
+    [
+        # kicker: outside the design (marks nothing, no result changes), still a model edit
+        ({"column_detailing.kicker_mm": 100}, "column:C2", "kicker 75 mm", "kicker 100 mm"),
+        ({"covers.beam_mm": 35}, "beam:B1+B2", "links: 30 mm", "links: 35 mm"),
+        ({"bs8110.fcu_MPa": 35}, "beam:B1+B2", "Concrete C30", "Concrete C35"),
+    ],
+)
+def test_a_settings_change_rebuilds_the_drawings(
+    api: TestClient, change: dict[str, object], drawing_id: str, before: str, after: str
+) -> None:
+    """Settings are model fields: every settings edit moves the model revision (cache key)."""
+    assert before in _notes(api, drawing_id)
+    revision = api.get("/api/v1/project/current", headers=HEADERS).json()["history"]
+    _change_settings(api, change)
+    moved = api.get("/api/v1/project/current", headers=HEADERS).json()["history"]
+    assert moved["model_revision"] == revision["model_revision"] + 1
+    notes = _notes(api, drawing_id)
+    assert after in notes and before not in notes
+
+
 def test_unknown_drawing_no_project_and_no_token(api: TestClient, tmp_path: Path) -> None:
     assert api.get(url("beam:B99"), headers=HEADERS).status_code == 404
     with TestClient(create_app(TOKEN)) as c:
@@ -110,3 +148,35 @@ def test_unknown_drawing_no_project_and_no_token(api: TestClient, tmp_path: Path
     paths = create_app(TOKEN).openapi()["paths"]
     assert "/api/v1/results/drawings" in paths
     assert "/api/v1/results/drawings/{drawing_id}" in paths
+
+
+def test_an_undesigned_member_refuses_only_its_drawing(tmp_path: Path, building: Project) -> None:
+    project = building.model_copy(
+        update={"results": tuple(r for r in building.results if r.element_id != "B5")}
+    )
+    with TestClient(create_app(TOKEN)) as api:
+        path = str(saved(tmp_path, project))
+        assert api.post("/api/v1/project/open", json={"path": path}, headers=HEADERS).is_success
+        listed = api.get(URL, headers=HEADERS)
+        assert listed.status_code == 200
+        heads = {d["id"]: d for d in listed.json()["drawings"]}
+        reason = "B5 has no stored design: run Design first"
+        assert heads["beam:B5+B6"]["reason"] == reason and heads["beam:B1+B2"]["reason"] == ""
+        refused = api.get(url("beam:B5+B6"), headers=HEADERS)
+        assert (refused.status_code, refused.json()["detail"]) == (422, reason)
+        opened = api.get(url("beam:B1+B2"), headers=HEADERS).json()
+        assert opened["provisional_marks"] and opened["reason"] == ""
+
+
+def test_texts_carry_the_pdf_font_ascent_and_descent(api: TestClient) -> None:
+    """Inter: ascent 0.96875 and descent 0.24121 of the font size (hhea, as the PDF embeds it)."""
+    out = api.get(url("beam:B1+B2"), headers=HEADERS).json()
+    texts = [i for v in out["views"] for i in v["items"] if i["type"] == "text"]
+    dims = [i for v in out["views"] for i in v["items"] if i["type"] == "dimension"]
+    assert texts and dims
+    for t in texts:
+        assert t["ascent_mm"] == pytest.approx(0.96875 * t["height_mm"], abs=0.006)
+        assert t["descent_mm"] == pytest.approx(0.2412109375 * t["height_mm"], abs=0.006)
+    for d in dims:
+        assert d["text_ascent_mm"] == pytest.approx(0.96875 * d["height_mm"], abs=0.006)
+        assert d["text_descent_mm"] == pytest.approx(0.2412109375 * d["height_mm"], abs=0.006)

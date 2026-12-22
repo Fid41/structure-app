@@ -573,7 +573,9 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
         {
           id: "drawings",
           label: "Drawings",
-          commands: [placeholder("member", "Member drawings", PencilRuler, "26")],
+          commands: [
+            { id: "member", label: "Member drawings", icon: PencilRuler, run: show("drawings") },
+          ],
         },
         {
           id: "schedules",

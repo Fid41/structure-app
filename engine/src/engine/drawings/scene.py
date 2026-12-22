@@ -13,8 +13,9 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Literal, Protocol
 
-from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfbase.pdfmetrics import getAscentDescent, stringWidth
 
+from engine.design.errors import DesignInputError
 from engine.reports.fonts import SANS, register_fonts
 
 Point = tuple[float, float]
@@ -35,6 +36,14 @@ def text_width_mm(text: str, height_mm: float) -> float:
     """Width on paper of `text` at `height_mm` (the font size), in the PDF font."""
     register_fonts()
     return float(stringWidth(text, SANS, height_mm))
+
+
+def text_ascent_descent_mm(height_mm: float) -> tuple[float, float]:
+    """The PDF font's ascent above and descent below the baseline at `height_mm`, both
+    positive: a viewer places the baseline by them and never measures text."""
+    register_fonts()
+    ascent, descent = getAscentDescent(SANS, height_mm)
+    return float(ascent), float(-descent)
 
 
 @dataclass(frozen=True)
@@ -69,6 +78,7 @@ class Text:
     angle_deg: float = 0.0
     layer: Layer = "text"
     type: str = "text"
+    clash: bool = False  # placed where it clashes: no clear place was found (highlighted)
 
     @property
     def width_mm(self) -> float:
@@ -165,6 +175,24 @@ class View:
     def texts(self) -> list[Text]:
         return [i for i in self.items if isinstance(i, Text)]
 
+    def bounds(self) -> Box:
+        """(x0, y0, x1, y1) of everything the view draws, turned texts included (a viewer
+        places views on the sheet by it)."""
+        points: list[Point] = []
+        for item in self.items:
+            points += [p for segment in segments(item) for p in segment]
+            if isinstance(item, Dimension):
+                points += [p for tick in item.ticks() for p in tick]
+            for x0, y0, x1, y1 in boxes(item):
+                corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+                if isinstance(item, Text) and item.angle_deg:
+                    corners = [_turned(c, item.at, item.angle_deg) for c in corners]
+                points += corners
+        if not points:
+            return 0.0, 0.0, 0.0, 0.0
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        return min(xs), min(ys), max(xs), max(ys)
+
 
 DrawingKind = Literal["beam", "slab", "column", "foundation"]
 
@@ -179,6 +207,7 @@ class DrawingHead:
     members: tuple[str, ...]
     out_of_date: bool
     provisional_marks: bool
+    reason: str = ""  # why it cannot be drawn ("B5 has no stored design: ..."), else ""
 
 
 class DrawingBuilder(Protocol):
@@ -187,6 +216,19 @@ class DrawingBuilder(Protocol):
     def head(self) -> DrawingHead: ...
 
     def drawing(self) -> "Drawing": ...
+
+
+@dataclass(frozen=True)
+class Refused:
+    """A drawing that includes a member it cannot draw yet: listed, never laid out."""
+
+    refused_head: DrawingHead
+
+    def head(self) -> DrawingHead:
+        return self.refused_head
+
+    def drawing(self) -> "Drawing":
+        raise DesignInputError(self.refused_head.reason)
 
 
 @dataclass(frozen=True)
@@ -231,7 +273,9 @@ def _rounded(value: object) -> object:
     if isinstance(value, float):
         return round(value, _DECIMALS) + 0.0  # no "-0.0"
     if isinstance(value, dict):
-        return {k: _rounded(v) for k, v in value.items()}
+        return {  # a text's clash flag only where it is set
+            k: _rounded(v) for k, v in value.items() if not (k == "clash" and v is False)
+        }
     if isinstance(value, list | tuple):
         return [_rounded(v) for v in value]
     return value
@@ -274,6 +318,13 @@ def boxes(item: Item) -> list[Box]:
         (x, y), r = item.centre, item.radius_mm
         return [(x - r, y - r, x + r, y + r)]
     return []
+
+
+def _turned(p: Point, about: Point, angle_deg: float) -> Point:
+    a = math.radians(angle_deg)
+    dx, dy = p[0] - about[0], p[1] - about[1]
+    c, s = math.cos(a), math.sin(a)
+    return about[0] + dx * c - dy * s, about[1] + dx * s + dy * c
 
 
 def segment_hits_box(segment: Segment, box: Box) -> bool:

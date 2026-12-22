@@ -1,4 +1,6 @@
 import { BbsPage } from "../bbs/BbsPage";
+import { DrawingsPage } from "../drawings/DrawingsPage";
+import { useDrawingsStore } from "../drawings/drawingsStore";
 import { useBbsStore } from "../bbs/bbsStore";
 import { ResultsPage } from "../results/BeamsPage";
 import { useAnalysisStore } from "../analysis/analysisStore";
@@ -79,6 +81,7 @@ export function AppShell() {
     resetUnderlayStore();
     useAnalysisStore.getState().reset();
     useBbsStore.getState().reset();
+    useDrawingsStore.getState().reset();
     resetPlanGeometry();
     // The model check: run once on open (Validate re-runs it), cleared on close.
     const check = useValidationStore.getState();
@@ -100,6 +103,7 @@ export function AppShell() {
   else if (mainView === "soils") main = <SoilsScreen />;
   else if (mainView === "results") main = <ResultsPage />;
   else if (mainView === "reports") main = <BbsPage />;
+  else if (mainView === "drawings") main = <DrawingsPage />;
   else main = <PlanArea />;
 
   return (

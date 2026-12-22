@@ -6,7 +6,8 @@ pushed along past the items already there. Rows are numbered from the drawing ou
 """
 
 import math
-from collections.abc import Hashable, Sequence
+import re
+from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass, field
 
 from engine.drawings.scene import Box, Item, Segment, boxes, overlaps, segment_hits_box, segments
@@ -90,3 +91,49 @@ def _cells(box: Box) -> list[tuple[int, int]]:
     i0, j0 = math.floor(box[0] / CELL_mm), math.floor(box[1] / CELL_mm)
     i1, j1 = math.floor(box[2] / CELL_mm), math.floor(box[3] / CELL_mm)
     return [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)]
+
+
+LEADER_CAP_mm = 25.0  # VERIFY: longest leader on paper (founder); beyond it, the mark only
+_MARK = re.compile(r"-([A-Z]{1,2}\d{2,})(?=-|\s|$)")
+_LAYER = re.compile(r" ([TB]\d(?:\+[TB]\d)?)$")
+
+Attempt = Callable[[str, float | None], bool]  # place `text` with a leader ≤ cap (None: any)
+
+
+def mark_only(label: str) -> str:
+    """ "16Y10-S05-250 B1" → "S05 B1", "3Y20-B03" → "B03" (the label itself without a mark)."""
+    mark, layer = _MARK.search(label), _LAYER.search(label)
+    if mark is None:
+        return label
+    return f"{mark.group(1)} {layer.group(1)}" if layer else mark.group(1)
+
+
+def place_label(
+    full: str,
+    short: str,
+    attempt: Attempt,
+    at_bar: Callable[[str], None],
+    key: dict[str, str],
+    warnings: list[str],
+) -> None:
+    """A label never refuses its drawing (founder, 6.4a-2): the full label within the leader
+    cap; else its mark only within the cap, with a bar key row; else the mark only with a longer
+    leader and a warning; else the mark only at the bar even where it clashes (`at_bar`
+    highlights it), with a warning."""
+    if attempt(full, LEADER_CAP_mm):
+        return
+    shown = short or full
+    if shown != full:
+        base, n = shown, 1
+        while key.get(shown, full) != full:  # the same mark and layer naming another label
+            n += 1
+            shown = f"{base} ({n})"
+    if attempt(shown, LEADER_CAP_mm):
+        pass
+    elif attempt(shown, None):
+        warnings.append(f"{full}: shown as {shown} with a leader longer than {LEADER_CAP_mm:g} mm")
+    else:
+        at_bar(shown)
+        warnings.append(f"{full}: no clear place; shown as {shown} where it clashes (highlighted)")
+    if shown != full:
+        key[shown] = full

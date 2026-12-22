@@ -3534,6 +3534,10 @@
             "title": "Text Angle Deg",
             "type": "number"
           },
+          "text_ascent_mm": {
+            "title": "Text Ascent Mm",
+            "type": "number"
+          },
           "text_at": {
             "maxItems": 2,
             "minItems": 2,
@@ -3547,6 +3551,14 @@
             ],
             "title": "Text At",
             "type": "array"
+          },
+          "text_descent_mm": {
+            "title": "Text Descent Mm",
+            "type": "number"
+          },
+          "text_width_mm": {
+            "title": "Text Width Mm",
+            "type": "number"
           },
           "ticks": {
             "items": {
@@ -3583,7 +3595,10 @@
           "line",
           "ticks",
           "text_at",
-          "text_angle_deg"
+          "text_angle_deg",
+          "text_width_mm",
+          "text_ascent_mm",
+          "text_descent_mm"
         ],
         "title": "DimensionOut",
         "type": "object"
@@ -3704,6 +3719,10 @@
             "title": "Provisional Marks",
             "type": "boolean"
           },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -3715,7 +3734,8 @@
           "title",
           "members",
           "out_of_date",
-          "provisional_marks"
+          "provisional_marks",
+          "reason"
         ],
         "title": "DrawingHeadOut",
         "type": "object"
@@ -3786,6 +3806,10 @@
             "title": "Provisional Marks",
             "type": "boolean"
           },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -3819,6 +3843,7 @@
           "members",
           "out_of_date",
           "provisional_marks",
+          "reason",
           "title_lines",
           "views",
           "notes",
@@ -10224,6 +10249,10 @@
             "title": "Angle Deg",
             "type": "number"
           },
+          "ascent_mm": {
+            "title": "Ascent Mm",
+            "type": "number"
+          },
           "at": {
             "maxItems": 2,
             "minItems": 2,
@@ -10237,6 +10266,14 @@
             ],
             "title": "At",
             "type": "array"
+          },
+          "clash": {
+            "title": "Clash",
+            "type": "boolean"
+          },
+          "descent_mm": {
+            "title": "Descent Mm",
+            "type": "number"
           },
           "height_mm": {
             "title": "Height Mm",
@@ -10269,6 +10306,10 @@
             "default": "text",
             "title": "Type",
             "type": "string"
+          },
+          "width_mm": {
+            "title": "Width Mm",
+            "type": "number"
           }
         },
         "required": [
@@ -10278,7 +10319,11 @@
           "at",
           "height_mm",
           "anchor",
-          "angle_deg"
+          "angle_deg",
+          "width_mm",
+          "ascent_mm",
+          "descent_mm",
+          "clash"
         ],
         "title": "TextOut",
         "type": "object"
@@ -11211,6 +11256,26 @@
       },
       "ViewOut": {
         "properties": {
+          "bounds": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Bounds",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -11261,6 +11326,7 @@
           "id",
           "title",
           "scale",
+          "bounds",
           "items"
         ],
         "title": "ViewOut",
