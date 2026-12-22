@@ -115,6 +115,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -495,6 +500,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -950,6 +960,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -1472,6 +1487,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -2061,6 +2081,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -2713,6 +2738,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -3443,6 +3473,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -4249,6 +4284,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -5131,6 +5171,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -6127,6 +6172,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -7254,6 +7304,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -8395,6 +8450,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -9552,6 +9612,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -10720,6 +10785,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -11976,6 +12046,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -13472,6 +13547,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -17000,6 +17080,11 @@
           ],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -18305,7 +18390,8 @@
                 "width_mm": 2.84,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "polyline",
@@ -18347,7 +18433,8 @@
                 "width_mm": 3.35,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "polyline",
@@ -18550,7 +18637,8 @@
                 "width_mm": 11.14,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -18582,7 +18670,8 @@
                 "width_mm": 17.64,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -18614,7 +18703,8 @@
                 "width_mm": 11.14,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -18646,7 +18736,8 @@
                 "width_mm": 17.64,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -18708,7 +18799,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.91,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -18755,7 +18848,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.91,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -18802,7 +18897,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.93,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "text",
@@ -18819,7 +18916,8 @@
                 "width_mm": 2.41,
                 "ascent_mm": 3.39,
                 "descent_mm": 0.84,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -18836,7 +18934,8 @@
                 "width_mm": 2.41,
                 "ascent_mm": 3.39,
                 "descent_mm": 0.84,
-                "clash": false
+                "clash": false,
+                "moved": false
               }
             ]
           },
@@ -18938,7 +19037,8 @@
                 "width_mm": 11.14,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -18992,7 +19092,8 @@
                 "width_mm": 11.14,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -19054,7 +19155,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.72,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -19101,7 +19204,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.74,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               }
             ]
           }
@@ -19113,8 +19218,21 @@
           "Concrete C30; design to BS 8110 Amd 3.",
           "Laps and anchorages as shown and scheduled in the bar bending schedule."
         ],
+        "engineer_notes": [],
         "warnings": [],
-        "bar_key": []
+        "bar_key": [],
+        "label_moves": [],
+        "dimension_moves": [],
+        "title_block": {
+          "title": "B1, B3 (Ground)",
+          "number": "",
+          "revision": "",
+          "date": "",
+          "edited": [],
+          "company": "",
+          "drawn_by": "",
+          "checked_by": ""
+        }
       }
     },
     {
@@ -19363,7 +19481,8 @@
                 "width_mm": 13.73,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "polyline",
@@ -19461,7 +19580,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.56,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "polyline",
@@ -19559,7 +19680,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.74,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "polyline",
@@ -19657,7 +19780,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.56,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "polyline",
@@ -19755,7 +19880,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.74,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "polyline",
@@ -20520,7 +20647,8 @@
                 "width_mm": 21.34,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -20537,7 +20665,8 @@
                 "width_mm": 21.41,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -20569,7 +20698,8 @@
                 "width_mm": 21.41,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -20601,7 +20731,8 @@
                 "width_mm": 21.92,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -20618,7 +20749,8 @@
                 "width_mm": 21.41,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -20635,7 +20767,8 @@
                 "width_mm": 21.92,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -20652,7 +20785,8 @@
                 "width_mm": 53.61,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               }
             ]
           }
@@ -20666,8 +20800,21 @@
           "Top-bar zones dimensioned from the support face.",
           "Torsion reinforcement at all discontinuous corners as typical detail."
         ],
+        "engineer_notes": [],
         "warnings": [],
-        "bar_key": []
+        "bar_key": [],
+        "label_moves": [],
+        "dimension_moves": [],
+        "title_block": {
+          "title": "Slab plan Ground",
+          "number": "",
+          "revision": "",
+          "date": "",
+          "edited": [],
+          "company": "",
+          "drawn_by": "",
+          "checked_by": ""
+        }
       }
     },
     {
@@ -20935,7 +21082,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.76,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -20982,7 +21131,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.76,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "text",
@@ -20999,7 +21150,8 @@
                 "width_mm": 20.0,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -21031,7 +21183,8 @@
                 "width_mm": 20.51,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -21156,7 +21309,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.22,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -21203,7 +21358,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.22,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "circle",
@@ -21361,7 +21518,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 2.42,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -21408,7 +21567,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.76,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -21455,7 +21616,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.76,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "text",
@@ -21472,7 +21635,8 @@
                 "width_mm": 8.07,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -21489,7 +21653,8 @@
                 "width_mm": 8.03,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -21506,7 +21671,8 @@
                 "width_mm": 20.0,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -21538,7 +21704,8 @@
                 "width_mm": 20.51,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -21570,7 +21737,8 @@
                 "width_mm": 11.45,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -21695,7 +21863,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.22,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -21742,7 +21912,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.22,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "circle",
@@ -21900,7 +22072,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 2.42,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -21947,7 +22121,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.76,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -21994,7 +22170,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.76,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "text",
@@ -22011,7 +22189,8 @@
                 "width_mm": 8.07,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -22028,7 +22207,8 @@
                 "width_mm": 8.03,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -22045,7 +22225,8 @@
                 "width_mm": 20.51,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -22077,7 +22258,8 @@
                 "width_mm": 20.0,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -22109,7 +22291,8 @@
                 "width_mm": 11.45,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -22136,8 +22319,21 @@
           "Bottom mats: B1 outer (lowest) layer, B2 inner layer; T top bars; L links.",
           "Concrete C30; design to BS 8110 Amd 3."
         ],
+        "engineer_notes": [],
         "warnings": [],
-        "bar_key": []
+        "bar_key": [],
+        "label_moves": [],
+        "dimension_moves": [],
+        "title_block": {
+          "title": "F1, F2, F3, F4",
+          "number": "",
+          "revision": "",
+          "date": "",
+          "edited": [],
+          "company": "",
+          "drawn_by": "",
+          "checked_by": ""
+        }
       }
     },
     {
@@ -24494,6 +24690,11 @@
           ],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -25812,7 +26013,8 @@
                 "width_mm": 2.84,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "polyline",
@@ -25854,7 +26056,8 @@
                 "width_mm": 3.35,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "polyline",
@@ -26057,7 +26260,8 @@
                 "width_mm": 11.14,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -26089,7 +26293,8 @@
                 "width_mm": 17.64,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -26121,7 +26326,8 @@
                 "width_mm": 11.14,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -26153,7 +26359,8 @@
                 "width_mm": 17.64,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -26215,7 +26422,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.91,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -26262,7 +26471,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.91,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -26309,7 +26520,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.93,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "text",
@@ -26326,7 +26539,8 @@
                 "width_mm": 2.41,
                 "ascent_mm": 3.39,
                 "descent_mm": 0.84,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -26343,7 +26557,8 @@
                 "width_mm": 2.41,
                 "ascent_mm": 3.39,
                 "descent_mm": 0.84,
-                "clash": false
+                "clash": false,
+                "moved": false
               }
             ]
           },
@@ -26445,7 +26660,8 @@
                 "width_mm": 11.14,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -26499,7 +26715,8 @@
                 "width_mm": 11.14,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -26561,7 +26778,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.72,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -26608,7 +26827,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.71,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               }
             ]
           }
@@ -26620,8 +26841,21 @@
           "Concrete C30; design to BS 8110 Amd 3.",
           "Laps and anchorages as shown and scheduled in the bar bending schedule."
         ],
+        "engineer_notes": [],
         "warnings": [],
-        "bar_key": []
+        "bar_key": [],
+        "label_moves": [],
+        "dimension_moves": [],
+        "title_block": {
+          "title": "B1 (Ground)",
+          "number": "",
+          "revision": "",
+          "date": "",
+          "edited": [],
+          "company": "",
+          "drawn_by": "",
+          "checked_by": ""
+        }
       }
     },
     {
@@ -28999,6 +29233,11 @@
           ],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -32576,6 +32815,11 @@
           ],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -34028,7 +34272,8 @@
                 "width_mm": 3.37,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "polyline",
@@ -34070,7 +34315,8 @@
                 "width_mm": 3.44,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "polyline",
@@ -34273,7 +34519,8 @@
                 "width_mm": 11.74,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -34305,7 +34552,8 @@
                 "width_mm": 17.66,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -34337,7 +34585,8 @@
                 "width_mm": 11.74,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -34369,7 +34618,8 @@
                 "width_mm": 17.66,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -34431,7 +34681,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.91,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -34478,7 +34730,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.91,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -34525,7 +34779,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 4.93,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "text",
@@ -34542,7 +34798,8 @@
                 "width_mm": 2.41,
                 "ascent_mm": 3.39,
                 "descent_mm": 0.84,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "text",
@@ -34559,7 +34816,8 @@
                 "width_mm": 2.41,
                 "ascent_mm": 3.39,
                 "descent_mm": 0.84,
-                "clash": false
+                "clash": false,
+                "moved": false
               }
             ]
           },
@@ -34661,7 +34919,8 @@
                 "width_mm": 11.74,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -34715,7 +34974,8 @@
                 "width_mm": 11.74,
                 "ascent_mm": 2.42,
                 "descent_mm": 0.6,
-                "clash": false
+                "clash": false,
+                "moved": false
               },
               {
                 "type": "leader",
@@ -34777,7 +35037,9 @@
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.72,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               },
               {
                 "type": "dimension",
@@ -34824,7 +35086,9 @@
                 "text_angle_deg": 90.0,
                 "text_width_mm": 3.74,
                 "text_ascent_mm": 1.94,
-                "text_descent_mm": 0.48
+                "text_descent_mm": 0.48,
+                "moved": false,
+                "clash": false
               }
             ]
           }
@@ -34836,8 +35100,21 @@
           "Concrete C30; design to BS 8110 Amd 3.",
           "Laps and anchorages as shown and scheduled in the bar bending schedule."
         ],
+        "engineer_notes": [],
         "warnings": [],
-        "bar_key": []
+        "bar_key": [],
+        "label_moves": [],
+        "dimension_moves": [],
+        "title_block": {
+          "title": "B3 (Ground)",
+          "number": "",
+          "revision": "",
+          "date": "",
+          "edited": [],
+          "company": "",
+          "drawn_by": "",
+          "checked_by": ""
+        }
       }
     }
   ]

@@ -3,13 +3,15 @@
 `DrawingCatalog` works out the bar marks and every member's bar runs once (the column starter
 search is the slow part, so the column runs are shared), groups every kind and keeps each
 group's head (id, kind, title, members, flags) for the list. A drawing is laid out only when it
-is opened, then kept. `CatalogCache` keeps one catalog for one state of the project: the path,
-the model revision (every model edit, settings change, undo and redo) and the stored results
-(every design run); anything else builds a new one.
+is opened, then kept. `CatalogCache` keeps one catalog for one state of the project: the path
+and every part of the project a drawing is built from (settings, geometry, elements, loads,
+soils, overrides, underlays, stored results), compared by value (identity first, which is
+cheap). Every model edit, settings change, undo, redo and design run changes one of them. The
+engineer's drawing
+edits and the title block are not part of it: they are applied on top (6.4b).
 """
 
 import threading
-from dataclasses import dataclass
 
 from engine.codes import get_code
 from engine.detailing.bbs import bar_marks
@@ -19,7 +21,11 @@ from engine.drawings.column import column_builders
 from engine.drawings.foundation import foundation_builders
 from engine.drawings.scene import Drawing, DrawingBuilder, DrawingHead
 from engine.drawings.slab import slab_builders
-from engine.model.project import ElementResult, Project
+from engine.model.project import Project
+
+# Not read by the drawing builders: the save times, display choices, and what is applied on top.
+NOT_BASE_FIELDS = frozenset({"meta", "view", "drawing_edits", "title_block"})
+BASE_FIELDS = tuple(f for f in Project.model_fields if f not in NOT_BASE_FIELDS)
 
 
 class UnknownDrawingError(KeyError):
@@ -42,6 +48,12 @@ class DrawingCatalog:
         self._drawings: dict[str, Drawing] = {}
         self._lock = threading.Lock()
 
+    def head(self, drawing_id: str) -> DrawingHead:
+        head = next((h for h in self.heads if h.id == drawing_id), None)
+        if head is None:
+            raise UnknownDrawingError(drawing_id)
+        return head
+
     def drawing(self, drawing_id: str) -> Drawing:
         """The drawing, laid out the first time it is asked for."""
         with self._lock:
@@ -53,18 +65,14 @@ class DrawingCatalog:
             return self._drawings[drawing_id]
 
 
-@dataclass(frozen=True)
-class _Key:
-    path: str
-    model_revision: int
-    results: tuple[ElementResult, ...]  # held, and compared by identity
+def _key(path: str, project: Project) -> tuple[object, ...]:
+    return (path, *(getattr(project, f) for f in BASE_FIELDS))
 
-    def same(self, other: "_Key") -> bool:
-        return (
-            self.path == other.path
-            and self.model_revision == other.model_revision
-            and self.results is other.results
-        )
+
+def _same(one: tuple[object, ...], other: tuple[object, ...]) -> bool:
+    return one[0] == other[0] and all(
+        a is b or a == b for a, b in zip(one[1:], other[1:], strict=True)
+    )
 
 
 class CatalogCache:
@@ -72,15 +80,22 @@ class CatalogCache:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._key: _Key | None = None
+        self._key: tuple[object, ...] | None = None
         self._catalog: DrawingCatalog | None = None
 
-    def catalog(self, path: str, model_revision: int, project: Project) -> DrawingCatalog:
-        key = _Key(path, model_revision, project.results)
+    def catalog(self, path: str, project: Project) -> DrawingCatalog:
+        key = _key(path, project)
         with self._lock:
-            if self._catalog is None or self._key is None or not self._key.same(key):
+            if self._catalog is None or self._key is None or not _same(self._key, key):
                 self._catalog, self._key = DrawingCatalog(project), key
             return self._catalog
+
+    def peek(self, path: str, project: Project) -> DrawingCatalog | None:
+        """The catalog of this state if it is built already (never builds one)."""
+        with self._lock:
+            if self._key is not None and _same(self._key, _key(path, project)):
+                return self._catalog
+            return None
 
     def clear(self) -> None:
         with self._lock:

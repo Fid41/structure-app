@@ -162,6 +162,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -789,6 +794,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -1501,6 +1511,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -2287,6 +2302,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [],
           "underlays": [],
           "view": {
@@ -3310,6 +3330,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D1",
@@ -4527,6 +4552,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D2",
@@ -5662,6 +5692,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D2",
@@ -6789,6 +6824,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D2",
@@ -7913,6 +7953,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D2",
@@ -9035,6 +9080,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D2",
@@ -10157,6 +10207,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D2",
@@ -11279,6 +11334,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D2",
@@ -12399,6 +12459,11 @@
           "results": [],
           "overrides": [],
           "drawing_edits": [],
+          "title_block": {
+            "company": "",
+            "drawn_by": "",
+            "checked_by": ""
+          },
           "underlay_drawings": [
             {
               "id": "D2",

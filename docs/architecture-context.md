@@ -65,7 +65,8 @@ Project
  ├─ loads: [LoadCase], user-selected load types, area/line/point loads
  ├─ results: per element → { analysis, design, calc_trace[], status, input_hash }
  ├─ overrides: [{ element_id, field, value, reason, user, timestamp }]
- └─ drawing_edits: per element → parametric adjustments
+ ├─ drawing_edits: per drawing ("beam:B1+B2") → label and dimension moves, engineer notes, title fields
+ └─ title_block: company, drawn by, checked by (one per project)
 ```
 
 **Element status:** `not_designed | pass | fail | out_of_date | override_fail`

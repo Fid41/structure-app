@@ -4,6 +4,7 @@ The 4-storey building (`fixtures/building_4storey.py`) with a soil and a pad und
 its 9 columns; totals are the takedown's (checked against the hand takedown there).
 """
 
+import sqlite3
 import time
 import zlib
 from pathlib import Path
@@ -197,8 +198,19 @@ def test_trace_route_returns_the_run_hash_and_marks_it_out_of_date(
 
 
 def test_a_file_before_schema_3_opens_with_no_traces(building: Project, tmp_path: Path) -> None:
-    path = saved(tmp_path, building, MIGRATIONS[:2])
-    session = opened(path)  # migrated to schema 3 on open
+    path = saved(tmp_path, building)
+    conn = sqlite3.connect(path, isolation_level=None)
+    try:  # as a schema 2 file looks: no traces, element-keyed drawing edits (before 6.4b)
+        conn.execute("DROP TABLE traces")
+        conn.execute("DROP TABLE drawing_edits")
+        conn.execute(
+            "CREATE TABLE drawing_edits (element_id TEXT PRIMARY KEY, position INTEGER NOT NULL,"
+            " data TEXT NOT NULL)"
+        )
+        conn.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version'")
+    finally:
+        conn.close()
+    session = opened(path)  # migrated to the latest schema on open
     assert session.trace(column(building, 0, 0)) is None
     session.apply_run(analysis_output(building, BS))
     session.close()

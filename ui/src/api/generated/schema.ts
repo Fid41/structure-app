@@ -1327,6 +1327,18 @@ export interface components {
              */
             type: "add_column";
         };
+        /** AddDrawingNote */
+        AddDrawingNote: {
+            /** Drawing Id */
+            drawing_id: string;
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_drawing_note";
+        };
         /**
          * AddFoundation
          * @description Pad: one column (several columns give one pad each, in one command); combined: two
@@ -2607,6 +2619,18 @@ export interface components {
              */
             wall_thickness_mm: number;
         };
+        /** DeleteDrawingNote */
+        DeleteDrawingNote: {
+            /** Drawing Id */
+            drawing_id: string;
+            /** Note Id */
+            note_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "delete_drawing_note";
+        };
         /**
          * DeleteElements
          * @description Delete elements with their dependents; `dry_run` only lists what would go.
@@ -2703,8 +2727,29 @@ export interface components {
             /** Shear Plot */
             shear_plot: components["schemas"]["ShearPointOut"][];
         };
+        /**
+         * DimensionMove
+         * @description A dimension line moved further out (`offset_mm`, paper mm) and its figure shifted
+         *     along the line (`along_mm`).
+         */
+        DimensionMove: {
+            /**
+             * Along Mm
+             * @default 0
+             */
+            along_mm: number;
+            /** Item Id */
+            item_id: string;
+            /**
+             * Offset Mm
+             * @default 0
+             */
+            offset_mm: number;
+        };
         /** DimensionOut */
         DimensionOut: {
+            /** Clash */
+            clash: boolean;
             /** Height Mm */
             height_mm: number;
             /** Id */
@@ -2719,6 +2764,8 @@ export interface components {
                 number,
                 number
             ][];
+            /** Moved */
+            moved: boolean;
             /** Text */
             text: string;
             /** Text Angle Deg */
@@ -2776,12 +2823,30 @@ export interface components {
         };
         /** DrawingEdit */
         DrawingEdit: {
-            /** Edits */
-            edits?: {
-                [key: string]: components["schemas"]["JsonValue"];
-            };
-            /** Element Id */
-            element_id: string;
+            /**
+             * Dimensions
+             * @default []
+             */
+            dimensions: components["schemas"]["DimensionMove"][];
+            /** Drawing Id */
+            drawing_id: string;
+            /**
+             * Labels
+             * @default []
+             */
+            labels: components["schemas"]["LabelMove"][];
+            /**
+             * Members
+             * @default []
+             */
+            members: string[];
+            /**
+             * Notes
+             * @default []
+             */
+            notes: components["schemas"]["DrawingNote"][];
+            /** @default {} */
+            title: components["schemas"]["TitleOverrides"];
         };
         /** DrawingHeadOut */
         DrawingHeadOut: {
@@ -2810,10 +2875,21 @@ export interface components {
             /** Drawings */
             drawings: components["schemas"]["DrawingHeadOut"][];
         };
+        /** DrawingNote */
+        DrawingNote: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
         /** DrawingOut */
         DrawingOut: {
             /** Bar Key */
             bar_key: components["schemas"]["BarKeyOut"][];
+            /** Dimension Moves */
+            dimension_moves: components["schemas"]["DimensionMove"][];
+            /** Engineer Notes */
+            engineer_notes: components["schemas"]["NoteOut"][];
             /** Id */
             id: string;
             /**
@@ -2821,6 +2897,8 @@ export interface components {
              * @enum {string}
              */
             kind: "beam" | "slab" | "column" | "foundation";
+            /** Label Moves */
+            label_moves: components["schemas"]["LabelMove"][];
             /** Members */
             members: string[];
             /** Notes */
@@ -2833,6 +2911,7 @@ export interface components {
             reason: string;
             /** Title */
             title: string;
+            title_block: components["schemas"]["TitleOut"];
             /** Title Lines */
             title_lines: string[];
             /** Views */
@@ -2896,6 +2975,20 @@ export interface components {
             condition: "continuous" | "discontinuous";
             /** Member Id */
             member_id: string;
+        };
+        /** EditDrawingNote */
+        EditDrawingNote: {
+            /** Drawing Id */
+            drawing_id: string;
+            /** Note Id */
+            note_id: string;
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "edit_drawing_note";
         };
         /** EditLoads */
         EditLoads: {
@@ -3638,6 +3731,19 @@ export interface components {
             written: number;
         };
         JsonValue: unknown;
+        /**
+         * LabelMove
+         * @description A bar label moved `dx`, `dy` (paper mm) from where the engine placed it; its leader
+         *     stays on the bar.
+         */
+        LabelMove: {
+            /** Dx Mm */
+            dx_mm: number;
+            /** Dy Mm */
+            dy_mm: number;
+            /** Item Id */
+            item_id: string;
+        };
         /** LayerOut */
         LayerOut: {
             /** Entity Count */
@@ -3949,6 +4055,44 @@ export interface components {
              */
             type: "move_column";
         };
+        /** MoveDrawingDimension */
+        MoveDrawingDimension: {
+            /**
+             * Along Mm
+             * @default 0
+             */
+            along_mm: number;
+            /** Drawing Id */
+            drawing_id: string;
+            /** Item Id */
+            item_id: string;
+            /**
+             * Offset Mm
+             * @default 0
+             */
+            offset_mm: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "move_drawing_dimension";
+        };
+        /** MoveDrawingLabel */
+        MoveDrawingLabel: {
+            /** Drawing Id */
+            drawing_id: string;
+            /** Dx Mm */
+            dx_mm: number;
+            /** Dy Mm */
+            dy_mm: number;
+            /** Item Id */
+            item_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "move_drawing_label";
+        };
         /**
          * NextLabels
          * @description Suggested label for the next line on each axis; None when there is none.
@@ -3980,6 +4124,13 @@ export interface components {
             x_mm: number;
             /** Y Mm */
             y_mm: number;
+        };
+        /** NoteOut */
+        NoteOut: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
         };
         /** OpenProjectRequest */
         OpenProjectRequest: {
@@ -4368,6 +4519,14 @@ export interface components {
              */
             storeys: components["schemas"]["Storey"][];
             /**
+             * @default {
+             *       "checked_by": "",
+             *       "company": "",
+             *       "drawn_by": ""
+             *     }
+             */
+            title_block: components["schemas"]["TitleBlock"];
+            /**
              * Underlay Drawings
              * @default []
              */
@@ -4709,6 +4868,18 @@ export interface components {
             backups: components["schemas"]["BackupOut"][];
             lock: components["schemas"]["LockState"];
         };
+        /** ResetDrawingItem */
+        ResetDrawingItem: {
+            /** Drawing Id */
+            drawing_id: string;
+            /** Item Id */
+            item_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "reset_drawing_item";
+        };
         /**
          * RotateColumns
          * @description Turn columns by 90° anticlockwise.
@@ -4783,6 +4954,27 @@ export interface components {
              */
             unit: "kN·m" | "kN";
         };
+        /**
+         * SetDrawingTitle
+         * @description Only the fields sent change; null puts back the generated value.
+         */
+        SetDrawingTitle: {
+            /** Date */
+            date?: string | null;
+            /** Drawing Id */
+            drawing_id: string;
+            /** Number */
+            number?: string | null;
+            /** Revision */
+            revision?: string | null;
+            /** Title */
+            title?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_drawing_title";
+        };
         /** SetLoadTypes */
         SetLoadTypes: {
             /** Selected */
@@ -4808,6 +5000,32 @@ export interface components {
              */
             type: "set_property";
             value: components["schemas"]["JsonValue"];
+        };
+        /**
+         * SetTitleBlock
+         * @description Only the fields sent change.
+         */
+        SetTitleBlock: {
+            /**
+             * Checked By
+             * @default
+             */
+            checked_by: string;
+            /**
+             * Company
+             * @default
+             */
+            company: string;
+            /**
+             * Drawn By
+             * @default
+             */
+            drawn_by: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_title_block";
         };
         /** SettingsResponse */
         SettingsResponse: {
@@ -5370,6 +5588,8 @@ export interface components {
              * @enum {string}
              */
             layer: "concrete" | "outline" | "grid" | "bar" | "link" | "dimension" | "leader" | "text";
+            /** Moved */
+            moved: boolean;
             /** Text */
             text: string;
             /**
@@ -5379,6 +5599,64 @@ export interface components {
             type: "text";
             /** Width Mm */
             width_mm: number;
+        };
+        /**
+         * TitleBlock
+         * @description One title block per project (company and names); not part of any design.
+         */
+        TitleBlock: {
+            /**
+             * Checked By
+             * @default
+             */
+            checked_by: string;
+            /**
+             * Company
+             * @default
+             */
+            company: string;
+            /**
+             * Drawn By
+             * @default
+             */
+            drawn_by: string;
+        };
+        /**
+         * TitleOut
+         * @description The drawing's title block: per-drawing fields (engineer's or generated; `edited` names
+         *     those the engineer set) and the project's block.
+         */
+        TitleOut: {
+            /** Checked By */
+            checked_by: string;
+            /** Company */
+            company: string;
+            /** Date */
+            date: string;
+            /** Drawn By */
+            drawn_by: string;
+            /** Edited */
+            edited: string[];
+            /** Number */
+            number: string;
+            /** Revision */
+            revision: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * TitleOverrides
+         * @description Per-drawing title block fields; None = the generated value.
+         */
+        TitleOverrides: {
+            /** Date */
+            date?: string | null;
+            /** Number */
+            number?: string | null;
+            /** Revision */
+            revision?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /** TraceResponse */
         TraceResponse: {
@@ -5938,7 +6216,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["CombinePads"] | components["schemas"]["UseStrap"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"];
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["CombinePads"] | components["schemas"]["UseStrap"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"] | components["schemas"]["MoveDrawingLabel"] | components["schemas"]["MoveDrawingDimension"] | components["schemas"]["ResetDrawingItem"] | components["schemas"]["AddDrawingNote"] | components["schemas"]["EditDrawingNote"] | components["schemas"]["DeleteDrawingNote"] | components["schemas"]["SetDrawingTitle"] | components["schemas"]["SetTitleBlock"];
             };
         };
         responses: {

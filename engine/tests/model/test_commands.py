@@ -300,7 +300,8 @@ def test_delete_removes_dependents_and_everything_attached() -> None:
     assert [a.id for a in project.loads.applied] == ["L3", "L4"]
     assert [r.element_id for r in project.results] == ["C1"]
     assert project.overrides == ()  # O1 on B1, O2 on S1
-    assert project.drawing_edits == ()
+    # drawing edits are keyed by drawing (6.4b): a delete leaves them; the drawing drops them
+    assert project.drawing_edits == full_project().drawing_edits
     assert [n.id for n in project.nodes] == ["N1", "N2", "N3", "N4"]  # all still used
 
 

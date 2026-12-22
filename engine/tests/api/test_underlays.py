@@ -609,7 +609,7 @@ def test_version_1_file_opens_and_is_saved_as_the_latest_version(tmp_path: Path,
     assert post(client, "close").status_code == 200
     conn = sqlite3.connect(path)
     try:
-        assert schema_version(conn) == LATEST_SCHEMA_VERSION == 3
+        assert schema_version(conn) == LATEST_SCHEMA_VERSION == 4
     finally:
         conn.close()
 

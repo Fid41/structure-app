@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 from engine.model.elements import AllowableBasis, BeamFlange, FoundationType, SlabType
 
+from .drawing_edit_schemas import DrawingCommand
 from .grids_storeys_schemas import ModelResponse
 from .loads_schemas import LoadCommand, PresetPreviewOut
 
@@ -255,7 +256,8 @@ Command = Annotated[
     | EditSoil
     | DeleteSoil
     | CopyStorey
-    | LoadCommand,
+    | LoadCommand
+    | DrawingCommand,
     Field(discriminator="type"),
 ]
 

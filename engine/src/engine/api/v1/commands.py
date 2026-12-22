@@ -45,6 +45,8 @@ from .commands_schemas import (
     SkippedOut,
     UseStrap,
 )
+from .drawing_edit_schemas import DrawingCommand
+from .drawings import run_drawing_command
 from .grids_storeys import model_view
 from .loads import reapply_preview, run_load_command
 from .loads_schemas import PresetPreviewOut, ReapplyPreset
@@ -169,6 +171,7 @@ def _run(project: Project, body: Command) -> cmd.Applied:
         case CopyStorey():  # handled with its report in post_command
             raise AssertionError("copy_storey is not a plain command")
         case _:
+            assert not isinstance(body, DrawingCommand)
             return run_load_command(project, body)
 
 
@@ -194,6 +197,8 @@ def _message(error: ValidationError) -> str:
 @router.post("/commands")
 def post_command(body: Command, request: Request) -> CommandResponse:
     """Apply one editing command to the open project (undoable)."""
+    if isinstance(body, DrawingCommand):  # needs the drawing catalog, built outside the lock
+        return run_drawing_command(body, request)
     session = session_of(request)
 
     def run() -> CommandResponse:

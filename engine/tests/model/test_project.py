@@ -127,9 +127,18 @@ def test_load_references_are_checked() -> None:
         with_changes(loads={**loads, "applied": (*loads["applied"], bad_target)})
 
 
-def test_results_overrides_and_edits_must_name_an_element() -> None:
+def test_drawing_edits_one_per_drawing_and_each_item_once() -> None:
+    edit = full_project().model_dump()["drawing_edits"][0]
+    with pytest.raises(ValidationError, match="duplicate drawing edit"):
+        with_changes(drawing_edits=(edit, edit))
+    twice = {**edit, "labels": [*edit["labels"], *edit["labels"]]}
+    with pytest.raises(ValidationError, match="beam:B1\\+B2: a label is edited twice"):
+        with_changes(drawing_edits=(twice,))
+
+
+def test_results_and_overrides_must_name_an_element() -> None:
     data = full_project().model_dump()
-    for field in ("results", "drawing_edits", "overrides"):
+    for field in ("results", "overrides"):
         orphan = {**data[field][0], "element_id": "X9"}
         if field == "overrides":
             orphan["id"] = "O9"

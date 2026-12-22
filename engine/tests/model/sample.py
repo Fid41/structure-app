@@ -4,6 +4,14 @@ from datetime import UTC, datetime, timedelta, timezone
 
 from engine.codes.bs8110.edition import BS8110Edition
 from engine.codes.ec2.settings import CombinationRule, EC2NationalAnnex
+from engine.model.drawing_edits import (
+    DimensionMove,
+    DrawingEdit,
+    DrawingNote,
+    LabelMove,
+    TitleBlock,
+    TitleOverrides,
+)
 from engine.model.elements import Beam, BeamFlange, Column, Foundation, Slab, SoilProfile, Wall
 from engine.model.geometry import Grid, GridLine, GridLineRef, Node, Storey
 from engine.model.loads import (
@@ -17,7 +25,6 @@ from engine.model.loads import (
     WallLoadInputs,
 )
 from engine.model.project import (
-    DrawingEdit,
     ElementResult,
     Override,
     Project,
@@ -180,7 +187,14 @@ def full_project() -> Project:
         ),
     )
     drawing_edits = (
-        DrawingEdit(element_id="B1", edits={"label_offset": [10.5, -4], "notes": "See GA"}),
+        DrawingEdit(
+            drawing_id="beam:B1+B2",
+            members=("B1+B2",),
+            labels=(LabelMove(item_id="label:span1:bottom:1", dx_mm=10.5, dy_mm=-4.0),),
+            dimensions=(DimensionMove(item_id="dim:span1", offset_mm=5.0, along_mm=-12.0),),
+            notes=(DrawingNote(id="N1", text="See GA"),),
+            title=TitleOverrides(number="S-101", revision="P2"),
+        ),
     )
     return Project(
         meta=ProjectMeta(created=CREATED, modified=CREATED, app_version="0.1.0"),
@@ -194,5 +208,6 @@ def full_project() -> Project:
         results=results,
         overrides=overrides,
         drawing_edits=drawing_edits,
+        title_block=TitleBlock(company="Metta Tech", drawn_by="A. Engineer"),
         view=ViewSettings(hidden_grid_ids=("G2",)),
     )

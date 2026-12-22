@@ -719,7 +719,6 @@ def delete_elements(project: Project, element_ids: Sequence[str]) -> Applied:
             "loads": loads,
             "results": tuple(r for r in project.results if r.element_id not in gone),
             "overrides": tuple(o for o in project.overrides if o.element_id not in gone),
-            "drawing_edits": tuple(d for d in project.drawing_edits if d.element_id not in gone),
         }
     )
     what = ", ".join(preview.elements)

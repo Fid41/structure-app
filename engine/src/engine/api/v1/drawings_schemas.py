@@ -23,6 +23,13 @@ from engine.drawings.scene import (
     text_ascent_descent_mm,
     text_width_mm,
 )
+from engine.model.drawing_edits import (
+    DimensionMove,
+    DrawingEdit,
+    LabelMove,
+    TitleBlock,
+    TitleOverrides,
+)
 
 _DECIMALS = 2  # paper mm
 
@@ -66,6 +73,7 @@ class TextOut(BaseModel):
     ascent_mm: float  # the PDF font's ascent above the baseline at height_mm
     descent_mm: float  # and its descent below it (positive)
     clash: bool  # a label with no clear place, put at its bar where it clashes: highlight it
+    moved: bool  # moved by the engineer (6.4b)
 
 
 class DimensionOut(BaseModel):
@@ -81,6 +89,8 @@ class DimensionOut(BaseModel):
     text_width_mm: float
     text_ascent_mm: float
     text_descent_mm: float
+    moved: bool  # line or figure moved by the engineer (6.4b); the value never changes
+    clash: bool  # the moved figure clashes: highlight it
 
 
 class LeaderOut(BaseModel):
@@ -135,15 +145,40 @@ class DrawingListOut(BaseModel):
     drawings: list[DrawingHeadOut]
 
 
+class NoteOut(BaseModel):
+    id: str
+    text: str
+
+
+class TitleOut(BaseModel):
+    """The drawing's title block: per-drawing fields (engineer's or generated; `edited` names
+    those the engineer set) and the project's block."""
+
+    title: str
+    number: str
+    revision: str
+    date: str
+    edited: list[str]
+    company: str
+    drawn_by: str
+    checked_by: str
+
+
 class DrawingOut(DrawingHeadOut):
     title_lines: list[str]
     views: list[ViewOut]
-    notes: list[str]
+    notes: list[str]  # generated, read-only
+    engineer_notes: list[NoteOut]
     warnings: list[str]
     bar_key: list[BarKeyOut]
+    label_moves: list[LabelMove]  # the stored offsets the UI adds a drag to
+    dimension_moves: list[DimensionMove]
+    title_block: TitleOut
 
     @staticmethod
-    def of_drawing(drawing: Drawing) -> "DrawingOut":
+    def of_drawing(
+        drawing: Drawing, edit: DrawingEdit | None = None, block: TitleBlock | None = None
+    ) -> "DrawingOut":
         head = DrawingHeadOut.of(
             DrawingHead(
                 drawing.id, drawing.kind, drawing.title, drawing.members,
@@ -155,9 +190,21 @@ class DrawingOut(DrawingHeadOut):
             title_lines=list(drawing.title_lines),
             views=[_view(v) for v in drawing.views],
             notes=list(drawing.notes),
+            engineer_notes=[NoteOut(id=n.id, text=n.text) for n in edit.notes] if edit else [],
             warnings=list(drawing.warnings),
             bar_key=[BarKeyOut(label=k, full=v) for k, v in drawing.bar_key],
+            label_moves=list(edit.labels) if edit else [],
+            dimension_moves=list(edit.dimensions) if edit else [],
+            title_block=_title(
+                drawing, edit.title if edit else TitleOverrides(), block or TitleBlock()
+            ),
         )
+
+
+def _title(drawing: Drawing, title: TitleOverrides, block: TitleBlock) -> TitleOut:
+    given = title.model_dump(exclude_none=True)
+    generated = {"title": drawing.title, "number": "", "revision": "", "date": ""}
+    return TitleOut(**{**generated, **given}, edited=sorted(given), **block.model_dump())
 
 
 def _view(view: View) -> ViewOut:
@@ -186,7 +233,7 @@ def _item(item: Item) -> PolylineOut | CircleOut | TextOut | DimensionOut | Lead
             id=item.id, layer=item.layer, text=item.text, at=_p(item.at),
             height_mm=item.height_mm, anchor=item.anchor, angle_deg=_r(item.angle_deg),
             width_mm=_r(item.width_mm), ascent_mm=_r(ascent), descent_mm=_r(descent),
-            clash=item.clash,
+            clash=item.clash, moved=item.moved,
         )  # fmt: skip
     if isinstance(item, Dimension):
         ascent, descent = text_ascent_descent_mm(item.height_mm)
@@ -196,7 +243,8 @@ def _item(item: Item) -> PolylineOut | CircleOut | TextOut | DimensionOut | Lead
             ticks=[[_p(q) for q in tick] for tick in item.ticks()],
             text_at=_p(item.text_centre()), text_angle_deg=_r(item.text_angle_deg()),
             text_width_mm=_r(text_width_mm(item.text, item.height_mm)),
-            text_ascent_mm=_r(ascent), text_descent_mm=_r(descent),
+            text_ascent_mm=_r(ascent), text_descent_mm=_r(descent), moved=item.moved,
+            clash=item.clash,
         )  # fmt: skip
     assert isinstance(item, Leader)
     return LeaderOut(id=item.id, layer=item.layer, points=[_p(q) for q in item.points])

@@ -75,10 +75,25 @@ def _traces(conn: sqlite3.Connection) -> None:
         conn.execute(statement)
 
 
+_SCHEMA_V4 = (
+    # Drawing edits keyed by drawing id, not element id (spec 26 step 2, 6.4b); the old
+    # table was never written by the app, so it is replaced, not converted.
+    "DROP TABLE drawing_edits",
+    "CREATE TABLE drawing_edits (drawing_id TEXT PRIMARY KEY, position INTEGER NOT NULL,"
+    " data TEXT NOT NULL)",
+)
+
+
+def _drawing_edits(conn: sqlite3.Connection) -> None:
+    for statement in _SCHEMA_V4:
+        conn.execute(statement)
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(1, "initial schema", _initial_schema),
     Migration(2, "underlays", _underlays),
     Migration(3, "calc traces", _traces),
+    Migration(4, "drawing edits by drawing", _drawing_edits),
 )
 LATEST_SCHEMA_VERSION = MIGRATIONS[-1].version
 

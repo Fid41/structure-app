@@ -21,8 +21,10 @@ from engine.drawings.column import column_drawings
 from engine.drawings.foundation import foundation_drawings
 from engine.drawings.scene import Text
 from engine.drawings.slab import slab_drawings
+from engine.model.drawing_edits import TitleBlock
 from engine.model.elements import Column
-from engine.model.project import Project
+from engine.model.project import Project, revalidated
+from model.sample import full_project
 
 LIST_BOUND_s = 2.0  # measured ~0.8 s for the 4-storey building
 
@@ -89,18 +91,34 @@ def test_a_drawing_is_laid_out_once_and_unknown_ids_raise(catalog: DrawingCatalo
 
 
 def test_one_catalog_per_project_state(building: Project) -> None:
+    """Keyed on the base drawing's inputs: saves, drawing edits and the title block keep it;
+    settings, model edits, design runs and another file rebuild it (6.4b)."""
     cache = CatalogCache()
-    one = cache.catalog("a.mtsd", 3, building)
-    saved = building.model_copy(update={"meta": building.meta})  # as a save: results kept
-    assert cache.catalog("a.mtsd", 3, saved) is one
-    assert cache.catalog("a.mtsd", 4, saved) is not one  # a model edit, undo or redo
-    two = cache.catalog("a.mtsd", 4, saved)
-    rerun = saved.model_copy(update={"results": tuple(list(saved.results))})  # a design run
-    assert cache.catalog("a.mtsd", 4, rerun) is not two
-    three = cache.catalog("a.mtsd", 4, rerun)
-    assert cache.catalog("b.mtsd", 4, rerun) is not three
+    one = cache.catalog("a.mtsd", building)
+    kept = [
+        building.model_copy(update={"meta": building.meta.model_copy()}),  # a save
+        revalidated(building),  # same values, new objects (as every edit's check)
+        building.model_copy(update={"drawing_edits": full_project().drawing_edits}),
+        building.model_copy(update={"title_block": TitleBlock(company="Metta Tech")}),
+    ]
+    for state in kept:
+        assert cache.catalog("a.mtsd", state) is one
+        assert cache.peek("a.mtsd", state) is one
+    covers = building.settings.covers.model_copy(update={"beam_mm": 35.0})
+    rebuilt = [
+        building.model_copy(
+            update={"settings": building.settings.model_copy(update={"covers": covers})}
+        ),
+        building.model_copy(update={"results": building.results[1:]}),  # a design run
+        building.model_copy(update={"elements": building.elements[:-1]}),  # a model edit
+    ]
+    for state in rebuilt:
+        assert cache.peek("a.mtsd", state) is None
+        assert cache.catalog("a.mtsd", state) is not one
+        one = cache.catalog("a.mtsd", building)
+    assert cache.catalog("b.mtsd", building) is not one
     cache.clear()
-    assert cache.catalog("b.mtsd", 4, rerun) is not three
+    assert cache.peek("b.mtsd", building) is None
 
 
 @pytest.mark.timing

@@ -1,0 +1,81 @@
+"""The engineer's edits to member drawings and the project title block (spec 26 step 2, 6.4b).
+
+Edits are keyed by drawing id ("beam:B1+B2") and each moved item by its semantic id, so they
+survive a re-design. They are applied on top of the generated drawing: they never change a
+design, mark nothing out of date and never rebuild the drawings. Dimensions move (line offset,
+figure along the line); their value is never editable. Generated notes stay read-only; the
+engineer adds notes of their own.
+"""
+
+from typing import Self
+
+from pydantic import model_validator
+
+from engine.model.base import Finite, Frozen, Id, Text
+
+
+class LabelMove(Frozen):
+    """A bar label moved `dx`, `dy` (paper mm) from where the engine placed it; its leader
+    stays on the bar."""
+
+    item_id: Text
+    dx_mm: Finite
+    dy_mm: Finite
+
+
+class DimensionMove(Frozen):
+    """A dimension line moved further out (`offset_mm`, paper mm) and its figure shifted
+    along the line (`along_mm`)."""
+
+    item_id: Text
+    offset_mm: Finite = 0.0
+    along_mm: Finite = 0.0
+
+
+class DrawingNote(Frozen):
+    id: Id
+    text: Text
+
+
+class TitleOverrides(Frozen):
+    """Per-drawing title block fields; None = the generated value."""
+
+    title: Text | None = None
+    number: Text | None = None
+    revision: Text | None = None
+    date: Text | None = None
+
+
+class DrawingEdit(Frozen):
+    drawing_id: Id
+    # The drawing's members when last edited: a drawing split off this group inherits the
+    # moves whose items it still has.
+    members: tuple[Text, ...] = ()
+    labels: tuple[LabelMove, ...] = ()
+    dimensions: tuple[DimensionMove, ...] = ()
+    notes: tuple[DrawingNote, ...] = ()
+    title: TitleOverrides = TitleOverrides()
+
+    @model_validator(mode="after")
+    def _unique_items(self) -> Self:
+        for what, ids in (
+            ("label", [m.item_id for m in self.labels]),
+            ("dimension", [m.item_id for m in self.dimensions]),
+            ("note", [n.id for n in self.notes]),
+        ):
+            if len(set(ids)) != len(ids):
+                raise ValueError(f"{self.drawing_id}: a {what} is edited twice")
+        return self
+
+    def is_empty(self) -> bool:
+        return not (self.labels or self.dimensions or self.notes) and (
+            self.title == TitleOverrides()
+        )
+
+
+class TitleBlock(Frozen):
+    """One title block per project (company and names); not part of any design."""
+
+    company: Text = ""
+    drawn_by: Text = ""
+    checked_by: Text = ""

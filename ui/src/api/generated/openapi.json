@@ -270,6 +270,32 @@
         "title": "AddColumn",
         "type": "object"
       },
+      "AddDrawingNote": {
+        "additionalProperties": false,
+        "properties": {
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 200,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "add_drawing_note",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id",
+          "text"
+        ],
+        "title": "AddDrawingNote",
+        "type": "object"
+      },
       "AddFoundation": {
         "additionalProperties": false,
         "description": "Pad: one column (several columns give one pad each, in one command); combined: two\ncolumns; strip: walls.",
@@ -3248,6 +3274,31 @@
         "title": "DefaultSizes",
         "type": "object"
       },
+      "DeleteDrawingNote": {
+        "additionalProperties": false,
+        "properties": {
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "note_id": {
+            "title": "Note Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "delete_drawing_note",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id",
+          "note_id"
+        ],
+        "title": "DeleteDrawingNote",
+        "type": "object"
+      },
       "DeleteElements": {
         "additionalProperties": false,
         "description": "Delete elements with their dependents; `dry_run` only lists what would go.",
@@ -3485,8 +3536,38 @@
         "title": "DiagramSpanOut",
         "type": "object"
       },
+      "DimensionMove": {
+        "additionalProperties": false,
+        "description": "A dimension line moved further out (`offset_mm`, paper mm) and its figure shifted\nalong the line (`along_mm`).",
+        "properties": {
+          "along_mm": {
+            "default": 0.0,
+            "title": "Along Mm",
+            "type": "number"
+          },
+          "item_id": {
+            "maxLength": 200,
+            "title": "Item Id",
+            "type": "string"
+          },
+          "offset_mm": {
+            "default": 0.0,
+            "title": "Offset Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "item_id"
+        ],
+        "title": "DimensionMove",
+        "type": "object"
+      },
       "DimensionOut": {
         "properties": {
+          "clash": {
+            "title": "Clash",
+            "type": "boolean"
+          },
           "height_mm": {
             "title": "Height Mm",
             "type": "number"
@@ -3525,6 +3606,10 @@
             },
             "title": "Line",
             "type": "array"
+          },
+          "moved": {
+            "title": "Moved",
+            "type": "boolean"
           },
           "text": {
             "title": "Text",
@@ -3598,7 +3683,9 @@
           "text_angle_deg",
           "text_width_mm",
           "text_ascent_mm",
-          "text_descent_mm"
+          "text_descent_mm",
+          "moved",
+          "clash"
         ],
         "title": "DimensionOut",
         "type": "object"
@@ -3667,23 +3754,53 @@
       "DrawingEdit": {
         "additionalProperties": false,
         "properties": {
-          "edits": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue"
+          "dimensions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DimensionMove"
             },
-            "title": "Edits",
-            "type": "object"
+            "title": "Dimensions",
+            "type": "array"
           },
-          "element_id": {
+          "drawing_id": {
             "maxLength": 64,
             "minLength": 1,
             "pattern": "^\\S+$",
-            "title": "Element Id",
+            "title": "Drawing Id",
             "type": "string"
+          },
+          "labels": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LabelMove"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "members": {
+            "default": [],
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "notes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DrawingNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitleOverrides",
+            "default": {}
           }
         },
         "required": [
-          "element_id"
+          "drawing_id"
         ],
         "title": "DrawingEdit",
         "type": "object"
@@ -3761,6 +3878,29 @@
         "title": "DrawingListOut",
         "type": "object"
       },
+      "DrawingNote": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 200,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "DrawingNote",
+        "type": "object"
+      },
       "DrawingOut": {
         "properties": {
           "bar_key": {
@@ -3768,6 +3908,20 @@
               "$ref": "#/components/schemas/BarKeyOut"
             },
             "title": "Bar Key",
+            "type": "array"
+          },
+          "dimension_moves": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionMove"
+            },
+            "title": "Dimension Moves",
+            "type": "array"
+          },
+          "engineer_notes": {
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Engineer Notes",
             "type": "array"
           },
           "id": {
@@ -3783,6 +3937,13 @@
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "label_moves": {
+            "items": {
+              "$ref": "#/components/schemas/LabelMove"
+            },
+            "title": "Label Moves",
+            "type": "array"
           },
           "members": {
             "items": {
@@ -3813,6 +3974,9 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "title_block": {
+            "$ref": "#/components/schemas/TitleOut"
           },
           "title_lines": {
             "items": {
@@ -3847,8 +4011,12 @@
           "title_lines",
           "views",
           "notes",
+          "engineer_notes",
           "warnings",
-          "bar_key"
+          "bar_key",
+          "label_moves",
+          "dimension_moves",
+          "title_block"
         ],
         "title": "DrawingOut",
         "type": "object"
@@ -3955,6 +4123,37 @@
           "condition"
         ],
         "title": "EdgeOverride",
+        "type": "object"
+      },
+      "EditDrawingNote": {
+        "additionalProperties": false,
+        "properties": {
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "note_id": {
+            "title": "Note Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 200,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "edit_drawing_note",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id",
+          "note_id",
+          "text"
+        ],
+        "title": "EditDrawingNote",
         "type": "object"
       },
       "EditLoads": {
@@ -6023,6 +6222,32 @@
         "type": "object"
       },
       "JsonValue": {},
+      "LabelMove": {
+        "additionalProperties": false,
+        "description": "A bar label moved `dx`, `dy` (paper mm) from where the engine placed it; its leader\nstays on the bar.",
+        "properties": {
+          "dx_mm": {
+            "title": "Dx Mm",
+            "type": "number"
+          },
+          "dy_mm": {
+            "title": "Dy Mm",
+            "type": "number"
+          },
+          "item_id": {
+            "maxLength": 200,
+            "title": "Item Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "dx_mm",
+          "dy_mm"
+        ],
+        "title": "LabelMove",
+        "type": "object"
+      },
       "LayerOut": {
         "properties": {
           "entity_count": {
@@ -6960,6 +7185,76 @@
         "title": "MoveColumn",
         "type": "object"
       },
+      "MoveDrawingDimension": {
+        "additionalProperties": false,
+        "properties": {
+          "along_mm": {
+            "default": 0.0,
+            "title": "Along Mm",
+            "type": "number"
+          },
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "offset_mm": {
+            "default": 0.0,
+            "title": "Offset Mm",
+            "type": "number"
+          },
+          "type": {
+            "const": "move_drawing_dimension",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id",
+          "item_id"
+        ],
+        "title": "MoveDrawingDimension",
+        "type": "object"
+      },
+      "MoveDrawingLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "dx_mm": {
+            "title": "Dx Mm",
+            "type": "number"
+          },
+          "dy_mm": {
+            "title": "Dy Mm",
+            "type": "number"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "move_drawing_label",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id",
+          "item_id",
+          "dx_mm",
+          "dy_mm"
+        ],
+        "title": "MoveDrawingLabel",
+        "type": "object"
+      },
       "NextLabels": {
         "description": "Suggested label for the next line on each axis; None when there is none.",
         "properties": {
@@ -7027,6 +7322,24 @@
           "y_mm"
         ],
         "title": "Node",
+        "type": "object"
+      },
+      "NoteOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "NoteOut",
         "type": "object"
       },
       "OpenProjectRequest": {
@@ -7891,6 +8204,14 @@
             "title": "Storeys",
             "type": "array"
           },
+          "title_block": {
+            "$ref": "#/components/schemas/TitleBlock",
+            "default": {
+              "checked_by": "",
+              "company": "",
+              "drawn_by": ""
+            }
+          },
           "underlay_drawings": {
             "default": [],
             "items": {
@@ -8624,6 +8945,31 @@
         "title": "RecoveryResponse",
         "type": "object"
       },
+      "ResetDrawingItem": {
+        "additionalProperties": false,
+        "properties": {
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "reset_drawing_item",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id",
+          "item_id"
+        ],
+        "title": "ResetDrawingItem",
+        "type": "object"
+      },
       "RotateColumns": {
         "additionalProperties": false,
         "description": "Turn columns by 90° anticlockwise.",
@@ -8780,6 +9126,75 @@
         "title": "SectionOut",
         "type": "object"
       },
+      "SetDrawingTitle": {
+        "additionalProperties": false,
+        "description": "Only the fields sent change; null puts back the generated value.",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "type": {
+            "const": "set_drawing_title",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id"
+        ],
+        "title": "SetDrawingTitle",
+        "type": "object"
+      },
       "SetLoadTypes": {
         "additionalProperties": false,
         "properties": {
@@ -8842,6 +9257,40 @@
           "value"
         ],
         "title": "SetProperty",
+        "type": "object"
+      },
+      "SetTitleBlock": {
+        "additionalProperties": false,
+        "description": "Only the fields sent change.",
+        "properties": {
+          "checked_by": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Checked By",
+            "type": "string"
+          },
+          "company": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Company",
+            "type": "string"
+          },
+          "drawn_by": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Drawn By",
+            "type": "string"
+          },
+          "type": {
+            "const": "set_title_block",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "SetTitleBlock",
         "type": "object"
       },
       "SettingsResponse": {
@@ -10297,6 +10746,10 @@
             "title": "Layer",
             "type": "string"
           },
+          "moved": {
+            "title": "Moved",
+            "type": "boolean"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -10323,9 +10776,144 @@
           "width_mm",
           "ascent_mm",
           "descent_mm",
-          "clash"
+          "clash",
+          "moved"
         ],
         "title": "TextOut",
+        "type": "object"
+      },
+      "TitleBlock": {
+        "additionalProperties": false,
+        "description": "One title block per project (company and names); not part of any design.",
+        "properties": {
+          "checked_by": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Checked By",
+            "type": "string"
+          },
+          "company": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Company",
+            "type": "string"
+          },
+          "drawn_by": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Drawn By",
+            "type": "string"
+          }
+        },
+        "title": "TitleBlock",
+        "type": "object"
+      },
+      "TitleOut": {
+        "description": "The drawing's title block: per-drawing fields (engineer's or generated; `edited` names\nthose the engineer set) and the project's block.",
+        "properties": {
+          "checked_by": {
+            "title": "Checked By",
+            "type": "string"
+          },
+          "company": {
+            "title": "Company",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "drawn_by": {
+            "title": "Drawn By",
+            "type": "string"
+          },
+          "edited": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edited",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "number",
+          "revision",
+          "date",
+          "edited",
+          "company",
+          "drawn_by",
+          "checked_by"
+        ],
+        "title": "TitleOut",
+        "type": "object"
+      },
+      "TitleOverrides": {
+        "additionalProperties": false,
+        "description": "Per-drawing title block fields; None = the generated value.",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "TitleOverrides",
         "type": "object"
       },
       "TraceResponse": {
@@ -11938,6 +12526,7 @@
                     "add_beam": "#/components/schemas/AddBeam",
                     "add_cantilever_slab": "#/components/schemas/AddCantileverSlab",
                     "add_column": "#/components/schemas/AddColumn",
+                    "add_drawing_note": "#/components/schemas/AddDrawingNote",
                     "add_foundation": "#/components/schemas/AddFoundation",
                     "add_line_loads": "#/components/schemas/AddLineLoads",
                     "add_point_load": "#/components/schemas/AddPointLoad",
@@ -11948,18 +12537,25 @@
                     "apply_preset": "#/components/schemas/ApplyPreset",
                     "combine_pads": "#/components/schemas/CombinePads",
                     "copy_storey": "#/components/schemas/CopyStorey",
+                    "delete_drawing_note": "#/components/schemas/DeleteDrawingNote",
                     "delete_elements": "#/components/schemas/DeleteElements",
                     "delete_loads": "#/components/schemas/DeleteLoads",
                     "delete_preset": "#/components/schemas/DeletePreset",
                     "delete_soil": "#/components/schemas/DeleteSoil",
+                    "edit_drawing_note": "#/components/schemas/EditDrawingNote",
                     "edit_loads": "#/components/schemas/EditLoads",
                     "edit_preset": "#/components/schemas/EditPreset",
                     "edit_soil": "#/components/schemas/EditSoil",
                     "move_column": "#/components/schemas/MoveColumn",
+                    "move_drawing_dimension": "#/components/schemas/MoveDrawingDimension",
+                    "move_drawing_label": "#/components/schemas/MoveDrawingLabel",
                     "reapply_preset": "#/components/schemas/ReapplyPreset",
+                    "reset_drawing_item": "#/components/schemas/ResetDrawingItem",
                     "rotate_columns": "#/components/schemas/RotateColumns",
+                    "set_drawing_title": "#/components/schemas/SetDrawingTitle",
                     "set_load_types": "#/components/schemas/SetLoadTypes",
                     "set_property": "#/components/schemas/SetProperty",
+                    "set_title_block": "#/components/schemas/SetTitleBlock",
                     "use_strap": "#/components/schemas/UseStrap"
                   },
                   "propertyName": "type"
@@ -12045,6 +12641,30 @@
                   },
                   {
                     "$ref": "#/components/schemas/ReapplyPreset"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoveDrawingLabel"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoveDrawingDimension"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ResetDrawingItem"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddDrawingNote"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EditDrawingNote"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeleteDrawingNote"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetDrawingTitle"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetTitleBlock"
                   }
                 ],
                 "title": "Body"

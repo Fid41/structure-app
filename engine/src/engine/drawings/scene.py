@@ -79,6 +79,7 @@ class Text:
     layer: Layer = "text"
     type: str = "text"
     clash: bool = False  # placed where it clashes: no clear place was found (highlighted)
+    moved: bool = False  # moved by the engineer (6.4b)
 
     @property
     def width_mm(self) -> float:
@@ -104,6 +105,9 @@ class Dimension:
     height_mm: float = DIMENSION_HEIGHT_mm
     layer: Layer = "dimension"
     type: str = "dimension"
+    along_mm: float = 0.0  # figure shifted along the line by the engineer (6.4b)
+    moved: bool = False
+    clash: bool = False  # the moved figure clashes (highlighted)
 
     def line(self) -> Segment:
         """The dimension line (start and end moved `offset_mm` to the left)."""
@@ -118,8 +122,9 @@ class Dimension:
         """Centre of the figured text: over the middle of the line, on its left side, read
         along it (every renderer places it here)."""
         (a, b), (nx, ny) = self.line(), _left(self.start, self.end)
-        gap = TEXT_GAP_mm + self.height_mm / 2
-        return (a[0] + b[0]) / 2 + nx * gap, (a[1] + b[1]) / 2 + ny * gap
+        gap, (ux, uy) = TEXT_GAP_mm + self.height_mm / 2, (ny, -nx)  # unit along start → end
+        x, y = (a[0] + b[0]) / 2 + nx * gap, (a[1] + b[1]) / 2 + ny * gap
+        return x + ux * self.along_mm, y + uy * self.along_mm
 
     def text_angle_deg(self) -> float:
         """Angle of the figured text, anticlockwise from paper x, turned to read in (-90, 90]."""
@@ -269,12 +274,15 @@ class Drawing:
         return data
 
 
+_UNSET: dict[str, object] = {"clash": False, "moved": False, "along_mm": 0.0}
+
+
 def _rounded(value: object) -> object:
     if isinstance(value, float):
         return round(value, _DECIMALS) + 0.0  # no "-0.0"
     if isinstance(value, dict):
-        return {  # a text's clash flag only where it is set
-            k: _rounded(v) for k, v in value.items() if not (k == "clash" and v is False)
+        return {  # flags and shifts only where they are set
+            k: _rounded(v) for k, v in value.items() if not (k in _UNSET and v == _UNSET[k])
         }
     if isinstance(value, list | tuple):
         return [_rounded(v) for v in value]

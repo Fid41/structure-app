@@ -337,6 +337,7 @@ def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry, trace
                 ("project", _json(project.settings)),
                 ("load_types", load_types),
                 ("view", _json(project.view)),
+                ("title_block", _json(project.title_block)),
                 # the wall-load helper's last inputs (spec 14 step 1b); no row when none
                 *(
                     [("wall_helper", _json(project.loads.wall_helper_last))]
@@ -385,8 +386,8 @@ def _write(conn: sqlite3.Connection, project: Project, geometry: Geometry, trace
             [(o.id, o.element_id, i, _json(o)) for i, o in enumerate(project.overrides)],
         )
         rows(
-            "INSERT INTO drawing_edits (element_id, position, data) VALUES (?, ?, ?)",
-            [(d.element_id, i, _json(d)) for i, d in enumerate(project.drawing_edits)],
+            "INSERT INTO drawing_edits (drawing_id, position, data) VALUES (?, ?, ?)",
+            [(d.drawing_id, i, _json(d)) for i, d in enumerate(project.drawing_edits)],
         )
         rows(
             "INSERT INTO underlay_drawings (id, position, data, geometry) VALUES (?, ?, ?, ?)",
@@ -445,6 +446,8 @@ def _read(conn: sqlite3.Connection, path: Path) -> Project:
             "results": data("results"),
             "overrides": data("overrides"),
             "drawing_edits": data("drawing_edits"),
+            # Files saved before 6.4b have no title block row: the empty block.
+            "title_block": json.loads(settings["title_block"]) if "title_block" in settings else {},
             "underlay_drawings": data("underlay_drawings"),
             "underlays": data("underlays"),
             # Files saved before unit 3.5c have no view row: nothing hidden.

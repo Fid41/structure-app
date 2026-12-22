@@ -14,6 +14,7 @@ from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
 import engine
 from engine.model.base import Finite, Frozen, Id, Text
+from engine.model.drawing_edits import DrawingEdit, TitleBlock
 from engine.model.elements import Beam, Column, Element, Foundation, Slab, SoilProfile, Wall
 from engine.model.geometry import Grid, Node, Storey, stacked_levels_mm
 from engine.model.loads import Loads, PointLoad
@@ -60,11 +61,6 @@ class Override(Frozen):
     timestamp: AwareDatetime
 
 
-class DrawingEdit(Frozen):
-    element_id: Id
-    edits: dict[str, JsonValue] = Field(default_factory=dict)
-
-
 class ViewSettings(Frozen):
     """Display choices saved with the project (unit 3.5c). Never part of a design: changing
     them marks nothing out of date."""
@@ -87,7 +83,8 @@ class Project(Frozen):
     soils: tuple[SoilProfile, ...] = ()
     results: tuple[ElementResult, ...] = ()
     overrides: tuple[Override, ...] = ()
-    drawing_edits: tuple[DrawingEdit, ...] = ()
+    drawing_edits: tuple[DrawingEdit, ...] = ()  # keyed by drawing id (spec 26, 6.4b)
+    title_block: TitleBlock = TitleBlock()
     # Trace-over drawings (spec 11): reference only, never read by analysis or design.
     underlay_drawings: tuple[UnderlayDrawing, ...] = ()
     underlays: tuple[UnderlayPlacement, ...] = ()
@@ -105,7 +102,7 @@ class Project(Frozen):
         _unique("load preset", (p.id for p in self.loads.library))
         _unique("result", (r.element_id for r in self.results))
         _unique("override", (o.id for o in self.overrides))
-        _unique("drawing edit", (d.element_id for d in self.drawing_edits))
+        _unique("drawing edit", (d.drawing_id for d in self.drawing_edits))
         _unique("selected load type", self.loads.selected_types)
         _unique("hidden grid", self.view.hidden_grid_ids)
         _unique("expanded tree node", self.view.tree_expanded or ())
@@ -159,7 +156,6 @@ class Project(Frozen):
         for what, owners in (
             ("result", [r.element_id for r in self.results]),
             ("override", [o.element_id for o in self.overrides]),
-            ("drawing edit", [d.element_id for d in self.drawing_edits]),
         ):
             _known(what, "element", owners, elements.keys())
         return self
