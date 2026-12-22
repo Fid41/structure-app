@@ -152,6 +152,11 @@ class _Storey:
                 return bars
         return None
 
+    def _top_bars(self, slab_id: str, location: str) -> _Bars | None:
+        """Top bars over an edge: its hogging section, else (a panel on the Table 3.13
+        fallback) its nominal top steel there (founder: the continuous-top rule applies)."""
+        return self._section(slab_id, location) or self._extra(slab_id, f"{location}_top")[0]
+
     def _extra(self, slab_id: str, location: str) -> tuple[_Bars | None, float | None]:
         extra = self._design(slab_id).get("extra_steel")
         for x in extra if isinstance(extra, list) else []:
@@ -345,11 +350,11 @@ class _Storey:
     ) -> None:
         e = edges[k]
         other = max(e.across, key=lambda x: x[1])[0]
-        bars = self._section(slab.id, location)
+        bars = self._top_bars(slab.id, location)
         theirs = self._facing(other, slab.id)
         if theirs is not None:
-            if other < slab.id:
-                return  # scheduled with the other slab
+            if other < slab.id and theirs[0] is not None:
+                return  # scheduled with the other slab (it has top bars here too)
             mine = bars
             bars = max(
                 (b for b in (mine, theirs[0]) if b), key=lambda found: found.area, default=None
@@ -389,7 +394,7 @@ class _Storey:
         k = max(facing)[1]
         key = "+".join(edges[k].members) or "side"
         location = self._locations(other).get(key, f"edge_{key}")
-        return self._section(other, location), edges[(k + 1) % 4].length_mm
+        return self._top_bars(other, location), edges[(k + 1) % 4].length_mm
 
     def _nominal_top(
         self, slab: Slab, edges: tuple[SlabEdge, ...], k: int, location: str, key: str

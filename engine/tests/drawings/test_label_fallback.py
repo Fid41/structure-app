@@ -12,6 +12,7 @@ the client and engineer names blanked. Its slab plans refused with "no room for 
 import gzip
 import itertools
 import random
+import re
 from pathlib import Path
 
 import pytest
@@ -22,7 +23,8 @@ from engine.analysis.run_results import output_of, with_designs
 from engine.analysis.takedown import takedown
 from engine.codes import get_code
 from engine.design.slab_designer import design_slabs
-from engine.detailing.bbs import bar_marks
+from engine.detailing.bbs import bar_marks, building_schedule
+from engine.detailing.slab_runs import storey_slab_runs
 from engine.drawings import beam, column, foundation, slab
 from engine.drawings.catalog import DrawingCatalog
 from engine.drawings.placement import LEADER_CAP_mm, mark_only, place_label
@@ -38,6 +40,10 @@ from model.sample import CREATED
 
 FOUNDER = Path(__file__).parents[1] / "fixtures" / "label_crowded_building.json.gz"
 RANDOM_PLANS = 40
+STEP_WARNING = re.compile(
+    r"(?P<full>[^:]+): (?:no clear place; )?shown as (?P<shown>.+?) "
+    r"(?:with a leader longer than 25 mm|where it clashes \(highlighted\))"
+)
 
 
 @pytest.fixture(scope="module")
@@ -45,7 +51,7 @@ def crowded() -> Project:
     return Project.model_validate_json(gzip.decompress(FOUNDER.read_bytes()))
 
 
-def test_the_founders_slab_plans_open_with_the_label_as_its_mark(crowded: Project) -> None:
+def test_the_founders_slab_plans_open_every_label_shown_or_keyed(crowded: Project) -> None:
     catalog = DrawingCatalog(crowded)
     assert not [h.reason for h in catalog.heads if h.reason]
     for head in catalog.heads:  # every drawing of the building opens
@@ -53,17 +59,21 @@ def test_the_founders_slab_plans_open_with_the_label_as_its_mark(crowded: Projec
     for plan in ("slab:S1", "slab:S2"):
         d = catalog.drawing(plan)
         key = dict(d.bar_key)
-        assert key["S05 B1 (2)"] == "16Y10-S05-250 B1"
-        assert (
-            f"16Y10-S05-250 B1: shown as S05 B1 (2) with a leader longer than "
-            f"{LEADER_CAP_mm:g} mm" in d.warnings
-        )
-        texts = {i.text: i for i in d.views[0].items if isinstance(i, Text)}
-        label = texts["S05 B1 (2)"]
-        leader = next(
-            i for i in d.views[0].items if isinstance(i, Leader) and i.id.endswith(label.id[6:])
-        )
-        assert _length(leader) > LEADER_CAP_mm and not label.clash
+        texts = [i for i in d.views[0].items if isinstance(i, Text) and _is_label(i)]
+        assert texts and len(key) > 0
+        for w in d.warnings:  # steps 3 and 4 name a keyed label
+            if m := STEP_WARNING.fullmatch(w):
+                assert key[m["shown"]] == m["full"]
+        assert all(t.text in key for t in texts if t.clash)
+
+
+def test_fallback_panels_keep_their_top_bars_over_continuous_beams(crowded: Project) -> None:
+    """The founder's panels are on the simply supported fallback (EC2: "a restrained-panel
+    condition is not met"); their nominal top bars over continuous beams were dropped from
+    the schedule and the drawings (36 runs). S1's edges B7 and B9 are continuous."""
+    code = get_code(crowded.settings.code, crowded.settings.code_settings())
+    runs = {(x.slab_id, r.location) for x in storey_slab_runs(crowded, code, "S1") for r in x.runs}
+    assert {("S1", "edge_B7"), ("S1", "edge_B9")} <= runs
 
 
 # --- the chain, step by step ---------------------------------------------------------------
@@ -229,6 +239,28 @@ def test_a_one_way_bay_meeting_a_two_way_bay_at_its_short_edge_designs() -> None
     code = get_code(p.settings.code, p.settings.code_settings())
     for builder in slab.slab_builders(p, code, bar_marks(p, code)):
         builder.drawing()
+
+
+def test_top_bars_cross_the_beam_between_a_one_way_and_a_fallback_two_way_bay() -> None:
+    """Founder: S2 (two-way 3000 x 3000, on the Table 3.13 fallback: S1's span across B2 is
+    9000) has nominal top steel Y10 @ 300 at B2. It crosses the beam by the continuous-top
+    rule, l = the longer span across the edge = 9000: half the bars to 0.3l = 2700 and half
+    to max(0.15l, 45 phi) = 1350 from each face (beam 230: face 115 from the centre-line),
+    scheduled once (with S2: S1, the one-way bay, has no top steel there). Clear width
+    3000 - 2 x 115 = 2770 at 300: 10 bars."""
+    p = _plan([0, 3000], [0, 9000, 12000], 175, 2.5, SlabDetailing())
+    code = get_code(p.settings.code, p.settings.code_settings())
+    over_b2 = [
+        (x.slab_id, r.count, r.shape.bar_mm, round(r.x_start_mm), round(r.x_end_mm))
+        for x in storey_slab_runs(p, code, "S")
+        for r in x.runs
+        if r.location == "edge_B2"
+    ]
+    assert sorted(over_b2) == [("S2", 5, 10.0, -2815, 2815), ("S2", 5, 10.0, -1465, 1465)]
+    rows = [
+        r for r in building_schedule(p, code, member_types=["slab"]).rows if "S2" in r.member_ids
+    ]
+    assert sum(r.in_each for r in rows if r.bar_mm == 10.0 and r.shape.code in ("00", "01")) >= 10
 
 
 def test_random_slab_plans_never_raise_a_layout_error() -> None:
