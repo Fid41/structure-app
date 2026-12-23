@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useResultsKey } from "../results/tableParts";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
+import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
+import { DrawingEditsPanel } from "./DrawingEditsPanel";
 import { DrawingSheet } from "./DrawingSheet";
 import { shownId, useDrawingsStore, type DrawingHead } from "./drawingsStore";
 
@@ -19,14 +21,12 @@ export function DrawingsPage() {
   const { list, openId, drawing, refused, label, load, open, pickLabel } = useDrawingsStore();
   const selected = useSelectionStore((s) => s.selectedIds);
   const select = useSelectionStore((s) => s.select);
+  const command = useGridsStoreysStore((s) => s.command);
   useEffect(() => load(resultsKey), [load, resultsKey]);
 
   const chosen = new Set(selectedOfKind(selected, "element"));
   const shown = shownId(list, openId);
   const head = list?.drawings.find((d) => d.id === shown);
-  const picked = drawing?.views.flatMap((v) => v.items).find((i) => i.id === label);
-  const pickedText = picked?.type === "text" ? picked.text : null;
-  const keyed = drawing?.bar_key.find((k) => k.label === pickedText);
 
   return (
     <section aria-label="Member drawings" className="flex min-h-0 flex-1">
@@ -109,20 +109,12 @@ export function DrawingsPage() {
             {head ? "Drawing not available" : "Drawings not available"}: {refused}
           </p>
         )}
-        {drawing && !refused && <DrawingSheet drawing={drawing} label={label} onPick={pickLabel} />}
-        {drawing && pickedText && (
-          <p aria-label="Picked label" className="font-mono text-sm">
-            {pickedText}
-            {keyed && ` = ${keyed.full}`}
-          </p>
+        {drawing && !refused && (
+          <DrawingSheet drawing={drawing} label={label} onPick={pickLabel} onMove={command} />
         )}
+        {drawing && !refused && <DrawingEditsPanel drawing={drawing} picked={label} />}
         {drawing && (
           <div className="flex max-h-40 flex-wrap gap-6 overflow-auto text-xs">
-            <ol aria-label="Notes" className="list-decimal pl-5">
-              {drawing.notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ol>
             {drawing.bar_key.length > 0 && (
               <dl aria-label="Bar key" className="grid grid-cols-2 gap-x-3 font-mono">
                 {drawing.bar_key.map((k) => (

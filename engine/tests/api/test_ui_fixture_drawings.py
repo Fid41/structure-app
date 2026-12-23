@@ -5,6 +5,10 @@ a slab; Validate, Design J1), then the drawings: the list, a beam elevation and 
 slab plan, a pad; B1 deepened (every drawing of B1 out of date); then a column C5 and a beam
 B5 continuing B1's line without a design: the list still lists every drawing, B1's line
 refuses with the engine's reason and the others open with provisional marks (founder).
+Unit 6.4b-2, before B1 is deepened: B1's bottom-bar label dragged onto a dimension figure
+(clash), the span dimension dragged, the label reset, a note added, edited and deleted, the
+drawing number and the project's company set; each edit followed by the list and the beam, as
+the viewer reads them again.
 
 Regenerate after an intended engine change:
     UPDATE_UI_FIXTURES=1 pytest tests/api/test_ui_fixture_drawings.py
@@ -40,6 +44,74 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
     ("drawing-beam", "GET", one("beam:B1"), None, 200),
     ("drawing-slab", "GET", one("slab:S1"), None, 200),
     ("drawing-pad", "GET", one("foundation:F1"), None, 200),
+    *(
+        step
+        for name, body in [
+            (
+                "move-label",
+                {
+                    "type": "move_drawing_label",
+                    "drawing_id": "beam:B1",
+                    "item_id": "label:span1:bottom:1",
+                    "dx_mm": 0.0,
+                    "dy_mm": -3.0,
+                },
+            ),
+            (
+                "move-dimension",
+                {
+                    "type": "move_drawing_dimension",
+                    "drawing_id": "beam:B1",
+                    "item_id": "dim:span1",
+                    "offset_mm": -2.0,
+                    "along_mm": 6.0,
+                },
+            ),
+            (
+                "reset-label",
+                {
+                    "type": "reset_drawing_item",
+                    "drawing_id": "beam:B1",
+                    "item_id": "label:span1:bottom:1",
+                },
+            ),
+            (
+                "add-note",
+                {"type": "add_drawing_note", "drawing_id": "beam:B1", "text": "Laps as BS 8666"},
+            ),
+            (
+                "edit-note",
+                {
+                    "type": "edit_drawing_note",
+                    "drawing_id": "beam:B1",
+                    "note_id": "N1",
+                    "text": "Laps to BS 8666",
+                },
+            ),
+            (
+                "delete-note",
+                {"type": "delete_drawing_note", "drawing_id": "beam:B1", "note_id": "N1"},
+            ),
+            (
+                "set-number",
+                {"type": "set_drawing_title", "drawing_id": "beam:B1", "number": "S-101"},
+            ),
+            (
+                "set-company",
+                {
+                    "type": "set_title_block",
+                    "company": "Metta Tech",
+                    "drawn_by": "",
+                    "checked_by": "",
+                },
+            ),
+        ]
+        for step in [
+            (name, "POST", "commands", body, 200),
+            (f"{name}-list", "GET", LIST, None, 200),
+            (f"{name}-beam", "GET", one("beam:B1"), None, 200),
+        ]
+    ),
     (
         "deepen-b1",
         "POST",
@@ -82,6 +154,17 @@ def test_recorded_session_follows_the_engine_rules(
     assert by_name["drawing-refused"]["detail"] == reason
     assert all(d["provisional_marks"] for d in partial.values())
     assert by_name["drawing-provisional"]["provisional_marks"] is True
+    items = {i["id"]: i for v in by_name["move-label-beam"]["views"] for i in v["items"]}
+    label = items["label:span1:bottom:1"]
+    assert label["moved"] and label["clash"] and label["at"] == [23.93, -30.0]
+    moved = {i["id"]: i for v in by_name["move-dimension-beam"]["views"] for i in v["items"]}
+    assert moved["dim:span1"]["text_at"] == [31.0, -41.0] and moved["dim:span1"]["text"] == "2500"
+    after = {i["id"]: i for v in by_name["reset-label-beam"]["views"] for i in v["items"]}
+    assert after["label:span1:bottom:1"]["at"] == [23.93, -27.0]
+    assert by_name["edit-note-beam"]["engineer_notes"] == [{"id": "N1", "text": "Laps to BS 8666"}]
+    assert by_name["delete-note-beam"]["engineer_notes"] == []
+    block = by_name["set-company-beam"]["title_block"]
+    assert (block["number"], block["company"]) == ("S-101", "Metta Tech")
 
 
 def test_recorded_session_is_current(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

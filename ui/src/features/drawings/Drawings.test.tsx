@@ -95,8 +95,9 @@ function modelAfter(from: string): ModelResponse {
 }
 
 /** The project as recorded after step `from`, on the Drawings tab. */
+let replay: ReturnType<typeof installDrawingsReplay>;
 async function openAt(from: string) {
-  installDrawingsReplay(from);
+  replay = installDrawingsReplay(from);
   await act(() => useProjectStore.getState().openProject(RECORDED_PATH));
   const view = render(<AppShell />, { wrapper: AppProviders });
   await waitFor(() => expect(useValidationStore.getState().report).not.toBeNull());
@@ -258,9 +259,17 @@ describe("the Drawings tab", () => {
         items: v.items.map((i) => (i.id === label.id ? { ...label, clash: true } : i)),
       })),
     };
-    render(<DrawingSheet drawing={clashing} label={null} onPick={() => undefined} />, {
-      wrapper: AppProviders,
-    });
+    render(
+      <DrawingSheet
+        drawing={clashing}
+        label={null}
+        onPick={() => undefined}
+        onMove={() => Promise.resolve(true)}
+      />,
+      {
+        wrapper: AppProviders,
+      },
+    );
     const fills = (id: string) =>
       [...document.querySelectorAll<HTMLElement>(`[data-id="${id}"]`)].map((e) => e.dataset.fill);
     expect(fills(label.id)).toEqual(["#d23c3c"]); // --token-status-fail
@@ -277,5 +286,151 @@ describe("the Drawings tab", () => {
     expect(button).toBeEnabled();
     fireEvent.click(button);
     expect(useLayoutStore.getState().mainView).toBe("drawings");
+  });
+});
+
+// Unit 6.4b-2: moving labels and dimension figures, reset, notes and the title block, against
+// the recorded edits (move-label … set-company); every request equals the recorded one.
+const BEAM = "drawing-beam";
+
+/** Screen point of a paper point in the beam's elevation, on the fitted sheet. */
+function screenAt(x: number, y: number) {
+  const beam = drawingOf(BEAM);
+  const layout = layoutSheet(beam);
+  const t = fitTo(layout.paper, SIZE, 16);
+  const view = layout.views.find((v) => v.view.id === "elevation");
+  if (!view) throw new Error("no elevation");
+  return { clientX: t.tx + t.scale * (x + view.dx), clientY: t.ty - t.scale * (y + view.dy), t };
+}
+
+function drag(from: { clientX: number; clientY: number }, dx_mm: number, dy_mm: number) {
+  const { t } = screenAt(0, 0);
+  const to = { clientX: from.clientX + dx_mm * t.scale, clientY: from.clientY - dy_mm * t.scale };
+  fireEvent.mouseDown(sheet(), from);
+  fireEvent.mouseMove(sheet(), { clientX: (from.clientX + to.clientX) / 2, clientY: to.clientY });
+  fireEvent.mouseMove(sheet(), to);
+  fireEvent.mouseUp(sheet(), to);
+}
+
+/** The commands sent (the model check on open is not one). */
+const commands = () => replay.edits().filter((c) => c.path === "/api/v1/commands");
+function nodeOf(id: string, root: ParentNode = sheet()): HTMLElement {
+  const node = root.querySelector<HTMLElement>(`[data-id="${id}"]`);
+  if (!node) throw new Error(`no ${id}`);
+  return node;
+}
+const itemNode = (id: string) => nodes(`[data-id="${id}"]`)[0];
+const failInk = () =>
+  getComputedStyle(document.documentElement).getPropertyValue("--token-status-fail").trim();
+
+describe("editing a drawing (6.4b-2)", () => {
+  it("a dragged label is moved by one command; a clash shows red and in the warnings; reset", async () => {
+    await openAt("drawing-pad");
+    await waitFor(() => expect(itemNode("label:span1:bottom:1")).toBeDefined(), WAIT);
+    drag(screenAt(28, -26), 0, -3);
+    await waitFor(() => expect(commands().length).toBe(1), WAIT);
+    expect(commands()[0]?.body).toEqual(recorded("move-label", DRAWINGS_STEPS).body);
+    await waitFor(() => expect(page()).toHaveTextContent("2Y12-B01: moved where it clashes"), WAIT);
+    const label = itemNode("label:span1:bottom:1");
+    expect(label && json(label, "y")).toBe(-30);
+    expect(label?.dataset.fill).toBe(failInk());
+    // a click picks it: its full label and Reset position
+    fireEvent.mouseDown(sheet(), screenAt(28, -29));
+    fireEvent.mouseUp(sheet(), screenAt(28, -29));
+    fireEvent.click(await within(page()).findByRole("button", { name: "Reset position" }));
+    await waitFor(() => expect(commands().length).toBe(2), WAIT);
+    expect(commands()[1]?.body).toEqual(recorded("reset-label", DRAWINGS_STEPS).body);
+    await waitFor(() => expect(json(nodeOf("label:span1:bottom:1"), "y")).toBe(-27), WAIT);
+  });
+
+  it("a dragged dimension figure moves its line and figure; its value is not editable", async () => {
+    await openAt("move-label-beam");
+    await waitFor(() => expect(itemNode("label:span1:bottom:1")).toBeDefined(), WAIT);
+    drag(screenAt(25, -39), 6, -2);
+    await waitFor(() => expect(commands().length).toBe(1), WAIT);
+    expect(commands()[0]?.body).toEqual(recorded("move-dimension", DRAWINGS_STEPS).body);
+    await waitFor(() => {
+      const figure = nodes('[data-konva="Text"]').find((n) => n.textContent === "2500");
+      expect(figure && [json(figure, "x"), json(figure, "y")]).toEqual([31, -41]);
+    }, WAIT);
+    expect(within(page()).queryByRole("textbox", { name: /2500/ })).toBeNull();
+  });
+
+  it("notes and title block fields send their commands", async () => {
+    await openAt("move-dimension-beam");
+    const notes = await within(page()).findByRole("region", { name: "Notes" }, WAIT);
+    fireEvent.change(within(notes).getByLabelText("New note"), {
+      target: { value: "Laps as BS 8666" },
+    });
+    fireEvent.click(within(notes).getByRole("button", { name: "Add note" }));
+    const note = await within(notes).findByLabelText("Note N1", {}, WAIT);
+    fireEvent.change(note, { target: { value: "Laps to BS 8666" } });
+    fireEvent.blur(note);
+    await waitFor(() => expect(commands().length).toBe(2), WAIT);
+    fireEvent.click(within(notes).getByRole("button", { name: "Delete note N1" }));
+    await waitFor(() => expect(within(notes).queryByLabelText("Note N1")).toBeNull(), WAIT);
+    const block = within(page()).getByRole("region", { name: "Title block" });
+    expect(within(block).getByLabelText("Title")).toHaveValue(drawingOf(BEAM).title);
+    const number = within(block).getByLabelText("Drawing no.");
+    fireEvent.change(number, { target: { value: "S-101" } });
+    fireEvent.blur(number);
+    await waitFor(() => expect(commands().length).toBe(4), WAIT);
+    const company = within(block).getByLabelText("Company");
+    fireEvent.change(company, { target: { value: "Metta Tech" } });
+    fireEvent.blur(company);
+    await waitFor(
+      () => expect(within(block).getByLabelText("Company")).toHaveValue("Metta Tech"),
+      WAIT,
+    );
+    expect(commands().map((e) => e.body)).toEqual(
+      ["add-note", "edit-note", "delete-note", "set-number", "set-company"].map(
+        (name) => recorded(name, DRAWINGS_STEPS).body,
+      ),
+    );
+    expect(within(block).getByLabelText("Drawing no.")).toHaveValue("S-101");
+  });
+
+  it("arrow keys nudge the picked label; a refused move shows the engine's position again", async () => {
+    const beam = drawingOf(BEAM);
+    const moves: unknown[] = [];
+    let answer = true;
+    const view = render(
+      <DrawingSheet
+        drawing={beam}
+        label="label:span1:bottom:1"
+        onPick={() => undefined}
+        onMove={(body) => {
+          moves.push(body);
+          return Promise.resolve(answer);
+        }}
+      />,
+      { wrapper: AppProviders },
+    );
+    const box = view.getByRole("img");
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "ArrowRight", shiftKey: true });
+    fireEvent.keyDown(box, { key: "a" });
+    expect(moves).toEqual([
+      {
+        type: "move_drawing_label",
+        drawing_id: beam.id,
+        item_id: "label:span1:bottom:1",
+        dx_mm: 0,
+        dy_mm: -0.5,
+      },
+      {
+        type: "move_drawing_label",
+        drawing_id: beam.id,
+        item_id: "label:span1:bottom:1",
+        dx_mm: 5,
+        dy_mm: 0,
+      },
+    ]);
+    // shown where it went until the engine's drawing arrives; a refusal puts it back
+    const at = () => json(nodeOf("label:span1:bottom:1", view.container), "x");
+    expect(at()).toBeCloseTo(28.93);
+    answer = false;
+    fireEvent.keyDown(box, { key: "ArrowLeft" });
+    await waitFor(() => expect(at()).toBeCloseTo(23.93));
   });
 });

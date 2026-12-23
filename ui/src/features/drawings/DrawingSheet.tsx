@@ -2,7 +2,9 @@
 // black on white in both themes (the theme changes only the chrome around it). Every drawing
 // item sits in a layer that does not listen; only bar labels hit-test (click: show the label).
 // Fits the window when a drawing opens; wheel zooms at the cursor, a drag pans. The engine
-// places every item and dimension text; this only maps paper mm to pixels.
+// places every item and dimension text; this only maps paper mm to pixels. Unit 6.4b-2: a bar
+// label or dimension figure dragged is moved (one command on release, shown where it was let
+// go until the engine's drawing arrives); arrow keys nudge the picked one; clashes in red.
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { Circle, Group, Layer, Line, Rect, Stage, Text } from "react-konva";
 import { CLICK_SLOP_px } from "../canvas/usePanZoom";
@@ -16,6 +18,7 @@ import {
 import { useCanvasColours } from "../canvas/useCanvasColours";
 import { useElementSize } from "../canvas/useElementSize";
 import type { Drawing, SheetItem } from "./drawingsStore";
+import { itemAt, moveCommand, nudge, shifted, type Movable } from "./sheetEdits";
 import {
   baselineFromTop,
   isLabel,
@@ -120,6 +123,8 @@ function Item({ item, ink }: { item: SheetItem; ink: string }) {
 }
 
 type TextItem = Extract<SheetItem, { type: "text" }>;
+type MoveBody = ReturnType<typeof moveCommand>;
+type Shift = { item: string; dx: number; dy: number };
 
 function SheetText(props: { item: TextItem; fill: string; onPick?: () => void }) {
   const { item } = props;
@@ -164,7 +169,7 @@ const ViewsDrawing = memo(function ViewsDrawing(props: {
       />
       <Group x={dx} y={dy}>
         {view.items
-          .filter((i) => !isLabel(i))
+          .filter((i) => !isLabel(i) && i.type !== "dimension")
           .map((item) => (
             <Item key={item.id} item={item} ink={props.ink} />
           ))}
@@ -175,11 +180,12 @@ const ViewsDrawing = memo(function ViewsDrawing(props: {
 
 interface SheetProps {
   drawing: Drawing;
-  label: string | null;
+  label: string | null; // the picked label or dimension
   onPick: (id: string) => void;
+  onMove: (command: MoveBody) => Promise<boolean>;
 }
 
-export function DrawingSheet({ drawing, label, onPick }: SheetProps) {
+export function DrawingSheet({ drawing, label, onPick, onMove }: SheetProps) {
   const box = useRef<HTMLDivElement>(null);
   const size = useElementSize(box);
   const accent = useCanvasColours().accent; // the picked label: chrome, follows the theme
@@ -189,8 +195,25 @@ export function DrawingSheet({ drawing, label, onPick }: SheetProps) {
   const [view, setView] = useState<{ id: string; t: ViewTransform } | null>(null);
   const fitted = useMemo(() => fitTo(layout.paper, size, FIT_MARGIN_px), [layout, size]);
   const t = view !== null && view.id === drawing.id ? view.t : fitted;
-  const press = useRef<{ at: ScreenPoint; last: ScreenPoint } | null>(null);
+  const press = useRef<{ at: ScreenPoint; last: ScreenPoint; grab: Movable | null } | null>(null);
   const moved = useRef(false);
+  const [drag, setDrag] = useState<Shift | null>(null);
+  // A move sent and not yet back: shown where it was let go while its drawing is the one shown.
+  const [held, setHeld] = useState<{ drawing: Drawing; shift: Shift } | null>(null);
+  const shift = drag ?? (held !== null && held.drawing === drawing ? held.shift : null);
+  const send = (item: Movable, delta: readonly [number, number]) => {
+    setHeld({ drawing, shift: { item: item.id, dx: delta[0], dy: delta[1] } });
+    void onMove(moveCommand(drawing, item, delta)).then((ok) => {
+      if (!ok) setHeld(null);
+    });
+  };
+  const paper = (p: ScreenPoint): [number, number] => [
+    (p.x - t.tx) / t.scale,
+    (t.ty - p.y) / t.scale,
+  ];
+  const pickedItem = layout.views
+    .flatMap((v) => v.view.items)
+    .find((i): i is Movable => i.id === label && (i.type === "text" || i.type === "dimension"));
 
   const local = (e: React.MouseEvent | React.WheelEvent): ScreenPoint => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -206,10 +229,18 @@ export function DrawingSheet({ drawing, label, onPick }: SheetProps) {
       ref={box}
       role="img"
       aria-label={`Drawing ${drawing.title}`}
+      tabIndex={0}
       className="relative min-h-0 flex-1 cursor-grab overflow-hidden bg-bg"
+      onKeyDown={(e) => {
+        const delta = nudge(e.key, e.shiftKey);
+        if (delta === null || pickedItem === undefined) return;
+        e.preventDefault();
+        send(pickedItem, delta);
+      }}
       onWheel={(e) => set(zoomed(t, local(e), e.deltaY < 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR))}
       onMouseDown={(e) => {
-        press.current = { at: local(e), last: local(e) };
+        const at = local(e);
+        press.current = { at, last: at, grab: itemAt(layout.views, paper(at))?.item ?? null };
         moved.current = false;
       }}
       onMouseMove={(e) => {
@@ -217,11 +248,23 @@ export function DrawingSheet({ drawing, label, onPick }: SheetProps) {
         if (p === null) return;
         const at = local(e);
         if (Math.hypot(at.x - p.at.x, at.y - p.at.y) > CLICK_SLOP_px) moved.current = true;
-        if (moved.current) set(panBy(t, at.x - p.last.x, at.y - p.last.y));
+        if (moved.current && p.grab !== null) {
+          const dx = (at.x - p.at.x) / t.scale;
+          setDrag({ item: p.grab.id, dx, dy: (p.at.y - at.y) / t.scale });
+        } else if (moved.current) set(panBy(t, at.x - p.last.x, at.y - p.last.y));
         p.last = at;
       }}
-      onMouseUp={() => (press.current = null)}
-      onMouseLeave={() => (press.current = null)}
+      onMouseUp={() => {
+        const p = press.current;
+        if (p?.grab && moved.current && drag !== null) send(p.grab, [drag.dx, drag.dy]);
+        else if (p?.grab && !moved.current) onPick(p.grab.id);
+        press.current = null;
+        setDrag(null);
+      }}
+      onMouseLeave={() => {
+        press.current = null;
+        setDrag(null);
+      }}
       onDoubleClick={() => setView(null)}
     >
       {size.width > 0 && (
@@ -248,17 +291,22 @@ export function DrawingSheet({ drawing, label, onPick }: SheetProps) {
               {layout.views.map(({ view, dx, dy }) => (
                 <Group key={view.id} x={dx} y={dy}>
                   {view.items
-                    .filter(isLabel)
-                    .map((item) =>
-                      item.type === "text" ? (
+                    .filter((i): i is Movable => isLabel(i) || i.type === "dimension")
+                    .map((raw) => {
+                      const item =
+                        shift?.item === raw.id ? shifted(raw, [shift.dx, shift.dy]) : raw;
+                      const fill = item.id === label ? accent : item.clash ? ink.clash : ink.ink;
+                      return item.type === "text" ? (
                         <SheetText
                           key={item.id}
                           item={item}
-                          fill={item.id === label ? accent : item.clash ? ink.clash : ink.ink}
+                          fill={fill}
                           onPick={() => pick(item.id)}
                         />
-                      ) : null,
-                    )}
+                      ) : (
+                        <Item key={item.id} item={item} ink={fill} />
+                      );
+                    })}
                 </Group>
               ))}
             </Group>
