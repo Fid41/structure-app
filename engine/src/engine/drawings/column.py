@@ -15,7 +15,6 @@ as the bar bending schedule. Ids are semantic: a run is "{storey}:{role}:{n}".
 """
 
 import copy
-import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -27,7 +26,7 @@ from engine.design.column_section import BARS_PER_FACE, ColumnSection
 from engine.design.errors import DesignInputError
 from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.column_runs import ColumnBarRun, ColumnRunCache, ColumnRuns
-from engine.drawings.placement import Board, long_leaders, mark_only, place_label
+from engine.drawings.placement import Board, long_leaders, mark_only, outside_mm, place_label
 from engine.drawings.scales import NO_SCALES
 from engine.drawings.scene import (
     Anchor,
@@ -53,6 +52,9 @@ from engine.model.project import Project
 ELEVATION_SCALE = 50  # founder
 SECTION_SCALE = 20
 STUB_mm = 600.0  # floors drawn this far either side of the column (model mm)
+# Drawn at most this long on paper (= 600 mm at the default 1:50), so labels beyond the stubs
+# stay near the member at the larger scales (6.5a; drawing convention, VERIFY).
+STUB_PAPER_MAX_mm = 12.0
 LABEL_OFFSET_mm = 8.0  # labels this far beyond the floor stubs (paper)
 DIM_OFFSET_mm = 6.0  # lap dimensions this far left of the floor stubs (paper)
 _SHIFTS_mm = tuple(1.5 * n for n in range(17))  # up and down tries for a label (paper)
@@ -186,6 +188,10 @@ class _Column:
     def _elevation_scale(self) -> int:
         return self.scales.get("elevation", ELEVATION_SCALE)
 
+    def _stub(self) -> float:
+        """The floor stubs' paper length either side of the column."""
+        return min(STUB_mm / self._elevation_scale(), STUB_PAPER_MAX_mm)
+
     def _draw(self) -> Drawing:
         sections = self._section_lifts()
         views = [self._elevation(sections)]
@@ -231,15 +237,16 @@ class _Column:
             (-half * k, top * k),
         )
         items.append(Polyline("outline", "concrete", box, closed=True))
+        self.outline = box  # the leaders' cap counts only their run outside it (6.5a)
         for storey in self.lifts:  # each floor: the deepest beam framing in, both sides
             z1 = self._top(storey)
             z0 = z1 - max(self._beam_h(storey), 150.0)
             for side, sign in (("left", -1), ("right", 1)):
-                x0, x1 = sorted((sign * half * k, sign * (half + STUB_mm) * k))
+                x0, x1 = sorted((sign * half * k, sign * (half * k + self._stub())))
                 ring = ((x0, z0 * k), (x1, z0 * k), (x1, z1 * k), (x0, z1 * k))
                 items.append(Polyline(f"floor:{storey}:{side}", "outline", ring, closed=True))
         if any(b.run.role == "starter" for b in self.bars):  # the footing below the first lift
-            x0, x1 = -(half + STUB_mm) * k, (half + STUB_mm) * k
+            x0, x1 = -(half * k + self._stub()), half * k + self._stub()
             items.append(Polyline("footing", "outline", ((x0, base * k), (x1, base * k))))
         labels: list[tuple[_Run, Point, int]] = []
         for n, item in enumerate(self.bars):
@@ -266,7 +273,7 @@ class _Column:
         items += self._laps(half)
         for storey in self.lifts:
             z = self._top(storey)
-            at = (-(half + STUB_mm) * k - DIM_OFFSET_mm - 2.0, z * k - LABEL_HEIGHT_mm / 2)
+            at = (-(half * k + self._stub()) - DIM_OFFSET_mm - 2.0, z * k - LABEL_HEIGHT_mm / 2)
             items.append(Text(f"level:{storey}", level_text_m(z / 1000), at, anchor="end"))
         for letter, storey in sections:
             z = (self._top(storey) - self.storeys[storey].height_mm / 2) * k
@@ -296,7 +303,7 @@ class _Column:
     def _laps(self, half: float) -> list[Item]:
         """Each lap: from the bars above starting on the kicker to the bars below ending."""
         k = 1 / self._elevation_scale()
-        x = -(half + STUB_mm) * k - DIM_OFFSET_mm
+        x = -(half * k + self._stub()) - DIM_OFFSET_mm
         out: list[Item] = []
         for lower in self.lifts[:-1]:
             z0 = self._top(lower) + self.kicker
@@ -329,7 +336,7 @@ class _Column:
         clear of every line and text, with a leader crossing no text; never refuses the drawing
         (`place_label`'s chain)."""
         k = 1 / self._elevation_scale()
-        x = sign * ((self.column.b_mm / 2 + STUB_mm) * k + LABEL_OFFSET_mm)
+        x = sign * (self.column.b_mm / 2 * k + self._stub() + LABEL_OFFSET_mm)
         out: list[Item] = []
 
         def put(shown: str, y: float, clash: bool = False) -> None:
@@ -350,7 +357,7 @@ class _Column:
                 y = target[1] + shift - LABEL_HEIGHT_mm / 2
                 box = (x0, y, x0 + width, y + LABEL_HEIGHT_mm)
                 foot = (x0 if sign > 0 else x0 + width, y + LABEL_HEIGHT_mm / 2)
-                if cap is not None and math.dist(foot, target) > cap:
+                if cap is not None and outside_mm(foot, target, [self.outline]) > cap:
                     continue
                 if board.clear(box, (foot, target)):
                     put(shown, y)

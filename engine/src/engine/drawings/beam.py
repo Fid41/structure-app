@@ -15,7 +15,6 @@ Ids are semantic: a run is "{location}:{role}:{n}", n counting runs of that loca
 """
 
 import copy
-import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -31,9 +30,12 @@ from engine.detailing.beam_runs import BAR_LETTERS, BarRun, LineRuns, LINK_FIRST
 from engine.detailing.beam_runs import line_bar_runs as runs_of
 from engine.drawings.placement import (
     Board,
+    Outline,
     Want,
     long_leaders,
     mark_only,
+    member_outlines,
+    outside_mm,
     place_in_rows,
     place_label,
 )
@@ -59,6 +61,9 @@ from engine.model.project import Project
 
 ELEVATION_SCALE = 50  # founder
 STUB_mm = 600.0  # support drawn this far above and below the beam (model mm)
+# Drawn at most this long on paper (= 600 mm at the default 1:50), so labels beyond the stubs
+# stay near the member at the larger scales (6.5a; drawing convention, VERIFY).
+STUB_PAPER_MAX_mm = 12.0
 ROW_mm = 4.5  # paper pitch of label and dimension rows
 BAR_STAGGER_mm = 0.8  # paper offset between bar runs drawn on one face
 SECTION_SCALE = 20
@@ -260,6 +265,10 @@ class _Beam:
     def _elevation_scale(self) -> int:
         return self.scales.get("elevation", ELEVATION_SCALE)
 
+    def _stub(self) -> float:
+        """The support stubs' paper length above and below the beam."""
+        return min(STUB_mm / self._elevation_scale(), STUB_PAPER_MAX_mm)
+
     def _draw(self) -> Drawing:
         sections = self._section_places()
         views = [self._elevation(sections)]
@@ -308,7 +317,7 @@ class _Beam:
             if p.holder.kind == "free":
                 continue
             x, w = self.xs[j] * k, self.widths[j] * k
-            y0, y1 = -(h_max + STUB_mm) * k, STUB_mm * k
+            y0, y1 = -h_max * k - self._stub(), self._stub()
             box = ((x - w / 2, y0), (x + w / 2, y0), (x + w / 2, y1), (x - w / 2, y1))
             label = support_label(j)
             items.append(Polyline(f"support:{label}", "outline", box, closed=True))
@@ -338,8 +347,8 @@ class _Beam:
             (top_labels if run.role in TOP_ROLES else bottom_labels).append(
                 (item, target[0], target)
             )
-        top_y = STUB_mm * k + 6.0
-        bottom_y = -(h_max + STUB_mm) * k - 6.0
+        top_y = self._stub() + 6.0
+        bottom_y = -h_max * k - self._stub() - 6.0
         board = Board()
         for drawn in items:
             board.add(drawn)
@@ -425,9 +434,11 @@ class _Beam:
                 board.add(drawn)
             ys.append(text.at[1])
 
+        outlines = member_outlines(items)
+
         def attempt(shown: str, cap: float | None) -> bool:
             text = Text(f"label:{item.key}", shown, (0.0, 0.0))
-            spot = self._spot(board, text.width_mm, x, target, y0, up, cap)
+            spot = self._spot(board, text.width_mm, x, target, y0, up, cap, outlines)
             if spot is not None:
                 put(replace(text, at=spot))
             return spot is not None
@@ -455,8 +466,10 @@ class _Beam:
         y0: float,
         up: bool,
         cap: float | None,
+        outlines: Sequence[Outline],
     ) -> Point | None:
-        """The first clear spot row by row outwards, its leader at most `cap` long."""
+        """The first clear spot row by row outwards, its leader at most `cap` long outside the
+        member (founder, 6.5a: the run inside the beam is free)."""
         shifts = [0.0, *(s * d for s in _SHIFTS_mm for d in (1, -1))]
         for row in range(MAX_ROWS if cap is not None else 3 * MAX_ROWS):
             y = y0 + row * ROW_mm if up else y0 - row * ROW_mm
@@ -464,7 +477,7 @@ class _Beam:
                 start = x - width_mm / 2 + shift
                 box = (start, y, start + width_mm, y + LABEL_HEIGHT_mm)
                 foot = (start + width_mm / 2, y if up else y + LABEL_HEIGHT_mm)
-                if cap is not None and math.dist(foot, target) > cap:
+                if cap is not None and outside_mm(foot, target, outlines) > cap:
                     continue
                 if board.clear(box, (foot, target)):
                     return start, y

@@ -5,6 +5,7 @@ and put in the first row where they fit no more than `max_shift_mm` from where t
 pushed along past the items already there. Rows are numbered from the drawing outwards.
 """
 
+import itertools
 import math
 import re
 from collections.abc import Callable, Hashable, Sequence
@@ -14,6 +15,7 @@ from engine.drawings.scene import (
     Box,
     Item,
     Leader,
+    Polyline,
     Segment,
     View,
     boxes,
@@ -149,22 +151,64 @@ def place_label(
         key[shown] = full
 
 
+Outline = Sequence[tuple[float, float]]
+
+
+def member_outlines(items: Sequence[Item]) -> list[Outline]:
+    """The member's concrete outlines (closed): where a leader runs inside the member."""
+    return [
+        i.points for i in items if isinstance(i, Polyline) and i.layer == "concrete" and i.closed
+    ]
+
+
+def _inside(p: tuple[float, float], polygon: Outline) -> bool:
+    x, y, inside = p[0], p[1], False
+    for (x0, y0), (x1, y1) in zip(polygon, [*polygon[1:], polygon[0]], strict=True):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            inside = not inside
+    return inside
+
+
+def outside_mm(
+    foot: tuple[float, float], target: tuple[float, float], outlines: Sequence[Outline]
+) -> float:
+    """The length of the leader foot → target outside every outline (founder, 6.5a: for beam
+    and column views the cap counts only this part; the run inside the member is free)."""
+    (ax, ay), (bx, by) = foot, target
+    ts = {0.0, 1.0}
+    for polygon in outlines:
+        for (x0, y0), (x1, y1) in zip(polygon, [*polygon[1:], polygon[0]], strict=True):
+            den = (bx - ax) * (y1 - y0) - (by - ay) * (x1 - x0)
+            if abs(den) < 1e-12:
+                continue
+            t = ((x0 - ax) * (y1 - y0) - (y0 - ay) * (x1 - x0)) / den
+            u = ((x0 - ax) * (by - ay) - (y0 - ay) * (bx - ax)) / den
+            if 0.0 < t < 1.0 and 0.0 <= u <= 1.0:
+                ts.add(t)
+    cuts, out = sorted(ts), 0.0
+    for t0, t1 in itertools.pairwise(cuts):
+        mid = (ax + (bx - ax) * (t0 + t1) / 2, ay + (by - ay) * (t0 + t1) / 2)
+        if not any(_inside(mid, polygon) for polygon in outlines):
+            out += (t1 - t0) * math.hypot(bx - ax, by - ay)
+    return out
+
+
 def long_leaders(views: Sequence[View]) -> list[str]:
-    """A warning for each view whose leaders run past the cap (beam and column labels sit in
-    rows beside the member, so a larger scale lengthens them; 6.5a)."""
+    """A warning for each beam or column view whose leaders run more than the cap outside the
+    member (labels sit in rows beside it, so a larger scale lengthens them; 6.5a)."""
     found = []
     for view in views:
+        outlines = member_outlines(view.items)
         over = sum(
             1
             for i in view.items
             if isinstance(i, Leader)
-            and math.hypot(i.points[-1][0] - i.points[0][0], i.points[-1][1] - i.points[0][1])
-            > LEADER_CAP_mm
+            and outside_mm(i.points[0], i.points[-1], outlines) > LEADER_CAP_mm
         )
         if over:
             found.append(
-                f"{view.title} at 1:{view.scale}: {over} leader{'s' if over > 1 else ''} longer "
-                f"than {LEADER_CAP_mm:g} mm (labels beside the member); "
-                "a smaller scale shortens them"
+                f"{view.title} at 1:{view.scale}: {over} "
+                f"{'leaders run' if over > 1 else 'leader runs'} "
+                f"more than {LEADER_CAP_mm:g} mm outside the member; a smaller scale shortens them"
             )
     return found
