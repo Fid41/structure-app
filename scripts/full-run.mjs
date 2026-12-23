@@ -2,13 +2,15 @@
 // UI, app, scripts, engine parallel pass, engine timing pass). Runs all three steps even
 // after a failure, so every problem shows, saves the whole output to a log, prints each
 // step's result and the suites' summary lines, and exits non-zero when any step failed:
-// its exit code can be trusted (founder, 2026-12-20).
+// its exit code can be trusted (founder, 2026-12-20). Keeps the PC awake for the whole run
+// (keepAwake.mjs), released at the end, on failure and on Ctrl+C.
 //
 // Usage: node scripts/full-run.mjs [LOG_FILE]   (default: full-run.log in the OS temp folder)
 import { spawn } from "node:child_process";
 import { createWriteStream, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { keepAwake } from "./keepAwake.mjs";
 
 const STEPS = ["lint", "typecheck", "test"];
 // vitest "Tests  679 passed (679)", node --test "# pass 80" / "# fail 0", pytest "== 3676 passed …"
@@ -32,6 +34,13 @@ function summaryLines(text) {
 }
 
 async function main() {
+  const awake = keepAwake();
+  process.once("exit", () => awake.release());
+  process.once("SIGINT", () => {
+    awake.release();
+    process.exit(130);
+  });
+  console.log((await awake.ready) ? "keeping the PC awake during the run" : "");
   const path = process.argv[2] ?? join(tmpdir(), "full-run.log");
   const log = createWriteStream(path);
   const results = [];
@@ -47,6 +56,7 @@ async function main() {
     console.log(`${code === 0 ? "ok  " : "FAIL"} npm run ${step} (exit ${code})`);
   console.log(failed.length ? `FAILED: ${failed.map(([s]) => s).join(", ")}` : "ALL GREEN");
   console.log(`log: ${path}`);
+  awake.release();
   process.exit(failed.length ? 1 : 0);
 }
 
