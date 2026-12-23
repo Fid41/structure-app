@@ -3,13 +3,15 @@
 // after a failure, so every problem shows, saves the whole output to a log, prints each
 // step's result and the suites' summary lines, and exits non-zero when any step failed:
 // its exit code can be trusted (founder, 2026-12-20). Keeps the PC awake for the whole run
-// (keepAwake.mjs), released at the end, on failure and on Ctrl+C.
+// (keepAwake.mjs), released at the end, on failure and on Ctrl+C. Holds a machine-wide lock
+// (checkLock.mjs) so checks from different worktrees never run at once: a second one waits.
 //
 // Usage: node scripts/full-run.mjs [LOG_FILE]   (default: full-run.log in the OS temp folder)
 import { spawn } from "node:child_process";
 import { createWriteStream, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { acquire } from "./checkLock.mjs";
 import { keepAwake } from "./keepAwake.mjs";
 
 const STEPS = ["lint", "typecheck", "test"];
@@ -34,10 +36,15 @@ function summaryLines(text) {
 }
 
 async function main() {
+  const unlock = await acquire();
   const awake = keepAwake();
-  process.once("exit", () => awake.release());
+  process.once("exit", () => {
+    awake.release();
+    unlock();
+  });
   process.once("SIGINT", () => {
     awake.release();
+    unlock();
     process.exit(130);
   });
   console.log((await awake.ready) ? "keeping the PC awake during the run" : "");
@@ -57,6 +64,7 @@ async function main() {
   console.log(failed.length ? `FAILED: ${failed.map(([s]) => s).join(", ")}` : "ALL GREEN");
   console.log(`log: ${path}`);
   awake.release();
+  unlock();
   process.exit(failed.length ? 1 : 0);
 }
 
