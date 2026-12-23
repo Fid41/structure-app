@@ -1030,6 +1030,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/drawings/{drawing_id}/bars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Bar Target
+         * @description What the label `item` stands for and whether it is changed from the drawing (6.4b-3).
+         */
+        get: operations["get_bar_target_api_v1_results_drawings__drawing_id__bars_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/foundations": {
         parameters: {
             query?: never;
@@ -1643,6 +1663,28 @@ export interface components {
             full: string;
             /** Label */
             label: string;
+        };
+        /**
+         * BarTargetOut
+         * @description What a picked label stands for: `editable` false with the reason when it is not changed
+         *     from the drawing (slab labels, starters, links of beams, combined and strap footings).
+         */
+        BarTargetOut: {
+            /** Current */
+            current: string;
+            /** Editable */
+            editable: boolean;
+            /**
+             * Form
+             * @enum {string}
+             */
+            form: "bars" | "spaced" | "link" | "";
+            /** Members */
+            members: string[];
+            /** Reason */
+            reason: string;
+            /** What */
+            what: string;
         };
         /** BaseLevelRequest */
         BaseLevelRequest: {
@@ -4955,6 +4997,27 @@ export interface components {
             unit: "kN·m" | "kN";
         };
         /**
+         * SetDrawingBars
+         * @description Change the bars a label stands for (6.4b-3), through the existing overrides: on every
+         *     member of the drawing's group, or on `member` only (which splits the group). Text as typed
+         *     ("3Y20", "8Y16", "Y16 @ 200", a link size "10"); empty = back to the design's choice.
+         */
+        SetDrawingBars: {
+            /** Drawing Id */
+            drawing_id: string;
+            /** Item Id */
+            item_id: string;
+            /** Member */
+            member?: string | null;
+            /** Text */
+            text: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_drawing_bars";
+        };
+        /**
          * SetDrawingTitle
          * @description Only the fields sent change; null puts back the generated value.
          */
@@ -6216,7 +6279,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["CombinePads"] | components["schemas"]["UseStrap"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"] | components["schemas"]["MoveDrawingLabel"] | components["schemas"]["MoveDrawingDimension"] | components["schemas"]["ResetDrawingItem"] | components["schemas"]["AddDrawingNote"] | components["schemas"]["EditDrawingNote"] | components["schemas"]["DeleteDrawingNote"] | components["schemas"]["SetDrawingTitle"] | components["schemas"]["SetTitleBlock"];
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["CombinePads"] | components["schemas"]["UseStrap"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"] | components["schemas"]["MoveDrawingLabel"] | components["schemas"]["MoveDrawingDimension"] | components["schemas"]["ResetDrawingItem"] | components["schemas"]["AddDrawingNote"] | components["schemas"]["EditDrawingNote"] | components["schemas"]["DeleteDrawingNote"] | components["schemas"]["SetDrawingTitle"] | components["schemas"]["SetTitleBlock"] | components["schemas"]["SetDrawingBars"];
             };
         };
         responses: {
@@ -7752,6 +7815,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DrawingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bar_target_api_v1_results_drawings__drawing_id__bars_get: {
+        parameters: {
+            query: {
+                item: string;
+            };
+            header?: never;
+            path: {
+                drawing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarTargetOut"];
                 };
             };
             /** @description Validation Error */

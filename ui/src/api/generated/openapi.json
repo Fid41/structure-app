@@ -1069,6 +1069,54 @@
         "title": "BarKeyOut",
         "type": "object"
       },
+      "BarTargetOut": {
+        "description": "What a picked label stands for: `editable` false with the reason when it is not changed\nfrom the drawing (slab labels, starters, links of beams, combined and strap footings).",
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "string"
+          },
+          "editable": {
+            "title": "Editable",
+            "type": "boolean"
+          },
+          "form": {
+            "enum": [
+              "bars",
+              "spaced",
+              "link",
+              ""
+            ],
+            "title": "Form",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "editable",
+          "reason",
+          "what",
+          "form",
+          "current",
+          "members"
+        ],
+        "title": "BarTargetOut",
+        "type": "object"
+      },
       "BaseLevelRequest": {
         "additionalProperties": false,
         "properties": {
@@ -9126,6 +9174,49 @@
         "title": "SectionOut",
         "type": "object"
       },
+      "SetDrawingBars": {
+        "additionalProperties": false,
+        "description": "Change the bars a label stands for (6.4b-3), through the existing overrides: on every\nmember of the drawing's group, or on `member` only (which splits the group). Text as typed\n(\"3Y20\", \"8Y16\", \"Y16 @ 200\", a link size \"10\"); empty = back to the design's choice.",
+        "properties": {
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "member": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member"
+          },
+          "text": {
+            "maxLength": 200,
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "set_drawing_bars",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id",
+          "item_id",
+          "text"
+        ],
+        "title": "SetDrawingBars",
+        "type": "object"
+      },
       "SetDrawingTitle": {
         "additionalProperties": false,
         "description": "Only the fields sent change; null puts back the generated value.",
@@ -12552,6 +12643,7 @@
                     "reapply_preset": "#/components/schemas/ReapplyPreset",
                     "reset_drawing_item": "#/components/schemas/ResetDrawingItem",
                     "rotate_columns": "#/components/schemas/RotateColumns",
+                    "set_drawing_bars": "#/components/schemas/SetDrawingBars",
                     "set_drawing_title": "#/components/schemas/SetDrawingTitle",
                     "set_load_types": "#/components/schemas/SetLoadTypes",
                     "set_property": "#/components/schemas/SetProperty",
@@ -12665,6 +12757,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SetTitleBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetDrawingBars"
                   }
                 ],
                 "title": "Body"
@@ -14609,6 +14704,55 @@
           }
         },
         "summary": "Get Drawing"
+      }
+    },
+    "/api/v1/results/drawings/{drawing_id}/bars": {
+      "get": {
+        "description": "What the label `item` stands for and whether it is changed from the drawing (6.4b-3).",
+        "operationId": "get_bar_target_api_v1_results_drawings__drawing_id__bars_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "item",
+            "required": true,
+            "schema": {
+              "title": "Item",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarTargetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Bar Target"
       }
     },
     "/api/v1/results/foundations": {

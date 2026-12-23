@@ -112,7 +112,9 @@ export function DrawingsPage() {
         {drawing && !refused && (
           <DrawingSheet drawing={drawing} label={label} onPick={pickLabel} onMove={command} />
         )}
-        {drawing && !refused && <DrawingEditsPanel drawing={drawing} picked={label} />}
+        {drawing && !refused && (
+          <DrawingEditsPanel drawing={drawing} picked={label} version={resultsKey} />
+        )}
         {drawing && (
           <div className="flex max-h-40 flex-wrap gap-6 overflow-auto text-xs">
             {drawing.bar_key.length > 0 && (

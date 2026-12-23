@@ -8,6 +8,7 @@ import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { CommitText } from "../project/CommitFields";
+import { BarChange } from "./BarChange";
 import type { Drawing } from "./drawingsStore";
 
 type Command = Parameters<ReturnType<typeof useGridsStoreysStore.getState>["command"]>[0];
@@ -27,9 +28,11 @@ const PROJECT_FIELDS = [
 export function DrawingEditsPanel({
   drawing,
   picked,
+  version,
 }: {
   drawing: Drawing;
   picked: string | null;
+  version: string; // the project state: the picked label's bars are read again when it changes
 }) {
   const command = useGridsStoreysStore((s) => s.command);
   const send = (body: Command) => command(body);
@@ -58,6 +61,7 @@ export function DrawingEditsPanel({
             </Button>
           )}
           <p className="text-text-muted">Drag to move; arrow keys nudge (Shift: further).</p>
+          {item.type === "text" && <BarChange drawingId={id} itemId={item.id} version={version} />}
         </section>
       )}
       <section aria-label="Notes" className="flex min-w-64 flex-col gap-1">

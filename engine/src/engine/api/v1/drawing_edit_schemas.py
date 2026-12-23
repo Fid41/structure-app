@@ -74,6 +74,30 @@ class SetTitleBlock(_Request):
     checked_by: Text = ""
 
 
+class SetDrawingBars(_Request):
+    """Change the bars a label stands for (6.4b-3), through the existing overrides: on every
+    member of the drawing's group, or on `member` only (which splits the group). Text as typed
+    ("3Y20", "8Y16", "Y16 @ 200", a link size "10"); empty = back to the design's choice."""
+
+    type: Literal["set_drawing_bars"]
+    drawing_id: str
+    item_id: str
+    text: Text
+    member: str | None = None
+
+
+class BarTargetOut(BaseModel):
+    """What a picked label stands for: `editable` false with the reason when it is not changed
+    from the drawing (slab labels, starters, links of beams, combined and strap footings)."""
+
+    editable: bool
+    reason: str
+    what: str
+    form: Literal["bars", "spaced", "link", ""]
+    current: str  # the override now, "" = the design's choice
+    members: list[str]  # the drawing's group: "this member only" picks one
+
+
 DrawingCommand = (
     MoveDrawingLabel
     | MoveDrawingDimension
@@ -83,4 +107,5 @@ DrawingCommand = (
     | DeleteDrawingNote
     | SetDrawingTitle
     | SetTitleBlock
+    | SetDrawingBars
 )

@@ -8,9 +8,10 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
 
 from engine.design.errors import DesignInputError
+from engine.drawings.bar_targets import NotEditableError, bar_target, bar_values
 from engine.drawings.catalog import DrawingCatalog, UnknownDrawingError
 from engine.drawings.edits import edited, effective_edit, is_label
-from engine.drawings.scene import Dimension
+from engine.drawings.scene import Dimension, DrawingHead
 from engine.model import commands as cmd
 from engine.model import drawing_commands as draw
 from engine.model.drawing_edits import DrawingEdit
@@ -19,12 +20,14 @@ from engine.model.project import Project, revalidated
 from .commands_schemas import CommandResponse
 from .drawing_edit_schemas import (
     AddDrawingNote,
+    BarTargetOut,
     DeleteDrawingNote,
     DrawingCommand,
     EditDrawingNote,
     MoveDrawingDimension,
     MoveDrawingLabel,
     ResetDrawingItem,
+    SetDrawingBars,
     SetDrawingTitle,
     SetTitleBlock,
 )
@@ -73,11 +76,53 @@ def get_drawing(request: Request, drawing_id: str) -> DrawingOut:
     return DrawingOut.of_drawing(edited(base, edit, inherited_from), edit, project.title_block)
 
 
+@router.get("/results/drawings/{drawing_id}/bars")
+def get_bar_target(request: Request, drawing_id: str, item: str) -> BarTargetOut:
+    """What the label `item` stands for and whether it is changed from the drawing (6.4b-3)."""
+    catalog, project = _catalog(request)
+    try:
+        head = catalog.head(drawing_id)
+    except UnknownDrawingError as error:
+        raise HTTPException(404, f"no drawing {drawing_id}") from error
+    try:
+        target = bar_target(project, head, item)
+    except NotEditableError as reason:
+        return BarTargetOut(
+            editable=False, reason=str(reason), what="", form="", current="", members=[]
+        )
+    return BarTargetOut(
+        editable=True, reason="", what=target.what, form=target.form,  # type: ignore[arg-type]
+        current=target.current, members=list(head.members),
+    )  # fmt: skip
+
+
+def _set_bars(project: Project, body: SetDrawingBars, head: DrawingHead) -> cmd.Applied:
+    try:
+        target = bar_target(project, head, body.item_id)
+    except NotEditableError as reason:
+        raise cmd.CommandError(str(reason)) from reason
+    if body.member is not None and body.member not in head.members:
+        raise cmd.UnknownIdError(f"{body.member} is not on {head.id}")
+    places = [p for p in target.places if body.member in (None, p.member)]
+    if not places:
+        raise cmd.CommandError(f"{target.what}: no element to change on {head.id}")
+    try:
+        values = bar_values(project, places, body.text.strip())
+    except ValueError as error:
+        raise cmd.CommandError(f"{target.what}: {error}") from error
+    for key, value in values.items():
+        element_id, field = key.split("|")
+        project = cmd.set_property(project, [element_id], field, value).project  # type: ignore[arg-type]
+    who = body.member or f"{len(head.members)} member{'s' if len(head.members) > 1 else ''}"
+    return cmd.Applied(project, f"Change {target.what.lower()} on {who}")
+
+
 def run_drawing_command(body: DrawingCommand, request: Request) -> CommandResponse:
     """A drawing edit (one undo step, marks nothing out of date). The drawing and the moved
     item must exist; the drawing's members and any inherited edit come from the catalog."""
     members: tuple[str, ...] = ()
     base: DrawingEdit | None = None
+    bar_head: DrawingHead | None = None
     if not isinstance(body, SetTitleBlock):
         catalog, project = _catalog(request)
         try:
@@ -88,6 +133,7 @@ def run_drawing_command(body: DrawingCommand, request: Request) -> CommandRespon
         except DesignInputError as error:
             raise HTTPException(422, str(error)) from error
         members = head.members
+        bar_head = head
         own, inherited_from = effective_edit(project, head)
         base = own if inherited_from else None
         if isinstance(body, MoveDrawingLabel | MoveDrawingDimension | ResetDrawingItem):
@@ -107,7 +153,11 @@ def run_drawing_command(body: DrawingCommand, request: Request) -> CommandRespon
         with session.lock:
             current = session.current().project
             try:
-                applied = _apply(current, body, members, base)
+                if isinstance(body, SetDrawingBars):
+                    assert bar_head is not None
+                    applied = _set_bars(current, body, bar_head)
+                else:
+                    applied = _apply(current, body, members, base)
                 changed = revalidated(applied.project)
             except cmd.UnknownIdError as error:
                 raise HTTPException(404, str(error)) from error
@@ -154,3 +204,5 @@ def _apply(
         case SetTitleBlock():
             fields = {f: getattr(body, f) for f in body.model_fields_set - {"type"}}
             return draw.set_title_block(project, fields)
+        case SetDrawingBars():  # run by run_drawing_command with the drawing's head
+            raise AssertionError("set_drawing_bars needs the drawing's head")

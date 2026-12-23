@@ -38,6 +38,10 @@ def one(drawing_id: str) -> str:
     return f"{LIST}/{quote(drawing_id, safe='')}"
 
 
+def bars(drawing_id: str, item: str) -> str:
+    return f"{one(drawing_id)}/bars?item={quote(item, safe='')}"
+
+
 STEPS: list[tuple[str, str, str, Body, int]] = [
     *DESIGN[: [s[0] for s in DESIGN].index("view-after-design") + 1],
     ("drawings", "GET", LIST, None, 200),
@@ -112,6 +116,40 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
             (f"{name}-beam", "GET", one("beam:B1"), None, 200),
         ]
     ),
+    ("bars-target", "GET", bars("beam:B1", "label:span1:bottom:1"), None, 200),
+    ("bars-slab", "GET", bars("slab:S1", "label:S1:x_span:bottom:1"), None, 200),
+    (
+        "set-bars",
+        "POST",
+        "commands",
+        {
+            "type": "set_drawing_bars",
+            "drawing_id": "beam:B1",
+            "item_id": "label:span1:bottom:1",
+            "text": "3Y16",
+            "member": None,
+        },
+        200,
+    ),
+    ("set-bars-list", "GET", LIST, None, 200),
+    ("set-bars-beam", "GET", one("beam:B1"), None, 200),
+    ("set-bars-target", "GET", bars("beam:B1", "label:span1:bottom:1"), None, 200),
+    (
+        "set-bars-b3",
+        "POST",
+        "commands",
+        {
+            "type": "set_drawing_bars",
+            "drawing_id": "beam:B1",
+            "item_id": "label:span1:bottom:1",
+            "text": "3Y20",
+            "member": "B3",
+        },
+        200,
+    ),
+    ("set-bars-b3-list", "GET", LIST, None, 200),
+    ("set-bars-b3-beam", "GET", one("beam:B1"), None, 200),
+    ("set-bars-b3-target", "GET", bars("beam:B1", "label:span1:bottom:1"), None, 200),
     (
         "deepen-b1",
         "POST",
@@ -163,6 +201,11 @@ def test_recorded_session_follows_the_engine_rules(
     assert after["label:span1:bottom:1"]["at"] == [23.93, -27.0]
     assert by_name["edit-note-beam"]["engineer_notes"] == [{"id": "N1", "text": "Laps to BS 8666"}]
     assert by_name["delete-note-beam"]["engineer_notes"] == []
+    assert by_name["bars-target"]["editable"] and by_name["bars-target"]["current"] == ""
+    assert not by_name["bars-slab"]["editable"]
+    assert by_name["set-bars-target"]["current"] == "3Y16"
+    assert by_name["set-bars-b3"]["history"]["undo_label"] == "Change bottom bars, span 1 on B3"
+    assert by_name["set-bars-list"]["drawings"][0]["out_of_date"] is True
     block = by_name["set-company-beam"]["title_block"]
     assert (block["number"], block["company"]) == ("S-101", "Metta Tech")
 

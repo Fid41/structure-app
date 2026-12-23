@@ -433,4 +433,50 @@ describe("editing a drawing (6.4b-2)", () => {
     fireEvent.keyDown(box, { key: "ArrowLeft" });
     await waitFor(() => expect(at()).toBeCloseTo(23.93));
   });
+
+  it("a picked label changes its bars through the overrides; slab labels say why not (6.4b-3)", async () => {
+    await openAt("set-company-beam");
+    await waitFor(() => expect(itemNode("label:span1:bottom:1")).toBeDefined(), WAIT);
+    fireEvent.click(nodeOf("label:span1:bottom:1"));
+    const change = await within(page()).findByRole("group", { name: "Change bars" }, WAIT);
+    const field = within(change).getByLabelText("Bottom bars, span 1");
+    expect(field).toHaveValue("");
+    expect(change).toHaveTextContent("Now the design's choice");
+    const scope = within(change).getByLabelText("Apply to");
+    expect(scope).toHaveValue(""); // every member by default
+    expect(
+      within(scope)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual([
+      "Every member (2)",
+      "This member only: B1 (splits the drawing)",
+      "This member only: B3 (splits the drawing)",
+    ]);
+    fireEvent.change(field, { target: { value: "3Y16" } });
+    fireEvent.blur(field);
+    await waitFor(() => expect(commands().length).toBe(1), WAIT);
+    expect(commands()[0]?.body).toEqual(recorded("set-bars", DRAWINGS_STEPS).body);
+    await waitFor(
+      () => expect(within(page()).getByLabelText("Bottom bars, span 1")).toHaveValue("3Y16"),
+      WAIT,
+    );
+    await waitFor(() => expect(page()).toHaveTextContent("OUT OF DATE"), WAIT);
+    // this member only
+    fireEvent.change(within(page()).getByLabelText("Apply to"), { target: { value: "B3" } });
+    const again = within(page()).getByLabelText("Bottom bars, span 1");
+    fireEvent.change(again, { target: { value: "3Y20" } });
+    fireEvent.blur(again);
+    await waitFor(() => expect(commands().length).toBe(2), WAIT);
+    expect(commands()[1]?.body).toEqual(recorded("set-bars-b3", DRAWINGS_STEPS).body);
+    // a slab label: read-only, with the engine's reason
+    const slab = drawingOf("drawing-slab").title;
+    fireEvent.click(within(nav()).getByRole("button", { name: new RegExp(`^${slab}`) }));
+    await waitFor(() => expect(itemNode("label:S1:x_span:bottom:1")).toBeDefined(), WAIT);
+    fireEvent.click(nodeOf("label:S1:x_span:bottom:1"));
+    expect(
+      await within(page()).findByText(/slab bars are read-only/, {}, WAIT),
+    ).toBeInTheDocument();
+    expect(within(page()).queryByRole("group", { name: "Change bars" })).toBeNull();
+  });
 });

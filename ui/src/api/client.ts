@@ -171,8 +171,10 @@ export async function enginePostActionAt<P extends PostPath>(
 export async function engineGetAt<P extends GetPath>(
   path: P,
   params: Record<string, string>,
+  query?: Record<string, string>,
 ): Promise<GetResponse<P>> {
-  const response = await send("GET", withParams(path, params), undefined);
+  const search = query ? `?${new URLSearchParams(query).toString()}` : "";
+  const response = await send("GET", withParams(path, params) + search, undefined);
   return (await response.json()) as GetResponse<P>;
 }
 
