@@ -2,10 +2,12 @@
 the engine lays it out. Dimensions carry their line, end ticks and text position and angle, so
 a viewer only scales paper mm to the screen."""
 
+from collections.abc import Mapping
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
+from engine.drawings.scales import allowed_scales
 from engine.drawings.scene import (
     Anchor,
     Circle,
@@ -109,6 +111,8 @@ class ViewOut(BaseModel):
     id: str
     title: str
     scale: int  # 1:scale
+    allowed_scales: list[int]  # the scales this view may be set to (6.5a)
+    default_scale: int
     bounds: tuple[float, float, float, float]  # x0, y0, x1, y1 of what it draws
     items: list[ItemOut]
 
@@ -177,7 +181,10 @@ class DrawingOut(DrawingHeadOut):
 
     @staticmethod
     def of_drawing(
-        drawing: Drawing, edit: DrawingEdit | None = None, block: TitleBlock | None = None
+        drawing: Drawing,
+        edit: DrawingEdit | None = None,
+        block: TitleBlock | None = None,
+        defaults: Mapping[str, int] | None = None,  # each view's default scale
     ) -> "DrawingOut":
         head = DrawingHeadOut.of(
             DrawingHead(
@@ -188,7 +195,7 @@ class DrawingOut(DrawingHeadOut):
         return DrawingOut(
             **head.model_dump(),
             title_lines=list(drawing.title_lines),
-            views=[_view(v) for v in drawing.views],
+            views=[_view(v, drawing.kind, defaults or {}) for v in drawing.views],
             notes=list(drawing.notes),
             engineer_notes=[NoteOut(id=n.id, text=n.text) for n in edit.notes] if edit else [],
             warnings=list(drawing.warnings),
@@ -207,10 +214,13 @@ def _title(drawing: Drawing, title: TitleOverrides, block: TitleBlock) -> TitleO
     return TitleOut(**{**generated, **given}, edited=sorted(given), **block.model_dump())
 
 
-def _view(view: View) -> ViewOut:
+def _view(view: View, kind: DrawingKind, defaults: Mapping[str, int]) -> ViewOut:
     x0, y0, x1, y1 = view.bounds()
+    default = defaults.get(view.id, view.scale)
+    offered = sorted({*allowed_scales(kind, view.id), default})
     return ViewOut(
-        id=view.id, title=view.title, scale=view.scale,
+        id=view.id, title=view.title, scale=view.scale, allowed_scales=offered,
+        default_scale=default,
         bounds=(_r(x0), _r(y0), _r(x1), _r(y1)),
         items=[_item(i) for i in view.items],
     )  # fmt: skip

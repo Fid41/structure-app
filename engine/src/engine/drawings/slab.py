@@ -10,8 +10,9 @@ Bar positions come only from the runs' plan fields: a run without them is an err
 bar drawn at a default origin (founder).
 """
 
+import copy
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from engine.codes.base import DesignCode
@@ -20,6 +21,7 @@ from engine.design.errors import DesignInputError
 from engine.detailing.bbs import BarMarks, bar_marks
 from engine.detailing.slab_runs import XY, SlabBarRun, SlabRuns, storey_slab_runs
 from engine.drawings.placement import Board, LEADER_CAP_mm, place_label
+from engine.drawings.scales import NO_SCALES
 from engine.drawings.scene import (
     Anchor,
     Circle,
@@ -156,7 +158,11 @@ class _Floor:
     ) -> None:
         self.project, self.code, self.marks, self.group = project, code, marks, group
         self.storey_id, self.slabs = group[0]
-        self.k = 1 / PLAN_SCALE
+        self._fresh(PLAN_SCALE)
+
+    def _fresh(self, scale: int) -> None:
+        """The layout state, new for every drawing() (6.5a: one per scale)."""
+        self.scale, self.k = scale, 1 / scale
         self.items: list[Item] = []
         self.board = Board()  # every line and text placed, for the labels to avoid
         self.labels: list[_Label] = []
@@ -191,7 +197,12 @@ class _Floor:
         )
         return head
 
-    def drawing(self) -> Drawing:
+    def drawing(self, scales: Mapping[str, int] = NO_SCALES) -> Drawing:
+        fresh = copy.copy(self)
+        fresh._fresh(scales.get("plan", PLAN_SCALE))
+        return fresh._draw()
+
+    def _draw(self) -> Drawing:
         head = self.head()
         self._outlines()
         for slabs in self.slabs:
@@ -218,7 +229,7 @@ class _Floor:
                 f"{head.title}: {len(self.key)} labels shown as marks only (see the bar key): "
                 "1:50 recommended",
             )
-        view = View("plan", "Plan", PLAN_SCALE, tuple(self.items))
+        view = View("plan", "Plan", self.scale, tuple(self.items))
         return Drawing.of(head, (view,), notes, warnings, tuple(self.key.items()))
 
     # --- background ---------------------------------------------------------------------

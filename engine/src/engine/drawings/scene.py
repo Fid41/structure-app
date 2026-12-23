@@ -9,7 +9,7 @@ and the PDF agree on where labels sit.
 
 import itertools
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Literal, Protocol
 
@@ -216,11 +216,12 @@ class DrawingHead:
 
 
 class DrawingBuilder(Protocol):
-    """One group's drawing: `head()` is cheap, `drawing()` lays it out (call it once)."""
+    """One group's drawing: `head()` is cheap, `drawing(scales)` lays it out with any view at a
+    chosen scale (the others at their default; unit 6.5a). Each call starts afresh."""
 
     def head(self) -> DrawingHead: ...
 
-    def drawing(self) -> "Drawing": ...
+    def drawing(self, scales: Mapping[str, int] = ...) -> "Drawing": ...
 
 
 @dataclass(frozen=True)
@@ -232,7 +233,7 @@ class Refused:
     def head(self) -> DrawingHead:
         return self.refused_head
 
-    def drawing(self) -> "Drawing":
+    def drawing(self, scales: Mapping[str, int] | None = None) -> "Drawing":
         raise DesignInputError(self.refused_head.reason)
 
 

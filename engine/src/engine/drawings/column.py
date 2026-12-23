@@ -14,9 +14,10 @@ Bars and marks come from the column bar runs and the building's bar marks (`deta
 as the bar bending schedule. Ids are semantic: a run is "{storey}:{role}:{n}".
 """
 
+import copy
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from engine.calc_trace.display import level_text_m
@@ -26,7 +27,8 @@ from engine.design.column_section import BARS_PER_FACE, ColumnSection
 from engine.design.errors import DesignInputError
 from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.column_runs import ColumnBarRun, ColumnRunCache, ColumnRuns
-from engine.drawings.placement import Board, mark_only, place_label
+from engine.drawings.placement import Board, long_leaders, mark_only, place_label
+from engine.drawings.scales import NO_SCALES
 from engine.drawings.scene import (
     Anchor,
     Circle,
@@ -164,6 +166,7 @@ class _Column:
         self.warnings = runs.warnings
         self.key: dict[str, str] = {}  # mark-only label -> full label (the bar key)
         self.layout_warnings: list[str] = []  # labels past the leader cap or clashing
+        self.scales: Mapping[str, int] = NO_SCALES  # chosen view scales (6.5a)
 
     def head(self) -> DrawingHead:
         ids = [c.id for c, _ in self.group]
@@ -175,7 +178,15 @@ class _Column:
             f"column:{ids[0]}", "column", title, tuple(ids), stale, self.marks.provisional
         )
 
-    def drawing(self) -> Drawing:
+    def drawing(self, scales: Mapping[str, int] = NO_SCALES) -> Drawing:
+        fresh = copy.copy(self)  # each layout starts afresh (6.5a: one per set of scales)
+        fresh.scales, fresh.key, fresh.layout_warnings = scales, {}, []
+        return fresh._draw()
+
+    def _elevation_scale(self) -> int:
+        return self.scales.get("elevation", ELEVATION_SCALE)
+
+    def _draw(self) -> Drawing:
         sections = self._section_lifts()
         views = [self._elevation(sections)]
         views += [self._section(storey, letter) for letter, storey in sections]
@@ -188,7 +199,7 @@ class _Column:
             f"design to {self.project.settings.code_label()}.",
             "Laps as dimensioned; starters and laps as scheduled in the bar bending schedule.",
         )
-        warnings = (*self.warnings, *self.layout_warnings)
+        warnings = (*self.warnings, *self.layout_warnings, *long_leaders(views))
         return Drawing.of(self.head(), tuple(views), notes, warnings, tuple(self.key.items()))
 
     # --- elevation ----------------------------------------------------------------------
@@ -208,7 +219,7 @@ class _Column:
         return max(hs, default=0.0)
 
     def _elevation(self, sections: list[tuple[str, str]]) -> View:
-        k = 1 / ELEVATION_SCALE
+        k = 1 / self._elevation_scale()
         half = self.column.b_mm / 2
         items: list[Item] = []
         base = min(b.run.z_start_mm for b in self.bars if b.run.role == "main") - self.kicker
@@ -268,11 +279,11 @@ class _Column:
             board.add(drawn)
         for item, target, sign in labels:
             items += self._label(board, item, target, sign)
-        return View("elevation", "Elevation", ELEVATION_SCALE, tuple(items))
+        return View("elevation", "Elevation", self._elevation_scale(), tuple(items))
 
     def _links(self, item: _Run) -> list[Item]:
         """The lift's links, its count spread over the lift (their zones as the schedule)."""
-        k, run = 1 / ELEVATION_SCALE, item.run
+        k, run = 1 / self._elevation_scale(), item.run
         half = self.column.b_mm / 2 - self.cover
         z0, z1, n = run.z_start_mm, run.z_end_mm, run.count
         pitch = (z1 - z0) / (n - 1) if n > 1 else 0.0
@@ -284,7 +295,7 @@ class _Column:
 
     def _laps(self, half: float) -> list[Item]:
         """Each lap: from the bars above starting on the kicker to the bars below ending."""
-        k = 1 / ELEVATION_SCALE
+        k = 1 / self._elevation_scale()
         x = -(half + STUB_mm) * k - DIM_OFFSET_mm
         out: list[Item] = []
         for lower in self.lifts[:-1]:
@@ -317,7 +328,7 @@ class _Column:
         """The label beside the floors on the bar's side, as near its bar's height as it fits
         clear of every line and text, with a leader crossing no text; never refuses the drawing
         (`place_label`'s chain)."""
-        k = 1 / ELEVATION_SCALE
+        k = 1 / self._elevation_scale()
         x = sign * ((self.column.b_mm / 2 + STUB_mm) * k + LABEL_OFFSET_mm)
         out: list[Item] = []
 
@@ -374,7 +385,8 @@ class _Column:
         return [(chr(ord("A") + n), s) for n, s in enumerate(found)]
 
     def _section(self, storey: str, letter: str) -> View:
-        k = 1 / SECTION_SCALE
+        scale = self.scales.get(f"section:{storey}", SECTION_SCALE)
+        k = 1 / scale
         b, h = self.column.b_mm, self.column.h_mm
         mains = [x for x in self.bars if x.run.storey_id == storey and x.run.role == "main"]
         sizes = sorted(((x.run.shape.bar_mm, x) for x in mains for _ in range(x.run.count)),
@@ -426,7 +438,7 @@ class _Column:
         )
         view = f"section:{storey}"
         named = tuple(replace(i, id=f"{view}:{i.id}") for i in items)
-        return View(view, f"{letter}–{letter} ({self.storeys[storey].name})", SECTION_SCALE, named)
+        return View(view, f"{letter}–{letter} ({self.storeys[storey].name})", scale, named)
 
 
 def _box(half_x: float, half_y: float) -> tuple[Point, ...]:

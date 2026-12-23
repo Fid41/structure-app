@@ -273,9 +273,11 @@ def test_random_slab_plans_never_raise_a_layout_error() -> None:
             if isinstance(builder, Refused):  # a design or detailing reason, never the layout
                 assert "label" not in builder.head().reason, builder.head().reason
                 continue
-            d: Drawing = builder.drawing()
-            labels = [i for i in d.views[0].items if isinstance(i, Text) and _is_label(i)]
-            assert labels
+            for scale in (100, 50):  # both slab plan scales (6.5a)
+                d: Drawing = builder.drawing({"plan": scale})
+                assert d.views[0].scale == scale
+                labels = [i for i in d.views[0].items if isinstance(i, Text) and _is_label(i)]
+                assert labels
             drawn += 1
     assert drawn >= RANDOM_PLANS // 2
 

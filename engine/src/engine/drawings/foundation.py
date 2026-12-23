@@ -19,8 +19,9 @@ marks (`detailing.bbs`), as the bar bending schedule. Ids are semantic: "{segmen
 {axis}:{n}".
 """
 
+import copy
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from engine.calc_trace.display import level_text_m
@@ -32,6 +33,7 @@ from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.column_runs import ColumnBarRun, ColumnRunCache
 from engine.detailing.footing_runs import FootingBarRun, FootingRuns, bars_way, footing_runs
 from engine.drawings.placement import Board, mark_only, place_label
+from engine.drawings.scales import NO_SCALES
 from engine.drawings.scene import (
     Circle,
     Dimension,
@@ -173,6 +175,7 @@ class _Footing:
         self.blocks, self.supports = self._layout()
         self.cut: list[_Block] = []  # the blocks of the section being drawn
         self.turned_in = False  # a starter foot turned inwards (flush with the footing's end)
+        self.scales: Mapping[str, int] = NO_SCALES  # chosen view scales (6.5a)
 
     def _layout(self) -> tuple[list[_Block], list[_Support]]:
         length, width, h = self.size["length_mm"], self.size["width_mm"], self.size["thickness_mm"]
@@ -272,7 +275,13 @@ class _Footing:
             self.marks.provisional,
         )  # fmt: skip
 
-    def drawing(self) -> Drawing:
+    def drawing(self, scales: Mapping[str, int] = NO_SCALES) -> Drawing:
+        fresh = copy.copy(self)  # each layout starts afresh (6.5a: one per set of scales)
+        fresh.scales, fresh.key, fresh.layout_warnings = scales, {}, []
+        fresh.cut, fresh.turned_in = [], False
+        return fresh._draw()
+
+    def _draw(self) -> Drawing:
         kind = self.f.foundation_type
         views: list[View] = []
         if kind == "strip":
@@ -346,7 +355,7 @@ class _Footing:
         xs = [v for b in blocks for v in b.x]
         ys = [v for b in blocks for v in b.y]
         extent = max(max(xs) - min(xs), max(ys) - min(ys))
-        scale = scale or next(n for limit, n in SCALES if extent <= limit)
+        scale = self.scales.get(view, scale or next(n for limit, n in SCALES if extent <= limit))
         k, one = 1 / scale, len(blocks) == 1
         items: list[Item] = []
         for b in blocks:
@@ -414,7 +423,8 @@ class _Footing:
         cut = [b for b in self.blocks if b.span(other)[0] - _EPS <= at <= b.span(other)[1] + _EPS]
         keys = {b.key for b in cut}
         lo_end, hi_end = min(b.span(way)[0] for b in cut), max(b.span(way)[1] for b in cut)
-        scale = next(n for limit, n in SCALES if hi_end - lo_end <= limit)
+        default = next(n for limit, n in SCALES if hi_end - lo_end <= limit)
+        scale = self.scales.get(view, default)
         k, one = 1 / scale, len(self.blocks) == 1
         items: list[Item] = []
         self.cut = cut

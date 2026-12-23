@@ -74,6 +74,15 @@ class SetTitleBlock(_Request):
     checked_by: Text = ""
 
 
+class SetViewScale(_Request):
+    """Draw one view at another scale from its allowed list (6.5a); its default forgets it."""
+
+    type: Literal["set_view_scale"]
+    drawing_id: str
+    view_id: str
+    scale: int
+
+
 class SetDrawingBars(_Request):
     """Change the bars a label stands for (6.4b-3), through the existing overrides: on every
     member of the drawing's group, or on `member` only (which splits the group). Text as typed
@@ -108,4 +117,5 @@ DrawingCommand = (
     | SetDrawingTitle
     | SetTitleBlock
     | SetDrawingBars
+    | SetViewScale
 )

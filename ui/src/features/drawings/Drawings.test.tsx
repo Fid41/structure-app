@@ -479,4 +479,21 @@ describe("editing a drawing (6.4b-2)", () => {
     ).toBeInTheDocument();
     expect(within(page()).queryByRole("group", { name: "Change bars" })).toBeNull();
   });
+
+  it("a view's scale is chosen from its allowed scales; the sheet shows the engine's re-laid view (6.5a)", async () => {
+    await openAt("set-bars-b3-target");
+    const scales = await within(page()).findByRole("region", { name: "View scales" }, WAIT);
+    const elevation = within(scales).getByLabelText("Elevation");
+    expect(elevation).toHaveValue("50");
+    expect(
+      within(elevation)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["1:20", "1:25", "1:50 (default)", "1:100"]);
+    fireEvent.change(elevation, { target: { value: "100" } });
+    await waitFor(() => expect(commands().length).toBe(1), WAIT);
+    expect(commands()[0]?.body).toEqual(recorded("scale-elevation", DRAWINGS_STEPS).body);
+    await waitFor(() => expect(sheet()).toHaveTextContent("Elevation 1:100"), WAIT);
+    expect(within(page()).getByLabelText("Elevation")).toHaveValue("100");
+  });
 });

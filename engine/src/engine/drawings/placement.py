@@ -10,7 +10,17 @@ import re
 from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass, field
 
-from engine.drawings.scene import Box, Item, Segment, boxes, overlaps, segment_hits_box, segments
+from engine.drawings.scene import (
+    Box,
+    Item,
+    Leader,
+    Segment,
+    View,
+    boxes,
+    overlaps,
+    segment_hits_box,
+    segments,
+)
 
 GAP_mm = 1.5  # clear paper between neighbours in a row
 MAX_SHIFT_mm = 25.0
@@ -137,3 +147,24 @@ def place_label(
         warnings.append(f"{full}: no clear place; shown as {shown} where it clashes (highlighted)")
     if shown != full:
         key[shown] = full
+
+
+def long_leaders(views: Sequence[View]) -> list[str]:
+    """A warning for each view whose leaders run past the cap (beam and column labels sit in
+    rows beside the member, so a larger scale lengthens them; 6.5a)."""
+    found = []
+    for view in views:
+        over = sum(
+            1
+            for i in view.items
+            if isinstance(i, Leader)
+            and math.hypot(i.points[-1][0] - i.points[0][0], i.points[-1][1] - i.points[0][1])
+            > LEADER_CAP_mm
+        )
+        if over:
+            found.append(
+                f"{view.title} at 1:{view.scale}: {over} leader{'s' if over > 1 else ''} longer "
+                f"than {LEADER_CAP_mm:g} mm (labels beside the member); "
+                "a smaller scale shortens them"
+            )
+    return found

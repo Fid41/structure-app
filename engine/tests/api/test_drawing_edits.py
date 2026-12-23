@@ -104,7 +104,7 @@ def test_a_label_move_is_applied_on_top_and_keeps_its_leader_on_the_bar(
                            "along_mm": -6.0})  # fmt: skip
     assert line["moved"] and line["text_at"] == r(*shifted.text_centre())
     assert line["text"] == dimension.text  # the value is never edited
-    assert out["label_moves"] == [{"item_id": label.id, "dx_mm": 4.0, "dy_mm": -2.5}]
+    assert out["label_moves"] == [{"item_id": label.id, "dx_mm": 4.0, "dy_mm": -2.5, "scale": 50}]
     # a second move replaces the first (stored as the total offset)
     command(api, {"type": "move_drawing_label", "drawing_id": BEAM, "item_id": label.id,
                   "dx_mm": 1.0, "dy_mm": 1.0})  # fmt: skip

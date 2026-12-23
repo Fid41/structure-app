@@ -7,9 +7,10 @@ drawing (a re-design removed it) is reported once. A drawing split off an edited
 edits of its own, takes the group's moves whose items it still has.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
+from engine.drawings.scales import NO_SCALES
 from engine.drawings.scene import (
     Dimension,
     Drawing,
@@ -48,15 +49,25 @@ def effective_edit(project: Project, head: DrawingHead) -> tuple[DrawingEdit | N
     return None, None
 
 
-def edited(drawing: Drawing, edit: DrawingEdit | None, inherited_from: str | None) -> Drawing:
+def edited(
+    drawing: Drawing,
+    edit: DrawingEdit | None,
+    inherited_from: str | None,
+    defaults: Mapping[str, int] = NO_SCALES,
+) -> Drawing:
+    """`drawing` laid out at the edit's view scales, with the moves made at those scales
+    applied (6.5a); `defaults` are the views' default scales (a move without a scale)."""
     if edit is None:
         return drawing
-    labels = {m.item_id: m for m in edit.labels}
-    dims = {m.item_id: m for m in edit.dimensions}
     found: set[str] = set()
+    active: set[str] = set()  # moves made at the scale a view is shown at
     views: list[View] = []
     warnings = list(drawing.warnings)
     for view in drawing.views:
+        at = defaults.get(view.id, view.scale)
+        labels = {m.item_id: m for m in edit.labels if (m.scale or at) == view.scale}
+        dims = {m.item_id: m for m in edit.dimensions if (m.scale or at) == view.scale}
+        active |= set(labels) | set(dims)
         moved_ids: set[str] = set()
         items: list[Item] = []
         for item in view.items:
@@ -82,7 +93,7 @@ def edited(drawing: Drawing, edit: DrawingEdit | None, inherited_from: str | Non
             warnings.append(f"{_name(items, item_id)}: moved where it clashes (highlighted)")
         views.append(replace(view, items=tuple(_flag(i, flagged) for i in items)))
     if not inherited_from:
-        for item_id in sorted((set(labels) | set(dims)) - found):
+        for item_id in sorted(active - found):
             warnings.append(f"A moved item ({item_id}) is no longer on this drawing")
     else:
         warnings.append(f"Label and dimension moves taken from {inherited_from} (group split)")

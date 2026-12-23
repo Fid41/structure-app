@@ -151,6 +151,15 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
     ("set-bars-b3-beam", "GET", one("beam:B1"), None, 200),
     ("set-bars-b3-target", "GET", bars("beam:B1", "label:span1:bottom:1"), None, 200),
     (
+        "scale-elevation",
+        "POST",
+        "commands",
+        {"type": "set_view_scale", "drawing_id": "beam:B1", "view_id": "elevation", "scale": 100},
+        200,
+    ),
+    ("scale-elevation-list", "GET", LIST, None, 200),
+    ("scale-elevation-beam", "GET", one("beam:B1"), None, 200),
+    (
         "deepen-b1",
         "POST",
         "commands",
@@ -204,6 +213,8 @@ def test_recorded_session_follows_the_engine_rules(
     assert by_name["bars-target"]["editable"] and by_name["bars-target"]["current"] == ""
     assert not by_name["bars-slab"]["editable"]
     assert by_name["set-bars-target"]["current"] == "3Y16"
+    scaled = {v["id"]: v for v in by_name["scale-elevation-beam"]["views"]}
+    assert (scaled["elevation"]["scale"], scaled["elevation"]["default_scale"]) == (100, 50)
     assert by_name["set-bars-b3"]["history"]["undo_label"] == "Change bottom bars, span 1 on B3"
     assert by_name["set-bars-list"]["drawings"][0]["out_of_date"] is True
     block = by_name["set-company-beam"]["title_block"]

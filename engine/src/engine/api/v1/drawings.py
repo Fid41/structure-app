@@ -11,6 +11,7 @@ from engine.design.errors import DesignInputError
 from engine.drawings.bar_targets import NotEditableError, bar_target, bar_values
 from engine.drawings.catalog import DrawingCatalog, UnknownDrawingError
 from engine.drawings.edits import edited, effective_edit, is_label
+from engine.drawings.scales import allowed_scales
 from engine.drawings.scene import Dimension, DrawingHead
 from engine.model import commands as cmd
 from engine.model import drawing_commands as draw
@@ -30,6 +31,7 @@ from .drawing_edit_schemas import (
     SetDrawingBars,
     SetDrawingTitle,
     SetTitleBlock,
+    SetViewScale,
 )
 from .drawings_schemas import DrawingHeadOut, DrawingListOut, DrawingOut
 from .grids_storeys import model_view
@@ -73,7 +75,17 @@ def get_drawing(request: Request, drawing_id: str) -> DrawingOut:
     except DesignInputError as error:
         raise HTTPException(422, str(error)) from error
     edit, inherited_from = effective_edit(project, head)
-    return DrawingOut.of_drawing(edited(base, edit, inherited_from), edit, project.title_block)
+    try:
+        shown = catalog.drawing(drawing_id, chosen_scales(edit))
+    except DesignInputError as error:
+        raise HTTPException(422, str(error)) from error
+    defaults = {v.id: v.scale for v in base.views}
+    out = edited(shown, edit, inherited_from, defaults)
+    return DrawingOut.of_drawing(out, edit, project.title_block, defaults)
+
+
+def chosen_scales(edit: DrawingEdit | None) -> dict[str, int]:
+    return {v.view_id: v.scale for v in edit.scales} if edit else {}
 
 
 @router.get("/results/drawings/{drawing_id}/bars")
@@ -122,6 +134,7 @@ def run_drawing_command(body: DrawingCommand, request: Request) -> CommandRespon
     item must exist; the drawing's members and any inherited edit come from the catalog."""
     members: tuple[str, ...] = ()
     base: DrawingEdit | None = None
+    at = draw.At(0, 0)  # the scale of the view edited (moves, reset, view scale)
     bar_head: DrawingHead | None = None
     if not isinstance(body, SetTitleBlock):
         catalog, project = _catalog(request)
@@ -136,9 +149,28 @@ def run_drawing_command(body: DrawingCommand, request: Request) -> CommandRespon
         bar_head = head
         own, inherited_from = effective_edit(project, head)
         base = own if inherited_from else None
+        defaults = {v.id: v.scale for v in base_drawing.views}
+        try:
+            shown = catalog.drawing(body.drawing_id, chosen_scales(own))
+        except DesignInputError as error:
+            raise HTTPException(422, str(error)) from error
+        if isinstance(body, SetViewScale):
+            if body.view_id not in defaults:
+                raise HTTPException(404, f"no view {body.view_id} on {body.drawing_id}")
+            offered = allowed_scales(head.kind, body.view_id)
+            if body.scale not in offered and body.scale != defaults[body.view_id]:
+                choices = ", ".join(f"1:{n}" for n in offered)
+                raise HTTPException(
+                    422, f"{body.view_id}: 1:{body.scale} is not offered ({choices})"
+                )
+            at = draw.At(body.scale, defaults[body.view_id])
         if isinstance(body, MoveDrawingLabel | MoveDrawingDimension | ResetDrawingItem):
-            items = {i.id: i for v in base_drawing.views for i in v.items}
+            views = {i.id: v for v in shown.views for i in v.items}
+            items = {i.id: i for v in shown.views for i in v.items}
             item = items.get(body.item_id)
+            if body.item_id in views:
+                view = views[body.item_id]
+                at = draw.At(view.scale, defaults.get(view.id, view.scale))
             kind_ok = item is not None and (
                 is_label(item) if isinstance(body, MoveDrawingLabel)
                 else isinstance(item, Dimension) if isinstance(body, MoveDrawingDimension)
@@ -157,7 +189,7 @@ def run_drawing_command(body: DrawingCommand, request: Request) -> CommandRespon
                     assert bar_head is not None
                     applied = _set_bars(current, body, bar_head)
                 else:
-                    applied = _apply(current, body, members, base)
+                    applied = _apply(current, body, members, base, at)
                 changed = revalidated(applied.project)
             except cmd.UnknownIdError as error:
                 raise HTTPException(404, str(error)) from error
@@ -180,18 +212,22 @@ def _apply(
     body: DrawingCommand,
     members: tuple[str, ...],
     base: DrawingEdit | None,
+    at: draw.At,
 ) -> cmd.Applied:
     match body:
         case MoveDrawingLabel():
             return draw.move_label(
-                project, body.drawing_id, members, base, body.item_id, body.dx_mm, body.dy_mm
+                project, body.drawing_id, members, base, body.item_id, body.dx_mm, body.dy_mm, at
             )
         case MoveDrawingDimension():
             return draw.move_dimension(
-                project, body.drawing_id, members, base, body.item_id, body.offset_mm, body.along_mm
-            )
+                project, body.drawing_id, members, base, body.item_id, body.offset_mm,
+                body.along_mm, at,
+            )  # fmt: skip
         case ResetDrawingItem():
-            return draw.reset_item(project, body.drawing_id, members, base, body.item_id)
+            return draw.reset_item(project, body.drawing_id, members, base, body.item_id, at)
+        case SetViewScale():
+            return draw.set_view_scale(project, body.drawing_id, members, base, body.view_id, at)
         case AddDrawingNote():
             return draw.add_note(project, body.drawing_id, members, base, body.text)
         case EditDrawingNote():

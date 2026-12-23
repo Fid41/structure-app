@@ -43,7 +43,7 @@ notes. Batch print selected members to one PDF.
 
 ## 5. Scope limits
 - **No freehand CAD**: no drawing arbitrary lines
-- No DXF export until v1.1
+- DXF export pulled forward from v1.1 into v1 (unit 6.6, founder 2026-12-23): the same scenes at 1:1 in mm, six layers (S-OUTLINE, S-BARS, S-DIMENSIONS, S-TEXT, S-LEADERS, S-GRID), dimensions with architectural ticks as the PDF
 - No general arrangement (GA) floor plans in v1 (later)
 
 ## 6. Check when done

@@ -3602,6 +3602,18 @@
             "default": 0.0,
             "title": "Offset Mm",
             "type": "number"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale"
           }
         },
         "required": [
@@ -3840,6 +3852,14 @@
               "$ref": "#/components/schemas/DrawingNote"
             },
             "title": "Notes",
+            "type": "array"
+          },
+          "scales": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ViewScale"
+            },
+            "title": "Scales",
             "type": "array"
           },
           "title": {
@@ -6286,6 +6306,18 @@
             "maxLength": 200,
             "title": "Item Id",
             "type": "string"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale"
           }
         },
         "required": [
@@ -9384,6 +9416,37 @@
         "title": "SetTitleBlock",
         "type": "object"
       },
+      "SetViewScale": {
+        "additionalProperties": false,
+        "description": "Draw one view at another scale from its allowed list (6.5a); its default forgets it.",
+        "properties": {
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "integer"
+          },
+          "type": {
+            "const": "set_view_scale",
+            "title": "Type",
+            "type": "string"
+          },
+          "view_id": {
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "drawing_id",
+          "view_id",
+          "scale"
+        ],
+        "title": "SetViewScale",
+        "type": "object"
+      },
       "SettingsResponse": {
         "properties": {
           "code_label": {
@@ -11935,6 +11998,13 @@
       },
       "ViewOut": {
         "properties": {
+          "allowed_scales": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Allowed Scales",
+            "type": "array"
+          },
           "bounds": {
             "maxItems": 4,
             "minItems": 4,
@@ -11954,6 +12024,10 @@
             ],
             "title": "Bounds",
             "type": "array"
+          },
+          "default_scale": {
+            "title": "Default Scale",
+            "type": "integer"
           },
           "id": {
             "title": "Id",
@@ -12005,10 +12079,34 @@
           "id",
           "title",
           "scale",
+          "allowed_scales",
+          "default_scale",
           "bounds",
           "items"
         ],
         "title": "ViewOut",
+        "type": "object"
+      },
+      "ViewScale": {
+        "additionalProperties": false,
+        "description": "A view drawn at another scale than its default (1:n).",
+        "properties": {
+          "scale": {
+            "exclusiveMinimum": 0.0,
+            "title": "Scale",
+            "type": "integer"
+          },
+          "view_id": {
+            "maxLength": 200,
+            "title": "View Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "view_id",
+          "scale"
+        ],
+        "title": "ViewScale",
         "type": "object"
       },
       "ViewSettings": {
@@ -12648,6 +12746,7 @@
                     "set_load_types": "#/components/schemas/SetLoadTypes",
                     "set_property": "#/components/schemas/SetProperty",
                     "set_title_block": "#/components/schemas/SetTitleBlock",
+                    "set_view_scale": "#/components/schemas/SetViewScale",
                     "use_strap": "#/components/schemas/UseStrap"
                   },
                   "propertyName": "type"
@@ -12760,6 +12859,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SetDrawingBars"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetViewScale"
                   }
                 ],
                 "title": "Body"

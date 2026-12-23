@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
+import { Select } from "../../components/Select";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { CommitText } from "../project/CommitFields";
 import { BarChange } from "./BarChange";
@@ -64,6 +65,27 @@ export function DrawingEditsPanel({
           {item.type === "text" && <BarChange drawingId={id} itemId={item.id} version={version} />}
         </section>
       )}
+      <section aria-label="View scales" className="flex flex-col gap-1">
+        {drawing.views.map((v) => (
+          <Select
+            key={v.id}
+            label={v.title}
+            value={String(v.scale)}
+            onChange={(e) =>
+              void send({
+                type: "set_view_scale",
+                drawing_id: id,
+                view_id: v.id,
+                scale: Number(e.target.value),
+              })
+            }
+            options={v.allowed_scales.map((n) => ({
+              value: String(n),
+              label: `1:${n}${n === v.default_scale ? " (default)" : ""}`,
+            }))}
+          />
+        ))}
+      </section>
       <section aria-label="Notes" className="flex min-w-64 flex-col gap-1">
         <ol aria-label="Generated notes" className="list-decimal pl-5">
           {drawing.notes.map((n) => (

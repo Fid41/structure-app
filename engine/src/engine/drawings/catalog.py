@@ -12,6 +12,7 @@ edits and the title block are not part of it: they are applied on top (6.4b).
 """
 
 import threading
+from collections.abc import Mapping
 
 from engine.codes import get_code
 from engine.detailing.bbs import bar_marks
@@ -19,6 +20,7 @@ from engine.detailing.column_runs import ColumnRunCache
 from engine.drawings.beam import beam_builders
 from engine.drawings.column import column_builders
 from engine.drawings.foundation import foundation_builders
+from engine.drawings.scales import NO_SCALES, scale_key
 from engine.drawings.scene import Drawing, DrawingBuilder, DrawingHead
 from engine.drawings.slab import slab_builders
 from engine.model.project import Project
@@ -45,7 +47,7 @@ class DrawingCatalog:
         ]
         self.heads: tuple[DrawingHead, ...] = tuple(b.head() for b in builders)
         self._builders = {h.id: b for h, b in zip(self.heads, builders, strict=True)}
-        self._drawings: dict[str, Drawing] = {}
+        self._drawings: dict[tuple[str, tuple[tuple[str, int], ...]], Drawing] = {}
         self._lock = threading.Lock()
 
     def head(self, drawing_id: str) -> DrawingHead:
@@ -54,15 +56,20 @@ class DrawingCatalog:
             raise UnknownDrawingError(drawing_id)
         return head
 
-    def drawing(self, drawing_id: str) -> Drawing:
-        """The drawing, laid out the first time it is asked for."""
+    def drawing(self, drawing_id: str, scales: Mapping[str, int] = NO_SCALES) -> Drawing:
+        """The drawing at these view scales (the others at their default), laid out the first
+        time it is asked for at them (6.5a)."""
+        key = (drawing_id, scale_key(scales))
         with self._lock:
-            if drawing_id not in self._drawings:
+            if key not in self._drawings:
                 builder = self._builders.get(drawing_id)
                 if builder is None:
                     raise UnknownDrawingError(drawing_id)
-                self._drawings[drawing_id] = builder.drawing()
-            return self._drawings[drawing_id]
+                self._drawings[key] = builder.drawing(scales)
+            return self._drawings[key]
+
+    def default_scales(self, drawing_id: str) -> dict[str, int]:
+        return {v.id: v.scale for v in self.drawing(drawing_id).views}
 
 
 def _key(path: str, project: Project) -> tuple[object, ...]:

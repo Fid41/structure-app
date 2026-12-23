@@ -4,10 +4,12 @@ Pure: project in, `Applied` out; each is one undo step and marks nothing out of 
 edits are in no input hash). `members` is the drawing's group when the edit is made and `base`
 the edit it inherits from a group it was split off, if any (both from the drawing catalog).
 A move is stored as the total offset from where the engine places the item, so a second move
-replaces the first.
+replaces the first; it is stored with the view's scale and replaces only a move at that scale
+(6.5a; `At` gives the scale and the view's default, which a move made before 6.5a was at).
 """
 
 from collections.abc import Callable, Sequence
+from typing import NamedTuple
 
 from engine.model.commands import Applied, CommandError, UnknownIdError, next_id
 from engine.model.drawing_edits import (
@@ -17,6 +19,7 @@ from engine.model.drawing_edits import (
     LabelMove,
     TitleBlock,
     TitleOverrides,
+    ViewScale,
 )
 from engine.model.project import Project
 
@@ -36,6 +39,16 @@ def _changed(
     return project.model_copy(update={"drawing_edits": kept if new.is_empty() else (*kept, new)})
 
 
+class At(NamedTuple):
+    """The scale a view is shown at and its default (1:n)."""
+
+    scale: int
+    default: int
+
+    def holds(self, move: LabelMove | DimensionMove) -> bool:
+        return (move.scale or self.default) == self.scale
+
+
 def _short(drawing_id: str) -> str:
     return drawing_id.split(":", 1)[-1]
 
@@ -48,12 +61,13 @@ def move_label(
     item_id: str,
     dx_mm: float,
     dy_mm: float,
+    at: At,
 ) -> Applied:
+    move = LabelMove(item_id=item_id, dx_mm=dx_mm, dy_mm=dy_mm, scale=at.scale)
+
     def change(e: DrawingEdit) -> DrawingEdit:
-        rest = tuple(m for m in e.labels if m.item_id != item_id)
-        return e.model_copy(
-            update={"labels": (*rest, LabelMove(item_id=item_id, dx_mm=dx_mm, dy_mm=dy_mm))}
-        )
+        rest = tuple(m for m in e.labels if not (m.item_id == item_id and at.holds(m)))
+        return e.model_copy(update={"labels": (*rest, move)})
 
     return Applied(
         _changed(project, drawing_id, members, base, change), f"Move label on {_short(drawing_id)}"
@@ -68,11 +82,12 @@ def move_dimension(
     item_id: str,
     offset_mm: float,
     along_mm: float,
+    at: At,
 ) -> Applied:
-    move = DimensionMove(item_id=item_id, offset_mm=offset_mm, along_mm=along_mm)
+    move = DimensionMove(item_id=item_id, offset_mm=offset_mm, along_mm=along_mm, scale=at.scale)
 
     def change(e: DrawingEdit) -> DrawingEdit:
-        rest = tuple(m for m in e.dimensions if m.item_id != item_id)
+        rest = tuple(m for m in e.dimensions if not (m.item_id == item_id and at.holds(m)))
         return e.model_copy(update={"dimensions": (*rest, move)})
 
     return Applied(
@@ -87,12 +102,13 @@ def reset_item(
     members: Sequence[str],
     base: DrawingEdit | None,
     item_id: str,
+    at: At,
 ) -> Applied:
-    """Put a moved label or dimension back where the engine places it."""
+    """Put a moved label or dimension back where the engine places it (at this scale)."""
 
     def change(e: DrawingEdit) -> DrawingEdit:
-        labels = tuple(m for m in e.labels if m.item_id != item_id)
-        dims = tuple(m for m in e.dimensions if m.item_id != item_id)
+        labels = tuple(m for m in e.labels if not (m.item_id == item_id and at.holds(m)))
+        dims = tuple(m for m in e.dimensions if not (m.item_id == item_id and at.holds(m)))
         if len(labels) == len(e.labels) and len(dims) == len(e.dimensions):
             raise UnknownIdError(f"{item_id} is not moved on {drawing_id}")
         return e.model_copy(update={"labels": labels, "dimensions": dims})
@@ -150,6 +166,27 @@ def set_title(
 
     return Applied(
         _changed(project, drawing_id, members, base, change), f"Edit title of {_short(drawing_id)}"
+    )
+
+
+def set_view_scale(
+    project: Project,
+    drawing_id: str,
+    members: Sequence[str],
+    base: DrawingEdit | None,
+    view_id: str,
+    at: At,
+) -> Applied:
+    """Draw a view at `at.scale` (its default: the chosen scale is forgotten)."""
+
+    def change(e: DrawingEdit) -> DrawingEdit:
+        rest = tuple(v for v in e.scales if v.view_id != view_id)
+        chosen = () if at.scale == at.default else (ViewScale(view_id=view_id, scale=at.scale),)
+        return e.model_copy(update={"scales": (*rest, *chosen)})
+
+    return Applied(
+        _changed(project, drawing_id, members, base, change),
+        f"Scale {view_id} of {_short(drawing_id)} 1:{at.scale}",
     )
 
 

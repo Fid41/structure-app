@@ -14,9 +14,10 @@ the same as the bar bending schedule, so a drawing cannot show a bar the schedul
 Ids are semantic: a run is "{location}:{role}:{n}", n counting runs of that location and role.
 """
 
+import copy
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from engine.analysis.beam_lines import BeamLine, beam_lines
@@ -28,7 +29,15 @@ from engine.detailing.bars import BarArrangement, parse_bars
 from engine.detailing.bbs import BarMarks, bar_marks, natural
 from engine.detailing.beam_runs import BAR_LETTERS, BarRun, LineRuns, LINK_FIRST_FROM_FACE_mm
 from engine.detailing.beam_runs import line_bar_runs as runs_of
-from engine.drawings.placement import Board, Want, mark_only, place_in_rows, place_label
+from engine.drawings.placement import (
+    Board,
+    Want,
+    long_leaders,
+    mark_only,
+    place_in_rows,
+    place_label,
+)
+from engine.drawings.scales import NO_SCALES
 from engine.drawings.scene import (
     Circle,
     Dimension,
@@ -176,6 +185,7 @@ class _Beam:
         self.xs, self.widths = self.runs.support_x_mm, self.runs.support_width_mm
         self.key: dict[str, str] = {}  # mark-only label -> full label (the bar key)
         self.layout_warnings: list[str] = []  # labels past the leader cap or clashing
+        self.scales: Mapping[str, int] = NO_SCALES  # chosen view scales (6.5a)
         elements = {e.id: e for e in project.elements}
         self.beams = [(b, elements[b.beam_id]) for b in self.line.beams]
         counted: dict[str, int] = {}
@@ -206,7 +216,7 @@ class _Beam:
             self.cover
             + self.link
             + item.run.shape.bar_mm / 2
-            + k * BAR_STAGGER_mm * ELEVATION_SCALE
+            + k * BAR_STAGGER_mm * self._elevation_scale()
         )
         return -inset if top else -h_mm + inset
 
@@ -242,12 +252,20 @@ class _Beam:
             f"beam:{ids[0]}", "beam", title, tuple(ids), stale, self.marks.provisional
         )
 
-    def drawing(self) -> Drawing:
+    def drawing(self, scales: Mapping[str, int] = NO_SCALES) -> Drawing:
+        fresh = copy.copy(self)  # each layout starts afresh (6.5a: one per set of scales)
+        fresh.scales, fresh.key, fresh.layout_warnings = scales, {}, []
+        return fresh._draw()
+
+    def _elevation_scale(self) -> int:
+        return self.scales.get("elevation", ELEVATION_SCALE)
+
+    def _draw(self) -> Drawing:
         sections = self._section_places()
         views = [self._elevation(sections)]
         views += [self._section(loc, x, letter) for letter, (loc, x) in sections]
         warnings = tuple(w for _, runs in self.group for w in runs.warnings)
-        warnings += tuple(self.layout_warnings)
+        warnings += tuple(self.layout_warnings) + tuple(long_leaders(views))
         return Drawing.of(
             self.head(), tuple(views), self._notes(), warnings, tuple(self.key.items())
         )
@@ -278,7 +296,7 @@ class _Beam:
         return [(chr(ord("A") + k), p) for k, p in enumerate(places)]
 
     def _elevation(self, sections: list[tuple[str, tuple[str, float]]]) -> View:
-        k = 1 / ELEVATION_SCALE
+        k = 1 / self._elevation_scale()
         items: list[Item] = []
         h_max = max(e.h_mm for _, e in self.beams if isinstance(e, Beam))
         for b, e in self.beams:
@@ -348,14 +366,14 @@ class _Beam:
                 items.append(
                     Text(f"cut:{location}:{end}", letter, (x * k, y), TITLE_HEIGHT_mm, "middle")
                 )
-        return View("elevation", "Elevation", ELEVATION_SCALE, tuple(items))
+        return View("elevation", "Elevation", self._elevation_scale(), tuple(items))
 
     def _links(self, item: _Run) -> list[Item]:
         """Each link as a line across the beam, outer links only (inner links share them)."""
         run = item.run
         if "inner link" in run.rule:
             return []
-        k = 1 / ELEVATION_SCALE
+        k = 1 / self._elevation_scale()
         spacing = _spacing_mm(run.rule)
         z0, z1 = run.x_start_mm, run.x_end_mm
         low = any(abs(z0 - (x + w / 2)) < _EPS for x, w in zip(self.xs, self.widths, strict=True))
@@ -454,7 +472,7 @@ class _Beam:
 
     def _extents(self, items: list[Item], bars: list[_Run], y0: float, sign: int) -> float:
         """Each bar run's extent dimensioned in rows beyond its labels; the last row's y."""
-        k = 1 / ELEVATION_SCALE
+        k = 1 / self._elevation_scale()
         wants = [
             Want(b.key, b.run.x_start_mm * k, (b.run.x_end_mm - b.run.x_start_mm) * k) for b in bars
         ]
@@ -477,7 +495,8 @@ class _Beam:
         ]
         beam = min(here, key=lambda e: e.b_mm * e.h_mm)
         b, h = beam.b_mm, beam.h_mm
-        scale = LARGE_SECTION_SCALE if max(b, h) > LARGE_SECTION_mm else SECTION_SCALE
+        default = LARGE_SECTION_SCALE if max(b, h) > LARGE_SECTION_mm else SECTION_SCALE
+        scale = self.scales.get(f"section:{location}", default)
         k = 1 / scale
         c = self.cover + self.link / 2
         items: list[Item] = [

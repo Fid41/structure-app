@@ -79,10 +79,14 @@ export function shifted(item: Movable, delta: Point): Movable {
   };
 }
 
-/** The command for moving the item `delta` further: the stored move plus the drag. */
+/** The command for moving the item `delta` further: the stored move at the view's scale plus
+ * the drag (unit 6.5a: a move belongs to the scale it was made at; none stored = the view's
+ * default scale). */
 export function moveCommand(drawing: Drawing, item: Movable, delta: Point): Command {
+  const view = drawing.views.find((v) => v.items.some((i) => i.id === item.id));
+  const here = (m: { scale?: number | null }) => (m.scale ?? view?.default_scale) === view?.scale;
   if (item.type === "text") {
-    const stored = drawing.label_moves.find((m) => m.item_id === item.id);
+    const stored = drawing.label_moves.find((m) => m.item_id === item.id && here(m));
     return {
       type: "move_drawing_label",
       drawing_id: drawing.id,
@@ -91,7 +95,7 @@ export function moveCommand(drawing: Drawing, item: Movable, delta: Point): Comm
       dy_mm: round((stored?.dy_mm ?? 0) + delta[1]),
     };
   }
-  const stored = drawing.dimension_moves.find((m) => m.item_id === item.id);
+  const stored = drawing.dimension_moves.find((m) => m.item_id === item.id && here(m));
   const { along, left } = axes(item);
   return {
     type: "move_drawing_dimension",

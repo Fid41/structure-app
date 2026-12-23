@@ -2787,6 +2787,8 @@ export interface components {
              * @default 0
              */
             offset_mm: number;
+            /** Scale */
+            scale?: number | null;
         };
         /** DimensionOut */
         DimensionOut: {
@@ -2887,6 +2889,11 @@ export interface components {
              * @default []
              */
             notes: components["schemas"]["DrawingNote"][];
+            /**
+             * Scales
+             * @default []
+             */
+            scales: components["schemas"]["ViewScale"][];
             /** @default {} */
             title: components["schemas"]["TitleOverrides"];
         };
@@ -3785,6 +3792,8 @@ export interface components {
             dy_mm: number;
             /** Item Id */
             item_id: string;
+            /** Scale */
+            scale?: number | null;
         };
         /** LayerOut */
         LayerOut: {
@@ -5090,6 +5099,23 @@ export interface components {
              */
             type: "set_title_block";
         };
+        /**
+         * SetViewScale
+         * @description Draw one view at another scale from its allowed list (6.5a); its default forgets it.
+         */
+        SetViewScale: {
+            /** Drawing Id */
+            drawing_id: string;
+            /** Scale */
+            scale: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "set_view_scale";
+            /** View Id */
+            view_id: string;
+        };
         /** SettingsResponse */
         SettingsResponse: {
             /** Code Label */
@@ -6041,6 +6067,8 @@ export interface components {
         };
         /** ViewOut */
         ViewOut: {
+            /** Allowed Scales */
+            allowed_scales: number[];
             /** Bounds */
             bounds: [
                 number,
@@ -6048,6 +6076,8 @@ export interface components {
                 number,
                 number
             ];
+            /** Default Scale */
+            default_scale: number;
             /** Id */
             id: string;
             /** Items */
@@ -6056,6 +6086,16 @@ export interface components {
             scale: number;
             /** Title */
             title: string;
+        };
+        /**
+         * ViewScale
+         * @description A view drawn at another scale than its default (1:n).
+         */
+        ViewScale: {
+            /** Scale */
+            scale: number;
+            /** View Id */
+            view_id: string;
         };
         /**
          * ViewSettings
@@ -6279,7 +6319,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["CombinePads"] | components["schemas"]["UseStrap"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"] | components["schemas"]["MoveDrawingLabel"] | components["schemas"]["MoveDrawingDimension"] | components["schemas"]["ResetDrawingItem"] | components["schemas"]["AddDrawingNote"] | components["schemas"]["EditDrawingNote"] | components["schemas"]["DeleteDrawingNote"] | components["schemas"]["SetDrawingTitle"] | components["schemas"]["SetTitleBlock"] | components["schemas"]["SetDrawingBars"];
+                "application/json": components["schemas"]["AddColumn"] | components["schemas"]["AddBeam"] | components["schemas"]["AddSlab"] | components["schemas"]["AddCantileverSlab"] | components["schemas"]["AddWall"] | components["schemas"]["AddFoundation"] | components["schemas"]["CombinePads"] | components["schemas"]["UseStrap"] | components["schemas"]["MoveColumn"] | components["schemas"]["RotateColumns"] | components["schemas"]["SetProperty"] | components["schemas"]["DeleteElements"] | components["schemas"]["AddSoil"] | components["schemas"]["EditSoil"] | components["schemas"]["DeleteSoil"] | components["schemas"]["CopyStorey"] | components["schemas"]["SetLoadTypes"] | components["schemas"]["AddAreaLoads"] | components["schemas"]["AddLineLoads"] | components["schemas"]["AddPointLoad"] | components["schemas"]["EditLoads"] | components["schemas"]["DeleteLoads"] | components["schemas"]["AddPreset"] | components["schemas"]["EditPreset"] | components["schemas"]["DeletePreset"] | components["schemas"]["ApplyPreset"] | components["schemas"]["ReapplyPreset"] | components["schemas"]["MoveDrawingLabel"] | components["schemas"]["MoveDrawingDimension"] | components["schemas"]["ResetDrawingItem"] | components["schemas"]["AddDrawingNote"] | components["schemas"]["EditDrawingNote"] | components["schemas"]["DeleteDrawingNote"] | components["schemas"]["SetDrawingTitle"] | components["schemas"]["SetTitleBlock"] | components["schemas"]["SetDrawingBars"] | components["schemas"]["SetViewScale"];
             };
         };
         responses: {
