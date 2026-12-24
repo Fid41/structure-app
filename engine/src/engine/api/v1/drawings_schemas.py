@@ -188,6 +188,7 @@ class DrawingOut(DrawingHeadOut):
         edit: DrawingEdit | None = None,
         block: TitleBlock | None = None,
         defaults: Mapping[str, int] | None = None,  # each view's default scale
+        number: str = "",  # the default drawing number (S-B-01)
     ) -> "DrawingOut":
         head = DrawingHeadOut.of(
             DrawingHead(
@@ -206,15 +207,18 @@ class DrawingOut(DrawingHeadOut):
             label_moves=list(edit.labels) if edit else [],
             dimension_moves=list(edit.dimensions) if edit else [],
             title_block=_title(
-                drawing, edit.title if edit else TitleOverrides(), block or TitleBlock()
+                drawing, edit.title if edit else TitleOverrides(), block or TitleBlock(), number
             ),
         )
 
 
-def _title(drawing: Drawing, title: TitleOverrides, block: TitleBlock) -> TitleOut:
+def _title(
+    drawing: Drawing, title: TitleOverrides, block: TitleBlock, number: str = ""
+) -> TitleOut:
     given = title.model_dump(exclude_none=True)
     generated = {
-        "title": drawing.title, "number": "", "revision": "", "date": "", "status": "PRELIMINARY",
+        "title": drawing.title, "number": number, "revision": "", "date": "",
+        "status": "PRELIMINARY",
     }  # fmt: skip
     return TitleOut(**{**generated, **given}, edited=sorted(given), **block.model_dump())
 

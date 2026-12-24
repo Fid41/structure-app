@@ -159,7 +159,7 @@ def test_out_of_date_and_provisional_banners(catalog: DrawingCatalog) -> None:
     ]
 
 
-def test_tall_column_elevation_is_cut_at_mid_storey_with_match_lines(
+def test_tall_column_elevation_is_cut_with_parts_from_the_foundation_up(
     catalog: DrawingCatalog,
 ) -> None:
     drawing = catalog.drawing("column:C2", {"elevation": 20})
@@ -172,21 +172,29 @@ def test_tall_column_elevation_is_cut_at_mid_storey_with_match_lines(
     assert len(parts) >= 2
     windows = [p.window for _, p in parts]
     assert all(w is not None for w in windows)
-    # Top part first; parts meet at mid-storey cuts and cover the whole height.
+    # Bottom part first (from the foundation up, founder); parts meet at the cuts and cover
+    # the whole height.
     lows = [w[1] for w in windows if w is not None]
     highs = [w[3] for w in windows if w is not None]
-    assert highs[0] == pytest.approx(elevation.bounds()[3])
-    assert lows[-1] == pytest.approx(elevation.bounds()[1])
-    for low, high in zip(lows, highs[1:], strict=False):
-        assert low == pytest.approx(high)
-        assert any(low == pytest.approx(c) for c in elevation.cuts)
-    # Match line n sits between part n and n + 1 and names the other part's sheet.
+    assert lows[0] == pytest.approx(elevation.bounds()[1])
+    assert highs[-1] == pytest.approx(elevation.bounds()[3])
+    for high, low in zip(highs, lows[1:], strict=False):
+        assert high == pytest.approx(low)
+        assert any(high == pytest.approx(c) for c in elevation.cuts)
+    # Part 1 is placed first, at the left.
+    first = [p for _, p in parts]
+    assert first[0].offset[0] + windows[0][0] <= first[1].offset[0] + windows[1][0]  # type: ignore[index]
+    # Match line n sits between part n and n + 1: "see part k" on one sheet (founder),
+    # "continued on sheet m" across sheets.
     sheet_of = [number for number, _ in parts]
     for n in range(1, len(parts)):
-        above = next(s for s in sheets if s.number == sheet_of[n - 1])
-        below = next(s for s in sheets if s.number == sheet_of[n])
-        assert f"MATCH LINE {n} – continued on sheet {sheet_of[n]}" in _texts(above, "match:")
-        assert f"MATCH LINE {n} – continued on sheet {sheet_of[n - 1]}" in _texts(below, "match:")
+        lower = next(s for s in sheets if s.number == sheet_of[n - 1])
+        upper = next(s for s in sheets if s.number == sheet_of[n])
+        same = sheet_of[n - 1] == sheet_of[n]
+        to_upper = f"see part {n + 1}" if same else f"continued on sheet {sheet_of[n]}"
+        to_lower = f"see part {n}" if same else f"continued on sheet {sheet_of[n - 1]}"
+        assert f"MATCH LINE {n} – {to_upper}" in _texts(lower, "match:")
+        assert f"MATCH LINE {n} – {to_lower}" in _texts(upper, "match:")
     assert all(f"of {len(sheets)}" in " ".join(_texts(s, "title:sheet")) for s in sheets)
 
 
@@ -293,3 +301,32 @@ def test_the_column_at_1_to_20_on_a4_names_a3_and_a_smaller_scale(
         SheetLayoutError, match=r"does not fit on A4: use A3, or (1:25/)?1:50/1:100$"
     ):
         lay_out(drawing, _title(), "A4", rescaled=_rescaled(catalog, drawing))
+
+
+def test_match_lines_across_sheets_name_the_sheet() -> None:
+    """Parts on different sheets say "continued on sheet m" (a view only one part fits on a
+    sheet: each part on its own sheet)."""
+    from engine.drawings.sheet import _match_text
+
+    assert _match_text(1, 2) == "MATCH LINE 1 – continued on sheet 2"
+    assert _match_text(1, 1, 2) == "MATCH LINE 1 – see part 2"
+
+
+def test_default_drawing_numbers_by_kind_in_list_order(catalog: DrawingCatalog) -> None:
+    for kind, letter in (("beam", "B"), ("column", "C"), ("slab", "S"), ("foundation", "F")):
+        heads = [h for h in catalog.heads if h.kind == kind]
+        assert heads, kind
+        for n, head in enumerate(heads, 1):
+            assert catalog.default_number(head.id) == f"S-{letter}-{n:02d}"
+
+
+def test_the_title_block_shows_the_default_number_and_no_placeholder_company(
+    project: Project, catalog: DrawingCatalog
+) -> None:
+    drawing = catalog.drawing("column:C2")
+    title = sheet_title(project, drawing, None, catalog.default_number("column:C2"))
+    (sheet, *_) = lay_out(drawing, replace(title, company=""), "A3")
+    assert _texts(sheet, "title:number") == [catalog.default_number("column:C2")]
+    assert _texts(sheet, "title:company") == []  # blank row, no placeholder
+    given = DrawingEdit(drawing_id=drawing.id, title=TitleOverrides(number="S-7"))
+    assert sheet_title(project, drawing, given, "S-C-02").number == "S-7"

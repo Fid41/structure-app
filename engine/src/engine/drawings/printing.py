@@ -49,7 +49,7 @@ def print_sheets(
             reasons.append(f"{head.title}: {head.reason}")
             continue
         drawing, edit, _ = shown(catalog, project, drawing_id)
-        title = sheet_title(project, drawing, edit)
+        title = sheet_title(project, drawing, edit, catalog.default_number(drawing_id))
         if title.status == "FOR CONSTRUCTION" and drawing.out_of_date:
             reasons.append(
                 f"{drawing.title}: out of date, so it cannot be printed FOR CONSTRUCTION "

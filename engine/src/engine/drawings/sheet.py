@@ -120,15 +120,18 @@ class SheetTitle:
     code: str
 
 
-def sheet_title(project: Project, drawing: Drawing, edit: DrawingEdit | None) -> SheetTitle:
-    """The title block's values: the engineer's per-drawing fields, else generated."""
+def sheet_title(
+    project: Project, drawing: Drawing, edit: DrawingEdit | None, number: str = ""
+) -> SheetTitle:
+    """The title block's values: the engineer's per-drawing fields, else generated (`number`:
+    the default drawing number)."""
     given = edit.title if edit else None
     block = project.title_block
     return SheetTitle(
         company=block.company,
         project=project.settings.name,
         title=(given.title if given else None) or drawing.title,
-        number=(given.number if given else None) or "",
+        number=(given.number if given else None) or number,
         revision=(given.revision if given else None) or "",
         date=(given.date if given else None) or "",
         status=(given.status if given else None) or "PRELIMINARY",
@@ -327,8 +330,9 @@ def _instead(
 
 
 def _windows(view: View, whole: _Part, room: _Area) -> list[Box] | None:
-    """Windows along the view's cut axis, each fitting an empty sheet (top part first for
-    vertical cuts, left part first for horizontal), else None."""
+    """Windows along the view's cut axis, each fitting an empty sheet (bottom part first for
+    vertical cuts, from the foundation up (founder); left part first for horizontal), else
+    None."""
     if not view.cut_axis or not view.cuts:
         return None
     x0, y0, x1, y1 = whole.extent
@@ -347,9 +351,7 @@ def _windows(view: View, whole: _Part, room: _Area) -> list[Box] | None:
             return None
         bounds.append(max(ok))
     bounds.append(hi)
-    spans = list(itertools.pairwise(bounds))
-    if view.cut_axis == "y":
-        spans.reverse()
+    spans = list(itertools.pairwise(bounds))  # from the foundation up, or left to right
     return [_window(whole.extent, view.cut_axis, a, b) for a, b in spans]
 
 
@@ -372,9 +374,7 @@ def _extent(view: View, window: Box | None) -> Box:
 
 def _cut_edges(view: View, index: int, parts: int) -> tuple[bool, bool]:
     """Whether the part's low and high edge (y for vertical cuts, x for horizontal) are cuts;
-    vertical parts run top first, horizontal parts left first."""
-    if view.cut_axis == "y":
-        return index < parts, index > 1
+    parts run bottom up or left to right."""
     return index > 1, index < parts
 
 
@@ -398,8 +398,10 @@ def _part_extent(view: View, window: Box, index: int, parts: int) -> Box:
     return x0, y0, x1, y1
 
 
-def _match_text(line: int, sheet: int) -> str:
-    return f"MATCH LINE {line} – continued on sheet {sheet}"
+def _match_text(line: int, sheet: int, part: int | None = None) -> str:
+    """Across sheets "continued on sheet m"; on the same sheet "see part k" (founder)."""
+    where = f"see part {part}" if part is not None else f"continued on sheet {sheet}"
+    return f"MATCH LINE {line} – {where}"
 
 
 def _view_furniture(
@@ -432,29 +434,25 @@ def _match_lines(
     ox, oy = origin
     low, high = _cut_edges(view, part.index, part.parts)
     vertical = view.cut_axis == "y"
-    # Cut n lies between part n and part n + 1 (in reading order).
+    # Cut n lies between part n and part n + 1 (bottom up, or left to right).
     edges = []
-    if vertical:
-        if high:
-            edges.append((window[3], part.index - 1, part.index - 1, True))
-        if low:
-            edges.append((window[1], part.index, part.index + 1, False))
-    else:
-        if low:
-            edges.append((window[0], part.index - 1, part.index - 1, True))
-        if high:
-            edges.append((window[2], part.index, part.index + 1, False))
+    if low:
+        edges.append((window[1] if vertical else window[0], part.index - 1, part.index - 1, True))
+    if high:
+        edges.append((window[3] if vertical else window[2], part.index, part.index + 1, False))
     out: list[Item] = []
-    for at, line, other, first in edges:
-        text = _match_text(line, sheet_of[(view.id, other)])
-        if vertical:
+    here = sheet_of[(view.id, part.index)]
+    for at, line, other, low_edge in edges:
+        there = sheet_of[(view.id, other)]
+        text = _match_text(line, there, other if there == here else None)
+        if vertical:  # labelled in the room beyond the cut, on the part's own side
             ends = ((ex0 + ox, at + oy), (ex1 + ox, at + oy))
-            y = at + oy + 1.0 if first else at + oy - 1.0 - VALUE_HEIGHT_mm
+            y = at + oy - 1.0 - VALUE_HEIGHT_mm if low_edge else at + oy + 1.0
             label = Text(f"match:{ident}:{line}", text, (ex0 + ox, y), VALUE_HEIGHT_mm)
         else:
             ends = ((at + ox, ey0 + oy), (at + ox, ey1 + oy))
-            spot = (at + ox + (1.0 if first else -1.0), ey0 + oy + 1.0)
-            anchor: Literal["start", "end"] = "start" if first else "end"
+            spot = (at + ox + (1.0 if low_edge else -1.0), ey0 + oy + 1.0)
+            anchor: Literal["start", "end"] = "start" if low_edge else "end"
             label = Text(f"match:{ident}:{line}", text, spot, VALUE_HEIGHT_mm, anchor)
         out += [Polyline(f"match-line:{ident}:{line}", "outline", ends, dashed=True), label]
     return out
@@ -515,7 +513,8 @@ def _title_block(
                 )
             )
         size = 4.0 if key in ("company", "status") else VALUE_HEIGHT_mm
-        lines = wrap(str(values[key]), size, room) if key == "title" else (str(values[key]),)
+        value = str(values[key])
+        lines = wrap(value, size, room) if key == "title" else ((value,) if value else ())
         top = y1 - (3.5 + CAPTION_HEIGHT_mm if caption else 2.0)
         for n, line in enumerate(lines[: _rows(y1 - y0, size, bool(caption))]):
             at = (x0 + 1.5, top - size - n * (size + 1.0))

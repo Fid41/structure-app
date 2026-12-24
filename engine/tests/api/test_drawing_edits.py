@@ -158,7 +158,8 @@ def test_edits_mark_nothing_out_of_date_and_save_with_the_project(
     command(api, {"type": "edit_drawing_note", "drawing_id": BEAM, "note_id": "N1", "text": "X"})
     command(api, {"type": "delete_drawing_note", "drawing_id": BEAM, "note_id": "N1"})
     final = api.get(url(BEAM), headers=HEADERS).json()
-    assert final["title_block"]["number"] == "" and final["engineer_notes"] == []
+    # back to the generated number: S-B-01 for the first beam drawing (6.5c, founder)
+    assert final["title_block"]["number"] == "S-B-01" and final["engineer_notes"] == []
 
 
 def test_refusals_change_nothing(api: TestClient, catalog: DrawingCatalog) -> None:

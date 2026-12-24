@@ -79,7 +79,8 @@ def get_drawing(request: Request, drawing_id: str) -> DrawingOut:
         raise HTTPException(404, f"no drawing {drawing_id}") from error
     except DesignInputError as error:
         raise HTTPException(422, str(error)) from error
-    return DrawingOut.of_drawing(out, edit, project.title_block, defaults)
+    number = catalog.default_number(drawing_id)
+    return DrawingOut.of_drawing(out, edit, project.title_block, defaults, number)
 
 
 @router.post(

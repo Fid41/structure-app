@@ -30,6 +30,9 @@ NOT_BASE_FIELDS = frozenset({"meta", "view", "drawing_edits", "title_block"})
 BASE_FIELDS = tuple(f for f in Project.model_fields if f not in NOT_BASE_FIELDS)
 
 
+NUMBER_LETTER = {"beam": "B", "column": "C", "slab": "S", "foundation": "F"}
+
+
 class UnknownDrawingError(KeyError):
     """No drawing with this id in the catalog."""
 
@@ -49,6 +52,13 @@ class DrawingCatalog:
         self._builders = {h.id: b for h, b in zip(self.heads, builders, strict=True)}
         self._drawings: dict[tuple[str, tuple[tuple[str, int], ...]], Drawing] = {}
         self._lock = threading.Lock()
+
+    def default_number(self, drawing_id: str) -> str:
+        """The drawing number when the engineer has set none: S-B-01, S-C-01, S-S-01, S-F-01,
+        by kind in list order (founder, 6.5c)."""
+        head = self.head(drawing_id)
+        same = [h.id for h in self.heads if h.kind == head.kind]
+        return f"S-{NUMBER_LETTER[head.kind]}-{same.index(drawing_id) + 1:02d}"
 
     def head(self, drawing_id: str) -> DrawingHead:
         head = next((h for h in self.heads if h.id == drawing_id), None)

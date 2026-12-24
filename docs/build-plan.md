@@ -205,6 +205,13 @@ Done when: the user can adjust bar labels, notes, title block and annotation pos
 
 **6.5 Drawings to PDF**
 Done when: member drawings print to A3/A4 with title block and scale bar, readable in black and white.
+Order (founder, 2026-12-24): 6.5a, 6.5b and 6.5c-1 done; then spec 28 (Ribbon v2, built on main): **28a** tokens, fonts and theme option, **28b** ribbon regrouping, hidden tools and contextual tab; then **6.5c-2** (print dialog, in the new ribbon); then **6.6**.
+
+**28a / 28b Ribbon v2 and design tokens** (spec 28)
+Done when: the "Check when done" list of spec 28 is met.
+
+**6.6 Drawings to DXF** (pulled forward from v1.1, founder)
+Done when: the same drawing scenes export to DXF at 1:1 in mm with layers S-OUTLINE, S-BARS, S-DIMENSIONS, S-TEXT, S-LEADERS, S-GRID and architectural ticks on dimensions.
 
 ---
 
