@@ -15,7 +15,7 @@ import { useAppSettingsStore } from "../settings/appSettings";
 import { useValidationStore } from "../validation/validationStore";
 import { useAnalysisStore } from "./analysisStore";
 import { NOTHING_STALE_REASON, RUNNING_REASON } from "./useAnalyseActions";
-import { openRibbonTab } from "../../test/tabs";
+import { modelAction, openRibbonTab } from "../../test/tabs";
 
 let engine: ReturnType<typeof installAnalysisReplay>;
 const WAIT = { timeout: 4000 };
@@ -45,8 +45,7 @@ async function openAt(from: string) {
   await waitFor(() => expect(useGridsStoreysStore.getState().view).not.toBeNull());
 }
 
-const actions = () => screen.getByRole("toolbar", { name: "Model actions" });
-const action = (name: string) => within(actions()).getByRole("button", { name });
+const action = (name: string) => modelAction(name);
 const statusBar = () => screen.getByRole("contentinfo");
 const jobRoutes = () =>
   engine.calls

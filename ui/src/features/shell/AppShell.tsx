@@ -87,6 +87,8 @@ export function AppShell() {
     // The model check: run once on open (Validate re-runs it), cleared on close.
     const check = useValidationStore.getState();
     check.clear();
+    // The ribbon (spec 28): File on the Start screen, Home once a project is open.
+    useLayoutStore.getState().setRibbonTab(projectPath === null ? "file" : "home");
     if (projectPath === null) grids.clear();
     else {
       void grids.load();

@@ -3,6 +3,7 @@
 // calculated here. Unbuilt tools are not shown at all (spec 28).
 import {
   Activity,
+  Calculator,
   ArchiveRestore,
   FilePlus,
   FolderOpen,
@@ -108,6 +109,10 @@ const FILTER_ICON: Record<LoadFilter, RibbonCommand["icon"]> = {
   imposed: Users,
   roof_imposed: House,
 };
+/** Why the PDF and Validate are unavailable (were the tab row's, spec 28 moved them here). */
+export const PDF_REASON = "Run a design first";
+export const CHECK_RUNNING_REASON = "The model check is running";
+
 const runCheck = () => {
   useLayoutStore.getState().openDrawer("check");
   void useValidationStore.getState().validate();
@@ -136,6 +141,7 @@ const zoomToFit = () => {
 export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
   const noProject = useProjectStore((s) => s.opened === null);
   const busy = useProjectStore((s) => s.busy);
+  const mainView = useLayoutStore((s) => s.mainView);
   const tool = useEditorStore((s) => s.tool);
   const chain = useEditorStore((s) => s.chain);
   const setTool = useEditorStore((s) => s.setTool);
@@ -191,7 +197,8 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
     id: "pdf",
     label: "Calc sheet PDF",
     icon: FileDown,
-    disabledReason: canExport ? null : "Run a design first",
+    hint: "export the calc sheet of the shown result",
+    disabledReason: canExport ? null : PDF_REASON,
     run: () => useQuickBeamStore.getState().setExportOpen(true),
   };
   const bbs: RibbonCommand = {
@@ -355,7 +362,11 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
           content: <RecentProjects />,
           noMenu: true,
         },
-        { id: "exchange", label: "Exchange", commands: noProject ? [] : [underlayCommand] },
+        {
+          id: "exchange",
+          label: "Exchange",
+          commands: noProject ? [pdf] : [underlayCommand, pdf],
+        },
         {
           id: "setup",
           label: "Setup",
@@ -389,7 +400,23 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
             ]
           : []),
       ].filter((g) => g.commands.length > 0 || g.content !== undefined);
-    case "home":
+    case "home": {
+      const startFrom: RibbonGroup = {
+        id: "start-from",
+        label: "Start from",
+        commands: [
+          {
+            id: "quick-beam",
+            label: "Quick Design: Beam",
+            icon: Calculator,
+            hint: "design one beam on its own, without the building model",
+            pressed: mainView === "quickBeam",
+            run: show("quickBeam"),
+          },
+        ],
+      };
+      // Without a project Home holds only Quick Design (it needs no project).
+      if (noProject) return [startFrom];
       return [
         {
           id: "import",
@@ -468,7 +495,9 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
             },
           ],
         },
+        startFrom,
       ];
+    }
     case "gridsStoreys":
       return [
         {
@@ -695,7 +724,7 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
               label: "Validate",
               icon: ShieldCheck,
               hint: "check the model for problems (Model check)",
-              disabledReason: checking ? "Checking the model…" : null,
+              disabledReason: checking ? CHECK_RUNNING_REASON : null,
               run: runCheck,
             },
             {

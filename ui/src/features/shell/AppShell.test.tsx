@@ -1,25 +1,20 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { DISABLED_BUTTON_CLASSES } from "../../components/Button";
 import structuralguide from "../../api/generated/fixtures/quick-beam-structuralguide.json";
 import { AppProviders } from "../../test/AppProviders";
+import { ribbonCommand } from "../../test/tabs";
 import type { QuickBeamRequest, QuickBeamResponse } from "../quick-beam/formModel";
 import { resetQuickBeamStore, useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { AppShell } from "./AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "./layoutStore";
 
 const NO_PROJECT_REASON = "Open a project first";
-// Without a project Validate and Analyse say so (spec 12 step 2).
-const ACTION_REASONS: [string, string][] = [
-  ["Validate", NO_PROJECT_REASON],
-  ["Analyse", NO_PROJECT_REASON],
-  ["Design", NO_PROJECT_REASON],
-  ["Re-run out-of-date", NO_PROJECT_REASON],
-  ["PDF", "Run a design first"],
-];
+// Spec 28: the model actions live in the ribbon (Analysis | Run, Design | Run, File | Exchange,
+// Reports | Export); without a project their tabs say why, the calc sheet PDF says its own.
+const MODEL_TABS = ["Analysis", "Design", "Reports"];
 
-function toolbar(): HTMLElement {
-  return screen.getByRole("toolbar", { name: "Model actions" });
+function pdf(): HTMLElement {
+  return ribbonCommand("File", "Calc sheet PDF");
 }
 
 function showQuickBeamResult(): void {
@@ -41,28 +36,37 @@ function sidebar(): HTMLElement {
 }
 
 describe("AppShell", () => {
-  it("has every top bar action present, disabled and described by its reason", () => {
+  it("without a project the model action tabs and the PDF are disabled and say why", () => {
     render(<AppShell />, { wrapper: AppProviders });
-    for (const [name, reason] of ACTION_REASONS) {
-      const button = within(toolbar()).getByRole("button", { name });
-      expect(button).toBeDisabled();
-      expect(button).toHaveAccessibleDescription(reason);
-      // Not wired yet (their specs): neutral disabled look, never the accent fill.
-      expect(button).toHaveClass(...DISABLED_BUTTON_CLASSES.split(" "));
-      expect(button).not.toHaveClass("bg-accent");
+    const tabs = screen.getByRole("tablist", { name: "Ribbon tabs" });
+    for (const name of MODEL_TABS) {
+      const tab = within(tabs).getByRole("tab", { name });
+      expect(tab).toHaveAttribute("aria-disabled", "true");
+      fireEvent.click(tab);
+      expect(screen.queryByRole("toolbar", { name: `${name} tools` })).toBeNull();
     }
-    expect(screen.getByLabelText("Storey")).toBeDisabled();
+    const button = pdf();
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription("Run a design first");
+    // The storey picker sits on the plan; the Start screen has none.
+    expect(screen.queryByLabelText("Storey")).toBeNull();
   });
 
-  it("shows the reason as a tooltip when a disabled action's wrapper gets keyboard focus", async () => {
+  it("shows the reason as a tooltip when a disabled tab or the PDF wrapper gets keyboard focus", async () => {
     render(<AppShell />, { wrapper: AppProviders });
-    for (const [name, reason] of [ACTION_REASONS[0], ACTION_REASONS[4]] as [string, string][]) {
-      const wrapper = within(toolbar()).getByRole("button", { name }).parentElement;
-      if (!wrapper) throw new Error("no wrapper");
-      expect(wrapper).toHaveAttribute("tabindex", "0");
-      fireEvent.focus(wrapper);
+    const analysis = within(screen.getByRole("tablist", { name: "Ribbon tabs" })).getByRole("tab", {
+      name: "Analysis",
+    });
+    const wrapper = pdf().parentElement;
+    if (!wrapper) throw new Error("no wrapper");
+    expect(wrapper).toHaveAttribute("tabindex", "0");
+    for (const [target, reason] of [
+      [analysis, NO_PROJECT_REASON],
+      [wrapper, "Run a design first"],
+    ] as [HTMLElement, string][]) {
+      fireEvent.focus(target);
       expect(await screen.findByRole("tooltip")).toHaveTextContent(reason);
-      fireEvent.blur(wrapper);
+      fireEvent.blur(target);
       await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
     }
   });
@@ -70,13 +74,10 @@ describe("AppShell", () => {
   it("enables PDF while a quick beam result is shown; it opens the Export PDF dialog", () => {
     showQuickBeamResult();
     render(<AppShell />, { wrapper: AppProviders });
-    const pdf = within(toolbar()).getByRole("button", { name: "PDF" });
-    expect(pdf).toBeEnabled();
-    expect(pdf).not.toHaveAccessibleDescription("Run a design first");
-    for (const name of ["Validate", "Analyse", "Design", "Re-run out-of-date"]) {
-      expect(within(toolbar()).getByRole("button", { name })).toBeDisabled();
-    }
-    fireEvent.click(pdf);
+    const button = pdf();
+    expect(button).toBeEnabled();
+    expect(button).not.toHaveAccessibleDescription("Run a design first");
+    fireEvent.click(button);
     const dialog = screen.getByRole("dialog", { name: "Export calc sheet" });
     expect(within(dialog).getByRole("button", { name: "Export" })).toBeEnabled();
   });
@@ -93,7 +94,7 @@ describe("AppShell", () => {
 
   it("disables PDF again when there is no result", () => {
     render(<AppShell />, { wrapper: AppProviders });
-    expect(within(toolbar()).getByRole("button", { name: "PDF" })).toBeDisabled();
+    expect(pdf()).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Export PDF" })).not.toBeInTheDocument();
   });
 

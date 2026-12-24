@@ -12,7 +12,7 @@ import {
   SLAB_DESIGN_STEPS,
 } from "../../test/fakeGridsEngine";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
-import { openTab } from "../../test/tabs";
+import { modelAction, openTab } from "../../test/tabs";
 import { useAnalysisStore } from "../analysis/analysisStore";
 import { resetErrorStore, useErrorStore } from "../errors/errorStore";
 import type { FilesBridge } from "../files/bridge";
@@ -85,8 +85,7 @@ async function openAt(from: string) {
   await act(() => useValidationStore.getState().validate());
 }
 
-const actions = () => screen.getByRole("toolbar", { name: "Model actions" });
-const action = (name: string) => within(actions()).getByRole("button", { name });
+const action = (name: string) => modelAction(name);
 const panel = () => screen.getByRole("complementary", { name: "Calc panel" });
 const select = (id: string) => act(() => useSelectionStore.getState().select([`element:${id}`]));
 const response = (name: string) =>

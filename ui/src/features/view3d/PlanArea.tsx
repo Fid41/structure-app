@@ -5,6 +5,7 @@
 // used takes F and Zoom to fit (thin accent outline). Selection and the current storey are
 // shared stores, so the two panes always agree. The 3D view and three.js load only when
 // first shown (their own chunk).
+import { StoreyPicker } from "../canvas/StoreyPicker";
 import { lazy, Suspense, useCallback, useRef } from "react";
 import { ResizeHandle, useResizableWidth } from "../../components/ResizeHandle";
 import { focusRing } from "../../components/styles";
@@ -42,24 +43,27 @@ export function PlanArea() {
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1">
       {planView === "split" ? <SplitPanes /> : planView === "3d" ? <Lazy3D /> : <PlanCanvas />}
-      <div
-        role="group"
-        aria-label="Plan or 3D view"
-        className="absolute left-3 top-3 z-20 flex overflow-hidden rounded border border-border bg-surface text-xs"
-      >
-        {VIEWS.map(({ view, label }) => (
-          <button
-            key={view}
-            type="button"
-            aria-pressed={view === planView}
-            onClick={() => setPlanView(view)}
-            className={`px-2 py-1 ${
-              view === planView ? "bg-selection text-text" : "text-text-muted hover:text-text"
-            } ${focusRing}`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="absolute left-3 top-3 z-20 flex items-center gap-2">
+        <div
+          role="group"
+          aria-label="Plan or 3D view"
+          className="flex overflow-hidden rounded border border-border bg-surface text-xs"
+        >
+          {VIEWS.map(({ view, label }) => (
+            <button
+              key={view}
+              type="button"
+              aria-pressed={view === planView}
+              onClick={() => setPlanView(view)}
+              className={`px-2 py-1 ${
+                view === planView ? "bg-selection text-text" : "text-text-muted hover:text-text"
+              } ${focusRing}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <StoreyPicker />
       </div>
     </div>
   );

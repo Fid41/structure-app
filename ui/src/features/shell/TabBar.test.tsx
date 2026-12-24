@@ -4,7 +4,7 @@ import session from "../../api/generated/fixtures/grids-storeys-session.json";
 import { AppProviders } from "../../test/AppProviders";
 import { resetProjectStore, useProjectStore } from "../project/projectStore";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "./layoutStore";
-import { TabBar, fitOf } from "./TabBar";
+import { TabBar } from "./TabBar";
 import { PAGES, RIBBON_TABS } from "./tabs";
 import { useShellShortcuts } from "./useShellShortcuts";
 
@@ -69,7 +69,7 @@ beforeEach(() => {
 });
 
 describe("tab bar", () => {
-  it("lists the ribbon tabs in order, then Quick Design: Beam, the storey picker and the actions", () => {
+  it("lists the 13 ribbon tabs in order, text only; nothing else in the row", () => {
     openProject();
     render(<Harness />, { wrapper: AppProviders });
     expect(
@@ -80,14 +80,14 @@ describe("tab bar", () => {
     expect(RIBBON_TABS.map((t) => t.label)).toEqual(LABELS);
     // File keeps its filled brand look at the start of the row
     expect(tab("File").className).toContain("bg-brand-primary");
-    expect(screen.getByRole("button", { name: "Quick Design: Beam" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Storey" })).toBeInTheDocument();
-    const actions = screen.getByRole("toolbar", { name: "Model actions" });
-    expect(
-      within(actions)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
-    ).toEqual(["Validate", "Analyse", "Re-run out-of-date", "Design", "PDF"]);
+    // Spec 28 (founder): no icons on the tabs; Quick Design, the storey picker and the model
+    // actions moved into the ribbon and the plan; no More menu.
+    expect(tablist().querySelector("svg")).toBeNull();
+    const bar = screen.getByTestId("tab-bar");
+    expect(within(bar).queryByRole("button", { name: "Quick Design: Beam" })).toBeNull();
+    expect(within(bar).queryByRole("combobox", { name: "Storey" })).toBeNull();
+    expect(within(bar).queryByRole("toolbar")).toBeNull();
+    expect(within(bar).queryByRole("button", { name: "More" })).toBeNull();
   });
 
   it("a tab click chooses the ribbon; the plan tabs show the plan, the others keep the page", () => {
@@ -114,9 +114,11 @@ describe("tab bar", () => {
     }
     expect(tab("Reports").className).toContain("border-brand-primary");
     expect(tab("Home").className).not.toContain("border-brand-primary");
-    // From Quick Design (no ribbon there) any tab brings the plan back.
+    // In Quick Design the ribbon shows: a tab without a page changes only the ribbon.
     useLayoutStore.setState({ mainView: "quickBeam" });
     fireEvent.click(tab("Analysis"));
+    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
+    fireEvent.click(tab("Beams"));
     expect(useLayoutStore.getState().mainView).toBe("canvas");
   });
 
@@ -134,166 +136,111 @@ describe("tab bar", () => {
     expect(useLayoutStore.getState().sidebarCollapsed).toBe(true);
   });
 
-  it("without a project only File and Quick Design work; File is the tab shown", () => {
+  it("without a project only File and Home work; File is the tab shown", () => {
+    useLayoutStore.setState({ ribbonTab: "file" }); // as AppShell sets when no project is open
     render(<Harness />, { wrapper: AppProviders });
     expect(tab("File")).not.toHaveAttribute("aria-disabled");
     expect(tab("File")).toHaveAttribute("aria-selected", "true");
-    for (const label of LABELS.slice(1)) {
+    expect(tab("Home")).not.toHaveAttribute("aria-disabled");
+    for (const label of LABELS.slice(2)) {
       expect(tab(label)).toHaveAttribute("aria-disabled", "true");
     }
     fireEvent.click(tab("Columns"));
+    expect(tab("File")).toHaveAttribute("aria-selected", "true");
     act(() => ctrl("6"));
     expect(useLayoutStore.getState().mainView).toBe("canvas");
     act(() => ctrl("1"));
     expect(useLayoutStore.getState().mainView).toBe("projectSetup");
-    fireEvent.click(screen.getByRole("button", { name: "Quick Design: Beam" }));
-    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
-    expect(screen.getByRole("button", { name: "Quick Design: Beam" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(within(tablist()).queryAllByRole("tab", { selected: true })).toHaveLength(0);
+    // Home holds Quick Design (Start from); choosing it keeps the Start screen behind.
+    fireEvent.click(tab("Home"));
+    expect(tab("Home")).toHaveAttribute("aria-selected", "true");
+    expect(useLayoutStore.getState().mainView).toBe("projectSetup");
   });
 });
 
 describe("tab bar fitting", () => {
-  // jsdom has no layout: the row's scroll width is modelled from what it shows. Full action
-  // labels need 420 px, icons 200 px; each tab 95 px; Quick Design, picker and gaps 400 px;
-  // More 70 px.
+  // jsdom has no layout: each tab is modelled at 7.2 px a character plus 20 px of padding
+  // (IBM Plex Sans 14 px, px-2.5), the File tab 4 px more for its margin: 912 px in all.
   let width = 0;
-  let fontScale = 1;
+  const scrolled = new WeakMap<Element, number>();
   const saved = {
     client: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth"),
     scroll: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollWidth"),
+    left: Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft"),
+    by: Object.getOwnPropertyDescriptor(Element.prototype, "scrollBy"),
   };
-  const isBar = (el: HTMLElement) => el.dataset.testid === "tab-bar";
+  const isRow = (el: Element) => el.getAttribute("role") === "tablist";
+  const rowWidth = (el: Element) =>
+    [...el.querySelectorAll('[role="tab"]')].reduce(
+      (sum, t) =>
+        sum + (t.textContent ?? "").length * 7.2 + 20 + (t.textContent === "File" ? 4 : 0),
+      0,
+    );
   beforeEach(() => {
     Object.defineProperty(HTMLElement.prototype, "clientWidth", {
       configurable: true,
       get(this: HTMLElement) {
-        return isBar(this) ? width : 0;
+        return isRow(this) ? width : 0;
       },
     });
     Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
       configurable: true,
       get(this: HTMLElement) {
-        if (!isBar(this)) return 0;
-        const tabs = this.querySelectorAll('[role="tab"]').length;
-        // Icon-only actions carry their name as aria-label (spec 12 step 2: the Analyse
-        // reason mentions "Validate", so the text alone no longer tells).
-        const labelled = this.querySelector('[aria-label="Validate"]') === null;
-        const more = [...this.querySelectorAll("button")].some((b) => b.textContent === "More");
-        // Until the web font has loaded the fallback font is wider (cold start).
-        return (400 + tabs * 95 + (labelled ? 420 : 200) + (more ? 70 : 0)) * fontScale;
+        return isRow(this) ? Math.max(width, rowWidth(this)) : 0;
+      },
+    });
+    Object.defineProperty(Element.prototype, "scrollLeft", {
+      configurable: true,
+      get(this: Element) {
+        return scrolled.get(this) ?? 0;
+      },
+    });
+    Object.defineProperty(Element.prototype, "scrollBy", {
+      configurable: true,
+      value(this: HTMLElement, options: ScrollToOptions) {
+        const max = this.scrollWidth - this.clientWidth;
+        const left = Math.min(max, Math.max(0, (scrolled.get(this) ?? 0) + (options.left ?? 0)));
+        scrolled.set(this, left);
+        this.dispatchEvent(new Event("scroll"));
       },
     });
   });
   afterEach(() => {
     if (saved.client) Object.defineProperty(HTMLElement.prototype, "clientWidth", saved.client);
     if (saved.scroll) Object.defineProperty(HTMLElement.prototype, "scrollWidth", saved.scroll);
+    if (saved.left) Object.defineProperty(Element.prototype, "scrollLeft", saved.left);
+    else Reflect.deleteProperty(Element.prototype, "scrollLeft");
+    if (saved.by) Object.defineProperty(Element.prototype, "scrollBy", saved.by);
+    else Reflect.deleteProperty(Element.prototype, "scrollBy");
   });
 
-  const bar = () => screen.getByTestId("tab-bar");
-
-  it("a wide row (2100) shows every tab and the action labels", () => {
-    width = 2100; // 400 + 13 × 95 + 420 = 2055
-    openProject();
-    render(<Harness />, { wrapper: AppProviders });
-    expect(bar()).toHaveAttribute("data-fit-level", "0");
-    expect(within(tablist()).getAllByRole("tab")).toHaveLength(13);
-    expect(screen.getByRole("button", { name: "Validate" })).toHaveTextContent("Validate");
-    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
-    expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
-  });
-
-  it("a narrower row first turns the actions into icons that keep their names", async () => {
-    width = 1920; // 400 + 1235 + 420 = 2055 too wide; with icons 1835 fits
-    openProject();
-    render(<Harness />, { wrapper: AppProviders });
-    expect(bar()).toHaveAttribute("data-fit-level", "1");
-    expect(within(tablist()).getAllByRole("tab")).toHaveLength(13);
-    expect(screen.getByRole("button", { name: "Validate" })).toHaveTextContent("");
-    const design = screen.getByRole("button", { name: "Design" });
-    expect(design).toHaveTextContent("");
-    // The tooltip names the action and its reason.
-    act(() => (design.parentElement as HTMLElement).focus());
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Design: Validate the model first",
-    );
-    expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
-  });
-
-  it("at 1366 the last tabs move into More, which opens them", async () => {
-    width = 1366; // icons + More 670; 7 tabs (665) fit, 8 (760) do not
-    openProject();
-    render(<Harness />, { wrapper: AppProviders });
-    expect(bar()).toHaveAttribute("data-fit-level", "7");
-    expect(
-      within(tablist())
-        .getAllByRole("tab")
-        .map((t) => t.textContent),
-    ).toEqual(LABELS.slice(0, 7));
-    expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
-    const more = screen.getByRole("button", { name: "More" });
-    fireEvent.keyDown(more, { key: "Enter" });
-    const menu = await screen.findByRole("menu");
-    expect(
-      within(menu)
-        .getAllByRole("menuitem")
-        .map((m) => m.textContent),
-    ).toEqual(LABELS.slice(7));
-    fireEvent.click(within(menu).getByRole("menuitem", { name: /Loads/ }));
-    expect(useLayoutStore.getState().ribbonTab).toBe("loads");
-    expect(useLayoutStore.getState().mainView).toBe("loads");
-    // A tab under More marks More as the active place.
-    expect(screen.getByRole("button", { name: "More" }).className).toContain("border-accent");
-  });
-
-  it("a 1915 px window at 125 % (1532 CSS px): actions as icons, the last 4 tabs under More", () => {
-    width = Math.round(1915 / 1.25);
-    openProject();
-    render(<Harness />, { wrapper: AppProviders });
-    // 400 + 9 × 95 + 200 + 70 = 1525 ≤ 1532
-    expect(bar()).toHaveAttribute("data-fit-level", "5");
-    expect(within(tablist()).getAllByRole("tab")).toHaveLength(9);
-    expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
-  });
-
-  it("a 1915 px window at 150 % (1277 CSS px): folds only as many tabs as it must", () => {
-    width = Math.round(1915 / 1.5);
-    openProject();
-    render(<Harness />, { wrapper: AppProviders });
-    // 400 + 6 × 95 + 200 + 70 = 1240 ≤ 1277; one more tab (1335) would not fit.
-    expect(bar()).toHaveAttribute("data-fit-level", "8");
-    expect(within(tablist()).getAllByRole("tab")).toHaveLength(6);
-    expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
-    expect(bar().scrollWidth + 95).toBeGreaterThan(bar().clientWidth);
-  });
-
-  it("fits again when the web font has loaded (no extra fold left from the fallback font)", async () => {
-    // A cold start: measured with the wider fallback font, so the actions turn to icons.
-    const fonts = Object.assign(new EventTarget(), { ready: new Promise<never>(() => undefined) });
-    Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
-    width = 2100;
-    fontScale = 1.1;
-    openProject();
-    render(<Harness />, { wrapper: AppProviders });
-    expect(Number(bar().dataset.fitLevel)).toBeGreaterThan(0);
-    // Inter arrives: the row is measured again from the start.
-    fontScale = 1;
-    act(() => {
-      fonts.dispatchEvent(new Event("loadingdone"));
+  for (const w of [1366, 1440]) {
+    it(`at ${w} px every tab is shown, with no arrows and no More menu`, () => {
+      width = w;
+      openProject();
+      render(<Harness />, { wrapper: AppProviders });
+      expect(within(tablist()).getAllByRole("tab")).toHaveLength(13);
+      expect(tablist().scrollWidth).toBeLessThanOrEqual(tablist().clientWidth);
+      expect(screen.queryByRole("button", { name: /Scroll tabs/ })).toBeNull();
+      expect(screen.queryByRole("button", { name: "More" })).toBeNull();
     });
-    expect(bar()).toHaveAttribute("data-fit-level", "0");
-    expect(within(tablist()).getAllByRole("tab")).toHaveLength(13);
-    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
-    Reflect.deleteProperty(document, "fonts");
-    fontScale = 1;
-  });
+  }
 
-  it("fit levels: actions first, then one tab at a time", () => {
-    expect(fitOf(0)).toEqual({ iconActions: false, overflowCount: 0 });
-    expect(fitOf(1)).toEqual({ iconActions: true, overflowCount: 0 });
-    expect(fitOf(3)).toEqual({ iconActions: true, overflowCount: 2 });
+  it("below the fit the row scrolls with arrow buttons; every tab stays a tab", () => {
+    width = 600;
+    openProject();
+    render(<Harness />, { wrapper: AppProviders });
+    expect(within(tablist()).getAllByRole("tab")).toHaveLength(13);
+    expect(screen.queryByRole("button", { name: "Scroll tabs left" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Scroll tabs right" }));
+    expect(tablist().scrollLeft).toBe(200);
+    expect(screen.getByRole("button", { name: "Scroll tabs left" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Scroll tabs right" }));
+    // 912 - 600 = 312: the end is reached and the right arrow goes.
+    expect(tablist().scrollLeft).toBeCloseTo(312, 0);
+    expect(screen.queryByRole("button", { name: "Scroll tabs right" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Scroll tabs left" }));
+    expect(tablist().scrollLeft).toBeCloseTo(112, 0);
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 });

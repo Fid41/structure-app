@@ -42,6 +42,7 @@ import { useLayoutStore } from "../shell/layoutStore";
 import { setUnderlayVisible } from "../underlay/shownUnderlay";
 import { useUnderlayStore } from "../underlay/underlayStore";
 import { flattenTree, toggled, type FlatRow, type TreeNode } from "./flatten";
+import { showMemberTab } from "../ribbon/contextualTab";
 
 const ICONS: Record<TreeNode["icon"], LucideIcon> = {
   project: Building2,
@@ -144,6 +145,9 @@ export function ModelTree({ headerActions }: { headerActions?: ReactNode } = {})
       case "element":
         if (node.storey_id !== null) setCurrentStorey(node.storey_id);
         if (node.select_key !== null) select([node.select_key]);
+        // The contextual tab (spec 28) for a member the user picked here.
+        if (node.kind === "element" && node.select_key?.startsWith("element:"))
+          showMemberTab(node.select_key.slice("element:".length));
         break;
     }
   };

@@ -63,7 +63,7 @@ describe("ribbon groups", () => {
     await openApp();
     const expected: Record<string, string[]> = {
       File: ["Project", "Exchange", "Setup"],
-      Home: ["Import", "Grid & storeys", "View"],
+      Home: ["Import", "Grid & storeys", "View", "Start from"],
       "Grid & Storeys": ["Storeys", "Grid"],
       Columns: ["Create", "Edit", "Design", "Output"],
       Beams: ["Create", "Supports & loads", "Edit", "Design", "Output"],
@@ -167,11 +167,19 @@ describe("ribbon groups", () => {
 });
 
 describe("hiding and minimising", () => {
-  it("the File ribbon on the Start screen; no ribbon in Quick Design", async () => {
+  it("the File ribbon on the Start screen; Home holds Quick Design, whose ribbon stays", async () => {
     await openApp("load", false);
     expect(ribbon("File")).toBeInTheDocument();
-    act(() => useLayoutStore.getState().setMainView("quickBeam"));
-    expect(screen.queryByTestId("ribbon")).toBeNull();
+    // Without a project Home holds only Start from (Quick Design works without one).
+    openRibbonTab("Home");
+    expect(groupsOf("Home")).toEqual(["Start from"]);
+    fireEvent.click(button("Home", "Quick Design: Beam"));
+    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
+    expect(button("Home", "Quick Design: Beam")).toHaveAttribute("aria-pressed", "true");
+    // The ribbon stays in Quick Design (founder): a tab changes only the ribbon.
+    openRibbonTab("File");
+    expect(ribbon("File")).toBeInTheDocument();
+    expect(useLayoutStore.getState().mainView).toBe("quickBeam");
   });
 
   it("double-clicking a tab minimises and restores it; the choice is remembered", async () => {
@@ -237,21 +245,38 @@ describe("fitting", () => {
         .map((g) => [g.getAttribute("aria-label"), g.getAttribute("data-mode")]),
     );
 
-  it("1366: every tab fits with its groups large", async () => {
-    width = 1366;
-    await openApp();
-    for (const tab of ["File", "Home", "Grid & Storeys", "Beams", "Loads", "Design"]) {
-      openRibbonTab(tab);
-      expect(new Set(Object.values(modes())), tab).toEqual(new Set(["large"]));
-    }
-  });
+  for (const w of [1366, 1440]) {
+    it(`${w}: every tab and every tool shows, with its groups large and no menus`, async () => {
+      width = w;
+      await openApp();
+      for (const tab of RIBBON_TABS) {
+        openRibbonTab(tab.label);
+        expect(new Set(Object.values(modes())), tab.label).toEqual(new Set(["large"]));
+        const row = screen.getByTestId("ribbon");
+        expect(row.scrollWidth, tab.label).toBeLessThanOrEqual(row.clientWidth);
+      }
+      // with each placement tool and its options
+      for (const [key, tab] of [
+        ["c", "Columns"],
+        ["b", "Beams"],
+        ["s", "Slabs"],
+        ["w", "Walls"],
+      ] as const) {
+        fireEvent.keyDown(window, { key });
+        openRibbonTab(tab);
+        expect(new Set(Object.values(modes())), tab).toEqual(new Set(["large"]));
+        fireEvent.keyDown(window, { key: "Escape" });
+        openRibbonTab("Home");
+      }
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+  }
 
   it("narrow with the wall tool: groups from the right shrink, the wall options stay visible", async () => {
     width = 560; // Create 132, options 330, Edit 132: 594 too wide; Edit small (80): 542
     await openApp();
     fireEvent.keyDown(window, { key: "w" });
     const m = modes();
-    expect(m["Wall options"]).not.toBe("menu");
     expect(within(ribbon("Walls")).getByRole("combobox", { name: "Wall to storey" })).toBeVisible();
     expect(within(ribbon("Walls")).getByRole("checkbox", { name: "Core" })).toBeVisible();
     expect(m["Edit"]).toBe("small"); // the rightmost group shrinks first
@@ -260,26 +285,23 @@ describe("fitting", () => {
     expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
   });
 
-  it("very narrow: groups fold into dropdowns, the options never do", async () => {
+  it("very narrow: every group turns small and the row scrolls; nothing folds into a list", async () => {
     width = 300;
     await openApp();
     fireEvent.keyDown(window, { key: "w" });
-    const m = modes();
-    expect(m["Wall options"]).toBe("small");
-    expect(Object.values(m).filter((v) => v === "menu").length).toBeGreaterThan(0);
-    // A folded group opens as a menu with its commands.
-    fireEvent.keyDown(within(ribbon("Walls")).getByRole("button", { name: /^Edit/ }), {
-      key: "Enter",
-    });
-    const menu = await screen.findByRole("menu");
+    expect(new Set(Object.values(modes()))).toEqual(new Set(["small"]));
+    const row = screen.getByTestId("ribbon");
+    expect(row.className).toContain("overflow-x-auto");
+    // Every command is still a button in the row (icon only, named), the options too.
+    expect(within(ribbon("Walls")).getByRole("button", { name: /^Delete/ })).toBeInTheDocument();
     expect(
-      within(menu)
-        .getAllByRole("menuitem")
-        .map((i) => i.textContent),
-    ).toEqual(["DeleteDel", "Copy storey…"]);
+      within(ribbon("Walls")).getByRole("button", { name: /^Copy storey/ }),
+    ).toBeInTheDocument();
+    expect(within(ribbon("Walls")).getByRole("checkbox", { name: "Core" })).toBeVisible();
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("levels: groups from the right turn small, then fold; options never fold", () => {
+  it("levels: groups from the right turn small, one at a time; nothing folds", () => {
     const g = (id: string, extra: Partial<RibbonGroup> = {}): RibbonGroup => ({
       id,
       label: id,
@@ -287,10 +309,10 @@ describe("fitting", () => {
       ...extra,
     });
     const groups = [g("a"), g("opts", { commands: [], content: "x", noMenu: true }), g("b")];
-    expect(ribbonLevels(groups)).toBe(5);
+    expect(ribbonLevels(groups)).toBe(3);
     expect(groupModes(groups, 1)).toEqual(["large", "large", "small"]);
+    expect(groupModes(groups, 2)).toEqual(["large", "small", "small"]);
     expect(groupModes(groups, 3)).toEqual(["small", "small", "small"]);
-    expect(groupModes(groups, 5)).toEqual(["menu", "small", "menu"]);
   });
 });
 
@@ -318,9 +340,9 @@ describe("every unavailable command says why", () => {
     return disabled.length;
   }
 
-  it("on every tab, with each tool in its tab, and in Model actions", async () => {
+  it("on every tab and with each tool in its tab", async () => {
     await openApp();
-    let checked = checkDisabled(screen.getByRole("toolbar", { name: "Model actions" }), "Model");
+    let checked = 0;
     for (const tab of RIBBON_TABS) {
       openRibbonTab(tab.label);
       checked += checkDisabled(ribbon(tab.label), tab.label);
@@ -340,16 +362,18 @@ describe("every unavailable command says why", () => {
   it("Validate says why while the model check runs", async () => {
     await openApp();
     act(() => useValidationStore.setState({ running: true }));
-    const actions = screen.getByRole("toolbar", { name: "Model actions" });
-    const validate = within(actions).getByRole("button", { name: "Validate" });
+    openRibbonTab("Analysis");
+    const validate = button("Analysis", "Validate");
     expect(validate).toBeDisabled();
     expect(reasonOf(validate)).toBe("The model check is running");
-    checkDisabled(actions, "Model");
+    checkDisabled(ribbon("Analysis"), "Analysis");
   });
 
-  it("without a project, in Model actions", async () => {
+  it("without a project, in the File and Home ribbons", async () => {
     await openApp("load", false);
-    const count = checkDisabled(screen.getByRole("toolbar", { name: "Model actions" }), "Model");
-    expect(count).toBeGreaterThanOrEqual(4);
+    let count = checkDisabled(ribbon("File"), "File");
+    openRibbonTab("Home");
+    count += checkDisabled(ribbon("Home"), "Home");
+    expect(count).toBeGreaterThanOrEqual(4); // Save, Save As, Close project, Calc sheet PDF
   });
 });

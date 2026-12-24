@@ -27,3 +27,16 @@ export function ribbonCommand(tab: string, name: string | RegExp): HTMLElement {
     name,
   });
 }
+
+/** The model actions (spec 28: moved from the tab row into the ribbon): Validate and Analyse
+ * in Analysis | Run, Design and Re-run out-of-date in Design | Run, the calc sheet PDF in
+ * File | Exchange (Reports | Export too). Opens the tab and returns the button. */
+export function modelAction(name: string): HTMLElement {
+  const tab =
+    name === "Calc sheet PDF"
+      ? "File"
+      : ["Design", "Re-run out-of-date"].includes(name)
+        ? "Design"
+        : "Analysis";
+  return ribbonCommand(tab, name);
+}

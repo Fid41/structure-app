@@ -214,6 +214,7 @@ describe("storeys", () => {
 describe("storey picker", () => {
   it("lists storeys top-down, starts at the lowest and switches storey", async () => {
     await openScreen("rename-roof");
+    openTab("Elements"); // spec 28: the picker sits on the plan, beside 2D / 3D / Split
     const picker = screen.getByLabelText("Storey");
     expect(
       within(picker)
@@ -228,17 +229,21 @@ describe("storey picker", () => {
 
   it("falls back to the lowest storey when the shown one is deleted", async () => {
     await openScreen("base-level");
+    openTab("Elements");
     fireEvent.change(screen.getByLabelText("Storey"), { target: { value: "S2" } });
+    await showTab("Storeys");
     click("Delete Level 1");
     fireEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete" }),
     );
     await settled(1);
+    openTab("Elements");
     expect(screen.getByLabelText("Storey")).toHaveValue("S1");
   });
 
   it("is disabled without storeys", async () => {
     await openScreen();
+    openTab("Elements");
     expect(screen.getByLabelText("Storey")).toBeDisabled();
   });
 });

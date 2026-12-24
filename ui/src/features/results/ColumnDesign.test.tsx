@@ -11,7 +11,7 @@ import {
   recorded,
 } from "../../test/fakeGridsEngine";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
-import { openTab } from "../../test/tabs";
+import { modelAction, openTab } from "../../test/tabs";
 import { useAnalysisStore } from "../analysis/analysisStore";
 import { useEditorStore } from "../editor/editorStore";
 import { resetErrorStore, useErrorStore } from "../errors/errorStore";
@@ -136,13 +136,9 @@ describe("the selection across a run", () => {
     openTab("Results");
     fireEvent.click(screen.getByRole("button", { name: "Columns" }));
     await screen.findByRole("region", { name: "Columns" }, WAIT);
-    const run = within(screen.getByRole("toolbar", { name: "Model actions" }));
-    fireEvent.click(run.getByRole("button", { name: "Validate" }));
-    await waitFor(
-      () => expect(run.getByRole("button", { name: "Re-run out-of-date" })).toBeEnabled(),
-      WAIT,
-    );
-    fireEvent.click(run.getByRole("button", { name: "Re-run out-of-date" }));
+    fireEvent.click(modelAction("Validate"));
+    await waitFor(() => expect(modelAction("Re-run out-of-date")).toBeEnabled(), WAIT);
+    fireEvent.click(modelAction("Re-run out-of-date"));
     await waitFor(
       () => expect(useAnalysisStore.getState().summary ?? "").toMatch(/^Designed /),
       WAIT,

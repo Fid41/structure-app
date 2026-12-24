@@ -81,7 +81,7 @@ describe("File tab", () => {
       "Close project",
       "Recent projects",
     ]);
-    expect(commandsIn(tools, "Exchange")).toEqual(["Underlay…"]);
+    expect(commandsIn(tools, "Exchange")).toEqual(["Underlay…", "Calc sheet PDF"]);
     expect(commandsIn(tools, "Setup")).toEqual(["Project settings", "Settings…"]);
     const keys = (name: string) =>
       within(tools).getByRole("button", { name }).getAttribute("aria-keyshortcuts");
@@ -101,12 +101,14 @@ describe("File tab", () => {
     for (const name of ["Save", "Save As…", "Close project"])
       expect(within(tools).getByRole("button", { name })).toBeDisabled();
     expect(within(tools).getByRole("button", { name: "Open…" })).toBeEnabled();
-    // Nothing to import into or set up without a project; desktop-only Exit absent in a browser.
+    // Nothing to import into without a project (the calc sheet PDF of a quick beam stays);
+    // desktop-only Exit absent in a browser.
     expect(
       within(tools)
         .getAllByRole("group")
         .map((g) => g.getAttribute("aria-label")),
-    ).toEqual(["Project", "Setup"]);
+    ).toEqual(["Project", "Exchange", "Setup"]);
+    expect(within(tools).getByRole("button", { name: "Calc sheet PDF" })).toBeDisabled();
   });
 
   it("Save writes the project; Save As continues in the new file, which tops Recent", async () => {

@@ -215,8 +215,11 @@ describe("plan tools", () => {
 describe("selection, rotate, undo and redo", () => {
   it("click selects, Shift+click adds and removes, empty space clears", async () => {
     const { container } = await openPlan("beam-first");
+    expect(useLayoutStore.getState().ribbonTab).toBe("home");
     click(100, 500); // inside C1 (drawn on top of B1)
     expect(useSelectionStore.getState().selectedIds).toEqual(["element:C1"]);
+    // The contextual tab (spec 28): a member picked on the plan shows its tab.
+    expect(useLayoutStore.getState().ribbonTab).toBe("columns");
     const c1 = shapes(container, "column")[0];
     const accent = getComputedStyle(document.documentElement)
       .getPropertyValue("--token-accent")
@@ -225,6 +228,7 @@ describe("selection, rotate, undo and redo", () => {
     expect(c1?.getAttribute("data-strokewidth")).toBe("2");
     click(250, 500, true); // B1 middle, with Shift
     expect(useSelectionStore.getState().selectedIds).toEqual(["element:C1", "element:B1"]);
+    expect(useLayoutStore.getState().ribbonTab).toBe("beams");
     click(100, 500, true); // C1 again: removed
     expect(useSelectionStore.getState().selectedIds).toEqual(["element:B1"]);
     click(550, 400); // empty

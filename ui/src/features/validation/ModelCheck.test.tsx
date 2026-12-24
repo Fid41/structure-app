@@ -14,6 +14,7 @@ import {
   recorded,
 } from "../../test/fakeGridsEngine";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
+import { modelAction } from "../../test/tabs";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { FIT_MARGIN_px } from "../canvas/gridShapes";
 import { fitTo } from "../canvas/transform";
@@ -197,10 +198,7 @@ describe("the plan", () => {
 });
 
 describe("Analyse and out of date", () => {
-  const analyse = () =>
-    within(screen.getByRole("toolbar", { name: "Model actions" })).getByRole("button", {
-      name: "Analyse",
-    });
+  const analyse = () => modelAction("Analyse");
 
   it("Analyse is blocked with the error count; a model edit makes the report out of date", async () => {
     await openBroken();
@@ -218,11 +216,7 @@ describe("Analyse and out of date", () => {
     expect(analyse()).toHaveAccessibleDescription(
       "The model changed since the last check: validate again",
     );
-    fireEvent.click(
-      within(screen.getByRole("toolbar", { name: "Model actions" })).getByRole("button", {
-        name: "Validate",
-      }),
-    );
+    fireEvent.click(modelAction("Validate"));
     await waitFor(() => expect(useValidationStore.getState().report).toEqual(FIXED));
     expect(statusBar()).not.toHaveTextContent("⟳ out of date"); // the model check marker
     expect(statusBar()).toHaveTextContent("✗ Errors 1");

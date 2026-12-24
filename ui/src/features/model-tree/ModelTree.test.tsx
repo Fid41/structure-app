@@ -14,6 +14,7 @@ import { useProjectStore } from "../project/projectStore";
 import { useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
 import { Sidebar } from "../shell/Sidebar";
+import { StoreyPicker } from "../canvas/StoreyPicker";
 import { TabBar } from "../shell/TabBar";
 import { SoilsScreen } from "../soils/SoilsScreen";
 import { useShowSelection } from "../properties/useShowSelection";
@@ -94,6 +95,7 @@ function Harness() {
   return (
     <AppProviders>
       <TabBar />
+      <StoreyPicker />
       <div className="flex">
         <Sidebar />
         <Main />
@@ -398,10 +400,12 @@ describe("selecting in the explorer", () => {
     expect(useEditorStore.getState().currentStoreyId).toBe("L1");
     expect(storeyPicker().value).toBe("L1");
     expect(useSelectionStore.getState().selectedIds).toEqual(["element:B1"]);
+    expect(useLayoutStore.getState().ribbonTab).toBe("beams"); // the contextual tab
     // C1 spans both storeys: the row clicked decides the storey.
     fireEvent.click(row("storey:GF/columns/C1"));
     expect(useEditorStore.getState().currentStoreyId).toBe("GF");
     expect(useSelectionStore.getState().selectedIds).toEqual(["element:C1"]);
+    expect(useLayoutStore.getState().ribbonTab).toBe("columns");
   });
 
   it("double-click on a grid opens the Grids tab on that grid", () => {

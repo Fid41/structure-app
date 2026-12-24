@@ -22,7 +22,7 @@ import { RIBBON_TABS } from "../shell/tabs";
 const BEFORE: [string, string][] = [
   ["Project | Project | Setup", "File | Setup | Project settings"],
   ["Project | Project | Settings…", "File | Setup | Settings…"],
-  ["Project | Quick Design | Beam", "row | Quick Design: Beam"],
+  ["Project | Quick Design | Beam", "Home | Start from | Quick Design: Beam"],
   ["Grids | Grid | Orthogonal grid", "Grid & Storeys | Grid | Orthogonal grid"],
   ["Grids | Grid | Skewed grid", "Grid & Storeys | Grid | Skewed grid"],
   ["Grids | Lines | Add line", "Grid & Storeys | Grid | Add line"],
@@ -71,12 +71,12 @@ const BEFORE: [string, string][] = [
   ["Reports | Reports | Bar bending schedule", "Reports | Report | Bar bending schedule"],
   ["Reports | Reports | Calc sheet PDF", "Reports | Export | Calc sheet PDF"],
   ["row | File", "tab | File"],
-  ["row | Quick Design: Beam", "row | Quick Design: Beam"],
-  ["row | Validate", "row | Validate"],
-  ["row | Analyse", "row | Analyse"],
-  ["row | Re-run out-of-date", "row | Re-run out-of-date"],
-  ["row | Design", "row | Design"],
-  ["row | PDF", "row | PDF"],
+  ["row | Quick Design: Beam", "Home | Start from | Quick Design: Beam"],
+  ["row | Validate", "Analysis | Run | Validate"],
+  ["row | Analyse", "Analysis | Run | Analyse"],
+  ["row | Re-run out-of-date", "Design | Run | Re-run out-of-date"],
+  ["row | Design", "Design | Run | Design"],
+  ["row | PDF", "Reports | Export | Calc sheet PDF"],
   ["file | New project…", "File | Project | New project…"],
   ["file | Open…", "File | Project | Open…"],
   ["file | Recent projects", "File | Project | Recent projects"],
@@ -168,7 +168,7 @@ describe("command inventory (spec 28)", () => {
   it("every pre-v2 command is reachable in v2 where the regrouping put it", async () => {
     await openApp();
     const row = screen.getByTestId("tab-bar");
-    const rowButtons = within(row).getAllByRole("button").map(nameOf);
+    const rowButtons = within(row).queryAllByRole("button").map(nameOf);
     const tabs = within(screen.getByRole("tablist", { name: "Ribbon tabs" }))
       .getAllByRole("tab")
       .map(nameOf);
@@ -187,6 +187,10 @@ describe("command inventory (spec 28)", () => {
     }
     expect(missing).toEqual([]);
     expect(BEFORE).toHaveLength(66);
+    // Spec 28 (founder): the tab row holds the tabs only; the moved commands are also here.
+    expect(rowButtons).toEqual([]);
+    expect(ribbons.get("File")?.get("Exchange")).toContain("Calc sheet PDF");
+    expect(ribbons.get("Analysis")?.get("Run")).toContain("Re-run out-of-date");
   });
 
   it("hidden tools: no unbuilt tool appears in any tab, group or the tab row", async () => {
@@ -198,7 +202,7 @@ describe("command inventory (spec 28)", () => {
         for (const name of names) shown.add(name);
       }
     }
-    for (const b of within(screen.getByTestId("tab-bar")).getAllByRole("button"))
+    for (const b of within(screen.getByTestId("tab-bar")).queryAllByRole("button"))
       shown.add(nameOf(b));
     expect(HIDDEN.filter((name) => shown.has(name))).toEqual([]);
     // and nothing is greyed "Coming in spec …" any more

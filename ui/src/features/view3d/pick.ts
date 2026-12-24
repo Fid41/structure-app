@@ -10,6 +10,7 @@ import type { ModelView } from "../grids-storeys/gridsStoreysStore";
 import { selectionKey, useSelectionStore } from "../selection/selectionStore";
 import type { MergedMesh } from "./meshBuilder";
 import { storeyAt, type Prism, type PrismKind } from "./sceneGeometry";
+import { showMemberTab } from "../ribbon/contextualTab";
 
 const KIND_NAMES: Record<PrismKind, string> = {
   column: "Column",
@@ -43,6 +44,7 @@ export function applyPick(
   const storey = storeyAt(view, hit.prism, hit.z_mm);
   if (storey !== null) useEditorStore.getState().setCurrentStorey(storey);
   const key = selectionKey("element", hit.prism.id);
+  showMemberTab(hit.prism.id); // the contextual tab (spec 28)
   if (!shift) {
     selection.select([key]);
     return;

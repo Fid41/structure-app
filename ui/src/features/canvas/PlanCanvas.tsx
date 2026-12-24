@@ -52,6 +52,7 @@ import {
 import { useCanvasColours, type CanvasColours } from "./useCanvasColours";
 import { useElementSize } from "./useElementSize";
 import { usePanZoom } from "./usePanZoom";
+import { showMemberTab } from "../ribbon/contextualTab";
 
 /** Konva layers, bottom to top (spec 09 §2). */
 export const CANVAS_LAYERS = ["underlay", "grids", "elements", "selection", "annotations"] as const;
@@ -390,6 +391,7 @@ function selectAt(hit: string | null, shift: boolean): void {
     return;
   }
   const key = selectionKey("element", hit);
+  showMemberTab(hit); // the contextual tab (spec 28)
   if (!shift) selection.select([key]);
   else if (selection.selectedIds.includes(key))
     selection.select(selection.selectedIds.filter((k) => k !== key));
