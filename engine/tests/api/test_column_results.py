@@ -198,6 +198,47 @@ def test_a_child_killed_before_an_order_fails_the_column_with_its_exit_code(
     fixes.stop()
 
 
+def test_a_pipe_ending_with_the_child_fails_the_column_without_a_raise() -> None:
+    """The child has exited: the last-answer check on its ended pipe raises BrokenPipeError
+    on Windows (seen in a full run, 2026-12-24); the monitor must still fail the column with
+    the exit code, not die with the error."""
+
+    class EndedPipe:
+        calls = 0
+
+        def poll(self, timeout: float = 0.0) -> bool:
+            self.calls += 1
+            if self.calls == 1:
+                return False  # nothing yet: then the child is seen as dead
+            raise BrokenPipeError(109, "The pipe has been ended")
+
+        def close(self) -> None:
+            pass
+
+    class Exited:
+        exitcode = 3
+
+        def is_alive(self) -> bool:
+            return False
+
+        def join(self, timeout: float | None = None) -> None:
+            pass
+
+    class Orders:
+        def send(self, message: object) -> None:
+            raise BrokenPipeError(232, "The pipe is being closed")
+
+    fixes = ColumnFixes(inline_max_elements=0)
+    key = ("C5", "h")
+    worker = fixes_module._Worker(1, Exited(), Orders(), pending={"C5": key})  # type: ignore[arg-type]
+    fixes._worker = worker
+    pipe = EndedPipe()
+    fixes._monitor(worker, pipe)  # type: ignore[arg-type]
+    assert pipe.calls == 2
+    answer = fixes.get(1, key, failing_c5())
+    assert (answer.state, answer.error) == ("failed", "the fixes worker stopped (exit code 3)")
+
+
 def test_columns_table_and_csv(client: TestClient) -> None:
     out = get(client, "/api/v1/results/columns")
     assert len(out["rows"]) == 36  # 9 columns × 4 storeys

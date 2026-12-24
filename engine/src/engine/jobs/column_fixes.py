@@ -152,8 +152,11 @@ class ColumnFixes:
                     break
                 self._answer(worker, message)
             elif not worker.process.is_alive():
-                if receive.poll(0):
-                    continue
+                try:
+                    if receive.poll(0):  # a last answer sent just before it ended
+                        continue
+                except OSError:  # Windows: the pipe has ended with the child
+                    pass
                 break
             elif self._idle(worker):
                 break
