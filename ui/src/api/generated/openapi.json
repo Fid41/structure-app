@@ -8129,6 +8129,77 @@
         "title": "PresetPreviewOut",
         "type": "object"
       },
+      "PrintCheckOut": {
+        "properties": {
+          "drawings": {
+            "items": {
+              "$ref": "#/components/schemas/PrintCheckRow"
+            },
+            "title": "Drawings",
+            "type": "array"
+          },
+          "paper": {
+            "enum": [
+              "A3",
+              "A4"
+            ],
+            "title": "Paper",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paper",
+          "drawings"
+        ],
+        "title": "PrintCheckOut",
+        "type": "object"
+      },
+      "PrintCheckRow": {
+        "description": "One drawing's print check (6.5c-2): printable, or the reason the print would give.",
+        "properties": {
+          "clashes": {
+            "title": "Clashes",
+            "type": "integer"
+          },
+          "drawing_id": {
+            "title": "Drawing Id",
+            "type": "string"
+          },
+          "printable": {
+            "title": "Printable",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "sheets": {
+            "title": "Sheets",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "drawing_id",
+          "title",
+          "printable",
+          "reason",
+          "sheets",
+          "clashes"
+        ],
+        "title": "PrintCheckRow",
+        "type": "object"
+      },
       "Project": {
         "additionalProperties": false,
         "properties": {
@@ -14877,6 +14948,45 @@
           }
         },
         "summary": "Post Drawings Pdf"
+      }
+    },
+    "/api/v1/results/drawings/print-check": {
+      "post": {
+        "description": "A dry run of the print (6.5c-2): each chosen drawing laid out by the same rule as the\nPDF, printable or with the reason the print would give; changes nothing.",
+        "operationId": "post_print_check_api_v1_results_drawings_print_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrawingsPdfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Print Check"
       }
     },
     "/api/v1/results/drawings/{drawing_id}": {

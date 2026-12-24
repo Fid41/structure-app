@@ -54,6 +54,7 @@ import {
   Library,
   House,
   Users,
+  Printer,
 } from "lucide-react";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { useEditorStore, type Tool } from "../editor/editorStore";
@@ -94,6 +95,7 @@ import { useView3dStore } from "../view3d/view3dStore";
 import { useAnalyseActions } from "../analysis/useAnalyseActions";
 import { useValidationStore } from "../validation/validationStore";
 import { setUnderlayVisible, useShownUnderlay } from "../underlay/shownUnderlay";
+import { usePrintStore, type PrintOrigin } from "../drawings/printStore";
 
 const FILTER_LABEL: Record<LoadFilter, string> = {
   all: "All",
@@ -260,6 +262,13 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
     icon: PencilRuler,
     run: show("drawings"),
   };
+  const printDrawings = (label: string, origin: PrintOrigin): RibbonCommand => ({
+    id: `print-${origin}`,
+    label,
+    icon: Printer,
+    hint: "every drawing checked on the paper first",
+    run: () => usePrintStore.getState().openDialog(origin),
+  });
   const underlayCommand: RibbonCommand = {
     id: "underlay",
     label: "Underlay…",
@@ -769,12 +778,17 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
     case "detailing":
       return [
         { id: "details", label: "Details", commands: [drawings] },
+        { id: "sheets", label: "Sheets", commands: [printDrawings("Print drawings…", "drawings")] },
         { id: "bars", label: "Bars", commands: [bbs] },
       ];
     case "reports":
       return [
         { id: "report", label: "Report", commands: [bbs] },
-        { id: "export", label: "Export", commands: [pdf] },
+        {
+          id: "export",
+          label: "Export",
+          commands: [pdf, printDrawings("Drawings PDF…", "reports")],
+        },
       ];
   }
   return [];

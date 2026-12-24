@@ -176,6 +176,36 @@ STEPS: list[tuple[str, str, str, Body, int]] = [
 ]
 
 
+# Unit 6.5c-2: the print dialog checks every drawing (the list's order), then prints.
+CHECK = "results/drawings/print-check"
+ALL = ["beam:B1", "beam:B2", "slab:S1", "column:C1", "foundation:F1"]
+STEPS.insert(
+    [s[0] for s in STEPS].index("move-label-beam") + 1,
+    ("print-check-clash", "POST", CHECK, {"drawing_ids": ALL, "paper": "A3"}, 200),
+)
+STEPS[[s[0] for s in STEPS].index("scale-elevation-beam") + 1 : 0] = [
+    ("drawing-b2", "GET", one("beam:B2"), None, 200),
+    ("print-check", "POST", CHECK, {"drawing_ids": ALL, "paper": "A3"}, 200),
+    ("print-check-a4", "POST", CHECK, {"drawing_ids": ALL, "paper": "A4"}, 200),
+    (
+        "status-construction",
+        "POST",
+        "commands",
+        {"type": "set_drawing_title", "drawing_id": "beam:B2", "status": "FOR CONSTRUCTION"},
+        200,
+    ),
+    ("status-construction-list", "GET", LIST, None, 200),
+    ("print-check-construction", "POST", CHECK, {"drawing_ids": ALL, "paper": "A3"}, 200),
+    (
+        "print-pdf",
+        "POST",
+        "results/drawings.pdf",
+        {"drawing_ids": ["beam:B1", "slab:S1", "column:C1", "foundation:F1"], "paper": "A3"},
+        200,
+    ),
+]
+
+
 def _record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     monkeypatch.setattr(bbs, "STEPS", STEPS)
     return bbs._record(tmp_path)
@@ -217,6 +247,13 @@ def test_recorded_session_follows_the_engine_rules(
     assert (scaled["elevation"]["scale"], scaled["elevation"]["default_scale"]) == (100, 50)
     assert by_name["set-bars-b3"]["history"]["undo_label"] == "Change bottom bars, span 1 on B3"
     assert by_name["set-bars-list"]["drawings"][0]["out_of_date"] is True
+    clash = {r["drawing_id"]: r for r in by_name["print-check-clash"]["drawings"]}
+    assert clash["beam:B1"]["printable"] and clash["beam:B1"]["clashes"] >= 1
+    assert all(r["printable"] and r["sheets"] >= 1 for r in clash.values())
+    built = {r["drawing_id"]: r for r in by_name["print-check-construction"]["drawings"]}
+    assert not built["beam:B2"]["printable"]
+    assert "cannot be printed FOR CONSTRUCTION" in built["beam:B2"]["reason"]
+    assert by_name["print-pdf"].startswith("application/pdf: ")
     block = by_name["set-company-beam"]["title_block"]
     assert (block["number"], block["company"]) == ("S-101", "Metta Tech")
 

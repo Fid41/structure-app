@@ -1034,6 +1034,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/drawings/print-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Print Check
+         * @description A dry run of the print (6.5c-2): each chosen drawing laid out by the same rule as the
+         *     PDF, printable or with the reason the print would give; changes nothing.
+         */
+        post: operations["post_print_check_api_v1_results_drawings_print_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/drawings/{drawing_id}": {
         parameters: {
             query?: never;
@@ -4474,6 +4495,34 @@ export interface components {
             /** Slabs */
             slabs: string[];
         };
+        /** PrintCheckOut */
+        PrintCheckOut: {
+            /** Drawings */
+            drawings: components["schemas"]["PrintCheckRow"][];
+            /**
+             * Paper
+             * @enum {string}
+             */
+            paper: "A3" | "A4";
+        };
+        /**
+         * PrintCheckRow
+         * @description One drawing's print check (6.5c-2): printable, or the reason the print would give.
+         */
+        PrintCheckRow: {
+            /** Clashes */
+            clashes: number;
+            /** Drawing Id */
+            drawing_id: string;
+            /** Printable */
+            printable: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Sheets */
+            sheets: number;
+            /** Title */
+            title: string;
+        };
         /** Project */
         Project: {
             /**
@@ -7901,6 +7950,39 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_print_check_api_v1_results_drawings_print_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawingsPdfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintCheckOut"];
                 };
             };
             /** @description Validation Error */

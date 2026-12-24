@@ -9,6 +9,8 @@ import { ProblemsDrawer } from "../validation/ProblemsDrawer";
 import { useValidationStore } from "../validation/validationStore";
 import { ExportPdfModal } from "../quick-beam/ExportPdfModal";
 import { RecoverHost } from "../ribbon/FileTabParts";
+import { PrintDrawingsDialog } from "../drawings/PrintDrawingsDialog";
+import { usePrintStore } from "../drawings/printStore";
 import { QuickBeamForm } from "../quick-beam/QuickBeamForm";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { NoticeBanner } from "../project/NoticeBanner";
@@ -83,6 +85,7 @@ export function AppShell() {
     useAnalysisStore.getState().reset();
     useBbsStore.getState().reset();
     useDrawingsStore.getState().reset();
+    usePrintStore.getState().close(); // the paper size stays for the session
     resetPlanGeometry();
     // The model check: run once on open (Validate re-runs it), cleared on close.
     const check = useValidationStore.getState();
@@ -134,6 +137,7 @@ export function AppShell() {
       <CombinationsDialog />
       <SettingsDialog />
       <RecoverHost />
+      <PrintDrawingsDialog />
       <UnderlayDialog />
     </div>
   );

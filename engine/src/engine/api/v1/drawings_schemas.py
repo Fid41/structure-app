@@ -276,3 +276,19 @@ class DrawingsPdfRequest(BaseModel):
 
     drawing_ids: list[str] = Field(min_length=1)
     paper: Paper = "A3"
+
+
+class PrintCheckRow(BaseModel):
+    """One drawing's print check (6.5c-2): printable, or the reason the print would give."""
+
+    drawing_id: str
+    title: str
+    printable: bool
+    reason: str | None
+    sheets: int
+    clashes: int  # labels and figures shown red on screen (not printed red)
+
+
+class PrintCheckOut(BaseModel):
+    paper: Paper
+    drawings: list[PrintCheckRow]

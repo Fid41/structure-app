@@ -13,7 +13,7 @@ from engine.design.errors import DesignInputError
 from engine.drawings.bar_targets import NotEditableError, bar_target, bar_values
 from engine.drawings.catalog import DrawingCatalog, UnknownDrawingError
 from engine.drawings.edits import effective_edit, is_label
-from engine.drawings.printing import chosen_scales, print_sheets, shown
+from engine.drawings.printing import check_print, chosen_scales, print_sheets, shown
 from engine.drawings.scales import allowed_scales
 from engine.drawings.scene import Dimension, DrawingHead
 from engine.model import commands as cmd
@@ -38,7 +38,14 @@ from .drawing_edit_schemas import (
     SetTitleBlock,
     SetViewScale,
 )
-from .drawings_schemas import DrawingHeadOut, DrawingListOut, DrawingOut, DrawingsPdfRequest
+from .drawings_schemas import (
+    DrawingHeadOut,
+    DrawingListOut,
+    DrawingOut,
+    DrawingsPdfRequest,
+    PrintCheckOut,
+    PrintCheckRow,
+)
 from .grids_storeys import model_view
 from .project import project_response, run_session_action, session_of
 
@@ -103,6 +110,31 @@ def post_drawings_pdf(request: Request, body: DrawingsPdfRequest) -> Response:
     file_name = re.sub(r"[^A-Za-z0-9._ -]", "-", f"{name}-drawings.pdf")
     disposition = {"Content-Disposition": f'attachment; filename="{file_name}"'}
     return Response(pdf, media_type=PDF, headers=disposition)
+
+
+@router.post("/results/drawings/print-check")
+def post_print_check(request: Request, body: DrawingsPdfRequest) -> PrintCheckOut:
+    """A dry run of the print (6.5c-2): each chosen drawing laid out by the same rule as the
+    PDF, printable or with the reason the print would give; changes nothing."""
+    catalog, project = _catalog(request)
+    try:
+        checks = [check_print(catalog, project, d, body.paper) for d in body.drawing_ids]
+    except UnknownDrawingError as error:
+        raise HTTPException(404, f"no drawing {error.args[0]}") from error
+    except DesignInputError as error:
+        raise HTTPException(422, str(error)) from error
+    rows = [
+        PrintCheckRow(
+            drawing_id=c.drawing_id,
+            title=c.title,
+            printable=c.reason is None,
+            reason=c.reason,
+            sheets=len(c.pages),
+            clashes=c.clashes,
+        )
+        for c in checks
+    ]
+    return PrintCheckOut(paper=body.paper, drawings=rows)
 
 
 @router.get("/results/drawings/{drawing_id}/bars")

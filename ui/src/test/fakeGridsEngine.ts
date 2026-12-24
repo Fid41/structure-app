@@ -251,7 +251,8 @@ function installReplay(
       method !== "GET" &&
       !path.endsWith("/validate") &&
       !path.endsWith("/project/settings") &&
-      !path.startsWith("/api/v1/jobs/")
+      !path.startsWith("/api/v1/jobs/") &&
+      !path.startsWith("/api/v1/results/") // print checks and files are not the model
     )
       current = step.response;
     // A settings change answers with the project, not the view: the model state takes its

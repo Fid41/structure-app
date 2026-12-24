@@ -20,6 +20,8 @@ const DRAWING_FIELDS = [
   ["revision", "Revision"],
   ["date", "Date"],
 ] as const;
+/** Printed in the title block; an out-of-date drawing is never printed FOR CONSTRUCTION. */
+const STATUSES = ["PRELIMINARY", "FOR APPROVAL", "FOR CONSTRUCTION"] as const;
 const PROJECT_FIELDS = [
   ["company", "Company"],
   ["drawn_by", "Drawn by"],
@@ -140,6 +142,18 @@ export function DrawingEditsPanel({
       </section>
       <section aria-label="Title block" className="flex flex-col gap-1">
         <h3 className="text-text-muted">This drawing (empty: generated)</h3>
+        <Select
+          label="Status"
+          value={block.status}
+          options={STATUSES.map((value) => ({ value, label: value }))}
+          onChange={(e) =>
+            void send({
+              type: "set_drawing_title",
+              drawing_id: id,
+              status: e.target.value as (typeof STATUSES)[number],
+            })
+          }
+        />
         {DRAWING_FIELDS.map(([field, label]) => (
           <CommitText
             key={field}

@@ -73,7 +73,7 @@ describe("ribbon groups", () => {
       Loads: ["Cases", "Assign", "Show loads", "Check"],
       Analysis: ["Run", "Results"],
       Design: ["Run", "Settings", "Review"],
-      Detailing: ["Details", "Bars"],
+      Detailing: ["Details", "Sheets", "Bars"],
       Reports: ["Report", "Export"],
     };
     for (const [tab, groups] of Object.entries(expected)) {

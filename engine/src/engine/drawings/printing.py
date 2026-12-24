@@ -5,6 +5,7 @@ cannot draw yet, an out-of-date drawing marked FOR CONSTRUCTION (founder), a vie
 fit the paper (with what would)."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from engine.design.errors import DesignInputError
 from engine.drawings.catalog import DrawingCatalog
@@ -37,35 +38,53 @@ def shown(
     return edited(drawing, edit, inherited_from, defaults), edit, defaults
 
 
+@dataclass(frozen=True)
+class PrintCheck:
+    """One drawing laid out for print: its pages, or why it cannot be printed."""
+
+    drawing_id: str
+    title: str
+    reason: str | None
+    pages: tuple[tuple[Drawing, Sheet], ...] = ()
+    clashes: int = 0  # labels and figures placed where they clash (red on screen only)
+
+
+def check_print(
+    catalog: DrawingCatalog, project: Project, drawing_id: str, paper: Paper
+) -> PrintCheck:
+    """The one layout and refusal rule of printing (the print-check dry run and the print)."""
+    head = catalog.head(drawing_id)
+    if head.reason:
+        return PrintCheck(drawing_id, head.title, f"{head.title}: {head.reason}")
+    drawing, edit, _ = shown(catalog, project, drawing_id)
+    title = sheet_title(project, drawing, edit, catalog.default_number(drawing_id))
+    if title.status == "FOR CONSTRUCTION" and drawing.out_of_date:
+        return PrintCheck(
+            drawing_id,
+            drawing.title,
+            f"{drawing.title}: out of date, so it cannot be printed FOR CONSTRUCTION "
+            "(re-run Design, or set its status to PRELIMINARY or FOR APPROVAL)",
+        )
+    notes = [n.text for n in edit.notes] if edit else []
+    try:
+        sheets = lay_out(drawing, title, paper, notes, _rescaled(catalog, drawing))
+    except SheetLayoutError as error:
+        return PrintCheck(drawing_id, drawing.title, str(error))
+    clashes = sum(
+        1 for view in drawing.views for item in view.items if getattr(item, "clash", False)
+    )
+    return PrintCheck(drawing_id, drawing.title, None, tuple((drawing, s) for s in sheets), clashes)
+
+
 def print_sheets(
     catalog: DrawingCatalog, project: Project, drawing_ids: Sequence[str], paper: Paper
 ) -> list[tuple[Drawing, Sheet]]:
     """Every page of the chosen drawings, in order; refuses with every reason at once."""
-    reasons: list[str] = []
-    pages: list[tuple[Drawing, Sheet]] = []
-    for drawing_id in drawing_ids:
-        head = catalog.head(drawing_id)
-        if head.reason:
-            reasons.append(f"{head.title}: {head.reason}")
-            continue
-        drawing, edit, _ = shown(catalog, project, drawing_id)
-        title = sheet_title(project, drawing, edit, catalog.default_number(drawing_id))
-        if title.status == "FOR CONSTRUCTION" and drawing.out_of_date:
-            reasons.append(
-                f"{drawing.title}: out of date, so it cannot be printed FOR CONSTRUCTION "
-                "(re-run Design, or set its status to PRELIMINARY or FOR APPROVAL)"
-            )
-            continue
-        notes = [n.text for n in edit.notes] if edit else []
-        try:
-            sheets = lay_out(drawing, title, paper, notes, _rescaled(catalog, drawing))
-        except SheetLayoutError as error:
-            reasons.append(str(error))
-            continue
-        pages += [(drawing, s) for s in sheets]
+    checks = [check_print(catalog, project, d, paper) for d in drawing_ids]
+    reasons = [c.reason for c in checks if c.reason is not None]
     if reasons:
         raise PrintRefusedError("Cannot print: " + "; ".join(reasons))
-    return pages
+    return [page for c in checks for page in c.pages]
 
 
 def _rescaled(catalog: DrawingCatalog, drawing: Drawing) -> Rescaled:

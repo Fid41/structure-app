@@ -19,8 +19,9 @@ from analysis.test_run_results import HEADERS, TOKEN, saved
 from drawings.fixtures import gridded_building
 from engine.api import create_app
 from engine.drawings.catalog import DrawingCatalog
-from engine.drawings.printing import print_sheets
+from engine.drawings.printing import PrintRefusedError, check_print, print_sheets
 from engine.drawings.scene import Dimension
+from engine.drawings.sheet import Paper
 from engine.model.project import Project
 from engine.reports.drawing_pdf import MM, build_drawings_pdf
 
@@ -220,3 +221,50 @@ def test_unknown_drawing_and_bad_requests(api: TestClient) -> None:
     bad = {"drawing_ids": ["beam:B1+B2"], "paper": "A0"}
     assert api.post(URL, json=bad, headers=HEADERS).status_code == 422
     assert api.post(URL, json={"drawing_ids": ["beam:B1+B2"]}).status_code == 401
+
+
+CHECK = "/api/v1/results/drawings/print-check"
+
+
+@pytest.mark.parametrize("paper", ["A3", "A4"])
+def test_print_check_agrees_with_the_print(
+    catalog: DrawingCatalog, building: Project, paper: Paper
+) -> None:
+    """Every drawing the check marks printable prints, on as many sheets as it says; every
+    refusal is the print's own reason (founder, 6.5c-2)."""
+    refused: list[str] = []
+    for head in catalog.heads:
+        check = check_print(catalog, building, head.id, paper)
+        if check.reason is None:
+            assert len(print_sheets(catalog, building, [head.id], paper)) == len(check.pages) > 0
+        else:
+            refused.append(head.id)
+            with pytest.raises(PrintRefusedError) as error:
+                print_sheets(catalog, building, [head.id], paper)
+            assert str(error.value) == f"Cannot print: {check.reason}"
+    slab_plans = [h.id for h in catalog.heads if h.kind == "slab"]
+    assert refused == (slab_plans if paper == "A4" else [])  # slab plans need A3 (6.5b)
+    assert slab_plans
+
+
+def test_print_check_endpoint_gives_the_print_reasons(api: TestClient) -> None:
+    status = {"drawing_id": "beam:B1+B2", "status": "FOR CONSTRUCTION"}
+    _command(api, {"type": "set_drawing_title", **status})
+    _command(api, {"type": "set_property", "ids": ["B1"], "field": "h_mm", "value": 500})
+    scale = {"drawing_id": "column:C2", "view_id": "elevation", "scale": 20}
+    _command(api, {"type": "set_view_scale", **scale})
+    body = {"drawing_ids": ["beam:B1+B2", "column:C2", "slab:L1"], "paper": "A4"}
+    check = api.post(CHECK, json=body, headers=HEADERS)
+    assert check.status_code == 200, check.text
+    rows = {r["drawing_id"]: r for r in check.json()["drawings"]}
+    assert not rows["beam:B1+B2"]["printable"] and rows["beam:B1+B2"]["sheets"] == 0
+    assert "cannot be printed FOR CONSTRUCTION" in rows["beam:B1+B2"]["reason"]
+    assert not rows["column:C2"]["printable"]
+    printed = api.post(URL, json=body, headers=HEADERS)
+    assert printed.status_code == 422
+    reasons = [r["reason"] for r in rows.values() if not r["printable"]]
+    assert printed.json()["detail"] == "Cannot print: " + "; ".join(reasons)
+    # nothing changed by the check: the same answer twice
+    assert api.post(CHECK, json=body, headers=HEADERS).json() == check.json()
+    assert api.post(CHECK, json={"drawing_ids": ["beam:X9"]}, headers=HEADERS).status_code == 404
+    assert api.post(CHECK, json=body).status_code == 401
