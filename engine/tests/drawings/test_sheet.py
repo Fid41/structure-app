@@ -3,18 +3,21 @@ their own scale inside the frame and clear of each other, the notes and the titl
 title block's values; scale bars; banners; tall column elevations cut at mid-storey with
 numbered match lines naming the right sheet; a plan too large for the paper refused."""
 
+import re
 from dataclasses import replace
 
 import pytest
 
 from drawings.fixtures import gridded_building
 from engine.drawings.catalog import DrawingCatalog
+from engine.drawings.scales import allowed_scales
 from engine.drawings.scene import Box, Drawing, Polyline, Text, View, overlaps
 from engine.drawings.sheet import (
     PAPERS,
     BINDING_MARGIN_mm,
     MARGIN_mm,
     Paper,
+    Rescaled,
     SCALE_BAR_SEGMENT_mm,
     Sheet,
     SheetLayoutError,
@@ -237,3 +240,54 @@ def test_views_are_never_scaled_to_fit(catalog: DrawingCatalog) -> None:
             for placed in sheet.views:
                 view: View = drawing.view(placed.view_id)
                 assert f"1:{view.scale}" in " ".join(_texts(sheet, f"view-title:{view.id}"))
+
+
+def _rescaled(catalog: DrawingCatalog, drawing: Drawing) -> Rescaled:
+    """Each view at the other scales offered for it (the rest of the drawing as shown)."""
+    shown = {v.id: v.scale for v in drawing.views}
+
+    def other(view: View) -> list[View]:
+        return [
+            catalog.drawing(drawing.id, {**shown, view.id: s}).view(view.id)
+            for s in allowed_scales(drawing.kind, view.id)
+            if s != view.scale
+        ]
+
+    return other
+
+
+@pytest.mark.parametrize(
+    ("drawing_id", "view_id", "scale"),
+    [("column:C2", "elevation", 20), ("slab:L1", "plan", 50)],
+)
+def test_a_refusal_names_the_sheets_and_scales_that_fit(
+    catalog: DrawingCatalog, drawing_id: str, view_id: str, scale: int
+) -> None:
+    drawing = catalog.drawing(drawing_id, {view_id: scale})
+    with pytest.raises(SheetLayoutError) as refused:
+        lay_out(drawing, _title(), "A4", rescaled=_rescaled(catalog, drawing))
+    message = str(refused.value)
+    assert re.search(
+        r"does not fit on A4: use (A3, or [0-9:/]+|A3|[0-9:/]+|A3 at [0-9:/]+)$", message
+    )
+    said = message.split(": use ", 1)[1]
+    paper, at = ("A3", said.split(" at ")[1]) if " at " in said else ("A4", said)
+    named = at.replace("A3, or ", "").split("/") if at != "A3" else []
+    if said == "A3" or said.startswith("A3, or"):
+        assert lay_out(drawing, _title(), "A3")  # each one really lays out
+    for alternative in named:
+        other = catalog.drawing(drawing_id, {view_id: int(alternative.split(":")[1])})
+        assert lay_out(other, _title(), paper)  # type: ignore[arg-type]
+    for s in allowed_scales(drawing.kind, view_id):  # and nothing that fits is left out
+        if f"1:{s}" in named or s == scale:
+            continue
+        with pytest.raises(SheetLayoutError):
+            lay_out(catalog.drawing(drawing_id, {view_id: s}), _title(), paper)  # type: ignore[arg-type]
+
+
+def test_the_column_at_1_to_20_on_a4_names_a3_and_the_smaller_scales(
+    catalog: DrawingCatalog,
+) -> None:
+    drawing = catalog.drawing("column:C2", {"elevation": 20})
+    with pytest.raises(SheetLayoutError, match=r"does not fit on A4: use A3, or 1:25/1:50"):
+        lay_out(drawing, _title(), "A4", rescaled=_rescaled(catalog, drawing))

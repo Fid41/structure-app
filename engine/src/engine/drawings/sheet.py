@@ -15,7 +15,7 @@ are clipped to it, texts are drawn whole when their anchor lies in it).
 
 import itertools
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -170,19 +170,25 @@ class _Part:
         return self.extent[3] - self.extent[1] + VIEW_TITLE_SPACE_mm + SCALE_BAR_SPACE_mm
 
 
+# A view of the same drawing laid out again at each other scale offered for it (6.5a).
+Rescaled = Callable[[View], Sequence[View]]
+
+
 def lay_out(
     drawing: Drawing,
     title: SheetTitle,
     paper: Paper = "A3",
     engineer_notes: Sequence[str] = (),
+    rescaled: Rescaled | None = None,
 ) -> tuple[Sheet, ...]:
-    """The drawing on one or more sheets of `paper`; refuses a view that cannot fit."""
+    """The drawing on one or more sheets of `paper`; refuses a view that cannot fit, naming
+    the sheet sizes, and the scales from `rescaled`, that would fit (founder)."""
     spec = PAPERS[paper]
     notes = _notes(drawing, spec, engineer_notes)
-    room = _Area(spec, paper, _top_of(notes[0]), bool(_banners(drawing)))
+    room = _room(drawing, paper, engineer_notes)
     pages: list[list[tuple[_Part, Point]]] = [[]]
     row = room.empty_row()
-    for part in _parts(drawing, room):
+    for part in _parts(drawing, room, engineer_notes, rescaled):
         spot = room.next_spot(part, row)
         if spot is None:
             pages.append([])
@@ -248,7 +254,20 @@ class _Area:
         return self._fits(self.left, self.top, part)
 
 
-def _parts(drawing: Drawing, room: _Area) -> list[_Part]:
+def _room(drawing: Drawing, paper: Paper, engineer_notes: Sequence[str]) -> "_Area":
+    spec = PAPERS[paper]
+    notes = _notes(drawing, spec, engineer_notes)
+    return _Area(spec, paper, _top_of(notes[0]), bool(_banners(drawing)))
+
+
+def _placeable(view: View, room: "_Area") -> bool:
+    whole = _Part(view, None, view.bounds(), 0, 1)
+    return room.fits_empty(whole) or _windows(view, whole, room) is not None
+
+
+def _parts(
+    drawing: Drawing, room: "_Area", engineer_notes: Sequence[str], rescaled: Rescaled | None
+) -> list[_Part]:
     """Every view as one part, or cut into parts where it allows; refuses what cannot fit."""
     out: list[_Part] = []
     for view in drawing.views:
@@ -259,15 +278,42 @@ def _parts(drawing: Drawing, room: _Area) -> list[_Part]:
         windows = _windows(view, whole, room)
         if windows is None:
             w, h = whole.width, whole.height - VIEW_TITLE_SPACE_mm - SCALE_BAR_SPACE_mm
+            instead = _instead(drawing, view, room, engineer_notes, rescaled)
             raise SheetLayoutError(
                 f"{drawing.title}: {view.title} at 1:{view.scale} ({w:.0f} × {h:.0f} mm) does "
-                f"not fit on {room.paper}: choose a smaller scale or a larger sheet"
+                f"not fit on {room.paper}: {instead}"
             )
         out += [
             _Part(view, wdw, _extent(view, wdw), n, len(windows))
             for n, wdw in enumerate(windows, 1)
         ]
     return out
+
+
+def _instead(
+    drawing: Drawing,
+    view: View,
+    room: "_Area",
+    engineer_notes: Sequence[str],
+    rescaled: Rescaled | None,
+) -> str:
+    """What would fit instead: "use A3, or 1:25/1:50" (other sheet sizes at this scale, then
+    the offered scales on this sheet), else "use A3 at 1:100", else that nothing offered does."""
+    papers = [
+        p for p in PAPERS if p != room.paper and _placeable(view, _room(drawing, p, engineer_notes))
+    ]
+    others = sorted(rescaled(view) if rescaled else [], key=lambda v: v.scale)
+    scales = [f"1:{v.scale}" for v in others if v.scale != view.scale and _placeable(v, room)]
+    if papers and scales:
+        return f"use {'/'.join(papers)}, or {'/'.join(scales)}"
+    if papers or scales:
+        return f"use {'/'.join(papers or scales)}"
+    for p in PAPERS:  # neither alone: another sheet size at another scale
+        other_room = _room(drawing, p, engineer_notes)
+        both = [f"1:{v.scale}" for v in others if p != room.paper and _placeable(v, other_room)]
+        if both:
+            return f"use {p} at {'/'.join(both)}"
+    return "no offered sheet size or scale fits it"
 
 
 def _windows(view: View, whole: _Part, room: _Area) -> list[Box] | None:

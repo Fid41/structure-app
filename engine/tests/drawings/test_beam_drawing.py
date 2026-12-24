@@ -112,6 +112,21 @@ def test_support_names_sit_in_their_stubs(drawings: tuple[Drawing, ...]) -> None
     assert min(xs) < x0 < x1 < max(xs) and min(ys) < y0 < y1 < -450 / 50  # below the beam
 
 
+def test_support_stubs_end_in_break_lines(drawings: tuple[Drawing, ...]) -> None:
+    """Both stub ends are drawn cut short: a zig-zag at the top and the bottom (founder)."""
+    d = next(d for d in drawings if d.id == "beam:B1+B2")
+    stub = d.view("elevation").items
+    for item in stub:
+        if not item.id.startswith("support:"):
+            continue
+        assert isinstance(item, Polyline) and item.closed and len(item.points) == 12
+        ys = sorted({round(p[1], 6) for p in item.points})
+        top, bottom = max(ys), min(ys)
+        # the zigs: points above the top end and below the bottom end of the straight sides
+        assert sum(1 for p in item.points if p[1] > top - 2.5) == 6
+        assert sum(1 for p in item.points if p[1] < bottom + 2.5) == 6
+
+
 def test_ids_are_unique_and_semantic(drawings: tuple[Drawing, ...]) -> None:
     for d in drawings:
         ids = [i.id for v in d.views for i in v.items]

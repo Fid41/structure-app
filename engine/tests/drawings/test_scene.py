@@ -64,3 +64,17 @@ def test_view_bounds_take_in_lines_ticks_and_turned_texts() -> None:
     assert y1 == pytest.approx(width)
     assert x0 == pytest.approx(0.0)  # the polyline and the tick across the line's start
     assert y0 < -8.0  # the dimension line 8 mm below, its tick and figure further
+
+
+def test_break_line_zig_zags_in_its_middle() -> None:
+    from engine.drawings.scene import break_line
+
+    points = break_line((0.0, 0.0), (12.0, 0.0))
+    assert points[0] == (0.0, 0.0) and points[-1] == (12.0, 0.0)
+    assert len(points) == 6
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    assert xs == sorted(xs)  # it runs along the line
+    assert max(ys) == pytest.approx(1.2) and min(ys) == pytest.approx(-1.2)  # zig either side
+    assert all(5.0 <= x <= 7.0 for x in xs[1:-1])  # in the middle
+    short = break_line((0.0, 0.0), (0.0, 2.0))  # a narrow stub: the zig stays inside it
+    assert max(abs(p[0]) for p in short) == pytest.approx(0.5)

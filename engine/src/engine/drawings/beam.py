@@ -56,6 +56,7 @@ from engine.drawings.scene import (
     Text,
     TITLE_HEIGHT_mm,
     View,
+    break_line,
 )
 from engine.model.elements import Beam
 from engine.model.project import Project
@@ -319,9 +320,12 @@ class _Beam:
                 continue
             x, w = self.xs[j] * k, self.widths[j] * k
             y0, y1 = -h_max * k - self._stub(), self._stub()
-            box = ((x - w / 2, y0), (x + w / 2, y0), (x + w / 2, y1), (x - w / 2, y1))
+            # both stub ends are drawn cut short: break lines (founder)
+            bottom = break_line((x - w / 2, y0), (x + w / 2, y0))
+            top = break_line((x + w / 2, y1), (x - w / 2, y1))
             label = support_label(j)
-            items.append(Polyline(f"support:{label}", "outline", box, closed=True))
+            outline = (*bottom, *top)
+            items.append(Polyline(f"support:{label}", "outline", outline, closed=True))
             name = p.holder.element_id or label
             inside = (y0 - h_max * k) / 2 - LABEL_HEIGHT_mm / 2  # in the stub below the beam
             items.append(Text(f"support-name:{label}", name, (x, inside), anchor="middle"))

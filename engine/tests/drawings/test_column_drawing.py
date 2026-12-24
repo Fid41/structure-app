@@ -159,3 +159,17 @@ def test_scene_matches_the_snapshot(drawings: dict[str, Drawing]) -> None:
         path.write_text(actual, encoding="utf-8", newline="\n")
     assert path.exists(), f"missing snapshot {path.name}: run with UPDATE_SNAPSHOTS=1"
     assert actual == path.read_text(encoding="utf-8")
+
+
+def test_floor_stubs_end_in_break_lines(drawings: dict[str, Drawing]) -> None:
+    """Each floor stub's outer end is drawn cut short: a zig-zag along it (founder)."""
+    drawing = drawings["column:C2"]
+    floors = [i for i in drawing.view("elevation").items if i.id.startswith("floor:")]
+    assert floors
+    for item in floors:
+        assert isinstance(item, Polyline) and item.closed and len(item.points) == 8
+        xs = [round(p[0], 6) for p in item.points]
+        edges = {x for x in xs if xs.count(x) >= 2}  # the two straight ends
+        outer = max(edges, key=abs)  # the outer end, away from the column
+        on_outer = [p for p in item.points if abs(abs(p[0]) - abs(outer)) < 1.3]
+        assert len(on_outer) == 6  # the cut end carries the zig

@@ -396,6 +396,27 @@ def _owned(text_id: str, other_id: str) -> bool:
     return other_id in (own, bubble)
 
 
+def break_line(start: Point, end: Point, size_mm: float = 1.2) -> tuple[Point, ...]:
+    """A straight line from `start` to `end` with a zig-zag in its middle: drawing practice for
+    a member drawn cut short (6.5b, founder). `size_mm` is the zig's height either side (paper)."""
+    (ax, ay), (bx, by) = start, end
+    length = math.hypot(bx - ax, by - ay)
+    if length == 0:
+        return (start, end)
+    ux, uy = (bx - ax) / length, (by - ay) / length
+    nx, ny = -uy, ux
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    h = min(size_mm, length / 4)
+    return (
+        start,
+        (mx - ux * h / 2, my - uy * h / 2),
+        (mx - ux * h / 6 + nx * h, my - uy * h / 6 + ny * h),
+        (mx + ux * h / 6 - nx * h, my + uy * h / 6 - ny * h),
+        (mx + ux * h / 2, my + uy * h / 2),
+        end,
+    )
+
+
 def wrap(text: str, height_mm: float, width_mm: float) -> tuple[str, ...]:
     """`text` in lines no wider than `width_mm`, broken after ", " (a single item wider than
     the width keeps a line of its own)."""

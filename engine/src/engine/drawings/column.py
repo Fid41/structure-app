@@ -44,6 +44,7 @@ from engine.drawings.scene import (
     Text,
     TITLE_HEIGHT_mm,
     View,
+    break_line,
     text_width_mm,
 )
 from engine.model.elements import Beam, Column
@@ -242,8 +243,10 @@ class _Column:
             z1 = self._top(storey)
             z0 = z1 - max(self._beam_h(storey), 150.0)
             for side, sign in (("left", -1), ("right", 1)):
-                x0, x1 = sorted((sign * half * k, sign * (half * k + self._stub())))
-                ring = ((x0, z0 * k), (x1, z0 * k), (x1, z1 * k), (x0, z1 * k))
+                inner, outer = sign * half * k, sign * (half * k + self._stub())
+                # the outer end is drawn cut short: a break line (founder)
+                cut = break_line((outer, z0 * k), (outer, z1 * k))
+                ring = ((inner, z1 * k), (inner, z0 * k), *cut)
                 items.append(Polyline(f"floor:{storey}:{side}", "outline", ring, closed=True))
         if any(b.run.role == "starter" for b in self.bars):  # the footing below the first lift
             x0, x1 = -(half * k + self._stub()), half * k + self._stub()
