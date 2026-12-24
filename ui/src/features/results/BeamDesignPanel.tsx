@@ -29,7 +29,7 @@ export function BeamDesignPanel({ elementId }: { elementId: string }) {
 
   const design = shown?.design ?? null;
   if (shown?.error)
-    return <p className="text-status-fail">Could not read the design: {shown.error}</p>;
+    return <p className="text-status-fail-text">Could not read the design: {shown.error}</p>;
   if (!design) return <p className="text-text-muted">Reading the design…</p>;
 
   const apply = (suggestion: Suggestion) =>
@@ -39,7 +39,7 @@ export function BeamDesignPanel({ elementId }: { elementId: string }) {
     <div className="flex flex-col gap-3">
       {design.out_of_date && (
         <p role="status" className="border-l-4 border-status-out-of-date pl-2 text-sm">
-          <span aria-hidden="true" className="text-status-out-of-date">
+          <span aria-hidden="true" className="text-status-warn-text">
             ⟳{" "}
           </span>
           Out of date: inputs changed since this design. Re-run to update.

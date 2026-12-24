@@ -93,11 +93,11 @@ function RecentRow({ item, info, busy, onRecover }: RecentRowProps) {
         <span className="truncate text-sm font-medium">{item.name || "Untitled"}</span>
         <span className="truncate font-mono text-xs text-text-muted">{item.path}</span>
         <span className="text-xs text-text-muted">Last opened {snapshotTime(item.opened_at)}</span>
-        {item.missing && <span className="text-xs text-status-fail">✗ File not found</span>}
+        {item.missing && <span className="text-xs text-status-fail-text">✗ File not found</span>}
         {crashed && (
           <span className="text-xs">
             {/* Amber is too light for text: glyph in amber, words in the text colour. */}
-            <span className="text-status-out-of-date">⟳</span> Did not close cleanly
+            <span className="text-status-warn-text">⟳</span> Did not close cleanly
           </span>
         )}
         {inUse && <span className="text-xs text-text-muted">– Open in another window</span>}

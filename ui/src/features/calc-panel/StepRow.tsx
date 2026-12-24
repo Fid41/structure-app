@@ -19,7 +19,7 @@ export function StepRow({ step, onCopy }: StepRowProps) {
       className={`flex gap-2 border-l-2 py-1.5 pl-2 ${failing ? "border-status-fail" : "border-transparent"}`}
     >
       <div className="min-w-0 flex-1">
-        <div className={`text-sm font-medium ${failing ? "text-status-fail" : "text-text"}`}>
+        <div className={`text-sm font-medium ${failing ? "text-status-fail-text" : "text-text"}`}>
           {step.title}
         </div>
         <div className="text-xs text-text-muted">{step.clause}</div>
@@ -29,7 +29,7 @@ export function StepRow({ step, onCopy }: StepRowProps) {
           <div className="flex flex-wrap items-baseline gap-x-3">
             <span>= {withUnit(step.value_text, step.unit_text)}</span>
             {check && check.status !== "info" && (
-              <span className={failing ? "text-status-fail" : "text-status-pass"}>
+              <span className={failing ? "text-status-fail-text" : "text-status-ok-text"}>
                 <span className="sr-only">{failing ? "Fails" : "Passes"}:</span>
                 {check.relation_text} <span aria-hidden="true">{failing ? "✗" : "✓"}</span>
               </span>

@@ -99,7 +99,7 @@ export function ColumnLoadsPage() {
                 <td className={cell}>
                   {r.out_of_date ? (
                     <>
-                      <span aria-hidden="true" className="text-status-out-of-date">
+                      <span aria-hidden="true" className="text-status-warn-text">
                         ⟳{" "}
                       </span>
                       Out of date

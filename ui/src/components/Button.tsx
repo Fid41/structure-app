@@ -9,7 +9,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   ghost: "text-text hover:bg-bg",
   // Destructive (spec 28): outline in the fail colour; the solid (hover) fill is status/fail
   // with on-fail text, at least 4.5:1 in both themes (contrast test).
-  danger: "border border-status-fail text-status-fail hover:bg-status-fail hover:text-on-fail",
+  danger: "border border-status-fail text-status-fail-text hover:bg-status-fail hover:text-on-fail",
 };
 
 // Disabled is neutral for every variant: no accent or danger colour, no hover change. The bg

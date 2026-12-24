@@ -34,7 +34,7 @@ export function RibbonButton({ command, small }: { command: RibbonCommand; small
   const look = disabled
     ? "text-text-muted opacity-60"
     : command.pressed
-      ? "bg-selection text-accent"
+      ? "bg-selection text-brand-text"
       : "text-text hover:bg-bg";
   const shape = small
     ? "size-8 justify-center"

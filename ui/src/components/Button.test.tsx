@@ -40,7 +40,7 @@ describe("Button", () => {
       "bg-accent",
       "text-on-accent",
     );
-    expect(screen.getByRole("button", { name: "Danger" })).toHaveClass("text-status-fail");
+    expect(screen.getByRole("button", { name: "Danger" })).toHaveClass("text-status-fail-text");
     expect(screen.getByRole("button", { name: "Primary" })).not.toHaveClass("cursor-not-allowed");
   });
 });

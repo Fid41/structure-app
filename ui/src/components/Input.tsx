@@ -37,7 +37,7 @@ export function Input({ label, unit, error, hideLabel, className = "", ...rest }
         )}
       </div>
       {error && (
-        <p id={errorId} className="text-xs text-status-fail">
+        <p id={errorId} className="text-xs text-status-fail-text">
           ✗ {error}
         </p>
       )}

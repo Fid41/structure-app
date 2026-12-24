@@ -11,11 +11,11 @@ import { showIssue } from "./showIssue";
 import { useReportStale, useValidationStore, type Issue } from "./validationStore";
 
 const GROUPS: { severity: Severity; title: string; tone: string }[] = [
-  { severity: "error", title: "Errors", tone: "text-status-fail border-status-fail" },
+  { severity: "error", title: "Errors", tone: "text-status-fail-text border-status-fail" },
   {
     severity: "warning",
     title: "Warnings",
-    tone: "text-status-out-of-date border-status-out-of-date",
+    tone: "text-status-warn-text border-status-out-of-date",
   },
 ];
 
@@ -40,7 +40,7 @@ export function ModelCheckPanel() {
         {report !== null && (
           <span className="text-text-muted">
             {report.summary_text}
-            {stale && <span className="ml-2 text-status-out-of-date">⟳ out of date</span>}
+            {stale && <span className="ml-2 text-status-warn-text">⟳ out of date</span>}
           </span>
         )}
       </div>

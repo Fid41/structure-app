@@ -36,7 +36,7 @@ export function SaveStatusText() {
       aria-label="Autosave"
       data-state={status?.state ?? "unknown"}
       title={failed ? (status.message ?? undefined) : undefined}
-      className={failed ? "text-status-fail" : undefined}
+      className={failed ? "text-status-fail-text" : undefined}
     >
       {saveStatusLabel(status)}
     </span>

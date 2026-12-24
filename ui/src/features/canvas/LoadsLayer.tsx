@@ -166,7 +166,7 @@ export function LoadsLayer({
             x={at.x}
             y={top}
             offsetX={(text.length * ELEMENT_LABEL_FONT_px * CHAR_WIDTH_ratio) / 2}
-            fill={colours.accent}
+            fill={colours.accentText}
             {...label}
           />
         ),
@@ -196,7 +196,7 @@ export function LoadsLayer({
                 y={(a.y + e.y) / 2 + Math.cos(angle) * BEAM_TEXT_GAP_px}
                 offsetX={(text.length * ELEMENT_LABEL_FONT_px * CHAR_WIDTH_ratio) / 2}
                 rotation={rotation}
-                fill={colours.accent}
+                fill={colours.accentText}
                 {...label}
               />
             </Group>
@@ -229,7 +229,7 @@ export function LoadsLayer({
                 x={place.centre.x}
                 y={place.centre.y - font / 2}
                 offsetX={textWidth(p.text) / 2}
-                fill={colours.accent}
+                fill={colours.accentText}
                 {...label}
               />
             )}

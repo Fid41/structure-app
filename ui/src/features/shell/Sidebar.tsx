@@ -45,6 +45,7 @@ export function Sidebar() {
         id={navId}
         aria-label="Sidebar"
         data-collapsed="true"
+        data-sidebar
         className="flex w-10 shrink-0 flex-col items-center border-r border-border bg-surface p-1 text-text"
       >
         {collapseButton}
@@ -57,6 +58,7 @@ export function Sidebar() {
       id={navId}
       aria-label="Sidebar"
       data-collapsed="false"
+      data-sidebar
       style={{ width: resize.width_px }}
       className="relative flex shrink-0 flex-col border-r border-border bg-surface text-text"
     >

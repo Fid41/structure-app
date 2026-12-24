@@ -110,7 +110,7 @@ export function DrawingsPage() {
                         {d.title}
                         {d.reason !== "" && (
                           <span className="block text-xs">
-                            <span aria-hidden="true" className="text-status-fail">
+                            <span aria-hidden="true" className="text-status-fail-text">
                               ✗{" "}
                             </span>
                             Not available
@@ -118,7 +118,7 @@ export function DrawingsPage() {
                         )}
                         {d.out_of_date && (
                           <span className="block text-xs">
-                            <span aria-hidden="true" className="text-status-out-of-date">
+                            <span aria-hidden="true" className="text-status-warn-text">
                               ⟳{" "}
                             </span>
                             Out of date
@@ -145,7 +145,7 @@ export function DrawingsPage() {
           )}
         </header>
         {drawing?.out_of_date && (
-          <p role="status" className="font-semibold text-status-fail">
+          <p role="status" className="font-semibold text-status-fail-text">
             <span aria-hidden="true">✗ </span>OUT OF DATE: inputs changed since this design. Re-run
             Design before issuing.
           </p>

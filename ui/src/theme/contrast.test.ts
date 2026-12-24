@@ -38,6 +38,13 @@ function token(tokens: Map<string, string>, name: string): string {
 
 const SURFACES = ["bg-canvas", "bg-surface", "bg-subtle"] as const;
 const SOFT_STATUS = ["status-ok-soft", "status-fail-soft", "status-warn-soft"] as const;
+/** Coloured text tokens (spec 28 follow-up) and the soft fill each can sit on. */
+const TEXT_VARIANTS = [
+  ["status-ok-text", "status-ok-soft"],
+  ["status-warn-text", "status-warn-soft"],
+  ["status-fail-text", "status-fail-soft"],
+  ["brand-text", "brand-primary-soft"],
+] as const;
 
 describe("token contrast (WCAG AA)", () => {
   it("contrast helper matches known WCAG values", () => {
@@ -54,11 +61,22 @@ describe("token contrast (WCAG AA)", () => {
       expect(ratio("text-secondary", surface)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
     });
 
-    it("sidebar text and inverse text on the sidebar are at least 4.5:1", () => {
+    it("model explorer on the dark sidebar: label, detail and brand text at least 4.5:1", () => {
       for (const bg of ["bg-sidebar", "bg-sidebar-active"]) {
-        expect(ratio("text-sidebar", bg)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+        for (const fg of ["text-sidebar", "sidebar-text-strong", "sidebar-brand"])
+          expect(ratio(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
       }
     });
+
+    it.each(TEXT_VARIANTS)(
+      "coloured text %s is at least 4.5:1 on every background it can sit on",
+      (variant, soft) => {
+        for (const bg of [...SURFACES, "brand-primary-soft", soft])
+          expect(ratio(variant, bg), `${variant} on ${bg}`).toBeGreaterThanOrEqual(
+            WCAG_AA_NORMAL_TEXT,
+          );
+      },
+    );
 
     it.each(SOFT_STATUS)(
       "primary text on the soft status background %s is at least 4.5:1",

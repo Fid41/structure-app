@@ -66,7 +66,7 @@ function Group({
         <span>{groupLabel(group.name)}</span>
         <span className="text-xs font-normal text-text-muted">({group.steps.length})</span>
         {failCount > 0 && (
-          <span className="ml-auto text-xs font-normal text-status-fail">
+          <span className="ml-auto text-xs font-normal text-status-fail-text">
             ✗ {failCount} failing
           </span>
         )}

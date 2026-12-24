@@ -50,8 +50,9 @@ const NO_MARKS: IssueMarks = new Map();
 const BADGE_GAP_px = 4; // badge clear of the label text
 export const CHAR_WIDTH_ratio = 0.55; // label width estimate (display only): font size × chars
 
-function issueColour(severity: Severity, colours: CanvasColours): string {
-  return severity === "error" ? colours.status.fail : colours.status.out_of_date;
+function issueColour(severity: Severity, colours: CanvasColours, text = false): string {
+  const tone = text ? colours.statusText : colours.status;
+  return severity === "error" ? tone.fail : tone.out_of_date;
 }
 
 /** Outline colour and width: selection on top, then the model check mark, else `normal`. */
@@ -69,7 +70,8 @@ function outlineOf(
   return normal;
 }
 
-function statusColour(status: ElementStatus, colours: CanvasColours): string {
+function statusColour(status: ElementStatus, colours: CanvasColours, text = false): string {
+  if (text) return statusColour(status, { ...colours, status: colours.statusText });
   if (status === "pass") return colours.status.pass;
   if (status === "fail" || status === "override_fail") return colours.status.fail;
   if (status === "out_of_date") return colours.status.out_of_date;
@@ -350,7 +352,7 @@ function Labels({
           fill={
             name === "element-size" || plan.status === "not_designed"
               ? colours.text
-              : statusColour(plan.status, colours)
+              : statusColour(plan.status, colours, true)
           }
           listening={false}
         />
@@ -375,7 +377,7 @@ function Labels({
             fontSize={ELEMENT_LABEL_FONT_px}
             fontFamily={FONT_FAMILY}
             fontStyle="bold"
-            fill={issueColour(severity, colours)}
+            fill={issueColour(severity, colours, true)}
             listening={false}
           />
         );

@@ -96,7 +96,7 @@ export function BbsPage() {
         </Button>
       </div>
       {schedule?.out_of_date && (
-        <p role="status" className="font-semibold text-status-fail">
+        <p role="status" className="font-semibold text-status-fail-text">
           <span aria-hidden="true">✗ </span>OUT OF DATE – NOT FOR CUTTING: re-run Design before
           issuing
         </p>

@@ -11,8 +11,12 @@ interface ToastItem extends ToastInput {
 }
 
 const TONES: Record<ToastTone, { icon: LucideIcon; label: string; className: string }> = {
-  info: { icon: Info, label: "Info", className: "border-accent text-accent" },
-  error: { icon: CircleAlert, label: "Error", className: "border-status-fail text-status-fail" },
+  info: { icon: Info, label: "Info", className: "border-accent text-brand-text" },
+  error: {
+    icon: CircleAlert,
+    label: "Error",
+    className: "border-status-fail text-status-fail-text",
+  },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

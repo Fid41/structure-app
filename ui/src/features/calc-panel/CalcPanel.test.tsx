@@ -62,7 +62,7 @@ describe("CalcPanel", () => {
     expect(row).toHaveClass("border-status-fail");
     expect(within(failures).getByText(/cl\. 3\.4\.6\.3/)).toBeInTheDocument();
     expect(within(failures).getByText("Fails:")).toBeInTheDocument();
-    expect(within(failures).getByText(/21\.57 > 21\.52/)).toHaveClass("text-status-fail");
+    expect(within(failures).getByText(/21\.57 > 21\.52/)).toHaveClass("text-status-fail-text");
     expect(failures.textContent).not.toContain("21.57 ≤ 21.52");
     expect(
       within(failures).getByRole("button", { name: /Increase h to 625 mm/ }),
@@ -140,7 +140,7 @@ describe("CalcPanel", () => {
     expect(within(k).getByText("= 0.070")).toBeInTheDocument();
     expect(k.textContent).not.toContain("0.07049");
     expect(within(k).getByText("Passes:")).toBeInTheDocument();
-    expect(within(k).getByText(/0\.070 ≤ 0\.156/)).toHaveClass("text-status-pass");
+    expect(within(k).getByText(/0\.070 ≤ 0\.156/)).toHaveClass("text-status-ok-text");
     expect(within(flexure).getByText("= 495.7 mm")).toBeInTheDocument();
     expect(within(flexure).getByText("Span 1")).toBeInTheDocument();
     expect(within(flexure).getByText("Support B")).toBeInTheDocument();

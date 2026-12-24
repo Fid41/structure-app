@@ -10,7 +10,7 @@ export function Suggested({ message, children }: { message?: string; children: R
       className="min-w-0 rounded ring-2 ring-accent ring-offset-2 ring-offset-surface"
     >
       {children}
-      <p className="mt-1 text-xs text-accent">
+      <p className="mt-1 text-xs text-brand-text">
         <span className="font-semibold">Suggested:</span> {message} · submit to re-run
       </p>
     </div>

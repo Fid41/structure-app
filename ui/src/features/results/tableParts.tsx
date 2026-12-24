@@ -29,7 +29,7 @@ export function StatusCell({ status, outOfDate }: { status: string; outOfDate: b
       {text.label}
       {outOfDate && (
         <div className="text-xs">
-          <span aria-hidden="true" className="text-status-out-of-date">
+          <span aria-hidden="true" className="text-status-warn-text">
             ⟳{" "}
           </span>
           Out of date

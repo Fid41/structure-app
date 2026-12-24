@@ -28,7 +28,7 @@ function SlabSections({ design }: { design: SlabDesign }) {
               <td className={value}>{s.as_req_text}</td>
               <td className={value}>{s.bars}</td>
               <td
-                className={`${cell} whitespace-nowrap ${s.status === "fail" ? "text-status-fail" : ""}`}
+                className={`${cell} whitespace-nowrap ${s.status === "fail" ? "text-status-fail-text" : ""}`}
               >
                 {STATUS[s.status === "fail" ? "fail" : "pass"]}
               </td>
@@ -62,7 +62,7 @@ export function SlabDesignPanel({ elementId }: { elementId: string }) {
 
   const design = shown?.design ?? null;
   if (shown?.error)
-    return <p className="text-status-fail">Could not read the design: {shown.error}</p>;
+    return <p className="text-status-fail-text">Could not read the design: {shown.error}</p>;
   if (!design) return <p className="text-text-muted">Reading the design…</p>;
 
   const apply = (suggestion: Suggestion) =>
@@ -72,7 +72,7 @@ export function SlabDesignPanel({ elementId }: { elementId: string }) {
     <div className="flex flex-col gap-3">
       {design.out_of_date && (
         <p role="status" className="border-l-4 border-status-out-of-date pl-2 text-sm">
-          <span aria-hidden="true" className="text-status-out-of-date">
+          <span aria-hidden="true" className="text-status-warn-text">
             ⟳{" "}
           </span>
           Out of date: inputs changed since this design. Re-run to update.

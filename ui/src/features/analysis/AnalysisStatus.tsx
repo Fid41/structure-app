@@ -12,7 +12,7 @@ export function AnalysisStatus() {
   const outOfDate = useOutOfDateCount();
   return (
     <>
-      <span className={outOfDate > 0 ? "text-status-out-of-date" : ""}>
+      <span className={outOfDate > 0 ? "text-status-warn-text" : ""}>
         ⟳ <span className="font-mono tabular-nums">{outOfDate}</span> out of date
       </span>
       {job !== null ? (

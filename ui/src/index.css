@@ -35,6 +35,19 @@
   --token-member-slab: #7c9cbf;
   --token-member-wall: #7a5bbf;
 
+  /* Text variants (spec 28 follow-up, founder): coloured TEXT always uses these (at least
+     4.6:1 on canvas, surface, subtle, its soft fill and the selection tint); the base status
+     and brand colours are for fills, icons and marks only. */
+  --token-status-ok-text: #2c764d;
+  --token-status-warn-text: #846315;
+  --token-status-fail-text: #bc382a;
+  --token-brand-text: #0d737d;
+
+  /* Model explorer on the Figma dark sidebar in both themes (founder, as 21c): the
+     dark-theme brand teal for marks there, dark-theme primary text for row labels. */
+  --token-sidebar-brand: #2aa9b4;
+  --token-sidebar-text-strong: #e6e9ec;
+
   /* Member drawing sheet (spec 26 step 2): black on white in both themes, as printed. */
   --token-sheet-paper: #ffffff;
   --token-sheet-ink: #000000;
@@ -66,14 +79,41 @@
   --token-member-column: #e0975a;
   --token-member-slab: #8fb0d2;
   --token-member-wall: #9b7fd6;
+
+  --token-status-ok-text: #4bbd84;
+  --token-status-warn-text: #d7a93f;
+  --token-status-fail-text: #e37b70;
+  --token-brand-text: #2aa9b4;
+
+  --token-sidebar-brand: #2aa9b4;
+  --token-sidebar-text-strong: #e6e9ec;
 }
 
 /*
- * Roles built from the Figma variables. Declared on every theme scope so each resolves
- * against that scope's values.
+ * The model explorer sits on the Figma dark sidebar in both themes (founder, as 21c). Inside
+ * it the generic roles take the sidebar tokens, so shared components (icon buttons, tree rows,
+ * the selection bar, the focus ring) follow without their own colours.
+ */
+[data-sidebar] {
+  color-scheme: dark;
+  --token-bg-canvas: var(--token-bg-sidebar-active);
+  --token-bg-surface: var(--token-bg-sidebar);
+  --token-bg-subtle: var(--token-bg-sidebar-active);
+  --token-border-default: var(--token-bg-sidebar-active);
+  --token-text-primary: var(--token-sidebar-text-strong);
+  --token-text-secondary: var(--token-text-sidebar);
+  --token-brand-primary: var(--token-sidebar-brand);
+  --token-brand-primary-soft: var(--token-bg-sidebar-active);
+  --token-brand-text: var(--token-sidebar-brand);
+}
+
+/*
+ * Roles built from the Figma variables. Declared on every theme scope (and the sidebar) so
+ * each resolves against that scope's values.
  */
 :root,
-[data-theme] {
+[data-theme],
+[data-sidebar] {
   /* Text on a solid destructive (fail) fill: white is 3.3:1 on the dark fail red, so the
      inverse text (white light, near-black dark) keeps it at least 4.5:1 in both themes. */
   --token-on-fail: var(--token-text-inverse);
@@ -128,6 +168,12 @@
   --color-member-slab: var(--token-member-slab);
   --color-member-wall: var(--token-member-wall);
   --color-member-foundation: var(--token-member-foundation);
+  --color-status-ok-text: var(--token-status-ok-text);
+  --color-status-warn-text: var(--token-status-warn-text);
+  --color-status-fail-text: var(--token-status-fail-text);
+  --color-brand-text: var(--token-brand-text);
+  --color-sidebar-brand: var(--token-sidebar-brand);
+  --color-sidebar-text-strong: var(--token-sidebar-text-strong);
   --color-on-fail: var(--token-on-fail);
   --color-status-not-designed: var(--token-status-not-designed);
 

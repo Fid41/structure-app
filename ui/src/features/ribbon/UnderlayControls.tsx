@@ -63,7 +63,7 @@ function UnderlayLayers({ underlay }: { underlay: PlanUnderlay }) {
               onSelect={(event) => event.preventDefault()} // stays open for more ticks
               className="flex cursor-default items-center gap-2 rounded px-2 py-1 outline-none data-[highlighted]:bg-bg"
             >
-              <span className="w-3 text-accent" aria-hidden="true">
+              <span className="w-3 text-brand-text" aria-hidden="true">
                 {layer.shown ? "✓" : ""}
               </span>
               <span className="flex-1 font-mono text-xs">{layer.name}</span>

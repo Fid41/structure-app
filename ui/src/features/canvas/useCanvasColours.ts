@@ -13,6 +13,9 @@ export interface CanvasColours {
   accent: string;
   /** Element status colours (meaning only; always paired with a glyph or label). */
   status: { pass: string; fail: string; out_of_date: string; not_designed: string };
+  /** Coloured text (labels, glyphs, load figures): the -text variants (spec 28). */
+  accentText: string;
+  statusText: { pass: string; fail: string; out_of_date: string; not_designed: string };
 }
 
 function readColours(theme: string): CanvasColours {
@@ -28,6 +31,13 @@ function readColours(theme: string): CanvasColours {
       pass: token("--token-status-ok"),
       fail: token("--token-status-fail"),
       out_of_date: token("--token-status-warn"),
+      not_designed: token("--token-text-secondary"),
+    },
+    accentText: token("--token-brand-text"),
+    statusText: {
+      pass: token("--token-status-ok-text"),
+      fail: token("--token-status-fail-text"),
+      out_of_date: token("--token-status-warn-text"),
       not_designed: token("--token-text-secondary"),
     },
   };

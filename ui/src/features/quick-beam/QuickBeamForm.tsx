@@ -267,7 +267,7 @@ export function QuickBeamForm() {
         </Fieldset>
 
         {missing.length > 0 && (
-          <p role="alert" className="text-sm text-status-fail">
+          <p role="alert" className="text-sm text-status-fail-text">
             ✗ Fill in: {missing.join(", ")}
           </p>
         )}

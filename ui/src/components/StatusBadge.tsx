@@ -8,16 +8,16 @@ interface StatusLook {
 
 // ui-context.md §2: status is never colour alone — always glyph + label + colour.
 const LOOKS: Record<ElementStatus, StatusLook> = {
-  pass: { className: "border-status-pass text-status-pass" },
-  fail: { className: "border-status-fail text-status-fail" },
+  pass: { className: "border-status-pass text-status-ok-text" },
+  fail: { className: "border-status-fail text-status-fail-text" },
   out_of_date: {
-    className: "border-status-out-of-date text-status-out-of-date",
+    className: "border-status-out-of-date text-status-warn-text",
   },
   not_designed: {
     className: "border-status-not-designed text-status-not-designed",
   },
   override_fail: {
-    className: "border-status-fail bg-surface text-status-fail",
+    className: "border-status-fail bg-surface text-status-fail-text",
     hatchEdge: true,
   },
 };

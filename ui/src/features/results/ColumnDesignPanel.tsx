@@ -34,7 +34,7 @@ function ColumnStoreys({ design, shown }: { design: ColumnDesign; shown: string 
               <td className={value}>{s.bars}</td>
               <td className={value}>{s.links}</td>
               <td
-                className={`${cell} whitespace-nowrap ${s.status === "fail" ? "text-status-fail" : ""}`}
+                className={`${cell} whitespace-nowrap ${s.status === "fail" ? "text-status-fail-text" : ""}`}
               >
                 {s.status === "fail" ? "✗ Fails" : "✓ OK"}
               </td>
@@ -88,7 +88,7 @@ export function ColumnDesignPanel({ elementId }: { elementId: string }) {
 
   const design = shown?.design ?? null;
   if (shown?.error)
-    return <p className="text-status-fail">Could not read the design: {shown.error}</p>;
+    return <p className="text-status-fail-text">Could not read the design: {shown.error}</p>;
   if (!design) return <p className="text-text-muted">Reading the design…</p>;
 
   const ids = design.storeys.map((s) => s.storey_id);
@@ -106,7 +106,7 @@ export function ColumnDesignPanel({ elementId }: { elementId: string }) {
     <div className="flex flex-col gap-3">
       {design.out_of_date && (
         <p role="status" className="border-l-4 border-status-out-of-date pl-2 text-sm">
-          <span aria-hidden="true" className="text-status-out-of-date">
+          <span aria-hidden="true" className="text-status-warn-text">
             ⟳{" "}
           </span>
           Out of date: inputs changed since this design. Re-run to update.

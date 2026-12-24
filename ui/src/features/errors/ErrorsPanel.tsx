@@ -25,7 +25,7 @@ export function ErrorsPanel() {
             key={error.id}
             className="flex items-start gap-2 border-l-4 border-status-fail py-0.5 pl-2"
           >
-            <span aria-hidden="true" className="text-status-fail">
+            <span aria-hidden="true" className="text-status-fail-text">
               ✗
             </span>
             <div className="min-w-0 flex-1">

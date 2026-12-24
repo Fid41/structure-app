@@ -54,7 +54,7 @@ export function ResultSummary({ result, sections = [] }: ResultSummaryProps) {
       {result.max_utilisation_text && (
         <div className="contents">
           <dt className="text-text-muted">Max utilisation (strength)</dt>
-          <dd className={failing ? "text-status-fail" : "text-text"}>
+          <dd className={failing ? "text-status-fail-text" : "text-text"}>
             <span className="font-mono">{result.max_utilisation_text}</span>
             {failing && (
               <>

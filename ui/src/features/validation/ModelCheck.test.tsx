@@ -34,6 +34,8 @@ const TOKENS = {
   "--token-status-fail": "rgb(210, 60, 60)",
   "--token-status-warn": "rgb(217, 154, 30)",
   "--token-brand-primary": "rgb(11, 115, 115)",
+  "--token-status-fail-text": "rgb(188, 56, 42)",
+  "--token-status-warn-text": "rgb(132, 99, 21)",
 };
 
 const descriptors = {
@@ -168,6 +170,15 @@ describe("the plan", () => {
     expect(column).toHaveAttribute("data-stroke", TOKENS["--token-status-warn"]);
     expect(marks(container, "issue-badge", "B1")[0]).toHaveTextContent("✗");
     expect(marks(container, "issue-badge", "C1")[0]).toHaveTextContent("⚠");
+    // The badges are text: the -text colours; the outlines keep the base status colours.
+    expect(marks(container, "issue-badge", "B1")[0]).toHaveAttribute(
+      "data-fill",
+      TOKENS["--token-status-fail-text"],
+    );
+    expect(marks(container, "issue-badge", "C1")[0]).toHaveAttribute(
+      "data-fill",
+      TOKENS["--token-status-warn-text"],
+    );
     // C2's issue is on First: nothing marked on Ground for it
     expect(marks(container, "issue-badge", "C2")).toHaveLength(0);
     act(() => useEditorStore.getState().setCurrentStorey("S2"));

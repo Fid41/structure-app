@@ -70,7 +70,7 @@ export function CalcPanel({
       {warnings.length > 0 && (
         <section aria-label="Warnings" className="flex flex-col gap-1">
           <h4 className="text-xs font-semibold tracking-wide uppercase">
-            <span aria-hidden="true" className="text-status-out-of-date">
+            <span aria-hidden="true" className="text-status-warn-text">
               ⚠{" "}
             </span>
             Warnings ({warnings.length})
@@ -88,7 +88,7 @@ export function CalcPanel({
 
       {failures.length > 0 || unmatched.length > 0 ? (
         <section aria-label="Failures" className="flex flex-col gap-2">
-          <h4 className="text-xs font-semibold tracking-wide text-status-fail uppercase">
+          <h4 className="text-xs font-semibold tracking-wide text-status-fail-text uppercase">
             <span aria-hidden="true">✗ </span>Failures ({failures.length})
           </h4>
           <ul className="flex flex-col gap-2">
@@ -109,7 +109,7 @@ export function CalcPanel({
           )}
         </section>
       ) : (
-        <p className="text-sm text-status-pass">
+        <p className="text-sm text-status-ok-text">
           <span aria-hidden="true">✓ </span>All checks pass
         </p>
       )}

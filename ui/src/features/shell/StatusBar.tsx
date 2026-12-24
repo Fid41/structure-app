@@ -46,13 +46,13 @@ export function StatusBar() {
           <span>– Not checked</span>
         ) : (
           <>
-            <span className={errors > 0 ? "text-status-fail" : ""}>
+            <span className={errors > 0 ? "text-status-fail-text" : ""}>
               ✗ Errors <span className="font-mono tabular-nums">{errors}</span>
             </span>
-            <span className={warnings > 0 ? "text-status-out-of-date" : ""}>
+            <span className={warnings > 0 ? "text-status-warn-text" : ""}>
               ⚠ Warnings <span className="font-mono tabular-nums">{warnings}</span>
             </span>
-            {stale && <span className="text-status-out-of-date">⟳ out of date</span>}
+            {stale && <span className="text-status-warn-text">⟳ out of date</span>}
           </>
         )}
       </button>
@@ -60,13 +60,13 @@ export function StatusBar() {
         <button
           type="button"
           onClick={() => openDrawer("messages")}
-          className={`rounded px-1 text-status-fail hover:text-text ${focusRing}`}
+          className={`rounded px-1 text-status-fail-text hover:text-text ${focusRing}`}
         >
           Messages <span className="font-mono tabular-nums">{messages}</span>
         </button>
       )}
       <AnalysisStatus />
-      <span className={fails > 0 ? "text-status-fail" : undefined}>
+      <span className={fails > 0 ? "text-status-fail-text" : undefined}>
         ✗ Fails <span className="font-mono tabular-nums">{fails}</span>
       </span>
       <SaveStatusText />

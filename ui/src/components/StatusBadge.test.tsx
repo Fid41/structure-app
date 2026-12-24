@@ -5,11 +5,11 @@ import { ELEMENT_STATUSES, type ElementStatus } from "./status";
 
 // ui-context.md §2: colour + glyph + label, readable in greyscale.
 const EXPECTED: Record<ElementStatus, { glyph: string; label: string; colour: string }> = {
-  pass: { glyph: "✓", label: "Pass", colour: "text-status-pass" },
-  fail: { glyph: "✗", label: "Fail", colour: "text-status-fail" },
-  out_of_date: { glyph: "⟳", label: "Out of date", colour: "text-status-out-of-date" },
+  pass: { glyph: "✓", label: "Pass", colour: "text-status-ok-text" },
+  fail: { glyph: "✗", label: "Fail", colour: "text-status-fail-text" },
+  out_of_date: { glyph: "⟳", label: "Out of date", colour: "text-status-warn-text" },
   not_designed: { glyph: "–", label: "Not designed", colour: "text-status-not-designed" },
-  override_fail: { glyph: "✗", label: "Override fail", colour: "text-status-fail" },
+  override_fail: { glyph: "✗", label: "Override fail", colour: "text-status-fail-text" },
 };
 
 describe("StatusBadge", () => {

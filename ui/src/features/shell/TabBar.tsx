@@ -187,7 +187,7 @@ function MoreMenu({ tabs, active, projectOpen, onOpen }: MoreMenuProps) {
                 disabled={!tabEnabled(tab.id, projectOpen)}
                 onSelect={() => onOpen(tab)}
                 className={`flex cursor-default items-center gap-2 rounded px-2 py-1 outline-none data-[disabled]:text-text-muted data-[highlighted]:bg-bg ${
-                  tab.id === active ? "text-accent" : ""
+                  tab.id === active ? "text-brand-text" : ""
                 }`}
               >
                 <Icon size={14} aria-hidden="true" />

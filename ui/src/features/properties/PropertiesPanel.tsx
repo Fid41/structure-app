@@ -143,7 +143,7 @@ export function PropertiesPanel() {
         <p className="text-xs text-text-muted">{kindName}</p>
       </header>
       {issues.map((issue) => (
-        <p key={issue} role="note" className="text-xs text-status-fail">
+        <p key={issue} role="note" className="text-xs text-status-fail-text">
           ✗ {issue}
         </p>
       ))}

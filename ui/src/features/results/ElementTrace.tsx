@@ -71,10 +71,12 @@ export function ElementTrace({ elementId }: { elementId: string }) {
       {shown?.missing && (
         <p className="text-text-muted">No analysis yet: run Analyse to see how its loads arrive.</p>
       )}
-      {shown?.error && <p className="text-status-fail">Could not read the trace: {shown.error}</p>}
+      {shown?.error && (
+        <p className="text-status-fail-text">Could not read the trace: {shown.error}</p>
+      )}
       {trace?.out_of_date && (
         <p role="status">
-          <span aria-hidden="true" className="text-status-out-of-date">
+          <span aria-hidden="true" className="text-status-warn-text">
             ⟳{" "}
           </span>
           Out of date: inputs changed since this analysis. Re-run to update.
