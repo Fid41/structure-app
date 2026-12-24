@@ -96,6 +96,9 @@ import { useAnalyseActions } from "../analysis/useAnalyseActions";
 import { useValidationStore } from "../validation/validationStore";
 import { setUnderlayVisible, useShownUnderlay } from "../underlay/shownUnderlay";
 import { usePrintStore, type PrintOrigin } from "../drawings/printStore";
+import { useDrawingsStore } from "../drawings/drawingsStore";
+import { useToast } from "../../components/toastContext";
+import { exportDrawingDxf } from "../drawings/drawingFiles";
 
 const FILTER_LABEL: Record<LoadFilter, string> = {
   all: "All",
@@ -156,6 +159,8 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
   const planView = useLayoutStore((s) => s.planView);
   const underlaySnap = useLayoutStore((s) => s.underlaySnap);
   const run = useAnalyseActions();
+  const openDrawing = useDrawingsStore((s) => (s.refused === null ? s.drawing : null));
+  const toast = useToast();
   const checking = useValidationStore((s) => s.running);
   const loadFilter = useLayoutStore((s) => s.loadFilter);
   const loadsReady = useLoadsStore((s) => s.loads !== null && s.combinations !== null);
@@ -261,6 +266,22 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
     label: "Member drawings",
     icon: PencilRuler,
     run: show("drawings"),
+  };
+  const exportDxf: RibbonCommand = {
+    id: "export-dxf",
+    label: "Export DXF…",
+    icon: FileDown,
+    hint: "the open drawing, model space at 1:1 in mm",
+    disabledReason:
+      mainView !== "drawings" || openDrawing === null
+        ? "Open a drawing on the Drawings page"
+        : undefined,
+    run: () => {
+      if (openDrawing === null) return;
+      void exportDrawingDxf(openDrawing.id, openDrawing.title).then(
+        (message) => message !== null && toast({ tone: "info", message }),
+      );
+    },
   };
   const printDrawings = (label: string, origin: PrintOrigin): RibbonCommand => ({
     id: `print-${origin}`,
@@ -778,7 +799,11 @@ export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
     case "detailing":
       return [
         { id: "details", label: "Details", commands: [drawings] },
-        { id: "sheets", label: "Sheets", commands: [printDrawings("Print drawings…", "drawings")] },
+        {
+          id: "sheets",
+          label: "Sheets",
+          commands: [printDrawings("Print drawings…", "drawings"), exportDxf],
+        },
         { id: "bars", label: "Bars", commands: [bbs] },
       ];
     case "reports":

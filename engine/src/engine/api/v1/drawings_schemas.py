@@ -278,6 +278,14 @@ class DrawingsPdfRequest(BaseModel):
     paper: Paper = "A3"
 
 
+class DrawingsZipRequest(BaseModel):
+    """Drawings to export as one DXF each in a .zip, in order (6.6)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    drawing_ids: list[str] = Field(min_length=1)
+
+
 class PrintCheckRow(BaseModel):
     """One drawing's print check (6.5c-2): printable, or the reason the print would give."""
 

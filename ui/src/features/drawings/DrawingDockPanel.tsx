@@ -1,6 +1,9 @@
 // The right dock's Drawing tab (founder): the open drawing's view scales, picked label and bar
 // change, notes, title block, bar key and warnings, so the sheet keeps the whole centre area.
+import { Button } from "../../components/Button";
+import { useToast } from "../../components/toastContext";
 import { useResultsKey } from "../results/tableParts";
+import { exportDrawingDxf } from "./drawingFiles";
 import { DrawingEditsPanel } from "./DrawingEditsPanel";
 import { useDrawingsStore } from "./drawingsStore";
 
@@ -9,11 +12,22 @@ export function DrawingDockPanel() {
   const drawing = useDrawingsStore((s) => s.drawing);
   const refused = useDrawingsStore((s) => s.refused);
   const label = useDrawingsStore((s) => s.label);
+  const toast = useToast();
   if (drawing === null || refused !== null) {
     return <p className="text-text-muted">Open a drawing to edit it.</p>;
   }
   return (
     <div className="flex flex-col gap-4">
+      <Button
+        variant="secondary"
+        onClick={() =>
+          void exportDrawingDxf(drawing.id, drawing.title).then(
+            (message) => message !== null && toast({ tone: "info", message }),
+          )
+        }
+      >
+        Export DXF…
+      </Button>
       <DrawingEditsPanel drawing={drawing} picked={label} version={resultsKey} />
       {drawing.bar_key.length > 0 && (
         <section aria-label="Bar key" className="text-xs">

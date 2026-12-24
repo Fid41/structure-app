@@ -5,6 +5,8 @@ export type SavePdfResult = { saved: true; path: string } | { saved: false };
 export interface FilesBridge {
   savePdf(name: string, bytes: Uint8Array): Promise<SavePdfResult>;
   saveCsv(name: string, bytes: Uint8Array): Promise<SavePdfResult>;
+  saveDxf?(name: string, bytes: Uint8Array): Promise<SavePdfResult>;
+  saveZip?(name: string, bytes: Uint8Array): Promise<SavePdfResult>;
 }
 
 declare global {
@@ -23,4 +25,15 @@ export async function savePdfFile(name: string, bytes: Uint8Array): Promise<Save
 export async function saveCsvFile(name: string, bytes: Uint8Array): Promise<SavePdfResult> {
   if (!window.files) throw new Error("Saving files needs the desktop app");
   return window.files.saveCsv(name, bytes);
+}
+
+/** Ask where to save a drawing's DXF, or drawings' DXFs as a .zip, and write it (6.6). */
+export async function saveDrawingFile(
+  kind: "dxf" | "zip",
+  name: string,
+  bytes: Uint8Array,
+): Promise<SavePdfResult> {
+  const save = kind === "dxf" ? window.files?.saveDxf : window.files?.saveZip;
+  if (!save) throw new Error("Saving files needs the desktop app");
+  return save(name, bytes);
 }

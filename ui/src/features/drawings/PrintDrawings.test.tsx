@@ -30,6 +30,8 @@ type ModelResponse = components["schemas"]["ModelResponse"];
 const WAIT = { timeout: 4000 };
 let replay: ReturnType<typeof installDrawingsReplay>;
 let savePdf: ReturnType<typeof vi.fn<FilesBridge["savePdf"]>>;
+let saveDxf: ReturnType<typeof vi.fn<NonNullable<FilesBridge["saveDxf"]>>>;
+let saveZip: ReturnType<typeof vi.fn<NonNullable<FilesBridge["saveZip"]>>>;
 
 beforeEach(() => {
   useLayoutStore.setState({ ...LAYOUT_DEFAULTS });
@@ -45,7 +47,13 @@ beforeEach(() => {
   savePdf = vi.fn<FilesBridge["savePdf"]>(() =>
     Promise.resolve({ saved: true, path: "D:/drawings.pdf" }),
   );
-  window.files = { savePdf, saveCsv: vi.fn() };
+  saveDxf = vi.fn<NonNullable<FilesBridge["saveDxf"]>>(() =>
+    Promise.resolve({ saved: true, path: "D:/B1.dxf" }),
+  );
+  saveZip = vi.fn<NonNullable<FilesBridge["saveZip"]>>(() =>
+    Promise.resolve({ saved: true, path: "D:/drawings.zip" }),
+  );
+  window.files = { savePdf, saveCsv: vi.fn(), saveDxf, saveZip };
 });
 
 afterEach(() => {
@@ -167,6 +175,39 @@ describe("print dialog", () => {
         recorded("status-construction", DRAWINGS_STEPS).body,
       ),
     );
+  });
+});
+
+describe("DXF export (6.6)", () => {
+  it("the dialog's Export DXF (ZIP)… sends the ticked drawings and saves the .zip", async () => {
+    await openAt("status-construction-list");
+    fireEvent.click(ribbonCommand("Reports", "Drawings PDF…"));
+    await within(dialog()).findByText(/sheets? on A3/, undefined, WAIT);
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Export DXF (ZIP)…" }));
+    await waitFor(() => expect(saveZip).toHaveBeenCalled(), WAIT);
+    const sent = replay.calls.filter((c) => c.path.endsWith("/drawings.zip"));
+    expect(sent.map((c) => c.body)).toEqual([recorded("print-zip", DRAWINGS_STEPS).body]);
+    expect(saveZip.mock.calls[0]?.[0]).toMatch(/ – drawings – \d{4}-\d{2}-\d{2}\.zip$/);
+    expect(await screen.findByText("Saved to D:/drawings.zip")).toBeInTheDocument();
+  });
+
+  it("Detailing | Sheets and the Drawing tab export the open drawing's DXF", async () => {
+    await openAt("scale-elevation-beam");
+    fireEvent.click(ribbonCommand("Detailing", "Export DXF…"));
+    await waitFor(() => expect(saveDxf).toHaveBeenCalledTimes(1), WAIT);
+    const asked = replay.calls.filter((c) => c.path.endsWith("/dxf"));
+    expect(asked.map((c) => c.path)).toEqual([recorded("dxf-b1", DRAWINGS_STEPS).route]);
+    expect(saveDxf.mock.calls[0]?.[0]).toMatch(
+      new RegExp(` – ${title("beam:B1").replace(/[+()]/g, "\\$&")} – \\d{4}-\\d{2}-\\d{2}\\.dxf$`),
+    );
+    const tab = screen.getByRole("tabpanel", { name: "Drawing" });
+    fireEvent.click(within(tab).getByRole("button", { name: "Export DXF…" }));
+    await waitFor(() => expect(saveDxf).toHaveBeenCalledTimes(2), WAIT);
+    // away from the Drawings page there is no open drawing to export
+    openTab("Elements");
+    const away = ribbonCommand("Detailing", "Export DXF…");
+    expect(away).toBeDisabled();
+    expect(away).toHaveAccessibleDescription("Open a drawing on the Drawings page");
   });
 });
 

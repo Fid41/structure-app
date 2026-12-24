@@ -27,6 +27,7 @@ interface PrintState {
   toggle: (id: string) => void;
   selectAll: (all: boolean) => void;
   pdf: () => Promise<Uint8Array>;
+  zip: () => Promise<Uint8Array>;
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -35,6 +36,11 @@ const printable = (check: PrintCheck | null) =>
 
 export const usePrintStore = create<PrintState>((set, get) => {
   let asked = 0; // the latest check
+  /** The ticked drawings in the list's order. */
+  const ticked = () =>
+    get()
+      .heads.map((h) => h.id)
+      .filter((id) => get().selected.includes(id));
   const runCheck = (first: boolean) => {
     const ids = get().heads.map((h) => h.id);
     const request = ++asked;
@@ -102,21 +108,21 @@ export const usePrintStore = create<PrintState>((set, get) => {
       });
     },
     selectAll: (all) => set({ selected: all ? [...printable(get().check)] : [] }),
-    pdf: () => {
-      const order = get().heads.map((h) => h.id);
-      const ids = order.filter((id) => get().selected.includes(id)); // the list's order
-      return enginePostPdf("/api/v1/results/drawings.pdf", {
-        drawing_ids: ids,
-        paper: get().paper,
-      });
-    },
+    pdf: () =>
+      enginePostPdf("/api/v1/results/drawings.pdf", { drawing_ids: ticked(), paper: get().paper }),
+    zip: () => enginePostPdf("/api/v1/results/drawings.zip", { drawing_ids: ticked() }),
   };
 });
 
 /** "<project> – drawings – <date>.pdf", or the drawing's title when only one is printed. */
-export function printFileName(project: string, titles: string[], today: Date): string {
+export function printFileName(
+  project: string,
+  titles: string[],
+  today: Date,
+  extension = "pdf",
+): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   const date = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
   const what = titles.length === 1 ? (titles[0] ?? "drawings") : "drawings";
-  return `${project || "project"} – ${what} – ${date}.pdf`;
+  return `${project || "project"} – ${what} – ${date}.${extension}`;
 }

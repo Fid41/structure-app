@@ -13,7 +13,9 @@ dependencies = [
     "pydantic>=2.8",
     "numpy>=2.1",
     "reportlab>=5.1",
-    "ezdxf>=1.3",
+    # Exact: reports/drawing_dxf.py overrides ezdxf's private Drawing._update_metadata per
+    # document (fixed, thread-safe DXF bytes). Upgrading ezdxf re-checks it: see the tracker.
+    "ezdxf==1.4.5",
 ]
 
 [project.optional-dependencies]

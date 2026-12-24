@@ -180,6 +180,15 @@ export async function engineGetAt<P extends GetPath>(
 
 /** GET an engine file (CSV) as bytes, with optional query parameters (repeatable).
  * Throws EngineRequestError on failure, with the engine's message (422). */
+/** GET a generated file at a path with parameters (a drawing's DXF, 6.6). */
+export async function engineGetBytesAt(
+  path: GetPath,
+  params: Record<string, string>,
+): Promise<Uint8Array> {
+  const response = await send("GET", withParams(path, params), undefined);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 export async function engineGetBytes(path: GetPath, query?: URLSearchParams): Promise<Uint8Array> {
   const search = query && query.size > 0 ? `?${query.toString()}` : "";
   const response = await send("GET", `${path}${search}`, undefined);

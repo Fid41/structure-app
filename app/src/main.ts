@@ -10,6 +10,7 @@ import {
   type ProjectDialogDeps,
 } from "./files/projectDialogs.js";
 import { saveCsv } from "./files/saveCsv.js";
+import { DXF, ZIP, saveDrawingFile } from "./files/saveDrawingFiles.js";
 import { savePdf } from "./files/savePdf.js";
 import { chooseUnderlayDrawing } from "./files/underlayDialog.js";
 import { appSettingsFrom, createAppSettingsStore, createSerial } from "./settings/appSettings.js";
@@ -156,6 +157,12 @@ void app.whenReady().then(() => {
   );
   ipcMain.handle("file:save-csv", (event, name: unknown, bytes: unknown) =>
     saveCsv(saveDeps(event.sender), name, bytes),
+  );
+  ipcMain.handle("file:save-dxf", (event, name: unknown, bytes: unknown) =>
+    saveDrawingFile(DXF, saveDeps(event.sender), name, bytes),
+  );
+  ipcMain.handle("file:save-zip", (event, name: unknown, bytes: unknown) =>
+    saveDrawingFile(ZIP, saveDeps(event.sender), name, bytes),
   );
   ipcMain.handle("project:open-dialog", (event, purpose: unknown) =>
     chooseProjectToOpen(dialogDeps(BrowserWindow.fromWebContents(event.sender)), purpose),

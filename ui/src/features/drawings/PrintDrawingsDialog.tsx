@@ -4,7 +4,7 @@ import { Modal } from "../../components/Modal";
 import { Select } from "../../components/Select";
 import { useToast } from "../../components/toastContext";
 import { useErrorStore } from "../errors/errorStore";
-import { savePdfFile } from "../files/bridge";
+import { saveDrawingFile, savePdfFile } from "../files/bridge";
 import { useProjectStore } from "../project/projectStore";
 import { printFileName, usePrintStore, type Paper } from "./printStore";
 
@@ -26,7 +26,7 @@ export function PrintDrawingsDialog() {
   const report = useErrorStore((s) => s.report);
   const project = useProjectStore((s) => s.opened?.project.settings.name ?? "");
   const { open, paper, heads, check, selected, error } = usePrintStore();
-  const { close, setPaper, toggle, selectAll, pdf } = usePrintStore();
+  const { close, setPaper, toggle, selectAll, pdf, zip } = usePrintStore();
   const [exporting, setExporting] = useState(false);
   const rows = new Map(check?.drawings.map((r) => [r.drawing_id, r]) ?? []);
   const clashing = check?.drawings.filter((r) => selected.includes(r.drawing_id) && r.clashes > 0);
@@ -34,17 +34,25 @@ export function PrintDrawingsDialog() {
     .filter((r) => selected.includes(r.drawing_id))
     .reduce((sum, r) => sum + r.sheets, 0);
 
-  async function exportPdf(): Promise<void> {
+  async function exportFile(kind: "pdf" | "zip"): Promise<void> {
     setExporting(true);
     const titles = heads.filter((h) => selected.includes(h.id)).map((h) => h.title);
     try {
-      const saved = await savePdfFile(printFileName(project, titles, new Date()), await pdf());
+      // the ZIP is always named for the drawings: one DXF per drawing inside it
+      const name = printFileName(project, kind === "pdf" ? titles : [], new Date(), kind);
+      const saved =
+        kind === "pdf"
+          ? await savePdfFile(name, await pdf())
+          : await saveDrawingFile("zip", name, await zip());
       if (saved.saved) toast({ tone: "info", message: `Saved to ${saved.path}` });
       close();
     } catch (failure: unknown) {
       close(); // the Messages panel shows the reason
       const text = failure instanceof Error ? failure.message : String(failure);
-      report("Drawings", `Drawings not printed: ${text}`);
+      report(
+        "Drawings",
+        `${kind === "pdf" ? "Drawings not printed" : "DXF not exported"}: ${text}`,
+      );
     } finally {
       setExporting(false);
     }
@@ -56,16 +64,23 @@ export function PrintDrawingsDialog() {
       open={open}
       onOpenChange={(next) => (next ? undefined : close())}
       title="Print drawings"
-      description="The chosen drawings as shown (scales, moves, notes, title block), in one PDF."
+      description="The chosen drawings as shown (scales, moves, notes, title block), in one PDF, or one DXF each (model space at 1:1) in a ZIP."
       footer={
         <>
           <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button
+            variant="secondary"
+            disabled={exporting || selected.length === 0}
+            onClick={() => void exportFile("zip")}
+          >
+            Export DXF (ZIP)…
+          </Button>
+          <Button
             variant="primary"
             disabled={exporting || selected.length === 0}
-            onClick={() => void exportPdf()}
+            onClick={() => void exportFile("pdf")}
           >
             {exporting ? "Printing…" : "Print to PDF"}
           </Button>

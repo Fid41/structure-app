@@ -4117,6 +4117,25 @@
         "title": "DrawingsPdfRequest",
         "type": "object"
       },
+      "DrawingsZipRequest": {
+        "additionalProperties": false,
+        "description": "Drawings to export as one DXF each in a .zip, in order (6.6).",
+        "properties": {
+          "drawing_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Drawing Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "drawing_ids"
+        ],
+        "title": "DrawingsZipRequest",
+        "type": "object"
+      },
       "EC2NationalAnnex": {
         "enum": [
           "UK NA",
@@ -14950,6 +14969,46 @@
         "summary": "Post Drawings Pdf"
       }
     },
+    "/api/v1/results/drawings.zip": {
+      "post": {
+        "description": "One DXF per chosen drawing in a .zip (6.6); refused with every reason at once.",
+        "operationId": "post_drawings_zip_api_v1_results_drawings_zip_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrawingsZipRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Drawings Zip"
+      }
+    },
     "/api/v1/results/drawings/print-check": {
       "post": {
         "description": "A dry run of the print (6.5c-2): each chosen drawing laid out by the same rule as the\nPDF, printable or with the reason the print would give; changes nothing.",
@@ -15075,6 +15134,47 @@
           }
         },
         "summary": "Get Bar Target"
+      }
+    },
+    "/api/v1/results/drawings/{drawing_id}/dxf": {
+      "get": {
+        "description": "The drawing as shown, model space at 1:1 in mm (6.6); 422 when it cannot be drawn.",
+        "operationId": "get_drawing_dxf_api_v1_results_drawings__drawing_id__dxf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "drawing_id",
+            "required": true,
+            "schema": {
+              "title": "Drawing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/dxf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Drawing Dxf"
       }
     },
     "/api/v1/results/foundations": {

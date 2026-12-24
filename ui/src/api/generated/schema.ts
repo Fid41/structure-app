@@ -1034,6 +1034,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/drawings.zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Drawings Zip
+         * @description One DXF per chosen drawing in a .zip (6.6); refused with every reason at once.
+         */
+        post: operations["post_drawings_zip_api_v1_results_drawings_zip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/drawings/print-check": {
         parameters: {
             query?: never;
@@ -1084,6 +1104,26 @@ export interface paths {
          * @description What the label `item` stands for and whether it is changed from the drawing (6.4b-3).
          */
         get: operations["get_bar_target_api_v1_results_drawings__drawing_id__bars_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/drawings/{drawing_id}/dxf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Drawing Dxf
+         * @description The drawing as shown, model space at 1:1 in mm (6.6); 422 when it cannot be drawn.
+         */
+        get: operations["get_drawing_dxf_api_v1_results_drawings__drawing_id__dxf_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3023,6 +3063,14 @@ export interface components {
              * @enum {string}
              */
             paper: "A3" | "A4";
+        };
+        /**
+         * DrawingsZipRequest
+         * @description Drawings to export as one DXF each in a .zip, in order (6.6).
+         */
+        DrawingsZipRequest: {
+            /** Drawing Ids */
+            drawing_ids: string[];
         };
         /**
          * EC2NationalAnnex
@@ -7963,6 +8011,39 @@ export interface operations {
             };
         };
     };
+    post_drawings_zip_api_v1_results_drawings_zip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawingsZipRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     post_print_check_api_v1_results_drawings_print_check_post: {
         parameters: {
             query?: never;
@@ -8047,6 +8128,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BarTargetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_drawing_dxf_api_v1_results_drawings__drawing_id__dxf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                drawing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/dxf": string;
                 };
             };
             /** @description Validation Error */

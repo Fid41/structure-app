@@ -1,5 +1,5 @@
 // Runs sandboxed with contextIsolation on. Exposes only the engine connection, saving a PDF,
-// the project Open/Save dialogs, the recent-projects list, the DXF underlay Open dialog and the
+// CSV, DXF or ZIP, the project Open/Save dialogs, the recent-projects list, the DXF underlay Open dialog and the
 // window chrome (overlay colours, quit) (all handled in the main process) to the renderer.
 import { contextBridge, ipcRenderer } from "electron";
 
@@ -19,6 +19,10 @@ contextBridge.exposeInMainWorld("files", {
     ipcRenderer.invoke("file:save-pdf", name, bytes),
   saveCsv: (name: string, bytes: Uint8Array): Promise<SavePdfResult> =>
     ipcRenderer.invoke("file:save-csv", name, bytes),
+  saveDxf: (name: string, bytes: Uint8Array): Promise<SavePdfResult> =>
+    ipcRenderer.invoke("file:save-dxf", name, bytes),
+  saveZip: (name: string, bytes: Uint8Array): Promise<SavePdfResult> =>
+    ipcRenderer.invoke("file:save-zip", name, bytes),
 });
 
 type OpenChoice = { chosen: true; path: string } | { chosen: false };

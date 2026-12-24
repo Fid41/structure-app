@@ -74649,6 +74649,14 @@
       }
     },
     {
+      "name": "dxf-b1",
+      "method": "GET",
+      "route": "/api/v1/results/drawings/beam%3AB1/dxf",
+      "body": null,
+      "status": 200,
+      "response": "application/dxf: 33931 bytes"
+    },
+    {
       "name": "print-check",
       "method": "POST",
       "route": "/api/v1/results/drawings/print-check",
@@ -78483,6 +78491,21 @@
       },
       "status": 200,
       "response": "application/pdf: 28161 bytes"
+    },
+    {
+      "name": "print-zip",
+      "method": "POST",
+      "route": "/api/v1/results/drawings.zip",
+      "body": {
+        "drawing_ids": [
+          "beam:B1",
+          "slab:S1",
+          "column:C1",
+          "foundation:F1"
+        ]
+      },
+      "status": 200,
+      "response": "application/zip: 27616 bytes"
     },
     {
       "name": "deepen-b1",

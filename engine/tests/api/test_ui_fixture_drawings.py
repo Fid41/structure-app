@@ -185,6 +185,7 @@ STEPS.insert(
 )
 STEPS[[s[0] for s in STEPS].index("scale-elevation-beam") + 1 : 0] = [
     ("drawing-b2", "GET", one("beam:B2"), None, 200),
+    ("dxf-b1", "GET", f"{one('beam:B1')}/dxf", None, 200),
     ("print-check", "POST", CHECK, {"drawing_ids": ALL, "paper": "A3"}, 200),
     ("print-check-a4", "POST", CHECK, {"drawing_ids": ALL, "paper": "A4"}, 200),
     (
@@ -201,6 +202,13 @@ STEPS[[s[0] for s in STEPS].index("scale-elevation-beam") + 1 : 0] = [
         "POST",
         "results/drawings.pdf",
         {"drawing_ids": ["beam:B1", "slab:S1", "column:C1", "foundation:F1"], "paper": "A3"},
+        200,
+    ),
+    (
+        "print-zip",
+        "POST",
+        "results/drawings.zip",
+        {"drawing_ids": ["beam:B1", "slab:S1", "column:C1", "foundation:F1"]},
         200,
     ),
 ]
@@ -254,6 +262,8 @@ def test_recorded_session_follows_the_engine_rules(
     assert not built["beam:B2"]["printable"]
     assert "cannot be printed FOR CONSTRUCTION" in built["beam:B2"]["reason"]
     assert by_name["print-pdf"].startswith("application/pdf: ")
+    assert by_name["dxf-b1"].startswith("application/dxf: ")
+    assert by_name["print-zip"].startswith("application/zip: ")
     block = by_name["set-company-beam"]["title_block"]
     assert (block["number"], block["company"]) == ("S-101", "Metta Tech")
 

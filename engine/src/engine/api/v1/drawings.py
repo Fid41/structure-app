@@ -20,6 +20,7 @@ from engine.model import commands as cmd
 from engine.model import drawing_commands as draw
 from engine.model.drawing_edits import DrawingEdit
 from engine.model.project import Project, revalidated
+from engine.reports.drawing_dxf import build_drawing_dxf, build_drawings_zip, file_stem
 from engine.reports.drawing_pdf import build_drawings_pdf
 
 from .beam_results import PDF
@@ -43,6 +44,7 @@ from .drawings_schemas import (
     DrawingListOut,
     DrawingOut,
     DrawingsPdfRequest,
+    DrawingsZipRequest,
     PrintCheckOut,
     PrintCheckRow,
 )
@@ -135,6 +137,65 @@ def post_print_check(request: Request, body: DrawingsPdfRequest) -> PrintCheckOu
         for c in checks
     ]
     return PrintCheckOut(paper=body.paper, drawings=rows)
+
+
+DXF = "application/dxf"
+ZIP = "application/zip"
+
+
+def _dxf_of(catalog: DrawingCatalog, project: Project, drawing_id: str) -> tuple[str, bytes]:
+    head = catalog.head(drawing_id)
+    if head.reason:
+        raise DesignInputError(f"{head.title}: {head.reason}")
+    drawing, edit, _ = shown(catalog, project, drawing_id)
+    notes = [n.text for n in edit.notes] if edit else []
+    return drawing.title, build_drawing_dxf(drawing, notes)
+
+
+def _attachment(data: bytes, media: str, name: str) -> Response:
+    file_name = re.sub(r"[^A-Za-z0-9._ -]", "-", name)
+    disposition = {"Content-Disposition": f'attachment; filename="{file_name}"'}
+    return Response(data, media_type=media, headers=disposition)
+
+
+@router.get(
+    "/results/drawings/{drawing_id}/dxf",
+    response_class=Response,
+    responses={200: {"content": {DXF: {"schema": {"type": "string", "format": "binary"}}}}},
+)
+def get_drawing_dxf(request: Request, drawing_id: str) -> Response:
+    """The drawing as shown, model space at 1:1 in mm (6.6); 422 when it cannot be drawn."""
+    catalog, project = _catalog(request)
+    try:
+        title, data = _dxf_of(catalog, project, drawing_id)
+    except UnknownDrawingError as error:
+        raise HTTPException(404, f"no drawing {drawing_id}") from error
+    except DesignInputError as error:
+        raise HTTPException(422, str(error)) from error
+    return _attachment(data, DXF, f"{file_stem(title)}.dxf")
+
+
+@router.post(
+    "/results/drawings.zip",
+    response_class=Response,
+    responses={200: {"content": {ZIP: {"schema": {"type": "string", "format": "binary"}}}}},
+)
+def post_drawings_zip(request: Request, body: DrawingsZipRequest) -> Response:
+    """One DXF per chosen drawing in a .zip (6.6); refused with every reason at once."""
+    catalog, project = _catalog(request)
+    files: list[tuple[str, bytes]] = []
+    reasons: list[str] = []
+    for drawing_id in body.drawing_ids:
+        try:
+            files.append(_dxf_of(catalog, project, drawing_id))
+        except UnknownDrawingError as error:
+            raise HTTPException(404, f"no drawing {drawing_id}") from error
+        except DesignInputError as error:
+            reasons.append(str(error))
+    if reasons:
+        raise HTTPException(422, "Cannot export: " + "; ".join(reasons))
+    name = project.settings.name or "project"
+    return _attachment(build_drawings_zip(files), ZIP, f"{name}-drawings.zip")
 
 
 @router.get("/results/drawings/{drawing_id}/bars")
