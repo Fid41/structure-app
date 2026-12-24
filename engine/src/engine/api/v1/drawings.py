@@ -4,20 +4,25 @@ once, about 1 s for 4 storeys) and kept for the project's model revision and sto
 a drawing is laid out when first opened. The engineer's drawing edits and the title block are
 applied on top of the cached drawing (6.4b): editing them never rebuilds the catalog."""
 
-from fastapi import APIRouter, HTTPException, Request
+import re
+
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import ValidationError
 
 from engine.design.errors import DesignInputError
 from engine.drawings.bar_targets import NotEditableError, bar_target, bar_values
 from engine.drawings.catalog import DrawingCatalog, UnknownDrawingError
-from engine.drawings.edits import edited, effective_edit, is_label
+from engine.drawings.edits import effective_edit, is_label
+from engine.drawings.printing import chosen_scales, print_sheets, shown
 from engine.drawings.scales import allowed_scales
 from engine.drawings.scene import Dimension, DrawingHead
 from engine.model import commands as cmd
 from engine.model import drawing_commands as draw
 from engine.model.drawing_edits import DrawingEdit
 from engine.model.project import Project, revalidated
+from engine.reports.drawing_pdf import build_drawings_pdf
 
+from .beam_results import PDF
 from .commands_schemas import CommandResponse
 from .drawing_edit_schemas import (
     AddDrawingNote,
@@ -33,7 +38,7 @@ from .drawing_edit_schemas import (
     SetTitleBlock,
     SetViewScale,
 )
-from .drawings_schemas import DrawingHeadOut, DrawingListOut, DrawingOut
+from .drawings_schemas import DrawingHeadOut, DrawingListOut, DrawingOut, DrawingsPdfRequest
 from .grids_storeys import model_view
 from .project import project_response, run_session_action, session_of
 
@@ -69,23 +74,34 @@ def get_drawings(request: Request) -> DrawingListOut:
 def get_drawing(request: Request, drawing_id: str) -> DrawingOut:
     catalog, project = _catalog(request)
     try:
-        base, head = catalog.drawing(drawing_id), catalog.head(drawing_id)
+        out, edit, defaults = shown(catalog, project, drawing_id)
     except UnknownDrawingError as error:
         raise HTTPException(404, f"no drawing {drawing_id}") from error
     except DesignInputError as error:
         raise HTTPException(422, str(error)) from error
-    edit, inherited_from = effective_edit(project, head)
-    try:
-        shown = catalog.drawing(drawing_id, chosen_scales(edit))
-    except DesignInputError as error:
-        raise HTTPException(422, str(error)) from error
-    defaults = {v.id: v.scale for v in base.views}
-    out = edited(shown, edit, inherited_from, defaults)
     return DrawingOut.of_drawing(out, edit, project.title_block, defaults)
 
 
-def chosen_scales(edit: DrawingEdit | None) -> dict[str, int]:
-    return {v.view_id: v.scale for v in edit.scales} if edit else {}
+@router.post(
+    "/results/drawings.pdf",
+    response_class=Response,
+    responses={200: {"content": {PDF: {"schema": {"type": "string", "format": "binary"}}}}},
+)
+def post_drawings_pdf(request: Request, body: DrawingsPdfRequest) -> Response:
+    """The chosen drawings as they are shown (scales, moves, notes, title fields) on sheets of
+    one paper size, in one PDF (6.5c-1); refused with every reason at once (422)."""
+    catalog, project = _catalog(request)
+    try:
+        pages = print_sheets(catalog, project, body.drawing_ids, body.paper)
+    except UnknownDrawingError as error:
+        raise HTTPException(404, f"no drawing {error.args[0]}") from error
+    except DesignInputError as error:
+        raise HTTPException(422, str(error)) from error
+    name = project.settings.name or "project"
+    pdf = build_drawings_pdf(pages, f"{name} – drawings")
+    file_name = re.sub(r"[^A-Za-z0-9._ -]", "-", f"{name}-drawings.pdf")
+    disposition = {"Content-Disposition": f'attachment; filename="{file_name}"'}
+    return Response(pdf, media_type=PDF, headers=disposition)
 
 
 @router.get("/results/drawings/{drawing_id}/bars")

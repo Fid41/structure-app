@@ -56,6 +56,7 @@ STUB_mm = 600.0  # floors drawn this far either side of the column (model mm)
 # Drawn at most this long on paper (= 600 mm at the default 1:50), so labels beyond the stubs
 # stay near the member at the larger scales (6.5a; drawing convention, VERIFY).
 STUB_PAPER_MAX_mm = 12.0
+CUT_AT_SHARE = 0.65  # where a tall elevation may be cut, up a storey (drawing convention)
 LABEL_OFFSET_mm = 8.0  # labels this far beyond the floor stubs (paper)
 DIM_OFFSET_mm = 6.0  # lap dimensions this far left of the floor stubs (paper)
 _SHIFTS_mm = tuple(1.5 * n for n in range(17))  # up and down tries for a label (paper)
@@ -289,8 +290,9 @@ class _Column:
             board.add(drawn)
         for item, target, sign in labels:
             items += self._label(board, item, target, sign)
-        mids = (self._top(s) - self.storeys[s].height_mm / 2 for s in self.lifts)
-        cuts = tuple(sorted(z * k for z in mids))  # mid-storey (6.5b)
+        # A tall elevation may be cut just above mid-storey (6.5b), clear of the section letters
+        heights = ((self._top(s), self.storeys[s].height_mm) for s in self.lifts)
+        cuts = tuple(sorted((top - (1 - CUT_AT_SHARE) * h) * k for top, h in heights))
         return View("elevation", "Elevation", self._elevation_scale(), tuple(items), "y", cuts)
 
     def _links(self, item: _Run) -> list[Item]:

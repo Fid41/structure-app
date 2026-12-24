@@ -39,6 +39,8 @@ Paper = Literal["A3", "A4"]
 BINDING_MARGIN_mm = 20.0  # founder, practice
 MARGIN_mm = 10.0
 GAP_mm = 10.0  # between views and from the notes and title block
+PAD_mm = 5.0  # views and titles kept this far inside the frame
+MATCH_SPACE_mm = 5.0  # room for a match line's label beside its cut, within its part
 VIEW_TITLE_SPACE_mm = TITLE_HEIGHT_mm + 2.0
 SCALE_BAR_SPACE_mm = 10.0
 SCALE_BAR_SEGMENT_mm = 10.0  # paper length of one segment (10 × scale model mm)
@@ -187,16 +189,13 @@ def lay_out(
     notes = _notes(drawing, spec, engineer_notes)
     room = _room(drawing, paper, engineer_notes)
     pages: list[list[tuple[_Part, Point]]] = [[]]
-    row = room.empty_row()
     for part in _parts(drawing, room, engineer_notes, rescaled):
-        spot = room.next_spot(part, row)
+        spot = room.place(part, [_box(p, at) for p, at in pages[-1]])
         if spot is None:
             pages.append([])
-            row = room.empty_row()
-            spot = room.next_spot(part, row)
+            spot = room.place(part, [])
             assert spot is not None  # every part fits an empty sheet (`_parts`)
-        (x, y_top), row = spot
-        pages[-1].append((part, (x, y_top)))
+        pages[-1].append((part, spot))
     sheet_of = {(p.view.id, p.index): n for n, page in enumerate(pages, 1) for p, _ in page}
     scale = _scale_text(drawing.views)
     sheets = []
@@ -212,7 +211,9 @@ def lay_out(
     return tuple(sheets)
 
 
-_Row = tuple[float, float, float]  # next x, row top, row bottom (= top while empty)
+def _box(part: "_Part", top_left: Point) -> Box:
+    x, top = top_left
+    return x, top - part.height, x + part.width, top
 
 
 class _Area:
@@ -220,38 +221,47 @@ class _Area:
 
     def __init__(self, spec: PaperSpec, paper: Paper, notes_top: float, banner: bool) -> None:
         self.paper = paper
-        self.left = BINDING_MARGIN_mm
-        self.right = spec.width_mm - MARGIN_mm
-        self.top = spec.height_mm - MARGIN_mm - (BANNER_HEIGHT_mm * 2 + 4.0 if banner else 0.0)
-        self.side = self.right - spec.notes_width_mm - GAP_mm  # left of the notes column
-        self.side_top = notes_top + GAP_mm  # rows reaching below this stop at `side`
+        self.left = BINDING_MARGIN_mm + PAD_mm
+        self.right = spec.width_mm - MARGIN_mm - PAD_mm
+        frame_top = spec.height_mm - MARGIN_mm - PAD_mm
+        self.top = frame_top - (BANNER_HEIGHT_mm * 2 + 4.0 if banner else 0.0)
+        self.side = self.right - spec.notes_width_mm  # left of the notes column (less the pad)
+        self.side_top = notes_top + PAD_mm  # views reaching below this stop at `side`
         full_width = spec.block[2] - spec.block[0] >= self.right - self.left - 1.0
-        self.bottom = spec.block[3] + GAP_mm if full_width else MARGIN_mm
+        self.bottom = spec.block[3] + PAD_mm if full_width else MARGIN_mm + PAD_mm
 
     def width_limit(self, y_bottom: float) -> float:
         return self.right if y_bottom >= self.side_top else self.side
 
-    def empty_row(self) -> _Row:
-        return self.left, self.top, self.top
-
-    def next_spot(self, part: _Part, row: _Row) -> tuple[Point, _Row] | None:
-        """Top-left corner for `part` in the current row, else in a new row below, else None;
-        with the row after it."""
-        x, top, bottom = row
-        if self._fits(x, top, part):
-            return (x, top), (x + part.width + GAP_mm, top, min(bottom, top - part.height))
-        below = bottom - GAP_mm
-        if bottom < top and self._fits(self.left, below, part):
-            spot = (self.left, below)
-            return spot, (self.left + part.width + GAP_mm, below, below - part.height)
+    def place(self, part: "_Part", taken: Sequence[Box]) -> Point | None:
+        """Top-left corner for `part`: the highest, then leftmost, free spot (the top left,
+        right of or below a view already placed) clear of every placed view, else None."""
+        spots = {(self.left, self.top)}
+        for x0, y0, x1, y1 in taken:
+            spots |= {(x1 + GAP_mm, y1), (x0, y0 - GAP_mm), (self.left, y0 - GAP_mm)}
+        for x, top in sorted(spots, key=lambda s: (-s[1], s[0])):
+            box = (x, top - part.height, x + part.width, top)
+            if self._fits(x, top, part) and not any(_meet(box, t) for t in taken):
+                return x, top
         return None
 
     def _fits(self, x: float, top: float, part: _Part) -> bool:
         y = top - part.height
         return y >= self.bottom and x + part.width <= self.width_limit(y)
 
-    def fits_empty(self, part: _Part) -> bool:
+    def fits_empty(self, part: "_Part") -> bool:
         return self._fits(self.left, self.top, part)
+
+
+def _meet(one: Box, other: Box) -> bool:
+    """The boxes are closer than the gap between views."""
+    g = GAP_mm - 1e-6
+    return not (
+        one[2] + g <= other[0]
+        or other[2] + g <= one[0]
+        or one[3] + g <= other[1]
+        or other[3] + g <= one[1]
+    )
 
 
 def _room(drawing: Drawing, paper: Paper, engineer_notes: Sequence[str]) -> "_Area":
@@ -284,7 +294,7 @@ def _parts(
                 f"not fit on {room.paper}: {instead}"
             )
         out += [
-            _Part(view, wdw, _extent(view, wdw), n, len(windows))
+            _Part(view, wdw, _part_extent(view, wdw, n, len(windows)), n, len(windows))
             for n, wdw in enumerate(windows, 1)
         ]
     return out
@@ -326,7 +336,8 @@ def _windows(view: View, whole: _Part, room: _Area) -> list[Box] | None:
 
     def fits(low_mm: float, high_mm: float) -> bool:
         window = _window(whole.extent, view.cut_axis, low_mm, high_mm)
-        return room.fits_empty(_Part(view, window, _extent(view, window), 1, 1))
+        extent = _part_extent(view, window, 2, 3)  # room for a match line at both cuts
+        return room.fits_empty(_Part(view, window, extent, 1, 1))
 
     bounds: list[float] = [lo]
     while not fits(bounds[-1], hi):
@@ -359,6 +370,38 @@ def _extent(view: View, window: Box | None) -> Box:
     return x0, y0, x1, y1
 
 
+def _cut_edges(view: View, index: int, parts: int) -> tuple[bool, bool]:
+    """Whether the part's low and high edge (y for vertical cuts, x for horizontal) are cuts;
+    vertical parts run top first, horizontal parts left first."""
+    if view.cut_axis == "y":
+        return index < parts, index > 1
+    return index > 1, index < parts
+
+
+def _part_extent(view: View, window: Box, index: int, parts: int) -> Box:
+    """A part's extent with room for its match line labels on its own side of each cut."""
+    x0, y0, x1, y1 = _extent(view, window)
+    low, high = _cut_edges(view, index, parts)
+    width = text_width_mm(_match_text(99, 99), VALUE_HEIGHT_mm)
+    if view.cut_axis == "y":
+        if low:
+            y0 = min(y0, window[1] - MATCH_SPACE_mm)
+        if high:
+            y1 = max(y1, window[3] + MATCH_SPACE_mm)
+        return x0, y0, max(x1, x0 + width), y1
+    if low or high:
+        y0 -= MATCH_SPACE_mm
+    if low:
+        x1 = max(x1, window[0] + width)
+    if high:
+        x0 = min(x0, window[2] - width)
+    return x0, y0, x1, y1
+
+
+def _match_text(line: int, sheet: int) -> str:
+    return f"MATCH LINE {line} – continued on sheet {sheet}"
+
+
 def _view_furniture(
     part: _Part, origin: Point, x: float, y_top: float, sheet_of: dict[tuple[str, int], int]
 ) -> list[Item]:
@@ -381,35 +424,38 @@ def _view_furniture(
 def _match_lines(
     part: _Part, origin: Point, ident: str, sheet_of: dict[tuple[str, int], int]
 ) -> list[Item]:
-    """A chain line at each cut edge of the part, numbered from the first cut, naming the
-    sheet the neighbouring part is on."""
+    """A chain line at each cut edge of the part, numbered from the first cut, labelled on the
+    part's own side with the sheet the neighbouring part is on."""
     view, window = part.view, part.window
     assert window is not None
     ex0, ey0, ex1, ey1 = part.extent
     ox, oy = origin
-    out: list[Item] = []
+    low, high = _cut_edges(view, part.index, part.parts)
     vertical = view.cut_axis == "y"
-    # Parts run top to bottom (vertical cuts) or left to right: the cut between part n and
-    # n + 1 is match line n.
-    edges = (
-        [(window[3], part.index - 1), (window[1], part.index)]
-        if vertical
-        else [(window[0], part.index - 1), (window[2], part.index)]
-    )
-    for at, line in edges:
-        if line < 1 or line >= part.parts:
-            continue
-        other = part.index + 1 if line == part.index else part.index - 1
-        sheet = sheet_of[(view.id, other)]
-        text = f"MATCH LINE {line} – continued on sheet {sheet}"
+    # Cut n lies between part n and part n + 1 (in reading order).
+    edges = []
+    if vertical:
+        if high:
+            edges.append((window[3], part.index - 1, part.index - 1, True))
+        if low:
+            edges.append((window[1], part.index, part.index + 1, False))
+    else:
+        if low:
+            edges.append((window[0], part.index - 1, part.index - 1, True))
+        if high:
+            edges.append((window[2], part.index, part.index + 1, False))
+    out: list[Item] = []
+    for at, line, other, first in edges:
+        text = _match_text(line, sheet_of[(view.id, other)])
         if vertical:
-            ends = ((ex0 + ox - 3.0, at + oy), (ex1 + ox + 3.0, at + oy))
-            spot = (ex1 + ox + 4.0, at + oy - VALUE_HEIGHT_mm / 2)
-            label = Text(f"match:{ident}:{line}", text, spot, VALUE_HEIGHT_mm)
+            ends = ((ex0 + ox, at + oy), (ex1 + ox, at + oy))
+            y = at + oy + 1.0 if first else at + oy - 1.0 - VALUE_HEIGHT_mm
+            label = Text(f"match:{ident}:{line}", text, (ex0 + ox, y), VALUE_HEIGHT_mm)
         else:
-            ends = ((at + ox, ey0 + oy - 3.0), (at + ox, ey1 + oy + 3.0))
-            spot = (at + ox - 1.0, ey1 + oy + 4.0)
-            label = Text(f"match:{ident}:{line}", text, spot, VALUE_HEIGHT_mm, "middle")
+            ends = ((at + ox, ey0 + oy), (at + ox, ey1 + oy))
+            spot = (at + ox + (1.0 if first else -1.0), ey0 + oy + 1.0)
+            anchor: Literal["start", "end"] = "start" if first else "end"
+            label = Text(f"match:{ident}:{line}", text, spot, VALUE_HEIGHT_mm, anchor)
         out += [Polyline(f"match-line:{ident}:{line}", "outline", ends, dashed=True), label]
     return out
 

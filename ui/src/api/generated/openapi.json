@@ -4089,6 +4089,34 @@
         "title": "DrawingOut",
         "type": "object"
       },
+      "DrawingsPdfRequest": {
+        "additionalProperties": false,
+        "description": "Drawings to print, in order, on one paper size (6.5c-1).",
+        "properties": {
+          "drawing_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Drawing Ids",
+            "type": "array"
+          },
+          "paper": {
+            "default": "A3",
+            "enum": [
+              "A3",
+              "A4"
+            ],
+            "title": "Paper",
+            "type": "string"
+          }
+        },
+        "required": [
+          "drawing_ids"
+        ],
+        "title": "DrawingsPdfRequest",
+        "type": "object"
+      },
       "EC2NationalAnnex": {
         "enum": [
           "UK NA",
@@ -14809,6 +14837,46 @@
           }
         },
         "summary": "Get Drawings"
+      }
+    },
+    "/api/v1/results/drawings.pdf": {
+      "post": {
+        "description": "The chosen drawings as they are shown (scales, moves, notes, title fields) on sheets of\none paper size, in one PDF (6.5c-1); refused with every reason at once (422).",
+        "operationId": "post_drawings_pdf_api_v1_results_drawings_pdf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrawingsPdfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Drawings Pdf"
       }
     },
     "/api/v1/results/drawings/{drawing_id}": {

@@ -1013,6 +1013,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/drawings.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Drawings Pdf
+         * @description The chosen drawings as they are shown (scales, moves, notes, title fields) on sheets of
+         *     one paper size, in one PDF (6.5c-1); refused with every reason at once (422).
+         */
+        post: operations["post_drawings_pdf_api_v1_results_drawings_pdf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/drawings/{drawing_id}": {
         parameters: {
             query?: never;
@@ -2967,6 +2988,20 @@ export interface components {
             views: components["schemas"]["ViewOut"][];
             /** Warnings */
             warnings: string[];
+        };
+        /**
+         * DrawingsPdfRequest
+         * @description Drawings to print, in order, on one paper size (6.5c-1).
+         */
+        DrawingsPdfRequest: {
+            /** Drawing Ids */
+            drawing_ids: string[];
+            /**
+             * Paper
+             * @default A3
+             * @enum {string}
+             */
+            paper: "A3" | "A4";
         };
         /**
          * EC2NationalAnnex
@@ -7842,6 +7877,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DrawingListOut"];
+                };
+            };
+        };
+    };
+    post_drawings_pdf_api_v1_results_drawings_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrawingsPdfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

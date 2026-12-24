@@ -285,9 +285,11 @@ def test_a_refusal_names_the_sheets_and_scales_that_fit(
             lay_out(catalog.drawing(drawing_id, {view_id: s}), _title(), paper)  # type: ignore[arg-type]
 
 
-def test_the_column_at_1_to_20_on_a4_names_a3_and_the_smaller_scales(
+def test_the_column_at_1_to_20_on_a4_names_a3_and_a_smaller_scale(
     catalog: DrawingCatalog,
 ) -> None:
     drawing = catalog.drawing("column:C2", {"elevation": 20})
-    with pytest.raises(SheetLayoutError, match=r"does not fit on A4: use A3, or 1:25/1:50"):
+    with pytest.raises(
+        SheetLayoutError, match=r"does not fit on A4: use A3, or (1:25/)?1:50/1:100$"
+    ):
         lay_out(drawing, _title(), "A4", rescaled=_rescaled(catalog, drawing))

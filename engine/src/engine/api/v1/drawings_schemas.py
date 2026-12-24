@@ -5,7 +5,7 @@ a viewer only scales paper mm to the screen."""
 from collections.abc import Mapping
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from engine.drawings.scales import allowed_scales
 from engine.drawings.scene import (
@@ -25,6 +25,7 @@ from engine.drawings.scene import (
     text_ascent_descent_mm,
     text_width_mm,
 )
+from engine.drawings.sheet import Paper
 from engine.model.drawing_edits import (
     DimensionMove,
     DrawingEdit,
@@ -262,3 +263,12 @@ def _item(item: Item) -> PolylineOut | CircleOut | TextOut | DimensionOut | Lead
         )  # fmt: skip
     assert isinstance(item, Leader)
     return LeaderOut(id=item.id, layer=item.layer, points=[_p(q) for q in item.points])
+
+
+class DrawingsPdfRequest(BaseModel):
+    """Drawings to print, in order, on one paper size (6.5c-1)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    drawing_ids: list[str] = Field(min_length=1)
+    paper: Paper = "A3"
