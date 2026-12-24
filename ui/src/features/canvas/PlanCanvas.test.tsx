@@ -190,7 +190,7 @@ describe("plan canvas", () => {
   it("draws in the theme grey and follows a theme change", async () => {
     const style = document.createElement("style");
     style.textContent =
-      ':root { --token-text-muted: #5c6670; } [data-theme="dark"] { --token-text-muted: #9aa4ad; }';
+      ':root { --token-text-secondary: #5c6670; } [data-theme="dark"] { --token-text-secondary: #9aa4ad; }';
     document.head.append(style);
     const { container } = show();
     expect(gridLines(container)[0]?.getAttribute("data-stroke")).toBe("#5c6670");

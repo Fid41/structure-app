@@ -55,6 +55,10 @@ import { useView3dStore, type CameraRequest } from "./view3dStore";
 
 const FOV_deg = 40;
 const GHOST_OPACITY = 0.35;
+/** Edges of not-designed elements are dashed in the status colouring (spec 28): their grey is
+ * the footings' type grey. World mm, display only. */
+const UNDESIGNED_DASH_mm = 150;
+const UNDESIGNED_GAP_mm = 100;
 const PRESETS: { kind: CameraRequest; label: string }[] = [
   { kind: "top", label: "Top" },
   { kind: "front", label: "Front" },
@@ -63,11 +67,20 @@ const PRESETS: { kind: CameraRequest; label: string }[] = [
 ];
 
 const STATUS_TOKEN: Record<ElementStatus, string> = {
-  pass: "--token-status-pass",
+  pass: "--token-status-ok",
   fail: "--token-status-fail",
-  out_of_date: "--token-status-out-of-date",
-  not_designed: "--token-status-not-designed",
+  out_of_date: "--token-status-warn",
+  not_designed: "--token-text-secondary",
   override_fail: "--token-status-fail", // plain fail red; the legend and label say "override"
+};
+
+/** Colour by type (spec 28): the Figma member colours; footings in the rebar grey. */
+const MEMBER_TOKEN: Record<PrismKind, string> = {
+  column: "--token-member-column",
+  beam: "--token-member-beam",
+  slab: "--token-member-slab",
+  wall: "--token-member-wall",
+  foundation: "--token-accent-rebar",
 };
 
 /** The scene's colours from the theme tokens (re-read when the theme changes). */
@@ -80,11 +93,11 @@ function readPalette(colours: CanvasColours): Palette {
   const status = Object.fromEntries(
     ELEMENT_STATUSES.map((st) => [st, rgb(STATUS_TOKEN[st])]),
   ) as Record<ElementStatus, Rgb>;
-  const type = Object.fromEntries(KINDS.map((k) => [k, rgb(`--token-type-${k}`)])) as Record<
+  const type = Object.fromEntries(KINDS.map((k) => [k, rgb(MEMBER_TOKEN[k])])) as Record<
     PrismKind,
     Rgb
   >;
-  return { status, type, accent: rgb("--token-accent") };
+  return { status, type, accent: rgb("--token-brand-primary") };
 }
 
 const NEUTRAL: Rgb = [0.5, 0.5, 0.5];
@@ -242,8 +255,29 @@ export function View3D({ model }: { model?: ModelView }) {
               name={`edges-${e.key}`}
               geometry={e.geometry}
               raycast={noRaycast}
+              ref={(o) => {
+                if (e.undesigned) o?.computeLineDistances();
+              }}
             >
-              <lineBasicMaterial color={colours.grid} vertexColors transparent depthWrite={false} />
+              {e.undesigned && mode === "status" ? (
+                <lineDashedMaterial
+                  key="dashed"
+                  color={colours.grid}
+                  vertexColors
+                  transparent
+                  depthWrite={false}
+                  dashSize={UNDESIGNED_DASH_mm}
+                  gapSize={UNDESIGNED_GAP_mm}
+                />
+              ) : (
+                <lineBasicMaterial
+                  key="solid"
+                  color={colours.grid}
+                  vertexColors
+                  transparent
+                  depthWrite={false}
+                />
+              )}
             </lineSegments>
           ))}
         {view !== null && <GridLines view={view} storeyId={currentStorey} colour={colours.grid} />}

@@ -1,39 +1,39 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — ui-context.md §2. The only place hex colours may appear.
- * Light is the default; ThemeProvider sets data-theme on <html>. Any element
- * can also carry data-theme to scope a theme (used by the dev components page).
+ * Design tokens: the Figma variables of docs/design/figma-extract.md (spec 28), named as in
+ * Figma with "/" written "-" (bg/canvas -> --token-bg-canvas, class bg-bg-canvas). The only
+ * place hex colours may appear. Light is the default; ThemeProvider sets data-theme on <html>.
+ * Any element can also carry data-theme to scope a theme (used by the dev components page).
  * Status colours are for status meaning only (never decorative).
  */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --token-bg: #f7f8fa;
-  --token-surface: #ffffff;
-  --token-border: #e2e5e9;
-  --token-text: #14181c;
-  --token-text-muted: #5c6670;
-  /* Darkened from #0f8c8c so on-accent text passes WCAG AA (≥ 4.5:1). */
-  --token-accent: #0b7373;
-  --token-on-accent: #ffffff;
-  /* Destructive actions only. Not a status colour. */
-  --token-danger: #b42318;
-  /* Selected row (model explorer): accent tinted into the surface; text stays text. */
-  --token-selection: #e2efef;
-
-  /* ui-context.md gives one value per status for both themes. */
-  --token-status-pass: #1e9e5a;
-  --token-status-fail: #d23c3c;
-  --token-status-out-of-date: #d99a1e;
-
-  /* 3D view "colour by type" (spec 13 step 2): five greys, darkest for columns; neighbours
-     (column / wall, beam / slab) differ clearly under the scene's lighting. Not status. */
-  --token-type-column: #2f363d;
-  --token-type-wall: #a9b1b9;
-  --token-type-beam: #848e97;
-  --token-type-slab: #d6dbdf;
-  --token-type-foundation: #bcc3c9;
+  --token-bg-canvas: #eef1f4;
+  --token-bg-surface: #ffffff;
+  --token-bg-subtle: #f4f6f8;
+  --token-bg-sidebar: #1c2128;
+  --token-bg-sidebar-active: #2a313a;
+  --token-border-default: #d8dde3;
+  --token-border-strong: #b4bcc5;
+  --token-text-primary: #1a1f24;
+  --token-text-secondary: #5f6b76;
+  --token-text-inverse: #ffffff;
+  --token-text-sidebar: #9aa4ad;
+  --token-brand-primary: #0e7c86;
+  --token-brand-primary-soft: #dceef0;
+  --token-accent-rebar: #5f6b76;
+  --token-status-ok: #2f7d52;
+  --token-status-ok-soft: #e6f1ec;
+  --token-status-fail: #c0392b;
+  --token-status-fail-soft: #f6e5e3;
+  --token-status-warn: #9a7318;
+  --token-status-warn-soft: #f6efdc;
+  --token-member-beam: #2f6db3;
+  --token-member-column: #c8762f;
+  --token-member-slab: #7c9cbf;
+  --token-member-wall: #7a5bbf;
 
   /* Member drawing sheet (spec 26 step 2): black on white in both themes, as printed. */
   --token-sheet-paper: #ffffff;
@@ -42,34 +42,96 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --token-bg: #0f1316;
-  --token-surface: #171c20;
-  --token-border: #2a3137;
-  --token-text: #e6e9ec;
-  --token-text-muted: #9aa4ad;
-  --token-accent: #2bb3b3;
-  --token-on-accent: #0f1316;
-  --token-danger: #f04438;
-  --token-selection: #1b373a;
-
-  --token-type-column: #e8ecef;
-  --token-type-wall: #6a747e;
-  --token-type-beam: #8a949e;
-  --token-type-slab: #454e56;
-  --token-type-foundation: #5a646d;
+  --token-bg-canvas: #15181c;
+  --token-bg-surface: #1e2228;
+  --token-bg-subtle: #24292f;
+  --token-bg-sidebar: #111418;
+  --token-bg-sidebar-active: #262c34;
+  --token-border-default: #333a42;
+  --token-border-strong: #4a525b;
+  --token-text-primary: #e6e9ec;
+  --token-text-secondary: #9aa4ad;
+  --token-text-inverse: #15181c;
+  --token-text-sidebar: #8b949e;
+  --token-brand-primary: #2aa9b4;
+  --token-brand-primary-soft: #17343a;
+  --token-accent-rebar: #9aa4ad;
+  --token-status-ok: #4bbd84;
+  --token-status-ok-soft: #1a3328;
+  --token-status-fail: #e06b5e;
+  --token-status-fail-soft: #3a2420;
+  --token-status-warn: #d7a93f;
+  --token-status-warn-soft: #352c16;
+  --token-member-beam: #5a93d6;
+  --token-member-column: #e0975a;
+  --token-member-slab: #8fb0d2;
+  --token-member-wall: #9b7fd6;
 }
 
 /*
- * "Not designed" is specified only as grey: reuse the muted text token.
- * Declared on every theme scope so it resolves against that scope's muted grey.
+ * Roles built from the Figma variables. Declared on every theme scope so each resolves
+ * against that scope's values.
  */
 :root,
 [data-theme] {
-  --token-status-not-designed: var(--token-text-muted);
+  /* Text on a solid destructive (fail) fill: white is 3.3:1 on the dark fail red, so the
+     inverse text (white light, near-black dark) keeps it at least 4.5:1 in both themes. */
+  --token-on-fail: var(--token-text-inverse);
+  /* 3D view "colour by type": member colours; footings in the rebar grey (founder). */
+  --token-member-foundation: var(--token-accent-rebar);
+  --token-status-not-designed: var(--token-text-secondary);
+
+  /* DEPRECATED aliases (spec 28): the names before the Figma tokens. Kept so existing screens
+     keep working; new work uses the Figma names and old screens move over gradually. */
+  --token-bg: var(--token-bg-canvas);
+  --token-surface: var(--token-bg-surface);
+  --token-border: var(--token-border-default);
+  --token-text: var(--token-text-primary);
+  --token-text-muted: var(--token-text-secondary);
+  --token-accent: var(--token-brand-primary);
+  --token-on-accent: var(--token-text-inverse);
+  --token-danger: var(--token-status-fail);
+  --token-selection: var(--token-brand-primary-soft);
+  --token-status-pass: var(--token-status-ok);
+  --token-status-out-of-date: var(--token-status-warn);
+  --token-type-column: var(--token-member-column);
+  --token-type-beam: var(--token-member-beam);
+  --token-type-slab: var(--token-member-slab);
+  --token-type-wall: var(--token-member-wall);
+  --token-type-foundation: var(--token-member-foundation);
 }
 
-/* Expose the variables as Tailwind utilities (bg-surface, text-text-muted, …). */
+/* Expose the variables as Tailwind utilities (bg-bg-surface, text-text-secondary, …). */
 @theme inline {
+  --color-bg-canvas: var(--token-bg-canvas);
+  --color-bg-surface: var(--token-bg-surface);
+  --color-bg-subtle: var(--token-bg-subtle);
+  --color-bg-sidebar: var(--token-bg-sidebar);
+  --color-bg-sidebar-active: var(--token-bg-sidebar-active);
+  --color-border-default: var(--token-border-default);
+  --color-border-strong: var(--token-border-strong);
+  --color-text-primary: var(--token-text-primary);
+  --color-text-secondary: var(--token-text-secondary);
+  --color-text-inverse: var(--token-text-inverse);
+  --color-text-sidebar: var(--token-text-sidebar);
+  --color-brand-primary: var(--token-brand-primary);
+  --color-brand-primary-soft: var(--token-brand-primary-soft);
+  --color-accent-rebar: var(--token-accent-rebar);
+  --color-status-ok: var(--token-status-ok);
+  --color-status-ok-soft: var(--token-status-ok-soft);
+  --color-status-fail: var(--token-status-fail);
+  --color-status-fail-soft: var(--token-status-fail-soft);
+  --color-status-warn: var(--token-status-warn);
+  --color-status-warn-soft: var(--token-status-warn-soft);
+  --color-member-beam: var(--token-member-beam);
+  --color-member-column: var(--token-member-column);
+  --color-member-slab: var(--token-member-slab);
+  --color-member-wall: var(--token-member-wall);
+  --color-member-foundation: var(--token-member-foundation);
+  --color-on-fail: var(--token-on-fail);
+  --color-status-not-designed: var(--token-status-not-designed);
+
+  /* DEPRECATED class names (see the aliases above). */
   --color-bg: var(--token-bg);
   --color-surface: var(--token-surface);
   --color-border: var(--token-border);
@@ -80,17 +142,34 @@
   --color-danger: var(--token-danger);
   --color-selection: var(--token-selection);
   --color-status-pass: var(--token-status-pass);
-  --color-status-fail: var(--token-status-fail);
   --color-status-out-of-date: var(--token-status-out-of-date);
   --color-type-column: var(--token-type-column);
   --color-type-wall: var(--token-type-wall);
   --color-type-beam: var(--token-type-beam);
   --color-type-slab: var(--token-type-slab);
   --color-type-foundation: var(--token-type-foundation);
-  --color-status-not-designed: var(--token-status-not-designed);
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* App UI fonts (spec 28). The drawing sheet keeps Inter, as the engine measures with it. */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Figma type styles (size / line height); weight by font-semibold / font-medium. */
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.25rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.5rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1rem;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1rem;
+  --text-mono: 0.8125rem;
+  --text-mono--line-height: 1.25rem;
+  --text-metric: 1.5rem;
+  --text-metric--line-height: 2rem;
 }
 
 /* Override fail: red + hatch (ui-context.md §2), built from the fail token only. Full-strength
@@ -106,8 +185,8 @@
 
 @layer base {
   body {
-    background-color: var(--token-bg);
-    color: var(--token-text);
+    background-color: var(--token-bg-canvas);
+    color: var(--token-text-primary);
     font-family: var(--font-sans);
     /* Tabular figures for all numbers (ui-context.md §2). */
     font-variant-numeric: tabular-nums;

@@ -75,7 +75,9 @@ function measureRedraw(prepared: PreparedGeometry): number {
   const pixels = cacheSize({ width: canvas.clientWidth, height: canvas.clientHeight }, dpr);
   const visible = new Set(prepared.layers.map((_, i) => i));
   const m = planMatrix(t, TRANSFORM);
-  const grey = getComputedStyle(document.documentElement).getPropertyValue("--token-text-muted");
+  const grey = getComputedStyle(document.documentElement).getPropertyValue(
+    "--token-text-secondary",
+  );
   const times: number[] = [];
   for (let run = 0; run < REDRAW_RUNS; run++) {
     const target = document.createElement("canvas");

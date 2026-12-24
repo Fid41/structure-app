@@ -38,7 +38,7 @@ export const ELEMENT_STROKE_px = 2;
 export const ELEMENT_LABEL_FONT_px = 11;
 const LABEL_GAP_px = 6; // label clear of the outline
 const LABEL_BOX_px = 80; // text box width, centred on the label point
-export const FONT_FAMILY = "Inter Variable, ui-sans-serif, sans-serif";
+export const FONT_FAMILY = "IBM Plex Sans, ui-sans-serif, sans-serif";
 
 const flat = (points: readonly WorldPoint[]) => points.flatMap((p) => [p.x_mm, p.y_mm]);
 // Slab fill strength (display values): light, so beams and grid lines read over it.

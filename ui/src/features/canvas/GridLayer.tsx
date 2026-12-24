@@ -10,8 +10,8 @@ import {
   type GridShapes,
 } from "./gridShapes";
 
-const FONT_FAMILY = "Inter Variable, ui-sans-serif, sans-serif";
-const MONO_FAMILY = "JetBrains Mono Variable, ui-monospace, monospace";
+const FONT_FAMILY = "IBM Plex Sans, ui-sans-serif, sans-serif";
+const MONO_FAMILY = "IBM Plex Mono, ui-monospace, monospace";
 
 const stroke = (selected: boolean, colours: CanvasColours) =>
   selected ? colours.accent : colours.grid;

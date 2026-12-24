@@ -59,7 +59,7 @@ export function SnapMarker({ snap, colours }: { snap: SnapResult; colours: Canva
         x={SNAP_LABEL_OFFSET_px.x}
         y={SNAP_LABEL_OFFSET_px.y}
         fontSize={SNAP_LABEL_FONT_px}
-        fontFamily="Inter Variable, ui-sans-serif, sans-serif"
+        fontFamily="IBM Plex Sans, ui-sans-serif, sans-serif"
         fill={colours.text}
         listening={false}
       />

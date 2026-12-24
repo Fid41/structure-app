@@ -7,8 +7,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent hover:opacity-90",
   secondary: "border border-border bg-surface text-text hover:bg-bg",
   ghost: "text-text hover:bg-bg",
-  // on-accent is also AA on the danger fill in both themes (6.57:1 light, 4.97:1 dark).
-  danger: "border border-danger text-danger hover:bg-danger hover:text-on-accent",
+  // Destructive (spec 28): outline in the fail colour; the solid (hover) fill is status/fail
+  // with on-fail text, at least 4.5:1 in both themes (contrast test).
+  danger: "border border-status-fail text-status-fail hover:bg-status-fail hover:text-on-fail",
 };
 
 // Disabled is neutral for every variant: no accent or danger colour, no hover change. The bg

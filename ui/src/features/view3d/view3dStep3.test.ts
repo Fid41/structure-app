@@ -73,6 +73,19 @@ describe("edge lines", () => {
     expect(verticals).toEqual(outline.map((q) => [q.x_mm, q.y_mm]));
   });
 
+  it("edges of not-designed elements are grouped apart, so they can be drawn dashed (spec 28)", () => {
+    const edges = buildEdges([
+      prism({ id: "F1", kind: "foundation", storey_ids: [] }),
+      prism({ id: "F2", kind: "foundation", storey_ids: [], status: "pass" }),
+      prism({ id: "C1", status: "fail" }),
+    ]);
+    expect(edges.map((e) => [e.key, e.undesigned, positions(e).length / 3])).toEqual([
+      ["foundation", true, 24],
+      ["foundation-designed", false, 24],
+      ["column-designed", false, 24],
+    ]);
+  });
+
   it("one edge geometry per type, ghosted foundations apart and faint", () => {
     const edges = buildEdges([
       prism({ id: "C1" }),

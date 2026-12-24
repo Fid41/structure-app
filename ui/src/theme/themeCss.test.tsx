@@ -35,12 +35,12 @@ describe("theme CSS", () => {
     );
     const app = screen.getByTestId("app");
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(background(app)).toBe("rgb(247, 248, 250)");
+    expect(background(app)).toBe("rgb(238, 241, 244)");
 
     fireEvent.click(screen.getByRole("button", { name: "Theme: Light (switch to Dark)" }));
 
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(background(app)).toBe("rgb(15, 19, 22)");
+    expect(background(app)).toBe("rgb(21, 24, 28)");
   });
 
   it("still lets a nested data-theme scope override the root (dev components page)", () => {
@@ -51,7 +51,7 @@ describe("theme CSS", () => {
       { wrapper: AppProviders },
     );
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(background(screen.getByTestId("dark-scope"))).toBe("rgb(15, 19, 22)");
-    expect(background(screen.getByTestId("light-scope"))).toBe("rgb(247, 248, 250)");
+    expect(background(screen.getByTestId("dark-scope"))).toBe("rgb(21, 24, 28)");
+    expect(background(screen.getByTestId("light-scope"))).toBe("rgb(238, 241, 244)");
   });
 });

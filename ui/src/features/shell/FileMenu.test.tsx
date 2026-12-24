@@ -229,19 +229,19 @@ describe("title bar", () => {
     const setOverlay = vi.fn(() => Promise.resolve(true));
     window.appWindow = { platform: "win32", setOverlay, quit: () => Promise.resolve() };
     const root = document.documentElement.style;
-    root.setProperty("--token-surface", "#ffffff");
-    root.setProperty("--token-text", "#14181c");
+    root.setProperty("--token-bg-surface", "#ffffff");
+    root.setProperty("--token-text-primary", "#14181c");
     await renderWith(null);
     await waitFor(() =>
       expect(setOverlay).toHaveBeenLastCalledWith({ color: "#ffffff", symbolColor: "#14181c" }),
     );
-    root.setProperty("--token-surface", "#171c20");
-    root.setProperty("--token-text", "#e6e9ec");
+    root.setProperty("--token-bg-surface", "#171c20");
+    root.setProperty("--token-text-primary", "#e6e9ec");
     fireEvent.click(within(titleBar()).getByRole("button", { name: /theme/i }));
     await waitFor(() =>
       expect(setOverlay).toHaveBeenLastCalledWith({ color: "#171c20", symbolColor: "#e6e9ec" }),
     );
-    root.removeProperty("--token-surface");
-    root.removeProperty("--token-text");
+    root.removeProperty("--token-bg-surface");
+    root.removeProperty("--token-text-primary");
   });
 });

@@ -32,8 +32,8 @@ const FIXED = recorded("validate-fixed", VALIDATION_STEPS).response as Validatio
 // Distinct token values so red, amber and the selection accent can be told apart.
 const TOKENS = {
   "--token-status-fail": "rgb(210, 60, 60)",
-  "--token-status-out-of-date": "rgb(217, 154, 30)",
-  "--token-accent": "rgb(11, 115, 115)",
+  "--token-status-warn": "rgb(217, 154, 30)",
+  "--token-brand-primary": "rgb(11, 115, 115)",
 };
 
 const descriptors = {
@@ -165,7 +165,7 @@ describe("the plan", () => {
     const [column] = marks(container, "column", "C1");
     expect(beam).toHaveAttribute("data-stroke", TOKENS["--token-status-fail"]);
     expect(beam).toHaveAttribute("data-strokewidth", "2");
-    expect(column).toHaveAttribute("data-stroke", TOKENS["--token-status-out-of-date"]);
+    expect(column).toHaveAttribute("data-stroke", TOKENS["--token-status-warn"]);
     expect(marks(container, "issue-badge", "B1")[0]).toHaveTextContent("✗");
     expect(marks(container, "issue-badge", "C1")[0]).toHaveTextContent("⚠");
     // C2's issue is on First: nothing marked on Ground for it
@@ -180,7 +180,7 @@ describe("the plan", () => {
     act(() => useEditorStore.getState().setCurrentStorey("S1"));
     act(() => useSelectionStore.getState().select(["element:B1"]));
     const [beam] = marks(container, "beam", "B1");
-    expect(beam).toHaveAttribute("data-stroke", TOKENS["--token-accent"]);
+    expect(beam).toHaveAttribute("data-stroke", TOKENS["--token-brand-primary"]);
     expect(marks(container, "issue-badge", "B1")[0]).toHaveTextContent("✗");
   });
 });

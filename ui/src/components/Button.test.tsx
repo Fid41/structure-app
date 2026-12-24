@@ -24,7 +24,7 @@ describe("Button", () => {
       );
       // No accent or danger fill/text/border, no hover change, no faded variant colour.
       expect(button.className).not.toMatch(
-        /\b(bg|text|border)-(accent|danger|on-accent)\b|hover:|opacity/,
+        /\b(bg|text|border)-(accent|danger|on-accent|status-fail|on-fail)\b|hover:|opacity/,
       );
     },
   );
@@ -40,7 +40,7 @@ describe("Button", () => {
       "bg-accent",
       "text-on-accent",
     );
-    expect(screen.getByRole("button", { name: "Danger" })).toHaveClass("text-danger");
+    expect(screen.getByRole("button", { name: "Danger" })).toHaveClass("text-status-fail");
     expect(screen.getByRole("button", { name: "Primary" })).not.toHaveClass("cursor-not-allowed");
   });
 });

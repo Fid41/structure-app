@@ -12,11 +12,11 @@ export interface OverlayColours {
   symbolColor: string; // button glyphs
 }
 
-// The theme tokens the window needs before the page has loaded (ui-context.md §2): `bg` for
-// the window background, `surface` / `text` for the overlay. The page sends its own after.
-export const INITIAL_OVERLAY: OverlayColours = { color: "#FFFFFF", symbolColor: "#14181C" };
-const DARK_OVERLAY: OverlayColours = { color: "#171C20", symbolColor: "#E6E9EC" };
-const BACKGROUND = { light: "#F7F8FA", dark: "#0F1316" } as const;
+// The theme tokens the window needs before the page has loaded (spec 28): `bg/canvas` for
+// the window background, `bg/surface` / `text/primary` for the overlay. The page sends its own after.
+export const INITIAL_OVERLAY: OverlayColours = { color: "#FFFFFF", symbolColor: "#1A1F24" };
+const DARK_OVERLAY: OverlayColours = { color: "#1E2228", symbolColor: "#E6E9EC" };
+const BACKGROUND = { light: "#EEF1F4", dark: "#15181C" } as const;
 
 /** The window's starting colours in the saved theme, so it never opens light then turns
  * dark (unit 3.5g-3). */

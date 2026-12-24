@@ -14,18 +14,19 @@ import { useView3dStore } from "./view3dStore";
 export const KINDS: PrismKind[] = ["column", "beam", "slab", "wall", "foundation"];
 
 const STATUS_SWATCH: Record<ElementStatus, string> = {
-  pass: "bg-status-pass",
+  pass: "bg-status-ok",
   fail: "bg-status-fail",
-  out_of_date: "bg-status-out-of-date",
-  not_designed: "bg-status-not-designed",
+  out_of_date: "bg-status-warn",
+  // Dashed outline as in the scene (spec 28): the grey is also the footings' type grey.
+  not_designed: "bg-status-not-designed border border-dashed border-text-primary",
   override_fail: "bg-status-fail",
 };
 const TYPE_SWATCH: Record<PrismKind, string> = {
-  column: "bg-type-column",
-  beam: "bg-type-beam",
-  slab: "bg-type-slab",
-  wall: "bg-type-wall",
-  foundation: "bg-type-foundation",
+  column: "bg-member-column",
+  beam: "bg-member-beam",
+  slab: "bg-member-slab",
+  wall: "bg-member-wall",
+  foundation: "bg-member-foundation",
 };
 const MODES: { mode: ColourMode; label: string }[] = [
   { mode: "status", label: "Status" },

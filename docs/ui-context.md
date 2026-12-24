@@ -5,35 +5,28 @@ A **serious engineering tool**: calm, dense with information but never cluttered
 
 ## 2. Theme tokens
 
-| Token | Light (default) | Dark |
-|---|---|---|
-| `bg` | #F7F8FA | #0F1316 |
-| `surface` | #FFFFFF | #171C20 |
-| `border` | #E2E5E9 | #2A3137 |
-| `text` | #14181C | #E6E9EC |
-| `text-muted` | #5C6670 | #9AA4AD |
-| `accent` (teal) | #0B7373 | #2BB3B3 |
-| `on-accent` | #FFFFFF | #0F1316 |
-| `danger` | #B42318 | #F04438 |
-| `selection` | #E2EFEF | #1B373A |
+The Figma variables of `docs/design/figma-extract.md` (spec 28), light and dark values exactly as there, in `ui/src/index.css` (the only place hex colours may appear). CSS name `--token-<figma name with "/" as "-">` (bg/canvas → `--token-bg-canvas`, class `bg-bg-canvas`): `bg/canvas|surface|subtle|sidebar|sidebar-active`, `border/default|strong`, `text/primary|secondary|inverse|sidebar`, `brand/primary|primary-soft`, `accent/rebar`, `status/ok|fail|warn` (+ `-soft`), `member/beam|column|slab|wall`.
 
-- `on-accent` is the text/icon colour on an `accent` fill. It must stay at **≥ 4.5:1** (WCAG AA) against `accent` in both themes, and a test enforces this. The light accent was darkened from #0F8C8C (4.08:1 with white) to #0B7373 (5.65:1).
-- `selection` is the selected-row tint (model explorer): `text` and `text-muted` on it stay ≥ 4.5:1 and the `accent` bar ≥ 3:1 in both themes (contrast test).
-- `danger` is for **destructive actions only** (delete, discard). It is not a status colour; failures use the status red below.
+- Roles: `on-fail` = `text/inverse` (text on a solid destructive fill: white is 3.3:1 on the dark fail red), `member/foundation` = `accent/rebar` (footings in the 3D type colouring), "not designed" = `text/secondary`.
+- The old names (`bg`, `surface`, `border`, `text`, `text-muted`, `accent`, `on-accent`, `danger`, `selection`, `status-pass`, `status-out-of-date`, `type-*`) are **deprecated aliases** of the Figma tokens; new work uses the Figma names and old screens move over gradually.
+- Destructive buttons: outline in `status/fail` text; the solid (hover) fill is `status/fail` with `on-fail` text. Text on soft status backgrounds uses `text/primary`.
+- A test (`ui/src/theme/contrast.test.ts`) keeps every text token ≥ 4.5:1 on canvas, surface and subtle, sidebar text on the sidebar, primary text on the soft status and selection backgrounds, inverse text on brand and fail fills, in both themes.
+- "Not designed" grey equals the footings' rebar grey, so in the 3D status colouring undesigned members have dashed edges (and a dashed legend swatch).
+- The drawing sheet stays black on white in both themes (`sheet-paper`, `sheet-ink`).
 
 Status colours (meaning only; never decorative):
 
 | Status | Colour | Use |
 |---|---|---|
-| Pass | green #1E9E5A | Element passes all checks |
-| Fail | red #D23C3C | Any check fails |
-| Out of date | amber #D99A1E | Inputs changed, needs re-run |
-| Not designed | grey | No result yet |
+| Pass | `status/ok` green | Element passes all checks |
+| Fail | `status/fail` red | Any check fails |
+| Out of date | `status/warn` amber | Inputs changed, needs re-run |
+| Not designed | `text/secondary` grey | No result yet |
 | Override fail | red + hatch pattern | Engineer kept a failing choice |
 
 Status is **never shown by colour alone**. Always pair it with an icon or label (✓ ✗ ⟳ –) for colour-blind users and for black-and-white printing.
 
-**Typography:** Inter (UI) and JetBrains Mono (numbers, formulas, calc sheets). Tabular figures for all numbers.
+**Typography** (spec 28): IBM Plex Sans (UI) and IBM Plex Mono (numbers, formulas), bundled with their OFL licences; type styles as Tailwind sizes `text-display` 28/36, `text-title` 20/28, `text-heading` 16/24, `text-body` 14/20, `text-small` 12/16, `text-label` 11/16, `text-mono` 13/20, `text-metric` 24/32. The drawing sheet, PDFs and DXF keep the engine's fonts (Inter for drawings). Tabular figures for all numbers.
 
 ## 3. Layout
 
@@ -60,7 +53,7 @@ Status is **never shown by colour alone**. Always pair it with an icon or label 
 
 - **Title bar** (unit 3.5g-1, founder 2026-11-20): on Windows and Linux there is no native title bar or File/Edit/View/Window menu. The top bar is the window's drag region (its buttons stay clickable) and shows the app mark, project name, code badge, undo/redo, the Settings gear and the theme toggle; the native minimise / maximise / close buttons (with Windows snap layouts) are drawn over its right end by the title bar overlay, whose colours follow the theme (`surface` / `text` tokens). macOS keeps its native title bar and menu. Development builds keep Ctrl+Shift+I (devtools) and Ctrl+R (reload).
 - **File button** (left of the tab row, like Revit's File tab): New project… (Ctrl+N), Open… (Ctrl+O), Recent projects ▸, Save (Ctrl+S), Save As… (Ctrl+Shift+S), Recover…, Close project, Settings… (Ctrl+,), Exit. Opening, creating or recovering another project closes the open one first (it is saved); a cancelled dialog keeps it open. Save As continues in the new file (lock, autosave and backups move there; the old file stays as last saved; the new path tops Recent). The shortcuts are handled by the renderer (no menu accelerators); Ctrl+N and Ctrl+O wait while a text field has focus, Ctrl+S works anywhere; copy, paste and select all stay with the text fields.
-- **Settings window** (unit 3.5g-3, like Revit's File → Options): File → Settings…, Ctrl+, , the gear in the title bar or Project → Settings… in the ribbon. *This computer* (saved in the app settings file in Electron's userData, not in any project; read at start-up so the theme never flashes): Theme (Light / Dark / Follow Windows; the title bar toggle changes the same setting), length unit for new projects (mm / m), design code and its edition or National Annex for new projects, show the Start screen on launch (off: the last project reopens). *This project* (only while one is open; saved in the project through the engine, autosaved, undoable with Ctrl+Z): length unit (display and entry only; stored mm never change), design code (with the "Change design code?" warning), edition / National Annex / load combination. Autosave is always on and is not a setting.
+- **Settings window** (unit 3.5g-3, like Revit's File → Options): File → Settings…, Ctrl+, , the gear in the title bar or Project → Settings… in the ribbon. *This computer* (saved in the app settings file in Electron's userData, not in any project; read at start-up so the theme never flashes): Theme (Light / Dark / Follow Windows theme; the title bar toggle changes the same setting), length unit for new projects (mm / m), design code and its edition or National Annex for new projects, show the Start screen on launch (off: the last project reopens). *This project* (only while one is open; saved in the project through the engine, autosaved, undoable with Ctrl+Z): length unit (display and entry only; stored mm never change), design code (with the "Change design code?" warning), edition / National Annex / load combination. Autosave is always on and is not a setting.
 - **Tab bar** (under the top bar; unit 3.5f, founder 2026-11-19): page tabs Project, Grids, Storeys, Elements, Loads, Soils, Results, Drawings, Reports in that order, then **Quick Design: Beam** after a separator (works without a project). Clicking a tab shows its page in the main area; the active tab is underlined in the accent colour; Ctrl+1…Ctrl+9 switch tabs in order. Project is the project setup (the Start screen while no project is open); Elements is the plan canvas; Loads, Results, Drawings and Reports show the canvas until their specs. Without an open project only Project and Quick Design work (the others say "Open a project first"); no tab is active on the Start screen. Double-click a tab to minimise or restore the ribbon. The storey picker and Validate / Analyse / Design / Re-run out-of-date / PDF sit at the right end. The row never overflows: when it is too narrow (e.g. 1366 px wide) the actions first collapse to icons (tooltip names the action and its reason), then tabs from the end move into a "More ▾" menu.
 - **Ribbon** (unit 3.5g-2, founder 2026-11-20; Revit/AutoCAD style): under the tab row, the active tab's commands in labelled groups: large icon with the label under it, group name below, dividers between groups; tooltip = name + shortcut + why it is unavailable. Each tab's ribbon is a toolbar named after it ("Elements tools"). Groups:
   - Project: Project (Setup · Settings…) | Quick Design (Beam).

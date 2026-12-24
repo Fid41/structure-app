@@ -31,8 +31,8 @@ export function useTitleBarOverlay(): void {
     // After ThemeProvider's own effect has set data-theme (parent effects run after this one).
     queueMicrotask(() => {
       const style = getComputedStyle(document.documentElement);
-      const color = style.getPropertyValue("--token-surface").trim();
-      const symbolColor = style.getPropertyValue("--token-text").trim();
+      const color = style.getPropertyValue("--token-bg-surface").trim();
+      const symbolColor = style.getPropertyValue("--token-text-primary").trim();
       if (color && symbolColor) void bridge.setOverlay({ color, symbolColor });
     });
   }, [resolved]);

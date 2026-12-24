@@ -20,15 +20,15 @@ function readColours(theme: string): CanvasColours {
   const token = (name: string) => style.getPropertyValue(name).trim();
   return {
     theme,
-    grid: token("--token-text-muted"),
-    text: token("--token-text"),
-    background: token("--token-bg"),
-    accent: token("--token-accent"),
+    grid: token("--token-text-secondary"),
+    text: token("--token-text-primary"),
+    background: token("--token-bg-canvas"),
+    accent: token("--token-brand-primary"),
     status: {
-      pass: token("--token-status-pass"),
+      pass: token("--token-status-ok"),
       fail: token("--token-status-fail"),
-      out_of_date: token("--token-status-out-of-date"),
-      not_designed: token("--token-text-muted"),
+      out_of_date: token("--token-status-warn"),
+      not_designed: token("--token-text-secondary"),
     },
   };
 }

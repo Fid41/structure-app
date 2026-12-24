@@ -329,7 +329,8 @@ describe("explorer structure", () => {
 describe("selecting in the explorer", () => {
   it("a grid click selects it, draws it in the accent colour and zooms to it", () => {
     const style = document.createElement("style");
-    style.textContent = ":root { --token-text-muted: #5c6670; --token-accent: #0b7373; }";
+    style.textContent =
+      ":root { --token-text-secondary: #5c6670; --token-brand-primary: #0b7373; }";
     document.head.append(style);
     const { container } = openTree();
     fireEvent.click(row("grid:G1"));
@@ -345,7 +346,8 @@ describe("selecting in the explorer", () => {
 
   it("a grid line click selects that line and highlights only it on the canvas", () => {
     const style = document.createElement("style");
-    style.textContent = ":root { --token-text-muted: #5c6670; --token-accent: #0b7373; }";
+    style.textContent =
+      ":root { --token-text-secondary: #5c6670; --token-brand-primary: #0b7373; }";
     document.head.append(style);
     useGridsStoreysStore.setState({
       view: withExpanded(["project", "grids", "grid:G1", "grid:G1/x"]),

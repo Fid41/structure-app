@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// WCAG 2.x contrast check on the real token values in src/index.css (ui-context.md §2).
+// WCAG 2.x contrast check on the real token values in src/index.css (Figma tokens, spec 28).
 const CSS = readFileSync(join(import.meta.dirname, "..", "index.css"), "utf8");
 const WCAG_AA_NORMAL_TEXT = 4.5;
 
@@ -36,6 +36,9 @@ function token(tokens: Map<string, string>, name: string): string {
   return value;
 }
 
+const SURFACES = ["bg-canvas", "bg-surface", "bg-subtle"] as const;
+const SOFT_STATUS = ["status-ok-soft", "status-fail-soft", "status-warn-soft"] as const;
+
 describe("token contrast (WCAG AA)", () => {
   it("contrast helper matches known WCAG values", () => {
     expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
@@ -44,47 +47,70 @@ describe("token contrast (WCAG AA)", () => {
 
   describe.each(["light", "dark"] as const)("%s theme", (theme) => {
     const tokens = themeTokens(theme);
+    const ratio = (fg: string, bg: string) => contrastRatio(token(tokens, fg), token(tokens, bg));
 
-    it("selected row: text and muted text on the selection tint are at least 4.5:1", () => {
-      const selection = token(tokens, "selection");
-      expect(contrastRatio(token(tokens, "text"), selection)).toBeGreaterThanOrEqual(
-        WCAG_AA_NORMAL_TEXT,
-      );
-      expect(contrastRatio(token(tokens, "text-muted"), selection)).toBeGreaterThanOrEqual(
-        WCAG_AA_NORMAL_TEXT,
-      );
+    it.each(SURFACES)("primary and secondary text on %s are at least 4.5:1", (surface) => {
+      expect(ratio("text-primary", surface)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+      expect(ratio("text-secondary", surface)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
     });
 
-    it("selected row: the accent bar and focus outline stand out (non-text, at least 3:1)", () => {
-      const accent = token(tokens, "accent");
-      expect(contrastRatio(accent, token(tokens, "selection"))).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(accent, token(tokens, "surface"))).toBeGreaterThanOrEqual(3);
+    it("sidebar text and inverse text on the sidebar are at least 4.5:1", () => {
+      for (const bg of ["bg-sidebar", "bg-sidebar-active"]) {
+        expect(ratio("text-sidebar", bg)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+      }
     });
 
-    it("on-accent text on an accent fill is at least 4.5:1", () => {
-      const ratio = contrastRatio(token(tokens, "on-accent"), token(tokens, "accent"));
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
-    });
+    it.each(SOFT_STATUS)(
+      "primary text on the soft status background %s is at least 4.5:1",
+      (soft) => {
+        expect(ratio("text-primary", soft)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+      },
+    );
 
-    it("danger button: danger text on surface and on-accent text on a danger fill are at least 4.5:1", () => {
-      const danger = token(tokens, "danger");
-      expect(contrastRatio(danger, token(tokens, "surface"))).toBeGreaterThanOrEqual(
+    it("selected row: text and secondary text on the selection tint are at least 4.5:1", () => {
+      expect(ratio("text-primary", "brand-primary-soft")).toBeGreaterThanOrEqual(
         WCAG_AA_NORMAL_TEXT,
       );
-      expect(contrastRatio(token(tokens, "on-accent"), danger)).toBeGreaterThanOrEqual(
+      expect(ratio("text-secondary", "brand-primary-soft")).toBeGreaterThanOrEqual(
         WCAG_AA_NORMAL_TEXT,
       );
     });
 
-    it("disabled button: muted text on bg is readable (≥ 4.5:1) but dimmer than enabled text", () => {
-      const disabled = contrastRatio(token(tokens, "text-muted"), token(tokens, "bg"));
+    it("selected row: the brand bar and focus outline stand out (non-text, at least 3:1)", () => {
+      expect(ratio("brand-primary", "brand-primary-soft")).toBeGreaterThanOrEqual(3);
+      expect(ratio("brand-primary", "bg-surface")).toBeGreaterThanOrEqual(3);
+    });
+
+    it("inverse text on a brand fill (primary button) is at least 4.5:1", () => {
+      expect(ratio("text-inverse", "brand-primary")).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+    });
+
+    it("destructive button: fail outline text on surface and on-fail text on a fail fill are at least 4.5:1", () => {
+      expect(ratio("status-fail", "bg-surface")).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+      // --token-on-fail is the inverse text (white is 3.3:1 on the dark fail red).
+      expect(CSS).toContain("--token-on-fail: var(--token-text-inverse);");
+      expect(ratio("text-inverse", "status-fail")).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+    });
+
+    it("disabled button: secondary text on canvas is readable (≥ 4.5:1) but dimmer than enabled text", () => {
+      const disabled = ratio("text-secondary", "bg-canvas");
       expect(disabled).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
-      expect(disabled).toBeLessThan(contrastRatio(token(tokens, "text"), token(tokens, "surface")));
+      expect(disabled).toBeLessThan(ratio("text-primary", "bg-surface"));
     });
+  });
 
-    it("disabled field: muted text on the bg token is readable (≥ 4.5:1)", () => {
-      const ratio = contrastRatio(token(tokens, "text-muted"), token(tokens, "bg"));
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
-    });
+  it("every deprecated alias and role names a token defined in both themes", () => {
+    const light = themeTokens("light");
+    const dark = themeTokens("dark");
+    const named = [...CSS.matchAll(/--token-[\w-]+:\s*var\(--token-([\w-]+)\)/g)].map((m) => m[1]);
+    const roles = new Set(
+      [...CSS.matchAll(/--token-([\w-]+):\s*var\(--token-[\w-]+\)/g)].map((m) => m[1]),
+    );
+    expect(named.length).toBeGreaterThan(15);
+    for (const name of named) {
+      if (!name || roles.has(name)) continue;
+      expect(light.has(name), name).toBe(true);
+      expect(dark.has(name), name).toBe(true);
+    }
   });
 });

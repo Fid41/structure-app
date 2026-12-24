@@ -147,8 +147,8 @@ function Showcase({ theme }: { theme: ResolvedTheme }) {
       </Section>
 
       <Section title="Typography">
-        <p className="text-sm">Inter — The quick brown fox 0123456789</p>
-        <p className="font-mono text-sm">JetBrains Mono — K = M / (b d² fcu) 0123456789</p>
+        <p className="text-sm">IBM Plex Sans — The quick brown fox 0123456789</p>
+        <p className="font-mono text-sm">IBM Plex Mono — K = M / (b d² fcu) 0123456789</p>
       </Section>
 
       <Section title="Panel">

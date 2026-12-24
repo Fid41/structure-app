@@ -30,7 +30,7 @@ import { SlabDetailingFields } from "./SlabDetailingFields";
 const THEMES: { value: ThemeMode; label: string }[] = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
-  { value: "system", label: "Follow Windows" },
+  { value: "system", label: "Follow Windows theme" },
 ];
 const CODES: { value: DesignCode; label: string }[] = [
   { value: "BS8110", label: "BS 8110" },

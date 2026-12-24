@@ -16,6 +16,9 @@ export interface MergedEdges {
   key: string; // same key as the faces' mesh
   kind: PrismKind;
   ghost: boolean;
+  /** Edges of not-designed elements, drawn dashed in the status colouring (spec 28): their
+   * grey is the footings' type grey, so the dash tells them apart. */
+  undesigned: boolean;
   geometry: BufferGeometry;
   /** Vertex ranges (first vertex, count) of the prisms on each storey. */
   storeyRanges: Map<string, [number, number][]>;
@@ -24,7 +27,8 @@ export interface MergedEdges {
 export function buildEdges(prisms: readonly Prism[]): MergedEdges[] {
   const groups = new Map<string, Prism[]>();
   for (const p of prisms) {
-    const key = p.ghost ? `${p.kind}-ghost` : p.kind;
+    const designed = p.status === "not_designed" ? "" : "-designed";
+    const key = `${p.kind}${p.ghost ? "-ghost" : ""}${designed}`;
     const list = groups.get(key);
     if (list) list.push(p);
     else groups.set(key, [p]);
@@ -33,7 +37,7 @@ export function buildEdges(prisms: readonly Prism[]): MergedEdges[] {
 }
 
 function mergeEdges(key: string, prisms: readonly Prism[]): MergedEdges {
-  const ghost = key.endsWith("-ghost");
+  const ghost = key.includes("-ghost");
   let vertices = 0;
   for (const p of prisms) vertices += p.outline.length * 6; // 3 segments per corner
   const positions = new Float32Array(vertices * 3);
@@ -72,7 +76,8 @@ function mergeEdges(key: string, prisms: readonly Prism[]): MergedEdges {
   geometry.setAttribute("color", new BufferAttribute(colours, 4));
   geometry.computeBoundingSphere();
   const first = prisms[0];
-  return { key, kind: first ? first.kind : "column", ghost, geometry, storeyRanges };
+  const undesigned = !key.endsWith("-designed");
+  return { key, kind: first ? first.kind : "column", ghost, undesigned, geometry, storeyRanges };
 }
 
 /** Sets the edges of `storeyId` to `alpha` (ghosted edges are never strengthened). */

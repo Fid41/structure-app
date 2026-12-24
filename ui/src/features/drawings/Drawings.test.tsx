@@ -274,7 +274,7 @@ describe("the Drawings tab", () => {
     );
     const fills = (id: string) =>
       [...document.querySelectorAll<HTMLElement>(`[data-id="${id}"]`)].map((e) => e.dataset.fill);
-    expect(fills(label.id)).toEqual(["#d23c3c"]); // --token-status-fail
+    expect(fills(label.id)).toEqual(["#c0392b"]); // --token-status-fail
     const other = beam.views[0]?.items.filter(isLabel).find((i) => i.id !== label.id);
     if (other) expect(fills(other.id)).toEqual(["#000000"]);
   });
