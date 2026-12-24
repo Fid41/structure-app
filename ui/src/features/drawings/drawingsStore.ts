@@ -20,7 +20,11 @@ interface DrawingsState {
   drawing: Drawing | null;
   refused: string | null; // the engine's reason for the list or the drawing
   label: string | null; // the label item clicked on the sheet
+  listCollapsed: boolean; // the drawing list shown as a narrow strip (session)
+  fullScreen: boolean; // the sheet alone over the whole window (F; Esc or F restores)
   load: (key: string) => void;
+  setListCollapsed: (collapsed: boolean) => void;
+  setFullScreen: (on: boolean) => void;
   open: (id: string) => void;
   pickLabel: (id: string | null) => void;
   reset: () => void;
@@ -66,6 +70,10 @@ export const useDrawingsStore = create<DrawingsState>((set, get) => {
     drawing: null,
     refused: null,
     label: null,
+    listCollapsed: false,
+    fullScreen: false,
+    setListCollapsed: (listCollapsed) => set({ listCollapsed }),
+    setFullScreen: (fullScreen) => set({ fullScreen }),
     load: (key) => {
       if (get().key === key) return;
       set({ key });
@@ -91,7 +99,15 @@ export const useDrawingsStore = create<DrawingsState>((set, get) => {
     pickLabel: (label) => set({ label }),
     reset: () => {
       asked = "";
-      set({ key: null, list: null, openId: null, drawing: null, refused: null, label: null });
+      set({
+        key: null,
+        list: null,
+        openId: null,
+        drawing: null,
+        refused: null,
+        label: null,
+        fullScreen: false,
+      });
     },
   };
 });

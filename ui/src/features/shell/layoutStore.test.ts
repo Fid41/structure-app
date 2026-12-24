@@ -54,6 +54,20 @@ describe("layoutStore", () => {
     });
   });
 
+  it("never saves the Drawing tab: a restart opens the tab the user would see", () => {
+    useLayoutStore.getState().chooseDockTab("calc");
+    useLayoutStore.getState().openDrawingTab();
+    expect(useLayoutStore.getState()).toMatchObject({ dockTab: "drawing", calcPanelOpen: true });
+    const saved = JSON.parse(window.localStorage.getItem(LAYOUT_STORAGE_KEY) ?? "{}") as {
+      state?: { dockTab?: string };
+    };
+    expect(saved.state?.dockTab).toBe("calc");
+    useLayoutStore.getState().showSelection(); // a selection keeps the Drawing tab
+    expect(useLayoutStore.getState().dockTab).toBe("drawing");
+    useLayoutStore.getState().leaveDrawingTab();
+    expect(useLayoutStore.getState().dockTab).toBe("calc");
+  });
+
   it("opens the calc panel and switches the main view", () => {
     useLayoutStore.getState().toggleCalcPanel();
     useLayoutStore.getState().openCalcPanel();

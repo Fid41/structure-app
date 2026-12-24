@@ -111,6 +111,8 @@ async function openAt(from: string) {
 
 const page = () => screen.getByRole("region", { name: "Member drawings" });
 const nav = () => within(page()).getByRole("navigation", { name: "Drawings" });
+/** The right dock's Drawing tab: the drawing's edits, notes, title block and bar key. */
+const dock = () => screen.getByRole("tabpanel", { name: "Drawing" });
 const sheet = () => within(page()).getByRole("img", { name: /^Drawing / });
 const nodes = (selector: string) => [...sheet().querySelectorAll<HTMLElement>(selector)];
 const json = (e: HTMLElement, key: string): unknown => JSON.parse(e.dataset[key] ?? "null");
@@ -136,7 +138,7 @@ describe("the Drawings tab", () => {
       json(paper, "scaley"),
     ]).toEqual([fitted.x, fitted.y, fitted.scaleX, fitted.scaleY]);
     for (const v of beam.views) expect(sheet()).toHaveTextContent(`${v.title} 1:${v.scale}`);
-    for (const n of beam.notes) expect(page()).toHaveTextContent(n);
+    for (const n of beam.notes) expect(dock()).toHaveTextContent(n);
     expect(page()).toHaveTextContent(listOf("drawings").code_label);
   });
 
@@ -168,7 +170,7 @@ describe("the Drawings tab", () => {
     const node = nodes(`[data-id="${first.id}"]`)[0];
     if (!node) throw new Error("label not drawn");
     fireEvent.click(node);
-    expect(within(page()).getByLabelText("Picked label")).toHaveTextContent(first.text);
+    expect(within(dock()).getByLabelText("Picked label")).toHaveTextContent(first.text);
     expect(nodes(`[data-id="${first.id}"]`)[0]?.dataset.fill).not.toBe("#000000");
   });
 
@@ -210,7 +212,7 @@ describe("the Drawings tab", () => {
       .detail;
     expect(refused.reason).toBe(reason);
     await waitFor(
-      () => expect(within(nav()).getAllByRole("button").length).toBe(heads.length),
+      () => expect(within(nav()).getAllByRole("listitem").length).toBe(heads.length),
       WAIT,
     );
     const row = within(nav()).getByRole("button", {
@@ -330,14 +332,14 @@ describe("editing a drawing (6.4b-2)", () => {
     drag(screenAt(28, -26), 0, -3);
     await waitFor(() => expect(commands().length).toBe(1), WAIT);
     expect(commands()[0]?.body).toEqual(recorded("move-label", DRAWINGS_STEPS).body);
-    await waitFor(() => expect(page()).toHaveTextContent("2Y12-B01: moved where it clashes"), WAIT);
+    await waitFor(() => expect(dock()).toHaveTextContent("2Y12-B01: moved where it clashes"), WAIT);
     const label = itemNode("label:span1:bottom:1");
     expect(label && json(label, "y")).toBe(-30);
     expect(label?.dataset.fill).toBe(failInk());
     // a click picks it: its full label and Reset position
     fireEvent.mouseDown(sheet(), screenAt(28, -29));
     fireEvent.mouseUp(sheet(), screenAt(28, -29));
-    fireEvent.click(await within(page()).findByRole("button", { name: "Reset position" }));
+    fireEvent.click(await within(dock()).findByRole("button", { name: "Reset position" }));
     await waitFor(() => expect(commands().length).toBe(2), WAIT);
     expect(commands()[1]?.body).toEqual(recorded("reset-label", DRAWINGS_STEPS).body);
     await waitFor(() => expect(json(nodeOf("label:span1:bottom:1"), "y")).toBe(-27), WAIT);
@@ -353,12 +355,12 @@ describe("editing a drawing (6.4b-2)", () => {
       const figure = nodes('[data-konva="Text"]').find((n) => n.textContent === "2500");
       expect(figure && [json(figure, "x"), json(figure, "y")]).toEqual([31, -41]);
     }, WAIT);
-    expect(within(page()).queryByRole("textbox", { name: /2500/ })).toBeNull();
+    expect(within(dock()).queryByRole("textbox", { name: /2500/ })).toBeNull();
   });
 
   it("notes and title block fields send their commands", async () => {
     await openAt("move-dimension-beam");
-    const notes = await within(page()).findByRole("region", { name: "Notes" }, WAIT);
+    const notes = await within(dock()).findByRole("region", { name: "Notes" }, WAIT);
     fireEvent.change(within(notes).getByLabelText("New note"), {
       target: { value: "Laps as BS 8666" },
     });
@@ -369,7 +371,7 @@ describe("editing a drawing (6.4b-2)", () => {
     await waitFor(() => expect(commands().length).toBe(2), WAIT);
     fireEvent.click(within(notes).getByRole("button", { name: "Delete note N1" }));
     await waitFor(() => expect(within(notes).queryByLabelText("Note N1")).toBeNull(), WAIT);
-    const block = within(page()).getByRole("region", { name: "Title block" });
+    const block = within(dock()).getByRole("region", { name: "Title block" });
     expect(within(block).getByLabelText("Title")).toHaveValue(drawingOf(BEAM).title);
     const number = within(block).getByLabelText("Drawing no.");
     fireEvent.change(number, { target: { value: "S-101" } });
@@ -438,7 +440,7 @@ describe("editing a drawing (6.4b-2)", () => {
     await openAt("set-company-beam");
     await waitFor(() => expect(itemNode("label:span1:bottom:1")).toBeDefined(), WAIT);
     fireEvent.click(nodeOf("label:span1:bottom:1"));
-    const change = await within(page()).findByRole("group", { name: "Change bars" }, WAIT);
+    const change = await within(dock()).findByRole("group", { name: "Change bars" }, WAIT);
     const field = within(change).getByLabelText("Bottom bars, span 1");
     expect(field).toHaveValue("");
     expect(change).toHaveTextContent("Now the design's choice");
@@ -458,13 +460,13 @@ describe("editing a drawing (6.4b-2)", () => {
     await waitFor(() => expect(commands().length).toBe(1), WAIT);
     expect(commands()[0]?.body).toEqual(recorded("set-bars", DRAWINGS_STEPS).body);
     await waitFor(
-      () => expect(within(page()).getByLabelText("Bottom bars, span 1")).toHaveValue("3Y16"),
+      () => expect(within(dock()).getByLabelText("Bottom bars, span 1")).toHaveValue("3Y16"),
       WAIT,
     );
     await waitFor(() => expect(page()).toHaveTextContent("OUT OF DATE"), WAIT);
     // this member only
-    fireEvent.change(within(page()).getByLabelText("Apply to"), { target: { value: "B3" } });
-    const again = within(page()).getByLabelText("Bottom bars, span 1");
+    fireEvent.change(within(dock()).getByLabelText("Apply to"), { target: { value: "B3" } });
+    const again = within(dock()).getByLabelText("Bottom bars, span 1");
     fireEvent.change(again, { target: { value: "3Y20" } });
     fireEvent.blur(again);
     await waitFor(() => expect(commands().length).toBe(2), WAIT);
@@ -475,14 +477,14 @@ describe("editing a drawing (6.4b-2)", () => {
     await waitFor(() => expect(itemNode("label:S1:x_span:bottom:1")).toBeDefined(), WAIT);
     fireEvent.click(nodeOf("label:S1:x_span:bottom:1"));
     expect(
-      await within(page()).findByText(/slab bars are read-only/, {}, WAIT),
+      await within(dock()).findByText(/slab bars are read-only/, {}, WAIT),
     ).toBeInTheDocument();
-    expect(within(page()).queryByRole("group", { name: "Change bars" })).toBeNull();
+    expect(within(dock()).queryByRole("group", { name: "Change bars" })).toBeNull();
   });
 
   it("a view's scale is chosen from its allowed scales; the sheet shows the engine's re-laid view (6.5a)", async () => {
     await openAt("set-bars-b3-target");
-    const scales = await within(page()).findByRole("region", { name: "View scales" }, WAIT);
+    const scales = await within(dock()).findByRole("region", { name: "View scales" }, WAIT);
     const elevation = within(scales).getByLabelText("Elevation");
     expect(elevation).toHaveValue("50");
     expect(
@@ -494,6 +496,129 @@ describe("editing a drawing (6.4b-2)", () => {
     await waitFor(() => expect(commands().length).toBe(1), WAIT);
     expect(commands()[0]?.body).toEqual(recorded("scale-elevation", DRAWINGS_STEPS).body);
     await waitFor(() => expect(sheet()).toHaveTextContent("Elevation 1:100"), WAIT);
-    expect(within(page()).getByLabelText("Elevation")).toHaveValue("100");
+    expect(within(dock()).getByLabelText("Elevation")).toHaveValue("100");
+  });
+});
+
+describe("the Drawings page layout", () => {
+  it("the sheet takes the whole centre: nothing is stacked under it", async () => {
+    await openAt("view-after-design");
+    await waitFor(() => expect(sheet()).toBeInTheDocument(), WAIT);
+    const area = screen.getByTestId("sheet-area");
+    expect(area).toHaveClass("flex-1", "min-h-0");
+    expect(area.nextElementSibling).toBeNull(); // the last thing in the centre column
+    // the drawing's panels live in the dock, not on the page
+    for (const name of ["View scales", "Notes", "Title block", "Bar key"])
+      expect(within(page()).queryByRole("region", { name })).toBeNull();
+    expect(within(dock()).getByRole("region", { name: "Notes" })).toBeInTheDocument();
+  });
+
+  it("the Drawing tab opens with the page beside Properties and Calculations, and goes with it", async () => {
+    await openAt("view-after-design");
+    const tabs = screen.getByRole("tablist", { name: "Right panel" });
+    await waitFor(() =>
+      expect(within(tabs).getByRole("tab", { name: "Drawing" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      ),
+    );
+    expect(
+      within(tabs)
+        .getAllByRole("tab")
+        .map((t) => t.textContent),
+    ).toEqual(["Properties", "Calculations", "Drawing"]);
+    // a list row selects its members: the Drawing tab stays
+    const [row] = within(nav()).getAllByRole("listitem");
+    if (!row) throw new Error("no drawing listed");
+    fireEvent.click(within(row).getByRole("button"));
+    expect(useLayoutStore.getState().dockTab).toBe("drawing");
+    fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "Calculations" }));
+    expect(useLayoutStore.getState().dockTab).toBe("calc");
+    fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "Drawing" }));
+    openTab("Elements");
+    expect(within(tabs).queryByRole("tab", { name: "Drawing" })).toBeNull();
+    expect(useLayoutStore.getState().dockTab).toBe("calc"); // the tab chosen before
+  });
+
+  it("the new note field takes the panel's width", async () => {
+    await openAt("view-after-design");
+    const notes = await within(dock()).findByRole("region", { name: "Notes" }, WAIT);
+    const field = within(notes).getByLabelText("New note").closest("div.flex-col");
+    expect(field).toHaveClass("flex-1");
+  });
+
+  it("the drawing list folds to a strip and back", async () => {
+    await openAt("view-after-design");
+    await waitFor(() => expect(nav()).toBeInTheDocument(), WAIT);
+    fireEvent.click(within(nav()).getByRole("button", { name: "Collapse drawing list" }));
+    expect(within(page()).queryByRole("navigation", { name: "Drawings" })).toBeNull();
+    const expand = within(page()).getByRole("button", { name: "Expand drawing list" });
+    expect(expand).toHaveAttribute("aria-expanded", "false");
+    expect(sheet()).toBeInTheDocument();
+    fireEvent.click(expand);
+    expect(nav()).toBeInTheDocument();
+  });
+
+  it("F shows the sheet alone over the window; F or Esc restores; not while typing", async () => {
+    await openAt("view-after-design");
+    await waitFor(() => expect(sheet()).toBeInTheDocument(), WAIT);
+    const area = () => screen.getByTestId("sheet-area");
+    fireEvent.keyDown(window, { key: "f" });
+    expect(area()).toHaveClass("fixed", "inset-0");
+    expect(screen.getByRole("button", { name: "Exit full screen (F or Esc)" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(area()).not.toHaveClass("fixed");
+    fireEvent.keyDown(window, { key: "F" });
+    expect(area()).toHaveClass("fixed");
+    fireEvent.keyDown(window, { key: "f" });
+    expect(area()).not.toHaveClass("fixed");
+    const note = within(dock()).getByLabelText("New note");
+    fireEvent.keyDown(note, { key: "f" });
+    expect(area()).not.toHaveClass("fixed");
+    fireEvent.keyDown(window, { key: "f", ctrlKey: true });
+    expect(area()).not.toHaveClass("fixed");
+    fireEvent.click(screen.getByRole("button", { name: "Full screen (F)" }));
+    expect(area()).toHaveClass("fixed");
+    openTab("Elements"); // leaving the page ends it
+    openTab("Drawings");
+    await waitFor(() => expect(area()).not.toHaveClass("fixed"), WAIT);
+  });
+
+  it("a resize fits the sheet to the window again, after a zoom", async () => {
+    const observers: (() => void)[] = [];
+    const original = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(callback: () => void) {
+        observers.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      await openAt("view-after-design");
+      const beam = drawingOf("drawing-beam");
+      await waitFor(() => expect(sheet()).toHaveAccessibleName(`Drawing ${beam.title}`), WAIT);
+      const paper = () => {
+        const node = nodes('[data-name="sheet-paper"]')[0];
+        if (!node) throw new Error("no sheet");
+        return node;
+      };
+      fireEvent.wheel(sheet(), { deltaY: -100, clientX: 100, clientY: 100 });
+      const fit = (size: { width: number; height: number }) =>
+        groupTransform(fitTo(layoutSheet(beam).paper, size, 16)).scaleX;
+      expect(json(paper(), "scalex")).not.toEqual(fit(SIZE));
+      SIZE.width = 1300;
+      SIZE.height = 700;
+      act(() => observers.forEach((o) => o()));
+      expect(json(paper(), "scalex")).toEqual(fit({ width: 1300, height: 700 }));
+    } finally {
+      SIZE.width = 1000;
+      SIZE.height = 600;
+      globalThis.ResizeObserver = original;
+    }
   });
 });

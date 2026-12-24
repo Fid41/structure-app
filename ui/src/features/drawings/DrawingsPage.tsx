@@ -1,8 +1,10 @@
+import { Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect } from "react";
+import { IconButton } from "../../components/IconButton";
 import { useResultsKey } from "../results/tableParts";
+import { useLayoutStore } from "../shell/layoutStore";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
-import { DrawingEditsPanel } from "./DrawingEditsPanel";
 import { DrawingSheet } from "./DrawingSheet";
 import { shownId, useDrawingsStore, type DrawingHead } from "./drawingsStore";
 
@@ -13,16 +15,46 @@ const KINDS: readonly (readonly [DrawingHead["kind"], string])[] = [
   ["foundation", "Foundations"],
 ];
 
+/** Typing in a field: F stays a letter. */
+function typing(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  );
+}
+
 /** Drawings tab (spec 26 step 2, unit 6.4a-2): the member drawings the engine made from the
  * stored designs, one sheet at a time. A list row opens its drawing and selects its members
- * everywhere; rows naming a selected element are tinted. */
+ * everywhere; rows naming a selected element are tinted. The sheet fills the centre; the
+ * drawing's edits are in the right dock's Drawing tab, opened with the page. The list folds to
+ * a strip; F shows the sheet alone over the whole window (Esc or F restores). */
 export function DrawingsPage() {
   const resultsKey = useResultsKey();
   const { list, openId, drawing, refused, label, load, open, pickLabel } = useDrawingsStore();
+  const { listCollapsed, setListCollapsed, fullScreen, setFullScreen } = useDrawingsStore();
   const selected = useSelectionStore((s) => s.selectedIds);
   const select = useSelectionStore((s) => s.select);
   const command = useGridsStoreysStore((s) => s.command);
   useEffect(() => load(resultsKey), [load, resultsKey]);
+  useEffect(() => {
+    useLayoutStore.getState().openDrawingTab();
+    return () => {
+      useLayoutStore.getState().leaveDrawingTab();
+      useDrawingsStore.getState().setFullScreen(false);
+    };
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey || typing(e.target)) return;
+      const on = useDrawingsStore.getState().fullScreen;
+      if (e.key === "f" || e.key === "F") setFullScreen(!on);
+      else if (e.key === "Escape" && on) setFullScreen(false);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setFullScreen]);
 
   const chosen = new Set(selectedOfKind(selected, "element"));
   const shown = shownId(list, openId);
@@ -30,58 +62,77 @@ export function DrawingsPage() {
 
   return (
     <section aria-label="Member drawings" className="flex min-h-0 flex-1">
-      <nav
-        aria-label="Drawings"
-        className="w-56 shrink-0 overflow-auto border-r border-border p-2 text-sm"
-      >
-        {list?.drawings.length === 0 && (
-          <p className="text-text-muted">No drawings: run Design to make them.</p>
-        )}
-        {KINDS.map(([kind, heading]) => {
-          const heads = list?.drawings.filter((d) => d.kind === kind) ?? [];
-          if (heads.length === 0) return null;
-          return (
-            <div key={kind} className="mb-2">
-              <h3 className="text-xs text-text-muted">{heading}</h3>
-              <ul>
-                {heads.map((d) => (
-                  <li key={d.id}>
-                    <button
-                      type="button"
-                      aria-current={d.id === shown ? "true" : undefined}
-                      onClick={() => {
-                        open(d.id);
-                        select(d.members.map((m) => selectionKey("element", m)));
-                      }}
-                      className={`w-full rounded px-1 py-0.5 text-left ${
-                        d.members.some((m) => chosen.has(m)) ? "bg-selection" : "hover:bg-bg"
-                      } ${d.id === shown ? "border-l-2 border-accent font-semibold" : ""}`}
-                    >
-                      {d.title}
-                      {d.reason !== "" && (
-                        <span className="block text-xs">
-                          <span aria-hidden="true" className="text-status-fail">
-                            ✗{" "}
+      {listCollapsed ? (
+        <div className="flex w-10 shrink-0 flex-col items-center border-r border-border py-1.5">
+          <IconButton
+            icon={PanelLeftOpen}
+            label="Expand drawing list"
+            aria-expanded={false}
+            onClick={() => setListCollapsed(false)}
+          />
+        </div>
+      ) : (
+        <nav
+          aria-label="Drawings"
+          className="w-56 shrink-0 overflow-auto border-r border-border p-2 text-sm"
+        >
+          <div className="flex justify-end">
+            <IconButton
+              icon={PanelLeftClose}
+              label="Collapse drawing list"
+              aria-expanded
+              onClick={() => setListCollapsed(true)}
+            />
+          </div>
+          {list?.drawings.length === 0 && (
+            <p className="text-text-muted">No drawings: run Design to make them.</p>
+          )}
+          {KINDS.map(([kind, heading]) => {
+            const heads = list?.drawings.filter((d) => d.kind === kind) ?? [];
+            if (heads.length === 0) return null;
+            return (
+              <div key={kind} className="mb-2">
+                <h3 className="text-xs text-text-muted">{heading}</h3>
+                <ul>
+                  {heads.map((d) => (
+                    <li key={d.id}>
+                      <button
+                        type="button"
+                        aria-current={d.id === shown ? "true" : undefined}
+                        onClick={() => {
+                          open(d.id);
+                          select(d.members.map((m) => selectionKey("element", m)));
+                        }}
+                        className={`w-full rounded px-1 py-0.5 text-left ${
+                          d.members.some((m) => chosen.has(m)) ? "bg-selection" : "hover:bg-bg"
+                        } ${d.id === shown ? "border-l-2 border-accent font-semibold" : ""}`}
+                      >
+                        {d.title}
+                        {d.reason !== "" && (
+                          <span className="block text-xs">
+                            <span aria-hidden="true" className="text-status-fail">
+                              ✗{" "}
+                            </span>
+                            Not available
                           </span>
-                          Not available
-                        </span>
-                      )}
-                      {d.out_of_date && (
-                        <span className="block text-xs">
-                          <span aria-hidden="true" className="text-status-out-of-date">
-                            ⟳{" "}
+                        )}
+                        {d.out_of_date && (
+                          <span className="block text-xs">
+                            <span aria-hidden="true" className="text-status-out-of-date">
+                              ⟳{" "}
+                            </span>
+                            Out of date
                           </span>
-                          Out of date
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </nav>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </nav>
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-2">
         <header className="flex flex-wrap items-baseline gap-2">
           <h2 className="text-base font-semibold">
@@ -110,29 +161,22 @@ export function DrawingsPage() {
           </p>
         )}
         {drawing && !refused && (
-          <DrawingSheet drawing={drawing} label={label} onPick={pickLabel} onMove={command} />
-        )}
-        {drawing && !refused && (
-          <DrawingEditsPanel drawing={drawing} picked={label} version={resultsKey} />
-        )}
-        {drawing && (
-          <div className="flex max-h-40 flex-wrap gap-6 overflow-auto text-xs">
-            {drawing.bar_key.length > 0 && (
-              <dl aria-label="Bar key" className="grid grid-cols-2 gap-x-3 font-mono">
-                {drawing.bar_key.map((k) => (
-                  <div key={k.label} className="contents">
-                    <dt>{k.label}</dt>
-                    <dd>{k.full}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {drawing.warnings.map((w) => (
-              <p key={w}>
-                <span aria-hidden="true">⚠ </span>
-                {w}
-              </p>
-            ))}
+          <div
+            data-testid="sheet-area"
+            className={
+              fullScreen
+                ? "fixed inset-0 z-40 flex flex-col bg-bg"
+                : "relative flex min-h-0 flex-1 flex-col"
+            }
+          >
+            <DrawingSheet drawing={drawing} label={label} onPick={pickLabel} onMove={command} />
+            <IconButton
+              icon={fullScreen ? Minimize2 : Maximize2}
+              label={fullScreen ? "Exit full screen (F or Esc)" : "Full screen (F)"}
+              aria-pressed={fullScreen}
+              onClick={() => setFullScreen(!fullScreen)}
+              className="absolute bottom-2 right-2"
+            />
           </div>
         )}
       </div>

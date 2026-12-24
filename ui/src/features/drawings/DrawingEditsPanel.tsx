@@ -1,4 +1,4 @@
-// The engineer's edits beside the drawing sheet (spec 26 step 2, unit 6.4b-2): the picked label
+// The engineer's edits in the right dock's Drawing tab (spec 26 step 2, unit 6.4b-2): the picked label
 // or dimension (its full label, Reset position when moved), the notes (generated ones
 // read-only, the engineer's editable) and the title block (this drawing's fields, the
 // project's block). Every change is one engine command (undoable); fields commit on Enter or
@@ -45,7 +45,7 @@ export function DrawingEditsPanel({
   const block = drawing.title_block;
 
   return (
-    <div className="flex max-h-56 flex-wrap gap-6 overflow-auto text-xs">
+    <div className="flex flex-col gap-4 text-xs">
       {item && text !== null && (
         <section aria-label="Picked item" className="flex flex-col gap-1">
           <p aria-label="Picked label" className="font-mono text-sm">
@@ -86,14 +86,17 @@ export function DrawingEditsPanel({
           />
         ))}
       </section>
-      <section aria-label="Notes" className="flex min-w-64 flex-col gap-1">
+      <section aria-label="Notes" className="flex flex-col gap-1">
         <ol aria-label="Generated notes" className="list-decimal pl-5">
           {drawing.notes.map((n) => (
             <li key={n}>{n}</li>
           ))}
         </ol>
         {drawing.engineer_notes.map((n) => (
-          <div key={n.id} className="flex items-end gap-1">
+          <div
+            key={n.id}
+            className="flex items-end gap-1 [&>:first-child]:min-w-0 [&>:first-child]:flex-1"
+          >
             <CommitText
               label={`Note ${n.id}`}
               value={n.text}
@@ -117,6 +120,7 @@ export function DrawingEditsPanel({
         ))}
         <div className="flex items-end gap-1">
           <Input
+            className="flex-1"
             label="New note"
             value={note}
             maxLength={200}

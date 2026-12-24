@@ -191,10 +191,12 @@ export function DrawingSheet({ drawing, label, onPick, onMove }: SheetProps) {
   const accent = useCanvasColours().accent; // the picked label: chrome, follows the theme
   const ink = useMemo(() => readInk(), []); // the same in both themes
   const layout = useMemo(() => layoutSheet(drawing), [drawing]);
-  // A pan/zoom belongs to the drawing it was made on: a newly opened drawing shows fitted.
-  const [view, setView] = useState<{ id: string; t: ViewTransform } | null>(null);
+  // A pan/zoom belongs to the drawing and the sheet size it was made at: a newly opened drawing,
+  // or the same one after the window or panels resize, shows fitted.
+  const [view, setView] = useState<{ id: string; size: string; t: ViewTransform } | null>(null);
   const fitted = useMemo(() => fitTo(layout.paper, size, FIT_MARGIN_px), [layout, size]);
-  const t = view !== null && view.id === drawing.id ? view.t : fitted;
+  const sizeKey = `${size.width}x${size.height}`;
+  const t = view !== null && view.id === drawing.id && view.size === sizeKey ? view.t : fitted;
   const press = useRef<{ at: ScreenPoint; last: ScreenPoint; grab: Movable | null } | null>(null);
   const moved = useRef(false);
   const [drag, setDrag] = useState<Shift | null>(null);
@@ -219,7 +221,10 @@ export function DrawingSheet({ drawing, label, onPick, onMove }: SheetProps) {
     const rect = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
-  const set = useCallback((next: ViewTransform) => setView({ id: drawing.id, t: next }), [drawing]);
+  const set = useCallback(
+    (next: ViewTransform) => setView({ id: drawing.id, size: sizeKey, t: next }),
+    [drawing, sizeKey],
+  );
   const pick = (id: string) => {
     if (!moved.current) onPick(id);
   };

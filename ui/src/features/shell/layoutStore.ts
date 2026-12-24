@@ -56,7 +56,8 @@ export type MainView =
   | "reports";
 
 /** The right dock's tab (spec 10 step 2c). */
-export type DockTab = "properties" | "calc";
+/** The right dock's tab; "drawing" only while the Drawings page is shown (never saved). */
+export type DockTab = "properties" | "calc" | "drawing";
 
 export interface LayoutState {
   sidebarCollapsed: boolean;
@@ -102,8 +103,13 @@ export interface LayoutState {
   setLoadFilter: (filter: LoadFilter) => void;
   /** A tab clicked by the user. */
   chooseDockTab: (tab: DockTab) => void;
-  /** Elements were selected: open the dock and show Properties unless Calculations was chosen. */
+  /** Elements were selected: open the dock and show Properties unless Calculations was chosen
+   * (the Drawing tab stays while it is shown). */
   showSelection: () => void;
+  /** The Drawings page opened: the dock opens on its Drawing tab. */
+  openDrawingTab: () => void;
+  /** The Drawings page closed: back to the tab the user would see. */
+  leaveDrawingTab: () => void;
   setShowSizes: (show: boolean) => void;
   toggleRibbon: () => void;
   setUnderlaySnap: (on: boolean) => void;
@@ -268,12 +274,22 @@ export const useLayoutStore = create<LayoutState>()(
       setActivePane: (pane) => set({ activePane: pane }),
       setSplitRatio: (ratio) => set({ splitRatio: clampSplitRatio(ratio) }),
       setLoadFilter: (filter) => set({ loadFilter: filter }),
-      chooseDockTab: (tab) => set({ dockTab: tab, calcChosen: tab === "calc" }),
+      chooseDockTab: (tab) =>
+        set((state) => ({
+          dockTab: tab,
+          calcChosen: tab === "drawing" ? state.calcChosen : tab === "calc",
+        })),
       showSelection: () =>
         set((state) => ({
           calcPanelOpen: true,
-          dockTab: state.calcChosen ? "calc" : "properties",
+          dockTab:
+            state.dockTab === "drawing" ? "drawing" : state.calcChosen ? "calc" : "properties",
         })),
+      openDrawingTab: () => set({ calcPanelOpen: true, dockTab: "drawing" }),
+      leaveDrawingTab: () =>
+        set((state) =>
+          state.dockTab === "drawing" ? { dockTab: state.calcChosen ? "calc" : "properties" } : {},
+        ),
       setShowSizes: (show) => set({ showSizes: show }),
       toggleRibbon: () => set((state) => ({ ribbonMinimised: !state.ribbonMinimised })),
       setUnderlaySnap: (on) => set({ underlaySnap: on }),
@@ -288,7 +304,8 @@ export const useLayoutStore = create<LayoutState>()(
         calcPanelOpen: state.calcPanelOpen,
         calcPanelWidth_px: state.calcPanelWidth_px,
         sidebarWidth_px: state.sidebarWidth_px,
-        dockTab: state.dockTab,
+        dockTab:
+          state.dockTab === "drawing" ? (state.calcChosen ? "calc" : "properties") : state.dockTab,
         calcChosen: state.calcChosen,
         showSizes: state.showSizes,
         ribbonMinimised: state.ribbonMinimised,

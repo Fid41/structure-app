@@ -9,6 +9,7 @@ import { useProjectStore } from "../project/projectStore";
 import { QuickBeamCalc } from "../quick-beam/QuickBeamCalc";
 import { BeamDesignPanel } from "../results/BeamDesignPanel";
 import { ColumnDesignPanel } from "../results/ColumnDesignPanel";
+import { DrawingDockPanel } from "../drawings/DrawingDockPanel";
 import { FoundationDesignPanel } from "../results/FoundationDesignPanel";
 import { ElementTrace } from "../results/ElementTrace";
 import { SlabDesignPanel } from "../results/SlabDesignPanel";
@@ -24,10 +25,12 @@ import {
 const TABS: { value: DockTab; label: string }[] = [
   { value: "properties", label: "Properties" },
   { value: "calc", label: "Calculations" },
+  { value: "drawing", label: "Drawing" },
 ];
 
-/** Right-hand dock with the Properties and Calculations tabs (spec 10 step 2c): collapse,
- * resize and width persistence; the tab clicked is remembered. */
+/** Right-hand dock with the Properties and Calculations tabs (spec 10 step 2c), and the
+ * Drawing tab while the Drawings page is shown: collapse, resize and width persistence; the
+ * tab clicked is remembered. */
 export function CalcPanelDock() {
   const open = useLayoutStore((state) => state.calcPanelOpen);
   const storedWidth_px = useLayoutStore((state) => state.calcPanelWidth_px);
@@ -35,6 +38,8 @@ export function CalcPanelDock() {
   const setWidth = useLayoutStore((state) => state.setCalcPanelWidth);
   const tab = useLayoutStore((state) => state.dockTab);
   const chooseTab = useLayoutStore((state) => state.chooseDockTab);
+  const drawings = useLayoutStore((state) => state.mainView === "drawings");
+  const tabs = TABS.filter((t) => t.value !== "drawing" || drawings);
   const panelId = useId();
   // The handle is on the left edge: moving left widens the panel.
   const resize = useResizableWidth({
@@ -83,12 +88,14 @@ export function CalcPanelDock() {
       />
       <RadixTabs.Root
         value={tab}
-        onValueChange={(value) => chooseTab(value === "calc" ? "calc" : "properties")}
+        onValueChange={(value) =>
+          chooseTab(value === "calc" || value === "drawing" ? value : "properties")
+        }
         className="flex min-h-0 flex-1 flex-col"
       >
         <header className="flex h-9 items-end justify-between gap-2 border-b border-border px-3">
           <RadixTabs.List aria-label="Right panel" className="flex">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <RadixTabs.Trigger
                 key={t.value}
                 value={t.value}
@@ -112,6 +119,11 @@ export function CalcPanelDock() {
         <RadixTabs.Content value="calc" className="min-h-0 flex-1 overflow-auto p-3 text-sm">
           <CalcContent />
         </RadixTabs.Content>
+        {drawings && (
+          <RadixTabs.Content value="drawing" className="min-h-0 flex-1 overflow-auto p-3 text-sm">
+            <DrawingDockPanel />
+          </RadixTabs.Content>
+        )}
       </RadixTabs.Root>
     </aside>
   );
