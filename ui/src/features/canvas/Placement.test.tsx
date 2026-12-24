@@ -22,6 +22,7 @@ import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
 import { useCanvasStore } from "./canvasStore";
 import type { ViewTransform } from "./transform";
+import { openRibbonTab } from "../../test/tabs";
 
 const SIZE = { width: 1000, height: 600 };
 // world (x, y) mm → screen (100 + 0.05 x, 500 − 0.05 y): A/1 (100, 500), B/1 (400, 500),
@@ -78,7 +79,7 @@ async function openPlan(from = "load") {
 }
 
 const canvas = () => screen.getByRole("region", { name: "Canvas" });
-const tools = () => screen.getByRole("toolbar", { name: "Elements tools" });
+const tools = () => screen.getByTestId("ribbon");
 
 function click(x: number, y: number, shift = false): void {
   fireEvent.mouseMove(canvas(), { clientX: x, clientY: y });
@@ -114,16 +115,19 @@ describe("plan tools", () => {
         .getAllByRole("button")
         .filter((b) => b.getAttribute("aria-pressed") === "true")
         .map((b) => b.textContent);
-    // The ribbon (unit 3.5g-2): the active tool, the two toggles and the 2D view.
-    expect(pressed()).toEqual(["Select", "Chain beams", "Show sizes", "2D"]);
+    // The ribbon (spec 28): Home shows the plan toggles; a tool key shows its member tab.
+    expect(pressed()).toEqual(["2D", "Show sizes"]);
     fireEvent.keyDown(window, { key: "c" });
     expect(useEditorStore.getState().tool).toBe("column");
+    expect(pressed()).toEqual(["Column"]);
     fireEvent.keyDown(window, { key: "B" });
-    expect(pressed()[0]).toBe("Beam");
+    expect(pressed()).toEqual(["Beam", "Chain beams"]);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(useEditorStore.getState().tool).toBe("select");
+    expect(pressed()).toEqual(["Select", "Chain beams"]);
     fireEvent.keyDown(screen.getByRole("combobox", { name: "Storey" }), { key: "c" });
     expect(useEditorStore.getState().tool).toBe("select");
+    openRibbonTab("Columns");
     fireEvent.click(within(tools()).getByRole("button", { name: "Column" }));
     expect(useEditorStore.getState().tool).toBe("column");
   });
@@ -298,6 +302,7 @@ describe("cantilevers (step 2d)", () => {
     ]);
     expect(labels(container)).toContain("B7 230×450 (cant.)");
     expect(screen.queryByRole("textbox", { name: /Cantilever length/ })).toBeNull();
+    openRibbonTab("Home");
     fireEvent.click(within(tools()).getByRole("button", { name: "Show sizes" }));
     expect(labels(container)).toContain("B7 (cant.)");
   });

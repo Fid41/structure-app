@@ -1,9 +1,10 @@
-// File menu, file shortcuts and title bar (unit 3.5g-1): the native menu and its
-// accelerators are gone on Windows and Linux, so the renderer handles them.
+// The File tab (spec 28; was the File menu, unit 3.5g-1), file shortcuts and title bar: the
+// native menu and its accelerators are gone on Windows and Linux, so the renderer handles them.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
 import { chooseFileMenu } from "../../test/fileMenu";
+import { openRibbonTab } from "../../test/tabs";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
 import { resetErrorStore, useErrorStore } from "../errors/errorStore";
 import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
@@ -38,10 +39,14 @@ async function renderWith(path: string | null) {
   render(<AppShell />, { wrapper: AppProviders });
 }
 
-async function openMenu() {
-  fireEvent.keyDown(screen.getByRole("button", { name: "File" }), { key: "Enter" });
-  return screen.findByRole("menu");
+function fileTools(): HTMLElement {
+  openRibbonTab("File");
+  return screen.getByRole("toolbar", { name: "File tools" });
 }
+const commandsIn = (tools: HTMLElement, group: string) =>
+  within(within(tools).getByRole("group", { name: group }))
+    .getAllByRole("button")
+    .map((b) => b.textContent);
 
 const titleBar = () => document.querySelector("[data-drag-region]") as HTMLElement;
 const posts = () => engine.calls.filter((c) => c.method === "POST").map((c) => c.path);
@@ -51,45 +56,62 @@ const press = (
   target: Element | Window = window,
 ) => fireEvent.keyDown(target, { key, ctrlKey: true, ...extra });
 
-describe("File menu", () => {
-  it("lists the file actions with their shortcuts at the left of the tab row", async () => {
+describe("File tab", () => {
+  it("is the first tab; its groups hold the file actions with their shortcuts", async () => {
+    window.appWindow = {
+      platform: "win32",
+      setOverlay: () => Promise.resolve(true),
+      quit: () => Promise.resolve(),
+    };
     await renderWith(JOB);
     const tabRow = screen.getByTestId("tab-bar");
-    expect(within(tabRow).getAllByRole("button")[0]).toHaveTextContent("File");
-    const menu = await openMenu();
+    expect(within(tabRow).getAllByRole("tab")[0]).toHaveTextContent("File");
+    const tools = fileTools();
     expect(
-      within(menu)
-        .getAllByRole("menuitem")
-        .map((m) => m.textContent),
-    ).toEqual([
-      "New project…Ctrl+N",
-      "Open…Ctrl+O",
-      "Recent projects",
-      "SaveCtrl+S",
-      "Save As…Ctrl+Shift+S",
+      within(tools)
+        .getAllByRole("group")
+        .map((g) => g.getAttribute("aria-label")),
+    ).toEqual(["Project", "Exchange", "Setup", "Exit"]);
+    expect(commandsIn(tools, "Project")).toEqual([
+      "New project…",
+      "Open…",
+      "Save",
+      "Save As…",
       "Recover…",
       "Close project",
-      "Settings…Ctrl+,",
-      "Exit",
+      "Recent projects",
     ]);
+    expect(commandsIn(tools, "Exchange")).toEqual(["Underlay…"]);
+    expect(commandsIn(tools, "Setup")).toEqual(["Project settings", "Settings…"]);
+    const keys = (name: string) =>
+      within(tools).getByRole("button", { name }).getAttribute("aria-keyshortcuts");
+    expect(keys("New project…")).toBe("Control+N");
+    expect(keys("Open…")).toBe("Control+O");
+    expect(keys("Save")).toBe("Control+S");
+    expect(keys("Save As…")).toBe("Control+Shift+S");
+    expect(keys("Settings…")).toBe("Control+,");
     // Settings… opens the Settings window (unit 3.5g-3).
-    fireEvent.click(within(menu).getByRole("menuitem", { name: /Settings/ }));
+    fireEvent.click(within(tools).getByRole("button", { name: "Settings…" }));
     expect(await screen.findByRole("dialog", { name: "Settings" })).toBeInTheDocument();
   });
 
-  it("without a project Save, Save As and Close project are disabled", async () => {
+  it("without a project File is shown; Save, Save As and Close project say why", async () => {
     await renderWith(null);
-    const menu = await openMenu();
-    for (const name of [/^Save\s*Ctrl\+S$/, /Save As/, "Close project"])
-      expect(within(menu).getByRole("menuitem", { name })).toHaveAttribute("data-disabled");
-    expect(within(menu).getByRole("menuitem", { name: /Open/ })).not.toHaveAttribute(
-      "data-disabled",
-    );
+    const tools = screen.getByRole("toolbar", { name: "File tools" });
+    for (const name of ["Save", "Save As…", "Close project"])
+      expect(within(tools).getByRole("button", { name })).toBeDisabled();
+    expect(within(tools).getByRole("button", { name: "Open…" })).toBeEnabled();
+    // Nothing to import into or set up without a project; desktop-only Exit absent in a browser.
+    expect(
+      within(tools)
+        .getAllByRole("group")
+        .map((g) => g.getAttribute("aria-label")),
+    ).toEqual(["Project", "Setup"]);
   });
 
   it("Save writes the project; Save As continues in the new file, which tops Recent", async () => {
     await renderWith(JOB);
-    await chooseFileMenu(/^Save\s*Ctrl\+S$/);
+    await chooseFileMenu("Save");
     await waitFor(() => expect(posts()).toContain("/api/v1/project/save"));
     engine.bridge.chooseNew.mockResolvedValueOnce({ chosen: true, path: COPY, overwrite: false });
     await chooseFileMenu(/Save As/);
@@ -135,11 +157,10 @@ describe("File menu", () => {
 
   it("Recent projects opens one; New project… closes the open one and shows the setup", async () => {
     await renderWith(JOB);
-    const menu = await openMenu();
-    fireEvent.keyDown(within(menu).getByRole("menuitem", { name: "Recent projects" }), {
-      key: "ArrowRight",
+    fireEvent.keyDown(within(fileTools()).getByRole("button", { name: "Recent projects" }), {
+      key: "Enter",
     });
-    const recent = (await screen.findAllByRole("menu")).at(-1) as HTMLElement;
+    const recent = await screen.findByRole("menu");
     fireEvent.click(within(recent).getByRole("menuitem", { name: "Block A" }));
     await waitFor(() => expect(posts().at(-1)).toBe("/api/v1/project/open"));
     await chooseFileMenu(/New project/);

@@ -16,7 +16,7 @@ import {
   recorded,
 } from "../../test/fakeGridsEngine";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
-import { openTab } from "../../test/tabs";
+import { openRibbonTab, openTab } from "../../test/tabs";
 import { useAnalysisStore } from "../analysis/analysisStore";
 import { fitTo, groupTransform } from "../canvas/transform";
 import { resetErrorStore } from "../errors/errorStore";
@@ -279,11 +279,11 @@ describe("the Drawings tab", () => {
     if (other) expect(fills(other.id)).toEqual(["#000000"]);
   });
 
-  it("the Drawings ribbon's Member drawings is live and shows the page", async () => {
+  it("the Detailing ribbon's Member drawings is live and shows the page", async () => {
     await openAt("view-after-design");
     act(() => useLayoutStore.getState().setMainView("reports"));
-    act(() => useLayoutStore.setState({ mainView: "drawings" }));
-    const tools = screen.getByRole("toolbar", { name: "Drawings tools" });
+    openRibbonTab("Detailing");
+    const tools = screen.getByRole("toolbar", { name: "Detailing tools" });
     const button = within(tools).getByRole("button", { name: /Member drawings/ });
     expect(button).toBeEnabled();
     fireEvent.click(button);

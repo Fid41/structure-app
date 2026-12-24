@@ -8,6 +8,7 @@ import { CalcPanelDock } from "./CalcPanelDock";
 import { ProblemsDrawer } from "../validation/ProblemsDrawer";
 import { useValidationStore } from "../validation/validationStore";
 import { ExportPdfModal } from "../quick-beam/ExportPdfModal";
+import { RecoverHost } from "../ribbon/FileTabParts";
 import { QuickBeamForm } from "../quick-beam/QuickBeamForm";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { NoticeBanner } from "../project/NoticeBanner";
@@ -130,6 +131,7 @@ export function AppShell() {
       <LibraryDialog />
       <CombinationsDialog />
       <SettingsDialog />
+      <RecoverHost />
       <UnderlayDialog />
     </div>
   );

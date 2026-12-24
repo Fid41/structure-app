@@ -1,6 +1,7 @@
-// Page tabs under the top bar (ui-context.md §3): Project | Grids | Storeys | Elements |
-// Loads | Soils | Results | Drawings | Reports, then Quick Design: Beam; the storey picker and
-// the model actions sit on the right. When the row is too narrow, first the actions collapse
+// The ribbon tabs under the top bar (spec 28, Figma 21d): File | Home | Grid & Storeys |
+// Columns | Beams | Slabs | Walls | Foundations | Loads | Analysis | Design | Detailing |
+// Reports, then Quick Design: Beam; the storey picker and the model actions sit on the right.
+// A tab chooses the ribbon; the tabs whose tools work on the plan also show it. When the row is too narrow, first the actions collapse
 // to icons with tooltips, then tabs from the end move into a "More" menu: the row never
 // scrolls or overflows.
 import type { LucideIcon } from "lucide-react";
@@ -26,10 +27,9 @@ import { useProjectStore } from "../project/projectStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { useAnalyseActions, type AnalyseAction } from "../analysis/useAnalyseActions";
 import { useValidationStore } from "../validation/validationStore";
-import { FileMenu } from "./FileMenu";
 import { useFontsVersion } from "./useFontsVersion";
 import { useLayoutStore } from "./layoutStore";
-import { NO_PROJECT_REASON, TABS, tabEnabled, tabOf, type TabDef } from "./tabs";
+import { NO_PROJECT_REASON, RIBBON_TABS, ribbonTabEnabled, type RibbonTabDef } from "./tabs";
 
 export const PDF_REASON = "Run a design first";
 export const CHECK_RUNNING_REASON = "The model check is running";
@@ -39,7 +39,7 @@ const QUICK_BEAM = "Quick Design: Beam";
 export function fitOf(level: number): { iconActions: boolean; overflowCount: number } {
   return { iconActions: level >= 1, overflowCount: Math.max(0, level - 1) };
 }
-const MAX_LEVEL = 1 + TABS.length;
+const MAX_LEVEL = 1 + RIBBON_TABS.length;
 
 export function TabBar() {
   const mainView = useLayoutStore((s) => s.mainView);
@@ -65,13 +65,23 @@ export function TabBar() {
   }, [key, level, fit.key]);
 
   const { iconActions, overflowCount } = fitOf(level);
-  const shown = TABS.slice(0, TABS.length - overflowCount);
-  const overflow = TABS.slice(TABS.length - overflowCount);
-  // Without a project the Start screen fills the main area (AppShell) whatever the view, so
-  // no tab is active there; New project's setup form still belongs to Project.
-  const active = projectOpen || mainView === "newProject" ? tabOf(mainView) : null;
+  const shown = RIBBON_TABS.slice(0, RIBBON_TABS.length - overflowCount);
+  const overflow = RIBBON_TABS.slice(RIBBON_TABS.length - overflowCount);
+  const ribbonTab = useLayoutStore((s) => s.ribbonTab);
   const quickActive = mainView === "quickBeam";
-  const open = useCallback((tab: TabDef) => setMainView(tab.view), [setMainView]);
+  // Without a project only File works: its ribbon holds New and Open.
+  const active = quickActive ? null : projectOpen ? ribbonTab : "file";
+  const open = useCallback(
+    (tab: RibbonTabDef) => {
+      useLayoutStore.getState().setRibbonTab(tab.id);
+      // The plan tabs show the plan; the others keep the page, except Quick Design, which
+      // has no ribbon (the plan, or the Start screen without a project, is shown instead).
+      const inQuick = useLayoutStore.getState().mainView === "quickBeam";
+      const view = tab.view ?? (inQuick ? "canvas" : null);
+      if (view !== null && (projectOpen || view === "canvas")) setMainView(view);
+    },
+    [setMainView, projectOpen],
+  );
 
   return (
     <div
@@ -80,15 +90,13 @@ export function TabBar() {
       data-fit-level={level}
       className="flex items-center gap-2 overflow-hidden border-b border-border bg-surface px-2 text-text"
     >
-      <FileMenu />
-      <div role="tablist" aria-label="Pages" className="flex shrink-0 items-stretch">
-        {shown.map((tab, index) => (
+      <div role="tablist" aria-label="Ribbon tabs" className="flex shrink-0 items-stretch">
+        {shown.map((tab) => (
           <TabButton
             key={tab.id}
             tab={tab}
-            index={index}
             active={active === tab.id}
-            enabled={tabEnabled(tab.id, projectOpen)}
+            enabled={ribbonTabEnabled(tab.id, projectOpen)}
             onOpen={open}
           />
         ))}
@@ -116,45 +124,45 @@ export function TabBar() {
 }
 
 interface TabButtonProps {
-  tab: TabDef;
-  index: number;
+  tab: RibbonTabDef;
   active: boolean;
   enabled: boolean;
-  onOpen: (tab: TabDef) => void;
+  onOpen: (tab: RibbonTabDef) => void;
 }
 
-function TabButton({ tab, index, active, enabled, onOpen }: TabButtonProps) {
+function TabButton({ tab, active, enabled, onOpen }: TabButtonProps) {
   const Icon = tab.icon;
+  const file = tab.id === "file";
   const button = (
     <button
       type="button"
       role="tab"
       aria-selected={active}
       aria-disabled={!enabled || undefined}
-      aria-keyshortcuts={`Control+${index + 1}`}
       onClick={() => enabled && onOpen(tab)}
       onDoubleClick={() => enabled && useLayoutStore.getState().toggleRibbon()}
       className={`flex h-9 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm ${
-        active
-          ? "border-accent font-medium text-text"
-          : "border-transparent text-text-muted hover:text-text"
-      } ${enabled ? "" : "cursor-not-allowed opacity-60 hover:text-text-muted"} ${focusRing}`}
+        file
+          ? `mr-1 rounded-t-sm bg-brand-primary font-medium text-text-inverse ${
+              active ? "border-text-inverse" : "border-transparent hover:opacity-90"
+            }`
+          : active
+            ? "border-brand-primary font-medium text-text-primary"
+            : "border-transparent text-text-secondary hover:text-text-primary"
+      } ${enabled ? "" : "cursor-not-allowed opacity-60 hover:text-text-secondary"} ${focusRing}`}
     >
-      <Icon size={14} aria-hidden="true" />
+      {!file && <Icon size={14} aria-hidden="true" />}
       {tab.label}
     </button>
   );
-  const shortcut = `Ctrl+${index + 1}`;
-  return (
-    <Tooltip content={enabled ? shortcut : `${NO_PROJECT_REASON} (${shortcut})`}>{button}</Tooltip>
-  );
+  return enabled ? button : <Tooltip content={NO_PROJECT_REASON}>{button}</Tooltip>;
 }
 
 interface MoreMenuProps {
-  tabs: readonly TabDef[];
+  tabs: readonly RibbonTabDef[];
   active: string | null;
   projectOpen: boolean;
-  onOpen: (tab: TabDef) => void;
+  onOpen: (tab: RibbonTabDef) => void;
 }
 
 function MoreMenu({ tabs, active, projectOpen, onOpen }: MoreMenuProps) {
@@ -180,11 +188,10 @@ function MoreMenu({ tabs, active, projectOpen, onOpen }: MoreMenuProps) {
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
-            const index = TABS.findIndex((t) => t.id === tab.id);
             return (
               <DropdownMenu.Item
                 key={tab.id}
-                disabled={!tabEnabled(tab.id, projectOpen)}
+                disabled={!ribbonTabEnabled(tab.id, projectOpen)}
                 onSelect={() => onOpen(tab)}
                 className={`flex cursor-default items-center gap-2 rounded px-2 py-1 outline-none data-[disabled]:text-text-muted data-[highlighted]:bg-bg ${
                   tab.id === active ? "text-brand-text" : ""
@@ -192,7 +199,6 @@ function MoreMenu({ tabs, active, projectOpen, onOpen }: MoreMenuProps) {
               >
                 <Icon size={14} aria-hidden="true" />
                 <span className="flex-1">{tab.label}</span>
-                <span className="font-mono text-xs text-text-muted">Ctrl+{index + 1}</span>
               </DropdownMenu.Item>
             );
           })}

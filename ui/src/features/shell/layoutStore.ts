@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { ColourMode } from "../view3d/colours";
+import type { RibbonTabId } from "./tabs";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 
 export const LAYOUT_STORAGE_KEY = "ui.layout";
@@ -75,6 +76,8 @@ export interface LayoutState {
   /** Loads tab plan: which loads are drawn (per computer). */
   loadFilter: LoadFilter;
   mainView: MainView;
+  /** The ribbon tab shown (spec 28; session only). */
+  ribbonTab: RibbonTabId;
   dockTab: DockTab;
   /** The user picked Calculations: a new selection keeps it (founder, spec 10 step 2c). */
   calcChosen: boolean;
@@ -91,6 +94,7 @@ export interface LayoutState {
   toggleCalcPanel: () => void;
   openCalcPanel: () => void;
   setMainView: (view: MainView) => void;
+  setRibbonTab: (tab: RibbonTabId) => void;
   setCalcPanelWidth: (width_px: number) => void;
   setSidebarWidth: (width_px: number) => void;
   setBottomDrawerOpen: (open: boolean) => void;
@@ -129,6 +133,7 @@ type LayoutValues = Pick<
   | "splitRatio"
   | "loadFilter"
   | "mainView"
+  | "ribbonTab"
   | "dockTab"
   | "calcChosen"
   | "showSizes"
@@ -166,6 +171,7 @@ export const LAYOUT_DEFAULTS: LayoutValues = {
   splitRatio: SPLIT_DEFAULT_RATIO,
   loadFilter: "all",
   mainView: "canvas",
+  ribbonTab: "home",
   dockTab: "properties",
   calcChosen: false,
   showSizes: true,
@@ -265,6 +271,7 @@ export const useLayoutStore = create<LayoutState>()(
       toggleCalcPanel: () => set((state) => ({ calcPanelOpen: !state.calcPanelOpen })),
       openCalcPanel: () => set({ calcPanelOpen: true, dockTab: "calc" }),
       setMainView: (view) => set({ mainView: view }),
+      setRibbonTab: (tab) => set({ ribbonTab: tab }),
       setCalcPanelWidth: (width_px) => set({ calcPanelWidth_px: clampCalcPanelWidth(width_px) }),
       setSidebarWidth: (width_px) => set({ sidebarWidth_px: clampSidebarWidth(width_px) }),
       setBottomDrawerOpen: (open) => set({ bottomDrawerOpen: open }),

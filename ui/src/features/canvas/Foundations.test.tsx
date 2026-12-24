@@ -96,7 +96,7 @@ async function openPlan(from: string) {
 }
 
 const canvas = () => screen.getByRole("region", { name: "Canvas" });
-const tools = () => screen.getByRole("toolbar", { name: "Elements tools" });
+const tools = () => screen.getByTestId("ribbon");
 const toolStatus = () => screen.getByRole("status", { name: "Tool status" });
 const place = () => within(tools()).getByRole("button", { name: "Place foundation" });
 const properties = () => screen.getByRole("region", { name: "Properties" });

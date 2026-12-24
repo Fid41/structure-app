@@ -101,7 +101,7 @@ export function BeamsPage() {
   );
 }
 
-type ResultsView = "columns" | "beams" | "slabs" | "column_design" | "foundations";
+export type ResultsView = "columns" | "beams" | "slabs" | "column_design" | "foundations";
 
 /** Which Results table is shown (session only). */
 export const useResultsView = create<{

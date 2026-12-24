@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { useProjectStore } from "../project/projectStore";
 import { useLayoutStore } from "./layoutStore";
-import { TABS, tabEnabled } from "./tabs";
+import { PAGES, pageEnabled } from "./tabs";
 
 /** Global layout shortcuts: Ctrl+B toggles the sidebar, Ctrl+J the calc panel, Ctrl+1…Ctrl+9
- * open the page tabs in order (a tab that needs a project does nothing without one). */
+ * open the pages in order and select the ribbon tab that owns each (spec 28; a page that needs
+ * a project does nothing without one). */
 export function useShellShortcuts(): void {
   const toggleSidebar = useLayoutStore((state) => state.toggleSidebar);
   const toggleCalcPanel = useLayoutStore((state) => state.toggleCalcPanel);
@@ -12,9 +13,11 @@ export function useShellShortcuts(): void {
 
   useEffect(() => {
     const actions: Record<string, () => void> = { b: toggleSidebar, j: toggleCalcPanel };
-    TABS.forEach((tab, index) => {
+    PAGES.forEach((page, index) => {
       actions[String(index + 1)] = () => {
-        if (tabEnabled(tab.id, useProjectStore.getState().opened !== null)) setMainView(tab.view);
+        if (!pageEnabled(page, useProjectStore.getState().opened !== null)) return;
+        setMainView(page.view);
+        useLayoutStore.getState().setRibbonTab(page.owner);
       };
     });
 

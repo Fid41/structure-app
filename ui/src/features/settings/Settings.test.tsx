@@ -67,7 +67,7 @@ const pick = (region: HTMLElement, label: string, value: string) =>
   fireEvent.change(within(region).getByLabelText(label), { target: { value } });
 
 describe("opening", () => {
-  it("opens from File → Settings…, Ctrl+, , the gear and the Project ribbon", async () => {
+  it("opens from File → Settings…, Ctrl+, and the gear", async () => {
     reloadAppSettings();
     await renderApp();
     await chooseFileMenu(/Settings/);
@@ -85,7 +85,7 @@ describe("opening", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     openTab("Project");
     fireEvent.click(
-      within(screen.getByRole("toolbar", { name: "Project tools" })).getByRole("button", {
+      within(screen.getByRole("toolbar", { name: "File tools" })).getByRole("button", {
         name: "Settings…",
       }),
     );

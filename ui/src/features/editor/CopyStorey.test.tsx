@@ -21,6 +21,7 @@ import { useSelectionStore } from "../selection/selectionStore";
 import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "../shell/layoutStore";
 import { useEditorStore } from "./editorStore";
+import { ribbonCommand } from "../../test/tabs";
 
 let engine: ReturnType<typeof installCopyStoreyReplay>;
 
@@ -52,8 +53,7 @@ async function openPlan(from: string) {
 }
 
 async function openDialog() {
-  const tools = screen.getByRole("toolbar", { name: "Elements tools" });
-  fireEvent.click(within(tools).getByRole("button", { name: "Copy storey…" }));
+  fireEvent.click(ribbonCommand("Grid & Storeys", "Copy storey…"));
   return screen.findByRole("dialog", { name: "Copy storey" });
 }
 

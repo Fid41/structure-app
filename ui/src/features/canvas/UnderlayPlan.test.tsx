@@ -24,6 +24,7 @@ import { resetPlanGeometry } from "../underlay/planGeometryStore";
 import { planMatrix } from "../underlay/planRender";
 import { resetUnderlayStore, useUnderlayStore } from "../underlay/underlayStore";
 import { useCanvasStore } from "./canvasStore";
+import { openRibbonTab } from "../../test/tabs";
 
 const SIZE = { width: 1000, height: 600 };
 
@@ -136,7 +137,7 @@ const asRecorded = (...names: string[]) =>
     const step = recorded(n, UNDERLAY_STEPS);
     return [step.method, step.route, step.body];
   });
-const tools = () => screen.getByRole("toolbar", { name: "Elements tools" });
+const tools = () => screen.getByTestId("ribbon");
 const underlayGroup = () => within(tools()).getByRole("group", { name: "Underlay" });
 const transform = () => {
   const t = useCanvasStore.getState().transform;
@@ -322,6 +323,7 @@ describe("snapping to the underlay while placing (step 3b)", () => {
 
   it("the ribbon's Snap toggle turns underlay snapping off and is remembered", async () => {
     const { container } = await placing();
+    openRibbonTab("Home");
     const snapButton = within(underlayGroup()).getByRole("button", { name: /^Snap/ });
     expect(snapButton).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(snapButton);

@@ -15,6 +15,7 @@ import { useAppSettingsStore } from "../settings/appSettings";
 import { useValidationStore } from "../validation/validationStore";
 import { useAnalysisStore } from "./analysisStore";
 import { NOTHING_STALE_REASON, RUNNING_REASON } from "./useAnalyseActions";
+import { openRibbonTab } from "../../test/tabs";
 
 let engine: ReturnType<typeof installAnalysisReplay>;
 const WAIT = { timeout: 4000 };
@@ -151,11 +152,11 @@ describe("a design-basis change after a run", () => {
   });
 });
 
-describe("the Results ribbon", () => {
+describe("the Analysis ribbon", () => {
   it("has the same live Analyse and Re-run commands", async () => {
     await openAt("b1");
-    fireEvent.click(screen.getByRole("tab", { name: /^Results/ }));
-    const ribbon = screen.getByRole("toolbar", { name: "Results tools" });
+    openRibbonTab("Analysis");
+    const ribbon = screen.getByRole("toolbar", { name: "Analysis tools" });
     expect(within(ribbon).getByRole("button", { name: /^Analyse/ })).toBeEnabled();
     expect(reasonOf(within(ribbon).getByRole("button", { name: /^Re-run out-of-date/ }))).toBe(
       NOTHING_STALE_REASON,

@@ -1,11 +1,17 @@
-// The ribbon's groups and commands per tab (unit 3.5g-2). Commands call the existing stores
-// and shortcuts' functions; nothing is calculated here. Commands for later specs are shown
-// greyed with the spec that brings them.
+// The ribbon's groups and commands per tab (unit 3.5g-2, regrouped for Ribbon v2, spec 28 /
+// Figma 21d). Commands call the existing stores and shortcuts' functions; nothing is
+// calculated here. Unbuilt tools are not shown at all (spec 28).
 import {
   Activity,
+  ArchiveRestore,
+  FilePlus,
+  FolderOpen,
+  FolderX,
+  LogOut,
+  Save,
+  SaveAll,
   ArrowUpToLine,
   BrickWall,
-  Calculator,
   Columns2,
   Columns3,
   Combine,
@@ -16,7 +22,6 @@ import {
   EyeOff,
   FileDown,
   FileImage,
-  FileText,
   FolderCog,
   Grid2x2,
   Grid3x3,
@@ -61,7 +66,13 @@ import { SELECT_REASON, targetsFor } from "../loads/loadTargets";
 import { useLoadsStore, type LoadKind } from "../loads/loadsStore";
 import { useQuickBeamStore } from "../quick-beam/quickBeamStore";
 import { selectedOfKind, useSelectionStore } from "../selection/selectionStore";
-import { openSettings } from "../shell/fileActions";
+import {
+  newProject,
+  openProject,
+  openSettings,
+  saveProject,
+  saveProjectAs,
+} from "../shell/fileActions";
 import {
   fitsPane,
   LOAD_FILTERS,
@@ -69,7 +80,11 @@ import {
   type LoadFilter,
   type MainView,
 } from "../shell/layoutStore";
-import type { TabId } from "../shell/tabs";
+import type { RibbonTabId } from "../shell/tabs";
+import { quitApp } from "../shell/appWindow";
+import { useProjectStore } from "../project/projectStore";
+import { useResultsView, type ResultsView } from "../results/BeamsPage";
+import { RecentProjects, startRecover } from "./FileTabParts";
 import type { RibbonGroup } from "./Ribbon";
 import type { RibbonCommand } from "./RibbonButton";
 import { FoundationOptions, openUnderlay, WallOptions } from "./ToolOptions";
@@ -79,7 +94,6 @@ import { useAnalyseActions } from "../analysis/useAnalyseActions";
 import { useValidationStore } from "../validation/validationStore";
 import { setUnderlayVisible, useShownUnderlay } from "../underlay/shownUnderlay";
 
-const coming = (spec: string) => `Coming in spec ${spec}`;
 const FILTER_LABEL: Record<LoadFilter, string> = {
   all: "All",
   dead: "Dead",
@@ -98,7 +112,6 @@ const runCheck = () => {
   useLayoutStore.getState().openDrawer("check");
   void useValidationStore.getState().validate();
 };
-const noop = () => undefined;
 
 /** Open a page and put the cursor in the field whose label starts with `label`. */
 export function openField(view: MainView, label: string): void {
@@ -119,12 +132,10 @@ const zoomToFit = () => {
   else useCanvasStore.setState({ fitted: true });
 };
 
-function placeholder(id: string, label: string, icon: RibbonCommand["icon"], spec: string) {
-  return { id, label, icon, disabledReason: coming(spec), run: noop };
-}
-
 /** The groups of one tab, kept current with the stores they read. */
-export function useRibbonGroups(tab: TabId): RibbonGroup[] {
+export function useRibbonGroups(tab: RibbonTabId): RibbonGroup[] {
+  const noProject = useProjectStore((s) => s.opened === null);
+  const busy = useProjectStore((s) => s.busy);
   const tool = useEditorStore((s) => s.tool);
   const chain = useEditorStore((s) => s.chain);
   const setTool = useEditorStore((s) => s.setTool);
@@ -196,14 +207,169 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
     run: () => useEditorStore.getState().setCopyStoreyOpen(true),
   };
 
+  const columns = selectedOfKind(selectedIds, "element").filter((id) =>
+    view?.columns.some((c) => c.id === id),
+  );
+  const elements = selectedOfKind(selectedIds, "element");
+  const gridId = selectedOfKind(selectedIds, "grid")[0];
+  const grid = view?.grids.find((g) => g.id === gridId);
+
+  const select = toolCommand("select", "Select", MousePointer2, "Esc");
+  const rotate: RibbonCommand = {
+    id: "rotate",
+    label: "Rotate 90°",
+    icon: RotateCw,
+    keys: "R",
+    disabledReason: columns.length > 0 ? null : "Select columns to rotate",
+    run: rotateSelectedColumns,
+  };
+  const remove: RibbonCommand = {
+    id: "delete",
+    label: "Delete",
+    icon: Trash2,
+    keys: "Del",
+    disabledReason: elements.length > 0 ? null : "Select elements to delete",
+    run: () => void requestDelete(),
+  };
+  const design: RibbonCommand = {
+    id: "design",
+    label: "Design",
+    icon: DraftingCompass,
+    hint: run.design.hint,
+    disabledReason: run.design.reason,
+    run: run.design.run,
+  };
+  const rerun: RibbonCommand = {
+    id: "rerun",
+    label: "Re-run out-of-date",
+    icon: RefreshCw,
+    hint: run.rerun.hint,
+    disabledReason: run.rerun.reason,
+    run: run.rerun.run,
+  };
+  const drawings: RibbonCommand = {
+    id: "member",
+    label: "Member drawings",
+    icon: PencilRuler,
+    run: show("drawings"),
+  };
+  const underlayCommand: RibbonCommand = {
+    id: "underlay",
+    label: "Underlay…",
+    icon: FileImage,
+    run: openUnderlay,
+  };
+  const loadTypes: RibbonCommand = {
+    id: "types",
+    label: "Load types…",
+    icon: Layers2,
+    disabledReason: loadsReady ? undefined : "Reading the loads…",
+    run: () => useLoadsStore.getState().setDialog("types"),
+  };
+  const table = (id: ResultsView, label: string): RibbonCommand => ({
+    id: `table-${id}`,
+    label,
+    icon: Table2,
+    run: () => {
+      useResultsView.getState().setView(id);
+      useLayoutStore.getState().setMainView("results");
+    },
+  });
+  const options = (kind: "wall" | "foundation"): RibbonGroup[] =>
+    tool !== kind
+      ? []
+      : [
+          {
+            id: "options",
+            label: kind === "wall" ? "Wall options" : "Foundation options",
+            commands: [],
+            content: kind === "wall" ? <WallOptions /> : <FoundationOptions />,
+            noMenu: true,
+          },
+        ];
+  /** Edit and design groups shared by the member tabs; `output` lists the member's table. */
+  const member = (edit: RibbonCommand[], output: RibbonCommand | null): RibbonGroup[] => [
+    { id: "edit", label: "Edit", commands: [...edit, remove, copyStorey] },
+    { id: "design", label: "Design", commands: [design] },
+    {
+      id: "output",
+      label: "Output",
+      commands: [...(output ? [output] : []), drawings, bbs],
+    },
+  ];
+
   switch (tab) {
-    case "project":
+    case "file":
       return [
         {
           id: "project",
           label: "Project",
           commands: [
-            { id: "setup", label: "Setup", icon: FolderCog, run: show("projectSetup") },
+            {
+              id: "new",
+              label: "New project…",
+              icon: FilePlus,
+              keys: "Ctrl+N",
+              disabledReason: busy ? "Busy" : null,
+              run: () => void newProject(),
+            },
+            {
+              id: "open",
+              label: "Open…",
+              icon: FolderOpen,
+              keys: "Ctrl+O",
+              disabledReason: busy ? "Busy" : null,
+              run: openProject,
+            },
+            {
+              id: "save",
+              label: "Save",
+              icon: Save,
+              keys: "Ctrl+S",
+              disabledReason: noProject ? "Open a project first" : busy ? "Busy" : null,
+              run: saveProject,
+            },
+            {
+              id: "save-as",
+              label: "Save As…",
+              icon: SaveAll,
+              keys: "Ctrl+Shift+S",
+              disabledReason: noProject ? "Open a project first" : busy ? "Busy" : null,
+              run: saveProjectAs,
+            },
+            {
+              id: "recover",
+              label: "Recover…",
+              icon: ArchiveRestore,
+              disabledReason: busy ? "Busy" : null,
+              run: startRecover,
+            },
+            {
+              id: "close",
+              label: "Close project",
+              icon: FolderX,
+              disabledReason: noProject ? "No project is open" : busy ? "Busy" : null,
+              run: () => void useProjectStore.getState().closeProject(),
+            },
+          ],
+          content: <RecentProjects />,
+          noMenu: true,
+        },
+        { id: "exchange", label: "Exchange", commands: noProject ? [] : [underlayCommand] },
+        {
+          id: "setup",
+          label: "Setup",
+          commands: [
+            ...(noProject
+              ? []
+              : [
+                  {
+                    id: "setup",
+                    label: "Project settings",
+                    icon: FolderCog,
+                    run: show("projectSetup"),
+                  },
+                ]),
             {
               id: "settings",
               label: "Settings…",
@@ -213,187 +379,22 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
             },
           ],
         },
-        {
-          id: "quick-design",
-          label: "Quick Design",
-          commands: [{ id: "beam", label: "Beam", icon: Calculator, run: show("quickBeam") }],
-        },
-      ];
-    case "grids": {
-      const gridId = selectedOfKind(selectedIds, "grid")[0];
-      const grid = view?.grids.find((g) => g.id === gridId);
-      return [
-        {
-          id: "grid",
-          label: "Grid",
-          commands: [
-            {
-              id: "orthogonal",
-              label: "Orthogonal grid",
-              icon: Grid3x3,
-              run: () => void useGridsStoreysStore.getState().addGrid("orthogonal"),
-            },
-            {
-              id: "skewed",
-              label: "Skewed grid",
-              icon: Diamond,
-              run: () => void useGridsStoreysStore.getState().addGrid("skewed"),
-            },
-          ],
-        },
-        {
-          id: "lines",
-          label: "Lines",
-          commands: [
-            {
-              id: "add-line",
-              label: "Add line",
-              icon: Columns3,
-              run: () => openField("grids", "New X line label"),
-            },
-            { id: "bays", label: "Bays", icon: Rows3, run: () => openField("grids", "X bays") },
-          ],
-        },
-        {
-          id: "view",
-          label: "View",
-          commands: [
-            {
-              id: "visibility",
-              label: grid?.visible === false ? "Show grid" : "Hide grid",
-              icon: Eye,
-              keys: "V",
-              disabledReason: grid ? null : "Select a grid in the model explorer",
-              run: () =>
-                grid && void useGridsStoreysStore.getState().setGridVisible(grid.id, !grid.visible),
-            },
-            { id: "fit", label: "Zoom to fit", icon: Maximize2, keys: "F", run: zoomToFit },
-          ],
-        },
-      ];
-    }
-    case "storeys":
-      return [
-        {
-          id: "storeys",
-          label: "Storeys",
-          commands: [
-            {
-              id: "add",
-              label: "Add storey",
-              icon: ListPlus,
-              run: () => openField("storeys", "New storey name"),
-            },
-            {
-              id: "base",
-              label: "Base level",
-              icon: ArrowUpToLine,
-              run: () => openField("storeys", "Base level"),
-            },
-          ],
-        },
-        { id: "copy", label: "Copy", commands: [copyStorey] },
-      ];
-    case "elements": {
-      const columns = selectedOfKind(selectedIds, "element").filter((id) =>
-        view?.columns.some((c) => c.id === id),
-      );
-      const elements = selectedOfKind(selectedIds, "element");
-      const options =
-        tool === "wall"
-          ? { label: "Wall options", content: <WallOptions /> }
-          : tool === "foundation"
-            ? { label: "Foundation options", content: <FoundationOptions /> }
-            : null;
-      return [
-        {
-          id: "select",
-          label: "Select",
-          commands: [toolCommand("select", "Select", MousePointer2, "Esc")],
-        },
-        {
-          id: "structure",
-          label: "Structure",
-          commands: [
-            toolCommand("column", "Column", Square, "C"),
-            toolCommand("beam", "Beam", Slash, "B"),
-            toolCommand("wall", "Wall", BrickWall, "W"),
-            toolCommand("slab", "Slab", Grid2x2, "S"),
-            {
-              id: "cantilever-slab",
-              label: "Cantilever slab",
-              icon: PanelBottomOpen,
-              hint: "in the Slab tool, point at a beam outside every panel and press Tab",
-              run: () => setTool("slab"),
-            },
-          ],
-        },
-        ...(options
+        ...(window.appWindow
           ? [
               {
-                id: "options",
-                label: options.label,
-                commands: [],
-                content: options.content,
-                noMenu: true,
+                id: "exit",
+                label: "Exit",
+                commands: [{ id: "exit", label: "Exit", icon: LogOut, run: quitApp }],
               },
             ]
           : []),
+      ].filter((g) => g.commands.length > 0 || g.content !== undefined);
+    case "home":
+      return [
         {
-          id: "foundations",
-          label: "Foundations",
-          commands: [toolCommand("foundation", "Foundation", SquareDashedBottom, "Shift+F")],
-        },
-        {
-          id: "modify",
-          label: "Modify",
-          commands: [
-            {
-              id: "rotate",
-              label: "Rotate 90°",
-              icon: RotateCw,
-              keys: "R",
-              disabledReason: columns.length > 0 ? null : "Select columns to rotate",
-              run: rotateSelectedColumns,
-            },
-            {
-              id: "delete",
-              label: "Delete",
-              icon: Trash2,
-              keys: "Del",
-              disabledReason: elements.length > 0 ? null : "Select elements to delete",
-              run: () => void requestDelete(),
-            },
-          ],
-        },
-        {
-          id: "draw",
-          label: "Draw",
-          commands: [
-            {
-              id: "chain",
-              label: "Chain beams",
-              icon: Link2,
-              pressed: chain,
-              hint: "each beam starts at the last end",
-              run: () => setChain(!chain),
-            },
-            {
-              id: "sizes",
-              label: "Show sizes",
-              icon: Ruler,
-              pressed: showSizes,
-              run: () => useLayoutStore.getState().setShowSizes(!showSizes),
-            },
-          ],
-        },
-        {
-          id: "storey",
-          label: "Storey",
-          commands: [
-            copyStorey,
-            { id: "underlay", label: "Underlay…", icon: FileImage, run: openUnderlay },
-          ],
+          id: "import",
+          label: "Import",
+          commands: [underlayCommand],
         },
         ...(underlay
           ? [
@@ -425,6 +426,14 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
             ]
           : []),
         {
+          id: "grid-storeys",
+          label: "Grid & storeys",
+          commands: [
+            { id: "storeys-page", label: "Storeys", icon: Layers2, run: show("storeys") },
+            { id: "grids-page", label: "Grid lines", icon: Grid3x3, run: show("grids") },
+          ],
+        },
+        {
           id: "view",
           label: "View",
           commands: [
@@ -450,23 +459,198 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
               run: () => useLayoutStore.getState().setPlanView("split"),
             },
             { id: "fit", label: "Zoom to fit", icon: Maximize2, keys: "F", run: zoomToFit },
+            {
+              id: "sizes",
+              label: "Show sizes",
+              icon: Ruler,
+              pressed: showSizes,
+              run: () => useLayoutStore.getState().setShowSizes(!showSizes),
+            },
           ],
         },
       ];
-    }
+    case "gridsStoreys":
+      return [
+        {
+          id: "storeys",
+          label: "Storeys",
+          commands: [
+            { id: "storey-table", label: "Storey table", icon: Layers2, run: show("storeys") },
+            {
+              id: "add",
+              label: "Add storey",
+              icon: ListPlus,
+              run: () => openField("storeys", "New storey name"),
+            },
+            {
+              id: "base",
+              label: "Base level",
+              icon: ArrowUpToLine,
+              run: () => openField("storeys", "Base level"),
+            },
+            copyStorey,
+          ],
+        },
+        {
+          id: "grid",
+          label: "Grid",
+          commands: [
+            { id: "grid-lines", label: "Grid lines", icon: Grid3x3, run: show("grids") },
+            {
+              id: "orthogonal",
+              label: "Orthogonal grid",
+              icon: Grid3x3,
+              run: () => void useGridsStoreysStore.getState().addGrid("orthogonal"),
+            },
+            {
+              id: "skewed",
+              label: "Skewed grid",
+              icon: Diamond,
+              run: () => void useGridsStoreysStore.getState().addGrid("skewed"),
+            },
+            {
+              id: "add-line",
+              label: "Add line",
+              icon: Columns3,
+              run: () => openField("grids", "New X line label"),
+            },
+            { id: "bays", label: "Bays", icon: Rows3, run: () => openField("grids", "X bays") },
+            {
+              id: "visibility",
+              label: grid?.visible === false ? "Show grid" : "Hide grid",
+              icon: Eye,
+              keys: "V",
+              disabledReason: grid ? null : "Select a grid in the model explorer",
+              run: () =>
+                grid && void useGridsStoreysStore.getState().setGridVisible(grid.id, !grid.visible),
+            },
+          ],
+        },
+      ];
+    case "columns":
+      return [
+        {
+          id: "create",
+          label: "Create",
+          commands: [select, toolCommand("column", "Column", Square, "C")],
+        },
+        ...member([rotate], table("column_design", "Columns table")),
+      ];
+    case "beams":
+      return [
+        {
+          id: "create",
+          label: "Create",
+          commands: [
+            select,
+            toolCommand("beam", "Beam", Slash, "B"),
+            {
+              id: "chain",
+              label: "Chain beams",
+              icon: Link2,
+              pressed: chain,
+              hint: "each beam starts at the last end",
+              run: () => setChain(!chain),
+            },
+            {
+              id: "cantilever",
+              label: "Cantilever",
+              icon: PanelBottomOpen,
+              hint: "in the Beam tool, after the start point press Tab and type the length",
+              run: () => setTool("beam"),
+            },
+          ],
+        },
+        {
+          id: "loads",
+          label: "Supports & loads",
+          commands: [
+            loadCommand("line", "Line load…", Minus),
+            loadCommand("point", "Point load…", Spline),
+          ],
+        },
+        ...member([], table("beams", "Beams table")),
+      ];
+    case "slabs":
+      return [
+        {
+          id: "create",
+          label: "Create",
+          commands: [
+            select,
+            toolCommand("slab", "Slab", Grid2x2, "S"),
+            {
+              id: "cantilever-slab",
+              label: "Cantilever slab",
+              icon: PanelBottomOpen,
+              hint: "in the Slab tool, point at a beam outside every panel and press Tab",
+              run: () => setTool("slab"),
+            },
+          ],
+        },
+        ...member([], table("slabs", "Slabs table")),
+      ];
+    case "walls":
+      return [
+        {
+          id: "create",
+          label: "Create",
+          commands: [select, toolCommand("wall", "Wall", BrickWall, "W")],
+        },
+        ...options("wall"),
+        { id: "edit", label: "Edit", commands: [remove, copyStorey] },
+      ];
+    case "foundations":
+      return [
+        {
+          id: "create",
+          label: "Create",
+          commands: [
+            select,
+            toolCommand("foundation", "Foundation", SquareDashedBottom, "Shift+F"),
+          ],
+        },
+        ...options("foundation"),
+        {
+          id: "soil",
+          label: "Soil",
+          commands: [
+            { id: "soils-page", label: "Soil profiles", icon: Mountain, run: show("soils") },
+            {
+              id: "add-soil",
+              label: "Add soil profile",
+              icon: Mountain,
+              run: () => openField("soils", "Name"),
+            },
+          ],
+        },
+        { id: "design", label: "Design", commands: [design] },
+        {
+          id: "output",
+          label: "Output",
+          commands: [table("foundations", "Foundations table"), drawings, bbs],
+        },
+      ];
     case "loads":
       return [
         {
-          id: "loads",
-          label: "Loads",
+          id: "cases",
+          label: "Cases",
           commands: [
+            loadTypes,
             {
-              id: "types",
-              label: "Load types…",
-              icon: Layers2,
+              id: "library",
+              label: "Library…",
+              icon: Library,
               disabledReason: loadsReady ? undefined : "Reading the loads…",
-              run: () => useLoadsStore.getState().setDialog("types"),
+              run: () => useLoadsStore.getState().setDialog("library"),
             },
+          ],
+        },
+        {
+          id: "assign",
+          label: "Assign",
+          commands: [
             loadCommand("area", "Area load…", Weight),
             loadCommand("line", "Line load…", Minus),
             loadCommand("point", "Point load…", Spline),
@@ -486,16 +670,9 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
           })),
         },
         {
-          id: "library",
-          label: "Library",
+          id: "check",
+          label: "Check",
           commands: [
-            {
-              id: "library",
-              label: "Library…",
-              icon: Library,
-              disabledReason: loadsReady ? undefined : "Reading the loads…",
-              run: () => useLoadsStore.getState().setDialog("library"),
-            },
             {
               id: "combinations",
               label: "Combinations",
@@ -503,25 +680,11 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
               disabledReason: loadsReady ? undefined : "Reading the loads…",
               run: () => useLoadsStore.getState().setDialog("combinations"),
             },
+            table("columns", "Column loads"),
           ],
         },
       ];
-    case "soils":
-      return [
-        {
-          id: "soils",
-          label: "Soil profiles",
-          commands: [
-            {
-              id: "add-soil",
-              label: "Add soil profile",
-              icon: Mountain,
-              run: () => openField("soils", "Name"),
-            },
-          ],
-        },
-      ];
-    case "results":
+    case "analysis":
       return [
         {
           id: "run",
@@ -543,53 +706,46 @@ export function useRibbonGroups(tab: TabId): RibbonGroup[] {
               disabledReason: run.analyse.reason,
               run: run.analyse.run,
             },
+            rerun,
+          ],
+        },
+        { id: "results", label: "Results", commands: [table("columns", "Column loads")] },
+      ];
+    case "design":
+      return [
+        { id: "run", label: "Run", commands: [design, rerun] },
+        {
+          id: "settings",
+          label: "Settings",
+          commands: [
             {
-              id: "design",
-              label: "Design",
-              icon: DraftingCompass,
-              hint: run.design.hint,
-              disabledReason: run.design.reason,
-              run: run.design.run,
+              id: "project-settings",
+              label: "Project settings",
+              icon: FolderCog,
+              run: show("projectSetup"),
             },
-            {
-              id: "rerun",
-              label: "Re-run out-of-date",
-              icon: RefreshCw,
-              hint: run.rerun.hint,
-              disabledReason: run.rerun.reason,
-              run: run.rerun.run,
-            },
-            { ...pdf, label: "PDF" },
           ],
         },
         {
-          id: "table",
-          label: "Table",
-          commands: [placeholder("results-table", "Results table", Table2, "23")],
+          id: "review",
+          label: "Review",
+          commands: [
+            table("beams", "Beams table"),
+            table("slabs", "Slabs table"),
+            table("column_design", "Columns table"),
+            table("foundations", "Foundations table"),
+          ],
         },
       ];
-    case "drawings":
+    case "detailing":
       return [
-        {
-          id: "drawings",
-          label: "Drawings",
-          commands: [
-            { id: "member", label: "Member drawings", icon: PencilRuler, run: show("drawings") },
-          ],
-        },
-        {
-          id: "schedules",
-          label: "Schedules",
-          commands: [bbs],
-        },
+        { id: "details", label: "Details", commands: [drawings] },
+        { id: "bars", label: "Bars", commands: [bbs] },
       ];
     case "reports":
       return [
-        {
-          id: "reports",
-          label: "Reports",
-          commands: [bbs, placeholder("builder", "Report builder", FileText, "24"), pdf],
-        },
+        { id: "report", label: "Report", commands: [bbs] },
+        { id: "export", label: "Export", commands: [pdf] },
       ];
   }
   return [];

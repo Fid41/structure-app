@@ -84,7 +84,7 @@ async function openPlan(from: string) {
 }
 
 const canvas = () => screen.getByRole("region", { name: "Canvas" });
-const tools = () => screen.getByRole("toolbar", { name: "Elements tools" });
+const tools = () => screen.getByTestId("ribbon");
 const properties = () => screen.getByRole("region", { name: "Properties" });
 const readout = () => screen.getByLabelText("Cursor position");
 

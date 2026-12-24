@@ -5,18 +5,44 @@ import { AppProviders } from "../../test/AppProviders";
 import { resetProjectStore, useProjectStore } from "../project/projectStore";
 import { LAYOUT_DEFAULTS, useLayoutStore } from "./layoutStore";
 import { TabBar, fitOf } from "./TabBar";
-import { TABS } from "./tabs";
+import { PAGES, RIBBON_TABS } from "./tabs";
 import { useShellShortcuts } from "./useShellShortcuts";
 
 const LABELS = [
-  "Project",
-  "Grids",
-  "Storeys",
-  "Elements",
+  "File",
+  "Home",
+  "Grid & Storeys",
+  "Columns",
+  "Beams",
+  "Slabs",
+  "Walls",
+  "Foundations",
   "Loads",
-  "Soils",
-  "Results",
-  "Drawings",
+  "Analysis",
+  "Design",
+  "Detailing",
+  "Reports",
+];
+const PAGE_VIEWS = [
+  "projectSetup",
+  "grids",
+  "storeys",
+  "canvas",
+  "loads",
+  "soils",
+  "results",
+  "drawings",
+  "reports",
+];
+const PAGE_OWNERS = [
+  "File",
+  "Grid & Storeys",
+  "Grid & Storeys",
+  "Home",
+  "Loads",
+  "Foundations",
+  "Analysis",
+  "Detailing",
   "Reports",
 ];
 
@@ -33,7 +59,7 @@ function Harness() {
   return <TabBar />;
 }
 
-const tablist = () => screen.getByRole("tablist", { name: "Pages" });
+const tablist = () => screen.getByRole("tablist", { name: "Ribbon tabs" });
 const tab = (name: string) => within(tablist()).getByRole("tab", { name });
 const ctrl = (key: string) => fireEvent.keyDown(window, { key, ctrlKey: true });
 
@@ -43,7 +69,7 @@ beforeEach(() => {
 });
 
 describe("tab bar", () => {
-  it("lists the pages in order, then Quick Design: Beam, the storey picker and the actions", () => {
+  it("lists the ribbon tabs in order, then Quick Design: Beam, the storey picker and the actions", () => {
     openProject();
     render(<Harness />, { wrapper: AppProviders });
     expect(
@@ -51,7 +77,9 @@ describe("tab bar", () => {
         .getAllByRole("tab")
         .map((t) => t.textContent),
     ).toEqual(LABELS);
-    expect(TABS.map((t) => t.label)).toEqual(LABELS);
+    expect(RIBBON_TABS.map((t) => t.label)).toEqual(LABELS);
+    // File keeps its filled brand look at the start of the row
+    expect(tab("File").className).toContain("bg-brand-primary");
     expect(screen.getByRole("button", { name: "Quick Design: Beam" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Storey" })).toBeInTheDocument();
     const actions = screen.getByRole("toolbar", { name: "Model actions" });
@@ -62,54 +90,58 @@ describe("tab bar", () => {
     ).toEqual(["Validate", "Analyse", "Re-run out-of-date", "Design", "PDF"]);
   });
 
-  it("a tab click shows its page and highlights it; Elements is the canvas", () => {
+  it("a tab click chooses the ribbon; the plan tabs show the plan, the others keep the page", () => {
     openProject();
+    useLayoutStore.setState({ mainView: "grids" });
     render(<Harness />, { wrapper: AppProviders });
-    const views = ["projectSetup", "grids", "storeys", "canvas", "loads", "soils"];
-    LABELS.slice(0, views.length).forEach((label, index) => {
+    const shows: Record<string, string> = {
+      Home: "canvas",
+      Columns: "canvas",
+      Beams: "canvas",
+      Slabs: "canvas",
+      Walls: "canvas",
+      Foundations: "canvas",
+      Loads: "loads",
+    };
+    for (const label of LABELS) {
+      useLayoutStore.setState({ mainView: "grids" });
       fireEvent.click(tab(label));
-      expect(useLayoutStore.getState().mainView).toBe(views[index]);
+      expect(useLayoutStore.getState().mainView, label).toBe(shows[label] ?? "grids");
       expect(tab(label)).toHaveAttribute("aria-selected", "true");
       for (const other of LABELS.filter((l) => l !== label)) {
         expect(tab(other)).toHaveAttribute("aria-selected", "false");
       }
-    });
-    expect(tab("Soils").className).toContain("border-accent");
-    expect(tab("Grids").className).not.toContain("border-accent");
+    }
+    expect(tab("Reports").className).toContain("border-brand-primary");
+    expect(tab("Home").className).not.toContain("border-brand-primary");
+    // From Quick Design (no ribbon there) any tab brings the plan back.
+    useLayoutStore.setState({ mainView: "quickBeam" });
+    fireEvent.click(tab("Analysis"));
+    expect(useLayoutStore.getState().mainView).toBe("canvas");
   });
 
-  it("Ctrl+1…Ctrl+9 switch tabs in order", () => {
+  it("Ctrl+1…Ctrl+9 open the same pages as before and select each page's tab", () => {
     openProject();
     render(<Harness />, { wrapper: AppProviders });
-    const expected = [
-      "projectSetup",
-      "grids",
-      "storeys",
-      "canvas",
-      "loads",
-      "soils",
-      "results",
-      "drawings",
-      "reports",
-    ];
-    expected.forEach((view, index) => {
+    expect(PAGES.map((p) => p.view)).toEqual(PAGE_VIEWS);
+    PAGE_VIEWS.forEach((view, index) => {
       act(() => ctrl(String(index + 1)));
       expect(useLayoutStore.getState().mainView).toBe(view);
-      expect(tab(LABELS[index] ?? "")).toHaveAttribute("aria-selected", "true");
+      expect(tab(PAGE_OWNERS[index] ?? "")).toHaveAttribute("aria-selected", "true");
     });
-    expect(tab("Grids")).toHaveAttribute("aria-keyshortcuts", "Control+2");
     // Other Ctrl shortcuts are unchanged.
     act(() => ctrl("b"));
     expect(useLayoutStore.getState().sidebarCollapsed).toBe(true);
   });
 
-  it("without a project only Project and Quick Design work", () => {
+  it("without a project only File and Quick Design work; File is the tab shown", () => {
     render(<Harness />, { wrapper: AppProviders });
-    expect(tab("Project")).not.toHaveAttribute("aria-disabled");
+    expect(tab("File")).not.toHaveAttribute("aria-disabled");
+    expect(tab("File")).toHaveAttribute("aria-selected", "true");
     for (const label of LABELS.slice(1)) {
       expect(tab(label)).toHaveAttribute("aria-disabled", "true");
     }
-    fireEvent.click(tab("Grids"));
+    fireEvent.click(tab("Columns"));
     act(() => ctrl("6"));
     expect(useLayoutStore.getState().mainView).toBe("canvas");
     act(() => ctrl("1"));
@@ -121,26 +153,6 @@ describe("tab bar", () => {
       "page",
     );
     expect(within(tablist()).queryAllByRole("tab", { selected: true })).toHaveLength(0);
-  });
-
-  it("no tab is active on the Start screen, whatever the last view (fix from 3.5f)", () => {
-    for (const view of ["canvas", "projectSetup", "grids", "soils"] as const) {
-      useLayoutStore.setState({ mainView: view });
-      const { unmount } = render(<Harness />, { wrapper: AppProviders });
-      expect(within(tablist()).queryAllByRole("tab", { selected: true })).toHaveLength(0);
-      unmount();
-    }
-    // With a project open the same view's tab is active again.
-    openProject();
-    useLayoutStore.setState({ mainView: "canvas" });
-    render(<Harness />, { wrapper: AppProviders });
-    expect(tab("Elements")).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("New project highlights the Project tab", () => {
-    useLayoutStore.setState({ mainView: "newProject" });
-    render(<Harness />, { wrapper: AppProviders });
-    expect(tab("Project")).toHaveAttribute("aria-selected", "true");
   });
 });
 
@@ -183,23 +195,23 @@ describe("tab bar fitting", () => {
 
   const bar = () => screen.getByTestId("tab-bar");
 
-  it("a wide row (1920) shows every tab and the action labels", () => {
-    width = 1920;
+  it("a wide row (2100) shows every tab and the action labels", () => {
+    width = 2100; // 400 + 13 × 95 + 420 = 2055
     openProject();
     render(<Harness />, { wrapper: AppProviders });
     expect(bar()).toHaveAttribute("data-fit-level", "0");
-    expect(within(tablist()).getAllByRole("tab")).toHaveLength(9);
+    expect(within(tablist()).getAllByRole("tab")).toHaveLength(13);
     expect(screen.getByRole("button", { name: "Validate" })).toHaveTextContent("Validate");
     expect(screen.queryByRole("button", { name: "More" })).toBeNull();
     expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
   });
 
   it("a narrower row first turns the actions into icons that keep their names", async () => {
-    width = 1500; // 400 + 855 + 420 = 1675 too wide; with icons 1455 fits
+    width = 1920; // 400 + 1235 + 420 = 2055 too wide; with icons 1835 fits
     openProject();
     render(<Harness />, { wrapper: AppProviders });
     expect(bar()).toHaveAttribute("data-fit-level", "1");
-    expect(within(tablist()).getAllByRole("tab")).toHaveLength(9);
+    expect(within(tablist()).getAllByRole("tab")).toHaveLength(13);
     expect(screen.getByRole("button", { name: "Validate" })).toHaveTextContent("");
     const design = screen.getByRole("button", { name: "Design" });
     expect(design).toHaveTextContent("");
@@ -212,10 +224,10 @@ describe("tab bar fitting", () => {
   });
 
   it("at 1366 the last tabs move into More, which opens them", async () => {
-    width = 1366; // icons and 9 tabs 1455; 8 tabs + More 1430; 7 tabs + More 1335 fits
+    width = 1366; // icons + More 670; 7 tabs (665) fit, 8 (760) do not
     openProject();
     render(<Harness />, { wrapper: AppProviders });
-    expect(bar()).toHaveAttribute("data-fit-level", "3");
+    expect(bar()).toHaveAttribute("data-fit-level", "7");
     expect(
       within(tablist())
         .getAllByRole("tab")
@@ -229,20 +241,22 @@ describe("tab bar fitting", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((m) => m.textContent),
-    ).toEqual(["DrawingsCtrl+8", "ReportsCtrl+9"]);
-    fireEvent.click(within(menu).getByRole("menuitem", { name: /Reports/ }));
-    expect(useLayoutStore.getState().mainView).toBe("reports");
-    // A page under More marks More as the active place.
+    ).toEqual(LABELS.slice(7));
+    fireEvent.click(within(menu).getByRole("menuitem", { name: /Loads/ }));
+    expect(useLayoutStore.getState().ribbonTab).toBe("loads");
+    expect(useLayoutStore.getState().mainView).toBe("loads");
+    // A tab under More marks More as the active place.
     expect(screen.getByRole("button", { name: "More" }).className).toContain("border-accent");
   });
 
-  it("a 1915 px window at 125 % (1532 CSS px): no tab folds, only the actions turn to icons", () => {
+  it("a 1915 px window at 125 % (1532 CSS px): actions as icons, the last 4 tabs under More", () => {
     width = Math.round(1915 / 1.25);
     openProject();
     render(<Harness />, { wrapper: AppProviders });
-    expect(bar()).toHaveAttribute("data-fit-level", "1");
+    // 400 + 9 × 95 + 200 + 70 = 1525 ≤ 1532
+    expect(bar()).toHaveAttribute("data-fit-level", "5");
     expect(within(tablist()).getAllByRole("tab")).toHaveLength(9);
-    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+    expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
   });
 
   it("a 1915 px window at 150 % (1277 CSS px): folds only as many tabs as it must", () => {
@@ -250,29 +264,28 @@ describe("tab bar fitting", () => {
     openProject();
     render(<Harness />, { wrapper: AppProviders });
     // 400 + 6 × 95 + 200 + 70 = 1240 ≤ 1277; one more tab (1335) would not fit.
-    expect(bar()).toHaveAttribute("data-fit-level", "4");
+    expect(bar()).toHaveAttribute("data-fit-level", "8");
     expect(within(tablist()).getAllByRole("tab")).toHaveLength(6);
     expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
     expect(bar().scrollWidth + 95).toBeGreaterThan(bar().clientWidth);
   });
 
   it("fits again when the web font has loaded (no extra fold left from the fallback font)", async () => {
-    // A cold start: measured with the wider fallback font, so Drawings and Reports fold.
+    // A cold start: measured with the wider fallback font, so the actions turn to icons.
     const fonts = Object.assign(new EventTarget(), { ready: new Promise<never>(() => undefined) });
     Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
-    width = 1532;
+    width = 2100;
     fontScale = 1.1;
     openProject();
     render(<Harness />, { wrapper: AppProviders });
-    expect(Number(bar().dataset.fitLevel)).toBeGreaterThan(1);
-    expect(screen.getByRole("button", { name: "More" })).toBeInTheDocument();
+    expect(Number(bar().dataset.fitLevel)).toBeGreaterThan(0);
     // Inter arrives: the row is measured again from the start.
     fontScale = 1;
     act(() => {
       fonts.dispatchEvent(new Event("loadingdone"));
     });
-    expect(bar()).toHaveAttribute("data-fit-level", "1");
-    expect(within(tablist()).getAllByRole("tab")).toHaveLength(9);
+    expect(bar()).toHaveAttribute("data-fit-level", "0");
+    expect(within(tablist()).getAllByRole("tab")).toHaveLength(13);
     expect(screen.queryByRole("button", { name: "More" })).toBeNull();
     Reflect.deleteProperty(document, "fonts");
     fontScale = 1;

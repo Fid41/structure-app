@@ -1,17 +1,19 @@
 // The ribbon under the tab row (unit 3.5g-2, Revit/AutoCAD style): the active tab's
 // commands in labelled groups. It never overflows: while the row is too narrow, groups from
 // the right first switch to small icons, then turn into one dropdown button each (a group
-// marked `noMenu`, the tool options, never does). Hidden on the Start screen and Quick Design
-// (no tab is active) and while minimised (double-click a tab).
+// marked `noMenu`, the tool options, never does). The tab is the chosen ribbon tab (spec 28;
+// File while no project is open); hidden in Quick Design and while minimised (double-click a
+// tab).
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { IconButton } from "../../components/IconButton";
 import { focusRing } from "../../components/styles";
 import { useElementSize } from "../canvas/useElementSize";
 import { useProjectStore } from "../project/projectStore";
 import { useLayoutStore } from "../shell/layoutStore";
-import { TABS, tabOf, type TabDef } from "../shell/tabs";
+import { useEditorStore, type Tool } from "../editor/editorStore";
+import { MEMBER_TABS, RIBBON_TABS, type RibbonTabDef, type RibbonTabId } from "../shell/tabs";
 import { useFontsVersion } from "../shell/useFontsVersion";
 import { RibbonButton, tooltipText, type RibbonCommand } from "./RibbonButton";
 import { useRibbonGroups } from "./ribbonTabs";
@@ -48,17 +50,38 @@ export function ribbonLevels(groups: readonly RibbonGroup[]): number {
   );
 }
 
+/** The member tab of each placement tool. */
+const TOOL_TAB: Partial<Record<Tool, RibbonTabId>> = {
+  column: "columns",
+  beam: "beams",
+  slab: "slabs",
+  wall: "walls",
+  foundation: "foundations",
+};
+
+/** Picking a tool (key or button) shows its member tab, where its options are (spec 28),
+ * only from Home or a member tab (the contextual-tab rule, founder). */
+function useToolTab(): void {
+  const tool = useEditorStore((s) => s.tool);
+  useEffect(() => {
+    const target = TOOL_TAB[tool];
+    const { ribbonTab, setRibbonTab } = useLayoutStore.getState();
+    if (target && (ribbonTab === "home" || MEMBER_TABS.includes(ribbonTab))) setRibbonTab(target);
+  }, [tool]);
+}
+
 export function Ribbon() {
+  useToolTab();
   const mainView = useLayoutStore((s) => s.mainView);
   const minimised = useLayoutStore((s) => s.ribbonMinimised);
   const projectOpen = useProjectStore((s) => s.opened !== null);
-  const id = projectOpen ? tabOf(mainView) : null;
-  const tab = TABS.find((t) => t.id === id);
-  if (tab === undefined || minimised) return null;
+  const ribbonTab = useLayoutStore((s) => s.ribbonTab);
+  const tab = RIBBON_TABS.find((t) => t.id === (projectOpen ? ribbonTab : "file"));
+  if (tab === undefined || minimised || mainView === "quickBeam") return null;
   return <RibbonStrip tab={tab} />;
 }
 
-function RibbonStrip({ tab }: { tab: TabDef }) {
+function RibbonStrip({ tab }: { tab: RibbonTabDef }) {
   const groups = useRibbonGroups(tab.id);
   const toggleRibbon = useLayoutStore((s) => s.toggleRibbon);
   const rowRef = useRef<HTMLDivElement>(null);

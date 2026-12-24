@@ -1,11 +1,12 @@
-// The ribbon (unit 3.5g-2): each tab's groups and commands, the Elements tools, disabled
-// reasons, page commands, hiding and minimising, and fitting at 1366 / 1920 px.
+// The ribbon (unit 3.5g-2, regrouped in spec 28): each tab's groups and commands, the tool
+// tabs, disabled reasons, page commands, hiding and minimising, fitting, the before/after
+// command inventory and the hidden (unbuilt) tools.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppProviders } from "../../test/AppProviders";
 import { RECORDED_PATH, installPlacementReplay } from "../../test/fakeGridsEngine";
 import { installFakeProjectEngine, uninstallFakeProjectEngine } from "../../test/fakeProjectEngine";
-import { openTab } from "../../test/tabs";
+import { openRibbonTab } from "../../test/tabs";
 import { useCanvasStore } from "../canvas/canvasStore";
 import { useEditorStore } from "../editor/editorStore";
 import { resetErrorStore } from "../errors/errorStore";
@@ -16,6 +17,8 @@ import { useSelectionStore } from "../selection/selectionStore";
 import { useValidationStore } from "../validation/validationStore";
 import { AppShell } from "../shell/AppShell";
 import { LAYOUT_DEFAULTS, LAYOUT_STORAGE_KEY, useLayoutStore } from "../shell/layoutStore";
+import { RIBBON_TABS } from "../shell/tabs";
+import { useResultsView } from "../results/BeamsPage";
 import { groupModes, ribbonLevels, type RibbonGroup } from "./Ribbon";
 
 beforeEach(() => {
@@ -59,116 +62,122 @@ describe("ribbon groups", () => {
   it("each tab's ribbon is named after it and holds its groups", async () => {
     await openApp();
     const expected: Record<string, string[]> = {
-      Project: ["Project", "Quick Design"],
-      Grids: ["Grid", "Lines", "View"],
-      Storeys: ["Storeys", "Copy"],
-      Elements: ["Select", "Structure", "Foundations", "Modify", "Draw", "Storey", "View"],
-      Loads: ["Loads", "Show loads", "Library"],
-      Soils: ["Soil profiles"],
-      Results: ["Run", "Table"],
-      Drawings: ["Drawings", "Schedules"],
-      Reports: ["Reports"],
+      File: ["Project", "Exchange", "Setup"],
+      Home: ["Import", "Grid & storeys", "View"],
+      "Grid & Storeys": ["Storeys", "Grid"],
+      Columns: ["Create", "Edit", "Design", "Output"],
+      Beams: ["Create", "Supports & loads", "Edit", "Design", "Output"],
+      Slabs: ["Create", "Edit", "Design", "Output"],
+      Walls: ["Create", "Edit"],
+      Foundations: ["Create", "Soil", "Design", "Output"],
+      Loads: ["Cases", "Assign", "Show loads", "Check"],
+      Analysis: ["Run", "Results"],
+      Design: ["Run", "Settings", "Review"],
+      Detailing: ["Details", "Bars"],
+      Reports: ["Report", "Export"],
     };
     for (const [tab, groups] of Object.entries(expected)) {
-      openTab(tab);
-      expect(groupsOf(tab)).toEqual(groups);
+      openRibbonTab(tab);
+      expect(groupsOf(tab), tab).toEqual(groups);
     }
   });
 
-  it("Elements: commands in order; options after Structure only with the wall or foundation tool", async () => {
+  it("member tabs: create, edit, design and output; tool options after Create with the tool", async () => {
     await openApp();
-    expect(commandsOf("Elements", "Structure")).toEqual([
-      "Column",
-      "Beam",
-      "Wall",
-      "Slab",
-      "Cantilever slab",
+    openRibbonTab("Columns");
+    expect(commandsOf("Columns", "Create")).toEqual(["Select", "Column"]);
+    expect(commandsOf("Columns", "Edit")).toEqual(["Rotate 90°", "Delete", "Copy storey…"]);
+    expect(commandsOf("Columns", "Output")).toEqual([
+      "Columns table",
+      "Member drawings",
+      "Bar bending schedule",
     ]);
-    expect(commandsOf("Elements", "View")).toEqual(["2D", "3D", "Split", "Zoom to fit"]);
-    expect(commandsOf("Elements", "Storey")).toEqual(["Copy storey…", "Underlay…"]);
-    fireEvent.click(button("Elements", "Wall"));
+    openRibbonTab("Beams");
+    expect(commandsOf("Beams", "Create")).toEqual(["Select", "Beam", "Chain beams", "Cantilever"]);
+    expect(commandsOf("Beams", "Supports & loads")).toEqual(["Line load…", "Point load…"]);
+    openRibbonTab("Walls");
+    fireEvent.click(button("Walls", "Wall"));
     expect(useEditorStore.getState().tool).toBe("wall");
-    expect(groupsOf("Elements")).toEqual([
-      "Select",
-      "Structure",
-      "Wall options",
-      "Foundations",
-      "Modify",
-      "Draw",
-      "Storey",
-      "View",
-    ]);
-    expect(
-      within(ribbon("Elements")).getByRole("combobox", { name: "Wall to storey" }),
-    ).toBeVisible();
-    fireEvent.click(button("Elements", "Foundation"));
-    expect(groupsOf("Elements")[2]).toBe("Foundation options");
-    fireEvent.click(button("Elements", "Select"));
-    expect(groupsOf("Elements")).not.toContain("Foundation options");
+    expect(groupsOf("Walls")).toEqual(["Create", "Wall options", "Edit"]);
+    expect(within(ribbon("Walls")).getByRole("combobox", { name: "Wall to storey" })).toBeVisible();
+    openRibbonTab("Foundations");
+    fireEvent.click(button("Foundations", "Foundation"));
+    expect(groupsOf("Foundations")[1]).toBe("Foundation options");
+    fireEvent.click(button("Foundations", "Select"));
+    expect(groupsOf("Foundations")).not.toContain("Foundation options");
   });
 
-  it("tool buttons set the tool and show it pressed; keys still work", async () => {
+  it("a tool picked by key or button shows its tab (from Home or a member tab only)", async () => {
     await openApp();
-    fireEvent.click(button("Elements", "Column"));
-    expect(useEditorStore.getState().tool).toBe("column");
-    expect(button("Elements", "Column")).toHaveAttribute("aria-pressed", "true");
+    expect(ribbon("Home")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "c" });
+    expect(button("Columns", "Column")).toHaveAttribute("aria-pressed", "true");
     fireEvent.keyDown(window, { key: "b" });
-    expect(button("Elements", "Beam")).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(button("Elements", "Cantilever slab"));
-    expect(useEditorStore.getState().tool).toBe("slab");
-    fireEvent.click(button("Elements", "Chain beams"));
+    expect(button("Beams", "Beam")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Beams", "Chain beams"));
     expect(useEditorStore.getState().chain).toBe(false);
+    fireEvent.keyDown(window, { key: "w" });
+    expect(ribbon("Walls")).toBeInTheDocument();
+    // Loads (not Home nor a member tab) stays where the user put it.
+    fireEvent.keyDown(window, { key: "Escape" });
+    openRibbonTab("Loads");
+    fireEvent.keyDown(window, { key: "s" });
+    expect(useEditorStore.getState().tool).toBe("slab");
+    expect(ribbon("Loads")).toBeInTheDocument();
   });
 
-  it("unavailable commands say why: Rotate and Delete need a selection; 3D and Split are live", async () => {
+  it("unavailable commands say why: Rotate and Delete need a selection; Calc sheet PDF a result", async () => {
     await openApp("column-c1");
-    const rotate = button("Elements", "Rotate 90°");
+    openRibbonTab("Columns");
+    const rotate = button("Columns", "Rotate 90°");
     expect(rotate).toBeDisabled();
     expect(reasonOf(rotate)).toBe("Select columns to rotate");
-    expect(reasonOf(button("Elements", "Delete"))).toBe("Select elements to delete");
-    expect(button("Elements", "3D")).toBeEnabled();
-    expect(button("Elements", "Split")).toBeEnabled();
+    expect(reasonOf(button("Columns", "Delete"))).toBe("Select elements to delete");
     act(() => useSelectionStore.getState().select(["element:C1"]));
-    expect(button("Elements", "Rotate 90°")).toBeEnabled();
-    expect(button("Elements", "Delete")).toBeEnabled();
-    openTab("Loads");
+    expect(button("Columns", "Rotate 90°")).toBeEnabled();
+    expect(button("Columns", "Delete")).toBeEnabled();
+    openRibbonTab("Loads");
     expect(reasonOf(button("Loads", "Area load…"))).toBe("Reading the loads…"); // spec 14 step 2a
-    openTab("Results");
-    expect(commandsOf("Results", "Run")).toEqual([
-      "Validate",
-      "Analyse",
-      "Design",
-      "Re-run out-of-date",
-      "PDF",
-    ]);
-    expect(reasonOf(button("Results", "PDF"))).toBe("Run a design first");
+    openRibbonTab("Analysis");
+    expect(commandsOf("Analysis", "Run")).toEqual(["Validate", "Analyse", "Re-run out-of-date"]);
+    openRibbonTab("Reports");
+    expect(reasonOf(button("Reports", "Calc sheet PDF"))).toBe("Run a design first");
   });
 
-  it("page commands open the page with the field focused", async () => {
+  it("page commands open the page (with the field focused) and the results tables", async () => {
     await openApp();
-    openTab("Storeys");
-    fireEvent.click(button("Storeys", "Add storey"));
+    openRibbonTab("Grid & Storeys");
+    fireEvent.click(button("Grid & Storeys", "Add storey"));
     await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByLabelText("New storey name")),
     );
-    openTab("Elements");
-    fireEvent.click(button("Elements", "Copy storey…"));
+    fireEvent.click(button("Grid & Storeys", "Grid lines"));
+    expect(useLayoutStore.getState().mainView).toBe("grids");
+    fireEvent.click(button("Grid & Storeys", "Copy storey…"));
     expect(useEditorStore.getState().copyStoreyOpen).toBe(true);
+    act(() => useEditorStore.getState().setCopyStoreyOpen(false));
+    openRibbonTab("Design");
+    fireEvent.click(button("Design", "Slabs table"));
+    expect(useLayoutStore.getState().mainView).toBe("results");
+    expect(useResultsView.getState().view).toBe("slabs");
+    openRibbonTab("Foundations");
+    fireEvent.click(button("Foundations", "Soil profiles"));
+    expect(useLayoutStore.getState().mainView).toBe("soils");
   });
 });
 
 describe("hiding and minimising", () => {
-  it("no ribbon on the Start screen or in Quick Design", async () => {
+  it("the File ribbon on the Start screen; no ribbon in Quick Design", async () => {
     await openApp("load", false);
-    expect(screen.queryByTestId("ribbon")).toBeNull();
+    expect(ribbon("File")).toBeInTheDocument();
     act(() => useLayoutStore.getState().setMainView("quickBeam"));
     expect(screen.queryByTestId("ribbon")).toBeNull();
   });
 
   it("double-clicking a tab minimises and restores it; the choice is remembered", async () => {
     await openApp();
-    const tab = within(screen.getByRole("tablist", { name: "Pages" })).getByRole("tab", {
-      name: "Elements",
+    const tab = within(screen.getByRole("tablist", { name: "Ribbon tabs" })).getByRole("tab", {
+      name: "Home",
     });
     fireEvent.doubleClick(tab);
     expect(screen.queryByTestId("ribbon")).toBeNull();
@@ -177,7 +186,7 @@ describe("hiding and minimising", () => {
     };
     expect(saved.state.ribbonMinimised).toBe(true);
     fireEvent.doubleClick(tab);
-    expect(ribbon("Elements")).toBeInTheDocument();
+    expect(ribbon("Home")).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", { name: "Minimise the ribbon (double-click a tab)" }),
     );
@@ -223,42 +232,43 @@ describe("fitting", () => {
   });
   const modes = () =>
     Object.fromEntries(
-      within(ribbon("Elements"))
+      within(screen.getByTestId("ribbon"))
         .getAllByRole("group")
         .map((g) => [g.getAttribute("aria-label"), g.getAttribute("data-mode")]),
     );
 
-  it("1920: every group large", async () => {
-    width = 1920;
-    await openApp();
-    expect(new Set(Object.values(modes()))).toEqual(new Set(["large"]));
-  });
-
-  it("1366 with the wall tool: groups from the right shrink, the wall options stay visible", async () => {
+  it("1366: every tab fits with its groups large", async () => {
     width = 1366;
     await openApp();
-    fireEvent.click(button("Elements", "Wall"));
+    for (const tab of ["File", "Home", "Grid & Storeys", "Beams", "Loads", "Design"]) {
+      openRibbonTab(tab);
+      expect(new Set(Object.values(modes())), tab).toEqual(new Set(["large"]));
+    }
+  });
+
+  it("narrow with the wall tool: groups from the right shrink, the wall options stay visible", async () => {
+    width = 560; // Create 132, options 330, Edit 132: 594 too wide; Edit small (80): 542
+    await openApp();
+    fireEvent.keyDown(window, { key: "w" });
     const m = modes();
     expect(m["Wall options"]).not.toBe("menu");
-    expect(
-      within(ribbon("Elements")).getByRole("combobox", { name: "Wall to storey" }),
-    ).toBeVisible();
-    expect(within(ribbon("Elements")).getByRole("checkbox", { name: "Core" })).toBeVisible();
-    expect(m["View"]).toBe("small"); // the rightmost group shrinks first
-    expect(m["Select"]).toBe("large");
+    expect(within(ribbon("Walls")).getByRole("combobox", { name: "Wall to storey" })).toBeVisible();
+    expect(within(ribbon("Walls")).getByRole("checkbox", { name: "Core" })).toBeVisible();
+    expect(m["Edit"]).toBe("small"); // the rightmost group shrinks first
+    expect(m["Create"]).toBe("large");
     const row = screen.getByTestId("ribbon");
     expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
   });
 
   it("very narrow: groups fold into dropdowns, the options never do", async () => {
-    width = 600;
+    width = 300;
     await openApp();
-    fireEvent.click(button("Elements", "Wall"));
+    fireEvent.keyDown(window, { key: "w" });
     const m = modes();
     expect(m["Wall options"]).toBe("small");
     expect(Object.values(m).filter((v) => v === "menu").length).toBeGreaterThan(0);
     // A folded group opens as a menu with its commands.
-    fireEvent.keyDown(within(ribbon("Elements")).getByRole("button", { name: /^View/ }), {
+    fireEvent.keyDown(within(ribbon("Walls")).getByRole("button", { name: /^Edit/ }), {
       key: "Enter",
     });
     const menu = await screen.findByRole("menu");
@@ -266,7 +276,7 @@ describe("fitting", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((i) => i.textContent),
-    ).toEqual(["2D", "3D", "Split", "Zoom to fitF"]);
+    ).toEqual(["DeleteDel", "Copy storey…"]);
   });
 
   it("levels: groups from the right turn small, then fold; options never fold", () => {
@@ -288,7 +298,6 @@ describe("every unavailable command says why", () => {
   // A disabled button gets no pointer events, so its reason must be the button's description
   // and the tooltip must sit on a focusable wrapper (founder bug: Place foundation showed
   // the not-allowed cursor with no reason).
-  const TABS = ["Project", "Grids", "Storeys", "Elements", "Loads", "Soils", "Results"];
   const TOOLS = ["select", "column", "beam", "slab", "wall", "foundation"] as const;
 
   function checkDisabled(container: HTMLElement, where: string): number {
@@ -303,24 +312,20 @@ describe("every unavailable command says why", () => {
     return disabled.length;
   }
 
-  it("on every tab, with every Elements tool, and in Model actions", async () => {
+  it("on every tab, with every tool, and in Model actions", async () => {
     await openApp();
     let checked = checkDisabled(screen.getByRole("toolbar", { name: "Model actions" }), "Model");
-    for (const tab of TABS) {
-      openTab(tab);
-      if (tab !== "Elements") {
-        checked += checkDisabled(ribbon(tab), tab);
-        continue;
-      }
-      for (const tool of TOOLS) {
-        act(() => useEditorStore.getState().setTool(tool));
-        checked += checkDisabled(ribbon(tab), `${tab} (${tool} tool)`);
+    for (const tool of TOOLS) {
+      act(() => useEditorStore.getState().setTool(tool));
+      for (const tab of RIBBON_TABS) {
+        openRibbonTab(tab.label);
+        checked += checkDisabled(ribbon(tab.label), `${tab.label} (${tool} tool)`);
       }
     }
-    // Rotate, Delete, 3D-coming, Place foundation (no soil) and others are disabled here
     expect(checked).toBeGreaterThan(5);
-    openTab("Elements");
-    expect(button("Elements", "Place foundation")).toBeDisabled();
+    act(() => useEditorStore.getState().setTool("foundation"));
+    openRibbonTab("Foundations");
+    expect(button("Foundations", "Place foundation")).toBeDisabled();
   });
 
   it("Validate says why while the model check runs", async () => {

@@ -227,10 +227,8 @@ describe("explorer Foundations section (unit 3.5f)", () => {
     expect(soilRow("SOIL2")).toHaveAttribute("aria-selected", "true");
     expect(soilRow("SOIL2")?.className).toContain("bg-selection");
     expect(soilRow("SOIL1")).toHaveAttribute("aria-selected", "false");
-    const tab = within(screen.getByRole("tablist", { name: "Pages" })).getByRole("tab", {
-      name: "Soils",
-    });
-    expect(tab).toHaveAttribute("aria-selected", "true");
+    // spec 28: pages are no longer tabs; the Soils page is shown
+    expect(useLayoutStore.getState().mainView).toBe("soils");
   });
 });
 

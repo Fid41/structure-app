@@ -25,6 +25,7 @@ import { splitLimits } from "./PlanArea";
 import { applyPick } from "./pick";
 import { buildPrisms } from "./sceneGeometry";
 import { useView3dStore } from "./view3dStore";
+import { openRibbonTab } from "../../test/tabs";
 
 vi.mock("./View3D", () => ({
   View3D: () => {
@@ -89,10 +90,12 @@ async function openApp() {
 }
 
 const corner = () => screen.getByRole("group", { name: "Plan or 3D view" });
-const ribbonButton = (label: string) =>
-  within(screen.getByRole("toolbar", { name: "Elements tools" })).getByRole("button", {
+const ribbonButton = (label: string) => {
+  openRibbonTab("Home");
+  return within(screen.getByRole("toolbar", { name: "Home tools" })).getByRole("button", {
     name: new RegExp(`^${label}`),
   });
+};
 
 describe("view switch", () => {
   it("the corner buttons switch between the plan and the 3D view of the same model", async () => {
