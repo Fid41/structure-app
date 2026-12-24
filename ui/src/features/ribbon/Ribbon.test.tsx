@@ -298,7 +298,13 @@ describe("every unavailable command says why", () => {
   // A disabled button gets no pointer events, so its reason must be the button's description
   // and the tooltip must sit on a focusable wrapper (founder bug: Place foundation showed
   // the not-allowed cursor with no reason).
-  const TOOLS = ["select", "column", "beam", "slab", "wall", "foundation"] as const;
+  const TOOL_TABS = [
+    ["column", "Columns"],
+    ["beam", "Beams"],
+    ["slab", "Slabs"],
+    ["wall", "Walls"],
+    ["foundation", "Foundations"],
+  ] as const;
 
   function checkDisabled(container: HTMLElement, where: string): number {
     const disabled = within(container)
@@ -312,15 +318,18 @@ describe("every unavailable command says why", () => {
     return disabled.length;
   }
 
-  it("on every tab, with every tool, and in Model actions", async () => {
+  it("on every tab, with each tool in its tab, and in Model actions", async () => {
     await openApp();
     let checked = checkDisabled(screen.getByRole("toolbar", { name: "Model actions" }), "Model");
-    for (const tool of TOOLS) {
+    for (const tab of RIBBON_TABS) {
+      openRibbonTab(tab.label);
+      checked += checkDisabled(ribbon(tab.label), tab.label);
+    }
+    // The tool options appear only in their tool's tab (with the tool active).
+    for (const [tool, tab] of TOOL_TABS) {
       act(() => useEditorStore.getState().setTool(tool));
-      for (const tab of RIBBON_TABS) {
-        openRibbonTab(tab.label);
-        checked += checkDisabled(ribbon(tab.label), `${tab.label} (${tool} tool)`);
-      }
+      openRibbonTab(tab);
+      checked += checkDisabled(ribbon(tab), `${tab} (${tool} tool)`);
     }
     expect(checked).toBeGreaterThan(5);
     act(() => useEditorStore.getState().setTool("foundation"));
