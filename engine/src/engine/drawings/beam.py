@@ -15,6 +15,7 @@ Ids are semantic: a run is "{location}:{role}:{n}", n counting runs of that loca
 """
 
 import copy
+import itertools
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -375,7 +376,11 @@ class _Beam:
                 items.append(
                     Text(f"cut:{location}:{end}", letter, (x * k, y), TITLE_HEIGHT_mm, "middle")
                 )
-        return View("elevation", "Elevation", self._elevation_scale(), tuple(items))
+        held = sorted(
+            x for x, p in zip(self.xs, self.line.supports, strict=True) if p.holder.kind != "free"
+        )
+        cuts = tuple((a + b) / 2 * k for a, b in itertools.pairwise(held))  # mid-span (6.5b)
+        return View("elevation", "Elevation", self._elevation_scale(), tuple(items), "x", cuts)
 
     def _links(self, item: _Run) -> list[Item]:
         """Each link as a line across the beam, outer links only (inner links share them)."""

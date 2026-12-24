@@ -53,6 +53,7 @@ class Polyline:
     points: tuple[Point, ...]
     closed: bool = False
     dashed: bool = False  # top bars in plan (black-and-white safe)
+    solid: bool = False  # filled black (scale bar segments, 6.5b)
     type: str = "polyline"
 
 
@@ -176,6 +177,10 @@ class View:
     title: str
     scale: int  # 1:scale
     items: tuple[Item, ...]
+    # Where a view too long for a sheet may be cut (paper mm along `cut_axis`, 6.5b): column
+    # elevations at mid-storey ("y"), beam elevations at mid-span ("x").
+    cut_axis: Literal["x", "y"] | None = None
+    cuts: tuple[float, ...] = ()
 
     def texts(self) -> list[Text]:
         return [i for i in self.items if isinstance(i, Text)]
@@ -275,7 +280,9 @@ class Drawing:
         return data
 
 
-_UNSET: dict[str, object] = {"clash": False, "moved": False, "along_mm": 0.0}
+_UNSET: dict[str, object] = {
+    "clash": False, "moved": False, "along_mm": 0.0, "solid": False, "cut_axis": None, "cuts": (),
+}  # fmt: skip
 
 
 def _rounded(value: object) -> object:

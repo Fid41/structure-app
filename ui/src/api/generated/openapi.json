@@ -9293,6 +9293,22 @@
             ],
             "title": "Revision"
           },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PRELIMINARY",
+                  "FOR APPROVAL",
+                  "FOR CONSTRUCTION"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
           "title": {
             "anyOf": [
               {
@@ -10996,6 +11012,15 @@
             "title": "Revision",
             "type": "string"
           },
+          "status": {
+            "enum": [
+              "PRELIMINARY",
+              "FOR APPROVAL",
+              "FOR CONSTRUCTION"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -11006,6 +11031,7 @@
           "number",
           "revision",
           "date",
+          "status",
           "edited",
           "company",
           "drawn_by",
@@ -11053,6 +11079,22 @@
               }
             ],
             "title": "Revision"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PRELIMINARY",
+                  "FOR APPROVAL",
+                  "FOR CONSTRUCTION"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
           },
           "title": {
             "anyOf": [

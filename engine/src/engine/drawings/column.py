@@ -286,7 +286,9 @@ class _Column:
             board.add(drawn)
         for item, target, sign in labels:
             items += self._label(board, item, target, sign)
-        return View("elevation", "Elevation", self._elevation_scale(), tuple(items))
+        mids = (self._top(s) - self.storeys[s].height_mm / 2 for s in self.lifts)
+        cuts = tuple(sorted(z * k for z in mids))  # mid-storey (6.5b)
+        return View("elevation", "Elevation", self._elevation_scale(), tuple(items), "y", cuts)
 
     def _links(self, item: _Run) -> list[Item]:
         """The lift's links, its count spread over the lift (their zones as the schedule)."""

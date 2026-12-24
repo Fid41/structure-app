@@ -5039,6 +5039,8 @@ export interface components {
             number?: string | null;
             /** Revision */
             revision?: string | null;
+            /** Status */
+            status?: ("PRELIMINARY" | "FOR APPROVAL" | "FOR CONSTRUCTION") | null;
             /** Title */
             title?: string | null;
             /**
@@ -5730,6 +5732,11 @@ export interface components {
             number: string;
             /** Revision */
             revision: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PRELIMINARY" | "FOR APPROVAL" | "FOR CONSTRUCTION";
             /** Title */
             title: string;
         };
@@ -5744,6 +5751,8 @@ export interface components {
             number?: string | null;
             /** Revision */
             revision?: string | null;
+            /** Status */
+            status?: ("PRELIMINARY" | "FOR APPROVAL" | "FOR CONSTRUCTION") | null;
             /** Title */
             title?: string | null;
         };

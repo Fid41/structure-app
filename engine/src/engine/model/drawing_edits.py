@@ -9,7 +9,7 @@ stored with the scale it was made at and applies only at that scale (founder: it
 scale returns). A move without a scale was made before 6.5a, at the view's default scale.
 """
 
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import PositiveInt, model_validator
 
@@ -48,6 +48,11 @@ class DrawingNote(Frozen):
     text: Text
 
 
+# Unit 6.5b (founder): printed in the title block; None = PRELIMINARY. An out-of-date drawing is
+# never printed FOR CONSTRUCTION (6.5c refuses it).
+DrawingStatus = Literal["PRELIMINARY", "FOR APPROVAL", "FOR CONSTRUCTION"]
+
+
 class TitleOverrides(Frozen):
     """Per-drawing title block fields; None = the generated value."""
 
@@ -55,6 +60,7 @@ class TitleOverrides(Frozen):
     number: Text | None = None
     revision: Text | None = None
     date: Text | None = None
+    status: DrawingStatus | None = None
 
 
 class DrawingEdit(Frozen):

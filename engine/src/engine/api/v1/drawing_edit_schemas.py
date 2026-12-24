@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from engine.model.drawing_edits import DrawingStatus
+
 Finite = Annotated[float, Field(allow_inf_nan=False)]
 Text = Annotated[str, StringConstraints(max_length=200)]
 
@@ -63,6 +65,7 @@ class SetDrawingTitle(_Request):
     number: Text | None = None
     revision: Text | None = None
     date: Text | None = None
+    status: DrawingStatus | None = None
 
 
 class SetTitleBlock(_Request):

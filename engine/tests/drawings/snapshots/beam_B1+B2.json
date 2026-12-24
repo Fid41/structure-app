@@ -1467,6 +1467,11 @@
      "layer": "text",
      "type": "text"
     }
+   ],
+   "cut_axis": "x",
+   "cuts": [
+    60.0,
+    180.0
    ]
   },
   {

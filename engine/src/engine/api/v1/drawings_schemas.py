@@ -28,6 +28,7 @@ from engine.drawings.scene import (
 from engine.model.drawing_edits import (
     DimensionMove,
     DrawingEdit,
+    DrawingStatus,
     LabelMove,
     TitleBlock,
     TitleOverrides,
@@ -162,6 +163,7 @@ class TitleOut(BaseModel):
     number: str
     revision: str
     date: str
+    status: DrawingStatus
     edited: list[str]
     company: str
     drawn_by: str
@@ -210,7 +212,9 @@ class DrawingOut(DrawingHeadOut):
 
 def _title(drawing: Drawing, title: TitleOverrides, block: TitleBlock) -> TitleOut:
     given = title.model_dump(exclude_none=True)
-    generated = {"title": drawing.title, "number": "", "revision": "", "date": ""}
+    generated = {
+        "title": drawing.title, "number": "", "revision": "", "date": "", "status": "PRELIMINARY",
+    }  # fmt: skip
     return TitleOut(**{**generated, **given}, edited=sorted(given), **block.model_dump())
 
 

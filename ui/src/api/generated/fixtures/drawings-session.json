@@ -19241,6 +19241,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -20828,6 +20829,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -22365,6 +22367,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -24745,7 +24748,8 @@
                 "title": null,
                 "number": null,
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -26924,6 +26928,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -29311,7 +29316,8 @@
                 "title": null,
                 "number": null,
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -31497,6 +31503,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -33875,7 +33882,8 @@
                 "title": null,
                 "number": null,
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -36052,6 +36060,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -38435,7 +38444,8 @@
                 "title": null,
                 "number": null,
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -40619,6 +40629,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -43003,7 +43014,8 @@
                 "title": null,
                 "number": null,
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -45185,6 +45197,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -47563,7 +47576,8 @@
                 "title": null,
                 "number": null,
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -49740,6 +49754,7 @@
           "number": "",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [],
           "company": "",
           "drawn_by": "",
@@ -52118,7 +52133,8 @@
                 "title": null,
                 "number": "S-101",
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -54295,6 +54311,7 @@
           "number": "S-101",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [
             "number"
           ],
@@ -56676,7 +56693,8 @@
                 "title": null,
                 "number": "S-101",
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -58853,6 +58871,7 @@
           "number": "S-101",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [
             "number"
           ],
@@ -61288,7 +61307,8 @@
                 "title": null,
                 "number": "S-101",
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -63465,6 +63485,7 @@
           "number": "S-101",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [
             "number"
           ],
@@ -65885,7 +65906,8 @@
                 "title": null,
                 "number": "S-101",
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": []
             }
@@ -68062,6 +68084,7 @@
           "number": "S-101",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [
             "number"
           ],
@@ -70481,7 +70504,8 @@
                 "title": null,
                 "number": "S-101",
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": [
                 {
@@ -72663,6 +72687,7 @@
           "number": "S-101",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [
             "number"
           ],
@@ -75066,7 +75091,8 @@
                 "title": null,
                 "number": "S-101",
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": [
                 {
@@ -77257,6 +77283,7 @@
           "number": "S-101",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [
             "number"
           ],
@@ -79681,7 +79708,8 @@
                 "title": null,
                 "number": "S-101",
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": [
                 {
@@ -83313,7 +83341,8 @@
                 "title": null,
                 "number": "S-101",
                 "revision": null,
-                "date": null
+                "date": null,
+                "status": null
               },
               "scales": [
                 {
@@ -85640,6 +85669,7 @@
           "number": "S-101",
           "revision": "",
           "date": "",
+          "status": "PRELIMINARY",
           "edited": [
             "number"
           ],
