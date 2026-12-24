@@ -22,6 +22,15 @@ describe("Drawer", () => {
     expect(screen.getByRole("region", { name: "Errors" })).toBeInTheDocument();
   });
 
+  it("its scroll box is positioned, so visually hidden labels stay clipped inside it", () => {
+    // The model check's sr-only "Warning:" labels (absolute) escaped an unpositioned scroll
+    // box and made the whole page scroll (found in the spec 28b real-app check).
+    render(<Harness />);
+    const box = screen.getByRole("button", { name: "Error 1" }).parentElement as HTMLElement;
+    expect(box.className).toContain("overflow-auto");
+    expect(box.className).toContain("relative");
+  });
+
   it("closes from its close button", () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Close Errors" }));

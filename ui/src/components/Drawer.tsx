@@ -35,7 +35,7 @@ export function Drawer({ open, onClose, title, side = "bottom", actions, childre
           <IconButton icon={X} label={`Close ${title}`} onClick={onClose} />
         </div>
       </header>
-      <div className="min-h-0 flex-1 overflow-auto p-3 text-sm">{children}</div>
+      <div className="relative min-h-0 flex-1 overflow-auto p-3 text-sm">{children}</div>
     </section>
   );
 }
