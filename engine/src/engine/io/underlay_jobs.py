@@ -35,6 +35,7 @@ from typing import Literal, Protocol
 from engine.io.dxf_import import DxfUnits
 from engine.io.underlay_child import child_main
 from engine.io.underlay_inspect import Inspection, Inspections, ParsedDrawing
+from engine.jobs import pipes
 
 KEPT_JOBS = 10  # finished jobs remembered for status requests
 POLL_s = 0.05  # how often the monitor looks at the pipe, the cancel flag and the idle time
@@ -262,16 +263,13 @@ class InspectJobs:
             if self._idle_too_long(job):
                 self._expire(job)
                 return
-            try:
-                if not receiver.poll(POLL_s):
-                    if not process.is_alive() and not receiver.poll(0):
-                        self._died(job, process)
-                        return
-                    continue
-                received = receiver.recv()
-            except (EOFError, OSError):
-                self._died(job, process)  # the child closed the pipe without a result
+            message = pipes.receive(receiver, POLL_s, process.is_alive)
+            if message is pipes.EMPTY:
+                continue
+            if not isinstance(message, pipes.Message):
+                self._died(job, process)  # the child ended or closed the pipe without a result
                 return
+            received = message.value
             if not isinstance(received, tuple) or not received:
                 continue
             if not self._handle(job, received, generation):

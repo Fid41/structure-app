@@ -26,6 +26,7 @@ from pydantic import JsonValue
 from engine.analysis.takedown import Takedown, takedown
 from engine.codes import get_code
 from engine.design.column_designer import column_fixes
+from engine.jobs import pipes
 from engine.jobs.fixes_child import child_main, fixes_json
 from engine.jobs.runner import POLL_s, _kill
 from engine.model.project import Project
@@ -141,24 +142,10 @@ class ColumnFixes:
 
     def _monitor(self, worker: _Worker, receive: Connection) -> None:
         while not worker.stopped:
-            try:
-                ready = receive.poll(POLL_s)
-            except OSError:  # the child's end of the pipe is gone (Windows: broken pipe)
-                break
-            if ready:
-                try:
-                    message = receive.recv()
-                except (EOFError, OSError):
-                    break
-                self._answer(worker, message)
-            elif not worker.process.is_alive():
-                try:
-                    if receive.poll(0):  # a last answer sent just before it ended
-                        continue
-                except OSError:  # Windows: the pipe has ended with the child
-                    pass
-                break
-            elif self._idle(worker):
+            received = pipes.receive(receive, POLL_s, worker.process.is_alive)
+            if isinstance(received, pipes.Message):
+                self._answer(worker, received.value)  # type: ignore[arg-type]
+            elif received is pipes.ENDED or self._idle(worker):
                 break
         receive.close()
         if not worker.stopped:

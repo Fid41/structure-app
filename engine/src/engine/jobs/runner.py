@@ -21,6 +21,7 @@ from multiprocessing.context import SpawnContext, SpawnProcess
 from typing import Literal
 
 from engine.io.traces import StoredTrace
+from engine.jobs import pipes
 from engine.jobs.analysis_child import child_main
 from engine.model.project import ElementResult
 
@@ -145,17 +146,12 @@ class AnalysisJobs:
         while outcome is None:
             if job.cancelled:
                 break
-            try:  # a dead child's pipe can raise on poll as well as recv (Windows)
-                if receive.poll(POLL_s):
-                    message = receive.recv()
-                elif not job.process.is_alive():
-                    if receive.poll(0):
-                        continue  # the last message arrived as it exited
-                    break
-                else:
-                    continue
-            except (EOFError, OSError):
+            received = pipes.receive(receive, POLL_s, job.process.is_alive)
+            if received is pipes.EMPTY:
+                continue
+            if not isinstance(received, pipes.Message):
                 break
+            message: tuple[object, ...] = received.value  # type: ignore[assignment]
             if message[0] == "progress":
                 self._update(job, done=message[1], total=message[2], message=message[3])
             else:
