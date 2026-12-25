@@ -285,9 +285,15 @@ def test_an_engineer_width_narrower_fails_with_a_rechecked_widen_fix() -> None:
 
 @pytest.mark.parametrize("code_name", ["BS8110", "EC2"])
 def test_strip_forces_are_labelled_per_metre_run(code_name: str) -> None:
-    """A strip is designed per metre run: its moments read kN·m/m and its forces kN/m (label
-    only, values unchanged; founder, spec 24 step 24b)."""
+    """A strip is designed per metre run: its moments read kN·m/m, its forces kN/m and its
+    transverse steel mm²/m (label only, values unchanged; founder, spec 24 step 24b)."""
     designs: dict[str, Any] = strips(long_wall(20.0), code_name)
-    units = {s.unit for s in designs["F1"].result.steps}
+    steps = designs["F1"].result.steps
+    units = {s.unit for s in steps}
     assert not units & {"kN·m", "kN"}, units
     assert {"kN·m/m", "kN/m"} <= units
+    # steel: transverse bars per metre run; distribution bars along the wall a total over B
+    steel = {s.id.split(".", 2)[2]: s.unit for s in steps if s.unit.startswith("mm²")}
+    assert steel["flexure.y.As"] == "mm²/m"
+    assert steel["strip.y.as_min"] == steel["strip.y.as_prov"] == "mm²/m"
+    assert steel["strip.x.as_min"] == steel["strip.x.as_prov"] == "mm²"

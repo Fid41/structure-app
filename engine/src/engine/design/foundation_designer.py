@@ -7,6 +7,7 @@ with the message as its one step (founder): it is not sized.
 """
 
 import math
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 
@@ -15,7 +16,7 @@ from pydantic import JsonValue
 from engine.analysis.column_loads import uls_combinations
 from engine.analysis.takedown import Takedown
 from engine.calc_trace import CalcStep, trace
-from engine.calc_trace.display import FORCES_PER_METRE, per_metre
+from engine.calc_trace.display import FORCES_PER_METRE, SLAB_PER_METRE, per_metre
 from engine.calc_trace.types import DesignResult, Suggestion
 from engine.codes.base import DesignCode
 from engine.design.column_designer import ColumnDesign
@@ -273,8 +274,8 @@ def _designed(
             )
     request, pad, size = max(tried, key=lambda t: (t[2][1], t[2][2], t[1].utilisation or 0.0))
     steps = pad.steps
-    if kind == "strip":  # designed per metre run: forces read per metre (label only)
-        steps = tuple(per_metre(s, FORCES_PER_METRE) for s in steps)
+    if kind == "strip":  # designed per metre run: read per metre (label only)
+        steps = tuple(per_metre(s, _strip_units(s)) for s in steps)
     if len(requests) > 1:
         wall = f.supports[requests.index(request)]
         steps = (_governing(f.id, wall, f.supports), *steps)
@@ -291,6 +292,15 @@ def _designed(
         warnings,
         mats=pad.mats,
     )
+
+
+# The transverse bars of a strip are per metre run; the distribution bars along the wall are
+# sized on the cross-section across the strip's width B, a total (stays mm²).
+_STRIP_TRANSVERSE = re.compile(r"\.(flexure|strip)\.y\.")
+
+
+def _strip_units(step: CalcStep) -> dict[str, str]:
+    return SLAB_PER_METRE if _STRIP_TRANSVERSE.search(step.id) else FORCES_PER_METRE
 
 
 def _governing(element_id: str, wall_id: str, walls: tuple[str, ...]) -> CalcStep:
