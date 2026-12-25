@@ -7,7 +7,7 @@ by, date and revision, status) and every page the footer disclaimer. The same in
 identical bytes. Nothing is calculated here.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from typing import Any, Literal, get_args
@@ -53,6 +53,8 @@ from engine.reports.styles import (
 
 Module = Literal["overrides", "basis", "slabs", "beams", "columns", "foundations", "summary"]
 MODULES: tuple[Module, ...] = get_args(Module)
+# (elements laid out so far, counted over every layout pass; the element's heading)
+Progress = Callable[[int, str], None]
 HEADER_GAP = 5 * mm
 FOOTER_HEIGHT = 9 * mm
 
@@ -70,15 +72,22 @@ class NotesHeader:
     revision: str = ""
     date_text: str = ""
     status: str = ""
+    model_revision: int | None = None  # the model snapshot the book was built from
 
 
 class _Book(BaseDocTemplate):  # type: ignore[misc]  # ReportLab ships no type hints
+    progress: Progress | None = None
+    laid_out = 0
+
     def afterFlowable(self, flowable: Flowable) -> None:  # noqa: N802 (ReportLab API name)
         level = getattr(flowable, "toc_level", None)
         if level is not None:
             key = flowable.toc_key
             self.canv.bookmarkPage(key)
             self.notify("TOCEntry", (level, flowable.toc_text, self.page, key))
+            if level == 1 and self.progress is not None:  # an element laid out (each pass)
+                self.laid_out += 1
+                self.progress(self.laid_out, flowable.toc_text)
 
 
 class _BookCanvas(Canvas):  # type: ignore[misc]
@@ -105,13 +114,18 @@ class _BookCanvas(Canvas):  # type: ignore[misc]
         super().save()
 
 
+def _report_text(notes: NotesHeader) -> str:
+    revision = None if notes.model_revision is None else f"Model revision {notes.model_revision}"
+    return " · ".join(x for x in (notes.report_number, revision) if x)
+
+
 def _header_table(notes: NotesHeader, number: int, total: int) -> Table:
     width = CONTENT_WIDTH / 4
     rows = [
         [
             header_cell("Company", notes.company),
             header_cell("Project", notes.project),
-            header_cell("Report no.", notes.report_number),
+            header_cell("Report no.", _report_text(notes)),
             header_cell("Page", f"{number} of {total}"),
         ],
         [
@@ -194,6 +208,7 @@ def build_notes(
     entries: Sequence[Entry] = (),
     traces: Mapping[str, StoredTrace] | None = None,
     detail: Detail = "full",
+    progress: Progress | None = None,
 ) -> bytes:
     """The book as PDF bytes (identical for identical inputs). `entries` are the coverage:
     printed and typical elements need a stored design and trace in `traces`."""
@@ -260,5 +275,6 @@ def build_notes(
     def canvas_maker(*args: Any, **kwargs: Any) -> Canvas:
         return _BookCanvas(*args, notes_header=header, **kwargs)
 
+    doc.progress = progress
     doc.multiBuild(story, canvasmaker=canvas_maker)
     return buffer.getvalue()

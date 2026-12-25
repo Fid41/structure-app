@@ -45,3 +45,9 @@ def crashing_fixes_child(project_json: str, out: Connection, orders: Connection)
 def held_fixes_child(project_json: str, out: Connection, orders: Connection) -> None:
     """A column-fixes child that never answers (until killed)."""
     time.sleep(HOLD_s)
+
+
+def held_notes_child(project_json: str, traces: object, order: object, out: Connection) -> None:
+    """A Structural Notes child that reports progress, then waits (until killed)."""
+    out.send(("progress", 1, 4, "Laying out pages: B1 – Beam, L1"))
+    time.sleep(HOLD_s)

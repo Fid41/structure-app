@@ -256,10 +256,12 @@ def test_the_gate_is_422_in_the_api(tmp_path: Path) -> None:
     client.post("/api/v1/project/close", headers=HEADERS)
 
 
-def test_the_child_only_analyses() -> None:
-    """The child's module imports nothing that reaches the session, file store, API or runner."""
+@pytest.mark.parametrize("child", ["analysis_child", "notes_child"])
+def test_the_child_only_analyses(child: str) -> None:
+    """A child's module imports nothing that reaches the session, file store, API or runner
+    (the Structural Notes child too, spec 24 step 24a-2)."""
     code = (
-        "import sys; import engine.jobs.analysis_child; "
+        f"import sys; import engine.jobs.{child}; "
         "print(','.join(sorted(m for m in sys.modules if m.startswith('engine'))))"
     )
     env = {**os.environ, "PYTHONPATH": str(ENGINE_SRC)}
@@ -267,7 +269,7 @@ def test_the_child_only_analyses() -> None:
         [sys.executable, "-c", code], capture_output=True, text=True, env=env, check=True
     ).stdout.strip()
     modules = set(out.split(","))
-    assert "engine.jobs.analysis_child" in modules
+    assert f"engine.jobs.{child}" in modules
     for forbidden in (
         "engine.io.session",
         "engine.io.project_store",

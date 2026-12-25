@@ -27,7 +27,7 @@ Rules (founder, unit 3.2):
 import os
 import threading
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -62,6 +62,7 @@ from engine.io.traces import StoredTrace, encode_trace
 from engine.io.underlay_inspect import Inspections
 from engine.io.underlay_jobs import InspectJobs
 from engine.jobs.column_fixes import ColumnFixes
+from engine.jobs.notes_child import NotesOrder
 from engine.jobs.runner import AnalysisJobs, JobKind, JobOutput, JobStatus
 from engine.model.commands import next_id
 from engine.model.geometry import stack_storeys
@@ -69,11 +70,19 @@ from engine.model.project import ElementResult, Project, mark_results_out_of_dat
 from engine.model.settings import ProjectSettings, affects_design, design_only_kinds
 from engine.model.underlay_commands import ViewMemory, remembered_views, with_remembered_views
 from engine.model.underlays import DRAWING_PREFIX
+from engine.reports.notes import Module, NotesHeader
+from engine.reports.notes.coverage import Coverage, in_coverage
+from engine.reports.sheet_content import Detail
 from engine.validation.rules import validate
 
 
 class AnalysisBlockedError(Exception):
     """The model check finds errors: analysis is refused (422)."""
+
+
+class NotesRequestError(Exception):
+    """The Structural Notes cannot be built as asked (422): unknown elements, or elements in
+    the coverage out of date or not designed and not excluded."""
 
 
 class SessionStateError(Exception):
@@ -289,6 +298,55 @@ class ProjectSession:
             design = kind == "design" or (kind == "rerun_stale" and designed)
             return self.analysis_jobs.start(
                 kind, project.model_dump_json(), only, report.warning_count, design
+            )
+
+    def start_notes(
+        self,
+        coverage: Coverage,
+        element_ids: Sequence[str],
+        modules: Sequence[Module],
+        detail: Detail,
+        exclude: bool,
+        header: NotesHeader,
+    ) -> JobStatus:
+        """Build the Structural Notes in a child process (spec 24 step 24a-2) from the
+        project, its stored results and traces as they are now; the book records this model
+        revision. Elements in the coverage out of date or not designed refuse the build
+        unless `exclude` (only the coverage counts, as the bar bending schedule filter)."""
+        with self.lock:
+            opened = self.current()
+            project = opened.project
+            known = {e.id for e in project.elements}
+            unknown = [x for x in element_ids if x not in known]
+            if unknown:
+                raise NotesRequestError(f"no element {', '.join(unknown)}")
+            if coverage == "selected" and not element_ids:
+                raise NotesRequestError("choose the elements to print")
+            results = {r.element_id: r for r in project.results}
+            problems: dict[str, str] = {}
+            for x in in_coverage(project, coverage, element_ids):
+                r = results.get(x)
+                if r is None or "design" not in r.data or x not in self._traces:
+                    problems[x] = "not designed"
+                elif r.status == "out_of_date":
+                    problems[x] = "out of date"
+            if problems and not exclude:
+                listed = ", ".join(f"{k} ({v})" for k, v in problems.items())
+                raise NotesRequestError(
+                    f"not ready for the book: {listed}; re-run Design or exclude them"
+                )
+            revision = opened.history.model_revision
+            traces = {k: v for k, v in self._traces.items() if k not in problems}
+            order = NotesOrder(
+                coverage,
+                tuple(element_ids),
+                problems,
+                tuple(modules),
+                detail,
+                replace(header, model_revision=revision),
+            )
+            return self.analysis_jobs.start_notes(
+                project.model_dump_json(), traces, order, revision
             )
 
     def _store_job(self, output: JobOutput) -> int:

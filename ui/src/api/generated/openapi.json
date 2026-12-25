@@ -6295,7 +6295,8 @@
             "enum": [
               "analyse",
               "design",
-              "rerun_stale"
+              "rerun_stale",
+              "notes"
             ],
             "title": "Kind",
             "type": "string"
@@ -7467,6 +7468,134 @@
           "text"
         ],
         "title": "NoteOut",
+        "type": "object"
+      },
+      "NotesHeaderIn": {
+        "additionalProperties": false,
+        "properties": {
+          "checker": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Checker",
+            "type": "string"
+          },
+          "client": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Client",
+            "type": "string"
+          },
+          "company": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Company",
+            "type": "string"
+          },
+          "date": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Date",
+            "type": "string"
+          },
+          "engineer": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Engineer",
+            "type": "string"
+          },
+          "project": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Project",
+            "type": "string"
+          },
+          "report_number": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Report Number",
+            "type": "string"
+          },
+          "revision": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Revision",
+            "type": "string"
+          },
+          "status": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "NotesHeaderIn",
+        "type": "object"
+      },
+      "NotesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "default": "typical",
+            "enum": [
+              "typical",
+              "all",
+              "selected"
+            ],
+            "title": "Coverage",
+            "type": "string"
+          },
+          "detail": {
+            "default": "full",
+            "enum": [
+              "standard",
+              "full"
+            ],
+            "title": "Detail",
+            "type": "string"
+          },
+          "element_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Element Ids",
+            "type": "array"
+          },
+          "exclude_out_of_date": {
+            "default": false,
+            "title": "Exclude Out Of Date",
+            "type": "boolean"
+          },
+          "header": {
+            "$ref": "#/components/schemas/NotesHeaderIn",
+            "default": {
+              "checker": "",
+              "client": "",
+              "company": "",
+              "date": "",
+              "engineer": "",
+              "project": "",
+              "report_number": "",
+              "revision": "",
+              "status": ""
+            }
+          },
+          "modules": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modules"
+          }
+        },
+        "title": "NotesRequest",
         "type": "object"
       },
       "OpenProjectRequest": {
@@ -15211,6 +15340,85 @@
           }
         },
         "summary": "Get Foundations Csv"
+      }
+    },
+    "/api/v1/results/notes": {
+      "post": {
+        "operationId": "post_notes_api_v1_results_notes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Notes"
+      }
+    },
+    "/api/v1/results/notes/{job_id}.pdf": {
+      "get": {
+        "description": "The built book, once. Headers: X-Model-Revision (the snapshot it was built from),\nX-Model-Changed (true when the model has changed since) and X-Notes-Warning then.",
+        "operationId": "get_notes_pdf_api_v1_results_notes__job_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Notes Pdf"
       }
     },
     "/api/v1/results/slabs": {

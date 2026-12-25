@@ -3,13 +3,13 @@ or excluded with the reason, and the stored designs and traces the book prints f
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.calc_trace.types import DesignResult
 from engine.detailing.bbs import natural
 from engine.io.traces import StoredTrace, decode_trace
-from engine.model.elements import Beam, Column, Element, Foundation, Slab
+from engine.model.elements import Beam, Column, Element, Foundation, Slab, Wall
 from engine.model.project import Project
 from engine.reports.element_sheet import element_parts
 from engine.reports.notes.sections import KIND_NAMES, storey_text
@@ -86,3 +86,74 @@ def summary_rows(
         storey = storey_text(project, element)
         rows.append(SummaryRow(entry.element_id, kind, storey, bars, model, entry.role))
     return rows, list(dict.fromkeys(warnings))
+
+
+Coverage = Literal["typical", "all", "selected"]
+_KINDS = (Slab, Beam, Column, Foundation)
+
+
+def in_coverage(project: Project, coverage: Coverage, element_ids: Sequence[str]) -> list[str]:
+    """The elements a book covers (walls wait for spec 21), in model order."""
+    chosen = set(element_ids)
+    return [
+        e.id
+        for e in project.elements
+        if isinstance(e, _KINDS) and (coverage != "selected" or e.id in chosen)
+    ]
+
+
+def _slab_key(project: Project, slab: Slab) -> tuple[frozenset[str], str | None]:
+    """Where a slab is on plan, the same on every storey: its boundary's nodes (and side)."""
+    members = {e.id: e for e in project.elements}
+    nodes: set[str] = set()
+    for m in (members[b] for b in slab.boundary):
+        if isinstance(m, Beam):
+            nodes |= {m.start_node, m.end_node}
+        elif isinstance(m, Wall):
+            nodes |= set(m.polyline)
+    return frozenset(nodes), None if slab.cantilever is None else slab.cantilever.side
+
+
+def _typical(rows: Sequence[Sequence[str]], excluded: Mapping[str, str]) -> dict[str, str]:
+    """element → the element it is typical of: rows of the same group line up position by
+    position; the first row with nothing excluded is printed."""
+    printed = next((r for r in rows if not any(x in excluded for x in r)), None)
+    if printed is None:
+        return {}
+    return {
+        x: printed[i]
+        for r in rows
+        if r is not printed and len(r) == len(printed)
+        for i, x in enumerate(r)
+        if x not in excluded
+    }
+
+
+def coverage_entries(
+    project: Project,
+    coverage: Coverage,
+    element_ids: Sequence[str],
+    excluded: Mapping[str, str],
+    groups: Sequence[tuple[str, Sequence[str]]] = (),
+) -> list[Entry]:
+    """The book's entries. `excluded`: element → "out of date" / "not designed". `groups`:
+    the drawing groups (kind, members) for typical coverage: beam members are lines
+    ("B1+B2"), slab members the slabs of floors with identical plans."""
+    covered = in_coverage(project, coverage, element_ids)
+    typical_of: dict[str, str] = {}
+    if coverage == "typical":
+        slabs = {e.id: e for e in project.elements if isinstance(e, Slab)}
+        level = {s.id: i for i, s in enumerate(project.storeys)}
+        for kind, members in groups:
+            if kind == "beam":
+                typical_of |= _typical([m.split("+") for m in members], excluded)
+            elif kind == "slab":
+                by_place: dict[object, list[str]] = {}
+                ordered = sorted(members, key=lambda s: level[slabs[s].storey_id])
+                for s in ordered:
+                    by_place.setdefault(_slab_key(project, slabs[s]), []).append(s)
+                for same in by_place.values():
+                    typical_of |= _typical([[s] for s in same], excluded)
+            else:
+                typical_of |= _typical([[m] for m in members], excluded)
+    return [Entry(x, typical_of.get(x), excluded.get(x)) for x in covered]

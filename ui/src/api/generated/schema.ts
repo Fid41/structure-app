@@ -1166,6 +1166,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Notes */
+        post: operations["post_notes_api_v1_results_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/notes/{job_id}.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Notes Pdf
+         * @description The built book, once. Headers: X-Model-Revision (the snapshot it was built from),
+         *     X-Model-Changed (true when the model has changed since) and X-Notes-Warning then.
+         */
+        get: operations["get_notes_pdf_api_v1_results_notes__job_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/slabs": {
         parameters: {
             query?: never;
@@ -3870,7 +3908,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "analyse" | "design" | "rerun_stale";
+            kind: "analyse" | "design" | "rerun_stale" | "notes";
             /** Message */
             message: string;
             /**
@@ -4286,6 +4324,95 @@ export interface components {
             id: string;
             /** Text */
             text: string;
+        };
+        /** NotesHeaderIn */
+        NotesHeaderIn: {
+            /**
+             * Checker
+             * @default
+             */
+            checker: string;
+            /**
+             * Client
+             * @default
+             */
+            client: string;
+            /**
+             * Company
+             * @default
+             */
+            company: string;
+            /**
+             * Date
+             * @default
+             */
+            date: string;
+            /**
+             * Engineer
+             * @default
+             */
+            engineer: string;
+            /**
+             * Project
+             * @default
+             */
+            project: string;
+            /**
+             * Report Number
+             * @default
+             */
+            report_number: string;
+            /**
+             * Revision
+             * @default
+             */
+            revision: string;
+            /**
+             * Status
+             * @default
+             */
+            status: string;
+        };
+        /** NotesRequest */
+        NotesRequest: {
+            /**
+             * Coverage
+             * @default typical
+             * @enum {string}
+             */
+            coverage: "typical" | "all" | "selected";
+            /**
+             * Detail
+             * @default full
+             * @enum {string}
+             */
+            detail: "standard" | "full";
+            /**
+             * Element Ids
+             * @default []
+             */
+            element_ids: string[];
+            /**
+             * Exclude Out Of Date
+             * @default false
+             */
+            exclude_out_of_date: boolean;
+            /**
+             * @default {
+             *       "checker": "",
+             *       "client": "",
+             *       "company": "",
+             *       "date": "",
+             *       "engineer": "",
+             *       "project": "",
+             *       "report_number": "",
+             *       "revision": "",
+             *       "status": ""
+             *     }
+             */
+            header: components["schemas"]["NotesHeaderIn"];
+            /** Modules */
+            modules?: string[] | null;
         };
         /** OpenProjectRequest */
         OpenProjectRequest: {
@@ -8208,6 +8335,70 @@ export interface operations {
                 };
                 content: {
                     "text/csv; charset=utf-8": string;
+                };
+            };
+        };
+    };
+    post_notes_api_v1_results_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notes_pdf_api_v1_results_notes__job_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

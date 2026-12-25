@@ -22,7 +22,7 @@ router = APIRouter()
 
 class JobOut(BaseModel):
     id: str
-    kind: Literal["analyse", "design", "rerun_stale"]
+    kind: Literal["analyse", "design", "rerun_stale", "notes"]
     state: Literal["running", "done", "failed", "cancelled"]
     done: int
     total: int
@@ -31,7 +31,7 @@ class JobOut(BaseModel):
     written: int
 
 
-def _out(status: JobStatus) -> JobOut:
+def out(status: JobStatus) -> JobOut:
     return JobOut(**status.__dict__)
 
 
@@ -40,7 +40,7 @@ def _start(request: Request, kind: JobKind) -> JobOut:
 
     def run() -> JobOut:
         try:
-            return _out(session.start_analysis(kind))
+            return out(session.start_analysis(kind))
         except AnalysisBlockedError as error:
             raise HTTPException(422, str(error)) from error
         except JobBusyError as error:
@@ -58,7 +58,7 @@ def _job(request: Request, job_id: str, cancel: bool) -> JobOut:
         status = jobs.cancel(job_id) if cancel else jobs.status(job_id)
         if status is None:
             raise HTTPException(404, f"no job {job_id}")
-        return _out(status)
+        return out(status)
 
     return run_session_action(run)
 
