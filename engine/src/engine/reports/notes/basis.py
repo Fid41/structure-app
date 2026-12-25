@@ -16,6 +16,7 @@ from engine.model.elements import Wall
 from engine.model.loads import AreaLoad
 from engine.model.project import Project
 from engine.reports.fonts import SANS, SANS_BOLD
+from engine.reports.notes.sections import LOAD_TYPE_NAMES
 from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import key_values
 from engine.reports.styles import CONTENT_WIDTH, FILL_HEAD, RULE, para, table_style
@@ -27,13 +28,6 @@ _GAMMA_NAMES = {
     GammaMPurpose.CONCRETE_SHEAR: "γm concrete, shear",
     GammaMPurpose.CONCRETE_BOND: "γm concrete, bond",
     GammaMPurpose.STEEL: "γm reinforcement",
-}
-_LOAD_TYPE_NAMES = {
-    "dead": "Dead",
-    "superimposed_dead": "Superimposed dead",
-    "imposed": "Imposed",
-    "roof_imposed": "Roof imposed",
-    "wind": "Wind",
 }
 
 
@@ -81,7 +75,7 @@ def _area_loads(project: Project) -> list[tuple[str, str]]:
     for (load_type, value), targets in sorted(slabs.items()):
         count = len(targets)
         rows.append(
-            (_LOAD_TYPE_NAMES[load_type], f"{value} kN/m² ({count} slab{'s' * (count > 1)})")
+            (LOAD_TYPE_NAMES[load_type], f"{value} kN/m² ({count} slab{'s' * (count > 1)})")
         )
     return rows or [("Area loads", "none applied")]
 
@@ -92,14 +86,14 @@ def _combinations(project: Project, code: DesignCode) -> Table:
     types = [
         t for t in ("dead", "superimposed_dead", "imposed", "roof_imposed", "wind") if t in selected
     ]
-    head = ["Combination", *(_LOAD_TYPE_NAMES[t] for t in types), "Clause"]
+    head = ["Combination", *(LOAD_TYPE_NAMES[t] for t in types), "Clause"]
     data = [[para(h, SANS_BOLD, 8) for h in head]]
     for row in rows:
         factors = dict(row.factors)
         cells = [_factor_text(factors[t]) if t in factors else "–" for t in types]
         data.append([para(x, SANS, 8) for x in (row.name, *cells, row.clause)])
     # each load-type column at least as wide as its longest header word: wraps at spaces only
-    middle = [_word_width(_LOAD_TYPE_NAMES[t]) for t in types]
+    middle = [_word_width(LOAD_TYPE_NAMES[t]) for t in types]
     first = last = (CONTENT_WIDTH - sum(middle)) / 2
     table = Table(data, colWidths=[first, *middle, last], repeatRows=1)
     table.setStyle(

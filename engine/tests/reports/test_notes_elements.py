@@ -117,9 +117,12 @@ def test_description_materials_and_loads(
         assert value in beam, value
     result, _ = stored(project, traces, "B1")
     loads = [s for s in DesignResultModel.from_domain(result).steps if ".loads.span" in s.id]
-    assert loads
-    for step in loads:
-        assert f"{flat(step.title)} {step.value_text} {step.unit_text}".strip() in beam
+    part_c = beam[beam.index("c. Loads") : beam.index("e. Design checks")]
+    assert loads and all(f"{s.value_text} {s.unit_text}" in part_c for s in loads)
+    # loads by type and value, never by load id (founder: "L1" reads as a storey)
+    assert "Span 1: S1 superimposed dead 1.50 kN/m² (Gk)" in part_c
+    assert "Span 1: S1 imposed 2.50 kN/m² (Qk)" in part_c
+    assert not re.search(r"\bL\d+ \((Gk|Qk)\)", part_c)
     column = section(pages, "C5 – Column, L1 to L4")
     assert "Grid position B/2" in column and "Cover 40 mm" in column
     result, _ = stored(project, traces, "C5")
@@ -128,6 +131,15 @@ def test_description_materials_and_loads(
     )
     assert f"{flat(gk.title)} {gk.value_text} kN" in column
     assert "Cover 50 mm" in section(pages, "F1 – Foundation, Foundations")
+
+
+def test_beam_ends_off_grid_are_named_by_their_supports(
+    run: tuple[Project, dict[str, StoredTrace]],
+) -> None:
+    project, traces = run
+    plain = project.model_copy(update={"grids": ()})  # grids are never read by the design
+    pages = texts(build_notes(plain, HEADER, ["beams"], [Entry("B1")], traces))
+    assert "Between C1 – C4" in section(pages, "B1 – Beam, L1")
 
 
 def test_contents_lists_modules_and_elements_on_their_pages(book: bytes) -> None:
