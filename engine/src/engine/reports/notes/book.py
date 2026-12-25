@@ -7,10 +7,10 @@ by, date and revision, status) and every page the footer disclaimer. The same in
 identical bytes. Nothing is calculated here.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from io import BytesIO
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
@@ -29,12 +29,18 @@ from reportlab.platypus.doctemplate import BaseDocTemplate
 from reportlab.platypus.tableofcontents import TableOfContents
 
 from engine.codes import get_code
+from engine.io.traces import StoredTrace
 from engine.model.project import Project
 from engine.reports.calc_sheet import DISCLAIMER, header_cell
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
 from engine.reports.notes.basis import design_basis
+from engine.reports.notes.coverage import ELEMENT_MODULES, Entry, book_order, stored, summary_rows
 from engine.reports.notes.overrides import overrides_page
+from engine.reports.notes.sections import element_section
+from engine.reports.notes.summary import summary_module
+from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import key_values
+from engine.reports.sheet_content import Detail
 from engine.reports.styles import (
     CONTENT_WIDTH,
     MARGIN,
@@ -45,9 +51,8 @@ from engine.reports.styles import (
     table_style,
 )
 
-# Built so far (24a-1a); the element modules and the summary follow in 24a-1b.
-Module = Literal["overrides", "basis"]
-MODULES: tuple[Module, ...] = ("overrides", "basis")
+Module = Literal["overrides", "basis", "slabs", "beams", "columns", "foundations", "summary"]
+MODULES: tuple[Module, ...] = get_args(Module)
 HEADER_GAP = 5 * mm
 FOOTER_HEIGHT = 9 * mm
 
@@ -183,9 +188,15 @@ def _contents() -> list[Flowable]:
 
 
 def build_notes(
-    project: Project, header: NotesHeader, modules: Sequence[Module] = MODULES
+    project: Project,
+    header: NotesHeader,
+    modules: Sequence[Module] = MODULES,
+    entries: Sequence[Entry] = (),
+    traces: Mapping[str, StoredTrace] | None = None,
+    detail: Detail = "full",
 ) -> bytes:
-    """The book as PDF bytes (identical for identical inputs)."""
+    """The book as PDF bytes (identical for identical inputs). `entries` are the coverage:
+    printed and typical elements need a stored design and trace in `traces`."""
     register_fonts()
     code = get_code(project.settings.code, project.settings.code_settings())
     story: list[Flowable] = [
@@ -194,10 +205,34 @@ def build_notes(
         PageBreak(),
         *_contents(),
     ]
+    parts: list[list[Flowable]] = []  # each starts on a new page
     if "overrides" in modules and project.overrides:
-        story += [*overrides_page(project), PageBreak()]
+        parts.append(overrides_page(project))
     if "basis" in modules:
-        story += design_basis(project, code)
+        parts.append(design_basis(project, code))
+    designs = {
+        e.element_id: stored(project, traces or {}, e.element_id)
+        for e in entries
+        if e.excluded is None
+    }
+    elements = {e.id: e for e in project.elements}
+    order = book_order(project)
+    printed = sorted((e for e in entries if e.printed), key=lambda e: order[e.element_id])
+    for module, number, title, kind in ELEMENT_MODULES:
+        mine = [e for e in printed if isinstance(elements[e.element_id], kind)]
+        if module not in modules or not mine:
+            continue
+        for i, e in enumerate(mine):
+            typical = [x.element_id for x in entries if x.typical_of == e.element_id]
+            result, design = designs[e.element_id]
+            element = elements[e.element_id]
+            section = element_section(project, element, result, design, detail, typical)
+            first = [heading(f"Module {number} – {title}", 0, f"module-{module}")] if i == 0 else []
+            parts.append([*first, *section])
+    if "summary" in modules and entries:
+        parts.append(summary_module(*summary_rows(project, entries, designs)))
+    for i, part in enumerate(parts):
+        story += [PageBreak(), *part] if i else part
     usable = PAGE_HEIGHT - 2 * MARGIN - FOOTER_HEIGHT
     frames = {
         "cover": Frame(MARGIN, MARGIN + FOOTER_HEIGHT, CONTENT_WIDTH, usable, 0, 0, 0, 0),
