@@ -15,6 +15,7 @@ from pydantic import JsonValue
 from engine.analysis.column_loads import uls_combinations
 from engine.analysis.takedown import Takedown
 from engine.calc_trace import CalcStep, trace
+from engine.calc_trace.display import FORCES_PER_METRE, per_metre
 from engine.calc_trace.types import DesignResult, Suggestion
 from engine.codes.base import DesignCode
 from engine.design.column_designer import ColumnDesign
@@ -272,6 +273,8 @@ def _designed(
             )
     request, pad, size = max(tried, key=lambda t: (t[2][1], t[2][2], t[1].utilisation or 0.0))
     steps = pad.steps
+    if kind == "strip":  # designed per metre run: forces read per metre (label only)
+        steps = tuple(per_metre(s, FORCES_PER_METRE) for s in steps)
     if len(requests) > 1:
         wall = f.supports[requests.index(request)]
         steps = (_governing(f.id, wall, f.supports), *steps)

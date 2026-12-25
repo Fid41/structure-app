@@ -31,7 +31,7 @@ from reportlab.platypus.tableofcontents import TableOfContents
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.codes import get_code
 from engine.io.traces import StoredTrace
-from engine.model.elements import Column, Element, Slab
+from engine.model.elements import Column
 from engine.model.project import Project
 from engine.reports.calc_sheet import DISCLAIMER, header_cell
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
@@ -44,7 +44,7 @@ from engine.reports.notes.coverage import (
     stored,
     summary_rows,
 )
-from engine.reports.notes.load_path import load_path_module
+from engine.reports.notes.load_path import load_path_module, slab_rows
 from engine.reports.notes.overrides import overrides_page
 from engine.reports.notes.sections import element_section
 from engine.reports.notes.summary import summary_module
@@ -218,31 +218,39 @@ def _load_path(
     project: Project,
     entries: Sequence[Entry],
     designs: Mapping[str, Stored],
-    elements: Mapping[str, Element],
+    traces: Mapping[str, StoredTrace],
     printed: Sequence[Entry],
 ) -> list[Flowable]:
-    """Module 2 from the stored steps of the book's slabs (printed and typical) and its
-    printed columns; excluded slabs and columns are named."""
-
-    def steps(element_id: str) -> Sequence[CalcStepModel]:
-        return DesignResultModel.from_domain(designs[element_id][0]).steps
-
-    slabs = [
-        (e.element_id, steps(e.element_id))
+    """Module 2: every slab of the building marked with what the book does with it, the
+    take-down of the printed columns, and the excluded columns named."""
+    elements = {e.id: e for e in project.elements}
+    marks = {
+        e.element_id: (
+            f"excluded – {e.excluded}"
+            if e.excluded
+            else f"typical of {e.typical_of}"
+            if e.typical_of
+            else "printed"
+        )
         for e in entries
-        if e.excluded is None and isinstance(elements[e.element_id], Slab)
-    ]
+    }
     columns = [
-        (e.element_id, steps(e.element_id))
+        (e.element_id, DesignResultModel.from_domain(designs[e.element_id][0]).steps)
         for e in printed
         if isinstance(elements[e.element_id], Column)
     ]
     left_out = [
         e.element_id
         for e in entries
-        if e.excluded is not None and isinstance(elements[e.element_id], Slab | Column)
+        if e.excluded is not None and isinstance(elements[e.element_id], Column)
     ]
-    return load_path_module(project, slabs, columns, left_out)
+
+    def steps_of(element_id: str) -> Sequence[CalcStepModel] | None:
+        if element_id not in traces:
+            return None
+        return DesignResultModel.from_domain(stored(project, traces, element_id)[0]).steps
+
+    return load_path_module(project, slab_rows(project, steps_of, marks), columns, left_out)
 
 
 def build_notes(
@@ -278,7 +286,7 @@ def build_notes(
     order = book_order(project)
     printed = sorted((e for e in entries if e.printed), key=lambda e: order[e.element_id])
     if "load_path" in modules and entries:
-        parts.append(_load_path(project, entries, designs, elements, printed))
+        parts.append(_load_path(project, entries, designs, traces or {}, printed))
     for module, number, title, kind in ELEMENT_MODULES:
         mine = [e for e in printed if isinstance(elements[e.element_id], kind)]
         if module not in modules or not mine:

@@ -27252,11 +27252,11 @@
               "formula": "As = M / ((fy/γms) z)",
               "substituted": "As = 16.54 × 10⁶ / (400 × 113.1)",
               "value": 365.83149049093305,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "366",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.as_min",
@@ -27266,11 +27266,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.as_req",
@@ -27280,11 +27280,11 @@
               "formula": "As,req = max(As, As,min)",
               "substituted": "max(365.8, 195)",
               "value": 365.83149049093305,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "366",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.bars",
@@ -27308,19 +27308,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "377 ≥ 365.8",
               "value": 376.9911184307752,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 365.83149049093305,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "366",
-                "relation_text": "377 ≥ 366 mm²",
+                "relation_text": "377 ≥ 366 mm²/m",
                 "utilisation": 0.9703981675051283,
                 "strength": false
               },
               "decimals": null,
               "value_text": "377",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.spacing_max",
@@ -27352,19 +27352,19 @@
               "formula": "As ≤ 4 % b h",
               "substituted": "377",
               "value": 376.9911184307752,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 6000.0,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "6000",
-                "relation_text": "377 ≤ 6000 mm²",
+                "relation_text": "377 ≤ 6000 mm²/m",
                 "utilisation": 0.06283185307179587,
                 "strength": false
               },
               "decimals": null,
               "value_text": "377",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.cover_bar",
@@ -27530,11 +27530,11 @@
               "formula": "As = M / ((fy/γms) z)",
               "substituted": "As = 9.926 × 10⁶ / (400 × 102.6)",
               "value": 241.85526315789474,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "242",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.as_min",
@@ -27544,11 +27544,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.as_req",
@@ -27558,11 +27558,11 @@
               "formula": "As,req = max(As, As,min)",
               "substituted": "max(241.9, 195)",
               "value": 241.85526315789474,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "242",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.bars",
@@ -27586,19 +27586,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 241.9",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 241.85526315789474,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "242",
-                "relation_text": "262 ≥ 242 mm²",
+                "relation_text": "262 ≥ 242 mm²/m",
                 "utilisation": 0.9238190554648826,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.spacing_max",
@@ -27630,19 +27630,19 @@
               "formula": "As ≤ 4 % b h",
               "substituted": "261.8",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 6000.0,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "6000",
-                "relation_text": "262 ≤ 6000 mm²",
+                "relation_text": "262 ≤ 6000 mm²/m",
                 "utilisation": 0.04363323129985824,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.cover_bar",
@@ -27808,11 +27808,11 @@
               "formula": "As = M / ((fy/γms) z)",
               "substituted": "As = 13.08 × 10⁶ / (400 × 102.6)",
               "value": 318.8092105263158,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "319",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.as_min",
@@ -27822,11 +27822,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.as_req",
@@ -27836,11 +27836,11 @@
               "formula": "As,req = max(As, As,min)",
               "substituted": "max(318.8, 195)",
               "value": 318.8092105263158,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "319",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.bars",
@@ -27864,19 +27864,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "349.1 ≥ 318.8",
               "value": 349.06585039886596,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 318.8092105263158,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "319",
-                "relation_text": "349 ≥ 319 mm²",
+                "relation_text": "349 ≥ 319 mm²/m",
                 "utilisation": 0.9133211116527815,
                 "strength": false
               },
               "decimals": null,
               "value_text": "349",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.spacing_max",
@@ -27908,19 +27908,19 @@
               "formula": "As ≤ 4 % b h",
               "substituted": "349.1",
               "value": 349.06585039886596,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 6000.0,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "6000",
-                "relation_text": "349 ≤ 6000 mm²",
+                "relation_text": "349 ≤ 6000 mm²/m",
                 "utilisation": 0.058177641733144325,
                 "strength": false
               },
               "decimals": null,
               "value_text": "349",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.cover_bar",
@@ -28654,11 +28654,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.as_req",
@@ -28668,11 +28668,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 377, 195)",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.bars",
@@ -28696,19 +28696,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 195",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 195.0,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "195",
-                "relation_text": "262 ≥ 195 mm²",
+                "relation_text": "262 ≥ 195 mm²/m",
                 "utilisation": 0.7448451336700702,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.spacing_max",
@@ -28754,11 +28754,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.as_req",
@@ -28768,11 +28768,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 377, 195)",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.bars",
@@ -28796,19 +28796,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 195",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 195.0,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "195",
-                "relation_text": "262 ≥ 195 mm²",
+                "relation_text": "262 ≥ 195 mm²/m",
                 "utilisation": 0.7448451336700702,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.spacing_max",
@@ -28854,11 +28854,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.as_req",
@@ -28868,11 +28868,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 261.8, 195)",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.bars",
@@ -28896,19 +28896,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 195",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 195.0,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "195",
-                "relation_text": "262 ≥ 195 mm²",
+                "relation_text": "262 ≥ 195 mm²/m",
                 "utilisation": 0.7448451336700702,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.spacing_max",
@@ -28954,11 +28954,11 @@
               "formula": "As,t = 0.5 As,span (each of four layers)",
               "substituted": "0.5 × 365.8",
               "value": 182.91574524546652,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "183",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B1_B6.bars",
@@ -28982,19 +28982,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 182.9",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 182.91574524546652,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "183",
-                "relation_text": "262 ≥ 183 mm²",
+                "relation_text": "262 ≥ 183 mm²/m",
                 "utilisation": 0.6986866806036924,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B1_B6.spacing_max",
@@ -29040,11 +29040,11 @@
               "formula": "As,t = 0.5 As,span (each of four layers)",
               "substituted": "0.5 × 365.8",
               "value": 182.91574524546652,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "183",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B6_B3.bars",
@@ -29068,19 +29068,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 182.9",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 182.91574524546652,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "183",
-                "relation_text": "262 ≥ 183 mm²",
+                "relation_text": "262 ≥ 183 mm²/m",
                 "utilisation": 0.6986866806036924,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B6_B3.spacing_max",
@@ -29126,11 +29126,11 @@
               "formula": "As,t = 0.75 As,span (each of four layers)",
               "substituted": "0.75 × 365.8",
               "value": 274.3736178681998,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "274",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B3_B5.bars",
@@ -29154,19 +29154,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "285.6 ≥ 274.4",
               "value": 285.59933214452667,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 274.3736178681998,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "274",
-                "relation_text": "286 ≥ 274 mm²",
+                "relation_text": "286 ≥ 274 mm²/m",
                 "utilisation": 0.960694185830077,
                 "strength": false
               },
               "decimals": null,
               "value_text": "286",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B3_B5.spacing_max",
@@ -29212,11 +29212,11 @@
               "formula": "As,t = 0.75 As,span (each of four layers)",
               "substituted": "0.75 × 365.8",
               "value": 274.3736178681998,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "274",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B5_B1.bars",
@@ -29240,19 +29240,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "285.6 ≥ 274.4",
               "value": 285.59933214452667,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 274.3736178681998,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "274",
-                "relation_text": "286 ≥ 274 mm²",
+                "relation_text": "286 ≥ 274 mm²/m",
                 "utilisation": 0.960694185830077,
                 "strength": false
               },
               "decimals": null,
               "value_text": "286",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B5_B1.spacing_max",
@@ -34726,11 +34726,11 @@
               "formula": "As = M / ((fy/γms) z)",
               "substituted": "As = 16.54 × 10⁶ / (400 × 113.1)",
               "value": 365.83149049093305,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "366",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.as_min",
@@ -34740,11 +34740,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.as_req",
@@ -34754,11 +34754,11 @@
               "formula": "As,req = max(As, As,min)",
               "substituted": "max(365.8, 195)",
               "value": 365.83149049093305,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "366",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.bars",
@@ -34782,19 +34782,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "377 ≥ 365.8",
               "value": 376.9911184307752,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 365.83149049093305,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "366",
-                "relation_text": "377 ≥ 366 mm²",
+                "relation_text": "377 ≥ 366 mm²/m",
                 "utilisation": 0.9703981675051283,
                 "strength": false
               },
               "decimals": null,
               "value_text": "377",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.spacing_max",
@@ -34826,19 +34826,19 @@
               "formula": "As ≤ 4 % b h",
               "substituted": "377",
               "value": 376.9911184307752,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 6000.0,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "6000",
-                "relation_text": "377 ≤ 6000 mm²",
+                "relation_text": "377 ≤ 6000 mm²/m",
                 "utilisation": 0.06283185307179587,
                 "strength": false
               },
               "decimals": null,
               "value_text": "377",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.cover_bar",
@@ -35004,11 +35004,11 @@
               "formula": "As = M / ((fy/γms) z)",
               "substituted": "As = 9.926 × 10⁶ / (400 × 102.6)",
               "value": 241.85526315789474,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "242",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.as_min",
@@ -35018,11 +35018,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.as_req",
@@ -35032,11 +35032,11 @@
               "formula": "As,req = max(As, As,min)",
               "substituted": "max(241.9, 195)",
               "value": 241.85526315789474,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "242",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.bars",
@@ -35060,19 +35060,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 241.9",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 241.85526315789474,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "242",
-                "relation_text": "262 ≥ 242 mm²",
+                "relation_text": "262 ≥ 242 mm²/m",
                 "utilisation": 0.9238190554648826,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.spacing_max",
@@ -35104,19 +35104,19 @@
               "formula": "As ≤ 4 % b h",
               "substituted": "261.8",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 6000.0,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "6000",
-                "relation_text": "262 ≤ 6000 mm²",
+                "relation_text": "262 ≤ 6000 mm²/m",
                 "utilisation": 0.04363323129985824,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.cover_bar",
@@ -35282,11 +35282,11 @@
               "formula": "As = M / ((fy/γms) z)",
               "substituted": "As = 13.08 × 10⁶ / (400 × 102.6)",
               "value": 318.8092105263158,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "319",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.as_min",
@@ -35296,11 +35296,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.as_req",
@@ -35310,11 +35310,11 @@
               "formula": "As,req = max(As, As,min)",
               "substituted": "max(318.8, 195)",
               "value": 318.8092105263158,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "319",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.bars",
@@ -35338,19 +35338,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "349.1 ≥ 318.8",
               "value": 349.06585039886596,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 318.8092105263158,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "319",
-                "relation_text": "349 ≥ 319 mm²",
+                "relation_text": "349 ≥ 319 mm²/m",
                 "utilisation": 0.9133211116527815,
                 "strength": false
               },
               "decimals": null,
               "value_text": "349",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.spacing_max",
@@ -35382,19 +35382,19 @@
               "formula": "As ≤ 4 % b h",
               "substituted": "349.1",
               "value": 349.06585039886596,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 6000.0,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "6000",
-                "relation_text": "349 ≤ 6000 mm²",
+                "relation_text": "349 ≤ 6000 mm²/m",
                 "utilisation": 0.058177641733144325,
                 "strength": false
               },
               "decimals": null,
               "value_text": "349",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6.cover_bar",
@@ -36128,11 +36128,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.as_req",
@@ -36142,11 +36142,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 377, 195)",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.bars",
@@ -36170,19 +36170,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 195",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 195.0,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "195",
-                "relation_text": "262 ≥ 195 mm²",
+                "relation_text": "262 ≥ 195 mm²/m",
                 "utilisation": 0.7448451336700702,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.spacing_max",
@@ -36228,11 +36228,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.as_req",
@@ -36242,11 +36242,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 377, 195)",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.bars",
@@ -36270,19 +36270,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 195",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 195.0,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "195",
-                "relation_text": "262 ≥ 195 mm²",
+                "relation_text": "262 ≥ 195 mm²/m",
                 "utilisation": 0.7448451336700702,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.spacing_max",
@@ -36328,11 +36328,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.as_req",
@@ -36342,11 +36342,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 261.8, 195)",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.bars",
@@ -36370,19 +36370,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 195",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 195.0,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "195",
-                "relation_text": "262 ≥ 195 mm²",
+                "relation_text": "262 ≥ 195 mm²/m",
                 "utilisation": 0.7448451336700702,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.spacing_max",
@@ -36428,11 +36428,11 @@
               "formula": "As,t = 0.5 As,span (each of four layers)",
               "substituted": "0.5 × 365.8",
               "value": 182.91574524546652,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "183",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B1_B6.bars",
@@ -36456,19 +36456,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 182.9",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 182.91574524546652,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "183",
-                "relation_text": "262 ≥ 183 mm²",
+                "relation_text": "262 ≥ 183 mm²/m",
                 "utilisation": 0.6986866806036924,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B1_B6.spacing_max",
@@ -36514,11 +36514,11 @@
               "formula": "As,t = 0.5 As,span (each of four layers)",
               "substituted": "0.5 × 365.8",
               "value": 182.91574524546652,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "183",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B6_B3.bars",
@@ -36542,19 +36542,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 182.9",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 182.91574524546652,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "183",
-                "relation_text": "262 ≥ 183 mm²",
+                "relation_text": "262 ≥ 183 mm²/m",
                 "utilisation": 0.6986866806036924,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B6_B3.spacing_max",
@@ -36600,11 +36600,11 @@
               "formula": "As,t = 0.75 As,span (each of four layers)",
               "substituted": "0.75 × 365.8",
               "value": 274.3736178681998,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "274",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B3_B5.bars",
@@ -36628,19 +36628,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "285.6 ≥ 274.4",
               "value": 285.59933214452667,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 274.3736178681998,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "274",
-                "relation_text": "286 ≥ 274 mm²",
+                "relation_text": "286 ≥ 274 mm²/m",
                 "utilisation": 0.960694185830077,
                 "strength": false
               },
               "decimals": null,
               "value_text": "286",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B3_B5.spacing_max",
@@ -36686,11 +36686,11 @@
               "formula": "As,t = 0.75 As,span (each of four layers)",
               "substituted": "0.75 × 365.8",
               "value": 274.3736178681998,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "274",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B5_B1.bars",
@@ -36714,19 +36714,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "285.6 ≥ 274.4",
               "value": 285.59933214452667,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 274.3736178681998,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "274",
-                "relation_text": "286 ≥ 274 mm²",
+                "relation_text": "286 ≥ 274 mm²/m",
                 "utilisation": 0.960694185830077,
                 "strength": false
               },
               "decimals": null,
               "value_text": "286",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B5_B1.spacing_max",
@@ -42337,11 +42337,11 @@
               "formula": "As = M / ((fy/γms) z)",
               "substituted": "As = 18.72 × 10⁶ / (400 × 112.9)",
               "value": 414.76917175032,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "415",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.as_min",
@@ -42351,11 +42351,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.as_req",
@@ -42365,11 +42365,11 @@
               "formula": "As,req = max(As, As,min)",
               "substituted": "max(414.8, 195)",
               "value": 414.76917175032,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "415",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.bars",
@@ -42393,19 +42393,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "448.8 ≥ 414.8",
               "value": 448.7989505128276,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 414.76917175032,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "415",
-                "relation_text": "449 ≥ 415 mm²",
+                "relation_text": "449 ≥ 415 mm²/m",
                 "utilisation": 0.9241758949667265,
                 "strength": false
               },
               "decimals": null,
               "value_text": "449",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.spacing_max",
@@ -42437,19 +42437,19 @@
               "formula": "As ≤ 4 % b h",
               "substituted": "448.8",
               "value": 448.7989505128276,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 6000.0,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "6000",
-                "relation_text": "449 ≤ 6000 mm²",
+                "relation_text": "449 ≤ 6000 mm²/m",
                 "utilisation": 0.07479982508547127,
                 "strength": false
               },
               "decimals": null,
               "value_text": "449",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.x_span.cover_bar",
@@ -42615,11 +42615,11 @@
               "formula": "As = M / ((fy/γms) z)",
               "substituted": "As = 12.63 × 10⁶ / (400 × 104.5)",
               "value": 302.21913875598085,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "302",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.as_min",
@@ -42629,11 +42629,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.as_req",
@@ -42643,11 +42643,11 @@
               "formula": "As,req = max(As, As,min)",
               "substituted": "max(302.2, 195)",
               "value": 302.21913875598085,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "302",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.bars",
@@ -42671,19 +42671,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "314.2 ≥ 302.2",
               "value": 314.1592653589793,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 302.21913875598085,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "302",
-                "relation_text": "314 ≥ 302 mm²",
+                "relation_text": "314 ≥ 302 mm²/m",
                 "utilisation": 0.961993396599795,
                 "strength": false
               },
               "decimals": null,
               "value_text": "314",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.spacing_max",
@@ -42715,19 +42715,19 @@
               "formula": "As ≤ 4 % b h",
               "substituted": "314.2",
               "value": 314.1592653589793,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 6000.0,
                 "comparator": "<=",
                 "status": "pass",
                 "limit_text": "6000",
-                "relation_text": "314 ≤ 6000 mm²",
+                "relation_text": "314 ≤ 6000 mm²/m",
                 "utilisation": 0.05235987755982989,
                 "strength": false
               },
               "decimals": null,
               "value_text": "314",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.y_span.cover_bar",
@@ -43461,11 +43461,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.as_req",
@@ -43475,11 +43475,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 448.8, 195)",
               "value": 224.3994752564138,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "224",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.bars",
@@ -43503,19 +43503,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 224.4",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 224.3994752564138,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "224",
-                "relation_text": "262 ≥ 224 mm²",
+                "relation_text": "262 ≥ 224 mm²/m",
                 "utilisation": 0.8571428571428572,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B1_top.spacing_max",
@@ -43561,11 +43561,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6_top.as_req",
@@ -43575,11 +43575,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 314.2, 195)",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6_top.bars",
@@ -43603,19 +43603,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 195",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 195.0,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "195",
-                "relation_text": "262 ≥ 195 mm²",
+                "relation_text": "262 ≥ 195 mm²/m",
                 "utilisation": 0.7448451336700702,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B6_top.spacing_max",
@@ -43661,11 +43661,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.as_req",
@@ -43675,11 +43675,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 448.8, 195)",
               "value": 224.3994752564138,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "224",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.bars",
@@ -43703,19 +43703,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 224.4",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 224.3994752564138,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "224",
-                "relation_text": "262 ≥ 224 mm²",
+                "relation_text": "262 ≥ 224 mm²/m",
                 "utilisation": 0.8571428571428572,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B3_top.spacing_max",
@@ -43761,11 +43761,11 @@
               "formula": "As,min = 0.13 % b h",
               "substituted": "0.13 / 100 × 1000 × 150",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.as_req",
@@ -43775,11 +43775,11 @@
               "formula": "As ≥ max(0.5 As,span, As,min)",
               "substituted": "max(0.5 × 314.2, 195)",
               "value": 195.0,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "195",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.bars",
@@ -43803,19 +43803,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "261.8 ≥ 195",
               "value": 261.79938779914943,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 195.0,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "195",
-                "relation_text": "262 ≥ 195 mm²",
+                "relation_text": "262 ≥ 195 mm²/m",
                 "utilisation": 0.7448451336700702,
                 "strength": false
               },
               "decimals": null,
               "value_text": "262",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.edge_B5_top.spacing_max",
@@ -43861,11 +43861,11 @@
               "formula": "As,t = 0.75 As,span (each of four layers)",
               "substituted": "0.75 × 414.8",
               "value": 311.07687881274,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "311",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B1_B6.bars",
@@ -43889,19 +43889,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "314.2 ≥ 311.1",
               "value": 314.1592653589793,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 311.07687881274,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "311",
-                "relation_text": "314 ≥ 311 mm²",
+                "relation_text": "314 ≥ 311 mm²/m",
                 "utilisation": 0.9901884588929212,
                 "strength": false
               },
               "decimals": null,
               "value_text": "314",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B1_B6.spacing_max",
@@ -43947,11 +43947,11 @@
               "formula": "As,t = 0.75 As,span (each of four layers)",
               "substituted": "0.75 × 414.8",
               "value": 311.07687881274,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "311",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B6_B3.bars",
@@ -43975,19 +43975,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "314.2 ≥ 311.1",
               "value": 314.1592653589793,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 311.07687881274,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "311",
-                "relation_text": "314 ≥ 311 mm²",
+                "relation_text": "314 ≥ 311 mm²/m",
                 "utilisation": 0.9901884588929212,
                 "strength": false
               },
               "decimals": null,
               "value_text": "314",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B6_B3.spacing_max",
@@ -44033,11 +44033,11 @@
               "formula": "As,t = 0.75 As,span (each of four layers)",
               "substituted": "0.75 × 414.8",
               "value": 311.07687881274,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "311",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B3_B5.bars",
@@ -44061,19 +44061,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "314.2 ≥ 311.1",
               "value": 314.1592653589793,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 311.07687881274,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "311",
-                "relation_text": "314 ≥ 311 mm²",
+                "relation_text": "314 ≥ 311 mm²/m",
                 "utilisation": 0.9901884588929212,
                 "strength": false
               },
               "decimals": null,
               "value_text": "314",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B3_B5.spacing_max",
@@ -44119,11 +44119,11 @@
               "formula": "As,t = 0.75 As,span (each of four layers)",
               "substituted": "0.75 × 414.8",
               "value": 311.07687881274,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": null,
               "decimals": null,
               "value_text": "311",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B5_B1.bars",
@@ -44147,19 +44147,19 @@
               "formula": "As,prov ≥ As,req",
               "substituted": "314.2 ≥ 311.1",
               "value": 314.1592653589793,
-              "unit": "mm²",
+              "unit": "mm²/m",
               "check": {
                 "limit": 311.07687881274,
                 "comparator": ">=",
                 "status": "pass",
                 "limit_text": "311",
-                "relation_text": "314 ≥ 311 mm²",
+                "relation_text": "314 ≥ 311 mm²/m",
                 "utilisation": 0.9901884588929212,
                 "strength": false
               },
               "decimals": null,
               "value_text": "314",
-              "unit_text": "mm²"
+              "unit_text": "mm²/m"
             },
             {
               "id": "slab.S1.detailing.corner_B5_B1.spacing_max",

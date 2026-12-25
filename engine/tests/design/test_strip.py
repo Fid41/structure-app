@@ -281,3 +281,13 @@ def test_an_engineer_width_narrower_fails_with_a_rechecked_widen_fix() -> None:
     one_less: JsonValue = {"length_mm": None, "width_mm": 450, "thickness_mm": None}
     tighter = strips(cmd.set_property(project, ["F1"], "size", one_less).project)["F1"]
     assert min_width_step(tighter).check.status == "fail"  # type: ignore[union-attr]
+
+
+@pytest.mark.parametrize("code_name", ["BS8110", "EC2"])
+def test_strip_forces_are_labelled_per_metre_run(code_name: str) -> None:
+    """A strip is designed per metre run: its moments read kN·m/m and its forces kN/m (label
+    only, values unchanged; founder, spec 24 step 24b)."""
+    designs: dict[str, Any] = strips(long_wall(20.0), code_name)
+    units = {s.unit for s in designs["F1"].result.steps}
+    assert not units & {"kN·m", "kN"}, units
+    assert {"kN·m/m", "kN/m"} <= units

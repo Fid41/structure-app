@@ -9,6 +9,7 @@ import pytest
 from engine.analysis.slab_distribution import METHOD_LABELS
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.io.traces import StoredTrace
+from engine.model.elements import Slab
 from engine.model.project import Project
 from engine.reports.notes import build_notes
 from engine.reports.notes.coverage import stored
@@ -70,16 +71,46 @@ def test_column_part_c_is_one_row_per_storey_top_first(
     assert "Gk at the bottom of C5" not in part_c  # the repeated lines are gone
 
 
-def test_module_2_slab_loads_and_excluded_elements(
+def test_module_2_lists_every_slab_with_its_book_mark(
     run: tuple[Project, dict[str, StoredTrace]], book: bytes
 ) -> None:
+    """Every slab on every floor, roof first, whatever the coverage (founder)."""
+    project, _ = run
     m2 = module_2(texts(book))
-    s1 = steps_of(run, "S1")
-    row = f"L1 S1 {METHOD_LABELS['two_way']} {text(s1['slab.S1.loads.gk'])} " + text(
-        s1["slab.S1.loads.qk"]
+    method = METHOD_LABELS["two_way"]
+    names = {s.id: s.name for s in project.storeys}
+    slabs = [e for e in project.elements if isinstance(e, Slab)]
+    assert len(slabs) == 16
+    marks = {"S1": "printed", "S2": "excluded – not designed"}
+    positions = []
+    for slab in slabs:
+        s = steps_of(run, slab.id)
+        values = (
+            "– –"  # an excluded slab's values never print
+            if slab.id == "S2"
+            else f"{text(s[f'slab.{slab.id}.loads.gk'])} {text(s[f'slab.{slab.id}.loads.qk'])}"
+        )
+        row = f"{names[slab.storey_id]} {slab.id} {method} {values} " + marks.get(
+            slab.id, "not in this book"
+        )
+        assert row in m2, row
+        positions.append((slab.storey_id, m2.index(row)))
+    order = [storey for storey, _ in sorted(positions, key=lambda x: x[1])]
+    assert order == sorted(order, reverse=True)  # roof (L4) first
+    assert "Columns not in this book (excluded): C9" in m2
+
+
+def test_a_stale_slab_outside_the_book_prints_no_values(
+    run: tuple[Project, dict[str, StoredTrace]],
+) -> None:
+    project, traces = run
+    results = tuple(
+        r.model_copy(update={"status": "out_of_date"}) if r.element_id == "S16" else r
+        for r in project.results
     )
-    assert row in m2
-    assert "Not in this book (excluded): C9, S2" in m2
+    stale = project.model_copy(update={"results": results})
+    m2 = module_2(texts(build_notes(stale, HEADER, entries=ENTRIES, traces=traces)))
+    assert f"L4 S16 {METHOD_LABELS['two_way']} – – out of date" in m2
 
 
 def test_module_2_takedown_equals_the_stored_steps(

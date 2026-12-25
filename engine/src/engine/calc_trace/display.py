@@ -6,9 +6,11 @@ the unit default with its own `decimals` (e.g. z and x 1 dp, span/d 1 dp, MF 2 d
 These are display choices (founder, spec 05 step 2), not engineering constants.
 """
 
+from dataclasses import replace
+
 from engine.calc_trace.errors import CalcTraceError
 from engine.calc_trace.format import round_half_away
-from engine.calc_trace.types import CheckStatus, Comparator
+from engine.calc_trace.types import CalcStep, CheckStatus, Comparator
 
 # Decimals shown for a step's value, by the step's unit.
 DEFAULT_DECIMALS: dict[str, int] = {
@@ -20,12 +22,25 @@ DEFAULT_DECIMALS: dict[str, int] = {
     "m²": 2,  # tributary and slab areas (spec 15)
     "MPa": 2,
     "mm²": 0,
+    "mm²/m": 0,  # slab steel, per metre width (spec 24 step 24b)
     "mm": 0,
     "mm²/mm": 3,
     "m": 2,
     "%": 3,
     "-": 3,
 }
+
+# Per metre labels for elements designed per metre width or run (slabs, strip footings):
+# label only, the value is already per metre.
+FORCES_PER_METRE = {"kN·m": "kN·m/m", "kN": "kN/m"}
+SLAB_PER_METRE = {**FORCES_PER_METRE, "mm²": "mm²/m"}
+
+
+def per_metre(step: CalcStep, units: dict[str, str]) -> CalcStep:
+    """The step with its unit read per metre where `units` names it."""
+    unit = units.get(step.unit)
+    return step if unit is None else replace(step, unit=unit)
+
 
 # Step overrides of the unit default (founder, spec 05 step 2).
 LEVER_ARM_DECIMALS = 1  # z and x, in mm

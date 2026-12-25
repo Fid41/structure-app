@@ -4,7 +4,7 @@ per printed column the take-down floor by floor with the imposed load reduction,
 schematic of where its load comes from. Every number is a stored calc step's own text."""
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 from reportlab.graphics.shapes import Drawing, Line, Polygon, String
 from reportlab.lib import colors
@@ -13,6 +13,8 @@ from reportlab.platypus import Flowable, KeepTogether, Paragraph, Spacer, Table
 
 from engine.analysis.slab_distribution import METHOD_LABELS
 from engine.calc_trace.schemas import CalcStepModel
+from engine.detailing.bbs import natural
+from engine.model.elements import Slab
 from engine.model.project import Project
 from engine.reports.fonts import SANS, SANS_BOLD
 from engine.reports.notes.toc import heading
@@ -165,25 +167,40 @@ def schematic(project: Project, column_id: str, steps: Sequence[CalcStepModel]) 
     return drawing
 
 
-def _slab_rows(
-    project: Project, slabs: Sequence[tuple[str, Sequence[CalcStepModel]]]
+def slab_rows(
+    project: Project,
+    steps_of: Callable[[str], Sequence[CalcStepModel] | None],
+    marks: Mapping[str, str],
 ) -> list[list[str]]:
-    data = {r.element_id: r.data for r in project.results}
-    storey_of = {e.id: getattr(e, "storey_id", "") for e in project.elements}
+    """Every slab of the building, top storey first: its distribution and, where its stored
+    design is current, its gk and qk (else "–"; a stale value never prints), and what the book
+    does with it (`marks`: printed, typical of …, excluded – …; anything else is named by its
+    state)."""
+    results = {r.element_id: r for r in project.results}
     level = {s.id: i for i, s in enumerate(project.storeys)}
     names = {s.id: s.name for s in project.storeys}
+    slabs = [e for e in project.elements if isinstance(e, Slab)]
+    slabs.sort(key=lambda e: (-level[e.storey_id], natural(e.id)))
     rows = []
-    for slab_id, steps in sorted(slabs, key=lambda x: -level.get(storey_of[x[0]], 0)):
-        loads = {m["key"]: s for s in steps if (m := _SLAB_LOAD.search(s.id))}
-        method = data.get(slab_id, {}).get("method")
-        label = LABELS.get(method, "–") if isinstance(method, str) else "–"
+    for slab in slabs:
+        r = results.get(slab.id)
+        steps = steps_of(slab.id)
+        excluded = marks.get(slab.id, "").startswith("excluded")
+        current = r is not None and r.status != "out_of_date" and "design" in r.data and bool(steps)
+        loads: dict[str, CalcStepModel] = {}
+        for s in steps if current and steps and not excluded else ():
+            if m := _SLAB_LOAD.search(s.id):
+                loads[m["key"]] = s
+        method = r.data.get("method") if r is not None else None
+        state = "out of date" if r is not None and r.status == "out_of_date" else "not designed"
         rows.append(
             [
-                names.get(storey_of[slab_id], ""),
-                slab_id,
-                label,
+                names[slab.storey_id],
+                slab.id,
+                LABELS.get(method, "–") if isinstance(method, str) else "–",
                 _text(loads.get("gk")),
                 _text(loads.get("qk")),
+                marks.get(slab.id, "not in this book" if current else state),
             ]
         )
     return rows
@@ -191,11 +208,12 @@ def _slab_rows(
 
 def load_path_module(
     project: Project,
-    slabs: Sequence[tuple[str, Sequence[CalcStepModel]]],
+    slabs: Sequence[Sequence[str]],
     columns: Sequence[tuple[str, Sequence[CalcStepModel]]],
     left_out: Sequence[str],
 ) -> list[Flowable]:
-    """Module 2. `slabs` and `columns`: (id, stored steps) of the elements in the book."""
+    """Module 2. `slabs`: the rows of `slab_rows`; `columns`: (id, stored steps) of the
+    printed columns; `left_out`: excluded columns."""
     gap = Spacer(0, 3 * mm)
     story: list[Flowable] = [
         heading("Module 2 – Load path", 0, "module-load_path"),
@@ -212,17 +230,14 @@ def load_path_module(
         ),
     ]
     if slabs:
-        head = ("Storey", "Slab", "Distribution", "gk", "qk")
-        widths = [
-            25 * mm,
-            20 * mm,
-            45 * mm,
-            (CONTENT_WIDTH - 90 * mm) / 2,
-            (CONTENT_WIDTH - 90 * mm) / 2,
-        ]
-        story.append(table(head, _slab_rows(project, slabs), widths))
+        head = ("Storey", "Slab", "Distribution", "gk", "qk", "In this book")
+        rest = (CONTENT_WIDTH - 85 * mm) / 3
+        widths = [20 * mm, 15 * mm, 30 * mm, 20 * mm, 20 * mm, rest * 3 - 20 * mm]
+        story.append(table(head, slabs, widths))
     if left_out:
-        story.append(para(f"Not in this book (excluded): {', '.join(left_out)}", SANS, SIZE, MUTED))
+        story.append(
+            para(f"Columns not in this book (excluded): {', '.join(left_out)}", SANS, SIZE, MUTED)
+        )
     for i, (column_id, steps) in enumerate(columns):
         story += [
             gap,

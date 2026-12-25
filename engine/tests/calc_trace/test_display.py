@@ -64,6 +64,7 @@ def test_every_default_unit_has_decimals() -> None:
         "m²",  # tributary and slab areas (spec 15 step 1)
         "MPa",
         "mm²",
+        "mm²/m",  # slab steel, per metre width (spec 24 step 24b)
         "mm",
         "mm²/mm",
         "m",
