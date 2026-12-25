@@ -198,8 +198,8 @@ def test_routes(designed_file: Path, tmp_path: Path) -> None:
     def post(body: dict[str, object]) -> Response:
         return c.post("/api/v1/results/notes", json=body, headers=HEADERS)
 
-    later = post({"modules": ["basis", "bar_schedule"]})
-    assert later.status_code == 422 and "bar_schedule: comes in 24c" in later.text
+    unknown = post({"modules": ["basis", "wind_report"]})  # every spec 24 module is built
+    assert unknown.status_code == 422 and "unknown module wind_report" in unknown.text
     assert post({"coverage": "selected", "element_ids": ["X9"]}).status_code == 422
     job = post(
         {"coverage": "selected", "element_ids": ["C5"], "header": {"report_number": "SN-01"}}

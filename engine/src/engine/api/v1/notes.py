@@ -23,7 +23,6 @@ from .project import run_session_action, session_of
 router = APIRouter()
 PDF = "application/pdf"
 _TEXT = Field(default="", max_length=200)
-LATER_MODULES = {"bar_schedule": "24c"}
 CHANGED = "model changed since this book was built"
 
 
@@ -52,10 +51,6 @@ class NotesRequest(BaseModel):
 
 @router.post("/results/notes")
 def post_notes(request: Request, body: NotesRequest) -> JobOut:
-    later = [m for m in body.modules or [] if m in LATER_MODULES]
-    if later:
-        steps = "/".join(sorted({LATER_MODULES[m] for m in later}))
-        raise HTTPException(422, f"{', '.join(later)}: comes in {steps}")
     unknown = [m for m in body.modules or [] if m not in MODULES]
     if unknown:
         raise HTTPException(422, f"unknown module {', '.join(unknown)}")

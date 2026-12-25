@@ -161,6 +161,7 @@ def element_section(
     detail: Detail,
     typical: Sequence[str],
     key: Sequence[Flowable] = (),
+    after: Sequence[Flowable] = (),
 ) -> list[Flowable]:
     model = DesignResultModel.from_domain(result)
     parts = element_parts(project, element.id, result, design)
@@ -204,4 +205,4 @@ def element_section(
         )
     finally:
         LOCATION_NAMES.reset(token)
-    return story
+    return [*story, *after]  # parts f and g

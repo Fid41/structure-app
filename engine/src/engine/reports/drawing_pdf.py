@@ -47,7 +47,7 @@ def build_drawings_pdf(pages: Sequence[tuple[Drawing, Sheet]], title: str) -> by
         c.saveState()
         c.scale(MM, MM)  # draw in paper mm
         for item in sheet.items:
-            _draw(c, item)
+            draw_item(c, item)
         for placed in sheet.views:
             view = drawing.view(placed.view_id)
             c.saveState()
@@ -59,13 +59,13 @@ def build_drawings_pdf(pages: Sequence[tuple[Drawing, Sheet]], title: str) -> by
                 c.clipPath(path, stroke=0, fill=0)
             for item in view.items:
                 if not isinstance(item, Text):
-                    _draw(c, item)
+                    draw_item(c, item)
             c.restoreState()
             c.saveState()  # texts whole, not clipped: those anchored in the window
             c.translate(*placed.offset)
             for text in view.texts():
                 if placed.window is None or _inside(text.at, placed.window):
-                    _draw(c, text)
+                    draw_item(c, text)
             c.restoreState()
         c.restoreState()
         c.showPage()
@@ -77,7 +77,7 @@ def _inside(p: tuple[float, float], box: tuple[float, float, float, float]) -> b
     return box[0] <= p[0] <= box[2] and box[1] <= p[1] <= box[3]
 
 
-def _draw(c: Canvas, item: Item) -> None:
+def draw_item(c: Canvas, item: Item) -> None:
     c.setStrokeGray(0)
     c.setFillGray(0)
     c.setDash()

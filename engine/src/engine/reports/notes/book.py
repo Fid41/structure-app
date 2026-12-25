@@ -30,9 +30,12 @@ from reportlab.platypus.tableofcontents import TableOfContents
 
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.codes import get_code
+from engine.detailing.bbs import Schedule
+from engine.drawings.catalog import DrawingCatalog
 from engine.io.traces import StoredTrace
 from engine.model.elements import Column
 from engine.model.project import Project
+from engine.reports.bbs_sheet import PROVISIONAL_MARKS
 from engine.reports.calc_sheet import DISCLAIMER, header_cell
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
 from engine.reports.notes.basis import design_basis
@@ -43,6 +46,12 @@ from engine.reports.notes.coverage import (
     book_order,
     stored,
     summary_rows,
+)
+from engine.reports.notes.detailing import (
+    book_schedule,
+    detailing_part,
+    schedule_module,
+    schedule_part,
 )
 from engine.reports.notes.layout import LANDSCAPE, key_plan, layout_module, module_plans
 from engine.reports.notes.load_path import load_path_module, slab_rows
@@ -71,6 +80,7 @@ Module = Literal[
     "beams",
     "columns",
     "foundations",
+    "bar_schedule",
     "summary",
 ]
 MODULES: tuple[Module, ...] = get_args(Module)
@@ -116,9 +126,12 @@ class _BookCanvas(Canvas):  # type: ignore[misc]
     """Holds each page until the end so the header can print "Page X of Y" (cover excluded
     from the header, counted in the pages)."""
 
-    def __init__(self, *args: Any, notes_header: NotesHeader, **kwargs: Any) -> None:
+    def __init__(
+        self, *args: Any, notes_header: NotesHeader, banner: str = "", **kwargs: Any
+    ) -> None:
         super().__init__(*args, **kwargs)
         self._notes_header = notes_header
+        self._banner = banner  # printed under the header on every page (provisional marks)
         self._held: list[dict[str, Any]] = []
 
     def showPage(self) -> None:  # noqa: N802
@@ -132,6 +145,12 @@ class _BookCanvas(Canvas):  # type: ignore[misc]
             width, height = self._pagesize  # portrait, or a landscape plan page
             if number > 1:
                 _draw_header(self, self._notes_header, number, total, width, height)
+                if self._banner:
+                    self.saveState()
+                    self.setFont(SANS_BOLD, 7)
+                    gap = _header_height(self._notes_header) + 3.5 * mm
+                    self.drawString(MARGIN, height - MARGIN - gap, self._banner)
+                    self.restoreState()
             _draw_footer(self, width)
             super().showPage()
         super().save()
@@ -275,9 +294,12 @@ def build_notes(
     traces: Mapping[str, StoredTrace] | None = None,
     detail: Detail = "full",
     progress: Progress | None = None,
+    selected: Sequence[str] | None = None,
 ) -> bytes:
     """The book as PDF bytes (identical for identical inputs). `entries` are the coverage:
-    printed and typical elements need a stored design and trace in `traces`."""
+    printed and typical elements need a stored design and trace in `traces`. `selected`: the
+    element ids of a selected coverage (the bar schedule then covers their storeys and member
+    types only)."""
     register_fonts()
     code = get_code(project.settings.code, project.settings.code_settings())
     story: list[Flowable] = [
@@ -293,6 +315,11 @@ def build_notes(
         parts.append(design_basis(project, code))
     if "structural_layout" in modules:
         parts.append(layout_module(project))
+    elements_by_id = {e.id: e for e in project.elements}
+    chosen = None if selected is None else [elements_by_id[i] for i in selected]
+    schedule = book_schedule(project, code, chosen) if entries else ""
+    catalog = DrawingCatalog(project)
+    banner = PROVISIONAL_MARKS if isinstance(schedule, Schedule) and schedule.provisional else ""
     designs = {
         e.element_id: stored(project, traces or {}, e.element_id)
         for e in entries
@@ -317,13 +344,22 @@ def build_notes(
             result, design = designs[e.element_id]
             element = elements[e.element_id]
             key = key_plan(project, element, typical)
-            section = element_section(project, element, result, design, detail, typical, key)
+            after = [
+                Spacer(0, 3 * mm),
+                para("f. Detailing", SANS_BOLD, 10),
+                *detailing_part(project, catalog, element),
+                para("g. Bar schedule extract", SANS_BOLD, 10),
+                *schedule_part(schedule, element),
+            ]
+            section = element_section(project, element, result, design, detail, typical, key, after)
             first: list[Flowable] = []
             if i == 0:  # the module's plans open it; their page template goes first
                 template, *plans = module_plans(project, module, in_book)
                 first = [template, heading(f"Module {number} – {title}", 0, f"module-{module}")]
                 first += plans
             parts.append([*first, *section])
+    if "bar_schedule" in modules and entries:
+        parts.append(schedule_module(schedule))
     if "summary" in modules and entries:
         parts.append(summary_module(*summary_rows(project, entries, designs)))
     for i, part in enumerate(parts):
@@ -363,7 +399,7 @@ def build_notes(
     )
 
     def canvas_maker(*args: Any, **kwargs: Any) -> Canvas:
-        return _BookCanvas(*args, notes_header=header, **kwargs)
+        return _BookCanvas(*args, notes_header=header, banner=banner, **kwargs)
 
     doc.progress = progress
     doc.multiBuild(story, canvasmaker=canvas_maker)

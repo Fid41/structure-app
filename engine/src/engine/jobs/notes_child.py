@@ -50,8 +50,9 @@ def child_main(
         def progress(done: int, heading: str) -> None:
             out.send(("progress", min(done, total), total, f"Laying out pages: {heading}"))
 
+        selected = order.element_ids if order.coverage == "selected" else None
         pdf = build_notes(
-            project, order.header, order.modules, entries, traces, order.detail, progress
+            project, order.header, order.modules, entries, traces, order.detail, progress, selected
         )
         out.send(("pdf", pdf))
     except MemoryError:
