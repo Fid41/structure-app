@@ -120,7 +120,7 @@ def body(
     if content.results or diagrams is not None:
         story.append(para("Analysis summary", SANS_BOLD, 10))
         if diagrams is not None:
-            story += _diagrams(diagrams)
+            story += diagram_flowables(diagrams)
         story += [*_results(content.results), Spacer(0, GAP)]
     heading = "Design checks" if detail == "standard" else "Calculations"
     story += [para(heading, SANS_BOLD, 10), _checks_table(content), Spacer(0, GAP)]
@@ -136,7 +136,7 @@ def body(
     return [*story, Spacer(0, 2 * mm), *_overall(model)]
 
 
-def _diagrams(diagrams: BeamDiagrams) -> list[Flowable]:
+def diagram_flowables(diagrams: BeamDiagrams) -> list[Flowable]:
     """BMD (sagging drawn below the line) and SFD (positive above), full width, each kept
     with its title."""
     out: list[Flowable] = []

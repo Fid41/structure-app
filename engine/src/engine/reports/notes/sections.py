@@ -1,6 +1,6 @@
-"""One element's section in the Structural Notes (spec 24 step 24a): a. description, b. materials,
-c. loads, e. the design checks (the calc sheet body, as the single-element calc sheet prints
-it). Every value is the engine's stored text; nothing is calculated here."""
+"""One element's section in the Structural Notes (spec 24 steps 24a, 24b-1): a. description,
+b. materials, c. loads, d. analysis, e. the design checks (the calc sheet body, as the single
+element calc sheet prints it). Every value is stored engine text; nothing is calculated here."""
 
 import re
 from collections.abc import Sequence
@@ -17,6 +17,7 @@ from engine.model.project import Project
 from engine.reports.element_sheet import element_parts
 from engine.reports.fonts import SANS, SANS_BOLD
 from engine.reports.grouping import LOCATION_NAMES
+from engine.reports.notes.analysis import analysis_part
 from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import body, key_values
 from engine.reports.sheet_content import Detail
@@ -178,6 +179,9 @@ def element_section(
         para("c. Loads (characteristic, ULS combinations as Module 1)", SANS_BOLD, 10),
         _loads(element, model.steps),
         gap,
+        para("d. Analysis", SANS_BOLD, 10),
+        *analysis_part(project, element, model.steps, parts.diagrams),
+        gap,
         para("e. Design checks", SANS_BOLD, 10),
     ]
     token = LOCATION_NAMES.set(dict(parts.location_names))
@@ -189,7 +193,7 @@ def element_section(
             parts.sections,
             (),
             (),
-            parts.diagrams,
+            None,  # the diagrams print in part d
             parts.required_heading,
             parts.action_heading,
         )

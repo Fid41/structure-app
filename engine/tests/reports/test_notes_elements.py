@@ -29,8 +29,8 @@ HEADER = NotesHeader(project="Building 4 storey", report_number="SN-01")
 PRINTED = ("S1", "B1", "C5", "F1")
 
 
-@pytest.fixture(scope="module")
-def run() -> tuple[Project, dict[str, StoredTrace]]:
+def designed_run() -> tuple[Project, dict[str, StoredTrace]]:
+    """The designed 4-storey building on pads with grid G1, and its stored traces."""
     p = founded().model_copy(update={"grids": (GRID,)})
     code = get_code(p.settings.code, p.settings.code_settings())
     t = takedown(p, code)
@@ -54,10 +54,19 @@ ENTRIES = (
 )
 
 
-@pytest.fixture(scope="module")
-def book(run: tuple[Project, dict[str, StoredTrace]]) -> bytes:
+def notes_book(run: tuple[Project, dict[str, StoredTrace]]) -> bytes:
     project, traces = run
     return build_notes(project, HEADER, entries=ENTRIES, traces=traces)
+
+
+@pytest.fixture(scope="module")
+def run() -> tuple[Project, dict[str, StoredTrace]]:
+    return designed_run()
+
+
+@pytest.fixture(scope="module")
+def book(run: tuple[Project, dict[str, StoredTrace]]) -> bytes:
+    return notes_book(run)
 
 
 def texts(pdf: bytes) -> list[str]:
