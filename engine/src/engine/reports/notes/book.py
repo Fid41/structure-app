@@ -44,7 +44,7 @@ from engine.reports.notes.coverage import (
     stored,
     summary_rows,
 )
-from engine.reports.notes.layout import key_plan, layout_module, module_plans
+from engine.reports.notes.layout import LANDSCAPE, key_plan, layout_module, module_plans
 from engine.reports.notes.load_path import load_path_module, slab_rows
 from engine.reports.notes.overrides import overrides_page
 from engine.reports.notes.sections import element_section
@@ -129,9 +129,10 @@ class _BookCanvas(Canvas):  # type: ignore[misc]
         total = len(self._held)
         for number, state in enumerate(self._held, start=1):
             self.__dict__.update(state)
+            width, height = self._pagesize  # portrait, or a landscape plan page
             if number > 1:
-                _draw_header(self, self._notes_header, number, total)
-            _draw_footer(self)
+                _draw_header(self, self._notes_header, number, total, width, height)
+            _draw_footer(self, width)
             super().showPage()
         super().save()
 
@@ -141,8 +142,10 @@ def _report_text(notes: NotesHeader) -> str:
     return " · ".join(x for x in (notes.report_number, revision) if x)
 
 
-def _header_table(notes: NotesHeader, number: int, total: int) -> Table:
-    width = CONTENT_WIDTH / 4
+def _header_table(
+    notes: NotesHeader, number: int, total: int, content_width: float = CONTENT_WIDTH
+) -> Table:
+    width = content_width / 4
     rows = [
         [
             header_cell("Company", notes.company),
@@ -173,19 +176,21 @@ def _header_height(notes: NotesHeader) -> float:
     return float(height)
 
 
-def _draw_header(canvas: Canvas, notes: NotesHeader, number: int, total: int) -> None:
-    table = _header_table(notes, number, total)
-    _, height = table.wrap(CONTENT_WIDTH, PAGE_HEIGHT)
+def _draw_header(
+    canvas: Canvas, notes: NotesHeader, number: int, total: int, page_w: float, page_h: float
+) -> None:
+    table = _header_table(notes, number, total, page_w - 2 * MARGIN)
+    _, height = table.wrap(page_w - 2 * MARGIN, page_h)
     canvas.saveState()
-    table.drawOn(canvas, MARGIN, PAGE_HEIGHT - MARGIN - height)
+    table.drawOn(canvas, MARGIN, page_h - MARGIN - height)
     canvas.restoreState()
 
 
-def _draw_footer(canvas: Canvas) -> None:
+def _draw_footer(canvas: Canvas, page_w: float) -> None:
     canvas.saveState()
     canvas.setStrokeColor(RULE)
     canvas.setLineWidth(0.5)
-    canvas.line(MARGIN, MARGIN + 6 * mm, PAGE_WIDTH - MARGIN, MARGIN + 6 * mm)
+    canvas.line(MARGIN, MARGIN + 6 * mm, page_w - MARGIN, MARGIN + 6 * mm)
     canvas.setFont(SANS, 7.5)
     canvas.drawString(MARGIN, MARGIN + 2 * mm, DISCLAIMER)
     canvas.restoreState()
@@ -313,19 +318,19 @@ def build_notes(
             element = elements[e.element_id]
             key = key_plan(project, element, typical)
             section = element_section(project, element, result, design, detail, typical, key)
-            first = (
-                [
-                    heading(f"Module {number} – {title}", 0, f"module-{module}"),
-                    *module_plans(project, module, in_book),
-                ]
-                if i == 0
-                else []
-            )
+            first: list[Flowable] = []
+            if i == 0:  # the module's plans open it; their page template goes first
+                template, *plans = module_plans(project, module, in_book)
+                first = [template, heading(f"Module {number} – {title}", 0, f"module-{module}")]
+                first += plans
             parts.append([*first, *section])
     if "summary" in modules and entries:
         parts.append(summary_module(*summary_rows(project, entries, designs)))
     for i, part in enumerate(parts):
-        story += [PageBreak(), *part] if i else part
+        # a part opening on a plan page of its own orientation sets the template first
+        lead = [part[0]] if part and isinstance(part[0], NextPageTemplate) else []
+        rest = part[len(lead) :]
+        story += [*lead, PageBreak(), *rest] if i else [*lead, *rest]
     usable = PAGE_HEIGHT - 2 * MARGIN - FOOTER_HEIGHT
     frames = {
         "cover": Frame(MARGIN, MARGIN + FOOTER_HEIGHT, CONTENT_WIDTH, usable, 0, 0, 0, 0),
@@ -340,6 +345,10 @@ def build_notes(
             0,
         ),
     }
+    landscape_body = PAGE_WIDTH - 2 * MARGIN - FOOTER_HEIGHT - _header_height(header) - HEADER_GAP
+    landscape = Frame(
+        MARGIN, MARGIN + FOOTER_HEIGHT, PAGE_HEIGHT - 2 * MARGIN, landscape_body, 0, 0, 0, 0
+    )
     buffer = BytesIO()
     doc = _Book(
         buffer,
@@ -347,7 +356,10 @@ def build_notes(
         invariant=1,
         initialFontName=SANS,
         title=f"Structural Notes – {header.project}",
-        pageTemplates=[PageTemplate(id=k, frames=[f]) for k, f in frames.items()],
+        pageTemplates=[
+            *(PageTemplate(id=k, frames=[f]) for k, f in frames.items()),
+            PageTemplate(id=LANDSCAPE, frames=[landscape], pagesize=(PAGE_HEIGHT, PAGE_WIDTH)),
+        ],
     )
 
     def canvas_maker(*args: Any, **kwargs: Any) -> Canvas:
