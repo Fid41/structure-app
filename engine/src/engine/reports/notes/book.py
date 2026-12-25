@@ -53,6 +53,7 @@ from engine.reports.notes.detailing import (
     schedule_module,
     schedule_part,
 )
+from engine.reports.notes.keep import keep_with_next
 from engine.reports.notes.layout import LANDSCAPE, key_plan, layout_module, module_plans
 from engine.reports.notes.load_path import load_path_module, slab_rows
 from engine.reports.notes.overrides import overrides_page
@@ -365,7 +366,7 @@ def build_notes(
     for i, part in enumerate(parts):
         # a part opening on a plan page of its own orientation sets the template first
         lead = [part[0]] if part and isinstance(part[0], NextPageTemplate) else []
-        rest = part[len(lead) :]
+        rest = keep_with_next(part[len(lead) :])
         story += [*lead, PageBreak(), *rest] if i else [*lead, *rest]
     usable = PAGE_HEIGHT - 2 * MARGIN - FOOTER_HEIGHT
     frames = {

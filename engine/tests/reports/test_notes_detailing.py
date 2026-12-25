@@ -1,18 +1,33 @@
 """Structural Notes parts f and g and Module 8 (spec 24 step 24c-2): drawing views at a
 stated scale, the element's bar schedule rows, and the schedule with its totals."""
 
+import math
+from io import BytesIO
+
 import pytest
+from pypdf import PdfReader
+from reportlab.platypus import KeepTogether
 
 from engine.codes import get_code
 from engine.detailing.bbs import building_schedule
 from engine.drawings.catalog import DrawingCatalog
 from engine.drawings.printing import shown
+from engine.drawings.scene import Dimension, LABEL_HEIGHT_mm, Text
 from engine.io.traces import StoredTrace
 from engine.model.elements import Element
 from engine.model.project import Project
-from engine.reports.bbs_sheet import PROVISIONAL_MARKS, row_cells, totals_rows
-from engine.reports.notes import Entry, build_notes
-from engine.reports.notes.detailing import ViewFlowable, drawing_of, print_scale
+from engine.reports.bbs_sheet import COLUMNS, PROVISIONAL_MARKS, row_cells, totals_rows
+from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
+from engine.reports.notes import Entry, build_notes, detailing
+from engine.reports.notes.detailing import (
+    ViewFlowable,
+    book_drawing,
+    column_widths,
+    detailing_part,
+    drawing_of,
+    fit,
+)
+from engine.reports.styles import CONTENT_WIDTH, para
 from reports.test_notes_elements import (
     ENTRIES,
     HEADER,
@@ -22,6 +37,8 @@ from reports.test_notes_elements import (
     section,
     texts,
 )
+
+MM = 72 / 25.4  # points per mm
 
 
 @pytest.fixture(scope="module")
@@ -50,28 +67,104 @@ def test_each_element_maps_to_its_member_drawing(
         assert head is not None and head.id == drawing_id, element_id
 
 
-def test_views_print_at_a_stated_reduced_scale(
+def test_views_are_laid_out_again_at_the_book_scale(
     run: tuple[Project, dict[str, StoredTrace]], book: bytes
 ) -> None:
-    """Every view of B1's drawing: the caption states the scale on the page and on the
-    drawing; the printed size is the drawn size × drawn scale / page scale."""
+    """Every view of B1's drawing prints whole, at its laid out size, at a scale no larger
+    than drawn; the caption states that scale and the drawing's. The elevation is laid out
+    again at 1:100: its spans are half as long on paper, its labels the normal height."""
     project, _ = run
     catalog = DrawingCatalog(project)
-    drawing, _, _ = shown(catalog, project, "beam:B1+B2")
+    drawn, _, _ = shown(catalog, project, "beam:B1+B2")
+    drawing = book_drawing(catalog, project, drawn)
     part_f = section(texts(book), "B1 – Beam, L1")
     part_f = part_f[part_f.index("f. Detailing") : part_f.index("g. Bar schedule")]
     assert "Elevation – 1:100 (1:50 on drawing S-B-01)" in part_f
-    for view in drawing.views:
-        n = print_scale(view)
-        assert n >= view.scale
-        assert f"{view.title} – 1:{n} (1:{view.scale} on drawing S-B-01)" in part_f
+    for view, before in zip(drawing.views, drawn.views, strict=True):
+        assert view.scale >= before.scale and fit(view) >= 1
+        assert f"{view.title} – 1:{view.scale} (1:{before.scale} on drawing S-B-01)" in part_f
         x0, y0, x1, y1 = view.bounds()
-        w, h = ViewFlowable(view, view.scale / n).wrap(0, 0)
-        mm = 72 / 25.4
-        assert w == pytest.approx((x1 - x0) * view.scale / n * mm)
-        assert h == pytest.approx((y1 - y0) * view.scale / n * mm)
+        w, h = ViewFlowable(view).wrap(0, 0)
+        assert (w, h) == pytest.approx(((x1 - x0) * MM, (y1 - y0) * MM))
+    figures = {i.id: i for i in drawing.view("elevation").items if isinstance(i, Dimension)}
+    lengths = [
+        (math.dist(i.start, i.end), math.dist(figures[i.id].start, figures[i.id].end))
+        for i in drawn.view("elevation").items
+        if isinstance(i, Dimension) and i.id in figures
+    ]
+    assert lengths and all(new == pytest.approx(old / 2) for old, new in lengths)
     for mark, full in drawing.bar_key:  # mark-only labels are explained
         assert mark in part_f and full in part_f
+
+
+def test_view_texts_print_at_the_normal_drawing_height(
+    run: tuple[Project, dict[str, StoredTrace]], book: bytes
+) -> None:
+    """The heights read back from the PDF: every text of B1's elevation in the book is printed
+    at the height the drawing sheet prints it (labels 2.5 mm, figures 2.0 mm)."""
+    project, _ = run
+    catalog = DrawingCatalog(project)
+    drawn, _, _ = shown(catalog, project, "beam:B1+B2")
+    view = book_drawing(catalog, project, drawn).view("elevation")
+    assert view.scale == 100
+    normal = {i.height_mm for i in drawn.view("elevation").items if isinstance(i, Text)}
+    assert LABEL_HEIGHT_mm in normal
+    heights: dict[str, set[float]] = {}
+    pages = PdfReader(BytesIO(book)).pages
+    first = next(i for i, p in enumerate(pages) if "f. Detailing" in p.extract_text()
+                 and "S-B-01" in p.extract_text())  # fmt: skip
+
+    def visit(text: str, cm: list[float], tm: list[float], _: object, size: float) -> None:
+        scale = math.hypot(tm[2], tm[3]) * math.hypot(cm[2], cm[3])
+        heights.setdefault(text.strip(), set()).add(round(size * scale / MM, 2))
+
+    for page in pages[first : first + 2]:
+        page.extract_text(visitor_text=visit)
+    checked = 0
+    for item in view.items:
+        if isinstance(item, Text | Dimension) and item.text in heights:
+            assert item.height_mm in heights[item.text], item.text
+            checked += isinstance(item, Text) and item.height_mm == LABEL_HEIGHT_mm
+    assert checked >= 3
+
+
+def test_a_view_no_standard_scale_fits_says_it_is_not_to_scale(
+    run: tuple[Project, dict[str, StoredTrace]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, _ = run
+    monkeypatch.setattr(detailing, "VIEW_BOX_mm", (15.0, 15.0))
+    story = detailing_part(project, DrawingCatalog(project), element(project, "B1"))
+    first = next(f for f in story if isinstance(f, KeepTogether))
+    caption, printed = first._content
+    assert caption.text.endswith("reduced, not to scale (1:50 on drawing S-B-01)")
+    assert max(printed.size_mm) == pytest.approx(15.0)
+
+
+def test_schedule_columns_wrap_at_spaces_only(
+    run: tuple[Project, dict[str, StoredTrace]],
+) -> None:
+    """Every word of every header and cell fits its column, and the table fills the page."""
+    register_fonts()
+    project, _ = run
+    code = get_code(project.settings.code, project.settings.code_settings())
+    rows = [row_cells(r) for r in building_schedule(project, code, 0).rows]
+    widths = column_widths(rows)
+    assert sum(widths) == pytest.approx(CONTENT_WIDTH)
+    for i, header in enumerate(COLUMNS):
+        cells = [(header, SANS_BOLD), *((row[i], SANS) for row in rows)]
+        for text, font in cells:  # laid out as the table does, inside the cell's side padding
+            cell = para(text, font, 6.5)
+            cell.wrap(widths[i] - 12, 1000)
+            printed = [
+                word
+                for line in cell.blPara.lines
+                for word in (  # a mixed-font line holds fragments, a plain one its words
+                    "".join(f.text for f in line.words).split()
+                    if hasattr(line, "words")
+                    else line[1]
+                )
+            ]
+            assert printed == text.split(), (header, text)
 
 
 def test_part_g_rows_are_the_schedule_rows_of_the_element(

@@ -22,6 +22,7 @@ from engine.reports.styles import CONTENT_WIDTH, FILL_HEAD, RULE, para, table_st
 from engine.units import n_per_mm2_to_kn_per_m2
 
 CELL_SIDE_PADDING_pt = 6.0  # ReportLab default left and right padding of a table cell
+ROUNDING_pt = 0.5  # a word exactly as wide as its cell would be split by round-off
 _GAMMA_NAMES = {
     GammaMPurpose.CONCRETE_FLEXURE_AXIAL: "γm concrete, flexure and axial load",
     GammaMPurpose.CONCRETE_SHEAR: "γm concrete, shear",
@@ -92,7 +93,7 @@ def _combinations(project: Project, code: DesignCode) -> Table:
         cells = [_factor_text(factors[t]) if t in factors else "–" for t in types]
         data.append([para(x, SANS, 8) for x in (row.name, *cells, row.clause)])
     # each load-type column at least as wide as its longest header word: wraps at spaces only
-    middle = [_word_width(LOAD_TYPE_NAMES[t]) for t in types]
+    middle = [max(word_width(LOAD_TYPE_NAMES[t], SANS_BOLD, 8), 22 * mm) for t in types]
     first = last = (CONTENT_WIDTH - sum(middle)) / 2
     table = Table(data, colWidths=[first, *middle, last], repeatRows=1)
     table.setStyle(
@@ -115,9 +116,10 @@ def _factor_text(factor: LoadFactor) -> str:
     return f"{factor.describe()} adverse, {format_number(factor.beneficial)} beneficial"
 
 
-def _word_width(header: str) -> float:
-    widest = max(float(stringWidth(word, SANS_BOLD, 8)) for word in header.split())
-    return max(widest + 2 * CELL_SIDE_PADDING_pt, float(22 * mm))
+def word_width(text: str, font: str, size: float) -> float:
+    """The narrowest column in which `text` wraps at spaces only."""
+    widest = max((float(stringWidth(word, font, size)) for word in text.split()), default=0.0)
+    return widest + 2 * CELL_SIDE_PADDING_pt + ROUNDING_pt
 
 
 def _soils(project: Project) -> list[tuple[str, str]]:

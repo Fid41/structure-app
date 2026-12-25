@@ -1,7 +1,7 @@
 """Detailing in the Structural Notes (spec 24 step 24c-2): part f (the element's member drawing
-views, printed at a reduced, stated scale), part g (the bar schedule rows of the element) and
-Module 8 (the bar bending schedule). Drawn by the drawing PDF's own renderer from the spec 26
-scenes; every row and total is the bar bending schedule's own."""
+views, laid out again at the scale they print at here), part g (the bar schedule rows of the
+element) and Module 8 (the bar bending schedule). Drawn by the drawing PDF's own renderer from
+the spec 26 scenes; every row and total is the bar bending schedule's own."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -20,13 +20,15 @@ from engine.detailing.bbs import (
 )
 from engine.drawings.catalog import DrawingCatalog
 from engine.drawings.printing import shown
-from engine.drawings.scene import DrawingHead, View
+from engine.drawings.scene import Drawing, DrawingHead, View
 from engine.drawings.sheet import sheet_title
 from engine.model.elements import Beam, Column, Element, Foundation, Slab
 from engine.model.project import Project
 from engine.reports.bbs_sheet import COLUMNS, row_cells, totals_rows
 from engine.reports.drawing_pdf import draw_item
 from engine.reports.fonts import SANS, SANS_BOLD
+from engine.reports.notes.basis import word_width
+from engine.reports.notes.keep import lead_in
 from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import key_values
 from engine.reports.styles import CONTENT_WIDTH, FILL_HEAD, MUTED, RULE, para, table_style
@@ -34,17 +36,15 @@ from engine.reports.styles import CONTENT_WIDTH, FILL_HEAD, MUTED, RULE, para, t
 # Print scales a drawing view may be reduced to (1:n), never larger than drawn.
 PRINT_SCALES = (10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000)
 VIEW_BOX_mm = (CONTENT_WIDTH / mm, 180.0)
-# The bar schedule's own columns, narrower for a portrait page (paper mm, total 165).
-WIDTHS_mm = (24, 11, 11, 10, 10, 10, 14, 12, 10, 10, 10, 10, 10, 13)
 TABLE_TEXT = 6.5
 
 
 @dataclass
 class ViewFlowable(Flowable):  # type: ignore[misc]  # ReportLab ships no type hints
-    """One drawing view at `factor` × its drawn size (drawn 1:n, printed 1:n / factor)."""
+    """One drawing view at the size it was laid out (`factor` 1), or reduced."""
 
     view: View
-    factor: float
+    factor: float = 1.0
 
     def __post_init__(self) -> None:
         Flowable.__init__(self)
@@ -79,16 +79,27 @@ def drawing_of(catalog: DrawingCatalog, element: Element) -> DrawingHead | None:
     return None
 
 
-def print_scale(view: View) -> int:
-    """The largest print scale, no larger than drawn, at which the view fits the page."""
+def fit(view: View) -> float:
+    """How much of its laid out size the view may keep on the page (1 or more: it fits)."""
     x0, y0, x1, y1 = view.bounds()
-    for n in PRINT_SCALES:
-        if n < view.scale:
-            continue
-        factor = view.scale / n
-        if (x1 - x0) * factor <= VIEW_BOX_mm[0] and (y1 - y0) * factor <= VIEW_BOX_mm[1]:
-            return n
-    return PRINT_SCALES[-1]
+    return float(min(VIEW_BOX_mm[0] / (x1 - x0), VIEW_BOX_mm[1] / (y1 - y0)))
+
+
+def book_drawing(catalog: DrawingCatalog, project: Project, drawn: Drawing) -> Drawing:
+    """The drawing with each view too large for the page laid out again (labels placed afresh,
+    texts at their normal height) at the largest standard scale at which it fits."""
+    drawing = drawn
+    scales = {v.id: v.scale for v in drawn.views}
+    while True:
+        smaller = {
+            v.id: next(n for n in PRINT_SCALES if n > v.scale)
+            for v in drawing.views
+            if fit(v) < 1 and v.scale < PRINT_SCALES[-1]
+        }
+        if not smaller:
+            return drawing
+        scales |= smaller
+        drawing, _, _ = shown(catalog, project, drawn.id, scales)
 
 
 def detailing_part(project: Project, catalog: DrawingCatalog, element: Element) -> list[Flowable]:
@@ -99,25 +110,42 @@ def detailing_part(project: Project, catalog: DrawingCatalog, element: Element) 
         return [para("No member drawing shows this element.", SANS, 8.5, MUTED)]
     if head.reason:
         return [para(f"Not drawn: {head.reason}", SANS, 8.5, MUTED)]
-    drawing, edit, _ = shown(catalog, project, head.id)
-    number = sheet_title(project, drawing, edit, catalog.default_number(head.id)).number
-    story: list[Flowable] = [para(f"Drawing {number}: {drawing.title}", SANS, 8.5, MUTED)]
+    drawn, edit, _ = shown(catalog, project, head.id)
+    drawing = book_drawing(catalog, project, drawn)
+    number = sheet_title(project, drawn, edit, catalog.default_number(head.id)).number
+    title = para(f"Drawing {number}: {drawing.title}", SANS, 8.5, MUTED)
+    story: list[Flowable] = [lead_in(title)]
     for view in drawing.views:
-        n = print_scale(view)
-        caption = f"{view.title} – 1:{n} (1:{view.scale} on drawing {number})"
-        story.append(
-            KeepTogether([para(caption, SANS_BOLD, 8.5), ViewFlowable(view, view.scale / n)])
-        )
+        on_drawing = drawn.view(view.id)
+        printed, scale = ViewFlowable(view), f"1:{view.scale}"
+        if fit(view) < 1:  # no standard scale fits: the drawing's own view, reduced
+            printed, scale = ViewFlowable(on_drawing, fit(on_drawing)), "reduced, not to scale"
+        caption = f"{view.title} – {scale} (1:{on_drawing.scale} on drawing {number})"
+        story.append(KeepTogether([para(caption, SANS_BOLD, 8.5), printed]))
         story.append(Spacer(0, 3 * mm))
     if drawing.bar_key:
         story += [para("Bar key", SANS_BOLD, 8.5), key_values(list(drawing.bar_key))]
     return story
 
 
+def column_widths(texts: Sequence[Sequence[str]]) -> list[float]:
+    """Each column wide enough for its longest word, header or cell, so text wraps at spaces
+    only (as Module 1's tables); the rest of the page width goes to the members column."""
+    widths = [
+        max(
+            word_width(header, SANS_BOLD, TABLE_TEXT),
+            *(word_width(row[i], SANS, TABLE_TEXT) for row in texts),
+        )
+        for i, header in enumerate(COLUMNS)
+    ]
+    return [CONTENT_WIDTH - sum(widths[1:]), *widths[1:]]
+
+
 def _schedule_table(rows: Sequence[ScheduleRow]) -> Table:
+    texts = [row_cells(r) for r in rows]
     cells = [[para(c, SANS_BOLD, TABLE_TEXT) for c in COLUMNS]]
-    cells += [[para(c, SANS, TABLE_TEXT) for c in row_cells(r)] for r in rows]
-    out = Table(cells, colWidths=[w * mm for w in WIDTHS_mm], hAlign="LEFT", repeatRows=1)
+    cells += [[para(c, SANS, TABLE_TEXT) for c in row] for row in texts]
+    out = Table(cells, colWidths=column_widths(texts), hAlign="LEFT", repeatRows=1)
     out.setStyle(
         table_style(
             [

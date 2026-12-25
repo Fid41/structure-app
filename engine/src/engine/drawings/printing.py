@@ -4,7 +4,7 @@ sheets. One refusal lists every drawing that cannot be printed and why: a drawin
 cannot draw yet, an out-of-date drawing marked FOR CONSTRUCTION (founder), a view that does not
 fit the paper (with what would)."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from engine.design.errors import DesignInputError
@@ -26,15 +26,18 @@ def chosen_scales(edit: DrawingEdit | None) -> dict[str, int]:
 
 
 def shown(
-    catalog: DrawingCatalog, project: Project, drawing_id: str
+    catalog: DrawingCatalog,
+    project: Project,
+    drawing_id: str,
+    scales: Mapping[str, int] | None = None,
 ) -> tuple[Drawing, DrawingEdit | None, dict[str, int]]:
-    """The drawing as the viewer shows it: at its chosen view scales with the engineer's edits
-    applied; with its edit and each view's default scale."""
+    """The drawing as the viewer shows it: at its chosen view scales (or laid out again at
+    `scales`) with the engineer's edits applied; with its edit and each view's default scale."""
     head = catalog.head(drawing_id)
     base = catalog.drawing(drawing_id)
     edit, inherited_from = effective_edit(project, head)
     defaults = {v.id: v.scale for v in base.views}
-    drawing = catalog.drawing(drawing_id, chosen_scales(edit))
+    drawing = catalog.drawing(drawing_id, chosen_scales(edit) if scales is None else scales)
     return edited(drawing, edit, inherited_from, defaults), edit, defaults
 
 
