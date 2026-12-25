@@ -138,7 +138,8 @@ def test_description_materials_and_loads(
     gk = next(
         s for s in DesignResultModel.from_domain(result).steps if s.id.endswith("takedown.L1.gk")
     )
-    assert f"{flat(gk.title)} {gk.value_text} kN" in column
+    # part c: one row per storey (founder, spec 24 step 24b-2); L1 row starts with its Gk
+    assert f"L1 {gk.value_text} kN" in column[column.index("c. Loads") :]
     assert "Cover 50 mm" in section(pages, "F1 – Foundation, Foundations")
 
 

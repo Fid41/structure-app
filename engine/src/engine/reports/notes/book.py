@@ -28,13 +28,23 @@ from reportlab.platypus import (
 from reportlab.platypus.doctemplate import BaseDocTemplate
 from reportlab.platypus.tableofcontents import TableOfContents
 
+from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.codes import get_code
 from engine.io.traces import StoredTrace
+from engine.model.elements import Column, Element, Slab
 from engine.model.project import Project
 from engine.reports.calc_sheet import DISCLAIMER, header_cell
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
 from engine.reports.notes.basis import design_basis
-from engine.reports.notes.coverage import ELEMENT_MODULES, Entry, book_order, stored, summary_rows
+from engine.reports.notes.coverage import (
+    ELEMENT_MODULES,
+    Entry,
+    Stored,
+    book_order,
+    stored,
+    summary_rows,
+)
+from engine.reports.notes.load_path import load_path_module
 from engine.reports.notes.overrides import overrides_page
 from engine.reports.notes.sections import element_section
 from engine.reports.notes.summary import summary_module
@@ -51,7 +61,9 @@ from engine.reports.styles import (
     table_style,
 )
 
-Module = Literal["overrides", "basis", "slabs", "beams", "columns", "foundations", "summary"]
+Module = Literal[
+    "overrides", "basis", "load_path", "slabs", "beams", "columns", "foundations", "summary"
+]
 MODULES: tuple[Module, ...] = get_args(Module)
 # (elements laid out so far, counted over every layout pass; the element's heading)
 Progress = Callable[[int, str], None]
@@ -85,7 +97,8 @@ class _Book(BaseDocTemplate):  # type: ignore[misc]  # ReportLab ships no type h
             key = flowable.toc_key
             self.canv.bookmarkPage(key)
             self.notify("TOCEntry", (level, flowable.toc_text, self.page, key))
-            if level == 1 and self.progress is not None:  # an element laid out (each pass)
+            # an element laid out (each pass); Module 2 sub-headings are not elements
+            if key.startswith("element-") and self.progress is not None:
                 self.laid_out += 1
                 self.progress(self.laid_out, flowable.toc_text)
 
@@ -201,6 +214,37 @@ def _contents() -> list[Flowable]:
     return [para("Contents", SANS_BOLD, 13), Spacer(0, 4 * mm), toc, PageBreak()]
 
 
+def _load_path(
+    project: Project,
+    entries: Sequence[Entry],
+    designs: Mapping[str, Stored],
+    elements: Mapping[str, Element],
+    printed: Sequence[Entry],
+) -> list[Flowable]:
+    """Module 2 from the stored steps of the book's slabs (printed and typical) and its
+    printed columns; excluded slabs and columns are named."""
+
+    def steps(element_id: str) -> Sequence[CalcStepModel]:
+        return DesignResultModel.from_domain(designs[element_id][0]).steps
+
+    slabs = [
+        (e.element_id, steps(e.element_id))
+        for e in entries
+        if e.excluded is None and isinstance(elements[e.element_id], Slab)
+    ]
+    columns = [
+        (e.element_id, steps(e.element_id))
+        for e in printed
+        if isinstance(elements[e.element_id], Column)
+    ]
+    left_out = [
+        e.element_id
+        for e in entries
+        if e.excluded is not None and isinstance(elements[e.element_id], Slab | Column)
+    ]
+    return load_path_module(project, slabs, columns, left_out)
+
+
 def build_notes(
     project: Project,
     header: NotesHeader,
@@ -233,6 +277,8 @@ def build_notes(
     elements = {e.id: e for e in project.elements}
     order = book_order(project)
     printed = sorted((e for e in entries if e.printed), key=lambda e: order[e.element_id])
+    if "load_path" in modules and entries:
+        parts.append(_load_path(project, entries, designs, elements, printed))
     for module, number, title, kind in ELEMENT_MODULES:
         mine = [e for e in printed if isinstance(elements[e.element_id], kind)]
         if module not in modules or not mine:

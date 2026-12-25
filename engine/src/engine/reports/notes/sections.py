@@ -18,6 +18,7 @@ from engine.reports.element_sheet import element_parts
 from engine.reports.fonts import SANS, SANS_BOLD
 from engine.reports.grouping import LOCATION_NAMES
 from engine.reports.notes.analysis import analysis_part
+from engine.reports.notes.load_path import column_loads
 from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import body, key_values
 from engine.reports.sheet_content import Detail
@@ -129,7 +130,9 @@ def _materials(project: Project, element: Element) -> list[tuple[str, str]]:
     return [*rows, ("Cover", f"{cover[type(element)]:g} mm")]
 
 
-def _loads(element: Element, steps: Sequence[CalcStepModel]) -> Table | Paragraph:
+def _loads(project: Project, element: Element, steps: Sequence[CalcStepModel]) -> Table | Paragraph:
+    if isinstance(element, Column):  # one row per storey (founder, spec 24 step 24b)
+        return column_loads(project, steps)
     pattern = _LOAD_STEPS[type(element)]
     chosen = [s for s in steps if pattern.search(s.id)]
     if not chosen:
@@ -177,7 +180,7 @@ def element_section(
         key_values(_materials(project, element)),
         gap,
         para("c. Loads (characteristic, ULS combinations as Module 1)", SANS_BOLD, 10),
-        _loads(element, model.steps),
+        _loads(project, element, model.steps),
         gap,
         para("d. Analysis", SANS_BOLD, 10),
         *analysis_part(project, element, model.steps, parts.diagrams),

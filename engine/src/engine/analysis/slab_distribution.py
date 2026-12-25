@@ -60,6 +60,12 @@ CANTILEVER_CLAUSE = "Cantilever slab on its supporting beam (practice method)"
 SUM_ROUND_OFF = 1e-9
 
 Method = Literal["two_way", "one_way", "cantilever"]
+# How each method is named in the calc steps and the Structural Notes load path.
+METHOD_LABELS: dict[Method, str] = {
+    "two_way": "45° method",
+    "one_way": "one-way, 45° ends",
+    "cantilever": "cantilever",
+}
 Shape = Literal["triangular", "trapezoidal", "uniform"]
 
 
@@ -378,7 +384,12 @@ def _method_step(prefix: str, method: Method, slab: Slab) -> CalcStep:
             "corners (triangles on the short sides, trapezoids on the long sides)"
         )
         return _statement(
-            prefix, "assumption.method", "Load distribution", METHOD_CLAUSE, text, "45° method"
+            prefix,
+            "assumption.method",
+            "Load distribution",
+            METHOD_CLAUSE,
+            text,
+            METHOD_LABELS["two_way"],
         )
     if method == "one_way":
         text = (
@@ -392,7 +403,7 @@ def _method_step(prefix: str, method: Method, slab: Slab) -> CalcStep:
             "Load distribution",
             METHOD_CLAUSE,
             text,
-            "one-way, 45° ends",
+            METHOD_LABELS["one_way"],
         )
     beam = slab.boundary[0]
     text = (
@@ -400,7 +411,12 @@ def _method_step(prefix: str, method: Method, slab: Slab) -> CalcStep:
         "(the cantilever moment is balanced by the back slab)"
     )
     return _statement(
-        prefix, "assumption.method", "Load distribution", CANTILEVER_CLAUSE, text, "cantilever"
+        prefix,
+        "assumption.method",
+        "Load distribution",
+        CANTILEVER_CLAUSE,
+        text,
+        METHOD_LABELS["cantilever"],
     )
 
 
