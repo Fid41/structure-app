@@ -191,8 +191,9 @@ Done when: a filterable table lists every element with status, utilisation and c
 
 ## Phase 6: Outputs
 
-**6.1 Calc sheets for the whole project**
-Done when: the report builder produces one PDF with a contents page and one section per selected element. Overrides print in red with "✗ FAILS – check again (engineer override)".
+**6.1 Structural Notes** (spec 24, rewritten by the founder 2026-12-25)
+Done when: the "Check when done" list of spec 24 is met: one PDF book (cover, contents, overrides, design basis, structural layout, load path, element modules, bar schedule, summary), with or without explanations. Overrides print in red with "✗ FAILS – check again (engineer override)".
+Steps (founder, 2026-12-25): **24a** assembly and formal book (24a-1 the book in the engine, 24a-2 job, endpoint and out-of-date guard); **24b** analysis diagrams and load path; **24c** plans, key plans, detailing views and bar schedule extracts; **24d** explanations library; **24e** print dialog and Reports tab (report number, revision, date and status saved with the project: flagged model change). Unbuilt modules are refused by the endpoint ("comes in 24b/24c"); the explanations flag arrives with 24d; header fields are request-only until 24e.
 
 **6.2 Bar bending schedule**
 Done when: a BBS to BS 8666 shape codes is generated from the detailing, and the totals match a manually prepared BBS for the test building.
