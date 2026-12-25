@@ -13,10 +13,9 @@ from engine.calc_trace.format import format_number
 from engine.codes.base import DesignCode, GammaMPurpose, LoadFactor
 from engine.loads.combinations import project_combinations
 from engine.model.elements import Wall
-from engine.model.loads import AreaLoad
+from engine.model.loads import LOAD_TYPE_NAMES, AreaLoad, ProjectLoadType
 from engine.model.project import Project
 from engine.reports.fonts import SANS, SANS_BOLD
-from engine.reports.notes.sections import LOAD_TYPE_NAMES
 from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import key_values
 from engine.reports.styles import CONTENT_WIDTH, FILL_HEAD, RULE, para, table_style
@@ -66,7 +65,7 @@ def _materials(project: Project, code: DesignCode) -> list[tuple[str, str]]:
 def _area_loads(project: Project) -> list[tuple[str, str]]:
     """Each load type's distinct area-load values and how many slabs carry each."""
     case_type = {c.id: c.load_type for c in project.loads.cases}
-    slabs: dict[tuple[str, str], set[str]] = defaultdict(set)
+    slabs: dict[tuple[ProjectLoadType, str], set[str]] = defaultdict(set)
     for load in project.loads.applied:
         if isinstance(load, AreaLoad):
             value = value_text(n_per_mm2_to_kn_per_m2(load.value_N_per_mm2), "kN/m²")

@@ -35,12 +35,12 @@ from engine.analysis.beam_line_analysis import (
 from engine.analysis.beam_lines import line_position
 from engine.analysis.calc_steps import support_label
 from engine.analysis.errors import AnalysisInputError
-from engine.analysis.slab_distribution import SlabDistribution
+from engine.analysis.slab_distribution import SlabDistribution, source_name
 from engine.calc_trace import CalcStep, trace
 from engine.codes.base import DesignCode, ImposedReduction
 from engine.model.elements import Column, Wall
 from engine.model.geometry import Storey
-from engine.model.loads import LineLoad
+from engine.model.loads import LineLoad, load_name
 from engine.model.loads import PointLoad as AppliedPointLoad
 from engine.model.project import Project
 from engine.units import mm_to_m, n_to_kn
@@ -266,10 +266,8 @@ def _entering(
             continue
         for share in (s for s in d.shares if s.member_id in ids):
             for s in d.sources:
-                text = "self-weight" if s.key == "self_weight" else s.key
-                source = Source(
-                    f"{d.slab_id}.{s.key}", s.load_type, f"{d.slab_id} {text}", storey.id
-                )
+                text = f"{d.slab_id} {source_name(s)}"
+                source = Source(f"{d.slab_id}.{s.key}", s.load_type, text, storey.id)
                 force = s.pressure_N_per_mm2 * share.area_mm2
                 found[share.member_id].append(Contribution(source, force, f"{d.slab_id} share"))
     types = {k.id: k.load_type for k in project.loads.cases}
@@ -277,7 +275,8 @@ def _entering(
     order = {s.id: i for i, s in enumerate(project.storeys)}
     top = {e.id: max(e.storey_from, e.storey_to, key=order.__getitem__) for e in walls.values()}
     for load in project.loads.applied:
-        source = Source(load.id, types[load.case_id], f"{load.id} on {load.target_id}", storey.id)
+        text = f"{load_name(load, types[load.case_id])} on {load.target_id}"
+        source = Source(load.id, types[load.case_id], text, storey.id)
         if (
             isinstance(load, AppliedPointLoad)
             and load.storey_id == storey.id

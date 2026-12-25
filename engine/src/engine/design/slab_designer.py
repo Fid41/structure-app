@@ -63,7 +63,7 @@ from engine.loads.self_weight import unit_weight_kN_per_m3
 from engine.model.cantilever_slabs import back_slab
 from engine.model.cantilever_slabs import outline as cantilever_outline
 from engine.model.elements import Beam, Slab
-from engine.model.loads import CODE_ACTION, AreaLoad, LineLoad
+from engine.model.loads import CODE_ACTION, AreaLoad, LineLoad, load_name
 from engine.model.panels import detect_panels, signed_area_mm2
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
 from engine.units import kn_per_m3_to_n_per_mm3, m_to_mm, n_per_mm2_to_kn_per_m2, nmm_to_knm
@@ -510,7 +510,8 @@ def _tips(project: Project) -> dict[str, list[TipLoad]]:
     for load in project.loads.applied:
         action = CODE_ACTION[types[load.case_id]]
         if isinstance(load, LineLoad) and action in ("dead", "imposed"):
-            tip = TipLoad(load.id, action, load.value_N_per_mm, load.description)
+            name = load_name(load, types[load.case_id])
+            tip = TipLoad(load.id, action, load.value_N_per_mm, load.description, name)
             found.setdefault(load.target_id, []).append(tip)
     return found
 

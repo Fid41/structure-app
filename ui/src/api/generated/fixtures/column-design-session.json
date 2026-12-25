@@ -60765,7 +60765,7 @@
             {
               "id": "column.C1.takedown.S1.in3",
               "group": "takedown",
-              "title": "From B1+B2 support A: S1 L1 (Gk)",
+              "title": "From B1+B2 support A: S1 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -60779,7 +60779,7 @@
             {
               "id": "column.C1.takedown.S1.in4",
               "group": "takedown",
-              "title": "From B1+B2 support A: S1 L5 (Qk)",
+              "title": "From B1+B2 support A: S1 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -60821,7 +60821,7 @@
             {
               "id": "column.C1.takedown.S1.in7",
               "group": "takedown",
-              "title": "From B5 support A: S1 L1 (Gk)",
+              "title": "From B5 support A: S1 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -60835,7 +60835,7 @@
             {
               "id": "column.C1.takedown.S1.in8",
               "group": "takedown",
-              "title": "From B5 support A: S1 L5 (Qk)",
+              "title": "From B5 support A: S1 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -62239,7 +62239,7 @@
             {
               "id": "column.C1.takedown.S2.in3",
               "group": "takedown",
-              "title": "From B8+B9 support A: S3 L3 (Gk)",
+              "title": "From B8+B9 support A: S3 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -62253,7 +62253,7 @@
             {
               "id": "column.C1.takedown.S2.in4",
               "group": "takedown",
-              "title": "From B8+B9 support A: S3 L7 (Qk)",
+              "title": "From B8+B9 support A: S3 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -62295,7 +62295,7 @@
             {
               "id": "column.C1.takedown.S2.in7",
               "group": "takedown",
-              "title": "From B12 support A: S3 L3 (Gk)",
+              "title": "From B12 support A: S3 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -62309,7 +62309,7 @@
             {
               "id": "column.C1.takedown.S2.in8",
               "group": "takedown",
-              "title": "From B12 support A: S3 L7 (Qk)",
+              "title": "From B12 support A: S3 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -100244,7 +100244,7 @@
             {
               "id": "column.C1.takedown.S1.in3",
               "group": "takedown",
-              "title": "From B1+B2 support A: S1 L1 (Gk)",
+              "title": "From B1+B2 support A: S1 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -100258,7 +100258,7 @@
             {
               "id": "column.C1.takedown.S1.in4",
               "group": "takedown",
-              "title": "From B1+B2 support A: S1 L5 (Qk)",
+              "title": "From B1+B2 support A: S1 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -100300,7 +100300,7 @@
             {
               "id": "column.C1.takedown.S1.in7",
               "group": "takedown",
-              "title": "From B5 support A: S1 L1 (Gk)",
+              "title": "From B5 support A: S1 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -100314,7 +100314,7 @@
             {
               "id": "column.C1.takedown.S1.in8",
               "group": "takedown",
-              "title": "From B5 support A: S1 L5 (Qk)",
+              "title": "From B5 support A: S1 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -101718,7 +101718,7 @@
             {
               "id": "column.C1.takedown.S2.in3",
               "group": "takedown",
-              "title": "From B8+B9 support A: S3 L3 (Gk)",
+              "title": "From B8+B9 support A: S3 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -101732,7 +101732,7 @@
             {
               "id": "column.C1.takedown.S2.in4",
               "group": "takedown",
-              "title": "From B8+B9 support A: S3 L7 (Qk)",
+              "title": "From B8+B9 support A: S3 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -101774,7 +101774,7 @@
             {
               "id": "column.C1.takedown.S2.in7",
               "group": "takedown",
-              "title": "From B12 support A: S3 L3 (Gk)",
+              "title": "From B12 support A: S3 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -101788,7 +101788,7 @@
             {
               "id": "column.C1.takedown.S2.in8",
               "group": "takedown",
-              "title": "From B12 support A: S3 L7 (Qk)",
+              "title": "From B12 support A: S3 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -112701,7 +112701,7 @@
             {
               "id": "column.C1.takedown.S1.in3",
               "group": "takedown",
-              "title": "From B1+B2 support A: S1 L1 (Gk)",
+              "title": "From B1+B2 support A: S1 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -112715,7 +112715,7 @@
             {
               "id": "column.C1.takedown.S1.in4",
               "group": "takedown",
-              "title": "From B1+B2 support A: S1 L5 (Qk)",
+              "title": "From B1+B2 support A: S1 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -112757,7 +112757,7 @@
             {
               "id": "column.C1.takedown.S1.in7",
               "group": "takedown",
-              "title": "From B5 support A: S1 L1 (Gk)",
+              "title": "From B5 support A: S1 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -112771,7 +112771,7 @@
             {
               "id": "column.C1.takedown.S1.in8",
               "group": "takedown",
-              "title": "From B5 support A: S1 L5 (Qk)",
+              "title": "From B5 support A: S1 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -114175,7 +114175,7 @@
             {
               "id": "column.C1.takedown.S2.in3",
               "group": "takedown",
-              "title": "From B8+B9 support A: S3 L3 (Gk)",
+              "title": "From B8+B9 support A: S3 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -114189,7 +114189,7 @@
             {
               "id": "column.C1.takedown.S2.in4",
               "group": "takedown",
-              "title": "From B8+B9 support A: S3 L7 (Qk)",
+              "title": "From B8+B9 support A: S3 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -114231,7 +114231,7 @@
             {
               "id": "column.C1.takedown.S2.in7",
               "group": "takedown",
-              "title": "From B12 support A: S3 L3 (Gk)",
+              "title": "From B12 support A: S3 superimposed dead 1.50 kN/m² (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",
@@ -114245,7 +114245,7 @@
             {
               "id": "column.C1.takedown.S2.in8",
               "group": "takedown",
-              "title": "From B12 support A: S3 L7 (Qk)",
+              "title": "From B12 support A: S3 imposed 2.50 kN/m² (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "F",
               "substituted": "",

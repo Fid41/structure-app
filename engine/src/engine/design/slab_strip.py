@@ -55,6 +55,7 @@ class TipLoad:
     action: Literal["dead", "imposed"]
     value_N_per_mm: float
     description: str = ""
+    name: str = ""  # the load by its type and value ("superimposed dead 3.0 kN/m"); else key
 
 
 @dataclass(frozen=True)
@@ -389,7 +390,8 @@ def _tip_steps(strip: SlabStrip) -> Steps:
     steps = []
     for t in strip.tip_loads:
         symbol = "gk" if t.action == "dead" else "qk"
-        named = f"{t.key}: {t.description}" if t.description else t.key
+        label = t.name or t.key
+        named = f"{label}: {t.description}" if t.description else label
         steps.append(
             trace.step(
                 id=f"slab.{strip.element_id}.loads.tip.{t.key}",

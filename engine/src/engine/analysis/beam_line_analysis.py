@@ -26,12 +26,12 @@ from engine.analysis.beam_model import (
 from engine.analysis.beam_solver import reactions_many
 from engine.analysis.calc_steps import analysis_steps, support_label
 from engine.analysis.patterns import PatternResult, analyse_patterns
-from engine.analysis.slab_distribution import SlabDistribution, distribute_slabs
+from engine.analysis.slab_distribution import SlabDistribution, distribute_slabs, source_name
 from engine.calc_trace import CalcStep, trace
 from engine.codes.base import DesignCode
 from engine.loads.self_weight import SelfWeights, self_weights, unit_weight_kN_per_m3
 from engine.model.elements import Slab
-from engine.model.loads import CODE_ACTION, LineLoad, ProjectLoadType
+from engine.model.loads import CODE_ACTION, LineLoad, ProjectLoadType, load_name
 from engine.model.loads import PointLoad as AppliedPointLoad
 from engine.model.panels import detect_panels
 from engine.model.project import Project
@@ -187,10 +187,8 @@ def _collect(
         for share in (s for s in d.shares if s.member_id in on_line):
             b = on_line[share.member_id]
             for s in d.sources:
-                text = "self-weight" if s.key == "self_weight" else s.key
-                source = Source(
-                    f"{d.slab_id}.{s.key}", s.load_type, f"{d.slab_id} {text}", line.storey_id
-                )
+                text = f"{d.slab_id} {source_name(s)}"
+                source = Source(f"{d.slab_id}.{s.key}", s.load_type, text, line.storey_id)
                 p = s.pressure_N_per_mm2
                 for piece in share.pieces:
                     c.line(
@@ -209,9 +207,10 @@ def _collect(
         target = on_line.get(edge_of[load.target_id] if on_edge else load.target_id)
         if target is None:
             continue
-        text = f"{load.id} on {target.beam_id}"
+        name = load_name(load, types[load.case_id])
+        text = f"{name} on {target.beam_id}"
         if on_edge:
-            text = f"{load.id} on {load.target_id} free edge, to {target.beam_id}"
+            text = f"{name} on {load.target_id} free edge, to {target.beam_id}"
         source = Source(load.id, types[load.case_id], text, line.storey_id)
         if isinstance(load, LineLoad):
             w = load.value_N_per_mm

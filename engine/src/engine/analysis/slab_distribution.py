@@ -30,16 +30,24 @@ from typing import Literal
 
 from engine.analysis.errors import AnalysisInputError
 from engine.calc_trace import CalcStep, trace
+from engine.calc_trace.display import value_text
 from engine.calc_trace.format import format_number
 from engine.codes.base import DesignCode
 from engine.loads.self_weight import SelfWeights, self_weights, unit_weight_kN_per_m3
 from engine.model.cantilever_slabs import outline as cantilever_outline
 from engine.model.elements import Beam, Slab, Wall
 from engine.model.grid_geometry import Point
-from engine.model.loads import CODE_ACTION, LOAD_TYPE_NAMES, AreaLoad, LineLoad, ProjectLoadType
+from engine.model.loads import (
+    CODE_ACTION,
+    LOAD_TYPE_NAMES,
+    AreaLoad,
+    LineLoad,
+    ProjectLoadType,
+    load_name,
+)
 from engine.model.panels import Panel, detect_panels, signed_area_mm2, slab_panel
 from engine.model.project import NODE_MERGE_TOLERANCE_mm, Project
-from engine.units import mm2_to_m2, mm_to_m, n_per_mm2_to_kn_per_m2, n_per_mm_to_kn_per_m
+from engine.units import mm2_to_m2, mm_to_m, n_per_mm2_to_kn_per_m2
 from engine.validation.slab_rules import not_distributed_message
 
 GROUP = "distribution"
@@ -329,13 +337,14 @@ def _sources(project: Project, slab: Slab, sw_pressure_N_per_mm2: float) -> tupl
 
 def _tip_note(prefix: str, project: Project, slab: Slab, beam_id: str) -> list[CalcStep]:
     """Line loads along a cantilever's free edge go to its beam uniform, full length."""
+    types = {c.id: c.load_type for c in project.loads.cases}
     return [
         _statement(
             prefix,
             f"tip.{load.id}",
             "Line load along the free edge",
             CANTILEVER_CLAUSE,
-            f"{load.id} ({format_number(n_per_mm_to_kn_per_m(load.value_N_per_mm))} kN/m) "
+            f"{load_name(load, types[load.case_id])} "
             f"along the free edge: to {beam_id} uniform over its length, as an applied line load",
             f"to {beam_id}",
         )
@@ -437,7 +446,7 @@ def _source_steps(
             values = {"h": mm_to_m(slab.thickness_mm), "g": unit_weight}
             title = "Self-weight of the slab (Gk)"
         else:
-            formula = f"{_symbol(source)} = {LOAD_TYPE_NAMES[source.load_type]} load {source.key}"
+            formula = f"{_symbol(source)} = {source_name(source)}"
             template, values = "", {}
             name = LOAD_TYPE_NAMES[source.load_type]
             named = f"{name}: {source.description}" if source.description else name
@@ -463,8 +472,12 @@ def _symbol(source: LoadSource) -> str:
     return "gk" if CODE_ACTION[source.load_type] == "dead" else "qk"
 
 
-def _label(source: LoadSource) -> str:
-    return "self-weight" if source.key == "self_weight" else source.key
+def source_name(source: LoadSource) -> str:
+    """ "self-weight", or an area load by its type and value ("superimposed dead 1.50 kN/m²")."""
+    if source.key == "self_weight":
+        return "self-weight"
+    name = LOAD_TYPE_NAMES[source.load_type].lower()
+    return f"{name} {value_text(_kpa(source), 'kN/m²')} kN/m²"
 
 
 def _share_formula(method: Method, shape: Shape, w: str) -> tuple[str, str]:
@@ -508,7 +521,7 @@ def _share_steps(
                 formula = f"W = {symbol} × A (part of the side)"
                 template, values = "{w} × {A}", {"w": w, "A": area_m2}
             title = (
-                f"Load to {share.member_id} from {_label(source)} ({symbol.capitalize()}; "
+                f"Load to {share.member_id} from {source_name(source)} ({symbol.capitalize()}; "
                 f"{share.shape}{side}; peak {peak_text} kN/m)"
             )
             steps.append(
@@ -552,7 +565,7 @@ def _sum_step(
     return trace.step(
         id=f"{prefix}.sum.{source.key}",
         group=GROUP,
-        title=f"All of {_label(source)} ({symbol.capitalize()}) reaches the supports",
+        title=f"All of {source_name(source)} ({symbol.capitalize()}) reaches the supports",
         clause=METHOD_CLAUSE,
         formula=f"Σ W ≥ {symbol} × A",
         template=template,

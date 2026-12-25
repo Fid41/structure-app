@@ -9062,7 +9062,7 @@
             {
               "id": "beam.B1+B2.loads.span1.L1",
               "group": "loads",
-              "title": "Span 1: L1 on B1 (Gk)",
+              "title": "Span 1: superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -9076,7 +9076,7 @@
             {
               "id": "beam.B1+B2.loads.span1.L2",
               "group": "loads",
-              "title": "Span 1: L2 on B1 (Qk)",
+              "title": "Span 1: imposed 8.0 kN/m on B1 (Qk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -9132,7 +9132,7 @@
             {
               "id": "beam.B1+B2.loads.span2.L3",
               "group": "loads",
-              "title": "Span 2: L3 on B2 (Gk)",
+              "title": "Span 2: superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -9188,7 +9188,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L1",
               "group": "loads",
-              "title": "R at A (column C1) from L1 on B1 (Gk)",
+              "title": "R at A (column C1) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(38.25, 45)",
@@ -9202,7 +9202,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L2",
               "group": "loads",
-              "title": "R at A (column C1) from L2 on B1 (Qk)",
+              "title": "R at A (column C1) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(20.4, 24)",
@@ -9216,7 +9216,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L3",
               "group": "loads",
-              "title": "R at A (column C1) from L3 on B2 (Gk)",
+              "title": "R at A (column C1) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-1.333, 0)",
@@ -9258,7 +9258,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L1",
               "group": "loads",
-              "title": "R at B (column C2) from L1 on B1 (Gk)",
+              "title": "R at B (column C2) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(61.88, 45)",
@@ -9272,7 +9272,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L2",
               "group": "loads",
-              "title": "R at B (column C2) from L2 on B1 (Qk)",
+              "title": "R at B (column C2) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(33, 24)",
@@ -9286,7 +9286,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L3",
               "group": "loads",
-              "title": "R at B (column C2) from L3 on B2 (Gk)",
+              "title": "R at B (column C2) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(23.33, 20)",
@@ -9328,7 +9328,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L1",
               "group": "loads",
-              "title": "R at C (column C3) from L1 on B1 (Gk)",
+              "title": "R at C (column C3) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-10.13, 0)",
@@ -9342,7 +9342,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L2",
               "group": "loads",
-              "title": "R at C (column C3) from L2 on B1 (Qk)",
+              "title": "R at C (column C3) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-5.4, 0)",
@@ -9356,7 +9356,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L3",
               "group": "loads",
-              "title": "R at C (column C3) from L3 on B2 (Gk)",
+              "title": "R at C (column C3) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(18, 20)",
@@ -9414,7 +9414,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L1",
               "group": "loads",
-              "title": "All of L1 on B1 (Gk) passed to the supports",
+              "title": "All of superimposed dead 15.0 kN/m on B1 (Gk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "106.9 ≥ 90; excess 16.88 kN",
@@ -9436,7 +9436,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L2",
               "group": "loads",
-              "title": "All of L2 on B1 (Qk) passed to the supports",
+              "title": "All of imposed 8.0 kN/m on B1 (Qk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "57 ≥ 48; excess 9 kN",
@@ -9458,7 +9458,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L3",
               "group": "loads",
-              "title": "All of L3 on B2 (Gk) passed to the supports",
+              "title": "All of superimposed dead 10.0 kN/m on B2 (Gk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "43.33 ≥ 40; excess 3.333 kN",
@@ -12001,7 +12001,7 @@
             {
               "id": "beam.B1+B2.loads.span1.L1",
               "group": "loads",
-              "title": "Span 1: L1 on B1 (Gk)",
+              "title": "Span 1: superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -12015,7 +12015,7 @@
             {
               "id": "beam.B1+B2.loads.span1.L2",
               "group": "loads",
-              "title": "Span 1: L2 on B1 (Qk)",
+              "title": "Span 1: imposed 8.0 kN/m on B1 (Qk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -12071,7 +12071,7 @@
             {
               "id": "beam.B1+B2.loads.span2.L3",
               "group": "loads",
-              "title": "Span 2: L3 on B2 (Gk)",
+              "title": "Span 2: superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -12127,7 +12127,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L1",
               "group": "loads",
-              "title": "R at A (column C1) from L1 on B1 (Gk)",
+              "title": "R at A (column C1) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(38.25, 45)",
@@ -12141,7 +12141,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L2",
               "group": "loads",
-              "title": "R at A (column C1) from L2 on B1 (Qk)",
+              "title": "R at A (column C1) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(20.4, 24)",
@@ -12155,7 +12155,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L3",
               "group": "loads",
-              "title": "R at A (column C1) from L3 on B2 (Gk)",
+              "title": "R at A (column C1) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-1.333, 0)",
@@ -12197,7 +12197,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L1",
               "group": "loads",
-              "title": "R at B (column C2) from L1 on B1 (Gk)",
+              "title": "R at B (column C2) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(61.88, 45)",
@@ -12211,7 +12211,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L2",
               "group": "loads",
-              "title": "R at B (column C2) from L2 on B1 (Qk)",
+              "title": "R at B (column C2) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(33, 24)",
@@ -12225,7 +12225,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L3",
               "group": "loads",
-              "title": "R at B (column C2) from L3 on B2 (Gk)",
+              "title": "R at B (column C2) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(23.33, 20)",
@@ -12267,7 +12267,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L1",
               "group": "loads",
-              "title": "R at C (column C3) from L1 on B1 (Gk)",
+              "title": "R at C (column C3) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-10.13, 0)",
@@ -12281,7 +12281,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L2",
               "group": "loads",
-              "title": "R at C (column C3) from L2 on B1 (Qk)",
+              "title": "R at C (column C3) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-5.4, 0)",
@@ -12295,7 +12295,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L3",
               "group": "loads",
-              "title": "R at C (column C3) from L3 on B2 (Gk)",
+              "title": "R at C (column C3) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(18, 20)",
@@ -12353,7 +12353,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L1",
               "group": "loads",
-              "title": "All of L1 on B1 (Gk) passed to the supports",
+              "title": "All of superimposed dead 15.0 kN/m on B1 (Gk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "106.9 ≥ 90; excess 16.88 kN",
@@ -12375,7 +12375,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L2",
               "group": "loads",
-              "title": "All of L2 on B1 (Qk) passed to the supports",
+              "title": "All of imposed 8.0 kN/m on B1 (Qk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "57 ≥ 48; excess 9 kN",
@@ -12397,7 +12397,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L3",
               "group": "loads",
-              "title": "All of L3 on B2 (Gk) passed to the supports",
+              "title": "All of superimposed dead 10.0 kN/m on B2 (Gk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "43.33 ≥ 40; excess 3.333 kN",
@@ -16636,7 +16636,7 @@
             {
               "id": "beam.B1+B2.loads.span1.L1",
               "group": "loads",
-              "title": "Span 1: L1 on B1 (Gk)",
+              "title": "Span 1: superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -16650,7 +16650,7 @@
             {
               "id": "beam.B1+B2.loads.span1.L2",
               "group": "loads",
-              "title": "Span 1: L2 on B1 (Qk)",
+              "title": "Span 1: imposed 8.0 kN/m on B1 (Qk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -16706,7 +16706,7 @@
             {
               "id": "beam.B1+B2.loads.span2.L3",
               "group": "loads",
-              "title": "Span 2: L3 on B2 (Gk)",
+              "title": "Span 2: superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -16762,7 +16762,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L1",
               "group": "loads",
-              "title": "R at A (column C1) from L1 on B1 (Gk)",
+              "title": "R at A (column C1) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(38.25, 45)",
@@ -16776,7 +16776,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L2",
               "group": "loads",
-              "title": "R at A (column C1) from L2 on B1 (Qk)",
+              "title": "R at A (column C1) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(20.4, 24)",
@@ -16790,7 +16790,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L3",
               "group": "loads",
-              "title": "R at A (column C1) from L3 on B2 (Gk)",
+              "title": "R at A (column C1) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-1.333, 0)",
@@ -16832,7 +16832,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L1",
               "group": "loads",
-              "title": "R at B (column C2) from L1 on B1 (Gk)",
+              "title": "R at B (column C2) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(61.88, 45)",
@@ -16846,7 +16846,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L2",
               "group": "loads",
-              "title": "R at B (column C2) from L2 on B1 (Qk)",
+              "title": "R at B (column C2) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(33, 24)",
@@ -16860,7 +16860,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L3",
               "group": "loads",
-              "title": "R at B (column C2) from L3 on B2 (Gk)",
+              "title": "R at B (column C2) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(23.33, 20)",
@@ -16902,7 +16902,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L1",
               "group": "loads",
-              "title": "R at C (column C3) from L1 on B1 (Gk)",
+              "title": "R at C (column C3) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-10.13, 0)",
@@ -16916,7 +16916,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L2",
               "group": "loads",
-              "title": "R at C (column C3) from L2 on B1 (Qk)",
+              "title": "R at C (column C3) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-5.4, 0)",
@@ -16930,7 +16930,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L3",
               "group": "loads",
-              "title": "R at C (column C3) from L3 on B2 (Gk)",
+              "title": "R at C (column C3) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(18, 20)",
@@ -16988,7 +16988,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L1",
               "group": "loads",
-              "title": "All of L1 on B1 (Gk) passed to the supports",
+              "title": "All of superimposed dead 15.0 kN/m on B1 (Gk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "106.9 ≥ 90; excess 16.88 kN",
@@ -17010,7 +17010,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L2",
               "group": "loads",
-              "title": "All of L2 on B1 (Qk) passed to the supports",
+              "title": "All of imposed 8.0 kN/m on B1 (Qk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "57 ≥ 48; excess 9 kN",
@@ -17032,7 +17032,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L3",
               "group": "loads",
-              "title": "All of L3 on B2 (Gk) passed to the supports",
+              "title": "All of superimposed dead 10.0 kN/m on B2 (Gk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "43.33 ≥ 40; excess 3.333 kN",
@@ -21428,7 +21428,7 @@
             {
               "id": "beam.B1+B2.loads.span1.L1",
               "group": "loads",
-              "title": "Span 1: L1 on B1 (Gk)",
+              "title": "Span 1: superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -21442,7 +21442,7 @@
             {
               "id": "beam.B1+B2.loads.span1.L2",
               "group": "loads",
-              "title": "Span 1: L2 on B1 (Qk)",
+              "title": "Span 1: imposed 8.0 kN/m on B1 (Qk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -21498,7 +21498,7 @@
             {
               "id": "beam.B1+B2.loads.span2.L3",
               "group": "loads",
-              "title": "Span 2: L3 on B2 (Gk)",
+              "title": "Span 2: superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "Loads on the beam line (from the model)",
               "formula": "F = load on the span",
               "substituted": "",
@@ -21554,7 +21554,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L1",
               "group": "loads",
-              "title": "R at A (column C1) from L1 on B1 (Gk)",
+              "title": "R at A (column C1) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(38.25, 45)",
@@ -21568,7 +21568,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L2",
               "group": "loads",
-              "title": "R at A (column C1) from L2 on B1 (Qk)",
+              "title": "R at A (column C1) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(20.4, 24)",
@@ -21582,7 +21582,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.A.L3",
               "group": "loads",
-              "title": "R at A (column C1) from L3 on B2 (Gk)",
+              "title": "R at A (column C1) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-1.333, 0)",
@@ -21624,7 +21624,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L1",
               "group": "loads",
-              "title": "R at B (column C2) from L1 on B1 (Gk)",
+              "title": "R at B (column C2) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(61.88, 45)",
@@ -21638,7 +21638,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L2",
               "group": "loads",
-              "title": "R at B (column C2) from L2 on B1 (Qk)",
+              "title": "R at B (column C2) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(33, 24)",
@@ -21652,7 +21652,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.B.L3",
               "group": "loads",
-              "title": "R at B (column C2) from L3 on B2 (Gk)",
+              "title": "R at B (column C2) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(23.33, 20)",
@@ -21694,7 +21694,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L1",
               "group": "loads",
-              "title": "R at C (column C3) from L1 on B1 (Gk)",
+              "title": "R at C (column C3) from superimposed dead 15.0 kN/m on B1 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-10.13, 0)",
@@ -21708,7 +21708,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L2",
               "group": "loads",
-              "title": "R at C (column C3) from L2 on B1 (Qk)",
+              "title": "R at C (column C3) from imposed 8.0 kN/m on B1 (Qk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(-5.4, 0)",
@@ -21722,7 +21722,7 @@
             {
               "id": "beam.B1+B2.loads.reaction.C.L3",
               "group": "loads",
-              "title": "R at C (column C3) from L3 on B2 (Gk)",
+              "title": "R at C (column C3) from superimposed dead 10.0 kN/m on B2 (Gk)",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "R = max(R continuous, R simply supported)",
               "substituted": "max(18, 20)",
@@ -21780,7 +21780,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L1",
               "group": "loads",
-              "title": "All of L1 on B1 (Gk) passed to the supports",
+              "title": "All of superimposed dead 15.0 kN/m on B1 (Gk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "106.9 ≥ 90; excess 16.88 kN",
@@ -21802,7 +21802,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L2",
               "group": "loads",
-              "title": "All of L2 on B1 (Qk) passed to the supports",
+              "title": "All of imposed 8.0 kN/m on B1 (Qk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "57 ≥ 48; excess 9 kN",
@@ -21824,7 +21824,7 @@
             {
               "id": "beam.B1+B2.loads.sum.L3",
               "group": "loads",
-              "title": "All of L3 on B2 (Gk) passed to the supports",
+              "title": "All of superimposed dead 10.0 kN/m on B2 (Gk) passed to the supports",
               "clause": "BS 8110-1:1997 + Amd 3 (2007) cl. 3.8.2.3",
               "formula": "Σ R ≥ Σ F",
               "substituted": "43.33 ≥ 40; excess 3.333 kN",

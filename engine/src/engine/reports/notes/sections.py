@@ -9,12 +9,10 @@ from typing import Any
 from reportlab.lib.units import mm
 from reportlab.platypus import Flowable, Paragraph, Spacer, Table
 
-from engine.calc_trace.display import value_text
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel
 from engine.calc_trace.types import DesignResult
 from engine.model.commands import grid_lines_through
 from engine.model.elements import Beam, Column, Element, Foundation, Slab, Wall
-from engine.model.loads import AppliedLoad, AreaLoad, LineLoad
 from engine.model.project import Project
 from engine.reports.element_sheet import element_parts
 from engine.reports.fonts import SANS, SANS_BOLD
@@ -23,15 +21,7 @@ from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import body, key_values
 from engine.reports.sheet_content import Detail
 from engine.reports.styles import CONTENT_WIDTH, RULE, para, table_style
-from engine.units import n_per_mm2_to_kn_per_m2, n_per_mm_to_kn_per_m, n_to_kn
 
-LOAD_TYPE_NAMES = {
-    "dead": "Dead",
-    "superimposed_dead": "Superimposed dead",
-    "imposed": "Imposed",
-    "roof_imposed": "Roof imposed",
-    "wind": "Wind",
-}
 KIND_NAMES = {Slab: "Slab", Beam: "Beam", Column: "Column", Foundation: "Foundation"}
 _MATERIAL_KEYS = ("Concrete", "Steel", "Cover")
 # The load steps each kind's (c) lists: the characteristic loads and where they come from.
@@ -138,36 +128,14 @@ def _materials(project: Project, element: Element) -> list[tuple[str, str]]:
     return [*rows, ("Cover", f"{cover[type(element)]:g} mm")]
 
 
-def load_text(applied: AppliedLoad, load_type: str) -> str:
-    """An applied load by its type and value, e.g. "superimposed dead 1.50 kN/m²"."""
-    if isinstance(applied, AreaLoad):
-        value, unit = n_per_mm2_to_kn_per_m2(applied.value_N_per_mm2), "kN/m²"
-    elif isinstance(applied, LineLoad):
-        value, unit = n_per_mm_to_kn_per_m(applied.value_N_per_mm), "kN/m"
-    else:
-        value, unit = n_to_kn(applied.value_N), "kN"
-    return f"{LOAD_TYPE_NAMES[load_type].lower()} {value_text(value, unit)} {unit}"
-
-
-def _load_title(project: Project, step: CalcStepModel) -> str:
-    """The step title with a load id replaced by the load's type and value: "S1 L1 (Gk)" →
-    "S1 superimposed dead 1.50 kN/m² (Gk)" (a load id reads like a storey name)."""
-    load_id = step.id.rsplit(".", 1)[-1]
-    load = next((x for x in project.loads.applied if x.id == load_id), None)
-    if load is None:
-        return step.title
-    load_type = next(c.load_type for c in project.loads.cases if c.id == load.case_id)
-    return re.sub(rf"\b{re.escape(load_id)}\b", load_text(load, load_type), step.title, count=1)
-
-
-def _loads(project: Project, element: Element, steps: Sequence[CalcStepModel]) -> Table | Paragraph:
+def _loads(element: Element, steps: Sequence[CalcStepModel]) -> Table | Paragraph:
     pattern = _LOAD_STEPS[type(element)]
     chosen = [s for s in steps if pattern.search(s.id)]
     if not chosen:
         return para("No load steps stored.", SANS, 8.5)
     rows = [
         [
-            para(_load_title(project, s), SANS, 8.5),
+            para(s.title, SANS, 8.5),
             para(f"{s.value_text} {s.unit_text}".strip(), SANS, 8.5),
         ]
         for s in chosen
@@ -208,7 +176,7 @@ def element_section(
         key_values(_materials(project, element)),
         gap,
         para("c. Loads (characteristic, ULS combinations as Module 1)", SANS_BOLD, 10),
-        _loads(project, element, model.steps),
+        _loads(element, model.steps),
         gap,
         para("e. Design checks", SANS_BOLD, 10),
     ]

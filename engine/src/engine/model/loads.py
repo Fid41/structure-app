@@ -9,8 +9,10 @@ from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
 
+from engine.calc_trace.display import value_text
 from engine.codes.base import LoadType
 from engine.model.base import Finite, Frozen, Id, NonNegative, Positive, Text
+from engine.units import n_per_mm2_to_kn_per_m2, n_per_mm_to_kn_per_m, n_to_kn
 
 ProjectLoadType = Literal["dead", "superimposed_dead", "imposed", "roof_imposed", "wind"]
 PROJECT_LOAD_TYPES: tuple[ProjectLoadType, ...] = (
@@ -133,3 +135,15 @@ class Loads(Frozen):
         if len(set(types)) != len(types):
             raise ValueError("a load type is selected twice")
         return types
+
+
+def load_name(applied: AppliedLoad, load_type: ProjectLoadType) -> str:
+    """An applied load by its type and value, as calc steps and reports name it, e.g.
+    "superimposed dead 1.50 kN/m²" (a load id such as "L1" reads like a storey name)."""
+    if isinstance(applied, AreaLoad):
+        value, unit = n_per_mm2_to_kn_per_m2(applied.value_N_per_mm2), "kN/m²"
+    elif isinstance(applied, LineLoad):
+        value, unit = n_per_mm_to_kn_per_m(applied.value_N_per_mm), "kN/m"
+    else:
+        value, unit = n_to_kn(applied.value_N), "kN"
+    return f"{LOAD_TYPE_NAMES[load_type].lower()} {value_text(value, unit)} {unit}"
