@@ -11,16 +11,15 @@
 // selection outline on top.
 import { memo } from "react";
 import { Circle, Group, Line, Text } from "react-konva";
-import { foundationLabel } from "./foundations";
 import {
   NO_PLANS,
-  elementLabel,
+  type BeamPlan,
   type ColumnPlan,
+  type WallPlan,
   type FoundationPlan,
   type ElementStatus,
   type SlabPlan,
   type StoreyPlans,
-  type WallPlan,
 } from "./placement";
 import type { ElementSegment } from "./snapping";
 import {
@@ -31,13 +30,13 @@ import {
   type WorldPoint,
 } from "./transform";
 import type { CanvasColours } from "./useCanvasColours";
-import { centredBox, wrappedLines, type Box } from "./labelSpace";
+import { centredBox, type Box } from "./labelSpace";
 import { SEVERITY_GLYPH, type Severity } from "../validation/issueView";
 
 export const ELEMENT_STROKE_px = 2;
 export const ELEMENT_LABEL_FONT_px = 11;
 const LABEL_GAP_px = 6; // label clear of the outline
-const LABEL_BOX_px = 80; // text box width, centred on the label point
+const LABEL_LINE_px = 400; // one-line text box, centred on the label point (no wrapping)
 export const FONT_FAMILY = "IBM Plex Sans, ui-sans-serif, sans-serif";
 
 const flat = (points: readonly WorldPoint[]) => points.flatMap((p) => [p.x_mm, p.y_mm]);
@@ -47,7 +46,7 @@ const SLAB_SELECTED_OPACITY = 0.3;
 
 export type IssueMarks = ReadonlyMap<string, Severity>;
 const NO_MARKS: IssueMarks = new Map();
-const BADGE_GAP_px = 4; // badge clear of the label text
+export const BADGE_GAP_px = 4; // badge clear of the label text
 export const CHAR_WIDTH_ratio = 0.55; // label width estimate (display only): font size × chars
 
 function issueColour(severity: Severity, colours: CanvasColours, text = false): string {
@@ -196,38 +195,61 @@ const ModelShapes = memo(function ModelShapes({
   );
 });
 
-// Columns: the label above the outline, the size below it. Beams: "B1 230×450" along the
-// beam, on its upper side. All text is the engine's (label_text, size_text).
-function columnLabels(c: ColumnPlan, t: ViewTransform, showSizes: boolean) {
-  const corners = c.outline.map((p) => worldToScreen(t, p));
-  const top = Math.min(...corners.map((p) => p.y));
-  const bottom = Math.max(...corners.map((p) => p.y));
-  const centre = worldToScreen(t, c.centre);
-  const half = ELEMENT_LABEL_FONT_px / 2;
-  const label = {
-    key: c.id,
-    name: "element-label",
-    text: elementLabel(c),
-    x: centre.x,
-    y: top - LABEL_GAP_px - half,
-    rotation: 0,
-    plan: c,
-  };
-  if (!showSizes) return [label];
-  const size = {
-    key: `${c.id}-size`,
-    name: "element-size",
-    text: c.size_text,
-    x: centre.x,
-    y: bottom + LABEL_GAP_px + half,
-    rotation: 0,
-    plan: c,
-  };
-  return [label, size];
+// Where an element's label sits (screen pixels): columns their name above the outline and
+// their size below it; beams and walls along the member, on its upper side; slabs and
+// footings at the engine's label point. The text itself is chosen by planLabels.ts (by zoom).
+interface Anchor {
+  label: (text: string) => LabelItem;
+  size: (text: string) => LabelItem;
 }
 
-// Beams and walls: label, size and note along the member; slabs: at the engine's label
-// point, level.
+export interface LabelItem {
+  key: string;
+  name: "element-label" | "element-size";
+  text: string;
+  x: number;
+  y: number;
+  rotation: number;
+  plan: { id: string; status: ElementStatus };
+}
+
+export function labelAnchor(
+  plan: ColumnPlan | BeamPlan | WallPlan | SlabPlan | FoundationPlan,
+  t: ViewTransform,
+): Anchor {
+  const at = (x: number, y: number, rotation: number) => ({
+    label: (text: string): LabelItem => ({
+      key: plan.id, name: "element-label", text, x, y, rotation, plan,
+    }),
+    size: (text: string): LabelItem => ({
+      key: `${plan.id}-size`, name: "element-size", text, x, y, rotation, plan,
+    }),
+  }); // prettier-ignore
+  if ("centre" in plan) {
+    const corners = plan.outline.map((p) => worldToScreen(t, p));
+    const top = Math.min(...corners.map((p) => p.y));
+    const bottom = Math.max(...corners.map((p) => p.y));
+    const centre = worldToScreen(t, plan.centre);
+    const half = ELEMENT_LABEL_FONT_px / 2;
+    return {
+      label: at(centre.x, top - LABEL_GAP_px - half, 0).label,
+      size: at(centre.x, bottom + LABEL_GAP_px + half, 0).size,
+    };
+  }
+  if ("outlines" in plan && "supports" in plan) {
+    const p = worldToScreen(t, plan.label_point);
+    return at(p.x, p.y, screenRotation(plan.text_angle_deg));
+  }
+  if ("polygon" in plan) {
+    const p = worldToScreen(t, plan.label_point ?? { x_mm: 0, y_mm: 0 });
+    return at(p.x, p.y, 0);
+  }
+  const width_mm = "b_mm" in plan ? plan.b_mm : plan.thickness_mm;
+  const along = labelAlong(plan, width_mm, t);
+  return at(along.x, along.y, along.rotation);
+}
+
+// Beams and walls: their label point and text angle from the engine.
 interface LinearPlan {
   id: string;
   label_text: string;
@@ -236,39 +258,6 @@ interface LinearPlan {
   status: ElementStatus;
   label_point: WorldPoint;
   text_angle_deg: number;
-}
-
-function linearLabel(m: LinearPlan, width_mm: number, t: ViewTransform, showSizes: boolean) {
-  const parts = [elementLabel(m), showSizes ? m.size_text : null, m.note_text];
-  const text = parts.filter((part) => part !== null).join(" ");
-  return { key: m.id, name: "element-label", text, ...labelAlong(m, width_mm, t), plan: m };
-}
-
-function slabLabel(s: SlabPlan, t: ViewTransform, showSizes: boolean) {
-  if (s.label_point === null) return [];
-  const at = worldToScreen(t, s.label_point);
-  // "S5 150 (cant.)" for a cantilever slab; "S1 150 two-way" otherwise.
-  const parts = [elementLabel(s), showSizes ? s.size_text : null, s.note_text ?? s.type_text];
-  const text = parts.filter((part) => part !== null).join(" ");
-  return [{ key: s.id, name: "element-label", text, x: at.x, y: at.y, rotation: 0, plan: s }];
-}
-
-/** "F1 pad (not sized)" at the engine's label point, turned with the footprint. */
-function footprintLabel(f: FoundationPlan, t: ViewTransform) {
-  const at = worldToScreen(t, f.label_point);
-  return {
-    key: f.id,
-    name: "element-label",
-    text: foundationLabel(elementLabel(f), f),
-    x: at.x,
-    y: at.y,
-    rotation: screenRotation(f.text_angle_deg),
-    plan: f,
-  };
-}
-
-function wallLabel(w: WallPlan, t: ViewTransform, showSizes: boolean) {
-  return linearLabel(w, w.thickness_mm, t, showSizes);
 }
 
 function labelAlong(m: LinearPlan, width_mm: number, t: ViewTransform) {
@@ -283,69 +272,41 @@ function labelAlong(m: LinearPlan, width_mm: number, t: ViewTransform) {
   };
 }
 
-/** Every element label and size text drawn on the shown storey (screen positions). */
-export function labelItems(plans: StoreyPlans, transform: ViewTransform, showSizes: boolean) {
-  return [
-    ...plans.foundations.map((f) => footprintLabel(f, transform)),
-    ...plans.columns.flatMap((c) => columnLabels(c, transform, showSizes)),
-    ...plans.slabs.flatMap((s) => slabLabel(s, transform, showSizes)),
-    ...plans.beams.map((b) => linearLabel(b, b.b_mm, transform, showSizes)),
-    ...plans.walls.map((w) => wallLabel(w, transform, showSizes)),
-  ];
-}
-export type LabelItem = ReturnType<typeof labelItems>[number];
-
-/** Lines a label takes in its centred text box (it wraps at LABEL_BOX_px). */
-export function labelLines(text: string): number {
-  return wrappedLines(text, LABEL_BOX_px, ELEMENT_LABEL_FONT_px);
-}
-
 /** The screen boxes of the labels and, where the model check marks the element, its glyph. */
 export function labelBoxes(items: readonly LabelItem[], marks: IssueMarks): Box[] {
   return items.map((item) => {
-    const lines = labelLines(item.text);
     const font = ELEMENT_LABEL_FONT_px;
-    const text = Math.min(item.text.length * font * CHAR_WIDTH_ratio, LABEL_BOX_px);
+    const text = item.text.length * font * CHAR_WIDTH_ratio;
     const badge =
       marks.has(item.plan.id) && item.name === "element-label" ? font + BADGE_GAP_px : 0;
-    // first line centred on (x, y); further lines below it; the glyph before the text
-    return centredBox(
-      item.x,
-      item.y + ((lines - 1) * font) / 2,
-      text + 2 * badge,
-      lines * font,
-      item.rotation,
-    );
+    // one line centred on (x, y); the glyph before the text
+    return centredBox(item.x, item.y, text + 2 * badge, font, item.rotation);
   });
 }
 
 function Labels({
-  plans,
-  transform,
+  labels,
   colours,
-  showSizes,
   marks,
 }: {
-  plans: StoreyPlans;
-  transform: ViewTransform;
+  labels: readonly LabelItem[];
   colours: CanvasColours;
-  showSizes: boolean;
   marks: IssueMarks;
 }) {
-  const items = labelItems(plans, transform, showSizes);
   return (
     <Group name="element-labels" listening={false}>
-      {items.map(({ key, name, text, plan, x, y, rotation }) => (
+      {labels.map(({ key, name, text, plan, x, y, rotation }) => (
         <Text
           key={key}
           name={name}
           text={text}
           x={x}
           y={y}
-          width={LABEL_BOX_px}
-          offsetX={LABEL_BOX_px / 2}
+          width={LABEL_LINE_px}
+          offsetX={LABEL_LINE_px / 2}
           offsetY={ELEMENT_LABEL_FONT_px / 2}
           align="center"
+          wrap="none"
           rotation={rotation}
           fontSize={ELEMENT_LABEL_FONT_px}
           fontFamily={FONT_FAMILY}
@@ -357,7 +318,7 @@ function Labels({
           listening={false}
         />
       ))}
-      {items.map(({ key, name, text, plan, x, y, rotation }) => {
+      {labels.map(({ key, name, text, plan, x, y, rotation }) => {
         const severity = marks.get(plan.id);
         if (severity === undefined || name !== "element-label") return null;
         // Just before the (centred) label text, along the label's direction.
@@ -478,8 +439,8 @@ export function ElementLayer({
   colours,
   plans = NO_PLANS,
   selected = NONE_SELECTED,
-  showSizes = true,
   marks = NO_MARKS,
+  labels = [],
 }: {
   /** Extra segments (dev performance page). */
   segments: readonly ElementSegment[];
@@ -487,8 +448,8 @@ export function ElementLayer({
   colours: CanvasColours;
   plans?: StoreyPlans;
   selected?: ReadonlySet<string>;
-  /** Print the section sizes (toolbar toggle). */
-  showSizes?: boolean;
+  /** The labels to draw at this zoom (planLabels.ts). */
+  labels?: readonly LabelItem[];
   /** Elements in the model check on this storey (spec 12 step 2). */
   marks?: IssueMarks;
 }) {
@@ -506,13 +467,7 @@ export function ElementLayer({
         <ModelShapes plans={plans} selected={selected} marks={marks} colours={colours} />
       </Group>
       <FreeEnds plans={plans} transform={transform} colours={colours} selected={selected} />
-      <Labels
-        plans={plans}
-        transform={transform}
-        colours={colours}
-        showSizes={showSizes}
-        marks={marks}
-      />
+      <Labels labels={labels} colours={colours} marks={marks} />
     </>
   );
 }

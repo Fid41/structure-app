@@ -304,6 +304,10 @@ describe("cantilevers (step 2d)", () => {
       "700",
       "200",
     ]);
+    // 1.5 m is 75 px here: too short for the full label, which shows only when selected
+    // (plan-label cleanup: no label longer than its member's room)
+    expect(labels(container)).toContain("B7");
+    act(() => useSelectionStore.getState().select(["element:B7"]));
     expect(labels(container)).toContain("B7 230×450 (cant.)");
     expect(screen.queryByRole("textbox", { name: /Cantilever length/ })).toBeNull();
     openRibbonTab("Home");

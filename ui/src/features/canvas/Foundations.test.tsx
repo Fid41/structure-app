@@ -242,12 +242,16 @@ describe("foundation tool", () => {
     );
     expect(footprints(container)[0]).toHaveAttribute("data-dash", "[8,4]");
     expect(labels(container)).toEqual(
-      expect.arrayContaining([
-        "F1 combined (not sized)",
-        "F2 pad (not sized)",
-        "F3 strip (not sized)",
-      ]),
+      expect.arrayContaining(["F1 combined (not sized)", "F2 pad (not sized)"]),
     );
+    // F3's label beside the wall would cross W1 at this zoom: hidden, shown in full once
+    // selected (plan-label cleanup)
+    expect(labels(container).some((l) => l.startsWith("F3"))).toBe(false);
+    act(() => {
+      useEditorStore.getState().setTool("select"); // the Foundation tool shows its picks
+      useSelectionStore.getState().select(["element:F3"]);
+    });
+    expect(labels(container)).toContain("F3 strip (not sized)");
   });
 
   it("a refused foundation: the engine's message goes to the Errors panel, the pick stays", async () => {

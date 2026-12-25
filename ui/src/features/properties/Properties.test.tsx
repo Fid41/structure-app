@@ -270,11 +270,13 @@ describe("delete", () => {
 });
 
 describe("size labels", () => {
-  it("columns print the size below the label, beams after it; the toggle hides and is saved", async () => {
+  it("columns print the size below the label once zoomed in, beams after it; the toggle hides and is saved", async () => {
     const { container } = await openPlan("redo");
-    expect(texts(container, "element-label")).toEqual(
-      expect.arrayContaining(["C1", "C2", "C3", "B1 230×450"]),
-    );
+    // zoomed out a 230 mm column is under 40 px wide: names only (plan-label cleanup)
+    expect(texts(container, "element-label")).toEqual(expect.arrayContaining(["C1", "B1 230×450"]));
+    expect(texts(container, "element-size")).toEqual([]);
+    const { scale, tx, ty } = useCanvasStore.getState().transform ?? { scale: 1, tx: 0, ty: 0 };
+    act(() => useCanvasStore.getState().setTransform({ scale: scale * 5, tx, ty }));
     expect(texts(container, "element-size")).toEqual(["230×230", "230×230", "230×230"]);
     fireEvent.click(screen.getByRole("button", { name: "Show sizes" }));
     expect(texts(container, "element-size")).toEqual([]);

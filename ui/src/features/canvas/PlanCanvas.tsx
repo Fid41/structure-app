@@ -11,7 +11,9 @@ import { useGridsStoreysStore } from "../grids-storeys/gridsStoreysStore";
 import { selectedOfKind, selectionKey, useSelectionStore } from "../selection/selectionStore";
 import { useLayoutStore } from "../shell/layoutStore";
 import { useCanvasStore } from "./canvasStore";
-import { ElementLayer, labelItems } from "./ElementLayer";
+import { ElementLayer } from "./ElementLayer";
+import { LabelHover } from "./LabelHover";
+import { placeLabels } from "./planLabels";
 import { LoadsLayer } from "./LoadsLayer";
 import { useLoadsStore } from "../loads/loadsStore";
 import { GridLayer } from "./GridLayer";
@@ -136,6 +138,11 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
     () =>
       new Set(tool === "foundation" ? foundationSupports : selectedOfKind(selectedIds, "element")),
     [selectedIds, tool, foundationSupports],
+  );
+  // Plan labels by zoom: which parts of each label fit, hidden rather than overlapping.
+  const placed = useMemo(
+    () => (transform === null ? null : placeLabels(plans, transform, showSizes, selected, marks)),
+    [plans, transform, showSizes, selected, marks],
   );
   const currentSnap = useCanvasStore((state) => state.snap);
   const cursorAt = useCanvasStore((state) => state.cursor);
@@ -294,7 +301,7 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
                   colours={colours}
                   plans={plans}
                   selected={selected}
-                  showSizes={showSizes}
+                  labels={placed?.labels}
                   marks={marks}
                 />
               )}
@@ -345,12 +352,21 @@ export function PlanCanvas({ segments = NO_SEGMENTS }: { segments?: readonly Ele
                     filter={loadFilter}
                     transform={transform}
                     colours={colours}
-                    labels={labelItems(plans, transform, showSizes)}
+                    labels={placed?.labels ?? []}
                     marks={marks}
                   />
                 )}
               {name === "annotations" && currentSnap !== null && (
                 <SnapMarker snap={currentSnap} colours={colours} />
+              )}
+              {name === "annotations" && transform !== null && placed !== null && (
+                <LabelHover
+                  at={cursorAt}
+                  plans={plans}
+                  short={placed.short}
+                  transform={transform}
+                  colours={colours}
+                />
               )}
             </Layer>
           ))}

@@ -14,7 +14,6 @@ import {
   ELEMENT_LABEL_FONT_px,
   FONT_FAMILY,
   labelBoxes,
-  labelLines,
   type IssueMarks,
   type LabelItem,
 } from "./ElementLayer";
@@ -123,7 +122,7 @@ export function LoadsLayer({
           ? at.y
           : own.y -
             ELEMENT_LABEL_FONT_px / 2 +
-            labelLines(own.text) * ELEMENT_LABEL_FONT_px +
+            ELEMENT_LABEL_FONT_px + // labels are one line (plan-label cleanup)
             LOAD_TEXT_GAP_px;
       return [{ s, screen, text: text !== null && fits(screen, text) ? text : null, at, top }];
     });

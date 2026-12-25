@@ -454,7 +454,7 @@ describe("loads on the plan", () => {
     );
   });
 
-  it("slab load text sits below the wrapped slab label; point values clear every label", async () => {
+  it("slab load text sits below the (one-line) slab label; point values clear every label", async () => {
     await openLoads("point-column");
     act(() => useCanvasStore.getState().setTransform({ scale: 0.05, tx: 100, ty: 500 }));
     const font = 11;
@@ -462,9 +462,9 @@ describe("loads on the plan", () => {
     const slabLabel = nodes("element-label").find((n) => n.textContent?.startsWith("S1 "));
     const slabLoad = nodes("slab-load-text").find((n) => n.getAttribute("data-id") === "S1");
     if (!slabLabel || !slabLoad) throw new Error("S1 label and load text");
-    expect(slabLabel.textContent).toBe("S1 150 two-way"); // wraps to two lines in its box
-    // first line centred on the label's y; the second below it; the load text under both
-    expect(at(slabLoad, "y")).toBeGreaterThanOrEqual(at(slabLabel, "y") - font / 2 + 2 * font);
+    expect(slabLabel.textContent).toBe("S1 150 two-way"); // one line (plan-label cleanup)
+    // the label centred on its y; the load text under it
+    expect(at(slabLoad, "y")).toBeGreaterThanOrEqual(at(slabLabel, "y") - font / 2 + font);
     const boxOf = (n: Element, centred: boolean) => {
       const w = (n.textContent ?? "").length * font * 0.55;
       const x = at(n, "x");

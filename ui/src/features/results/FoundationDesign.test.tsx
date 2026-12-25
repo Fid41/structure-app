@@ -127,13 +127,13 @@ const footprint = (container: HTMLElement, id: string) =>
 describe("a designed pad", () => {
   it("is drawn at its designed size and its calc opens in the Calculations panel", async () => {
     const { container } = await openAt("view-after-design");
-    const labels = [...container.querySelectorAll('[data-name="element-label"]')].map(
-      (l) => l.textContent,
-    );
-    expect(labels).toContain("F1 ✓ pad (900 × 900 × 300)");
-    expect(labels.join()).not.toContain("not sized");
+    const labels = () =>
+      [...container.querySelectorAll('[data-name="element-label"]')].map((l) => l.textContent);
+    expect(labels().join()).not.toContain("not sized");
     expect(footprint(container, "F1")).toHaveAttribute("data-strokewidth", "1");
     select("F1");
+    // footings rank last among plan labels: selected, F1's shows in full
+    expect(labels()).toContain("F1 ✓ pad (900 × 900 × 300)");
     await waitFor(() => expect(panel()).toHaveTextContent("Soil profile"), WAIT);
     expect(panel()).toHaveTextContent("900 × 900 × 300");
     expect(panel()).toHaveTextContent("Y12 @ 275");
