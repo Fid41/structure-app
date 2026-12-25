@@ -23,7 +23,7 @@ from .project import run_session_action, session_of
 router = APIRouter()
 PDF = "application/pdf"
 _TEXT = Field(default="", max_length=200)
-LATER_MODULES = {"structural_layout": "24c", "bar_schedule": "24c"}
+LATER_MODULES = {"bar_schedule": "24c"}
 CHANGED = "model changed since this book was built"
 
 

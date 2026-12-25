@@ -44,6 +44,7 @@ from engine.reports.notes.coverage import (
     stored,
     summary_rows,
 )
+from engine.reports.notes.layout import key_plan, layout_module, module_plans
 from engine.reports.notes.load_path import load_path_module, slab_rows
 from engine.reports.notes.overrides import overrides_page
 from engine.reports.notes.sections import element_section
@@ -62,7 +63,15 @@ from engine.reports.styles import (
 )
 
 Module = Literal[
-    "overrides", "basis", "load_path", "slabs", "beams", "columns", "foundations", "summary"
+    "overrides",
+    "basis",
+    "structural_layout",
+    "load_path",
+    "slabs",
+    "beams",
+    "columns",
+    "foundations",
+    "summary",
 ]
 MODULES: tuple[Module, ...] = get_args(Module)
 # (elements laid out so far, counted over every layout pass; the element's heading)
@@ -277,6 +286,8 @@ def build_notes(
         parts.append(overrides_page(project))
     if "basis" in modules:
         parts.append(design_basis(project, code))
+    if "structural_layout" in modules:
+        parts.append(layout_module(project))
     designs = {
         e.element_id: stored(project, traces or {}, e.element_id)
         for e in entries
@@ -291,12 +302,25 @@ def build_notes(
         mine = [e for e in printed if isinstance(elements[e.element_id], kind)]
         if module not in modules or not mine:
             continue
+        in_book = [
+            elements[e.element_id]
+            for e in entries
+            if e.excluded is None and isinstance(elements[e.element_id], kind)
+        ]
         for i, e in enumerate(mine):
             typical = [x.element_id for x in entries if x.typical_of == e.element_id]
             result, design = designs[e.element_id]
             element = elements[e.element_id]
-            section = element_section(project, element, result, design, detail, typical)
-            first = [heading(f"Module {number} – {title}", 0, f"module-{module}")] if i == 0 else []
+            key = key_plan(project, element, typical)
+            section = element_section(project, element, result, design, detail, typical, key)
+            first = (
+                [
+                    heading(f"Module {number} – {title}", 0, f"module-{module}"),
+                    *module_plans(project, module, in_book),
+                ]
+                if i == 0
+                else []
+            )
             parts.append([*first, *section])
     if "summary" in modules and entries:
         parts.append(summary_module(*summary_rows(project, entries, designs)))

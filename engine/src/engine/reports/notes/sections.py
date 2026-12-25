@@ -160,6 +160,7 @@ def element_section(
     design: dict[str, Any],
     detail: Detail,
     typical: Sequence[str],
+    key: Sequence[Flowable] = (),
 ) -> list[Flowable]:
     model = DesignResultModel.from_domain(result)
     parts = element_parts(project, element.id, result, design)
@@ -175,6 +176,7 @@ def element_section(
         gap,
         para("a. Description", SANS_BOLD, 10),
         key_values(description),
+        *key,
         gap,
         para("b. Materials", SANS_BOLD, 10),
         key_values(_materials(project, element)),
