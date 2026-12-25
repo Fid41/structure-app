@@ -5,6 +5,7 @@
 // its exit code can be trusted (founder, 2026-12-20). Keeps the PC awake for the whole run
 // (keepAwake.mjs), released at the end, on failure and on Ctrl+C. Holds a machine-wide lock
 // (checkLock.mjs) so checks from different worktrees never run at once: a second one waits.
+// Ends with the production line count against HEAD (linecount.mjs), loud above 700.
 //
 // Usage: node scripts/full-run.mjs [LOG_FILE]   (default: full-run.log in the OS temp folder)
 import { spawn } from "node:child_process";
@@ -13,6 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { acquire } from "./checkLock.mjs";
 import { keepAwake } from "./keepAwake.mjs";
+import { count, report } from "./linecount.mjs";
 
 const STEPS = ["lint", "typecheck", "test"];
 // vitest "Tests  679 passed (679)", node --test "# pass 80" / "# fail 0", pytest "== 3676 passed …"
@@ -61,6 +63,8 @@ async function main() {
   for (const line of summaryLines(readFileSync(path, "utf8"))) console.log(line.trim());
   for (const [step, code] of results)
     console.log(`${code === 0 ? "ok  " : "FAIL"} npm run ${step} (exit ${code})`);
+  console.log("\n===== production lines against HEAD (npm run linecount) =====");
+  for (const line of report(count())) console.log(line);
   console.log(failed.length ? `FAILED: ${failed.map(([s]) => s).join(", ")}` : "ALL GREEN");
   console.log(`log: ${path}`);
   awake.release();
