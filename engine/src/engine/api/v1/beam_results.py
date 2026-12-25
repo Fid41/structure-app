@@ -16,7 +16,6 @@ from typing import Any, Literal
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, JsonValue
 
-from engine.analysis.diagram import Peak
 from engine.calc_trace import DesignResult
 from engine.calc_trace.display import value_text
 from engine.calc_trace.schemas import CalcStepModel, DesignResultModel, SuggestionModel
@@ -24,15 +23,11 @@ from engine.codes import get_code
 from engine.design.beam_designer import code_inputs
 from engine.design.beam_sections import SectionSummary
 from engine.io.traces import decode_trace
-from engine.model.elements import Beam, Column, Foundation, Slab
+from engine.model.elements import Beam
 from engine.model.project import Project
-from engine.reports.beam_sheet import section_rows
-from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
-from engine.reports.column_sheet import build_column_sheet
-from engine.reports.diagrams import BeamDiagrams, Envelope, PlotPoint
-from engine.reports.foundation_sheet import build_foundation_sheet
+from engine.reports.calc_sheet import SheetHeader
+from engine.reports.element_sheet import element_parts, sheet_from_parts
 from engine.reports.sheet_content import utilisation_text
-from engine.reports.slab_sheet import build_slab_sheet
 
 from .project import run_session_action, session_of
 from .quick_beam import section_out
@@ -293,18 +288,6 @@ def get_beams_csv(request: Request) -> Response:
     return Response(beams_csv(project, date.today()), media_type=CSV, headers=disposition)
 
 
-def _diagrams(diagram: dict[str, Any]) -> BeamDiagrams:
-    def envelope(key: str, kind: str) -> Envelope:
-        segments = tuple(
-            tuple(PlotPoint(x, high, low) for x, high, low in span[key])
-            for span in diagram["spans"]
-        )
-        labels = tuple(Peak(**p) for p in diagram["peaks"] if p["kind"] == kind)
-        return Envelope(segments, labels)
-
-    return BeamDiagrams(envelope("moment_plot", "moment"), envelope("shear_plot", "shear"))
-
-
 @router.post(
     "/results/{element_id}/calc-sheet",
     response_class=Response,
@@ -330,23 +313,6 @@ def post_beam_calc_sheet(request: Request, element_id: str, body: BeamSheetReque
         company=h.company,
         out_of_date=stale,
     )
-    slab = next((e for e in project.elements if e.id == element_id), None)
-    if isinstance(slab, Slab):  # spec 19 step 3b-1
-        pdf = build_slab_sheet(project, slab, header, result, body.detail)
-        return Response(pdf, media_type=PDF, headers=disposition)
-    if isinstance(slab, Column):  # spec 20 step 2c
-        pdf = build_column_sheet(project, slab, header, result, body.detail)
-        return Response(pdf, media_type=PDF, headers=disposition)
-    if isinstance(slab, Foundation):  # spec 22 step 1d
-        pdf = build_foundation_sheet(project, slab, header, result, body.detail)
-        return Response(pdf, media_type=PDF, headers=disposition)
-    sections = [SectionSummary(**x) for x in design["sections"]]
-    pdf = build_calc_sheet(
-        header,
-        result,
-        detail=body.detail,
-        sections=section_rows(result, sections, inputs.shear_required_key),
-        diagrams=_diagrams(design["diagram"]),
-        required_heading=inputs.section_required_heading,
-    )
+    parts = element_parts(project, element_id, result, design)
+    pdf = sheet_from_parts(header, result, parts, body.detail)
     return Response(pdf, media_type=PDF, headers=disposition)

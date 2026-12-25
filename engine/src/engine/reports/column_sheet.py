@@ -4,12 +4,11 @@ the shared calc sheet, one section row per storey (lowest first), storey names a
 from typing import Any, cast
 
 from engine.calc_trace.display import value_text
-from engine.calc_trace.types import DesignResult
 from engine.model.elements import Column
 from engine.model.project import Project
 from engine.reports.beam_sheet import SectionRow
-from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
-from engine.reports.sheet_content import Detail, utilisation_text
+from engine.reports.parts import SheetParts
+from engine.reports.sheet_content import utilisation_text
 
 REQUIRED_HEADING = "Governing case"
 ACTION_HEADING = "Design N / M"
@@ -53,19 +52,14 @@ def column_element_summary(project: Project, column: Column) -> tuple[tuple[str,
     )
 
 
-def build_column_sheet(
-    project: Project, column: Column, header: SheetHeader, result: DesignResult, detail: Detail
-) -> bytes:
+def column_parts(project: Project, column: Column) -> SheetParts:
     data = next(r.data for r in project.results if r.element_id == column.id)
     design = cast(dict[str, Any], data["design"])
     names = {s.id: s.name for s in project.storeys}
-    return build_calc_sheet(
-        header,
-        result,
+    return SheetParts(
         column_element_summary(project, column),
-        detail=detail,
-        sections=column_section_rows(design, names),
+        column_section_rows(design, names),
         required_heading=REQUIRED_HEADING,
-        location_names=names,
         action_heading=ACTION_HEADING,
+        location_names=names,
     )

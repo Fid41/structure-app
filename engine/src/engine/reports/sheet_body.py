@@ -113,7 +113,7 @@ def body(
     if element_summary or content.basis:
         story.append(para("Design basis", SANS_BOLD, 10))
         if element_summary:
-            story.append(_key_values(element_summary))
+            story.append(key_values(element_summary))
         if content.basis:
             story += [Spacer(0, 2 * mm), _basis_table(content.basis)]
         story.append(Spacer(0, GAP))
@@ -132,7 +132,7 @@ def body(
         ]
     story.append(para("Summary", SANS_BOLD, 10))
     if reinforcement_summary:
-        story.append(_key_values(reinforcement_summary))
+        story.append(key_values(reinforcement_summary))
     return [*story, Spacer(0, 2 * mm), *_overall(model)]
 
 
@@ -256,7 +256,7 @@ def _section_table(
     return rows.table(SECTION_COLUMNS)
 
 
-def _key_values(rows: Sequence[tuple[str, str]]) -> Table:
+def key_values(rows: Sequence[tuple[str, str]]) -> Table:
     table = Table(
         [[para(k, SANS, 8.5, MUTED), para(v, SANS, 8.5)] for k, v in rows],
         colWidths=[50 * mm, CONTENT_WIDTH - 50 * mm],

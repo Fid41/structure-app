@@ -8,8 +8,8 @@ from engine.calc_trace.types import DesignResult
 from engine.model.elements import Foundation
 from engine.model.project import Project
 from engine.reports.beam_sheet import SectionRow
-from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
-from engine.reports.sheet_content import Detail, utilisation_text
+from engine.reports.parts import SheetParts
+from engine.reports.sheet_content import utilisation_text
 
 REQUIRED_HEADING = "Direction"
 ACTION_HEADING = "Size L × B × h (mm)"
@@ -68,9 +68,7 @@ def pad_element_summary(project: Project, pad: Foundation) -> tuple[tuple[str, s
     )
 
 
-def build_foundation_sheet(
-    project: Project, pad: Foundation, header: SheetHeader, result: DesignResult, detail: Detail
-) -> bytes:
+def foundation_parts(project: Project, pad: Foundation, result: DesignResult) -> SheetParts:
     data = next(r.data for r in project.results if r.element_id == pad.id)
     design = cast(dict[str, Any], data["design"])
     size = size_text(design)
@@ -86,12 +84,9 @@ def build_foundation_sheet(
         )
         for place, bars in bar_rows(design, pad.supports)
     )
-    return build_calc_sheet(
-        header,
-        result,
+    return SheetParts(
         pad_element_summary(project, pad),
-        detail=detail,
-        sections=rows,
+        rows,
         required_heading=REQUIRED_HEADING,
         action_heading=ACTION_HEADING,
     )

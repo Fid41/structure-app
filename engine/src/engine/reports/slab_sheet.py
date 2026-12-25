@@ -14,9 +14,9 @@ from engine.calc_trace.types import DesignResult
 from engine.model.elements import Beam, Slab
 from engine.model.project import Project
 from engine.reports.beam_sheet import SectionRow
-from engine.reports.calc_sheet import SheetHeader, build_calc_sheet
 from engine.reports.grouping import location_label
-from engine.reports.sheet_content import Detail, max_utilisation, raw_location, utilisation_text
+from engine.reports.parts import SheetParts
+from engine.reports.sheet_content import max_utilisation, raw_location, utilisation_text
 from engine.units import mm_to_m
 
 REQUIRED_HEADING = "As,req (mm²/m)"
@@ -126,17 +126,12 @@ def slab_element_summary(
     return tuple(rows)
 
 
-def build_slab_sheet(
-    project: Project, slab: Slab, header: SheetHeader, result: DesignResult, detail: Detail
-) -> bytes:
-    """The slab's calc sheet from its stored design (no diagrams)."""
+def slab_parts(project: Project, slab: Slab, result: DesignResult) -> SheetParts:
+    """The slab's calc sheet parts from its stored design (no diagrams)."""
     data = next(r.data for r in project.results if r.element_id == slab.id)
     design = cast(dict[str, Any], data["design"])
-    return build_calc_sheet(
-        header,
-        result,
+    return SheetParts(
         slab_element_summary(project, slab, data),
-        detail=detail,
-        sections=slab_section_rows(result, design["sections"], support_beam(slab)),
+        slab_section_rows(result, design["sections"], support_beam(slab)),
         required_heading=REQUIRED_HEADING,
     )

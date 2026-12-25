@@ -1,0 +1,229 @@
+"""Structural Notes (spec 24), step 24a: the book as PDF bytes.
+
+A4 portrait: the cover page, then the contents (page numbers from a two-pass build), the
+engineer overrides page (when there are any) and Module 1, the design basis. Every page after
+the cover carries the header (company, project, report number, page X of Y / drawn by, checked
+by, date and revision, status) and every page the footer disclaimer. The same inputs give
+identical bytes. Nothing is calculated here.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from io import BytesIO
+from typing import Any, Literal
+
+from reportlab.lib import colors
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.platypus import (
+    Flowable,
+    Frame,
+    NextPageTemplate,
+    PageBreak,
+    PageTemplate,
+    Spacer,
+    Table,
+)
+from reportlab.platypus.doctemplate import BaseDocTemplate
+from reportlab.platypus.tableofcontents import TableOfContents
+
+from engine.codes import get_code
+from engine.model.project import Project
+from engine.reports.calc_sheet import DISCLAIMER, header_cell
+from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
+from engine.reports.notes.basis import design_basis
+from engine.reports.notes.overrides import overrides_page
+from engine.reports.sheet_body import key_values
+from engine.reports.styles import (
+    CONTENT_WIDTH,
+    MARGIN,
+    PAGE_HEIGHT,
+    PAGE_WIDTH,
+    RULE,
+    para,
+    table_style,
+)
+
+# Built so far (24a-1a); the element modules and the summary follow in 24a-1b.
+Module = Literal["overrides", "basis"]
+MODULES: tuple[Module, ...] = ("overrides", "basis")
+HEADER_GAP = 5 * mm
+FOOTER_HEIGHT = 9 * mm
+
+
+@dataclass(frozen=True)
+class NotesHeader:
+    """Cover and page header fields (request only in 24a; saved with the project in 24e)."""
+
+    project: str
+    client: str = ""
+    engineer: str = ""
+    checker: str = ""
+    company: str = ""
+    report_number: str = ""
+    revision: str = ""
+    date_text: str = ""
+    status: str = ""
+
+
+class _Book(BaseDocTemplate):  # type: ignore[misc]  # ReportLab ships no type hints
+    def afterFlowable(self, flowable: Flowable) -> None:  # noqa: N802 (ReportLab API name)
+        level = getattr(flowable, "toc_level", None)
+        if level is not None:
+            key = flowable.toc_key
+            self.canv.bookmarkPage(key)
+            self.notify("TOCEntry", (level, flowable.toc_text, self.page, key))
+
+
+class _BookCanvas(Canvas):  # type: ignore[misc]
+    """Holds each page until the end so the header can print "Page X of Y" (cover excluded
+    from the header, counted in the pages)."""
+
+    def __init__(self, *args: Any, notes_header: NotesHeader, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._notes_header = notes_header
+        self._held: list[dict[str, Any]] = []
+
+    def showPage(self) -> None:  # noqa: N802
+        self._held.append(dict(self.__dict__))
+        self._startPage()
+
+    def save(self) -> None:
+        total = len(self._held)
+        for number, state in enumerate(self._held, start=1):
+            self.__dict__.update(state)
+            if number > 1:
+                _draw_header(self, self._notes_header, number, total)
+            _draw_footer(self)
+            super().showPage()
+        super().save()
+
+
+def _header_table(notes: NotesHeader, number: int, total: int) -> Table:
+    width = CONTENT_WIDTH / 4
+    rows = [
+        [
+            header_cell("Company", notes.company),
+            header_cell("Project", notes.project),
+            header_cell("Report no.", notes.report_number),
+            header_cell("Page", f"{number} of {total}"),
+        ],
+        [
+            header_cell("Drawn by", notes.engineer, signature=True),
+            header_cell("Checked by", notes.checker, signature=True),
+            header_cell(
+                "Date / Rev.", " · ".join(x for x in (notes.date_text, notes.revision) if x)
+            ),
+            header_cell("Status", notes.status),
+        ],
+    ]
+    table = Table(rows, colWidths=[width] * 4)
+    table.setStyle(
+        table_style(
+            [("GRID", (0, 0), (-1, -1), 0.5, colors.black), ("VALIGN", (0, 0), (-1, -1), "TOP")]
+        )
+    )
+    return table
+
+
+def _header_height(notes: NotesHeader) -> float:
+    _, height = _header_table(notes, 999, 999).wrap(CONTENT_WIDTH, PAGE_HEIGHT)
+    return float(height)
+
+
+def _draw_header(canvas: Canvas, notes: NotesHeader, number: int, total: int) -> None:
+    table = _header_table(notes, number, total)
+    _, height = table.wrap(CONTENT_WIDTH, PAGE_HEIGHT)
+    canvas.saveState()
+    table.drawOn(canvas, MARGIN, PAGE_HEIGHT - MARGIN - height)
+    canvas.restoreState()
+
+
+def _draw_footer(canvas: Canvas) -> None:
+    canvas.saveState()
+    canvas.setStrokeColor(RULE)
+    canvas.setLineWidth(0.5)
+    canvas.line(MARGIN, MARGIN + 6 * mm, PAGE_WIDTH - MARGIN, MARGIN + 6 * mm)
+    canvas.setFont(SANS, 7.5)
+    canvas.drawString(MARGIN, MARGIN + 2 * mm, DISCLAIMER)
+    canvas.restoreState()
+
+
+def _cover(project: Project, notes: NotesHeader) -> list[Flowable]:
+    rows = [
+        ("Project", notes.project),
+        ("Client", notes.client),
+        ("Engineer", notes.engineer),
+        ("Checker", notes.checker),
+        ("Company", notes.company),
+        ("Report no.", notes.report_number),
+        ("Revision", notes.revision),
+        ("Date", notes.date_text),
+        ("Status", notes.status),
+        ("Design code", project.settings.code_edition_text()),
+    ]
+    return [
+        Spacer(0, 50 * mm),
+        para("Structural Notes", SANS_BOLD, 26),
+        Spacer(0, 6 * mm),
+        para(notes.project, SANS_BOLD, 15),
+        Spacer(0, 20 * mm),
+        key_values([(k, v) for k, v in rows if v]),
+    ]
+
+
+def _contents() -> list[Flowable]:
+    toc = TableOfContents()
+    toc.levelStyles = [
+        ParagraphStyle("toc0", fontName=SANS_BOLD, fontSize=10, leading=14),
+        ParagraphStyle("toc1", fontName=SANS, fontSize=9, leading=12, leftIndent=8 * mm),
+    ]
+    return [para("Contents", SANS_BOLD, 13), Spacer(0, 4 * mm), toc, PageBreak()]
+
+
+def build_notes(
+    project: Project, header: NotesHeader, modules: Sequence[Module] = MODULES
+) -> bytes:
+    """The book as PDF bytes (identical for identical inputs)."""
+    register_fonts()
+    code = get_code(project.settings.code, project.settings.code_settings())
+    story: list[Flowable] = [
+        *_cover(project, header),
+        NextPageTemplate("body"),
+        PageBreak(),
+        *_contents(),
+    ]
+    if "overrides" in modules and project.overrides:
+        story += [*overrides_page(project), PageBreak()]
+    if "basis" in modules:
+        story += design_basis(project, code)
+    usable = PAGE_HEIGHT - 2 * MARGIN - FOOTER_HEIGHT
+    frames = {
+        "cover": Frame(MARGIN, MARGIN + FOOTER_HEIGHT, CONTENT_WIDTH, usable, 0, 0, 0, 0),
+        "body": Frame(
+            MARGIN,
+            MARGIN + FOOTER_HEIGHT,
+            CONTENT_WIDTH,
+            usable - _header_height(header) - HEADER_GAP,
+            0,
+            0,
+            0,
+            0,
+        ),
+    }
+    buffer = BytesIO()
+    doc = _Book(
+        buffer,
+        pagesize=(PAGE_WIDTH, PAGE_HEIGHT),
+        invariant=1,
+        initialFontName=SANS,
+        title=f"Structural Notes – {header.project}",
+        pageTemplates=[PageTemplate(id=k, frames=[f]) for k, f in frames.items()],
+    )
+
+    def canvas_maker(*args: Any, **kwargs: Any) -> Canvas:
+        return _BookCanvas(*args, notes_header=header, **kwargs)
+
+    doc.multiBuild(story, canvasmaker=canvas_maker)
+    return buffer.getvalue()
