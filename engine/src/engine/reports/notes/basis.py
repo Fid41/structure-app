@@ -5,11 +5,14 @@ value of its own."""
 from collections import defaultdict
 
 from reportlab.lib.units import mm
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.platypus import Flowable, Spacer, Table
 
 from engine.calc_trace.display import value_text
-from engine.codes.base import DesignCode, GammaMPurpose
+from engine.calc_trace.format import format_number
+from engine.codes.base import DesignCode, GammaMPurpose, LoadFactor
 from engine.loads.combinations import project_combinations
+from engine.model.elements import Wall
 from engine.model.loads import AreaLoad
 from engine.model.project import Project
 from engine.reports.fonts import SANS, SANS_BOLD
@@ -18,6 +21,7 @@ from engine.reports.sheet_body import key_values
 from engine.reports.styles import CONTENT_WIDTH, FILL_HEAD, RULE, para, table_style
 from engine.units import n_per_mm2_to_kn_per_m2
 
+CELL_SIDE_PADDING_pt = 6.0  # ReportLab default left and right padding of a table cell
 _GAMMA_NAMES = {
     GammaMPurpose.CONCRETE_FLEXURE_AXIAL: "γm concrete, flexure and axial load",
     GammaMPurpose.CONCRETE_SHEAR: "γm concrete, shear",
@@ -92,11 +96,12 @@ def _combinations(project: Project, code: DesignCode) -> Table:
     data = [[para(h, SANS_BOLD, 8) for h in head]]
     for row in rows:
         factors = dict(row.factors)
-        cells = [factors[t].describe() if t in factors else "–" for t in types]
+        cells = [_factor_text(factors[t]) if t in factors else "–" for t in types]
         data.append([para(x, SANS, 8) for x in (row.name, *cells, row.clause)])
-    first, last = 32 * mm, 45 * mm
-    middle = (CONTENT_WIDTH - first - last) / max(len(types), 1)
-    table = Table(data, colWidths=[first, *([middle] * len(types)), last], repeatRows=1)
+    # each load-type column at least as wide as its longest header word: wraps at spaces only
+    middle = [_word_width(_LOAD_TYPE_NAMES[t]) for t in types]
+    first = last = (CONTENT_WIDTH - sum(middle)) / 2
+    table = Table(data, colWidths=[first, *middle, last], repeatRows=1)
     table.setStyle(
         table_style(
             [
@@ -107,6 +112,19 @@ def _combinations(project: Project, code: DesignCode) -> Table:
         )
     )
     return table
+
+
+def _factor_text(factor: LoadFactor) -> str:
+    """The adverse factor's working, and the beneficial factor where it differs (the value a
+    span takes where the load relieves the section in pattern loading)."""
+    if factor.beneficial == factor.adverse:
+        return factor.describe()
+    return f"{factor.describe()} adverse, {format_number(factor.beneficial)} beneficial"
+
+
+def _word_width(header: str) -> float:
+    widest = max(float(stringWidth(word, SANS_BOLD, 8)) for word in header.split())
+    return max(widest + 2 * CELL_SIDE_PADDING_pt, float(22 * mm))
 
 
 def _soils(project: Project) -> list[tuple[str, str]]:
@@ -124,23 +142,44 @@ def _soils(project: Project) -> list[tuple[str, str]]:
     return rows or [("Soil profiles", "none")]
 
 
+def _structure(project: Project) -> str:
+    """Bracing as the model stands: walls and cores named only when the model has them."""
+    text = (
+        "Columns designed as braced. The engineer must confirm lateral stability is provided "
+        "(shear walls, cores or infill panels). Wind and sway are not checked (spec 16)."
+    )
+    walls = [w for w in project.elements if isinstance(w, Wall)]
+    if not walls:
+        return text
+    cores = [w.id for w in walls if w.is_core]
+    plain = [w.id for w in walls if not w.is_core]
+    named = [
+        f"shear walls {', '.join(plain)}" if plain else "",
+        f"cores {', '.join(cores)}" if cores else "",
+    ]
+    present = " and ".join(x for x in named if x)
+    return f"{text} The model has {present}; walls are not designed yet (spec 21)."
+
+
 def _assumptions(project: Project, code: DesignCode) -> list[tuple[str, str]]:
     a = code.analysis_clauses()
-    reduction = "on" if project.settings.imposed_load_reduction else "off"
+    pattern = code.beam_load_arrangements(3)[-1].clause
+    reduction = code.imposed_reduction(2).clause
+    on = project.settings.imposed_load_reduction
     return [
+        ("Structure", _structure(project)),
         (
-            "Structure",
-            "Braced: lateral load is resisted by walls and cores; columns designed as braced",
+            "Beams",
+            f"Linear elastic analysis ({a.elastic_analysis}) with pattern loading ({pattern})",
         ),
-        ("Beams", f"Linear elastic analysis with pattern loading ({a.elastic_analysis})"),
         ("Moment redistribution", f"None ({a.redistribution})"),
         (
             "Column loads",
-            f"From beam reactions, imposed load reduction {reduction} ({a.column_loads})",
+            f"Larger of continuous and simply supported beam reactions ({a.column_loads})",
         ),
+        ("Imposed load reduction", f"{'On' if on else 'Off (project setting)'} ({reduction})"),
         ("Column moments", a.column_moments),
         ("Column bases", "Fixed on pad, combined and strap footings; pinned otherwise"),
-        ("Wind", "Not yet calculated by the engine"),
         ("Fire resistance", "Not checked by the engine"),
     ]
 

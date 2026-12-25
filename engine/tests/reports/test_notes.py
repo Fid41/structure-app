@@ -9,14 +9,22 @@ import pytest
 from pypdf import PdfReader
 
 from detailing.test_column_runs import founded
+from engine.calc_trace.format import format_number
 from engine.codes import get_code
 from engine.codes.base import GammaMPurpose
 from engine.loads.combinations import project_combinations
+from engine.model import commands as cmd
+from engine.model.commands import PlanPoint
+from engine.model.elements import Wall
 from engine.model.project import ElementResult, Override, Project
 from engine.reports.notes import NotesHeader, build_notes
 from engine.reports.notes.overrides import OVERRIDE_FAILS
 from engine.reports.styles import FAIL_RED
 
+BRACED = (
+    "Columns designed as braced. The engineer must confirm lateral stability is provided "
+    "(shear walls, cores or infill panels). Wind and sway are not checked (spec 16)."
+)
 HEADER = NotesHeader(
     project="Building 4 storey",
     client="Client Ltd",
@@ -138,7 +146,11 @@ def test_design_basis_values_are_the_settings_and_the_code(building: Project) ->
         f"{s.concrete_unit_weight_kN_per_m3:g} kN/m³",  # the fixture's own value
         "SP1 Laterite",
         "founding depth 1800 mm",
-        "imposed load reduction on",
+        f"Imposed load reduction On ({code.imposed_reduction(2).clause})",
+        "Larger of continuous and simply supported beam reactions "
+        f"({code.analysis_clauses().column_loads})",
+        f"with pattern loading ({code.beam_load_arrangements(3)[-1].clause})",
+        BRACED,
         code.analysis_clauses().column_moments,
         "Fire resistance Not checked by the engine",
     ):
@@ -148,7 +160,39 @@ def test_design_basis_values_are_the_settings_and_the_code(building: Project) ->
     for row in project_combinations(code, building.loads.selected_types):
         assert flat(row.name) in text
         for _, factor in row.factors:
-            assert factor.describe() in text
+            expected = factor.describe()
+            if factor.beneficial != factor.adverse:  # e.g. dead 1.4 / 1.0 (Table 2.1)
+                expected += f" adverse, {format_number(factor.beneficial)} beneficial"
+            assert expected in text
+
+
+def test_dead_factor_prints_adverse_and_beneficial(building: Project) -> None:
+    text = flat("".join(pages(build_notes(building, HEADER, ["basis"]))[2:]))
+    assert "γf = 1.4 adverse, 1 beneficial" in text  # dead, ULS 1 (BS 8110 Table 2.1)
+
+
+def test_headers_wrap_only_between_words(building: Project) -> None:
+    lines = pages(build_notes(building, HEADER, ["basis"]))[2].splitlines()
+    assert "Superimposed" in " ".join(lines).split()
+    assert not any(line.strip().endswith("Superimpose") for line in lines)
+
+
+def test_bracing_names_walls_and_cores_only_when_the_model_has_them(building: Project) -> None:
+    plain = flat("".join(pages(build_notes(building, HEADER, ["basis"]))[2:]))
+    assert "The model has" not in plain
+    storey = building.storeys[0].id
+    at = [PlanPoint(-2000.0, 0.0), PlanPoint(-2000.0, 4500.0)]
+    walled = cmd.add_wall(building, storey, None, at).project
+    cored = cmd.add_wall(
+        walled, storey, None, [PlanPoint(-4000.0, 0.0), PlanPoint(-4000.0, 4500.0)], is_core=True
+    ).project
+    text = flat("".join(pages(build_notes(cored, HEADER, ["basis"]))[2:]))
+    walls = [e.id for e in cored.elements if isinstance(e, Wall)]
+    assert BRACED in text
+    assert (
+        f"The model has shear walls {walls[0]} and cores {walls[1]}; "
+        "walls are not designed yet (spec 21)." in text
+    )
 
 
 def test_same_inputs_give_identical_bytes(building: Project) -> None:
