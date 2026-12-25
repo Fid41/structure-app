@@ -27076,11 +27076,11 @@
               "formula": "M = β n lx²",
               "substituted": "0.07333 × 11.14 × 4.5²",
               "value": 16.542899999999996,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "16.5",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.analysis.y_span.M",
@@ -27090,11 +27090,11 @@
               "formula": "M = β n lx²",
               "substituted": "0.044 × 11.14 × 4.5²",
               "value": 9.92574,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "9.9",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.analysis.edge_B6.M",
@@ -27104,11 +27104,11 @@
               "formula": "M = β n lx²",
               "substituted": "0.058 × 11.14 × 4.5²",
               "value": 13.08393,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "13.1",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.geometry.x_span.d",
@@ -27154,11 +27154,11 @@
               "formula": "M, governing: BS 8110-1:1997 + Amd 3 (2007) Table 3.14",
               "substituted": "",
               "value": 16.542899999999996,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "16.5",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.flexure.x_span.fyd",
@@ -27432,11 +27432,11 @@
               "formula": "M, governing: BS 8110-1:1997 + Amd 3 (2007) Table 3.14",
               "substituted": "",
               "value": 9.92574,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "9.9",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.flexure.y_span.fyd",
@@ -27710,11 +27710,11 @@
               "formula": "M, governing: BS 8110-1:1997 + Amd 3 (2007) Table 3.14",
               "substituted": "",
               "value": 13.08393,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "13.1",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.flexure.edge_B6.fyd",
@@ -27952,11 +27952,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.3867 × 11.14 × 4.5",
               "value": 19.383599999999998,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "19.4",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B1.V",
@@ -27966,11 +27966,11 @@
               "formula": "V",
               "substituted": "",
               "value": 19.383599999999998,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "19.4",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B1.v",
@@ -28094,11 +28094,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.45 × 11.14 × 4.5",
               "value": 22.5585,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "22.6",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B6.V",
@@ -28108,11 +28108,11 @@
               "formula": "V",
               "substituted": "",
               "value": 22.5585,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "22.6",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B6.v",
@@ -28236,11 +28236,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.3867 × 11.14 × 4.5",
               "value": 19.383599999999998,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "19.4",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B3.V",
@@ -28250,11 +28250,11 @@
               "formula": "V",
               "substituted": "",
               "value": 19.383599999999998,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "19.4",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B3.v",
@@ -28378,11 +28378,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.3 × 11.14 × 4.5",
               "value": 15.039,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "15.0",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B5.V",
@@ -28392,11 +28392,11 @@
               "formula": "V",
               "substituted": "",
               "value": 15.039,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "15.0",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B5.v",
@@ -34550,11 +34550,11 @@
               "formula": "M = β n lx²",
               "substituted": "0.07333 × 11.14 × 4.5²",
               "value": 16.542899999999996,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "16.5",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.analysis.y_span.M",
@@ -34564,11 +34564,11 @@
               "formula": "M = β n lx²",
               "substituted": "0.044 × 11.14 × 4.5²",
               "value": 9.92574,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "9.9",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.analysis.edge_B6.M",
@@ -34578,11 +34578,11 @@
               "formula": "M = β n lx²",
               "substituted": "0.058 × 11.14 × 4.5²",
               "value": 13.08393,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "13.1",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.geometry.x_span.d",
@@ -34628,11 +34628,11 @@
               "formula": "M, governing: BS 8110-1:1997 + Amd 3 (2007) Table 3.14",
               "substituted": "",
               "value": 16.542899999999996,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "16.5",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.flexure.x_span.fyd",
@@ -34906,11 +34906,11 @@
               "formula": "M, governing: BS 8110-1:1997 + Amd 3 (2007) Table 3.14",
               "substituted": "",
               "value": 9.92574,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "9.9",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.flexure.y_span.fyd",
@@ -35184,11 +35184,11 @@
               "formula": "M, governing: BS 8110-1:1997 + Amd 3 (2007) Table 3.14",
               "substituted": "",
               "value": 13.08393,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "13.1",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.flexure.edge_B6.fyd",
@@ -35426,11 +35426,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.3867 × 11.14 × 4.5",
               "value": 19.383599999999998,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "19.4",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B1.V",
@@ -35440,11 +35440,11 @@
               "formula": "V",
               "substituted": "",
               "value": 19.383599999999998,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "19.4",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B1.v",
@@ -35568,11 +35568,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.45 × 11.14 × 4.5",
               "value": 22.5585,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "22.6",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B6.V",
@@ -35582,11 +35582,11 @@
               "formula": "V",
               "substituted": "",
               "value": 22.5585,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "22.6",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B6.v",
@@ -35710,11 +35710,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.3867 × 11.14 × 4.5",
               "value": 19.383599999999998,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "19.4",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B3.V",
@@ -35724,11 +35724,11 @@
               "formula": "V",
               "substituted": "",
               "value": 19.383599999999998,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "19.4",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B3.v",
@@ -35852,11 +35852,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.3 × 11.14 × 4.5",
               "value": 15.039,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "15.0",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B5.V",
@@ -35866,11 +35866,11 @@
               "formula": "V",
               "substituted": "",
               "value": 15.039,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "15.0",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B5.v",
@@ -42175,11 +42175,11 @@
               "formula": "M = β n lx²",
               "substituted": "0.083 × 11.14 × 4.5²",
               "value": 18.723554999999998,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "18.7",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.analysis.y_span.M",
@@ -42189,11 +42189,11 @@
               "formula": "M = β n lx²",
               "substituted": "0.056 × 11.14 × 4.5²",
               "value": 12.632760000000001,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "12.6",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.geometry.x_span.d",
@@ -42239,11 +42239,11 @@
               "formula": "M, governing: BS 8110-1:1997 + Amd 3 (2007) Table 3.14",
               "substituted": "",
               "value": 18.723554999999998,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "18.7",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.flexure.x_span.fyd",
@@ -42517,11 +42517,11 @@
               "formula": "M, governing: BS 8110-1:1997 + Amd 3 (2007) Table 3.14",
               "substituted": "",
               "value": 12.632760000000001,
-              "unit": "kN·m",
+              "unit": "kN·m/m",
               "check": null,
               "decimals": null,
               "value_text": "12.6",
-              "unit_text": "kN·m"
+              "unit_text": "kN·m/m"
             },
             {
               "id": "slab.S1.flexure.y_span.fyd",
@@ -42759,11 +42759,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.4167 × 11.14 × 4.5",
               "value": 20.8875,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "20.9",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B1.V",
@@ -42773,11 +42773,11 @@
               "formula": "V",
               "substituted": "",
               "value": 20.8875,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "20.9",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B1.v",
@@ -42901,11 +42901,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.33 × 11.14 × 4.5",
               "value": 16.542900000000003,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "16.5",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B6.V",
@@ -42915,11 +42915,11 @@
               "formula": "V",
               "substituted": "",
               "value": 16.542900000000003,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "16.5",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B6.v",
@@ -43043,11 +43043,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.4167 × 11.14 × 4.5",
               "value": 20.8875,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "20.9",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B3.V",
@@ -43057,11 +43057,11 @@
               "formula": "V",
               "substituted": "",
               "value": 20.8875,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "20.9",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B3.v",
@@ -43185,11 +43185,11 @@
               "formula": "V = βv n lx",
               "substituted": "0.33 × 11.14 × 4.5",
               "value": 16.542900000000003,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "16.5",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B5.V",
@@ -43199,11 +43199,11 @@
               "formula": "V",
               "substituted": "",
               "value": 16.542900000000003,
-              "unit": "kN",
+              "unit": "kN/m",
               "check": null,
               "decimals": null,
               "value_text": "16.5",
-              "unit_text": "kN"
+              "unit_text": "kN/m"
             },
             {
               "id": "slab.S1.shear.edge_B5.v",

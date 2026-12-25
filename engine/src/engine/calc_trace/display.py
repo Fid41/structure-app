@@ -13,6 +13,7 @@ from engine.calc_trace.types import CheckStatus, Comparator
 # Decimals shown for a step's value, by the step's unit.
 DEFAULT_DECIMALS: dict[str, int] = {
     "kN·m": 1,
+    "kN·m/m": 1,  # slabs, per metre width (spec 24 step 24b)
     "kN": 1,
     "kN/m": 1,
     "kN/m²": 2,  # area loads (spec 14)

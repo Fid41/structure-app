@@ -22,7 +22,6 @@ from engine.reports.sheet_body import diagram_flowables
 from engine.reports.styles import CONTENT_WIDTH, FILL_HEAD, RULE, para, table_style
 
 SIZE = 8.5
-_PER_METRE = {"kN·m": "kN·m/m", "kN": "kN/m"}  # a slab is designed per metre width
 _SLAB_ANALYSIS = re.compile(r"\.analysis\.(?P<loc>[^.]+)\.(?P<key>M|V)$")
 _SLAB = re.compile(r"\.(flexure\.(?P<m>[^.]+)\.M|shear\.(?P<v>[^.]+)\.V)$")
 _COLUMN_ACTION = re.compile(
@@ -35,8 +34,8 @@ _FOOTING_ACTION = re.compile(r"\.(M|V|M_hog|M_sag)$")
 _FOOTING_SKIP = re.compile(r"^[^.]+\.[^.]+\.(flexure|shear|takedown)\.")
 
 
-def _value(step: CalcStepModel, unit: str | None = None) -> str:
-    return f"{step.value_text} {step.unit_text if unit is None else unit}".strip()
+def _value(step: CalcStepModel) -> str:
+    return f"{step.value_text} {step.unit_text}".strip()
 
 
 def _table(header: Sequence[str], rows: Iterable[Sequence[str]], widths: Sequence[float]) -> Table:
@@ -67,7 +66,7 @@ def _slab(steps: Sequence[CalcStepModel]) -> list[Flowable]:
         location = found["m"] or found["v"]
         row = rows.setdefault(location, [location_label(location), "", "", ""])
         key = "M" if found["m"] else "V"
-        row[1 if found["m"] else 2] = _value(s, _PER_METRE.get(s.unit_text, s.unit_text))
+        row[1 if found["m"] else 2] = _value(s)
         named = basis.get((location, key))
         if named:
             row[3] = "; ".join(x for x in (row[3], named) if x)

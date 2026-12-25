@@ -369,3 +369,15 @@ def test_slab_designs_are_stored_with_the_run() -> None:
         assert output.steps[d.slab_id] == d.result.steps
     column = next(r for r in output.results if r.element_id.startswith("C"))
     assert column.run_status == "not_designed"  # other elements keep their analysis
+
+
+@pytest.mark.parametrize("code", ["BS8110", "EC2"])
+def test_slab_moments_and_forces_are_labelled_per_metre(code: Literal["BS8110", "EC2"]) -> None:
+    """A slab is designed per metre width: its moments read kN·m/m and its shears, loads on
+    the strip and reactions kN/m (label only, values unchanged; spec 24 step 24b)."""
+    two_way = build(ProjectSettings(name="B", code=code, concrete_unit_weight_kN_per_m3=24))
+    for project in (two_way, floor(bays=3)):
+        for d in designs(project).values():
+            units = {s.unit for s in d.result.steps}
+            assert not units & {"kN·m", "kN"}, (d.slab_id, units)
+            assert "kN·m/m" in units and "kN/m" in units, d.slab_id

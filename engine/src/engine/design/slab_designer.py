@@ -856,15 +856,24 @@ def _shared_top(
     return steps
 
 
+# A slab is designed per metre width (a 1 m strip, or a panel per metre), so its moments and
+# forces are per metre: the unit says so (label only; values unchanged).
+PER_METRE_UNITS = {"kN·m": "kN·m/m", "kN": "kN/m"}
+
+
+def _per_metre(step: CalcStep) -> CalcStep:
+    unit = PER_METRE_UNITS.get(step.unit)
+    return step if unit is None else replace(step, unit=unit)
+
+
 def _finish(
     designed: _Designed,
     designs: dict[str, _Designed],
     inputs: dict[str, _Inputs],
     thickness_mm: dict[str, float],
 ) -> SlabDesign:
-    result = replace(
-        designed.result, steps=(*designed.result.steps, *_shared_top(designed, designs, inputs))
-    )
+    steps = (*designed.result.steps, *_shared_top(designed, designs, inputs))
+    result = replace(designed.result, steps=tuple(_per_metre(s) for s in steps))
     failing = {
         _location_of(s.id).removesuffix("_top")
         for s in result.steps

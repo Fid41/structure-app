@@ -57,6 +57,7 @@ def test_unit_defaults_keep_trailing_zeros(value: float, unit: str, expected: st
 def test_every_default_unit_has_decimals() -> None:
     assert set(DEFAULT_DECIMALS) == {
         "kN·m",
+        "kN·m/m",  # slabs, per metre width (spec 24 step 24b)
         "kN",
         "kN/m",
         "kN/m²",  # area loads (spec 14 step 1b)
