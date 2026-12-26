@@ -86,7 +86,7 @@ def select_content(steps: Sequence[CalcStepModel], detail: Detail) -> SheetConte
     checks = [(name, s) for name, s in groups if name != ANALYSIS_GROUP]
     basis = tuple(s for s in analysis if raw_location(s) in (None, ASSUMPTION_LOCATION))
     results = tuple(s for s in analysis if s not in basis)
-    governing = _governing_locations(checks)
+    governing = governing_locations(checks)
     blocks = tuple(_block(name, s, governing) for name, s in checks)
     return SheetContent(basis, results, blocks)
 
@@ -102,7 +102,7 @@ def _design_action(step: CalcStepModel) -> float:
     return abs(step.value) if isinstance(step.value, float | int) else 0.0
 
 
-def _governing_locations(
+def governing_locations(
     checks: Sequence[tuple[str, list[CalcStepModel]]],
 ) -> dict[str, tuple[str | None, float | None]]:
     """Group → (governing location, its utilisation). Ranked by highest utilisation, then by

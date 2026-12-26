@@ -3,7 +3,7 @@ b. materials, c. loads, d. analysis, e. the design checks (the calc sheet body, 
 element calc sheet prints it). Every value is stored engine text; nothing is calculated here."""
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from reportlab.lib.units import mm
@@ -18,6 +18,7 @@ from engine.reports.element_sheet import element_parts
 from engine.reports.fonts import SANS, SANS_BOLD
 from engine.reports.grouping import LOCATION_NAMES
 from engine.reports.notes.analysis import analysis_part
+from engine.reports.notes.explain import explain_steps
 from engine.reports.notes.load_path import column_loads
 from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import body, key_values
@@ -162,6 +163,7 @@ def element_section(
     typical: Sequence[str],
     key: Sequence[Flowable] = (),
     after: Sequence[Flowable] = (),
+    explanations: bool = False,
 ) -> list[Flowable]:
     model = DesignResultModel.from_domain(result)
     parts = element_parts(project, element.id, result, design)
@@ -190,6 +192,10 @@ def element_section(
         gap,
         para("e. Design checks", SANS_BOLD, 10),
     ]
+
+    def explain(printed: Sequence[CalcStepModel]) -> Mapping[str, str]:
+        return explain_steps(model.steps, project.settings.code, printed)
+
     token = LOCATION_NAMES.set(dict(parts.location_names))
     try:
         story += body(
@@ -202,6 +208,7 @@ def element_section(
             None,  # the diagrams print in part d
             parts.required_heading,
             parts.action_heading,
+            explain if explanations else None,
         )
     finally:
         LOCATION_NAMES.reset(token)

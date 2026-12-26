@@ -4398,6 +4398,11 @@ export interface components {
              */
             exclude_out_of_date: boolean;
             /**
+             * Explanations
+             * @default false
+             */
+            explanations: boolean;
+            /**
              * @default {
              *       "checker": "",
              *       "client": "",

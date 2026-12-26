@@ -8,7 +8,7 @@ the Output column holds "= value unit", the check as printed ("0.070 ≤ 0.156")
 """
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from reportlab.lib import colors
@@ -56,12 +56,16 @@ CLAUSE_SIZE = 7  # pt, reference column
 # Design-load steps of the analysis, printed as one arrangement × span matrix.
 LOAD_STEP = re.compile(r"\.analysis\.arrangement(\d+)\.span(\d+)\.load$")
 GAP = 3 * mm
+EXPLAIN_SIZE = 8  # pt, a plain-language paragraph under its step (Structural Notes)
+# The printed steps → step id: its paragraph
+Explain = Callable[[Sequence[CalcStepModel]], Mapping[str, str]]
 
 
 class _Rows:
     """Table rows plus their style commands, built row by row."""
 
-    def __init__(self, headings: Sequence[str]) -> None:
+    def __init__(self, headings: Sequence[str], notes: Mapping[str, str]) -> None:
+        self.notes = notes
         self.rows: list[list[Any]] = [[para(t, SANS_BOLD, 8) for t in headings]]
         self.cmds: list[tuple[Any, ...]] = [
             ("GRID", (0, 0), (-1, -1), 0.25, RULE),
@@ -84,6 +88,19 @@ class _Rows:
             self.cmds.append(("LINEBEFORE", (0, n), (0, n), 2, FAIL_RED))
         self.rows.append(cells)
 
+    def explain(self, step: CalcStepModel) -> None:
+        """The step's paragraph over the full width, on the same page as its row."""
+        text = self.notes.get(step.id)
+        if text is None:
+            return
+        n = len(self.rows)
+        self.cmds += [
+            ("SPAN", (0, n), (-1, n)),
+            ("NOSPLIT", (0, n - 1), (-1, n)),
+            ("BACKGROUND", (0, n), (-1, n), FILL_GROUP),
+        ]
+        self.rows.append([para(text, SANS, EXPLAIN_SIZE)] + [""] * (len(self.rows[0]) - 1))
+
     def steps(self, steps: Sequence[CalcStepModel], locations: bool) -> None:
         current: str | None = None
         for step in steps:
@@ -92,6 +109,7 @@ class _Rows:
                 self.heading(here, 8)
             current = here
             self.add(_step_row(step), failing=is_failing(step))
+            self.explain(step)
 
     def table(self, widths: Sequence[float]) -> Table:
         return Table(self.rows, colWidths=widths, repeatRows=1, style=table_style(self.cmds))
@@ -107,23 +125,25 @@ def body(
     diagrams: BeamDiagrams | None = None,
     required_heading: str = DEFAULT_REQUIRED_HEADING,
     action_heading: str = DEFAULT_ACTION_HEADING,
+    explain: Explain | None = None,
 ) -> list[Flowable]:
     content = select_content(model.steps, detail)
+    notes = {} if explain is None else explain(_printed(content))
     story: list[Flowable] = [*title, Spacer(0, GAP)]
     if element_summary or content.basis:
         story.append(para("Design basis", SANS_BOLD, 10))
         if element_summary:
             story.append(key_values(element_summary))
         if content.basis:
-            story += [Spacer(0, 2 * mm), _basis_table(content.basis)]
+            story += [Spacer(0, 2 * mm), _basis_table(content.basis, notes)]
         story.append(Spacer(0, GAP))
     if content.results or diagrams is not None:
         story.append(para("Analysis summary", SANS_BOLD, 10))
         if diagrams is not None:
             story += diagram_flowables(diagrams)
-        story += [*_results(content.results), Spacer(0, GAP)]
+        story += [*_results(content.results, notes), Spacer(0, GAP)]
     heading = "Design checks" if detail == "standard" else "Calculations"
-    story += [para(heading, SANS_BOLD, 10), _checks_table(content), Spacer(0, GAP)]
+    story += [para(heading, SANS_BOLD, 10), _checks_table(content, notes), Spacer(0, GAP)]
     if sections:
         story += [
             para("Sections", SANS_BOLD, 10),
@@ -134,6 +154,11 @@ def body(
     if reinforcement_summary:
         story.append(key_values(reinforcement_summary))
     return [*story, Spacer(0, 2 * mm), *_overall(model)]
+
+
+def _printed(content: SheetContent) -> list[CalcStepModel]:
+    blocks = [s for b in content.blocks for s in (*b.steps, *b.failures)]
+    return [*content.basis, *content.results, *blocks]
 
 
 def diagram_flowables(diagrams: BeamDiagrams) -> list[Flowable]:
@@ -162,21 +187,21 @@ def _step_row(step: CalcStepModel) -> list[Any]:
     return [para(step.clause, SANS, CLAUSE_SIZE, MUTED), calc, output]
 
 
-def _basis_table(steps: Sequence[CalcStepModel]) -> Table:
-    rows = _Rows(("Reference", "Basis", "Output"))
+def _basis_table(steps: Sequence[CalcStepModel], notes: Mapping[str, str]) -> Table:
+    rows = _Rows(("Reference", "Basis", "Output"), notes)
     rows.steps(steps, locations=False)
     return rows.table(STEP_COLUMNS)
 
 
-def _results(steps: Sequence[CalcStepModel]) -> list[Flowable]:
+def _results(steps: Sequence[CalcStepModel], notes: Mapping[str, str]) -> list[Flowable]:
     """Design loads as an arrangement × span matrix, then the other analysis results."""
     loads = [s for s in steps if LOAD_STEP.search(s.id)]
     others = [s for s in steps if s not in loads]
-    out: list[Flowable] = [_load_matrix(loads), Spacer(0, 2 * mm)] if loads else []
-    return [*out, _results_table(others)] if others else out
+    out: list[Flowable] = [_load_matrix(loads, notes), Spacer(0, 2 * mm)] if loads else []
+    return [*out, _results_table(others, notes)] if others else out
 
 
-def _load_matrix(steps: Sequence[CalcStepModel]) -> Table:
+def _load_matrix(steps: Sequence[CalcStepModel], notes: Mapping[str, str]) -> Table:
     """One row per load arrangement, one column per span; each cell the step's substituted
     values and "= value unit". The arrangement name is the step title after its colon
     ("Design load on span 1: all spans loaded")."""
@@ -188,7 +213,8 @@ def _load_matrix(steps: Sequence[CalcStepModel]) -> Table:
     spans = sorted({span for row in cells.values() for span in row})
     name_width = 45 * mm
     span_width = (CONTENT_WIDTH - name_width) / len(spans)
-    rows = _Rows(["Design load (" + steps[0].clause + ")", *(f"Span {n}" for n in spans)])
+    headings = ["Design load (" + steps[0].clause + ")", *(f"Span {n}" for n in spans)]
+    rows = _Rows(headings, notes)
     for arrangement in sorted(cells):
         row = cells[arrangement]
         first = next(iter(row.values()))
@@ -196,6 +222,8 @@ def _load_matrix(steps: Sequence[CalcStepModel]) -> Table:
         rows.add(
             [para(name, SANS, TITLE_SIZE)] + [_load_cell(row[n]) if n in row else "" for n in spans]
         )
+    for step in steps:
+        rows.explain(step)
     return rows.table([name_width, *(span_width for _ in spans)])
 
 
@@ -204,7 +232,7 @@ def _load_cell(step: CalcStepModel) -> list[Any]:
     return [para(t, MONO, MONO_SIZE) for t in [*lines, f"= {with_unit(step)}"]]
 
 
-def _results_table(steps: Sequence[CalcStepModel]) -> Table:
+def _results_table(steps: Sequence[CalcStepModel], notes: Mapping[str, str]) -> Table:
     """Analysis results, one compact row each: title and substituted values (where the
     governing arrangement is named), then "= value unit". When every row cites the same
     clause it is printed once, in the column heading, and the Reference column is dropped."""
@@ -213,7 +241,7 @@ def _results_table(steps: Sequence[CalcStepModel]) -> Table:
     headings = (
         (f"Result ({steps[0].clause})", "Output") if shared else ("Reference", "Result", "Output")
     )
-    rows = _Rows(headings)
+    rows = _Rows(headings, notes)
     for step in steps:
         calc: list[Any] = [para(step.title, SANS_BOLD, TITLE_SIZE)]
         if step.substituted:
@@ -221,14 +249,15 @@ def _results_table(steps: Sequence[CalcStepModel]) -> Table:
         output = para(f"= {with_unit(step)}", MONO, MONO_SIZE)
         reference = [] if shared else [para(step.clause, SANS, CLAUSE_SIZE, MUTED)]
         rows.add([*reference, calc, output])
+        rows.explain(step)
     widths = STEP_COLUMNS[1:] if shared else STEP_COLUMNS
     return rows.table(
         [w + (REFERENCE_WIDTH if shared and i == 0 else 0) for i, w in enumerate(widths)]
     )
 
 
-def _checks_table(content: SheetContent) -> Table:
-    rows = _Rows(("Reference", "Calculation", "Output"))
+def _checks_table(content: SheetContent, notes: Mapping[str, str]) -> Table:
+    rows = _Rows(("Reference", "Calculation", "Output"), notes)
     for block in content.blocks:
         rows.heading(group_label(block.group), 9, fill=True)
         if block.heading:
@@ -243,7 +272,7 @@ def _checks_table(content: SheetContent) -> Table:
 def _section_table(
     sections: Sequence[SectionRow], required_heading: str, action_heading: str
 ) -> Table:
-    rows = _Rows(section_headings(required_heading, action_heading))
+    rows = _Rows(section_headings(required_heading, action_heading), {})
     for s in sections:
         failing = s.status == "fail"
         colour = FAIL_RED if failing else colors.black

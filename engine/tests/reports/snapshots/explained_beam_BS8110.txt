@@ -1,0 +1,56 @@
+beam.B1+B2.loads.sum.B1.self_weight | All of B1 self-weight (Gk) passed to the supports
+  Every load on the beam line is followed down to its supports, one source at a time. The reactions passed down must add up to at least the load applied; they may add up to more, because each support takes the larger of the continuous and the simply supported reaction. Here 14.0 kN meets the 12.4 kN needed.
+beam.B1+B2.analysis.assumption.method | Analysis method
+  The beam is analysed as one continuous member over all its supports, so a load on one span also bends the spans beside it. The analysis is linear elastic: moments grow in proportion to the loads, and none are moved from the supports to the spans afterwards.
+beam.B1+B2.analysis.arrangement1.span1.load | Design load on span 1: all spans loaded
+  Imposed load can come and go, so the spans are loaded in several arrangements and each section is designed for the worst of them.
+beam.B1+B2.analysis.span1.M_sag | Maximum sagging moment, span 1
+  A sagging moment stretches the bottom of the beam, so it sets the bottom bars. The largest from all the load arrangements is 70.1 kN·m.
+beam.B1+B2.analysis.supportB.M_hog | Maximum hogging moment at support B
+  Over a support the beam hogs: the top is stretched, so this moment sets the top bars. The engine prints hogging as negative. The largest from all the load arrangements is -100.1 kN·m.
+beam.B1+B2.analysis.span1.V_left | Maximum shear, span 1 at support A
+  Shear is largest beside the supports, where the links are designed. At this end the largest from all the load arrangements is 43.3 kN.
+beam.B1+B2.analysis.supportA.R_max | Maximum reaction at support A
+  This is the largest force the beam puts on the support under the design loads. Here it is 43.3 kN.
+beam.B1.geometry.span1.bf | Effective flange width (sagging)
+  The slab cast with the beam helps it carry sagging moments, so the beam acts as a flanged section. Only a limited width of slab can be relied on, and never more than is really there. Here that width is 650 mm.
+beam.B1.deflection.span1.actual | Actual span/effective depth
+  A beam that is slender for its span sags too much in use. Comparing the span with the effective depth controls this without working out the deflection itself. The basic ratio for the support conditions is adjusted for the stress in the tension steel and for any compression steel. Here 15.0 is within the 41.5 allowed. It uses 36 % of the allowed value.
+beam.B1.geometry.supportB.d | Effective depth d
+  The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is 400 mm.
+beam.B1.geometry.supportB.bar_size | Bar size used for d = bar size chosen
+  The effective depth depends on the bars, and the bars depend on the effective depth. This check confirms that the depth used belongs to the bars finally chosen. Here both are 20 mm.
+beam.B1.flexure.supportB.As | Tension reinforcement required
+  The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of 100.1 kN·m needs 706 mm² of tension steel.
+beam.B1.flexure.supportB.utilisation | Flexural utilisation
+  This compares the tension steel the moment needs with the steel provided. Here 0.749 is within the 1.000 allowed.
+beam.B1.detailing.supportB.as_prov | Tension steel provided
+  The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum, which guards against a sudden failure when the concrete first cracks. Here 942 mm² meets the 706 mm² needed.
+beam.B1.detailing.supportB.spacing_min | Clear spacing of tension bars (minimum)
+  The bars need enough clear space between them for the concrete to flow around them and grip them. Here 45 mm meets the 25 mm needed.
+beam.B1.detailing.supportB.spacing_max | Clear spacing of tension bars (maximum)
+  Bars too far apart let wide cracks form between them. The limit depends on the grade of the steel. Here 45 mm is within the 155 mm allowed. It uses 29 % of the allowed value.
+beam.B1.detailing.supportB.as_max | Maximum steel As
+  Too much steel in one section crowds the concrete and makes it hard to place, so the code sets an upper limit. Here 942 mm² is within the 6660 mm² allowed. It uses 14 % of the allowed value.
+beam.B1.detailing.supportB.durability | Durability (cover and grade)
+  Cover and concrete grade protect the steel from rusting. For this edition they are found from a separate standard, and the engine does not check them. The engineer must confirm the cover and the grade for the exposure.
+beam.B1.detailing.supportB.cover_bar | Cover to main bars not less than bar size
+  The concrete over a main bar must be at least as thick as the bar, so that it can grip the bar without splitting. Here 40 mm meets the 20 mm needed.
+beam.B1.shear.span1-right.V | Design shear force
+  This is the shear force the beam must carry at this end. Here it is 72.4 kN, taken at the centre of the support, which is on the safe side of the face of the support where the code allows it to be checked.
+beam.B1.shear.span1-right.vmax | Maximum shear stress
+  However many links are provided, the concrete between the cracks can still crush. The code therefore caps the average shear stress. Here 0.79 N/mm² is within the 4.38 N/mm² allowed. It uses 18 % of the allowed value.
+beam.B1.shear.span1-right.vc | Design concrete shear stress
+  Concrete carries part of the shear without any links. How much depends on the tension steel crossing the cracks, the depth of the beam and the concrete grade. Here the concrete can carry a stress of 0.68 N/mm², against a design shear stress of 0.79 N/mm².
+beam.B1.shear.span1-right.asv_sv | Link area per unit length required
+  Links carry the shear that the concrete cannot, and a minimum amount is always provided in a beam. The need is expressed as link area for each unit length of beam. Here it is 0.230 mm²/mm.
+beam.B1.shear.span1-right.sv_prov | Link spacing provided
+  The links are set out at a practical spacing, rounded down from the spacing worked out. This check confirms that the rounded spacing can still be built. Here 300 mm meets the 25 mm needed.
+beam.B1.shear.span1-right.sv_prov_strength | Provided spacing within required (strength)
+  The spacing must be close enough for the links to carry the shear. Here 300 mm is within the 683 mm allowed. It uses 44 % of the allowed value.
+beam.B1.shear.span1-right.sv_prov_max | Provided spacing within maximum
+  The spacing must also be small compared with the depth of the beam, so that every sloping crack meets a link. Here 300 mm is within the 300 mm allowed. It uses 100 % of the allowed value.
+beam.B1.shear.span1-right.utilisation | Shear utilisation (links)
+  This compares the link steel the shear needs with the link steel provided. Here 0.439 is within the 1.000 allowed.
+beam.B1.shear.span1-right.lateral | Lateral spacing of link legs
+  Across the width of the beam the legs of the links must not be too far apart, or the middle of a wide beam is left without a leg. Here 160 mm is within the 400 mm allowed. It uses 40 % of the allowed value.

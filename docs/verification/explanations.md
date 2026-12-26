@@ -1,0 +1,130 @@
+# Explanations in the Structural Notes
+
+Written by `engine/tests/reports/test_notes_explanations.py` from the templates
+(`engine/src/engine/reports/notes/explain/`); regenerate with `UPDATE_SNAPSHOTS=1`.
+Do not edit by hand.
+
+Places in braces are filled with the engine's printed values; the outcome of a check
+is added from its status ("Here 10.0 is within the 23.0 allowed."). **Source**:
+`VERIFY` = the wording says what a code rule means and awaits the founder's check;
+`checked by reviewer` = the founder has read and accepted that wording;
+`engine` = it says what the engine does; otherwise the founder's transcription.
+
+## Modules
+
+- **basis**: This module records what the design rests on: the code and its safety factors, the materials, the loads and how they are combined, the soil, and the assumptions of the analysis. Every later calculation uses these values.
+- **load_path**: Gk is dead load, which is always there; Qk is imposed load, which comes and goes. The two are kept apart all the way down, because the code factors them differently.
+- **slabs**: A slab carries the load on its floor to the beams or walls around it. It is designed as a strip of unit width: for bending, for shear and for deflection.
+- **beams**: A beam carries the slabs, and any walls on it, to the columns. Its bottom is stretched between the supports and its top over them, so it has main bars in both places, with links along its length to carry the shear.
+- **columns**: A column carries the beams above it down to the foundation. It is squeezed by the load and also bent: the beams framing into it seldom load it evenly – an edge column has beams on one side only – and the code adds a minimum eccentricity in any case. Its main bars and concrete resist both together, and its links hold the bars in place.
+- **foundations**: A foundation spreads the load of a column or wall over enough ground for the soil to carry it. Its size comes from the soil; its thickness and bars come from the bending and shear in the concrete.
+- **bar_schedule**: This schedule lists every bar to be cut and bent. The bar mark links each row to the drawings, and the shape code with its dimensions tells the bender what to make.
+- **summary**: This table gives the outcome for every element in the book: its reinforcement, the check that governs it and how much of the capacity is used.
+
+## Beam, BS8110
+
+42 paragraphs, 0 with wording to VERIFY.
+
+| Step | Text | Also speaks for | Source |
+|---|---|---|---|
+| analysis.M_hog | Over a support the beam hogs: the top is stretched, so this moment sets the top bars. The engine prints hogging as negative. The largest from all the load arrangements is {value}. | – | engine |
+| analysis.M_sag | A sagging moment stretches the bottom of the beam, so it sets the bottom bars. The largest from all the load arrangements is {value}. | – | engine |
+| analysis.R_max | This is the largest force the beam puts on the support under the design loads. Here it is {value}. | – | engine |
+| analysis.R_min | A negative reaction means the beam tries to lift off this support under one of the load arrangements. Here the reaction is {value}. | – | engine |
+| analysis.V_left | Shear is largest beside the supports, where the links are designed. At this end the largest from all the load arrangements is {value}. | V_right | engine |
+| analysis.assumption.method | The beam is analysed as one continuous member over all its supports, so a load on one span also bends the spans beside it. The analysis is {value}: moments grow in proportion to the loads, and none are moved from the supports to the spans afterwards. | assumption.redistribution, assumption.stiffness, assumption.supports, assumption.top_bars | engine |
+| analysis.load | Imposed load can come and go, so the spans are loaded in several arrangements and each section is designed for the worst of them. | – | checked by reviewer, 2026-12-26 |
+| deflection.actual | A beam that is slender for its span sags too much in use. Comparing the span with the effective depth controls this without working out the deflection itself. The basic ratio for the support conditions is adjusted for the stress in the tension steel and for any compression steel. | basic, span_factor, m_bd2, fs, mft, rho2, mfc, allowable | checked by reviewer, 2026-12-26 |
+| deflection.span_limit | The span/depth method covers cantilevers only up to a limiting span. Beyond it the deflection has to be calculated. | – | checked by reviewer, 2026-12-26 |
+| detailing.as2_max | The upper limit on steel applies to the compression bars as well. | – | docs/verification/bs8110-tables.md (cl. 3.12.6.1) |
+| detailing.as2_prov | This section also needs bars on its compressed side. The bars chosen there must give at least the steel the design asks for. | as2_min, as2_design, bars2 | checked by reviewer, 2026-12-26 |
+| detailing.as_max | Too much steel in one section crowds the concrete and makes it hard to place, so the code sets an upper limit. | – | docs/verification/bs8110-tables.md (cl. 3.12.6.1) |
+| detailing.as_prov | The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum, which guards against a sudden failure when the concrete first cracks. | as_min, as_design, bars | checked by reviewer, 2026-12-26 |
+| detailing.cover_bar | The concrete over a main bar must be at least as thick as the bar, so that it can grip the bar without splitting. | – | checked by reviewer, 2026-12-26 |
+| detailing.cover_durability | Enough concrete must cover the steel to protect it from rusting in these conditions. | – | checked by reviewer, 2026-12-26 |
+| detailing.durability | Cover and concrete grade protect the steel from rusting. For this edition they are found from a separate standard, and the engine does not check them. The engineer must confirm the cover and the grade for the exposure. | – | checked by reviewer, 2026-12-26 |
+| detailing.grade_exposure | Harsher conditions call for a stronger, denser concrete to protect the steel. | – | checked by reviewer, 2026-12-26 |
+| detailing.layer_gap | Where the bars stand in two layers, the gap between the layers must also let the concrete through. | – | docs/verification/bs8110-tables.md (cl. 3.12.11.1) |
+| detailing.spacing2_min | The compression bars also need enough clear space for the concrete to flow around them. | – | docs/verification/bs8110-tables.md (cl. 3.12.11.1) |
+| detailing.spacing_max | Bars too far apart let wide cracks form between them. The limit depends on the grade of the steel. | – | docs/verification/bs8110-tables.md (Table 3.28) |
+| detailing.spacing_min | The bars need enough clear space between them for the concrete to flow around them and grip them. | – | docs/verification/bs8110-tables.md (cl. 3.12.11.1) |
+| detailing.spacing_min_layer2 | The second layer of bars needs the same clear space between its bars as the first. | – | docs/verification/bs8110-tables.md (cl. 3.12.11.1) |
+| flexure.As | The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of {M} needs {value} of tension steel. | M, fyd, b, K, compression_steel, z_calc, z, x, Mf, neutral_axis, beta_f | checked by reviewer, 2026-12-26 |
+| flexure.As2 | The moment is more than the concrete can balance on its own, so bars are added on the compressed side to share the compression. Here {value} of compression steel is needed. | d2_x_limit, d2_x, fsc | checked by reviewer, 2026-12-26 |
+| flexure.Mu | This is the largest moment the flanged section may carry without compression steel. | – | checked by reviewer, 2026-12-26 |
+| flexure.hf_limit | The code's simple equation for a flanged beam holds only while the flange is thin compared with the effective depth. | – | checked by reviewer, 2026-12-26 |
+| flexure.nominal | No arrangement of the loads makes this span sag, so no bottom steel is needed for strength. The minimum steel is still provided. | – | engine |
+| flexure.utilisation | This compares the tension steel the moment needs with the steel provided. | – | engine |
+| geometry.bar_size | The effective depth depends on the bars, and the bars depend on the effective depth. This check confirms that the depth used belongs to the bars finally chosen. | – | engine |
+| geometry.bf | The slab cast with the beam helps it carry sagging moments, so the beam acts as a flanged section. Only a limited width of slab can be relied on, and never more than is really there. Here that width is {value}. | lz, bf_rule, bf_actual | docs/verification/bs8110-tables.md (cl. 3.4.1.5) |
+| geometry.d | The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is {value}. | d2 | engine |
+| loads.sum | Every load on the beam line is followed down to its supports, one source at a time. The reactions passed down must add up to at least the load applied; they may add up to more, because each support takes the larger of the continuous and the simply supported reaction. | source, gk, qk, reaction, assumption.supports, assumption.reactions, assumption.crossing | engine |
+| shear.V | This is the shear force the beam must carry at this end. Here it is {value}, taken at the centre of the support, which is on the safe side of the face of the support where the code allows it to be checked. | – | checked by reviewer, 2026-12-26 |
+| shear.asv_sv | Links carry the shear that the concrete cannot, and a minimum amount is always provided in a beam. The need is expressed as link area for each unit length of beam. Here it is {value}. | band, fyvd | checked by reviewer, 2026-12-26 |
+| shear.lateral | Across the width of the beam the legs of the links must not be too far apart, or the middle of a wide beam is left without a leg. | asv_sv_prov | checked by reviewer, 2026-12-26 |
+| shear.not_designed | The shear design uses the tension steel at this end. The bending design found none, so the shear is not designed until the bending design is resolved. | – | engine |
+| shear.sv_prov | The links are set out at a practical spacing, rounded down from the spacing worked out. This check confirms that the rounded spacing can still be built. | asv, sv_calc, sv_max, sv | engine |
+| shear.sv_prov_max | The spacing must also be small compared with the depth of the beam, so that every sloping crack meets a link. | – | checked by reviewer, 2026-12-26 |
+| shear.sv_prov_strength | The spacing must be close enough for the links to carry the shear. | – | engine |
+| shear.utilisation | This compares the link steel the shear needs with the link steel provided. | – | engine |
+| shear.vc | Concrete carries part of the shear without any links. How much depends on the tension steel crossing the cracks, the depth of the beam and the concrete grade. Here the concrete can carry a stress of {value}, against a design shear stress of {v}. | rho, depth_factor, fcu_factor, v | checked by reviewer, 2026-12-26 |
+| shear.vmax | However many links are provided, the concrete between the cracks can still crush. The code therefore caps the average shear stress. | – | checked by reviewer, 2026-12-26 |
+
+## Beam, EC2
+
+42 paragraphs, 27 with wording to VERIFY.
+
+| Step | Text | Also speaks for | Source |
+|---|---|---|---|
+| analysis.M_hog | Over a support the beam hogs: the top is stretched, so this moment sets the top bars. The engine prints hogging as negative. The largest from all the load arrangements is {value}. | – | engine |
+| analysis.M_sag | A sagging moment stretches the bottom of the beam, so it sets the bottom bars. The largest from all the load arrangements is {value}. | – | engine |
+| analysis.R_max | This is the largest force the beam puts on the support under the design loads. Here it is {value}. | – | engine |
+| analysis.R_min | A negative reaction means the beam tries to lift off this support under one of the load arrangements. Here the reaction is {value}. | – | engine |
+| analysis.V_left | Shear is largest beside the supports, where the links are designed. At this end the largest from all the load arrangements is {value}. | V_right | engine |
+| analysis.assumption.method | The beam is analysed as one continuous member over all its supports, so a load on one span also bends the spans beside it. The analysis is {value}: moments grow in proportion to the loads, and none are moved from the supports to the spans afterwards. | assumption.redistribution, assumption.stiffness, assumption.supports, assumption.top_bars | engine |
+| analysis.load | Imposed load can come and go, so the spans are loaded in several arrangements and each section is designed for the worst of them. | – | VERIFY |
+| analysis.quasi_permanent_ratio | Cracks are judged under the load that is on the beam most of the time, not under the full design load. Here that long-term load is {value} of the design load. | – | VERIFY |
+| deflection.actual | A beam that is slender for its span sags too much in use. Comparing the span with the effective depth controls this without working out the deflection itself. The basic ratio depends on the concrete, the amount of tension steel and the support conditions, and is adjusted for the steel provided, the flange and long spans. | K, rho0, ac_ref, rho, rho2, basic, steel_factor, flange_factor, span_factor, allowable_uncapped, allowable | VERIFY |
+| deflection.cantilever_long | This cantilever is long enough that comparing span and depth may not control its deflection. The deflection should be calculated. | – | VERIFY |
+| detailing.as2_max | The upper limit on steel applies to the compression bars as well. | – | cl. 9.2.1.1 VERIFY |
+| detailing.as2_prov | This section also needs bars on its compressed side. The bars chosen there must give at least the steel the design asks for. | bars2 | VERIFY |
+| detailing.as_max | Too much steel in one section crowds the concrete and makes it hard to place, so the code sets an upper limit. | – | cl. 9.2.1.1 VERIFY |
+| detailing.as_prov | The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum. The minimum rises with the tensile strength of the concrete, so that the bars can take over when the concrete first cracks. | fctm, as_min, as_design, bars | VERIFY |
+| detailing.cover_bond | The concrete over a main bar must be thick enough to grip the bar without splitting, with an allowance for bars placed slightly out of position. | – | VERIFY |
+| detailing.cover_durability | Cover and concrete quality protect the steel from rusting. The engine does not check them for the exposure. The engineer must confirm the cover for the exposure class. | – | VERIFY |
+| detailing.cover_link | The links are the steel nearest the surface, so they need enough cover of their own, with the same allowance for position. | – | VERIFY |
+| detailing.layer_gap | Where the bars stand in two layers, the gap between the layers must also let the concrete through. | – | cl. 8.2 VERIFY |
+| detailing.spacing2_min | The compression bars also need enough clear space for the concrete to flow around them. | – | cl. 8.2 VERIFY |
+| detailing.spacing_crack | Bars too far apart let wide cracks form between them. The harder the steel works under the long-term load, the closer the bars must be. | sigma_s, crack_spacing_max | VERIFY |
+| detailing.spacing_min | The bars need enough clear space between them for the concrete to flow around them and grip them. | – | cl. 8.2 VERIFY |
+| detailing.spacing_min_layer2 | The second layer of bars needs the same clear space between its bars as the first. | – | cl. 8.2 VERIFY |
+| flexure.As | The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of {M} needs {value} of tension steel. | M, fyd, fcd, b, K_prime, K, compression_steel, z_calc, z, x, Mf, neutral_axis, MRf | VERIFY |
+| flexure.As2 | The moment is more than the concrete can balance on its own, so bars are added on the compressed side to share the compression. Here {value} of compression steel is needed. | d2_x_limit, d2_x, fsc | VERIFY |
+| flexure.Kw | The flange carries part of the moment and the web the rest. This checks that the web can carry its part without compression steel. | – | VERIFY |
+| flexure.nominal | No arrangement of the loads makes this span sag, so no bottom steel is needed for strength. The minimum steel is still provided. | – | engine |
+| flexure.utilisation | This compares the tension steel the moment needs with the steel provided. | – | engine |
+| geometry.bar_size | The effective depth depends on the bars, and the bars depend on the effective depth. This check confirms that the depth used belongs to the bars finally chosen. | – | engine |
+| geometry.bf | The slab cast with the beam helps it carry sagging moments, so the beam acts as a flanged section. Only a limited width of slab on each side can be relied on, and never more than is really there. Here that width is {value}. | l0, beff | VERIFY |
+| geometry.d | The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is {value}. | d2 | engine |
+| loads.sum | Every load on the beam line is followed down to its supports, one source at a time. The reactions passed down must add up to at least the load applied; they may add up to more, because each support takes the larger of the continuous and the simply supported reaction. | source, gk, qk, reaction, assumption.supports, assumption.reactions, assumption.crossing | engine |
+| shear.V | This is the shear force the beam must carry at this end. Here it is {value}, taken at the centre of the support, which is on the safe side of the face of the support where the code allows it to be checked. | – | VERIFY |
+| shear.asw_s | Where links are designed they carry the whole shear, and a minimum amount is always provided in a beam. The need is expressed as link area for each unit length of beam. Here it is {value}. | fywd, rho_w_min, asw_s_min, asw_s_strength | VERIFY |
+| shear.cot_theta | The flatter the struts, the more links each crack crosses and the fewer links are needed, but the harder the struts are squeezed. The engine uses the flattest strut the code allows that does not crush. Here the cotangent of the strut angle is {value}. | v_rd_max | VERIFY |
+| shear.lateral | Across the width of the beam the legs of the links must not be too far apart, or the middle of a wide beam is left without a leg. | asw_s_prov | VERIFY |
+| shear.not_designed | The shear design uses the tension steel at this end. The bending design found none, so the shear is not designed until the bending design is resolved. | – | engine |
+| shear.s_prov | The links are set out at a practical spacing, rounded down from the spacing worked out. This check confirms that the rounded spacing can still be built. | asw, s_calc, sl_max, s | engine |
+| shear.s_prov_max | The spacing must also be small compared with the depth of the beam, so that every sloping crack meets a link. | – | VERIFY |
+| shear.s_prov_strength | The spacing must be close enough for the links to carry the shear. | – | engine |
+| shear.utilisation | This compares the link steel the shear needs with the link steel provided. | – | engine |
+| shear.v_rd_c | Concrete carries some shear without any links. How much depends on the tension steel crossing the cracks, the depth of the beam and the concrete grade. Here the concrete alone can carry {value}, against a design shear of {V}. | k, rho_l, c_rd_c, v_min, regime | VERIFY |
+| shear.v_rd_max_45 | With links, the beam works like a truss: the links are the ties and the concrete between the cracks forms sloping struts. However many links are provided, the struts must not crush. | z, fcd, nu1 | VERIFY |
+
+## Steps without a paragraph (their own text says it)
+
+- `geometry.smaller_section`: which of two beam sizes the support is designed for
+- `detailing.top_bars_not_used`: the engineer's top bars have no hogging to resist
+- `detailing.x_not_used`: whose bar choice was used where two beams meet
+
+## Not explained yet
+
+- Slabs and foundations (24d-2); columns and the column take-down (24d-3).

@@ -29,6 +29,7 @@ class NotesOrder:
     modules: tuple[Module, ...]
     detail: Detail
     header: NotesHeader
+    explanations: bool = False
 
 
 def groups(project: Project) -> Sequence[tuple[str, Sequence[str]]]:
@@ -52,7 +53,15 @@ def child_main(
 
         selected = order.element_ids if order.coverage == "selected" else None
         pdf = build_notes(
-            project, order.header, order.modules, entries, traces, order.detail, progress, selected
+            project,
+            order.header,
+            order.modules,
+            entries,
+            traces,
+            order.detail,
+            progress,
+            selected,
+            order.explanations,
         )
         out.send(("pdf", pdf))
     except MemoryError:

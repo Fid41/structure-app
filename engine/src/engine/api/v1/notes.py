@@ -46,6 +46,7 @@ class NotesRequest(BaseModel):
     modules: list[str] | None = None  # None: every module built so far
     detail: Literal["standard", "full"] = "full"
     exclude_out_of_date: bool = False
+    explanations: bool = False  # plain-language paragraphs (spec 24 step 24d)
     header: NotesHeaderIn = NotesHeaderIn()
 
 
@@ -79,6 +80,7 @@ def post_notes(request: Request, body: NotesRequest) -> JobOut:
                 body.detail,
                 body.exclude_out_of_date,
                 header,
+                body.explanations,
             )
         except NotesRequestError as error:
             raise HTTPException(422, str(error)) from error

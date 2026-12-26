@@ -7566,6 +7566,11 @@
             "title": "Exclude Out Of Date",
             "type": "boolean"
           },
+          "explanations": {
+            "default": false,
+            "title": "Explanations",
+            "type": "boolean"
+          },
           "header": {
             "$ref": "#/components/schemas/NotesHeaderIn",
             "default": {

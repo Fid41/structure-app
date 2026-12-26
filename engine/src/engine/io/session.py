@@ -308,6 +308,7 @@ class ProjectSession:
         detail: Detail,
         exclude: bool,
         header: NotesHeader,
+        explanations: bool = False,
     ) -> JobStatus:
         """Build the Structural Notes in a child process (spec 24 step 24a-2) from the
         project, its stored results and traces as they are now; the book records this model
@@ -344,6 +345,7 @@ class ProjectSession:
                 tuple(modules),
                 detail,
                 replace(header, model_revision=revision),
+                explanations,
             )
             return self.analysis_jobs.start_notes(
                 project.model_dump_json(), traces, order, revision

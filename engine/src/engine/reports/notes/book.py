@@ -53,6 +53,7 @@ from engine.reports.notes.detailing import (
     schedule_module,
     schedule_part,
 )
+from engine.reports.notes.explain import MODULE_TEXT
 from engine.reports.notes.keep import keep_with_next
 from engine.reports.notes.layout import LANDSCAPE, key_plan, layout_module, module_plans
 from engine.reports.notes.load_path import load_path_module, slab_rows
@@ -287,6 +288,15 @@ def _load_path(
     return load_path_module(project, slab_rows(project, steps_of, marks), columns, left_out)
 
 
+def _intro(module: str) -> list[Flowable]:
+    return [Spacer(0, 2 * mm), para(MODULE_TEXT[module], SANS, 9), Spacer(0, 3 * mm)]
+
+
+def _introduced(module: str, story: list[Flowable], explanations: bool) -> list[Flowable]:
+    """`story` with the module's paragraph under its title."""
+    return [story[0], *_intro(module), *story[1:]] if explanations else story
+
+
 def build_notes(
     project: Project,
     header: NotesHeader,
@@ -296,11 +306,13 @@ def build_notes(
     detail: Detail = "full",
     progress: Progress | None = None,
     selected: Sequence[str] | None = None,
+    explanations: bool = False,
 ) -> bytes:
     """The book as PDF bytes (identical for identical inputs). `entries` are the coverage:
     printed and typical elements need a stored design and trace in `traces`. `selected`: the
     element ids of a selected coverage (the bar schedule then covers their storeys and member
-    types only)."""
+    types only). `explanations`: the plain-language paragraphs under the modules' titles and
+    the results and checks (spec 24 step 24d)."""
     register_fonts()
     code = get_code(project.settings.code, project.settings.code_settings())
     story: list[Flowable] = [
@@ -314,7 +326,7 @@ def build_notes(
     if "overrides" in modules and project.overrides:
         parts.append(overrides_page(project))
     if "basis" in modules:
-        parts.append(design_basis(project, code))
+        parts.append(_introduced("basis", design_basis(project, code), explanations))
     if "structural_layout" in modules:
         parts.append(layout_module(project))
     elements_by_id = {e.id: e for e in project.elements}
@@ -331,7 +343,8 @@ def build_notes(
     order = book_order(project)
     printed = sorted((e for e in entries if e.printed), key=lambda e: order[e.element_id])
     if "load_path" in modules and entries:
-        parts.append(_load_path(project, entries, designs, traces or {}, printed))
+        path = _load_path(project, entries, designs, traces or {}, printed)
+        parts.append(_introduced("load_path", path, explanations))
     for module, number, title, kind in ELEMENT_MODULES:
         mine = [e for e in printed if isinstance(elements[e.element_id], kind)]
         if module not in modules or not mine:
@@ -352,17 +365,23 @@ def build_notes(
                 para("g. Bar schedule extract", SANS_BOLD, 10),
                 *schedule_part(schedule, element),
             ]
-            section = element_section(project, element, result, design, detail, typical, key, after)
+            section = element_section(
+                project, element, result, design, detail, typical, key, after, explanations
+            )
             first: list[Flowable] = []
             if i == 0:  # the module's plans open it; their page template goes first
                 template, *plans = module_plans(project, module, in_book)
                 first = [template, heading(f"Module {number} – {title}", 0, f"module-{module}")]
                 first += plans
+                if explanations:  # under the title, or after landscape plans (they fill the page)
+                    at = len(first) if template.action[1] == LANDSCAPE else 2
+                    first[at:at] = _intro(module)
             parts.append([*first, *section])
     if "bar_schedule" in modules and entries:
-        parts.append(schedule_module(schedule))
+        parts.append(_introduced("bar_schedule", schedule_module(schedule), explanations))
     if "summary" in modules and entries:
-        parts.append(summary_module(*summary_rows(project, entries, designs)))
+        table = summary_module(*summary_rows(project, entries, designs))
+        parts.append(_introduced("summary", table, explanations))
     for i, part in enumerate(parts):
         # a part opening on a plan page of its own orientation sets the template first
         lead = [part[0]] if part and isinstance(part[0], NextPageTemplate) else []

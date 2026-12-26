@@ -27,6 +27,7 @@ from engine.model import commands as cmd
 from engine.model.commands import PlanPoint
 from engine.reports.notes import NotesHeader, build_notes
 from engine.reports.notes.coverage import coverage_entries
+from engine.reports.notes.explain import MODULE_TEXT
 from jobs.analysis_children import held_notes_child
 
 pytestmark = pytest.mark.timing
@@ -202,7 +203,12 @@ def test_routes(designed_file: Path, tmp_path: Path) -> None:
     assert unknown.status_code == 422 and "unknown module wind_report" in unknown.text
     assert post({"coverage": "selected", "element_ids": ["X9"]}).status_code == 422
     job = post(
-        {"coverage": "selected", "element_ids": ["C5"], "header": {"report_number": "SN-01"}}
+        {
+            "coverage": "selected",
+            "element_ids": ["C5"],
+            "explanations": True,
+            "header": {"report_number": "SN-01"},
+        }
     )
     assert job.status_code == 200 and job.json()["kind"] == "notes"
     job_id = job.json()["id"]
@@ -211,6 +217,7 @@ def test_routes(designed_file: Path, tmp_path: Path) -> None:
     finished(session.analysis_jobs, session.analysis_jobs.status(job_id))
     pdf = c.get(url, headers=HEADERS)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    assert MODULE_TEXT["columns"] in text(pdf.content)
     revision = session.current().history.model_revision
     assert pdf.headers["X-Model-Revision"] == str(revision)
     assert pdf.headers["X-Model-Changed"] == "false" and "X-Notes-Warning" not in pdf.headers
@@ -223,6 +230,7 @@ def test_routes(designed_file: Path, tmp_path: Path) -> None:
     session.apply("Add column", edited)  # the model changes after the book was built
     changed = c.get(f"/api/v1/results/notes/{again}.pdf", headers=HEADERS)
     assert changed.headers["X-Model-Changed"] == "true"
+    assert MODULE_TEXT["columns"] not in text(changed.content)  # off unless asked for
     assert changed.headers["X-Notes-Warning"] == "model changed since this book was built"
     assert c.get("/api/v1/results/notes/J99.pdf", headers=HEADERS).status_code == 404
     assert c.get(url).status_code == 401
