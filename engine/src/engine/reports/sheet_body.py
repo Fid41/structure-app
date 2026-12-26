@@ -76,8 +76,10 @@ class _Rows:
         ]
 
     def heading(self, text: str, size: float, fill: bool = False) -> None:
+        """A title row, on the same page as the row after it (never alone at a page's foot)."""
         n = len(self.rows)
         self.cmds.append(("SPAN", (0, n), (-1, n)))
+        self.cmds.append(("NOSPLIT", (0, n), (-1, n + 1)))
         if fill:
             self.cmds.append(("BACKGROUND", (0, n), (-1, n), FILL_GROUP))
         self.rows.append([para(text, SANS_BOLD, size)] + [""] * (len(self.rows[0]) - 1))

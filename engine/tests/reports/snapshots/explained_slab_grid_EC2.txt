@@ -1,0 +1,34 @@
+slab.S1.analysis.method | Analysis method
+  This names where the bending moments come from. Where a slab meets the conditions listed for them, ready-made coefficients give its moments. Where it does not, the engine uses the method named here instead.
+slab.S1.analysis.n | Design load
+  The design load is the dead load and the imposed load, each multiplied by its safety factor in the code. Here it is 11.45 kN/m².
+slab.S1.analysis.x_span.M | Short-span moment at mid-span (βsx)
+  This moment bends a strip of slab of unit width and sets the bars of that strip. A sagging moment needs its bars at the bottom, a hogging moment at the top. Here it is 12.1 kN·m/m.
+slab.S1.detailing.x_span.as_prov | Steel provided
+  The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum. The minimum rises with the tensile strength of the concrete, so that the bars can take over when the concrete first cracks. Here 314 mm²/m meets the 218 mm²/m needed.
+slab.S1.detailing.x_span.spacing_max | Maximum bar spacing
+  Bars too far apart let wide cracks form between them. The limit comes from the thickness of the slab. Here 250 mm is within the 250 mm allowed. It uses 100 % of the allowed value.
+slab.S1.detailing.x_span.as_max | Maximum steel
+  Too much steel in one section crowds the concrete and makes it hard to place, so the code sets an upper limit. Here 314 mm²/m is within the 7000 mm²/m allowed. It uses 4 % of the allowed value.
+slab.S1.detailing.x_span.cover_bond | Cover for bond
+  The concrete over a main bar must be thick enough to grip the bar without splitting, with an allowance for bars placed slightly out of position. Here 25 mm meets the 20 mm needed.
+slab.S1.detailing.x_span.cover_min | Minimum cover
+  Every bar needs a least thickness of concrete over it, with an allowance for bars placed slightly out of position. Here 25 mm meets the 20 mm needed.
+slab.S1.geometry.edge_B4.d | Effective depth
+  The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is 145 mm.
+slab.S1.geometry.edge_B4.bar_size | Bar size chosen not larger than the size used for d
+  The effective depth depends on the bars, and the bars depend on the effective depth. This check confirms that the bars finally chosen are no larger than the ones the depth was worked out for. Here 10 mm is within the 10 mm allowed. It uses 100 % of the allowed value.
+slab.S1.flexure.edge_B4.As | Tension reinforcement required
+  The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of 16.4 kN·m/m needs 273 mm²/m of tension steel.
+slab.S1.analysis.edge_B1.V | Shear at discontinuous edge B1 (βvx)
+  This is the shear the slab passes to its support along this edge. Here it is 17.2 kN/m.
+slab.S1.shear.edge_B4.VEd | No shear reinforcement in the slab
+  A slab has no links, so the concrete must carry all of the shear on its own. How much it can carry depends on the tension steel, the depth of the slab and the concrete grade. Here 26.1 kN/m is within the 78.6 kN/m allowed. It uses 33 % of the allowed value.
+slab.S1.deflection.x_span.actual | Actual span/effective depth
+  A slab that is thin for its span sags too much in use. Comparing the span with the effective depth controls this without working out the deflection itself. The basic ratio depends on the concrete, the amount of tension steel and the support conditions, and is adjusted for the steel provided and for long spans. Here 31.0 is within the 52.0 allowed. It uses 60 % of the allowed value.
+slab.S1.detailing.edge_B1_top.as_prov | Steel provided
+  The design takes this edge as free to turn, but the beam or wall under it holds it to some extent, so the top of the slab can crack along it. A smaller amount of top steel controls that. Here 262 mm²/m meets the 79 mm²/m needed.
+slab.S1.detailing.corner_B1_B12.as_prov | Steel provided
+  Where two edges meet, the corner of the slab tries to lift as the slab bends. Holding it down twists the slab there, so bars are needed at the top and at the bottom, in both directions. Here 262 mm²/m meets the 101 mm²/m needed.
+slab.S1.detailing.edge_B12.shared_top | Top steel over B12: the larger of the slabs either side
+  The slabs on both sides of this beam need top steel over it. One set of bars serves both, so the larger need is provided.

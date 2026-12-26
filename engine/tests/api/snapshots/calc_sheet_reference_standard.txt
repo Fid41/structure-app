@@ -502,8 +502,6 @@ L / d ≤ allowable
 = 10.9
 10.9 ≤ 32.0
 ✓ OK
-Detailing
-Governing section: Span 1 (largest design action)
 Company logo
 Job No.
 J-0001
@@ -527,6 +525,8 @@ Results must be checked by a qualified engineer.
 Reference
 Calculation
 Output
+Detailing
+Governing section: Span 1 (largest design action)
 BS 8110-1:1997 + Amd
 3 (2007) Table 3.25
 Minimum tension steel

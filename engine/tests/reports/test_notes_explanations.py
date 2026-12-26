@@ -1,6 +1,6 @@
-"""Plain-language explanations of the Structural Notes for beams (spec 24 step 24d-1): the
+"""Plain-language explanations of the Structural Notes (spec 24 step 24d: beams, slabs): the
 templates hold no number of their own, every number printed is the engine's stored text, every
-kind of beam step of both codes is explained, covered by a result's paragraph or named as
+kind of step of both codes is explained, covered by a result's paragraph or named as
 self-explaining, and docs/verification/explanations.md lists them all for the founder."""
 
 import ast
@@ -20,13 +20,15 @@ from engine.calc_trace.types import Comparator
 from engine.codes import get_code
 from engine.design.beam_designer import design_beams
 from engine.model import commands as cmd
+from engine.model.elements import Slab
 from engine.model.project import Project
 from engine.reports.notes import Entry, NotesHeader, build_notes
 from engine.reports.notes.explain import MODULE_TEXT, explain_steps
 from engine.reports.notes.explain.fill import LIBRARIES, filled, kind, template_for
-from engine.reports.notes.explain.template import VERIFY, Template
+from engine.reports.notes.explain.template import CHECKED, VERIFY, Template
 from fixtures.building_4storey import build
 from reports.test_notes_elements import designed_run, flat, texts
+from verification import slabs_cases
 
 CODES = ("BS8110", "EC2")
 SNAPSHOTS = Path(__file__).parent / "snapshots"
@@ -39,6 +41,7 @@ SELF_EXPLAINED = {
     "geometry.smaller_section": "which of two beam sizes the support is designed for",
     "detailing.top_bars_not_used": "the engineer's top bars have no hogging to resist",
     "detailing.x_not_used": "whose bar choice was used where two beams meet",
+    "detailing.corners": "corners of a simply supported panel are assumed free to lift",
 }
 
 
@@ -113,8 +116,8 @@ def source_kinds(code: str) -> frozenset[str]:
     return frozenset(kinds - {"detailing.spacing2_max"})  # tension bars only (Table 3.28)
 
 
-def explained_or_covered(code: str) -> set[str]:
-    library = LIBRARIES["beam"][code]
+def explained_or_covered(code: str, element: str = "beam") -> set[str]:
+    library = LIBRARIES[element][code]
     return set(library) | {k for t in library.values() for k in t.covers}
 
 
@@ -132,7 +135,77 @@ def beams(code: str, b1_h_mm: int = 450) -> dict[str, tuple[CalcStepModel, ...]]
     }
 
 
+# Slabs write their ids in more ways, so their source is read by the last part of the id: any
+# text without a space given as a step's id or among its first arguments.
+SLAB_SOURCES = {
+    "BS8110": ("codes/bs8110/slab.py", "codes/bs8110/slab_two_way.py", "codes/bs8110/beam.py"),
+    "EC2": ("codes/ec2/slab.py", "codes/ec2/slab_two_way.py", "codes/ec2/beam.py"),
+}
+SLAB_SHARED = ("slab_strip", "slab_panel", "slab_designer", "back_span")
+_KEY = re.compile(r"^[\w.{}-]*[a-zA-Z]\w*$")
+_GROUPS = {"loads", "analysis", "geometry", "flexure", "shear", "deflection", "detailing"}
+
+
+@cache
+def slab_source_keys(code: str) -> frozenset[str]:
+    """The last part of every step id the slab sources write."""
+    names = [*SLAB_SOURCES[code], *(f"design/{n}.py" for n in SLAB_SHARED)]
+    names += [f"codes/{code.lower()}/beam_deflection.py", "analysis/calc_steps.py"]
+    keys = set()
+    for name in names:
+        for node in ast.walk(ast.parse((SOURCE / name).read_text(encoding="utf-8"))):
+            if not isinstance(node, ast.Call):
+                continue
+            called = node.func.attr if isinstance(node.func, ast.Attribute) else ""
+            called = called or getattr(node.func, "id", "")
+            if called not in ("step", "_step", "info", "_info"):
+                continue
+            given = next((k.value for k in node.keywords if k.arg == "id"), None)
+            for arg in [given] if given is not None else node.args[:3]:
+                texts_ = [t for t in _text(arg) if _KEY.match(t) and t not in _GROUPS]
+                keys |= {t.rsplit(".", 1)[-1] for t in texts_}
+    return frozenset(keys - {"x"})
+
+
+@cache
+def slabs(code: str, thickness_mm: int = 175) -> dict[str, tuple[CalcStepModel, ...]]:
+    """The steps of designed slabs: two-way panels, a one-way chain, and a cantilever with a
+    parapet and the slab behind it."""
+    out = {}
+    for make in (slabs_cases.grid, slabs_cases.chain, slabs_cases.cantilever):
+        p = make(code)  # type: ignore[arg-type]
+        ids = [e.id for e in p.elements if isinstance(e, Slab)]
+        p = cmd.set_property(p, ids, "thickness_mm", thickness_mm).project
+        for slab_id, d in slabs_cases.designed(p).items():
+            steps = DesignResultModel.from_domain(d.result).steps
+            out[f"{make.__name__} {slab_id}"] = tuple(steps)
+    return out
+
+
+def designed(element: str, code: str, failing: bool) -> dict[str, tuple[CalcStepModel, ...]]:
+    if element == "beam":
+        return beams(code, 250 if failing else 450)
+    return slabs(code, 100 if failing else 175)
+
+
 # --- the library
+
+
+@pytest.mark.parametrize("code", CODES)
+def test_every_kind_of_slab_step_is_explained_covered_or_named(code: str) -> None:
+    known = explained_or_covered(code, "slab") | set(SELF_EXPLAINED)
+    seen = {kind(s.id) for h in (100, 175, 225) for v in slabs(code, h).values() for s in v}
+    assert len(seen) > 50 and sorted(seen - known) == []
+    last = {k.rsplit(".", 1)[-1] for k in known}
+    # written as "end_<edge>" and "tip.<load>"; beam sections write flanged steps no slab has
+    keys = {re.sub(r"^end_.*", "end", k) for k in slab_source_keys(code)}
+    conditions = {"ratio", "corners", "xu_d"} | CONDITIONS
+    assert len(keys) > 40 and sorted(keys - last - conditions - FLANGED) == []
+
+
+# Coefficient conditions, of one kind ("analysis.coefficients"); flange steps of beam.py.
+CONDITIONS = {"K", "spans", "ends", "equal", "area", "qk_gk", "qk"}
+FLANGED = {"hf_limit", "Mu", "Kw", "As2", "d2_x", "d2_x_limit", "fsc"}
 
 
 @pytest.mark.parametrize("code", CODES)
@@ -164,10 +237,11 @@ def test_no_text_states_a_number_of_its_own() -> None:
 # --- the paragraphs
 
 
-@pytest.mark.parametrize("h_mm", [450, 250])
+@pytest.mark.parametrize("failing", [False, True])
 @pytest.mark.parametrize("code", CODES)
-def test_every_number_printed_is_the_engines(code: str, h_mm: int) -> None:
-    for steps in beams(code, h_mm).values():
+@pytest.mark.parametrize("element", list(LIBRARIES))
+def test_every_number_printed_is_the_engines(element: str, code: str, failing: bool) -> None:
+    for steps in designed(element, code, failing).values():
         by_id = {s.id: s for s in steps}
         stored = {n for s in steps for n in NUMBER.findall(f"{s.value_text} {s.unit_text}")}
         for step_id, text in explain_steps(steps, code, steps).items():
@@ -177,19 +251,20 @@ def test_every_number_printed_is_the_engines(code: str, h_mm: int) -> None:
                 allowed |= set(NUMBER.findall(check.limit_text))
                 if check.utilisation is not None:
                     allowed.add(format_fixed(check.utilisation * 100, 0))
-            assert "{" not in text
+            assert "{" not in text and "arrangements is none" not in text
             assert set(NUMBER.findall(text)) <= allowed, (step_id, text)
 
 
 @pytest.mark.parametrize("code", CODES)
-def test_each_kind_once_and_every_failing_check(code: str) -> None:
-    steps = beams(code, 250)["B1"]
+@pytest.mark.parametrize(("element", "name"), [("beam", "B1"), ("slab", "cantilever S1")])
+def test_each_kind_once_and_every_failing_check(element: str, name: str, code: str) -> None:
+    steps = designed(element, code, True)[name]
     out = explain_steps(steps, code, steps)
     failing = [s.id for s in steps if s.check is not None and s.check.status == "fail"]
     assert failing and set(failing) <= set(out)
     passing = [kind(i) for i in out if i not in failing]
     assert len(passing) == len(set(passing))
-    assert all("so this check is not met" in out[i] for i in failing)
+    assert all("this check is not met" in out[i] for i in failing)
 
 
 def a_check(value: float, comparator: Comparator, limit: float) -> CalcStepModel:
@@ -232,12 +307,35 @@ def test_the_outcome_is_worded_from_the_check() -> None:
     assert filled(Template("Needs {M}."), a_check(1.0, "<=", 2.0), {}) is None
 
 
+def test_slab_steel_is_told_apart_by_its_place() -> None:
+    assert kind("slab.S1.detailing.x_span.as_prov") == "detailing.as_prov"
+    assert kind("slab.S1.detailing.edge_B1_top.as_prov") == "detailing.top.as_prov"
+    assert kind("slab.S1.detailing.supportA_top.extent") == "detailing.top.extent"
+    assert kind("slab.S1.detailing.corner_B1_B12.torsion") == "detailing.corner.torsion"
+    assert kind("slab.S1.detailing.distribution.bars") == "detailing.distribution.bars"
+    assert kind("slab.S1.analysis.edge_B3_uplift.extent") == "analysis.extent"
+    assert kind("slab.S1.analysis.two_way.B4.load") == "analysis.two_way"
+    assert kind("slab.S1.analysis.end_B1+B2") == "analysis.end"
+
+
+def test_beam_wording_reused_for_slabs_keeps_its_check_only_word_for_word() -> None:
+    """Every slab text marked as checked is a beam text the founder has read."""
+    read = {(t.why, t.result) for t in LIBRARIES["beam"]["BS8110"].values() if CHECKED in t.source}
+    marked = [t for t in LIBRARIES["slab"]["BS8110"].values() if CHECKED in t.source]
+    assert marked and all((t.why, t.result) in read for t in marked)
+    assert not [t for t in LIBRARIES["slab"]["EC2"].values() if CHECKED in t.source]
+
+
 @pytest.mark.parametrize("code", CODES)
-def test_snapshot_of_an_explained_beam(code: str) -> None:
-    steps = beams(code)["B1"]
+@pytest.mark.parametrize(
+    ("element", "name"), [("beam", "B1"), ("slab", "grid S1"), ("slab", "cantilever S1")]
+)
+def test_snapshot_of_an_explained_element(element: str, name: str, code: str) -> None:
+    steps = designed(element, code, False)[name]
     out = explain_steps(steps, code, steps)
     text = "".join(f"{s.id} | {s.title}\n  {out[s.id]}\n" for s in steps if s.id in out)
-    path = SNAPSHOTS / f"explained_beam_{code}.txt"
+    which = "beam" if element == "beam" else f"slab_{name.split()[0]}"
+    path = SNAPSHOTS / f"explained_{which}_{code}.txt"
     if UPDATE:
         path.parent.mkdir(exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
@@ -308,7 +406,7 @@ def document() -> str:
         "",
         "## Not explained yet",
         "",
-        "- Slabs and foundations (24d-2); columns and the column take-down (24d-3).",
+        "- Foundations (24d-2b); columns and the column take-down (24d-3).",
     ]
     return "\n".join(lines) + "\n"
 
@@ -320,4 +418,4 @@ def test_the_document_lists_every_template() -> None:
 
 
 def test_other_elements_have_no_paragraph_yet() -> None:
-    assert template_for("slab.S1.flexure.x_span.As", "BS8110") is None
+    assert template_for("column.C1.design.L1.K", "BS8110") is None

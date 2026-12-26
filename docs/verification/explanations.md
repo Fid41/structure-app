@@ -119,12 +119,92 @@ is added from its status ("Here 10.0 is within the 23.0 allowed."). **Source**:
 | shear.v_rd_c | Concrete carries some shear without any links. How much depends on the tension steel crossing the cracks, the depth of the beam and the concrete grade. Here the concrete alone can carry {value}, against a design shear of {V}. | k, rho_l, c_rd_c, v_min, regime | VERIFY |
 | shear.v_rd_max_45 | With links, the beam works like a truss: the links are the ties and the concrete between the cracks forms sloping struts. However many links are provided, the struts must not crush. | z, fcd, nu1 | VERIFY |
 
+## Slab, BS8110
+
+32 paragraphs, 8 with wording to VERIFY.
+
+| Step | Text | Also speaks for | Source |
+|---|---|---|---|
+| analysis.M | This moment bends a strip of slab of unit width and sets the bars of that strip. A sagging moment needs its bars at the bottom, a hogging moment at the top. Here it is {value}. | – | engine |
+| analysis.M_hog | Over a support the slab hogs: the top is stretched, so this moment sets the top bars. The engine prints hogging as negative. The largest from all the load arrangements is {value}. | – | engine |
+| analysis.M_sag | A sagging moment stretches the bottom of the slab, so it sets the bottom bars. The largest from all the load arrangements is {value}. | – | engine |
+| analysis.R_max | This is the largest force the strip of slab puts on the support under the design loads. Here it is {value}. | – | engine |
+| analysis.R_min | A negative reaction means the slab tries to lift off this support under one of the load arrangements. Here the reaction is {value}. | – | engine |
+| analysis.V | This is the shear the slab passes to its support along this edge. Here it is {value}. | – | engine |
+| analysis.V_left | Shear is largest beside the supports, so the slab is checked there. At this end the largest from all the load arrangements is {value}. | V_right | engine |
+| analysis.extent | The top bars over the beam must reach back until the top of the slab behind is no longer stretched. Here that is {value} from the centre of the beam. | – | engine |
+| analysis.load | Imposed load can come and go, so the spans are loaded in several arrangements and each section is designed for the worst of them. | – | checked by reviewer, 2026-12-26 |
+| analysis.method | This names where the bending moments come from. Where a slab meets the conditions listed for them, ready-made coefficients give its moments. Where it does not, the engine uses the method named here instead. | two_way, coefficients, redistribution, one_way, end, assumption.method, assumption.redistribution, assumption.stiffness, assumption.supports, assumption.constant_ei | engine |
+| analysis.n | The design load is the dead load and the imposed load, each multiplied by its safety factor in the code. Here it is {value}. | sw, gk, qk | VERIFY |
+| analysis.r_far | The load on the cantilever tries to lift the far edge of the slab behind it. That slab must be heavy enough to stay down. The check takes the slab behind at its lightest and the cantilever at its heaviest. A reaction below zero would mean uplift. | assumption, w_back, n_cantilever, m_root | engine |
+| deflection.actual | A slab that is thin for its span sags too much in use. Comparing the span with the effective depth controls this without working out the deflection itself. The basic ratio for the support conditions is adjusted for the stress in the tension steel. | basic, span_factor, m_bd2, fs, mft, rho2, mfc, allowable | VERIFY |
+| deflection.span_limit | The span/depth method covers cantilevers only up to a limiting span. Beyond it the deflection has to be calculated. | – | checked by reviewer, 2026-12-26 |
+| detailing.as_max | Too much steel in one section crowds the concrete and makes it hard to place, so the code sets an upper limit. | – | docs/verification/bs8110-tables.md (cl. 3.12.6.1) |
+| detailing.as_prov | The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum, which guards against a sudden failure when the concrete first cracks. | as_min, as_req, bars | checked by reviewer, 2026-12-26 |
+| detailing.corner.as_prov | Where two edges meet, the corner of the slab tries to lift as the slab bends. Holding it down twists the slab there, so bars are needed at the top and at the bottom, in both directions. | corner.torsion, corner.bars, corner.extent | VERIFY |
+| detailing.cover_bar | The concrete over a main bar must be at least as thick as the bar, so that it can grip the bar without splitting. | – | checked by reviewer, 2026-12-26 |
+| detailing.distribution.as_prov | Bars are also needed across the main bars. They share the load between one strip of the slab and the next, and control the cracks that form as the concrete dries and cools. | distribution.as_min, distribution.as_req, distribution.bars | VERIFY |
+| detailing.note | The cantilever pulls on the top of the slab behind it. The top bars across the beam are designed for the whole moment of the cantilever, and the slab behind is given no credit for the relief this brings to its own span. | – | engine |
+| detailing.shared_top | The slabs on both sides of this beam need top steel over it. One set of bars serves both, so the larger need is provided. | – | engine |
+| detailing.spacing_max | Bars too far apart let wide cracks form between them. The limit comes from the depth of the slab and, in thicker or more heavily reinforced slabs, from the grade of the steel as well. | – | docs/verification/bs8110-tables.md (cl. 3.12.11.2.7) |
+| detailing.top.as_prov | The design takes this edge as free to turn, but the beam or wall under it holds it to some extent, so the top of the slab can crack along it. A smaller amount of top steel controls that. | top.as_min, top.as_req, top.bars, top.extent | VERIFY |
+| flexure.As | The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of {M} needs {value} of tension steel. | M, fyd, b, K, compression_steel, z_calc, z, x, Mf, neutral_axis, beta_f | checked by reviewer, 2026-12-26 |
+| flexure.no_compression_steel | A slab is too thin for bars on its compressed side to be practical, so the engine does not provide them. | – | engine |
+| geometry.bar_size | The effective depth depends on the bars, and the bars depend on the effective depth. This check confirms that the bars finally chosen are no larger than the ones the depth was worked out for. | – | engine |
+| geometry.d | The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is {value}. | – | engine |
+| geometry.leff | The design takes the cantilever as starting inside its supporting beam, not at the face of the beam, so its span is a little longer than the part that can be seen. Here it is {value}. | – | VERIFY |
+| loads.tip | A load along the free edge, such as a parapet, acts at the full length of the cantilever, so it bends the slab more than the same load placed near the support. Here it is {value}. | – | engine |
+| shear.V | This is the shear a strip of slab of unit width must carry along this edge. Here it is {value}. | – | engine |
+| shear.v_vc | A slab has no links, so the concrete must carry all of the shear on its own. How much it can carry depends on the tension steel, the depth of the slab and the concrete grade. | v, rho, depth_factor, fcu_factor, vc | VERIFY |
+| shear.vmax | The code caps the average shear stress, whatever the reinforcement, so that the concrete does not crush. | – | VERIFY |
+
+## Slab, EC2
+
+33 paragraphs, 17 with wording to VERIFY.
+
+| Step | Text | Also speaks for | Source |
+|---|---|---|---|
+| analysis.M | This moment bends a strip of slab of unit width and sets the bars of that strip. A sagging moment needs its bars at the bottom, a hogging moment at the top. Here it is {value}. | – | engine |
+| analysis.M_hog | Over a support the slab hogs: the top is stretched, so this moment sets the top bars. The engine prints hogging as negative. The largest from all the load arrangements is {value}. | – | engine |
+| analysis.M_sag | A sagging moment stretches the bottom of the slab, so it sets the bottom bars. The largest from all the load arrangements is {value}. | – | engine |
+| analysis.R_max | This is the largest force the strip of slab puts on the support under the design loads. Here it is {value}. | – | engine |
+| analysis.R_min | A negative reaction means the slab tries to lift off this support under one of the load arrangements. Here the reaction is {value}. | – | engine |
+| analysis.V | This is the shear the slab passes to its support along this edge. Here it is {value}. | – | engine |
+| analysis.V_left | Shear is largest beside the supports, so the slab is checked there. At this end the largest from all the load arrangements is {value}. | V_right | engine |
+| analysis.extent | The top bars over the beam must reach back until the top of the slab behind is no longer stretched. Here that is {value} from the centre of the beam. | – | engine |
+| analysis.load | Imposed load can come and go, so the spans are loaded in several arrangements and each section is designed for the worst of them. | – | VERIFY |
+| analysis.method | This names where the bending moments come from. Where a slab meets the conditions listed for them, ready-made coefficients give its moments. Where it does not, the engine uses the method named here instead. | two_way, coefficients, redistribution, one_way, end, assumption.method, assumption.redistribution, assumption.stiffness, assumption.supports, assumption.constant_ei | engine |
+| analysis.n | The design load is the dead load and the imposed load, each multiplied by its safety factor in the code. Here it is {value}. | sw, gk, qk | VERIFY |
+| analysis.quasi_permanent_ratio | Cracks are judged under the load that is on the slab most of the time, not under the full design load. Here that long-term load is {value} of the design load. | – | VERIFY |
+| analysis.r_far | The load on the cantilever tries to lift the far edge of the slab behind it. That slab must be heavy enough to stay down. The check takes the slab behind at its lightest and the cantilever at its heaviest. A reaction below zero would mean uplift. | assumption, w_back, n_cantilever, m_root | engine |
+| deflection.actual | A slab that is thin for its span sags too much in use. Comparing the span with the effective depth controls this without working out the deflection itself. The basic ratio depends on the concrete, the amount of tension steel and the support conditions, and is adjusted for the steel provided and for long spans. | K, rho0, ac_ref, rho, rho2, basic, steel_factor, flange_factor, span_factor, allowable_uncapped, allowable | VERIFY |
+| deflection.cantilever_long | This cantilever is long enough that comparing span and depth may not control its deflection. The deflection should be calculated. | – | VERIFY |
+| detailing.as_max | Too much steel in one section crowds the concrete and makes it hard to place, so the code sets an upper limit. | – | cl. 9.2.1.1 VERIFY |
+| detailing.as_prov | The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum. The minimum rises with the tensile strength of the concrete, so that the bars can take over when the concrete first cracks. | as_min, as_req, bars | VERIFY |
+| detailing.corner.as_prov | Where two edges meet, the corner of the slab tries to lift as the slab bends. Holding it down twists the slab there, so bars are needed at the top and at the bottom, in both directions. | corner.torsion, corner.bars, corner.extent | VERIFY |
+| detailing.cover_bond | The concrete over a main bar must be thick enough to grip the bar without splitting, with an allowance for bars placed slightly out of position. | – | VERIFY |
+| detailing.cover_min | Every bar needs a least thickness of concrete over it, with an allowance for bars placed slightly out of position. | – | VERIFY |
+| detailing.crack | Bars too far apart let wide cracks form between them. The harder the steel works under the long-term load, the closer the bars must be. | – | VERIFY |
+| detailing.distribution.as_prov | Bars are also needed across the main bars. They share the load between one strip of the slab and the next, and control the cracks that form as the concrete dries and cools. | distribution.as_min, distribution.as_req, distribution.bars | VERIFY |
+| detailing.note | The cantilever pulls on the top of the slab behind it. The top bars across the beam are designed for the whole moment of the cantilever, and the slab behind is given no credit for the relief this brings to its own span. | – | engine |
+| detailing.shared_top | The slabs on both sides of this beam need top steel over it. One set of bars serves both, so the larger need is provided. | – | engine |
+| detailing.spacing_max | Bars too far apart let wide cracks form between them. The limit comes from the thickness of the slab. | – | VERIFY |
+| detailing.top.as_prov | The design takes this edge as free to turn, but the beam or wall under it holds it to some extent, so the top of the slab can crack along it. A smaller amount of top steel controls that. | top.as_min, top.as_req, top.bars, top.extent | VERIFY |
+| flexure.As | The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of {M} needs {value} of tension steel. | M, fyd, fcd, b, K_prime, K, compression_steel, z_calc, z, x, Mf, neutral_axis, MRf | VERIFY |
+| flexure.no_compression_steel | A slab is too thin for bars on its compressed side to be practical, so the engine does not provide them. | – | engine |
+| geometry.bar_size | The effective depth depends on the bars, and the bars depend on the effective depth. This check confirms that the bars finally chosen are no larger than the ones the depth was worked out for. | – | engine |
+| geometry.d | The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is {value}. | – | engine |
+| geometry.leff | The design takes the cantilever as starting inside its supporting beam, not at the face of the beam, so its span is a little longer than the part that can be seen. Here it is {value}. | – | VERIFY |
+| loads.tip | A load along the free edge, such as a parapet, acts at the full length of the cantilever, so it bends the slab more than the same load placed near the support. Here it is {value}. | – | engine |
+| shear.VEd | A slab has no links, so the concrete must carry all of the shear on its own. How much it can carry depends on the tension steel, the depth of the slab and the concrete grade. | k, rho_l, c_rd_c, v_min, v_rd_c | VERIFY |
+
 ## Steps without a paragraph (their own text says it)
 
 - `geometry.smaller_section`: which of two beam sizes the support is designed for
 - `detailing.top_bars_not_used`: the engineer's top bars have no hogging to resist
 - `detailing.x_not_used`: whose bar choice was used where two beams meet
+- `detailing.corners`: corners of a simply supported panel are assumed free to lift
 
 ## Not explained yet
 
-- Slabs and foundations (24d-2); columns and the column take-down (24d-3).
+- Foundations (24d-2b); columns and the column take-down (24d-3).

@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from engine.calc_trace.display import format_fixed
 from engine.calc_trace.schemas import CalcStepModel, CheckModel
 from engine.reports.grouping import group_steps
-from engine.reports.notes.explain import beam_bs8110, beam_ec2, beam_shared
+from engine.reports.notes.explain import beam_bs8110, beam_ec2, beam_shared, slab
 from engine.reports.notes.explain.template import Library, Template, for_code
 from engine.reports.sheet_content import ANALYSIS_GROUP, governing_locations, raw_location
 
@@ -20,6 +20,10 @@ LIBRARIES: dict[str, dict[str, Library]] = {
     "beam": {
         "BS8110": {**for_code(beam_shared.TEXTS, "BS8110"), **beam_bs8110.TEXTS},
         "EC2": {**for_code(beam_shared.TEXTS, "EC2"), **beam_ec2.TEXTS},
+    },
+    "slab": {
+        "BS8110": for_code({**slab.SHARED, **slab.BS8110}, "BS8110"),
+        "EC2": for_code({**slab.SHARED, **slab.EC2}, "EC2"),
     },
 }
 _PLACE = re.compile(r"\{(\w+)\}")
@@ -31,6 +35,7 @@ _OUTCOME = {
     ("==", "pass"): "Here both are {value}.",
     ("==", "fail"): "Here {value} was used but {limit} was chosen, so this check is not met.",
 }
+NONE = "Here there is none."  # a moment the engine found nowhere (a cantilever never sags)
 _COMPARATORS = {"<": "<=", ">": ">="}
 
 
@@ -38,7 +43,9 @@ def kind(step_id: str) -> str:
     """The kind of a step, "<group>.<key>": its id without the element, the section and any
     count ("beam.B1.flexure.span1.K" → "flexure.K"). Beam-line loads are named by source:
     every source's step is of one kind."""
-    _, _, group, *rest = step_id.split(".")
+    element, _, group, *rest = step_id.split(".")
+    if element == "slab":
+        return f"{group}.{_slab_key(rest)}"
     if rest[0] == "assumption":
         return f"{group}.assumption.{rest[1]}"
     if group == "loads":
@@ -47,6 +54,21 @@ def kind(step_id: str) -> str:
         return f"loads.{rest[-1] if rest[-1] in ('gk', 'qk') else 'source'}"
     key = re.sub(r"^beff_\d+$", "beff", rest[-1])
     return f"{group}.{key}"
+
+
+def _slab_key(rest: Sequence[str]) -> str:
+    """Conditions and strip ends are of one kind each; the steel of distribution bars, simple
+    edges and corners is told apart from the main bars'."""
+    first, last = rest[0], rest[-1]
+    if first in ("assumption", "coefficients", "two_way", "tip"):
+        return f"assumption.{last}" if first == "assumption" and len(rest) > 1 else first
+    if last.startswith("end_"):
+        return "end"
+    if last not in ("as_min", "as_req", "bars", "as_prov", "extent", "torsion"):
+        return last
+    if first == "distribution" or first.startswith("corner_"):
+        return f"{first.partition('_')[0]}.{last}"
+    return f"top.{last}" if first.endswith("_top") else last
 
 
 def template_for(step_id: str, code: str) -> Template | None:
@@ -84,10 +106,13 @@ def filled(
     template: Template, step: CalcStepModel, by_id: Mapping[str, CalcStepModel]
 ) -> str | None:
     """The paragraph, or None when a value it names is not in this section's steps."""
-    result = template.result
+    result = NONE if step.value_text == "none" else template.result
     if step.check is not None and step.check.status != "info":
         outcome = _COMPARATORS.get(step.check.comparator, step.check.comparator)
-        result = f"{_OUTCOME[(outcome, step.check.status)]} {_share(step.check)} {result}"
+        sentence = _OUTCOME[(outcome, step.check.status)]
+        if template.failed and step.check.status == "fail":
+            sentence = template.failed
+        result = f"{sentence} {_share(step.check)} {result}"
     prefix = step.id.rpartition(".")[0]
     texts = {"value": with_unit(step.value_text, step)}
     if step.check is not None:

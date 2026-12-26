@@ -14,12 +14,14 @@ class Template:
     here; a check needs none (its outcome is worded from its status and limit). Places in
     braces are the engine's printed texts: {value}, {limit}, or another step of the same
     section by its key ({M}). `covers`: the intermediate steps this paragraph speaks for.
-    `source`: where the wording of a code rule comes from."""
+    `source`: where the wording of a code rule comes from. `failed`: the outcome of a failing
+    check where the usual sentence does not fit."""
 
     why: str
     result: str = ""
     covers: tuple[str, ...] = ()
     source: str = VERIFY
+    failed: str = ""
 
 
 Library = dict[str, Template]  # "<group>.<key>" → template
