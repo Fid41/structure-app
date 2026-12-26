@@ -1,0 +1,94 @@
+foundation.F4.strap.assumptions | Strap footing
+  The boundary column stands at the edge of its footing and would tip it over. The strap is a stiff beam that ties it to the footing of the next column and holds it level. The beam itself is taken as not resting on the soil.
+foundation.F4.strap.sls1.R1 | Boundary pad reaction, Gk + Qk
+  The boundary column stands off the middle of its footing, so the soil under that footing must push up with more than the load of the column. Here it pushes with 713.7 kN.
+foundation.F4.boundary.sizing.soil_note | Allowable bearing pressure
+  The allowable pressure comes from the soil investigation. The engine takes it as already allowing for ground water and for settlement, and it does not check settlement. The engineer must confirm both with the geotechnical report.
+foundation.F4.boundary.sizing.plan | Plan size
+  The engine takes the smallest plan size, in practical steps, that keeps the pressure on the soil within its limits. A size given by the engineer is checked but not changed.
+foundation.F4.boundary.sizing.sls1.q_max | Largest bearing pressure, Gk + Qk
+  The footing spreads the load of the building over the soil. The largest pressure under it must stay within what the soil can safely carry. The loads here are the real ones, without the safety factors used for the concrete; the moments from the columns keep theirs, which is on the safe side. Here 149.2 kN/m² is within the 150.0 kN/m² allowed. It uses 99 % of the allowed value.
+foundation.F4.boundary.sizing.sls1.q_min | Smallest corner pressure, Gk + Qk (no tension)
+  If one side of the footing lifted off the soil, the rest would have to carry more. The smallest pressure must therefore not fall below zero. Here 149.2 kN/m² meets the 0.0 kN/m² needed.
+foundation.F4.boundary.strip.y.d | Effective depth, bars along y (outer layer)
+  The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is 292 mm.
+foundation.F4.boundary.strip.y.M | Moment at the wall face, bars along y (outer layer) (Nmax)
+  The soil pushes up on the part of the footing that stands out beyond the column or wall and bends it like a cantilever turned upside down. This moment sets the bottom bars. Here it is 99.3 kN·m.
+foundation.F4.boundary.flexure.y.As | Tension reinforcement required
+  The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of 99.3 kN·m needs 895 mm² of tension steel.
+foundation.F4.boundary.strip.y.as_prov | Steel provided
+  The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum, which guards against a sudden failure when the concrete first cracks. Here 905 mm² meets the 895 mm² needed.
+foundation.F4.boundary.strip.y.utilisation | Flexural utilisation
+  This compares the tension steel the moment needs with the steel provided. Here 0.989 is within the 1.000 allowed.
+foundation.F4.boundary.strip.y.shear.v | Shear stress
+  The code caps the average shear stress, whatever the reinforcement, so that the concrete does not crush. Here 0.46 N/mm² is within the 4.38 N/mm² allowed. It uses 11 % of the allowed value.
+foundation.F4.boundary.strip.y.shear.v_vc | No shear reinforcement: v ≤ vc
+  A footing has no links, so the concrete must carry all of the shear on its own. This checks a straight cut across the whole footing, a little way from the column or wall. Here 0.46 N/mm² is within the 0.49 N/mm² allowed. It uses 94 % of the allowed value.
+foundation.F4.interior.pad.x.lc | Bar distribution, cl. 3.11.3.2
+  Where the footing stands out far beyond the column, more of the bars are placed near the column, where the bending is greatest, and fewer outside. Here the bars are concentrated.
+foundation.F4.interior.pad.punching.v_face | Shear at the column face
+  The shear stress is highest right at the faces of the column, where the concrete could crush. The code caps it there. Here 3.09 N/mm² is within the 4.38 N/mm² allowed. It uses 71 % of the allowed value.
+foundation.F4.interior.pad.punching.v | Shear stress
+  The same cap on the shear stress applies on the line around the column that is used for the next check. Here 0.41 N/mm² is within the 4.38 N/mm² allowed. It uses 9 % of the allowed value.
+foundation.F4.interior.pad.punching.v_vc | No shear reinforcement: v ≤ vc
+  The column could push a block of concrete out through the bottom of the footing. The shear is therefore checked on a line drawn around the column, some distance from its faces, where the concrete must carry it without links. A moment in the column makes this shear uneven, and an allowance is made for it. Here 0.41 N/mm² is within the 0.42 N/mm² allowed. It uses 99 % of the allowed value.
+foundation.F4.strap.gap | Clear gap between the pads (else use a combined footing)
+  The two footings must stand clear of each other. If they come too close, one combined footing is the better choice. Here 675 mm meets the 300 mm needed.
+foundation.F4.strap.stiffness | Strap depth ≥ boundary pad thickness
+  The strap must be stiff enough to make the two footings work together. The engine asks for it to be at least as deep as the boundary footing is thick. Here 700 mm meets the 350 mm needed.
+foundation.F4.strap.M | Largest hogging moment along the strap at x = 1848 mm (Nmax)
+  Between the two columns the top of the strap is stretched. This moment sets its top bars. Here the largest is 616.2 kN·m.
+foundation.F4.strap.V | Largest shear from the column face at x = 300 mm (Nmax)
+  This is the largest shear in the strap, taken from the face of the column. It sets the links. Here it is 651.7 kN.
+beam.F4.strap.flexure.strap.As2 | Compression reinforcement required
+  The moment is more than the concrete can balance on its own, so bars are added on the compressed side to share the compression. Here 285 mm² of compression steel is needed.
+beam.F4.strap.flexure.strap.As | Tension reinforcement required
+  The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of 616.2 kN·m needs 3120 mm² of tension steel.
+beam.F4.strap.flexure.strap.utilisation | Flexural utilisation
+  This compares the tension steel the moment needs with the steel provided. Here 0.908 is within the 1.000 allowed.
+beam.F4.strap.detailing.strap.as_prov | Tension steel provided
+  The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum, which guards against a sudden failure when the concrete first cracks. Here 3436 mm² meets the 3120 mm² needed.
+beam.F4.strap.detailing.strap.spacing_min | Clear spacing of tension bars (minimum)
+  The bars need enough clear space between them for the concrete to flow around them and grip them. Here 27 mm meets the 25 mm needed.
+beam.F4.strap.detailing.strap.spacing_min_layer2 | Clear spacing of second-layer bars (minimum)
+  The second layer of bars needs the same clear space between its bars as the first. Here 53 mm meets the 25 mm needed.
+beam.F4.strap.detailing.strap.layer_gap | Clear gap between layers
+  Where the bars stand in two layers, the gap between the layers must also let the concrete through. Here 25 mm meets the 13 mm needed.
+beam.F4.strap.detailing.strap.spacing_max | Clear spacing of tension bars (maximum)
+  Bars too far apart let wide cracks form between them. The limit depends on the grade of the steel. Here 27 mm is within the 155 mm allowed. It uses 17 % of the allowed value.
+beam.F4.strap.detailing.strap.as_max | Maximum steel As
+  Too much steel in one section crowds the concrete and makes it hard to place, so the code sets an upper limit. Here 3436 mm² is within the 8400 mm² allowed. It uses 41 % of the allowed value.
+beam.F4.strap.detailing.strap.as2_prov | Compression steel provided
+  This section also needs bars on its compressed side. The bars chosen there must give at least the steel the design asks for. Here 452 mm² meets the 420 mm² needed.
+beam.F4.strap.detailing.strap.spacing2_min | Clear spacing of compression bars (minimum)
+  The compression bars also need enough clear space for the concrete to flow around them. Here 44 mm meets the 25 mm needed.
+beam.F4.strap.detailing.strap.as2_max | Maximum steel As'
+  The upper limit on steel applies to the compression bars as well. Here 452 mm² is within the 8400 mm² allowed. It uses 5 % of the allowed value.
+beam.F4.strap.detailing.strap.durability | Durability (cover and grade)
+  Cover and concrete grade protect the steel from rusting. For this edition they are found from a separate standard, and the engine does not check them. The engineer must confirm the cover and the grade for the exposure.
+beam.F4.strap.detailing.strap.cover_bar | Cover to main bars not less than bar size
+  The concrete over a main bar must be at least as thick as the bar, so that it can grip the bar without splitting. Here 60 mm meets the 25 mm needed.
+beam.F4.strap.shear.strap.vmax | Maximum shear stress
+  However many links are provided, the concrete between the cracks can still crush. The code therefore caps the average shear stress. Here 3.46 N/mm² is within the 4.38 N/mm² allowed. It uses 79 % of the allowed value.
+beam.F4.strap.shear.strap.vc | Design concrete shear stress
+  Concrete carries part of the shear without any links. How much depends on the tension steel crossing the cracks, the depth of the beam and the concrete grade. Here the concrete can carry a stress of 0.82 N/mm², against a design shear stress of 3.46 N/mm².
+beam.F4.strap.shear.strap.asv_sv | Link area per unit length required
+  Links carry the shear that the concrete cannot, and a minimum amount is always provided in a beam. The need is expressed as link area for each unit length of beam. Here it is 1.981 mm²/mm.
+beam.F4.strap.shear.strap.sv_prov | Link spacing provided
+  The links are set out at a practical spacing, rounded down from the spacing worked out. This check confirms that the rounded spacing can still be built. Here 75 mm meets the 25 mm needed.
+beam.F4.strap.shear.strap.sv_prov_strength | Provided spacing within required (strength)
+  The spacing must be close enough for the links to carry the shear. Here 75 mm is within the 79 mm allowed. It uses 95 % of the allowed value.
+beam.F4.strap.shear.strap.sv_prov_max | Provided spacing within maximum
+  The spacing must also be small compared with the depth of the beam, so that every sloping crack meets a link. Here 75 mm is within the 471 mm allowed. It uses 16 % of the allowed value.
+beam.F4.strap.shear.strap.utilisation | Shear utilisation (links)
+  This compares the link steel the shear needs with the link steel provided. Here 0.946 is within the 1.000 allowed.
+beam.F4.strap.shear.strap.lateral | Lateral spacing of link legs
+  Across the width of the beam the legs of the links must not be too far apart, or the middle of a wide beam is left without a leg. Here 190 mm is within the 628 mm allowed. It uses 30 % of the allowed value.
+foundation.F4.strap.link_spacing_min | Link spacing at least the practical minimum
+  Links set too close together leave no room to place the concrete. Here 75 mm meets the 75 mm needed.
+beam.F4.strap.deflection.strap_bottom.actual | Actual span/effective depth
+  A beam that is slender for its span sags too much in use. Comparing the span with the effective depth controls this without working out the deflection itself. The basic ratio for the support conditions is adjusted for the stress in the tension steel and for any compression steel. Here 7.1 is within the 40.0 allowed. It uses 18 % of the allowed value.
+foundation.F4.strap.bottom_bars | Strap bottom bars: the largest, compression bars of the hogging design governs
+  The bottom of the strap is stretched very little, so its bars may be set by something other than that moment: the bars needed to help the concrete in compression, the least steel of the code, or the bars that hold the links. The largest of these is provided.
+foundation.F4.detailing.starters_C4 | Starter bar anchorage, C4
+  The bars that start in the footing and carry on into the column must go deep enough for the concrete to grip them. A footing too thin for that has to be made thicker. Here 228 mm meets the 208 mm needed.

@@ -1,17 +1,23 @@
-"""Plain-language explanations of the Structural Notes (spec 24 step 24d: beams, slabs): the
-templates hold no number of their own, every number printed is the engine's stored text, every
-kind of step of both codes is explained, covered by a result's paragraph or named as
-self-explaining, and docs/verification/explanations.md lists them all for the founder."""
+"""Plain-language explanations of the Structural Notes (spec 24 step 24d: beams, slabs,
+foundations): the templates hold no number of their own, every number printed is the engine's
+stored text, every kind of step of both codes is explained, covered by a result's paragraph or
+named as self-explaining, and docs/verification/explanations.md lists them all for the founder."""
 
 import ast
 import os
 import re
+from collections.abc import Sequence
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 import pytest
+from pydantic import JsonValue
 
 import engine
+from design import test_two_column_footings as two_column
+from design.test_strip import long_wall, strips
+from detailing.test_column_runs import founded
 from engine.analysis.takedown import takedown
 from engine.calc_trace import trace
 from engine.calc_trace.display import format_fixed
@@ -20,7 +26,7 @@ from engine.calc_trace.types import Comparator
 from engine.codes import get_code
 from engine.design.beam_designer import design_beams
 from engine.model import commands as cmd
-from engine.model.elements import Slab
+from engine.model.elements import Foundation, Slab
 from engine.model.project import Project
 from engine.reports.notes import Entry, NotesHeader, build_notes
 from engine.reports.notes.explain import MODULE_TEXT, explain_steps
@@ -42,6 +48,8 @@ SELF_EXPLAINED = {
     "detailing.top_bars_not_used": "the engineer's top bars have no hogging to resist",
     "detailing.x_not_used": "whose bar choice was used where two beams meet",
     "detailing.corners": "corners of a simply supported panel are assumed free to lift",
+    "sizing.governing": "which wall's load governs a strip under several walls",
+    "sizing.refused": "why a footing could not be designed (its title is the reason)",
 }
 
 
@@ -151,6 +159,22 @@ def slab_source_keys(code: str) -> frozenset[str]:
     """The last part of every step id the slab sources write."""
     names = [*SLAB_SOURCES[code], *(f"design/{n}.py" for n in SLAB_SHARED)]
     names += [f"codes/{code.lower()}/beam_deflection.py", "analysis/calc_steps.py"]
+    return last_keys(names)
+
+
+FOUNDATION_SHARED = ("pad", "combined", "strap", "foundation_designer", "footing_starters")
+
+
+@cache
+def foundation_source_keys(code: str) -> frozenset[str]:
+    """The last part of every step id the footing sources write (the strap beam's own design is
+    the beam's, read there)."""
+    folder = f"codes/{code.lower()}"
+    names = [f"{folder}/pad.py", f"{folder}/combined.py", f"{folder}/beam.py"]
+    return last_keys([*names, *(f"design/{n}.py" for n in FOUNDATION_SHARED)])
+
+
+def last_keys(names: Sequence[str]) -> frozenset[str]:
     keys = set()
     for name in names:
         for node in ast.walk(ast.parse((SOURCE / name).read_text(encoding="utf-8"))):
@@ -158,7 +182,7 @@ def slab_source_keys(code: str) -> frozenset[str]:
                 continue
             called = node.func.attr if isinstance(node.func, ast.Attribute) else ""
             called = called or getattr(node.func, "id", "")
-            if called not in ("step", "_step", "info", "_info"):
+            if called not in ("step", "_step", "info", "_info", "_note", "note"):
                 continue
             given = next((k.value for k in node.keywords if k.arg == "id"), None)
             for arg in [given] if given is not None else node.args[:3]:
@@ -182,7 +206,37 @@ def slabs(code: str, thickness_mm: int = 175) -> dict[str, tuple[CalcStepModel, 
     return out
 
 
+@cache
+def footings(code: str, failing: bool = False) -> dict[str, tuple[CalcStepModel, ...]]:
+    """The steps of designed footings: the building's pads, a strip, a combined and a strap
+    footing; failing: pads given too small a plan."""
+    pads = founded()
+    if failing:
+        ids = [e.id for e in pads.elements if isinstance(e, Foundation)]
+        size: dict[str, JsonValue] = {"length_mm": 900, "width_mm": 900, "thickness_mm": 300}
+        pads = cmd.set_property(pads, ids, "size", size).project
+    every: dict[str, Any] = {
+        "pad": two_column.designs(pads, code),
+        "strip": strips(long_wall(100.0), code),
+        "combined": two_column.designs(two_column.two_column("combined"), code),
+        "strap": two_column.designs(two_column.two_column("strap", "-y"), code),
+    }
+    out = {}
+    for form, designs in every.items():
+        for footing_id, d in designs.items():
+            steps = DesignResultModel.from_domain(d.result).steps
+            if form in ("combined", "strap") and not any(IS_TWO_COLUMN.search(s.id) for s in steps):
+                continue  # the other columns' pads
+            out[f"{form} {footing_id}"] = tuple(steps)
+    return out
+
+
+IS_TWO_COLUMN = re.compile(r"\.(combined|strap)\.")
+
+
 def designed(element: str, code: str, failing: bool) -> dict[str, tuple[CalcStepModel, ...]]:
+    if element == "foundation":
+        return footings(code, failing)
     if element == "beam":
         return beams(code, 250 if failing else 450)
     return slabs(code, 100 if failing else 175)
@@ -201,6 +255,19 @@ def test_every_kind_of_slab_step_is_explained_covered_or_named(code: str) -> Non
     keys = {re.sub(r"^end_.*", "end", k) for k in slab_source_keys(code)}
     conditions = {"ratio", "corners", "xu_d"} | CONDITIONS
     assert len(keys) > 40 and sorted(keys - last - conditions - FLANGED) == []
+
+
+@pytest.mark.parametrize("code", CODES)
+def test_every_kind_of_footing_step_is_explained_covered_or_named(code: str) -> None:
+    known = explained_or_covered(code, "foundation") | set(SELF_EXPLAINED)
+    beam = explained_or_covered(code) | set(SELF_EXPLAINED) | {"shear.strap_V"}
+    seen = [s.id for failing in (False, True) for v in footings(code, failing).values() for s in v]
+    assert len({kind(i) for i in seen}) > 60
+    unknown = {i for i in seen if kind(i) not in (beam if i.startswith("beam.") else known)}
+    assert unknown == set()
+    last = {k.rsplit(".", 1)[-1] for k in known}
+    keys = {re.sub(r"^starters_.*", "starters", k) for k in foundation_source_keys(code)}
+    assert len(keys) > 40 and sorted(keys - last - FLANGED) == []
 
 
 # Coefficient conditions, of one kind ("analysis.coefficients"); flange steps of beam.py.
@@ -256,13 +323,15 @@ def test_every_number_printed_is_the_engines(element: str, code: str, failing: b
 
 
 @pytest.mark.parametrize("code", CODES)
-@pytest.mark.parametrize(("element", "name"), [("beam", "B1"), ("slab", "cantilever S1")])
+@pytest.mark.parametrize(
+    ("element", "name"), [("beam", "B1"), ("slab", "cantilever S1"), ("foundation", "pad F1")]
+)
 def test_each_kind_once_and_every_failing_check(element: str, name: str, code: str) -> None:
     steps = designed(element, code, True)[name]
     out = explain_steps(steps, code, steps)
     failing = [s.id for s in steps if s.check is not None and s.check.status == "fail"]
     assert failing and set(failing) <= set(out)
-    passing = [kind(i) for i in out if i not in failing]
+    passing = [(i.partition(".")[0], kind(i)) for i in out if i not in failing]
     assert len(passing) == len(set(passing))
     assert all("this check is not met" in out[i] for i in failing)
 
@@ -318,23 +387,46 @@ def test_slab_steel_is_told_apart_by_its_place() -> None:
     assert kind("slab.S1.analysis.end_B1+B2") == "analysis.end"
 
 
-def test_beam_wording_reused_for_slabs_keeps_its_check_only_word_for_word() -> None:
-    """Every slab text marked as checked is a beam text the founder has read."""
+def test_foundation_steps_are_told_apart_by_their_place() -> None:
+    assert kind("foundation.F1.pad.x.shear.v_vc") == "shear.v_vc"
+    assert kind("foundation.F1.pad.punching.v_vc") == "punching.v_vc"
+    assert kind("foundation.F1.combined.C1_punching.v_face") == "punching.v_face"
+    assert kind("foundation.F1.combined.shear_inner.v") == "shear.v"
+    assert kind("foundation.F1.combined.top_x.M") == "footing.top.M"
+    assert kind("foundation.F1.combined.top_x.as_prov") == "footing.as_prov"
+    assert kind("foundation.F4.interior.pad.x.as_prov") == "footing.as_prov"
+    assert kind("foundation.F4.boundary.sizing.sls1.q_max") == "sizing.q_max"
+    assert kind("foundation.F4.strap.sls1.R1") == "strap.R1"
+    assert kind("beam.F4.strap.flexure.strap_bottom.As") == "flexure.As"
+    assert kind("beam.F4.strap.shear.strap.V") == "shear.strap_V"  # not at a support's centre
+
+
+@pytest.mark.parametrize("element", ["slab", "foundation"])
+def test_reused_beam_wording_keeps_its_check_only_word_for_word(element: str) -> None:
+    """Every slab or footing text marked as checked is a beam text the founder has read."""
     read = {(t.why, t.result) for t in LIBRARIES["beam"]["BS8110"].values() if CHECKED in t.source}
-    marked = [t for t in LIBRARIES["slab"]["BS8110"].values() if CHECKED in t.source]
+    marked = [t for t in LIBRARIES[element]["BS8110"].values() if CHECKED in t.source]
     assert marked and all((t.why, t.result) in read for t in marked)
-    assert not [t for t in LIBRARIES["slab"]["EC2"].values() if CHECKED in t.source]
+    assert not [t for t in LIBRARIES[element]["EC2"].values() if CHECKED in t.source]
 
 
 @pytest.mark.parametrize("code", CODES)
 @pytest.mark.parametrize(
-    ("element", "name"), [("beam", "B1"), ("slab", "grid S1"), ("slab", "cantilever S1")]
+    ("element", "name"),
+    [
+        ("beam", "B1"),
+        ("slab", "grid S1"),
+        ("slab", "cantilever S1"),
+        ("foundation", "pad F1"),
+        ("foundation", "combined F1"),
+        ("foundation", "strap F4"),
+    ],
 )
 def test_snapshot_of_an_explained_element(element: str, name: str, code: str) -> None:
     steps = designed(element, code, False)[name]
     out = explain_steps(steps, code, steps)
     text = "".join(f"{s.id} | {s.title}\n  {out[s.id]}\n" for s in steps if s.id in out)
-    which = "beam" if element == "beam" else f"slab_{name.split()[0]}"
+    which = "beam" if element == "beam" else f"{element}_{name.split()[0]}"
     path = SNAPSHOTS / f"explained_{which}_{code}.txt"
     if UPDATE:
         path.parent.mkdir(exist_ok=True)
@@ -406,7 +498,7 @@ def document() -> str:
         "",
         "## Not explained yet",
         "",
-        "- Foundations (24d-2b); columns and the column take-down (24d-3).",
+        "- Columns and the column take-down (24d-3).",
     ]
     return "\n".join(lines) + "\n"
 

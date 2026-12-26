@@ -1,0 +1,28 @@
+foundation.F1.sizing.soil_note | Allowable bearing pressure
+  The allowable pressure comes from the soil investigation. The engine takes it as already allowing for ground water and for settlement, and it does not check settlement. The engineer must confirm both with the geotechnical report.
+foundation.F1.sizing.plan | Plan size
+  The engine takes the smallest plan size, in practical steps, that keeps the pressure on the soil within its limits. A size given by the engineer is checked but not changed.
+foundation.F1.sizing.sls1.q_max | Largest bearing pressure, Gk + Qk
+  The footing spreads the load of the building over the soil. The largest pressure under it must stay within what the soil can safely carry. The loads here are the real ones, without the safety factors used for the concrete; the moments from the columns keep theirs, which is on the safe side. Here 144.2 kN/m² is within the 150.0 kN/m² allowed. It uses 96 % of the allowed value.
+foundation.F1.sizing.sls1.q_min | Smallest corner pressure, Gk + Qk (no tension)
+  If one side of the footing lifted off the soil, the rest would have to carry more. The smallest pressure must therefore not fall below zero. Here 102.0 kN/m² meets the 0.0 kN/m² needed.
+foundation.F1.pad.x.d | Effective depth, bars along x (outer layer, longer side)
+  The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is 244 mm.
+foundation.F1.pad.x.M | Moment at the column face, bars along x (Nmax)
+  The soil pushes up on the part of the footing that stands out beyond the column or wall and bends it like a cantilever turned upside down. This moment sets the bottom bars. Here it is 54.6 kN·m.
+foundation.F1.flexure.x.As | Tension reinforcement required
+  The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of 54.6 kN·m needs 542 mm² of tension steel.
+foundation.F1.pad.x.as_prov | Steel provided
+  The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum. The minimum rises with the tensile strength of the concrete, so that the bars can take over when the concrete first cracks. Here 855 mm² meets the 625 mm² needed.
+foundation.F1.pad.x.spacing_max | Bar spacing (2h ≤ 250 mm; Table 7.3N above h 200 mm)
+  Bars too far apart let wide cracks form between them. The harder the steel works under the long-term load, the closer the bars must be. Here 225 mm is within the 248 mm allowed. It uses 91 % of the allowed value.
+foundation.F1.pad.x.utilisation | Flexural utilisation
+  This compares the tension steel the moment needs with the steel provided. Here 0.634 is within the 1.000 allowed.
+foundation.F1.pad.x.shear.v_ed | Full-width shear at d from the face (Nmax): VEd ≤ VRd,c
+  A footing has no links, so the concrete must carry all of the shear on its own. This checks a straight cut across the whole footing, a little way from the column or wall. Here 101.7 kN is within the 209.1 kN allowed. It uses 49 % of the allowed value.
+foundation.F1.pad.punching.v_face | Shear at the column face: vEd,0 ≤ vRd,max
+  The shear stress is highest right at the faces of the column, where the concrete could crush. The code caps it there. Here 1.49 N/mm² is within the 4.22 N/mm² allowed. It uses 35 % of the allowed value.
+foundation.F1.pad.punching.v_rd | Punching resistance: vEd ≤ vRd,c 2d/a
+  The column could push a block of concrete out through the bottom of the footing. The shear is therefore checked on a line drawn around the column, some distance from its faces, where the concrete must carry it without links. A moment in the column makes this shear uneven, and an allowance is made for it. The engine tries several such lines and prints the worst. Here 0.38 N/mm² is within the 0.81 N/mm² allowed. It uses 47 % of the allowed value.
+foundation.F1.detailing.starters_C1 | Starter bar anchorage, C1
+  The bars that start in the footing and carry on into the column must go deep enough for the concrete to grip them. A footing too thin for that has to be made thicker. Here 306 mm meets the 160 mm needed.

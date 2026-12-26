@@ -198,13 +198,85 @@ is added from its status ("Here 10.0 is within the 23.0 allowed."). **Source**:
 | loads.tip | A load along the free edge, such as a parapet, acts at the full length of the cantilever, so it bends the slab more than the same load placed near the support. Here it is {value}. | – | engine |
 | shear.VEd | A slab has no links, so the concrete must carry all of the shear on its own. How much it can carry depends on the tension steel, the depth of the slab and the concrete grade. | k, rho_l, c_rd_c, v_min, v_rd_c | VERIFY |
 
+## Foundation, BS8110
+
+29 paragraphs, 4 with wording to VERIFY.
+
+| Step | Text | Also speaks for | Source |
+|---|---|---|---|
+| detailing.starters | The bars that start in the footing and carry on into the column must go deep enough for the concrete to grip them. A footing too thin for that has to be made thicker. | – | VERIFY |
+| flexure.As | The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of {M} needs {value} of tension steel. | M, fyd, b, K, compression_steel, z_calc, z, x, Mf, neutral_axis, beta_f | checked by reviewer, 2026-12-26 |
+| footing.M | The soil pushes up on the part of the footing that stands out beyond the column or wall and bends it like a cantilever turned upside down. This moment sets the bottom bars. Here it is {value}. | – | docs/verification/bs8110-tables.md (cl. 3.11.2.2) |
+| footing.as_prov | The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum, which guards against a sudden failure when the concrete first cracks. | as_min, bars | checked by reviewer, 2026-12-26 |
+| footing.d | The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is {value}. | lx | engine |
+| footing.lc | Where the footing stands out far beyond the column, more of the bars are placed near the column, where the bending is greatest, and fewer outside. Here the bars are {value}. | – | docs/verification/bs8110-tables.md (cl. 3.11.3.2) |
+| footing.shear | The shear is checked a little way out from the column or wall. Here that place lies outside the footing, so there is nothing to check. | – | engine |
+| footing.top.M | Between the two columns the soil bends the footing the other way, so its top is stretched and needs bars. Here the moment is {value}. | – | engine |
+| footing.utilisation | This compares the tension steel the moment needs with the steel provided. | – | engine |
+| punching.v | The same cap on the shear stress applies on the line around the column that is used for the next check. | V | VERIFY |
+| punching.v_face | The shear stress is highest right at the faces of the column, where the concrete could crush. The code caps it there. | veff_face | docs/verification/bs8110-tables.md (cl. 3.7.7.2, 3.7.6.4) |
+| punching.v_vc | The column could push a block of concrete out through the bottom of the footing. The shear is therefore checked on a line drawn around the column, some distance from its faces, where the concrete must carry it without links. A moment in the column makes this shear uneven, and an allowance is made for it. | u, perimeter, veff, rho, depth_factor, fcu_factor, vc | docs/verification/bs8110-tables.md (cl. 3.7.7, 3.7.6) |
+| shear.v | The code caps the average shear stress, whatever the reinforcement, so that the concrete does not crush. | V | VERIFY |
+| shear.v_vc | A footing has no links, so the concrete must carry all of the shear on its own. This checks a straight cut across the whole footing, a little way from the column or wall. | rho, depth_factor, fcu_factor, vc | docs/verification/bs8110-tables.md (cl. 3.11.3.4) |
+| sizing.min_width | A strip is made wider than its wall by a practical least amount on each side, so that it can be built and can spread the load. | – | engine |
+| sizing.plan | The engine takes the smallest plan size, in practical steps, that keeps the pressure on the soil within its limits. A size given by the engineer is checked but not changed. | – | engine |
+| sizing.q_max | The footing spreads the load of the building over the soil. The largest pressure under it must stay within what the soil can safely carry. The loads here are the real ones, without the safety factors used for the concrete; the moments from the columns keep theirs, which is on the safe side. | moments, w, P | VERIFY |
+| sizing.q_min | If one side of the footing lifted off the soil, the rest would have to carry more. The smallest pressure must therefore not fall below zero. | – | engine |
+| sizing.resultant | The footing is placed so that its middle lies under the combined force of the two columns, which makes the pressure on the soil as even as it can be. Here that point is {value} from the centre of the first column. | e | engine |
+| sizing.soil_note | The allowable pressure comes from the soil investigation. The engine takes it as already allowing for ground water and for settlement, and it does not check settlement. The engineer must confirm both with the geotechnical report. | soil | engine |
+| strap.M | Between the two columns the top of the strap is stretched. This moment sets its top bars. Here the largest is {value}. | – | engine |
+| strap.R1 | The boundary column stands off the middle of its footing, so the soil under that footing must push up with more than the load of the column. Here it pushes with {value}. | – | engine |
+| strap.V | This is the largest shear in the strap, taken from the face of the column. It sets the links. Here it is {value}. | strap_V | engine |
+| strap.assumptions | The boundary column stands at the edge of its footing and would tip it over. The strap is a stiff beam that ties it to the footing of the next column and holds it level. The beam itself is taken as not resting on the soil. | geometry | engine |
+| strap.bottom_bars | The bottom of the strap is stretched very little, so its bars may be set by something other than that moment: the bars needed to help the concrete in compression, the least steel of the code, or the bars that hold the links. The largest of these is provided. | M_sag | engine |
+| strap.gap | The two footings must stand clear of each other. If they come too close, one combined footing is the better choice. | – | engine |
+| strap.link_spacing_min | Links set too close together leave no room to place the concrete. | – | engine |
+| strap.side_bars | A deep strap can crack along its sides, away from the main bars, so it needs small bars there as well. | – | docs/verification/bs8110-tables.md (cl. 3.12.11.2.6) |
+| strap.stiffness | The strap must be stiff enough to make the two footings work together. The engine asks for it to be at least as deep as the boundary footing is thick. | – | engine |
+
+## Foundation, EC2
+
+27 paragraphs, 10 with wording to VERIFY.
+
+| Step | Text | Also speaks for | Source |
+|---|---|---|---|
+| detailing.starters | The bars that start in the footing and carry on into the column must go deep enough for the concrete to grip them. A footing too thin for that has to be made thicker. | – | VERIFY |
+| flexure.As | The moment is carried by compression in the concrete on one side and tension in the bars on the other, a lever arm apart. Dividing the moment by the lever arm gives the pull in the bars, and the design strength of the steel turns it into an area. Here a moment of {M} needs {value} of tension steel. | M, fyd, fcd, b, K_prime, K, compression_steel, z_calc, z, x, Mf, neutral_axis, MRf | VERIFY |
+| footing.M | The soil pushes up on the part of the footing that stands out beyond the column or wall and bends it like a cantilever turned upside down. This moment sets the bottom bars. Here it is {value}. | – | VERIFY |
+| footing.as_prov | The bars chosen must give at least the steel the design asks for: the larger of the steel for the moment and the code's minimum. The minimum rises with the tensile strength of the concrete, so that the bars can take over when the concrete first cracks. | as_min, bars | VERIFY |
+| footing.d | The effective depth is measured from the compressed face to the centre of the tension bars, not to the edge of the concrete. A larger effective depth needs less steel. Here it is {value}. | lx | engine |
+| footing.shear | The shear is checked a little way out from the column or wall. Here that place lies outside the footing, so there is nothing to check. | – | engine |
+| footing.spacing_max | Bars too far apart let wide cracks form between them. The harder the steel works under the long-term load, the closer the bars must be. | quasi_permanent_ratio | VERIFY |
+| footing.top.M | Between the two columns the soil bends the footing the other way, so its top is stretched and needs bars. Here the moment is {value}. | – | engine |
+| footing.utilisation | This compares the tension steel the moment needs with the steel provided. | – | engine |
+| punching.v_face | The shear stress is highest right at the faces of the column, where the concrete could crush. The code caps it there. | – | VERIFY |
+| punching.v_rd | The column could push a block of concrete out through the bottom of the footing. The shear is therefore checked on a line drawn around the column, some distance from its faces, where the concrete must carry it without links. A moment in the column makes this shear uneven, and an allowance is made for it. The engine tries several such lines and prints the worst. | perimeter, v_ed | VERIFY |
+| shear.v_ed | A footing has no links, so the concrete must carry all of the shear on its own. This checks a straight cut across the whole footing, a little way from the column or wall. | k, rho_l, c_rd_c, v_min, v_rd_c | VERIFY |
+| sizing.min_width | A strip is made wider than its wall by a practical least amount on each side, so that it can be built and can spread the load. | – | engine |
+| sizing.plan | The engine takes the smallest plan size, in practical steps, that keeps the pressure on the soil within its limits. A size given by the engineer is checked but not changed. | – | engine |
+| sizing.q_max | The footing spreads the load of the building over the soil. The largest pressure under it must stay within what the soil can safely carry. The loads here are the real ones, without the safety factors used for the concrete; the moments from the columns keep theirs, which is on the safe side. | moments, w, P | VERIFY |
+| sizing.q_min | If one side of the footing lifted off the soil, the rest would have to carry more. The smallest pressure must therefore not fall below zero. | – | engine |
+| sizing.resultant | The footing is placed so that its middle lies under the combined force of the two columns, which makes the pressure on the soil as even as it can be. Here that point is {value} from the centre of the first column. | e | engine |
+| sizing.soil_note | The allowable pressure comes from the soil investigation. The engine takes it as already allowing for ground water and for settlement, and it does not check settlement. The engineer must confirm both with the geotechnical report. | soil | engine |
+| strap.M | Between the two columns the top of the strap is stretched. This moment sets its top bars. Here the largest is {value}. | – | engine |
+| strap.R1 | The boundary column stands off the middle of its footing, so the soil under that footing must push up with more than the load of the column. Here it pushes with {value}. | – | engine |
+| strap.V | This is the largest shear in the strap, taken from the face of the column. It sets the links. Here it is {value}. | strap_V | engine |
+| strap.assumptions | The boundary column stands at the edge of its footing and would tip it over. The strap is a stiff beam that ties it to the footing of the next column and holds it level. The beam itself is taken as not resting on the soil. | geometry | engine |
+| strap.bottom_bars | The bottom of the strap is stretched very little, so its bars may be set by something other than that moment: the bars needed to help the concrete in compression, the least steel of the code, or the bars that hold the links. The largest of these is provided. | M_sag | engine |
+| strap.gap | The two footings must stand clear of each other. If they come too close, one combined footing is the better choice. | – | engine |
+| strap.link_spacing_min | Links set too close together leave no room to place the concrete. | – | engine |
+| strap.side_bars | A deep strap can crack along its sides, away from the main bars, so it needs small bars there as well. | – | VERIFY |
+| strap.stiffness | The strap must be stiff enough to make the two footings work together. The engine asks for it to be at least as deep as the boundary footing is thick. | – | engine |
+
 ## Steps without a paragraph (their own text says it)
 
 - `geometry.smaller_section`: which of two beam sizes the support is designed for
 - `detailing.top_bars_not_used`: the engineer's top bars have no hogging to resist
 - `detailing.x_not_used`: whose bar choice was used where two beams meet
 - `detailing.corners`: corners of a simply supported panel are assumed free to lift
+- `sizing.governing`: which wall's load governs a strip under several walls
+- `sizing.refused`: why a footing could not be designed (its title is the reason)
 
 ## Not explained yet
 
-- Foundations (24d-2b); columns and the column take-down (24d-3).
+- Columns and the column take-down (24d-3).

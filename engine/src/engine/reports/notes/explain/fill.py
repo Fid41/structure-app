@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from engine.calc_trace.display import format_fixed
 from engine.calc_trace.schemas import CalcStepModel, CheckModel
 from engine.reports.grouping import group_steps
-from engine.reports.notes.explain import beam_bs8110, beam_ec2, beam_shared, slab
+from engine.reports.notes.explain import beam_bs8110, beam_ec2, beam_shared, foundation, slab
 from engine.reports.notes.explain.template import Library, Template, for_code
 from engine.reports.sheet_content import ANALYSIS_GROUP, governing_locations, raw_location
 
@@ -24,6 +24,10 @@ LIBRARIES: dict[str, dict[str, Library]] = {
     "slab": {
         "BS8110": for_code({**slab.SHARED, **slab.BS8110}, "BS8110"),
         "EC2": for_code({**slab.SHARED, **slab.EC2}, "EC2"),
+    },
+    "foundation": {
+        "BS8110": for_code({**foundation.SHARED, **foundation.BS8110}, "BS8110"),
+        "EC2": for_code({**foundation.SHARED, **foundation.EC2}, "EC2"),
     },
 }
 _PLACE = re.compile(r"\{(\w+)\}")
@@ -46,6 +50,12 @@ def kind(step_id: str) -> str:
     element, _, group, *rest = step_id.split(".")
     if element == "slab":
         return f"{group}.{_slab_key(rest)}"
+    if element == "foundation":
+        return _foundation_kind([group, *rest])
+    if group == "strap":  # "beam.F4.strap.flexure.…": a strap beam, explained as a beam; its
+        group, *rest = rest  # shear is taken at the column face ("strap.V"), not at a support
+        if group == "shear" and rest[-1] == "V":
+            return "shear.strap_V"
     if rest[0] == "assumption":
         return f"{group}.assumption.{rest[1]}"
     if group == "loads":
@@ -71,6 +81,26 @@ def _slab_key(rest: Sequence[str]) -> str:
     return f"top.{last}" if first.endswith("_top") else last
 
 
+def _foundation_kind(path: Sequence[str]) -> str:
+    """A strap footing's two pads are footings like any other. Shear across the footing and
+    punching around the column are told apart."""
+    if path[0] in ("boundary", "interior"):
+        path = path[1:]
+    form, last = path[0], path[-1]
+    if form in ("sizing", "flexure"):
+        return f"{form}.{last}"
+    if form == "detailing":
+        return f"detailing.{last.partition('_')[0]}"
+    if form == "strap":
+        return f"strap.{last}"
+    where = path[1:-1]
+    if any("punching" in x for x in where):
+        return f"punching.{last}"
+    if any(x.startswith("shear") for x in where):
+        return f"shear.{last}"
+    return f"footing.top.{last}" if last == "M" and "top_x" in where else f"footing.{last}"
+
+
 def template_for(step_id: str, code: str) -> Template | None:
     library = LIBRARIES.get(step_id.split(".")[0], {}).get(code, {})
     return library.get(kind(step_id))
@@ -84,11 +114,11 @@ def explain_steps(
     by_id = {s.id: s for s in steps}
     checks = [(name, s) for name, s in group_steps(steps) if name != ANALYSIS_GROUP]
     governing = {name: where for name, (where, _) in governing_locations(checks).items()}
-    chosen: dict[str, CalcStepModel] = {}
+    chosen: dict[tuple[str, str], CalcStepModel] = {}
     for s in printed:
         if template_for(s.id, code) is None:
             continue
-        name, here = kind(s.id), raw_location(s)
+        name, here = (s.id.partition(".")[0], kind(s.id)), raw_location(s)
         first = chosen.setdefault(name, s)
         if here == governing.get(s.group) and raw_location(first) != here:
             chosen[name] = s
