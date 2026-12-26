@@ -214,6 +214,11 @@ Done when: the "Check when done" list of spec 28 is met.
 **6.6 Drawings to DXF** (pulled forward from v1.1, founder)
 Done when: the same drawing scenes export to DXF at 1:1 in mm with layers S-OUTLINE, S-BARS, S-DIMENSIONS, S-TEXT, S-LEADERS, S-GRID and architectural ticks on dimensions.
 
+**29a–29d 3D load path viewer** (spec 29, founder 2026-12-26)
+Done when: the "Check when done" list of spec 29 is met.
+Steps: **29a** engine data (`GET /results/load-path`, beam service deflections); **29b** second window and arrows; **29c** diagrams and deflected shape; **29d** trace and storey stepping. The steps keep the spec's own numbers because 7.x is Phase 7 below.
+Order (founder, 2026-12-26): starts only after spec 24 is finished (24e); then specs 16 (wind), 21 (walls) and 27 (packaging) follow it.
+
 ---
 
 ## Phase 7: Hardening and release
