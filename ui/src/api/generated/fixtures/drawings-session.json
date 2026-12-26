@@ -19927,38 +19927,38 @@
                 "line": [
                   [
                     1.15,
-                    28.17
+                    27.67
                   ],
                   [
                     5.65,
-                    28.17
+                    27.67
                   ]
                 ],
                 "ticks": [
                   [
                     [
                       1.15,
-                      29.17
+                      28.67
                     ],
                     [
                       1.15,
-                      27.17
+                      26.67
                     ]
                   ],
                   [
                     [
                       5.65,
-                      29.17
+                      28.67
                     ],
                     [
                       5.65,
-                      27.17
+                      26.67
                     ]
                   ]
                 ],
                 "text_at": [
-                  3.4,
-                  29.67
+                  8.32,
+                  29.17
                 ],
                 "text_angle_deg": 0.0,
                 "text_width_mm": 3.74,
@@ -72532,7 +72532,7 @@
             "bounds": [
               -1.82,
               -42.5,
-              28.57,
+              30.35,
               29.0
             ],
             "items": [
@@ -72624,11 +72624,11 @@
                 "layer": "text",
                 "text": "C1",
                 "at": [
-                  0.0,
+                  2.0,
                   -8.75
                 ],
                 "height_mm": 2.5,
-                "anchor": "middle",
+                "anchor": "start",
                 "angle_deg": 0.0,
                 "width_mm": 2.84,
                 "ascent_mm": 2.42,
@@ -72699,11 +72699,11 @@
                 "layer": "text",
                 "text": "C2",
                 "at": [
-                  25.0,
+                  27.0,
                   -8.75
                 ],
                 "height_mm": 2.5,
-                "anchor": "middle",
+                "anchor": "start",
                 "angle_deg": 0.0,
                 "width_mm": 3.35,
                 "ascent_mm": 2.42,
@@ -74654,7 +74654,7 @@
       "route": "/api/v1/results/drawings/beam%3AB1/dxf",
       "body": null,
       "status": 200,
-      "response": "application/dxf: 33931 bytes"
+      "response": "application/dxf: 33970 bytes"
     },
     {
       "name": "print-check",
@@ -78490,7 +78490,7 @@
         "paper": "A3"
       },
       "status": 200,
-      "response": "application/pdf: 28161 bytes"
+      "response": "application/pdf: 28147 bytes"
     },
     {
       "name": "print-zip",
@@ -78505,7 +78505,7 @@
         ]
       },
       "status": 200,
-      "response": "application/zip: 27616 bytes"
+      "response": "application/zip: 27656 bytes"
     },
     {
       "name": "deepen-b1",
@@ -82191,7 +82191,7 @@
             "bounds": [
               -1.82,
               -43.0,
-              28.57,
+              30.35,
               29.0
             ],
             "items": [
@@ -82283,11 +82283,11 @@
                 "layer": "text",
                 "text": "C1",
                 "at": [
-                  0.0,
+                  2.0,
                   -9.25
                 ],
                 "height_mm": 2.5,
-                "anchor": "middle",
+                "anchor": "start",
                 "angle_deg": 0.0,
                 "width_mm": 2.84,
                 "ascent_mm": 2.42,
@@ -82358,11 +82358,11 @@
                 "layer": "text",
                 "text": "C2",
                 "at": [
-                  25.0,
+                  27.0,
                   -9.25
                 ],
                 "height_mm": 2.5,
-                "anchor": "middle",
+                "anchor": "start",
                 "angle_deg": 0.0,
                 "width_mm": 3.35,
                 "ascent_mm": 2.42,
@@ -90675,7 +90675,7 @@
             "bounds": [
               -1.83,
               -42.5,
-              28.87,
+              30.44,
               29.0
             ],
             "items": [
@@ -90767,11 +90767,11 @@
                 "layer": "text",
                 "text": "C3",
                 "at": [
-                  0.0,
+                  2.0,
                   -8.75
                 ],
                 "height_mm": 2.5,
-                "anchor": "middle",
+                "anchor": "start",
                 "angle_deg": 0.0,
                 "width_mm": 3.37,
                 "ascent_mm": 2.42,
@@ -90842,11 +90842,11 @@
                 "layer": "text",
                 "text": "C4",
                 "at": [
-                  25.0,
+                  27.0,
                   -8.75
                 ],
                 "height_mm": 2.5,
-                "anchor": "middle",
+                "anchor": "start",
                 "angle_deg": 0.0,
                 "width_mm": 3.44,
                 "ascent_mm": 2.42,

@@ -11,9 +11,10 @@ bar drawn at a default origin (founder).
 """
 
 import copy
+import itertools
 import math
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from engine.codes.base import DesignCode
 from engine.design.beam_designer import code_inputs
@@ -60,6 +61,9 @@ RANGE_OTHERS = (0.08, 0.75, 0.25, 0.5, 0.85, 0.15)  # where else a range line ma
 BAR_OTHERS = (-0.1, 0.1, -0.2, 0.2, 0.35)  # where else a typical bar may lie on its band
 LEADER_FROM_mm = 3.0  # a label further than this from its bar gets a leader
 MAX_MARK_ONLY = 3  # more mark-only labels than this: 1:50 recommended (founder)
+FIGURE_OFFSETS_mm = tuple(s * n / 2 for n in range(2, 13) for s in (1, -1))  # line off its bar
+FIGURE_BEYOND_mm = (0.8, 2.0, 3.0)  # a figure past the end of its dimension line
+FIGURE_GAP_mm = 0.1  # clear paper round a moved figure
 TORSION_NOTE = "Torsion reinforcement at all discontinuous corners as typical detail."
 _RINGS_mm = (1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 40.0, 55.0, 75.0, 100.0, 130.0, 170.0)
 
@@ -148,6 +152,25 @@ class _Label:
     short: str = ""  # mark and layer only ("S07 B1"), when the full label finds no room
 
 
+def _figure_places(item: Dimension) -> list[Dimension]:
+    """Where a zone's figure may go, the least moved first."""
+    length = math.dist(*item.line())
+    width = text_width_mm(item.text, item.height_mm)
+    ends = [(length + width) / 2 + gap for gap in FIGURE_BEYOND_mm]
+    if length > width:
+        ends.append((length - width) / 2)  # still over its line, at one end
+    alongs = [0.0, *(sign * end for end in ends for sign in (1, -1))]
+    places = sorted(
+        itertools.product(FIGURE_OFFSETS_mm, alongs), key=lambda p: abs(p[0]) + abs(p[1]) / 2
+    )
+    return [replace(item, offset_mm=offset, along_mm=along) for offset, along in places]
+
+
+def _figure_clear(board: Board, item: Dimension, gap_mm: float) -> bool:
+    lines = (item.line(), *item.ticks())
+    return board.clear(item.text_box(), gap_mm=gap_mm) and not any(map(board.crosses_area, lines))
+
+
 class _Floor:
     def __init__(
         self,
@@ -209,6 +232,7 @@ class _Floor:
             self._runs(slabs)
         for label in self.labels:
             self._place(label)
+        self._clear_figures()
         cover = self.project.settings.covers.slab_mm
         m = code_inputs(self.project, self.code).section_materials()
         notes: tuple[str, ...] = (
@@ -355,6 +379,27 @@ class _Floor:
         if run.x_start_mm < -face:
             text = f"{-face - run.x_start_mm:.0f}"
             self._put(Dimension(f"dim:{key}:near", at(run.x_start_mm), at(-face), 1.5, text))
+
+    def _clear_figures(self) -> None:
+        """Each zone figure on a line or a text (short zones, small scales) moves to the nearest
+        clear place: along its dimension line or just beyond an end, the line closer to or
+        further from the bar. Figures already clear stay; so does one without a clear place."""
+        board, struck = Board(), []
+        for item in self.items:
+            if not isinstance(item, Dimension):
+                board.add(item)
+        for n, item in enumerate(self.items):
+            if not isinstance(item, Dimension):
+                continue
+            if _figure_clear(board, item, 0.0):
+                board.add(item)
+            else:
+                struck.append((n, item))
+        for n, item in struck:
+            places = _figure_places(item)
+            clear = next((m for m in places if _figure_clear(board, m, FIGURE_GAP_mm)), item)
+            self.items[n] = clear
+            board.add(clear)
 
     def _place(self, label: _Label) -> None:
         """The label never refuses the plan: `place_label`'s chain (full, mark only, longer

@@ -87,6 +87,9 @@ def beam_drawings(project: Project, code: DesignCode) -> tuple[Drawing, ...]:
     )
 
 
+NAME_CLEAR_mm = 0.5  # clear paper between a support's name and the sides of its stub
+
+
 def beam_builders(project: Project, code: DesignCode, marks: BarMarks) -> list[DrawingBuilder]:
     """Designed lines grouped; a line with a member it cannot draw is listed on its own with
     the reason (founder: the rest still open, with provisional marks)."""
@@ -327,8 +330,11 @@ class _Beam:
             outline = (*bottom, *top)
             items.append(Polyline(f"support:{label}", "outline", outline, closed=True))
             name = p.holder.element_id or label
-            inside = (y0 - h_max * k) / 2 - LABEL_HEIGHT_mm / 2  # in the stub below the beam
-            items.append(Text(f"support-name:{label}", name, (x, inside), anchor="middle"))
+            mid = (y0 - h_max * k) / 2 - LABEL_HEIGHT_mm / 2  # half way down the stub
+            text = Text(f"support-name:{label}", name, (x, mid), anchor="middle")
+            if text.width_mm + 2 * NAME_CLEAR_mm > w:  # a narrow stub: beside it
+                text = replace(text, at=(x + w / 2 + NAME_CLEAR_mm, mid), anchor="start")
+            items.append(text)
         top_labels: list[tuple[_Run, float, Point]] = []
         bottom_labels: list[tuple[_Run, float, Point]] = []
         for item in self.bars:

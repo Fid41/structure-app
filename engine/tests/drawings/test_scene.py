@@ -3,8 +3,19 @@ figure boxes, and the clash check every drawing test relies on."""
 
 import pytest
 
+from engine.drawings.edits import edited
 from engine.drawings.placement import Board
-from engine.drawings.scene import Dimension, Leader, Polyline, Text, View, clashes, segment_hits_box
+from engine.drawings.scene import (
+    Dimension,
+    Drawing,
+    Leader,
+    Polyline,
+    Text,
+    View,
+    clashes,
+    segment_hits_box,
+)
+from engine.model.drawing_edits import DimensionMove, DrawingEdit
 
 
 def test_segment_hits_box() -> None:
@@ -78,3 +89,15 @@ def test_break_line_zig_zags_in_its_middle() -> None:
     assert all(5.0 <= x <= 7.0 for x in xs[1:-1])  # in the middle
     short = break_line((0.0, 0.0), (0.0, 2.0))  # a narrow stub: the zig stays inside it
     assert max(abs(p[0]) for p in short) == pytest.approx(0.5)
+
+
+def test_an_engineers_move_adds_to_a_figure_the_engine_moved() -> None:
+    """A move is the total from the engine's own position, along the line as across it."""
+    figure = Dimension("dim:a", (0.0, 0.0), (10.0, 0.0), 1.5, "1000", along_mm=7.0)
+    view = View("plan", "Plan", 100, (figure,))
+    drawing = Drawing("slab:L1", "slab", "S", ("S",), (), (view,), ())
+    move = DimensionMove(item_id="dim:a", offset_mm=2.0, along_mm=-3.0)
+    out = edited(drawing, DrawingEdit(drawing_id="slab:L1", dimensions=(move,)), None)
+    moved = out.view("plan").items[0]
+    assert isinstance(moved, Dimension) and moved.moved
+    assert (moved.offset_mm, moved.along_mm) == (3.5, 4.0)

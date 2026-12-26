@@ -78,7 +78,10 @@ def edited(
             elif isinstance(item, Dimension) and item.id in dims:
                 d = dims[item.id]
                 item = replace(
-                    item, offset_mm=item.offset_mm + d.offset_mm, along_mm=d.along_mm, moved=True
+                    item,
+                    offset_mm=item.offset_mm + d.offset_mm,
+                    along_mm=item.along_mm + d.along_mm,
+                    moved=True,
                 )
             elif isinstance(item, Leader) and item.id in {leader_of(i) for i in labels}:
                 m = next(labels[i] for i in labels if leader_of(i) == item.id)

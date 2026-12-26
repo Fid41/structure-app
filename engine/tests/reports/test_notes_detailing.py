@@ -20,6 +20,7 @@ from engine.reports.bbs_sheet import COLUMNS, PROVISIONAL_MARKS, row_cells, tota
 from engine.reports.fonts import SANS, SANS_BOLD, register_fonts
 from engine.reports.notes import Entry, build_notes, detailing
 from engine.reports.notes.detailing import (
+    VIEW_BOX_mm,
     ViewFlowable,
     book_drawing,
     column_widths,
@@ -81,7 +82,7 @@ def test_views_are_laid_out_again_at_the_book_scale(
     part_f = part_f[part_f.index("f. Detailing") : part_f.index("g. Bar schedule")]
     assert "Elevation – 1:100 (1:50 on drawing S-B-01)" in part_f
     for view, before in zip(drawing.views, drawn.views, strict=True):
-        assert view.scale >= before.scale and fit(view) >= 1
+        assert view.scale >= before.scale and fit(view, VIEW_BOX_mm) >= 1
         assert f"{view.title} – 1:{view.scale} (1:{before.scale} on drawing S-B-01)" in part_f
         x0, y0, x1, y1 = view.bounds()
         w, h = ViewFlowable(view).wrap(0, 0)
@@ -138,6 +139,26 @@ def test_a_view_no_standard_scale_fits_says_it_is_not_to_scale(
     caption, printed = first._content
     assert caption.text.endswith("reduced, not to scale (1:50 on drawing S-B-01)")
     assert max(printed.size_mm) == pytest.approx(15.0)
+
+
+def test_the_slab_plan_takes_a_landscape_page_at_its_drawn_scale(
+    run: tuple[Project, dict[str, StoredTrace]], book: bytes
+) -> None:
+    """203 mm wide at 1:100: too wide for a portrait page (1:200), so the plan has a landscape
+    page of its own with the part's title; what follows is portrait again. The beam, column
+    and footing views stay portrait."""
+    pages = list(PdfReader(BytesIO(book)).pages)
+    caption = "Plan – 1:100 (1:100 on drawing S-S-01)"
+    i = next(n for n, p in enumerate(pages) if caption in p.extract_text())
+    text = pages[i].extract_text()
+    assert "f. Detailing" in text and "20Y10-S01-300 B1" in text
+    assert pages[i].mediabox.width > pages[i].mediabox.height
+    after = pages[i + 1]
+    assert after.mediabox.width < after.mediabox.height
+    assert "g. Bar schedule extract" in after.extract_text()
+    for page in pages:
+        if "f. Detailing" in page.extract_text() and page is not pages[i]:
+            assert page.mediabox.width < page.mediabox.height
 
 
 def test_schedule_columns_wrap_at_spaces_only(

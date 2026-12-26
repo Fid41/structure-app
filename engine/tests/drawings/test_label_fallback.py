@@ -11,6 +11,7 @@ the client and engineer names blanked. Its slab plans refused with "no room for 
 
 import gzip
 import itertools
+import math
 import random
 import re
 from pathlib import Path
@@ -28,7 +29,7 @@ from engine.detailing.slab_runs import storey_slab_runs
 from engine.drawings import beam, column, foundation, slab
 from engine.drawings.catalog import DrawingCatalog
 from engine.drawings.placement import LEADER_CAP_mm, mark_only, place_label
-from engine.drawings.scene import Drawing, Leader, Refused, Text, clashes
+from engine.drawings.scene import Dimension, Drawing, Leader, Refused, Text, clashes
 from engine.loads import commands as load_cmd
 from engine.model import commands as cmd
 from engine.model.commands import PlanPoint
@@ -289,3 +290,18 @@ def _is_label(item: Text) -> bool:
 def _length(leader: Leader) -> float:
     (x0, y0), (x1, y1) = leader.points[0], leader.points[-1]
     return float(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5)
+
+
+def test_zone_figures_keep_off_the_lines_on_the_founders_plans(crowded: Project) -> None:
+    """At 1:100 45 to 48 of the 60 zone figures of each plan sat on a bar, a beam or a text;
+    they now move to the nearest clear place. The few with none stay (a fifth at most)."""
+    catalog = DrawingCatalog(crowded)
+    plans = [h.id for h in catalog.heads if h.kind == "slab" and not h.reason]
+    assert len(plans) == 3
+    for plan in plans:
+        view = catalog.drawing(plan, {"plan": 100}).view("plan")
+        figures = [i for i in view.items if isinstance(i, Dimension)]
+        struck = {i for pair in clashes(view) for i in pair} & {f.id for f in figures}
+        assert len(figures) == 60 and len(struck) <= 12, (plan, len(struck))
+        for f in figures:  # the figured length is untouched, only where it stands
+            assert math.dist(f.start, f.end) * 100 == pytest.approx(float(f.text), abs=0.51)

@@ -310,6 +310,7 @@ def build_notes(
         *_contents(),
     ]
     parts: list[list[Flowable]] = []  # each starts on a new page
+    landscape_body = PAGE_WIDTH - 2 * MARGIN - FOOTER_HEIGHT - _header_height(header) - HEADER_GAP
     if "overrides" in modules and project.overrides:
         parts.append(overrides_page(project))
     if "basis" in modules:
@@ -347,8 +348,7 @@ def build_notes(
             key = key_plan(project, element, typical)
             after = [
                 Spacer(0, 3 * mm),
-                para("f. Detailing", SANS_BOLD, 10),
-                *detailing_part(project, catalog, element),
+                *detailing_part(project, catalog, element, landscape_body / mm),
                 para("g. Bar schedule extract", SANS_BOLD, 10),
                 *schedule_part(schedule, element),
             ]
@@ -382,7 +382,6 @@ def build_notes(
             0,
         ),
     }
-    landscape_body = PAGE_WIDTH - 2 * MARGIN - FOOTER_HEIGHT - _header_height(header) - HEADER_GAP
     landscape = Frame(
         MARGIN, MARGIN + FOOTER_HEIGHT, PAGE_HEIGHT - 2 * MARGIN, landscape_body, 0, 0, 0, 0
     )

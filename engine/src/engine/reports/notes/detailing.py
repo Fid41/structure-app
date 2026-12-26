@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from reportlab.lib.units import mm
-from reportlab.platypus import Flowable, KeepTogether, Spacer, Table
+from reportlab.platypus import Flowable, KeepTogether, NextPageTemplate, PageBreak, Spacer, Table
 
 from engine.codes.base import DesignCode
 from engine.design.errors import DesignInputError
@@ -29,14 +29,27 @@ from engine.reports.drawing_pdf import draw_item
 from engine.reports.fonts import SANS, SANS_BOLD
 from engine.reports.notes.basis import word_width
 from engine.reports.notes.keep import lead_in
+from engine.reports.notes.layout import LANDSCAPE, PORTRAIT
 from engine.reports.notes.toc import heading
 from engine.reports.sheet_body import key_values
-from engine.reports.styles import CONTENT_WIDTH, FILL_HEAD, MUTED, RULE, para, table_style
+from engine.reports.styles import (
+    CONTENT_WIDTH,
+    FILL_HEAD,
+    MARGIN,
+    MUTED,
+    PAGE_HEIGHT,
+    RULE,
+    para,
+    table_style,
+)
 
 # Print scales a drawing view may be reduced to (1:n), never larger than drawn.
 PRINT_SCALES = (10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000)
 VIEW_BOX_mm = (CONTENT_WIDTH / mm, 180.0)
+TITLE_ROW_mm = 5.0  # part title, drawing and scale in one line above a landscape plan
+Box = tuple[float, float]
 TABLE_TEXT = 6.5
+PART_TITLE = "f. Detailing"
 
 
 @dataclass
@@ -79,22 +92,26 @@ def drawing_of(catalog: DrawingCatalog, element: Element) -> DrawingHead | None:
     return None
 
 
-def fit(view: View) -> float:
+def fit(view: View, box: Box) -> float:
     """How much of its laid out size the view may keep on the page (1 or more: it fits)."""
     x0, y0, x1, y1 = view.bounds()
-    return float(min(VIEW_BOX_mm[0] / (x1 - x0), VIEW_BOX_mm[1] / (y1 - y0)))
+    return float(min(box[0] / (x1 - x0), box[1] / (y1 - y0)))
 
 
-def book_drawing(catalog: DrawingCatalog, project: Project, drawn: Drawing) -> Drawing:
-    """The drawing with each view too large for the page laid out again (labels placed afresh,
-    texts at their normal height) at the largest standard scale at which it fits."""
+def book_drawing(
+    catalog: DrawingCatalog, project: Project, drawn: Drawing, box: Box | None = None
+) -> Drawing:
+    """The drawing with each view too large for `box` (a portrait page's) laid out again
+    (labels placed afresh, texts at their normal height) at the largest standard scale at
+    which it fits."""
+    box = box or VIEW_BOX_mm
     drawing = drawn
     scales = {v.id: v.scale for v in drawn.views}
     while True:
         smaller = {
             v.id: next(n for n in PRINT_SCALES if n > v.scale)
             for v in drawing.views
-            if fit(v) < 1 and v.scale < PRINT_SCALES[-1]
+            if fit(v, box) < 1 and v.scale < PRINT_SCALES[-1]
         }
         if not smaller:
             return drawing
@@ -102,30 +119,80 @@ def book_drawing(catalog: DrawingCatalog, project: Project, drawn: Drawing) -> D
         drawing, _, _ = shown(catalog, project, drawn.id, scales)
 
 
-def detailing_part(project: Project, catalog: DrawingCatalog, element: Element) -> list[Flowable]:
+def _landscape(
+    catalog: DrawingCatalog, project: Project, drawn: Drawing, upright: Drawing, height_mm: float
+) -> Drawing | None:
+    """A slab plan laid out for a landscape page, where that allows a larger scale than the
+    portrait page (as the storey plans choose; a tie stays portrait)."""
+    if drawn.kind != "slab":
+        return None
+    box = ((PAGE_HEIGHT - 2 * MARGIN) / mm, height_mm - TITLE_ROW_mm)
+    turned = book_drawing(catalog, project, drawn, box)
+    view, other = turned.views[0], upright.views[0]
+    return turned if fit(view, box) >= 1 and view.scale < other.scale else None
+
+
+def _landscape_plan(view: View, drawn: Drawing, number: str) -> list[Flowable]:
+    """The plan on a landscape page of its own, its titles in one line above it."""
+    caption = f"{view.title} – 1:{view.scale} (1:{drawn.view(view.id).scale} on drawing {number})"
+    titles = [
+        para(PART_TITLE, SANS_BOLD, 10),
+        para(f"Drawing {number}: {drawn.title}", SANS, 8.5, MUTED),
+        para(caption, SANS_BOLD, 8.5),
+    ]
+    width = PAGE_HEIGHT - 2 * MARGIN
+    row = Table([titles], colWidths=[28 * mm, width - 113 * mm, 85 * mm], hAlign="LEFT")
+    flat = [(f"{side}PADDING", (0, 0), (-1, -1), 0) for side in ("LEFT", "TOP", "BOTTOM")]
+    row.setStyle(table_style([*flat, ("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
+    return [
+        NextPageTemplate(LANDSCAPE),
+        PageBreak(),
+        KeepTogether([row, ViewFlowable(view)]),
+        NextPageTemplate(PORTRAIT),
+        PageBreak(),
+    ]
+
+
+def detailing_part(
+    project: Project, catalog: DrawingCatalog, element: Element, landscape_mm: float = 0.0
+) -> list[Flowable]:
     """Part f: each view of the element's member drawing, the true scale on the page first,
-    then the drawing reference ("Elevation – 1:100 (1:50 on drawing S-B-01)"), and its bar key."""
+    then the drawing reference ("Elevation – 1:100 (1:50 on drawing S-B-01)"), and its bar key.
+    `landscape_mm`: the body height of a landscape page, for the slab plans."""
+    heading = para(PART_TITLE, SANS_BOLD, 10)
     head = drawing_of(catalog, element)
     if head is None:
-        return [para("No member drawing shows this element.", SANS, 8.5, MUTED)]
+        return [heading, para("No member drawing shows this element.", SANS, 8.5, MUTED)]
     if head.reason:
-        return [para(f"Not drawn: {head.reason}", SANS, 8.5, MUTED)]
+        return [heading, para(f"Not drawn: {head.reason}", SANS, 8.5, MUTED)]
     drawn, edit, _ = shown(catalog, project, head.id)
     drawing = book_drawing(catalog, project, drawn)
     number = sheet_title(project, drawn, edit, catalog.default_number(head.id)).number
+    turned = _landscape(catalog, project, drawn, drawing, landscape_mm)
+    story: list[Flowable]
+    if turned is not None:
+        story = _landscape_plan(turned.views[0], drawn, number)
+        return story + _bar_key(turned)
     title = para(f"Drawing {number}: {drawing.title}", SANS, 8.5, MUTED)
-    story: list[Flowable] = [lead_in(title)]
+    story = [heading, lead_in(title)]
     for view in drawing.views:
         on_drawing = drawn.view(view.id)
         printed, scale = ViewFlowable(view), f"1:{view.scale}"
-        if fit(view) < 1:  # no standard scale fits: the drawing's own view, reduced
-            printed, scale = ViewFlowable(on_drawing, fit(on_drawing)), "reduced, not to scale"
+        if fit(view, VIEW_BOX_mm) < 1:  # no standard scale fits: the drawing's own view, reduced
+            printed, scale = (
+                ViewFlowable(on_drawing, fit(on_drawing, VIEW_BOX_mm)),
+                "reduced, not to scale",
+            )
         caption = f"{view.title} – {scale} (1:{on_drawing.scale} on drawing {number})"
         story.append(KeepTogether([para(caption, SANS_BOLD, 8.5), printed]))
         story.append(Spacer(0, 3 * mm))
-    if drawing.bar_key:
-        story += [para("Bar key", SANS_BOLD, 8.5), key_values(list(drawing.bar_key))]
-    return story
+    return story + _bar_key(drawing)
+
+
+def _bar_key(drawing: Drawing) -> list[Flowable]:
+    if not drawing.bar_key:
+        return []
+    return [para("Bar key", SANS_BOLD, 8.5), key_values(list(drawing.bar_key))]
 
 
 def column_widths(texts: Sequence[Sequence[str]]) -> list[float]:

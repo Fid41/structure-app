@@ -16,7 +16,7 @@ from engine.drawings.placement import (
     outside_mm,
 )
 from engine.drawings.scales import allowed_scales
-from engine.drawings.scene import Dimension, Drawing, Leader, Polyline, View
+from engine.drawings.scene import Dimension, Drawing, Leader, Polyline, View, clashes
 from engine.model.project import Project
 
 FIGURE = re.compile(r"^\d+$")  # a length in mm, as the builders figure it
@@ -63,6 +63,15 @@ def test_every_view_at_every_offered_scale(catalog: DrawingCatalog) -> None:
                     if other.id != view.id:
                         assert other.scale == others[other.id]
     assert dims > 100
+
+
+def test_no_text_is_struck_at_1_to_100(catalog: DrawingCatalog) -> None:
+    """Beam support names stand beside a stub too narrow for them (300 mm is 3 mm on paper),
+    and no zone figure of a slab plan sits on a line."""
+    for head in catalog.heads:
+        if head.kind in ("beam", "slab"):
+            view_id = "elevation" if head.kind == "beam" else "plan"
+            assert clashes(catalog.drawing(head.id, {view_id: 100}).view(view_id)) == [], head.id
 
 
 def test_a_scale_change_lays_the_labels_out_again(catalog: DrawingCatalog) -> None:
